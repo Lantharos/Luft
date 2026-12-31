@@ -21,21 +21,13 @@ settings-datetime-next-month = Próximo mês
 settings-datetime-hour = Hora
 settings-datetime-minute = Minuto
 settings-datetime-day-period = Manhã ou tarde
-settings-datetime-increase = Aumentar { $label }
-settings-datetime-decrease = Diminuir { $label }
 settings-datetime-set-failed = Não foi possível alterar a data e a hora.
-settings-datetime-cancel = Cancelar
 settings-datetime-set = Definir
-settings-datetime-zone-search = Pesquisar uma cidade ou um país
-settings-datetime-zones = Fusos horários
 settings-datetime-utc = Tempo Universal Coordenado
-settings-datetime-zone-no-match = Nenhum lugar corresponde
-settings-datetime-zone-failed = Não foi possível alterar o fuso horário.
 
 ## Users
 
 settings-users-picture = Alterar sua foto
-settings-users-picture-edit = Editar
 settings-users-name = Nome
 settings-users-administrator = Administrador
 settings-users-standard = Conta padrão
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Esta senha é simples demais. Deixe-a mais 
 settings-users-password-rejected = Esta senha não foi aceita. Tente outra.
 settings-users-fingerprints = Impressões digitais
 settings-users-fingerprint-add = Adicionar uma impressão digital
-settings-users-fingerprint-add-description = Entre e desbloqueie com o dedo em vez de digitar a senha
-settings-users-fingerprint-choose = Escolha qual dedo adicionar.
-settings-users-finger = Dedo
-settings-users-fingerprint-start = Começar
 settings-users-fingerprint-another = Escolher outro dedo
 settings-users-fingerprint-remove = Remover { $finger }
 settings-users-fingerprint-remove-title = Remover esta impressão digital?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Cada pessoa vê o próprio papel de p
 settings-login-wallpaper-own = O de cada pessoa
 settings-login-wallpaper-shared = O mesmo para todos
 settings-login-picture = Imagem
-settings-login-picture-description = Aparece atrás da tela de login
-settings-login-picture-change = Alterar
 settings-login-people = Pessoas
 settings-login-show-people = Mostrar pessoas na tela de login
 settings-login-show-people-on = Escolha uma conta em uma lista para entrar
 settings-login-show-people-off = Cada pessoa digita seu nome de usuário para entrar
-settings-login-person-hidden = Digita o nome de usuário para entrar
 settings-login-show-person = Mostrar { $name }
-settings-login-signing-in = Login
 settings-login-session = Sessão padrão
-settings-login-session-description = Usada a menos que alguém escolha outra
 settings-login-session-automatic = Automática
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Concluído
 
 ## About
 
-settings-about-device-name = Nome do dispositivo
 settings-about-rename = Renomear
 settings-about-rename-title = Renomear este dispositivo
-settings-about-rename-description = Outros dispositivos próximos veem este nome.
 settings-about-cancel = Cancelar
 settings-about-processor = Processador
 settings-about-graphics = Gráficos
@@ -198,7 +179,6 @@ settings-about-done = Concluído
 ## Language & Region
 
 settings-region-language = Idioma
-settings-region-language-description = O Kestrel e os apps do Luft passam a usá-lo na hora
 settings-region-language-next-sign-in = Apps já abertos mudam depois de reiniciar; a tela de login, depois que você sair
 settings-region-formats-language = Igual ao idioma
 settings-region-formats = Formatos

@@ -286,7 +286,6 @@ settings-bluetooth-details = Detalles del dispositivo
 settings-bluetooth-connected = Conectado
 settings-bluetooth-connected-battery = Conectado · { $battery } de batería
 settings-bluetooth-connecting = Conectando
-settings-bluetooth-disconnecting = Desconectando
 settings-bluetooth-pairing = Emparejando
 settings-bluetooth-forget-confirm = ¿Olvidar «{ $name }»?
     .description = Tendrás que volver a emparejarlo para usarlo con este ordenador.

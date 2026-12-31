@@ -70,12 +70,10 @@ settings-board = Табло
 settings-board-description = Натиснете Super два пъти или плъзнете нагоре с четири пръста, за да подредите прозорците на работното пространство един до друг
 settings-see-through = Прозрачни прозорци
 settings-see-through-description = Работният плот прозира през прозорците на тези приложения. Можете да го включите и от менюто на заглавната лента на прозореца.
-settings-see-through-app = Прозрачно { $app }
 settings-see-through-add = Добавяне на приложение
 settings-see-through-add-title = Прозрачно приложение
 settings-see-through-amount = Колко прозрачно
 settings-see-through-text = Плътен текст
-settings-see-through-text-description = Само фонът на прозореца става прозрачен
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Пълно
 settings-accessibility-motion-reduced = Намалено
 settings-accessibility-motion-off = Изключено
 settings-accessibility-cursor-size = Размер на курсора
-settings-accessibility-typing = Писане
 settings-accessibility-osk = Екранна клавиатура
 settings-accessibility-typing-assist = Помощ при писане
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Изключено
-    [one] { $count } включена
-   *[other] { $count } включени
-}
 settings-accessibility-sticky-keys = Залепващи клавиши
 settings-accessibility-slow-keys = Бавни клавиши
-settings-accessibility-slow-keys-delay = Забавяне на бавните клавиши
 settings-accessibility-bounce-keys = Отскачащи клавиши
-settings-accessibility-bounce-keys-delay = Забавяне на отскачащите клавиши
 settings-accessibility-pointing = Посочване
 settings-accessibility-mouse-keys = Клавиши на мишката
 settings-accessibility-dwell = Щракване при задържане на показалеца

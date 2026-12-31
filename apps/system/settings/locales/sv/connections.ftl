@@ -300,14 +300,11 @@ settings-post-public = { $network } är ett offentligt nätverk
 settings-post-make-home = Gör det till ett hemnätverk
 settings-post-name = Namn
     .description = Vad andra enheter kallar den här datorn
-settings-post-rename = Byt namn
 settings-post-folder = Spara mottagna filer i
 settings-post-folder-default = Hämtade filer
-settings-post-folder-change = Ändra
 settings-post-folder-downloads = Använd Hämtade filer
 settings-post-devices = Dina enheter
 settings-post-remove = Ta bort { $device }
-settings-post-add = Lägg till en enhet
 settings-post-pair = Lägg till en enhet
     .description = Skicka något till { $name } med LocalSend på den andra enheten och ange den här PIN-koden när du blir ombedd.
 settings-post-pair-waiting = Väntar på enheten
@@ -315,8 +312,6 @@ settings-post-copy-text = Lägg text från dina enheter i urklipp
 settings-post-copy-picture = Lägg även en enskild bild som någon skickar i urklipp
 settings-post-localsend = Telefoner och andra datorer behöver ha LocalSend på samma nätverk.
 settings-post-localsend-link = Hämta LocalSend
-settings-post-cancel = Avbryt
-settings-post-save = Spara
 
 ## Network: VPN
 
@@ -385,7 +380,6 @@ settings-bluetooth-details = Enhetsinformation
 settings-bluetooth-connected = Ansluten
 settings-bluetooth-connected-battery = Ansluten · batterinivå { $battery }
 settings-bluetooth-connecting = Ansluter
-settings-bluetooth-disconnecting = Kopplar från
 settings-bluetooth-pairing = Parkopplar
 settings-bluetooth-forget-confirm = Vill du glömma ”{ $name }”?
     .description = Du måste parkoppla den igen för att använda den med den här datorn.

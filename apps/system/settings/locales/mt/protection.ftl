@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Ikkanċella
-settings-protection-close = Agħlaq
 settings-protection-restart = Irristartja
 settings-protection-remove = Neħħi
 settings-protection-turn-on = Ixgħel
@@ -14,14 +13,11 @@ settings-privacy-screen-off = L-iskrin jintefa
 settings-privacy-screen-off-never = Qatt
 settings-privacy-lock-when-off = Sakkar l-iskrin meta jintefa
 settings-privacy-lock-after = Sakkar wara
-settings-privacy-lock-after-hint = Kemm jistenna ladarba l-iskrin jintefa
 settings-privacy-lock-immediately = Minnufih
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Aċċess tal-apps
-settings-privacy-location-services = Servizzi tal-post
-settings-privacy-location-services-hint = Iħalli l-apps isibu fejn tinsab, għall-mapep, it-temp u ż-żoni tal-ħin
 settings-privacy-camera-allow = Ħalli l-apps jużaw il-kamera
 settings-privacy-microphone-allow = Ħalli l-apps jużaw il-mikrofonu
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Storja tal-fajls
 settings-privacy-remember-files = Ftakar il-fajls użati riċentement
 settings-privacy-keep-history = Żomm l-istorja għal
 settings-privacy-keep-forever = Dejjem
-settings-privacy-clear-history = Ħassar l-istorja
 settings-privacy-clear = Ħassar
 settings-privacy-clear-title = Tħassar l-istorja tal-fajls?
 settings-privacy-clear-description = L-apps ma jibqgħux juru l-fajls li ftaħt riċentement. Il-fajls jibqgħu fejn huma.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = L-apps ma jibqgħux juru l-fajls li ftaħt 
 settings-privacy-cleanup = Barmil u fajls temporanji
 settings-privacy-empty-trash = Battal il-barmil awtomatikament
 settings-privacy-delete-temp = Ħassar il-fajls temporanji awtomatikament
-settings-privacy-delete-temp-hint = Il-fajls tiegħek f’fowlders temporanji li xejn ma użahom dan l-aħħar
 settings-privacy-delete-after = Ħassar wara
 
 ## Security: summary at the top of the page
@@ -50,31 +44,19 @@ settings-security-protections = Protezzjonijiet
 settings-security-protected = L-apparat huwa protett
 settings-security-could-be-safer = L-apparat jista’ jkun aktar sigur
 settings-security-not-encrypted-description = Id-diska tiegħu mhix iċċifrata, għalhekk kulmin joħroġha jista’ jaqra l-fajls tiegħek.
-settings-security-firmware-ready-description = Aġġornamenti tal-firmware għall-hardware huma lesti f’Aġġornamenti.
 settings-security-encrypted-secure-boot = Id-diska hija ċċifrata u Secure Boot jiċċekkja kif tistartja.
 settings-security-encrypted = Id-diska hija ċċifrata.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Softwer fdat biss jista’ jistartja dan il-kompjuter
 settings-security-chip = Ċippa tas-sigurtà
 settings-security-chip-description = Iżżomm iċ-ċwievet siguri u tiċċekkja kif startja dan il-kompjuter
-settings-firmware-updates-ready = L-aġġornamenti tal-firmware huma lesti
-settings-firmware-updates-count = { $count ->
-    [one] { $count } aġġornament għall-hardware f’Aġġornamenti
-    [two] { $count } aġġornamenti għall-hardware f’Aġġornamenti
-    [few] { $count } aġġornamenti għall-hardware f’Aġġornamenti
-    [many] { $count } aġġornament għall-hardware f’Aġġornamenti
-   *[other] { $count } aġġornament għall-hardware f’Aġġornamenti
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Startjar iffirmat
-settings-security-signed-startup-on = Il-menù tal-boot u s-sistema huma ffirmati għal dan il-kompjuter
 settings-security-signed-startup-purpose = Iħalli biss softwer iffirmat għal dan il-kompjuter jistartjah
-settings-security-signed-startup-restart = Jibda jintuża wara li tirristartja
 settings-security-try-again = Erġa’ pprova
 
 ## Security: games with anti-cheat
@@ -90,7 +72,6 @@ settings-security-anti-cheat-ready-description = Il-logħob jista’ jiċċekkja
 settings-security-key-steps-remove = Neħħi ċ-ċwievet meta tirristartja
 settings-security-key-steps-remove-description = Wara li tirristartja, skrin blu jistaqsi dwar it-tneħħija taċ-ċwievet. Jistenna biss 10 sekondi, għalhekk agħfas kwalunkwe tast hekk kif jidher.
 settings-security-key-enter = Enter
-settings-security-key-code = Kodiċi { $code }
 settings-security-key-steps-remove-missed = Jekk taqbżu, il-kompjuter jistartja bħas-soltu u tista’ terġa’ tipprova minn hawn.
 settings-security-later = Aktar tard
 settings-security-restart-now = Irristartja issa
@@ -140,13 +121,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Ċċifrar tal-apparat
-settings-encryption-not-encrypted = Mitfi
 settings-encryption-starts-differently = Dan il-kompjuter issa jistartja b’mod differenti
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Drajvs oħra
-settings-encryption-drives-hint = Iċċifra drajvs oħra u drajvs USB f’Diski
 settings-encryption-drive-encrypting = Qed jiġi ċċifrat drajv, { $percent } lest
 settings-encryption-drive-encrypting-paused = Iċċifrar ta’ drajv, waqaf f’{ $percent }
 settings-encryption-drive-decrypting = Qed jiġi deċifrat drajv, { $percent } lest

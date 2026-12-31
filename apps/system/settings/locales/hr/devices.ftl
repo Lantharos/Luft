@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Zrcaljenje zaslona
-settings-display-mirror-description = Prikazuje istu sliku na svim zaslonima
 settings-display-mirrored = Zrcaljeni zasloni
-settings-display-apply-failed = Ove postavke ne rade. Pokušajte s drugačijim rasporedom.
 settings-display-reset = Vrati
 settings-display-apply = Primijeni
 settings-display-arrangement-main = { $name }, glavni zaslon
 settings-display-use = Koristi ovaj zaslon
 settings-display-main = Glavni zaslon
-settings-display-main-description = Ovdje se prikazuju programska traka i novi prozori
 settings-display-resolution-title = Razlučivost
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Frekvencija osvježavanja
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Traka zadataka za dodir
-settings-display-touch-taskbar-description = Na ovom zaslonu prikazuje traku zadataka prilagođenu prstima i olovkama
 settings-display-variable-refresh = Promjenjiva frekvencija osvježavanja
 settings-display-variable-refresh-description = Zaslon prati broj sličica u igrama preko cijelog zaslona za glađe kretanje
 settings-display-variable-refresh-off = Isključeno
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Toplina
 
 ## Sound
 
-settings-sound-output-device = Izlazni uređaj
-settings-sound-input-device = Ulazni uređaj
-settings-sound-output-connection = Izlazni priključak
-settings-sound-input-connection = Ulazni priključak
 settings-sound-volume = Glasnoća
 settings-sound-mute = Isključi zvuk: { $name }
 settings-sound-unmute = Uključi zvuk: { $name }
@@ -67,22 +59,12 @@ settings-sound-louder = Dopusti glasnoću iznad 100 %
 settings-sound-louder-description = Zvuk se pri većoj glasnoći može izobličiti
 settings-sound-input-level = Razina ulaza
 settings-sound-apps = Glasnoća aplikacija
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aplikacija reproducira zvuk
-    [few] { $count } aplikacije reproduciraju zvuk
-   *[other] { $count } aplikacija reproducira zvuk
-}
 settings-sound-app-output = Reprodukcija za { $app }
 settings-sound-profiles = Profili uređaja
-settings-sound-profiles-description = Kako se koristi svaki zvučni uređaj, npr. stereo ili surround
-settings-sound-profile-label = Način korištenja: { $device }
-settings-sound-profile-off = Isključeno
 
 ## System sounds
 
 settings-sound-system = Zvukovi sustava
-settings-sound-system-description = Zvukovi za obavijesti, uređaje i druge događaje
-settings-sound-system-volume = Glasnoća zvukova sustava
 settings-sound-kind-notifications = Obavijesti
     .description = Utišani tijekom načina Ne ometaj, igara i dijeljenja zaslona
     .preview = Reproduciraj zvuk obavijesti
@@ -209,7 +191,6 @@ settings-power-backlight-high = Jako
 
 settings-power-screen-off = Isključi zaslon nakon
 settings-power-dim = Zatamni pri neaktivnosti
-settings-power-dim-description = Smanjuje svjetlinu malo prije nego što se zaslon isključi
 settings-power-suspend-plugged-in = Mirovanje kad je priključeno
 settings-power-suspend-inactive = Mirovanje pri neaktivnosti
 settings-power-suspend-battery = Mirovanje na bateriji
@@ -221,7 +202,6 @@ settings-power-button-nothing = Ne čini ništa
 ## Keyboard
 
 settings-keyboard-sources = Izvori unosa
-settings-keyboard-sources-description = Prvi se koristi kao zadani. Između njih možete prebacivati dok tipkate.
 settings-keyboard-source-edit = Uredi u aplikaciji Keyboards
 settings-keyboard-source-up = Pomakni gore
 settings-keyboard-source-down = Pomakni dolje
@@ -236,27 +216,15 @@ settings-keyboard-own-open = Otvori Keyboards
 settings-keyboard-own-open-description = Uredite rasporede i načine unosa koje ste izradili
 settings-keyboard-switch-source = Promijeni izvor unosa
 settings-keyboard-add-source = Dodavanje izvora unosa
-settings-keyboard-add-source-search = Pretraži jezike, rasporede i načine unosa
-settings-keyboard-input-method = Način unosa
-settings-keyboard-add-source-no-match = Ništa ne odgovara upitu „{ $query }“
-settings-keyboard-cancel = Odustani
-settings-keyboard-add = Dodaj
 settings-keyboard-typing = Tipkanje
 settings-keyboard-repeat = Ponavljanje tipki
-settings-keyboard-repeat-description = Držanjem tipke ona se upisuje iznova i iznova
 settings-keyboard-repeat-delay = Odgoda prije ponavljanja
-settings-keyboard-repeat-delay-shorter = Kraće
-settings-keyboard-repeat-delay-longer = Dulje
 settings-keyboard-repeat-speed = Brzina ponavljanja
-settings-keyboard-repeat-speed-slower = Sporije
-settings-keyboard-repeat-speed-faster = Brže
 settings-keyboard-caps-lock = Tipka Caps Lock
 settings-keyboard-caps-lock-escape = Escape
 settings-keyboard-caps-lock-swap-escape = Zamijeni s tipkom Escape
 settings-keyboard-caps-lock-nothing = Ništa
-settings-keyboard-caps-lock-custom = Prilagođeno
 settings-keyboard-lock-notices = Prikaži Caps Lock i Num Lock
-settings-keyboard-lock-notices-description = Nakratko se prikazuje na zaslonu kad se bilo koja uključi ili isključi
 settings-keyboard-dictation-on = Uključeno
 settings-keyboard-dictation-off = Isključeno
 
@@ -267,14 +235,7 @@ settings-keyboard-copilot-press = Pritisak
 settings-keyboard-copilot-open-app = Otvori aplikaciju
 settings-keyboard-copilot-nothing = Ništa
 settings-keyboard-copilot-app = Aplikacija
-settings-keyboard-copilot-no-app = Aplikacija još nije odabrana
-settings-keyboard-copilot-change = Promijeni
-settings-keyboard-copilot-choose = Odaberi
 settings-keyboard-copilot-hold = Držanje za diktiranje
-settings-keyboard-copilot-hold-description = Držite tipku i govorite da biste upisali ono što kažete
-settings-keyboard-copilot-hold-off = Radi kad je diktiranje uključeno
-settings-keyboard-copilot-choose-app = Odaberite aplikaciju
-settings-keyboard-copilot-choose-app-description = Pritiskom tipke Copilot otvara se ova aplikacija.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -333,21 +294,16 @@ settings-shortcuts-category-workspaces = Radni prostori
 settings-shortcuts-category-screenshots = Snimke zaslona
 settings-shortcuts-category-media = Mediji
 settings-shortcuts-reset = Vrati zadano
-settings-shortcuts-apps = Prečaci aplikacija
-settings-shortcuts-apps-description = Prečaci koje su zatražile aplikacije, a rade i kad aplikacija nije u prvom planu
 settings-shortcuts-no-match = Nijedan prečac ne odgovara upitu „{ $query }“
-settings-shortcuts-change = Promijeni prečac za { $name }
 settings-shortcuts-or = ili
 settings-shortcuts-not-set = Nije postavljeno
 settings-shortcuts-press-keys = Pritisnite željene tipke
 settings-shortcuts-needs-modifier = Dodajte Ctrl, Alt ili Super kako prečac ne bi smetao pri tipkanju.
 settings-shortcuts-record-description = Pritisnite novi prečac. Backspace ga isključuje, Escape odustaje.
 settings-shortcuts-record-taken = Ovaj se prečac već koristi za „{ $name }“. Zamjenom će se tamo isključiti.
-settings-shortcuts-try-another = Pokušaj drugi
 settings-shortcuts-replace = Zamijeni
 settings-shortcuts-cancel = Odustani
 settings-shortcuts-custom = Prilagođeni prečaci
-settings-shortcuts-custom-description = Pokrenite naredbu ili otvorite aplikaciju kombinacijom tipki
 settings-shortcuts-untitled = Bez naziva
 settings-shortcuts-add = Dodaj prečac
 settings-shortcuts-edit = Uredi prečac
@@ -363,22 +319,14 @@ settings-shortcuts-add-button = Dodaj
 
 settings-dictation-title = Diktiranje
 settings-dictation-not-installed = Diktiranje nije instalirano na ovom računalu
-settings-dictation-hold = Držite { $keys } za diktiranje
-settings-dictation-needs-shortcut = Isključeno dok nema prečac
-settings-dictation-copilot-key = tipku Copilot
 settings-dictation-shortcut = Prečac
-settings-dictation-shortcut-own = Vlastiti prečac
 settings-dictation-shortcut-another = Drugi prečac…
 settings-dictation-shortcut-off = Isključeno
 settings-dictation-language = Jezik
-settings-dictation-language-automatic = Automatski
 settings-dictation-language-automatic-current = Automatski ({ $language })
-settings-dictation-language-description = Automatski odabir prati raspored tipkovnice kojim tipkate
 settings-dictation-language-unavailable = Jezik { $language } nije dostupan na ovom računalu
 settings-dictation-engine = Prepoznavanje govora
 settings-dictation-engine-automatic = Automatski
-settings-dictation-engine-description = { $engine } prepoznaje jezik: { $language }
-settings-dictation-engine-graphics-card = { $engine } prepoznaje jezik: { $language }, na grafičkoj kartici
 settings-dictation-models = Govorni modeli
 settings-dictation-credits = Zasluge
 settings-dictation-credit = { $credit }. Licenca: { $licence }.
@@ -407,20 +355,13 @@ settings-mouse-speed = Brzina pokazivača
 settings-mouse-slower = Sporije
 settings-mouse-faster = Brže
 settings-mouse-acceleration = Ubrzanje miša
-settings-mouse-acceleration-description = Pokazivač prelazi veću udaljenost kad brzo pomičete miš
 settings-mouse-natural-scrolling = Prirodno pomicanje
-settings-mouse-natural-scrolling-description = Pomicanjem se pomiče sadržaj, a ne prikaz
 settings-mouse-touchpad = Dodirna pločica
-settings-mouse-touchpad-speed = Brzina pokazivača dodirne pločice
 settings-mouse-touchpad-scroll-speed = Brzina pomicanja
-settings-mouse-touchpad-scroll-speed-label = Brzina pomicanja dodirne pločice
 settings-mouse-touchpad-tap = Dodir za klik
-settings-mouse-touchpad-natural-scrolling = Prirodno pomicanje na dodirnoj pločici
-settings-mouse-touchpad-natural-scrolling-description = Sadržaj se pomiče u istom smjeru kao i prsti
 settings-mouse-touchpad-scroll-with = Pomicanje
 settings-mouse-touchpad-two-fingers = Dva prsta
 settings-mouse-touchpad-scroll-edge = Rub
 settings-mouse-touchpad-secondary-click = Sekundarni klik
 settings-mouse-touchpad-click-corner = Kut
 settings-mouse-touchpad-disable-typing = Onemogući tijekom tipkanja
-settings-mouse-touchpad-disable-typing-description = Da pokazivač ne bi skakao dok tipkate

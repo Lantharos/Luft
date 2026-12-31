@@ -466,9 +466,9 @@ jobs:
       - uses: ./.github/actions/build-part
         with:
           parts: ${{ matrix.part }}
-          cache: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets","upstream"]'), matrix.part) && matrix.part || '' }}
+          cache: ${{ contains(fromJSON('["desktop-stack","native","desktop","services","assets","upstream"]'), matrix.part) && matrix.part || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
-          cargo: ${{ matrix.part == 'desktop-stack' && 'stack' || contains(fromJSON('["desktop","services","assets"]'), matrix.part) && 'workspace' || '' }}
+          cargo: ${{ matrix.part == 'desktop-stack' && 'stack' || matrix.part == 'native' && 'native' || contains(fromJSON('["desktop","services","assets"]'), matrix.part) && 'workspace' || '' }}
 
   system-apps:
     name: System apps (${{ matrix.shard.index }})

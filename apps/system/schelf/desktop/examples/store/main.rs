@@ -9,9 +9,9 @@
 //! which would end a session it doesn't know:
 //!
 //! ```sh
-//! cargo build -p schelf --bins --examples
+//! cargo build -p schelf --examples && (cd apps/native && cargo build --bin schelf)
 //! export HOME=$scratch SCHELF_API=http://127.0.0.1:8790 HTTPS_PROXY=http://127.0.0.1:9 NO_PROXY=127.0.0.1
-//! dbus-run-session -- sh -c 'target/debug/examples/store 8790 & target/debug/schelf'
+//! dbus-run-session -- sh -c 'target/debug/examples/store 8790 & apps/native/target/debug/schelf'
 //! ```
 
 mod approvals;

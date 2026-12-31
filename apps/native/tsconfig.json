@@ -14,8 +14,7 @@
 			"@luft/network": ["../../packages/web/network/signal.ts"],
 			"@luft/organization/types": ["../../packages/web/organization/types.ts"],
 			"@luft/organization/managed": ["../../packages/web/organization/managed.ts"],
-			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"],
-			"@luft/ui/strength": ["../../packages/web/ui/src/security/strength/level.ts"]
+			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"]
 		}
 	},
 	"include": ["*.ts", "src/*.ts", "../../packages/kontur", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler"]

@@ -21,21 +21,13 @@ settings-datetime-next-month = Další měsíc
 settings-datetime-hour = Hodina
 settings-datetime-minute = Minuta
 settings-datetime-day-period = Dopoledne nebo odpoledne
-settings-datetime-increase = Zvýšit hodnotu: { $label }
-settings-datetime-decrease = Snížit hodnotu: { $label }
 settings-datetime-set-failed = Datum a čas se nepodařilo změnit.
-settings-datetime-cancel = Zrušit
 settings-datetime-set = Nastavit
-settings-datetime-zone-search = Hledat město nebo zemi
-settings-datetime-zones = Časová pásma
 settings-datetime-utc = Koordinovaný světový čas
-settings-datetime-zone-no-match = Žádná odpovídající místa
-settings-datetime-zone-failed = Časové pásmo se nepodařilo změnit.
 
 ## Users
 
 settings-users-picture = Změnit obrázek
-settings-users-picture-edit = Upravit
 settings-users-name = Jméno
 settings-users-administrator = Správce
 settings-users-standard = Standardní účet
@@ -70,10 +62,6 @@ settings-users-password-too-simple = Toto heslo je příliš jednoduché. Prodlu
 settings-users-password-rejected = Toto heslo nebylo přijato. Zkuste jiné.
 settings-users-fingerprints = Otisky prstů
 settings-users-fingerprint-add = Přidat otisk prstu
-settings-users-fingerprint-add-description = Přihlašujte se a odemykejte prstem místo zadávání hesla
-settings-users-fingerprint-choose = Vyberte, který prst chcete přidat.
-settings-users-finger = Prst
-settings-users-fingerprint-start = Začít
 settings-users-fingerprint-another = Vybrat jiný prst
 settings-users-fingerprint-remove = Odebrat otisk: { $finger }
 settings-users-fingerprint-remove-title = Odebrat tento otisk prstu?
@@ -89,17 +77,12 @@ settings-login-wallpaper-own-description = Po výběru účtu každý uvidí svo
 settings-login-wallpaper-own = Vlastní
 settings-login-wallpaper-shared = Stejná pro všechny
 settings-login-picture = Obrázek
-settings-login-picture-description = Zobrazuje se za přihlašovací obrazovkou
-settings-login-picture-change = Změnit
 settings-login-people = Lidé
 settings-login-show-people = Zobrazovat lidi na přihlašovací obrazovce
 settings-login-show-people-on = K přihlášení se účet vybírá ze seznamu
 settings-login-show-people-off = K přihlášení každý zadává své uživatelské jméno
-settings-login-person-hidden = K přihlášení zadává uživatelské jméno
 settings-login-show-person = Zobrazovat { $name }
-settings-login-signing-in = Přihlašování
 settings-login-session = Výchozí relace
-settings-login-session-description = Použije se, pokud někdo nezvolí jinou
 settings-login-session-automatic = Automaticky
 
 ## Updates
@@ -167,10 +150,8 @@ settings-updates-done = Hotovo
 
 ## About
 
-settings-about-device-name = Název zařízení
 settings-about-rename = Přejmenovat
 settings-about-rename-title = Přejmenovat toto zařízení
-settings-about-rename-description = Tento název uvidí ostatní zařízení v okolí.
 settings-about-cancel = Zrušit
 settings-about-processor = Procesor
 settings-about-graphics = Grafika
@@ -202,7 +183,6 @@ settings-about-done = Hotovo
 ## Language & Region
 
 settings-region-language = Jazyk
-settings-region-language-description = Kestrel a aplikace Luftu ho použijí hned
 settings-region-language-next-sign-in = Už otevřené aplikace se přepnou po restartu, přihlašovací obrazovka po odhlášení
 settings-region-formats-language = Stejné jako jazyk
 settings-region-formats = Formáty

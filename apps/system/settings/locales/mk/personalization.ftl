@@ -70,12 +70,10 @@ settings-board = Табла
 settings-board-description = Притиснете Super двапати или повлечете нагоре со четири прста за да ги наредите прозорците на работниот простор еден до друг
 settings-see-through = Проѕирни прозорци
 settings-see-through-description = Работната површина се гледа низ прозорците на овие апликации. Може да го вклучите и од менито на насловната лента на прозорецот.
-settings-see-through-app = Проѕирно: { $app }
 settings-see-through-add = Додај апликација
 settings-see-through-add-title = Направи ја апликацијата проѕирна
 settings-see-through-amount = Колку проѕирно
 settings-see-through-text = Задржи го текстот полн
-settings-see-through-text-description = Проѕирна станува само позадината на прозорецот
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Целосно
 settings-accessibility-motion-reduced = Намалено
 settings-accessibility-motion-off = Исклучено
 settings-accessibility-cursor-size = Големина на курсорот
-settings-accessibility-typing = Пишување
 settings-accessibility-osk = Тастатура на екранот
 settings-accessibility-typing-assist = Помош при пишување
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Исклучено
-    [one] { $count } вклучена
-   *[other] { $count } вклучени
-}
 settings-accessibility-sticky-keys = Лепливи копчиња
 settings-accessibility-slow-keys = Бавни копчиња
-settings-accessibility-slow-keys-delay = Задоцнување на бавните копчиња
 settings-accessibility-bounce-keys = Отскокнувачки копчиња
-settings-accessibility-bounce-keys-delay = Задоцнување на отскокнувачките копчиња
 settings-accessibility-pointing = Покажување
 settings-accessibility-mouse-keys = Копчиња за глувчето
 settings-accessibility-dwell = Клик со задржување на покажувачот

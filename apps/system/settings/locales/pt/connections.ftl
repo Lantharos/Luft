@@ -287,7 +287,6 @@ settings-bluetooth-details = Detalhes do dispositivo
 settings-bluetooth-connected = Ligado
 settings-bluetooth-connected-battery = Ligado · bateria a { $battery }
 settings-bluetooth-connecting = A ligar
-settings-bluetooth-disconnecting = A desligar
 settings-bluetooth-pairing = A emparelhar
 settings-bluetooth-forget-confirm = Esquecer «{ $name }»?
     .description = Terá de o emparelhar novamente para o utilizar com este computador.

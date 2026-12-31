@@ -70,12 +70,10 @@ settings-board = Tabelë
 settings-board-description = Shtypni dy herë Super ose rrëshqitni lart me katër gishta për të vendosur dritaret e hapësirës së punës krah njëra-tjetrës
 settings-see-through = Dritare të tejdukshme
 settings-see-through-description = Lëre desktopin të duket përmes dritareve të këtyre aplikacioneve. Mund ta aktivizoni edhe nga menyja e shiritit të titullit të një dritareje.
-settings-see-through-app = { $app } e tejdukshme
 settings-see-through-add = Shto një aplikacion
 settings-see-through-add-title = Bëje një aplikacion të tejdukshëm
 settings-see-through-amount = Sa e tejdukshme
 settings-see-through-text = Mbaje tekstin të plotë
-settings-see-through-text-description = Vetëm sfondi i dritares bëhet i tejdukshëm
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = E plotë
 settings-accessibility-motion-reduced = E reduktuar
 settings-accessibility-motion-off = E fikur
 settings-accessibility-cursor-size = Madhësia e kursorit
-settings-accessibility-typing = Shkrimi
 settings-accessibility-osk = Tastiera në ekran
 settings-accessibility-typing-assist = Ndihma për shkrimin
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Joaktive
-    [one] { $count } aktive
-   *[other] { $count } aktive
-}
 settings-accessibility-sticky-keys = Tastet ngjitëse
 settings-accessibility-slow-keys = Tastet e ngadalta
-settings-accessibility-slow-keys-delay = Vonesa e tasteve të ngadalta
 settings-accessibility-bounce-keys = Tastet e kërcimit
-settings-accessibility-bounce-keys-delay = Vonesa e tasteve të kërcimit
 settings-accessibility-pointing = Treguesi
 settings-accessibility-mouse-keys = Tastet e miut
 settings-accessibility-dwell = Kliko duke e mbajtur treguesin në vend

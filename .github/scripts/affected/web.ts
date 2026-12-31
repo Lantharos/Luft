@@ -6,6 +6,7 @@ import { Graph } from './graph';
 type Package = {
 	name: string;
 	scripts?: Record<string, string>;
+	workspaces?: string[];
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
 };
@@ -24,7 +25,7 @@ export function buildWeb(graph: Graph, files: string[]): string[] {
 	for (const [dir, pkg] of packages) {
 		const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
 		const workspace = Object.keys(dependencies).filter((name) => dependencies[name].startsWith('workspace:'));
-		graph.add(dir, workspace.map((name) => dirsByName.get(name)!));
+		graph.add(dir, workspace.flatMap((name) => dirsByName.get(name) ?? []));
 	}
 
 	for (const file of files.filter((file) => SOURCE.test(file))) {
@@ -43,7 +44,7 @@ export function buildWeb(graph: Graph, files: string[]): string[] {
 		}
 	}
 
-	return [...packages].filter(([, pkg]) => pkg.scripts?.check).map(([dir]) => dir);
+	return [...packages].filter(([, pkg]) => pkg.scripts?.check && !pkg.workspaces).map(([dir]) => dir);
 }
 
 export const touchesInstall = (changed: string[]) => changed.some((file) => INSTALL_FILES.has(file));

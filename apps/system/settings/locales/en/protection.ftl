@@ -11,7 +11,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cancel
-settings-protection-close = Close
 # Button that restarts the computer
 settings-protection-restart = Restart
 # Button that removes the item in the row
@@ -28,15 +27,12 @@ settings-privacy-screen-off = Screen turns off
 settings-privacy-screen-off-never = Never
 settings-privacy-lock-when-off = Lock the screen when it turns off
 settings-privacy-lock-after = Lock after
-settings-privacy-lock-after-hint = Once the screen is off
 # Lock delay option: lock as soon as the screen turns off
 settings-privacy-lock-immediately = Immediately
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = App access
-settings-privacy-location-services = Location services
-settings-privacy-location-services-hint = For maps, weather and time zones
 settings-privacy-camera-allow = Camera
 settings-privacy-microphone-allow = Microphone
 
@@ -44,7 +40,6 @@ settings-privacy-microphone-allow = Microphone
 
 settings-privacy-online = Online
 settings-privacy-lookups = Weather and currency rates
-settings-privacy-lookups-hint = Through luft.computer, which only learns roughly where you are
 settings-crash-reports = Crash reports
 settings-crash-reports-description = When one of Luft’s own programs closes unexpectedly, a report can help fix it.
 settings-crash-reports-unavailable = This version of Luft doesn’t send crash reports.
@@ -73,7 +68,6 @@ settings-privacy-remember-files = Remember recently used files
 settings-privacy-keep-history = Keep history for
 # History length option: keep it without a time limit
 settings-privacy-keep-forever = Forever
-settings-privacy-clear-history = Clear history
 settings-privacy-clear-history-open = Clear history…
 # Button, verb
 settings-privacy-clear = Clear
@@ -85,9 +79,7 @@ settings-privacy-clear-description = The files themselves stay where they are.
 settings-privacy-cleanup = Trash and temporary files
 settings-privacy-empty-trash = Empty trash automatically
 settings-privacy-delete-temp = Delete temporary files automatically
-settings-privacy-delete-temp-hint = Ones nothing has used lately
 settings-privacy-delete-screenshots = Delete screenshots automatically
-settings-privacy-delete-screenshots-hint = They go to the trash first
 settings-privacy-delete-after = Delete after
 
 ## Security: summary at the top of the page
@@ -98,8 +90,6 @@ settings-security-could-be-safer = Your device could be safer
 settings-security-not-encrypted-description = Anyone who takes the drive out can read your files.
 # $action is the button “Trust this startup”, $page the page it’s on, “Device encryption”
 settings-security-starts-differently-description = If you changed its Secure Boot settings, an administrator can choose “{ $action }” in { $page }.
-# "Updates" is the name of another Settings page
-settings-security-firmware-ready-description = Firmware updates for your hardware are ready in Updates.
 settings-security-encrypted-secure-boot = Encrypted, with Secure Boot on
 settings-security-encrypted = Your drive is encrypted.
 settings-security-secure-boot-unfinished = Secure Boot isn’t set up for Luft yet
@@ -107,28 +97,15 @@ settings-security-secure-boot-unfinished = Secure Boot isn’t set up for Luft y
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Only trusted software can start this computer
 settings-security-chip = Security chip
 settings-security-chip-description = Keeps keys safe and checks how this computer started
-settings-firmware-updates-ready = Firmware updates are ready
-# "Updates" is the name of another Settings page
-settings-firmware-updates-count = { $count ->
-    [one] { $count } update for your hardware in Updates
-   *[other] { $count } updates for your hardware in Updates
-}
 
 ## Security: signed startup
 # Signed startup means the boot menu and system are signed with a key made for this computer.
 # Adding that key happens on a blue firmware screen (MokManager) after a restart.
 
 settings-security-signed-startup = Signed startup
-settings-security-signed-startup-on = The boot menu and system are signed for this computer
 settings-security-signed-startup-purpose = Only lets software signed for this computer start it
-settings-security-signed-startup-restart = Starts being used after you restart
-settings-security-signed-startup-next = Luft has a new Secure Boot key for this computer to add
-settings-security-signed-startup-finish = Finish setting up Secure Boot on the blue screen when you restart
-settings-security-signed-startup-retry = The blue screen was missed. It shows again when you restart
-settings-security-signed-startup-gave-up = Secure Boot wasn’t set up after a few restarts
 settings-security-try-again = Try again
 
 ## Security: games with anti-cheat
@@ -146,7 +123,6 @@ settings-security-anti-cheat-ready-description = Games can check how this comput
 
 settings-secure-boot-not-set-up = Not set up for Luft yet
 settings-secure-boot-off = Secure Boot is off
-settings-secure-boot-off-description = It can be turned on in your computer’s firmware settings
 settings-secure-boot-ready = Set up for Luft
 settings-secure-boot-pending-title = Finish setting up Secure Boot
 settings-secure-boot-pending-description = Restart and follow these steps on the blue screen
@@ -159,7 +135,6 @@ settings-secure-boot-without-key = Until it’s set up, Luft starts without its 
 settings-secure-boot-without-key-unencrypted = Until it’s set up, Luft starts without its boot menu.
 settings-secure-boot-steps = On the blue screen
 settings-secure-boot-steps-description = Use the arrow keys and Enter there.
-settings-secure-boot-code-hidden = You need the code on the blue screen.
 # Button that shows the eight-digit code for the blue screen
 settings-secure-boot-show-code = Show code
 settings-secure-boot-code-hint = Type all eight digits, without a space.
@@ -182,8 +157,6 @@ settings-security-key-steps-remove = Remove the keys when you restart
 settings-security-key-steps-remove-description = After you restart, a blue screen asks about it.
 # Name of the Enter key on the keyboard
 settings-security-key-enter = Enter
-# Screen reader label for the code shown in large digits
-settings-security-key-code = Code { $code }
 settings-security-key-steps-remove-missed = If you miss it, you can try again here.
 # Button: close the dialog and restart another time
 settings-security-later = Later
@@ -239,32 +212,23 @@ settings-usb-known-only-warning = What’s plugged in now stays trusted in its p
 settings-usb-known-only-confirm = Only known devices
 settings-usb-trusted = Known devices
 settings-usb-trusted-hint = Devices are known only in the port they were allowed in.
-settings-usb-trusted-count = { $count ->
-    [one] One device
-   *[other] { $count } devices
-}
 settings-usb-waiting-count = { $count ->
     [one] One device is waiting
    *[other] { $count } devices are waiting
 }
-settings-usb-trusted-none = None yet
 settings-usb-allow = Allow
-settings-usb-allow-device = Allow { $device }
 settings-usb-forget = Forget
-settings-usb-forget-device = Forget { $device }
 
 ## Device encryption
 
 settings-encryption-pending = Policy requirements unmet
 settings-encryption = Device encryption
-settings-encryption-not-encrypted = Off
 settings-encryption-starts-differently = This computer starts differently now
 
 ## Device encryption: other drives
 # "Disks" is the name of an app
 
 settings-encryption-drives = Other drives
-settings-encryption-drives-hint = Encrypt other drives and USB sticks in Disks
 # $percent is already formatted, such as "40%"
 settings-encryption-drive-encrypting = Encrypting a drive, { $percent } done
 settings-encryption-drive-encrypting-paused = Encrypting a drive, paused at { $percent }
@@ -468,9 +432,6 @@ settings-usb-turn-off = Stop holding back
 settings-security-secure-boot-off-description = Turn Secure Boot on in your computer’s firmware settings.
 
 ## Privacy and security page
-
-# Title of the dialog with the less used privacy settings
-settings-privacy-more = More privacy settings
 
 settings-homes-title = Encrypted accounts
 settings-homes-trusted-on = Trusted startup is on

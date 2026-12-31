@@ -39,10 +39,19 @@ The image build uses the commits recorded in `desktop/versions.env`. Run `os/ima
 
 ## Apps
 
-Each app runs from its own folder:
+Settings, Rover and Schelf are written with [Adler](/build/adler/) and run from `apps/native`, which needs Adler and Kestrel checked out next to Luft:
 
 ```sh
-cd apps/system/rover
+cd apps/native
+bun install
+bun run preview rover    # Rover in a window of its own Kestrel
+bun run check            # type checks
+```
+
+Every other app runs from its own folder:
+
+```sh
+cd apps/system/disks
 bun run desktop:dev      # the interface with hot reload, in its native window
 bun run check            # type checks
 bun run desktop:build    # a release build
@@ -56,9 +65,9 @@ Luft's system is a signed, read-only image, so a build of your own goes over it 
 
 ```sh
 os/dev/layer.sh apply                         # Desktop services
-os/dev/layer.sh apply desktop-stack app-rover # Kestrel, Roof and Rover
-os/dev/layer.sh status                   # what's laid over, from which commit
-os/dev/layer.sh reset                    # back to the signed image
+os/dev/layer.sh apply desktop-stack native    # Kestrel, Roof, Settings, Rover and Schelf
+os/dev/layer.sh status                        # what's laid over, from which commit
+os/dev/layer.sh reset                         # back to the signed image
 ```
 
 | Part | Holds |
@@ -67,7 +76,8 @@ os/dev/layer.sh reset                    # back to the signed image
 | `desktop` | Session services, settings, search, login helpers, Luft Keyring and the watchdog |
 | `boot` | trustd, USB protection and Sushi's shutdown screen |
 | `services` | The installer, updater, system packages, sleep, accounts, speech and Windows services |
-| `app-NAME` | The app called NAME in `apps/system` or `apps/store` |
+| `native` | Settings, Rover and Schelf |
+| `app-NAME` | Any other app, called NAME in `apps/system` or `apps/store` |
 
 Run it on Luft itself, from a clone of this repository; Luft already has the Git and Podman it needs. The first `apply` downloads the base and sets up the builder, which takes a while and around 8 GB of space; later ones only rebuild what changed. It asks for your password to lay the build over `/usr`, refreshes the system's caches, labels everything for SELinux with the installed policy, restarts the system services the build replaces, and reloads D-Bus. Log out and back in to run a new Kestrel or a new session service.
 
@@ -103,7 +113,8 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 | `runtime` | Sabine and the web runtime the apps share |
 | `helium` | The Helium browser |
 | `store` | The schelf.store releases the image comes with |
-| `app-NAME` | One app from `apps/system` |
+| `native` | Settings, Rover and Schelf, built with Adler at the commit in `desktop/versions.env` |
+| `app-NAME` | One of the other apps from `apps/system` |
 | `nvidia` | NVIDIA's driver, signed for Secure Boot, in the NVIDIA image only |
 
 `boot` and `nvidia` are signed with the Secure Boot key as they're built. The assets are made again when the Metadata Service publishes a new list, which each build fetches from Luft's copy on `get.luft.computer`.
@@ -152,7 +163,7 @@ profile = "release-abort"
 "/usr/lib/dracut/modules.d/90trustd/" = [{ from = "data/dracut/module-setup.sh", mode = "755" }]
 
 [generated]
-"/usr/share/luft/settings-pages/" = "pages.ts"
+"/usr/share/luft/settings-pages/" = "install.ts"
 
 [links]
 "/usr/bin/sch" = "schelf"
@@ -162,17 +173,17 @@ system = ["updater-check.timer"]
 user = ["neighbor-notice.service"]
 ```
 
-- `part` is `desktop-stack`, `desktop`, `boot`, `services`, `assets`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
+- `part` is `desktop-stack`, `desktop`, `boot`, `services`, `native`, `assets`, or `app-NAME` for a Sabine app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
 - `programs` are built from the folder's crates and installed with mode 755, `files` with mode 644. A destination ending in `/` is a folder. `@libexecdir@`, `@bindir@` and `@pamdir@` in installed files become their paths.
 - `generated` scripts are run with Bun and the path of an empty folder. The files they write there are installed with mode 644.
 - `enable` turns units on by default through a preset.
-- Apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services.
+- Sabine apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services. Settings, Rover and Schelf list their desktop files and icons too, and their programs go into `/usr/lib/luft/apps`.
 
 `bun os/image/parts/components/check.ts` finds `include_str!`, imports and Meson paths that reach outside a part's sources, and says what to add.
 
 ### Desktop symbols
 
-The `desktop-stack` part keeps separate symbol files in `/symbols/.build-id`. Only `/stage` goes into the system image. Match a crash report’s build ID to the first two hex digits for the directory and the remaining digits followed by `.debug` for the file. Use the part from the same build as the report.
+The `desktop-stack` and `native` parts keep separate symbol files in `/symbols/.build-id`. Only `/stage` goes into the system image. Match a crash report’s build ID to the first two hex digits for the directory and the remaining digits followed by `.debug` for the file. Use the part from the same build as the report.
 
 ## Virtual machines
 

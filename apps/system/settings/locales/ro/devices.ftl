@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Oglindire ecrane
-settings-display-mirror-description = Afișează aceeași imagine pe toate ecranele
 settings-display-mirrored = Ecrane oglindite
-settings-display-apply-failed = Aceste setări nu au funcționat. Încercați o altă configurație.
 settings-display-reset = Resetează
 settings-display-apply = Aplică
 settings-display-arrangement-main = { $name }, ecran principal
 settings-display-use = Folosește acest ecran
 settings-display-main = Ecran principal
-settings-display-main-description = Bara de activități și ferestrele noi apar aici
 settings-display-resolution-title = Rezoluție
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Rată de reîmprospătare
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Bară de activități tactilă
-settings-display-touch-taskbar-description = Afișează pe acest ecran o bară de activități potrivită pentru degete și creioane
 settings-display-variable-refresh = Rată de reîmprospătare variabilă
 settings-display-variable-refresh-description = Ecranul urmează rata de cadre a jocurilor pe ecran complet, pentru o mișcare mai fluidă
 settings-display-variable-refresh-off = Dezactivată
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Căldură
 
 ## Sound
 
-settings-sound-output-device = Dispozitiv de ieșire
-settings-sound-input-device = Dispozitiv de intrare
-settings-sound-output-connection = Conexiune de ieșire
-settings-sound-input-connection = Conexiune de intrare
 settings-sound-volume = Volum
 settings-sound-mute = Dezactivează sunetul pentru { $name }
 settings-sound-unmute = Activează sunetul pentru { $name }
@@ -67,22 +59,12 @@ settings-sound-louder = Permite peste 100%
 settings-sound-louder-description = La volum mare, sunetul poate fi distorsionat
 settings-sound-input-level = Nivel de intrare
 settings-sound-apps = Volumul aplicațiilor
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aplicație redă sunet
-    [few] { $count } aplicații redau sunet
-   *[other] { $count } de aplicații redau sunet
-}
 settings-sound-app-output = Redă { $app } pe
 settings-sound-profiles = Profiluri de dispozitiv
-settings-sound-profiles-description = Cum este folosit fiecare dispozitiv audio, de exemplu stereo sau surround
-settings-sound-profile-label = Mod de utilizare pentru { $device }
-settings-sound-profile-off = Dezactivat
 
 ## System sounds
 
 settings-sound-system = Sunete de sistem
-settings-sound-system-description = Sunete pentru notificări, dispozitive și alte evenimente
-settings-sound-system-volume = Volumul sunetelor de sistem
 settings-sound-kind-notifications = Notificări
     .description = Fără sunet în modul Nu deranjați, în jocuri și la partajarea ecranului
     .preview = Redă sunetul de notificare
@@ -209,7 +191,6 @@ settings-power-backlight-high = Ridicată
 
 settings-power-screen-off = Oprește ecranul după
 settings-power-dim = Estompare la inactivitate
-settings-power-dim-description = Reduce luminozitatea cu puțin timp înainte de oprirea ecranului
 settings-power-suspend-plugged-in = Repaus când este conectat la priză
 settings-power-suspend-inactive = Repaus la inactivitate
 settings-power-suspend-battery = Repaus pe baterie
@@ -221,7 +202,6 @@ settings-power-button-nothing = Nu face nimic
 ## Keyboard
 
 settings-keyboard-sources = Surse de introducere
-settings-keyboard-sources-description = Prima este folosită implicit. Puteți comuta între ele în timp ce tastați.
 settings-keyboard-source-edit = Editează în Keyboards
 settings-keyboard-source-up = Mută în sus
 settings-keyboard-source-down = Mută în jos
@@ -236,27 +216,15 @@ settings-keyboard-own-open = Deschide Keyboards
 settings-keyboard-own-open-description = Editați aranjamentele și metodele de introducere create
 settings-keyboard-switch-source = Comută sursa de introducere
 settings-keyboard-add-source = Adăugați o sursă de introducere
-settings-keyboard-add-source-search = Căutați limbi, aranjamente și metode de introducere
-settings-keyboard-input-method = Metodă de introducere
-settings-keyboard-add-source-no-match = Nimic nu corespunde cu „{ $query }”
-settings-keyboard-cancel = Anulează
-settings-keyboard-add = Adaugă
 settings-keyboard-typing = Tastare
 settings-keyboard-repeat = Repetarea tastelor
-settings-keyboard-repeat-description = O tastă ținută apăsată se scrie din nou și din nou
 settings-keyboard-repeat-delay = Întârziere până la repetare
-settings-keyboard-repeat-delay-shorter = Mai scurtă
-settings-keyboard-repeat-delay-longer = Mai lungă
 settings-keyboard-repeat-speed = Viteza de repetare
-settings-keyboard-repeat-speed-slower = Mai lentă
-settings-keyboard-repeat-speed-faster = Mai rapidă
 settings-keyboard-caps-lock = Tasta Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Inversează cu Esc
 settings-keyboard-caps-lock-nothing = Nimic
-settings-keyboard-caps-lock-custom = Personalizat
 settings-keyboard-lock-notices = Afișează Caps Lock și Num Lock
-settings-keyboard-lock-notices-description = Apare scurt pe ecran când oricare dintre ele se activează sau se dezactivează
 settings-keyboard-dictation-on = Activată
 settings-keyboard-dictation-off = Dezactivată
 
@@ -267,14 +235,7 @@ settings-keyboard-copilot-press = Apăsare
 settings-keyboard-copilot-open-app = Deschide o aplicație
 settings-keyboard-copilot-nothing = Nimic
 settings-keyboard-copilot-app = Aplicație
-settings-keyboard-copilot-no-app = Nicio aplicație aleasă încă
-settings-keyboard-copilot-change = Schimbă
-settings-keyboard-copilot-choose = Alege
 settings-keyboard-copilot-hold = Apăsare lungă pentru dictare
-settings-keyboard-copilot-hold-description = Țineți tasta apăsată și vorbiți pentru a scrie ce spuneți
-settings-keyboard-copilot-hold-off = Funcționează după activarea dictării
-settings-keyboard-copilot-choose-app = Alegeți o aplicație
-settings-keyboard-copilot-choose-app-description = Tasta Copilot o deschide la apăsare.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -333,21 +294,16 @@ settings-shortcuts-category-workspaces = Spații de lucru
 settings-shortcuts-category-screenshots = Capturi de ecran
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Resetează la valoarea implicită
-settings-shortcuts-apps = Comenzi rapide ale aplicațiilor
-settings-shortcuts-apps-description = Cerute de aplicații, funcționează chiar și când aplicația nu este în prim-plan
 settings-shortcuts-no-match = Nicio comandă rapidă nu corespunde cu „{ $query }”
-settings-shortcuts-change = Schimbă comanda rapidă pentru { $name }
 settings-shortcuts-or = sau
 settings-shortcuts-not-set = Nesetată
 settings-shortcuts-press-keys = Apăsați tastele dorite
 settings-shortcuts-needs-modifier = Adăugați Ctrl, Alt sau Super, ca să nu vă încurce comanda rapidă la tastare.
 settings-shortcuts-record-description = Apăsați noua comandă rapidă. Backspace o dezactivează, Esc anulează.
 settings-shortcuts-record-taken = Această comandă rapidă este deja folosită pentru „{ $name }”. Dacă o înlocuiți, acolo se dezactivează.
-settings-shortcuts-try-another = Încearcă alta
 settings-shortcuts-replace = Înlocuiește
 settings-shortcuts-cancel = Anulează
 settings-shortcuts-custom = Comenzi rapide personalizate
-settings-shortcuts-custom-description = Rulați o comandă sau deschideți o aplicație cu o combinație de taste
 settings-shortcuts-untitled = Fără nume
 settings-shortcuts-add = Adaugă o comandă rapidă
 settings-shortcuts-edit = Editează comanda rapidă
@@ -363,22 +319,14 @@ settings-shortcuts-add-button = Adaugă
 
 settings-dictation-title = Dictare
 settings-dictation-not-installed = Dictarea nu este instalată pe acest computer
-settings-dictation-hold = Țineți apăsat { $keys } pentru dictare
-settings-dictation-needs-shortcut = Dezactivată până când are o comandă rapidă
-settings-dictation-copilot-key = tasta Copilot
 settings-dictation-shortcut = Comandă rapidă
-settings-dictation-shortcut-own = Comandă rapidă proprie
 settings-dictation-shortcut-another = Altă comandă rapidă…
 settings-dictation-shortcut-off = Dezactivată
 settings-dictation-language = Limbă
-settings-dictation-language-automatic = Automat
 settings-dictation-language-automatic-current = Automat ({ $language })
-settings-dictation-language-description = Automat urmează aranjamentul de tastatură cu care scrieți
 settings-dictation-language-unavailable = Limba { $language } nu este disponibilă pe acest computer
 settings-dictation-engine = Recunoaștere vocală
 settings-dictation-engine-automatic = Automat
-settings-dictation-engine-description = { $engine } recunoaște limba { $language }
-settings-dictation-engine-graphics-card = { $engine } recunoaște limba { $language } pe placa video
 settings-dictation-models = Modele de vorbire
 settings-dictation-credits = Mulțumiri
 settings-dictation-credit = { $credit }. Licență: { $licence }.
@@ -407,20 +355,13 @@ settings-mouse-speed = Viteza indicatorului
 settings-mouse-slower = Mai lent
 settings-mouse-faster = Mai rapid
 settings-mouse-acceleration = Accelerarea mouse-ului
-settings-mouse-acceleration-description = Indicatorul se deplasează mai departe când mișcați mouse-ul repede
 settings-mouse-natural-scrolling = Derulare naturală
-settings-mouse-natural-scrolling-description = Derularea mută conținutul, nu vizualizarea
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Viteza indicatorului pe touchpad
 settings-mouse-touchpad-scroll-speed = Viteza de derulare
-settings-mouse-touchpad-scroll-speed-label = Viteza de derulare pe touchpad
 settings-mouse-touchpad-tap = Atingere pentru clic
-settings-mouse-touchpad-natural-scrolling = Derulare naturală pe touchpad
-settings-mouse-touchpad-natural-scrolling-description = Conținutul se mișcă în aceeași direcție ca degetele
 settings-mouse-touchpad-scroll-with = Derulare cu
 settings-mouse-touchpad-two-fingers = Două degete
 settings-mouse-touchpad-scroll-edge = Marginea
 settings-mouse-touchpad-secondary-click = Clic secundar
 settings-mouse-touchpad-click-corner = Colțul
 settings-mouse-touchpad-disable-typing = Dezactivare în timpul tastării
-settings-mouse-touchpad-disable-typing-description = Ca indicatorul să nu sară în timp ce tastați

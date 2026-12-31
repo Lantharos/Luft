@@ -22,9 +22,6 @@
 	"apps/system/settings/desktop/src/panels/system/about/mod.rs": {
 		"/etc/os-release": "Reads which system it runs on"
 	},
-	"apps/system/settings/desktop/src/panels/system/apps/startup.rs": {
-		"/etc/xdg": "Reads the apps that start for everyone"
-	},
 	"apps/system/setup/installer/src/install/configure/networks.rs": {
 		"/etc/NetworkManager/system-connections": "Reads the live system's Wi-Fi networks, to hand them to the installed one as NetworkManager's own configuration"
 	},

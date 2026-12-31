@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Spegla skjái
-settings-display-mirror-description = Sýnir sömu mynd á öllum skjáum
 settings-display-mirrored = Speglaðir skjáir
-settings-display-apply-failed = Þessar stillingar virkuðu ekki. Prófaðu aðra uppsetningu.
 settings-display-reset = Endurstilla
 settings-display-apply = Nota
 settings-display-arrangement-main = { $name }, aðalskjár
 settings-display-use = Nota þennan skjá
 settings-display-main = Aðalskjár
-settings-display-main-description = Verkstikan og nýir gluggar birtast hér
 settings-display-resolution-title = Upplausn
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Endurnýjunartíðni
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Snertiverkstika
-settings-display-touch-taskbar-description = Sýnir verkstiku í stærð fyrir fingur og penna á þessum skjá
 settings-display-variable-refresh = Breytileg endurnýjunartíðni
 settings-display-variable-refresh-description = Lætur skjáinn fylgja rammatíðni leikja á fullum skjá svo hreyfingar verði mýkri
 settings-display-variable-refresh-off = Slökkt
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Hlýja
 
 ## Sound
 
-settings-sound-output-device = Úttakstæki
-settings-sound-input-device = Inntakstæki
-settings-sound-output-connection = Úttakstengi
-settings-sound-input-connection = Inntakstengi
 settings-sound-volume = Hljóðstyrkur
 settings-sound-mute = Þagga: { $name }
 settings-sound-unmute = Kveikja á hljóði: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Leyfa hærra en 100%
 settings-sound-louder-description = Hljóð getur bjagast við mikinn hljóðstyrk
 settings-sound-input-level = Inntaksstyrkur
 settings-sound-apps = Hljóðstyrkur forrita
-settings-sound-apps-playing = { $count ->
-    [one] { $count } forrit spilar hljóð
-   *[other] { $count } forrit spila hljóð
-}
 settings-sound-app-output = Úttak fyrir { $app }
 settings-sound-profiles = Tækjasnið
-settings-sound-profiles-description = Hvernig hvert hljóðtæki er notað, eins og víðóma eða umhverfishljóð
-settings-sound-profile-label = Snið fyrir { $device }
-settings-sound-profile-off = Slökkt
 
 ## System sounds
 
 settings-sound-system = Kerfishljóð
-settings-sound-system-description = Hljóð fyrir tilkynningar, tæki og aðra atburði
-settings-sound-system-volume = Hljóðstyrkur kerfishljóða
 settings-sound-kind-notifications = Tilkynningar
     .description = Hljóðlaust í Ekki trufla, leikjum og skjádeilingu
     .preview = Spila tilkynningarhljóðið
@@ -203,7 +186,6 @@ settings-power-backlight-high = Mikil
 
 settings-power-screen-off = Slökkva á skjánum eftir
 settings-power-dim = Deyfa þegar tölvan er óvirk
-settings-power-dim-description = Lækkar birtuna skömmu áður en slokknar á skjánum
 settings-power-suspend-plugged-in = Svefn þegar tölvan er í sambandi
 settings-power-suspend-inactive = Svefn þegar tölvan er óvirk
 settings-power-suspend-battery = Svefn á rafhlöðu
@@ -215,7 +197,6 @@ settings-power-button-nothing = Gera ekkert
 ## Keyboard
 
 settings-keyboard-sources = Inntaksgjafar
-settings-keyboard-sources-description = Sá fyrsti er notaður sjálfgefið. Skiptu á milli þeirra á meðan þú skrifar.
 settings-keyboard-source-edit = Breyta í Keyboards
 settings-keyboard-source-up = Færa upp
 settings-keyboard-source-down = Færa niður
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Opna Keyboards
 settings-keyboard-own-open-description = Breyttu uppsetningunum og innsláttaraðferðunum sem þú hefur búið til
 settings-keyboard-switch-source = Skipta um inntaksgjafa
 settings-keyboard-add-source = Bæta við inntaksgjafa
-settings-keyboard-add-source-search = Leita að tungumálum, uppsetningum og innsláttaraðferðum
-settings-keyboard-input-method = Innsláttaraðferð
-settings-keyboard-add-source-no-match = Ekkert passar við „{ $query }“
-settings-keyboard-cancel = Hætta við
-settings-keyboard-add = Bæta við
 settings-keyboard-typing = Innsláttur
 settings-keyboard-repeat = Endurtaka lykla
-settings-keyboard-repeat-description = Ef lykli er haldið niðri er hann sleginn inn aftur og aftur
 settings-keyboard-repeat-delay = Bið áður en endurtekning hefst
-settings-keyboard-repeat-delay-shorter = Styttri
-settings-keyboard-repeat-delay-longer = Lengri
 settings-keyboard-repeat-speed = Endurtekningarhraði
-settings-keyboard-repeat-speed-slower = Hægari
-settings-keyboard-repeat-speed-faster = Hraðari
 settings-keyboard-caps-lock = Caps Lock-lykill
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Víxla við Esc
 settings-keyboard-caps-lock-nothing = Ekkert
-settings-keyboard-caps-lock-custom = Sérsniðið
 settings-keyboard-lock-notices = Sýna Caps Lock og Num Lock
-settings-keyboard-lock-notices-description = Birtist stuttlega á skjánum þegar kveikt eða slökkt er á öðrum hvorum
 settings-keyboard-dictation-on = Kveikt
 settings-keyboard-dictation-off = Slökkt
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Stutt ýting
 settings-keyboard-copilot-open-app = Opna forrit
 settings-keyboard-copilot-nothing = Ekkert
 settings-keyboard-copilot-app = Forrit
-settings-keyboard-copilot-no-app = Ekkert forrit valið enn
-settings-keyboard-copilot-change = Breyta
-settings-keyboard-copilot-choose = Velja
 settings-keyboard-copilot-hold = Halda inni fyrir raddinnslátt
-settings-keyboard-copilot-hold-description = Haltu lyklinum inni og talaðu til að skrifa það sem þú segir
-settings-keyboard-copilot-hold-off = Virkar þegar kveikt er á raddinnslætti
-settings-keyboard-copilot-choose-app = Veldu forrit
-settings-keyboard-copilot-choose-app-description = Copilot-lykillinn opnar það.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Vinnusvæði
 settings-shortcuts-category-screenshots = Skjámyndir
 settings-shortcuts-category-media = Margmiðlun
 settings-shortcuts-reset = Endurstilla á sjálfgefið
-settings-shortcuts-apps = Flýtilyklar forrita
-settings-shortcuts-apps-description = Flýtilyklar sem forrit báðu um og virka líka þegar forritið er ekki í forgrunni
 settings-shortcuts-no-match = Engir flýtilyklar passa við „{ $query }“
-settings-shortcuts-change = Breyta flýtilykli fyrir { $name }
 settings-shortcuts-or = eða
 settings-shortcuts-not-set = Ekki stilltur
 settings-shortcuts-press-keys = Ýttu á lyklana sem þú vilt nota
 settings-shortcuts-needs-modifier = Bættu við Ctrl, Alt eða Super svo flýtilykillinn trufli ekki innslátt.
 settings-shortcuts-record-description = Ýttu á nýja flýtilykilinn. Backspace slekkur á honum, Esc hættir við.
 settings-shortcuts-record-taken = Þessi flýtilykill er þegar notaður fyrir „{ $name }“. Ef þú skiptir honum út verður slökkt á honum þar.
-settings-shortcuts-try-another = Prófa annan
 settings-shortcuts-replace = Skipta út
 settings-shortcuts-cancel = Hætta við
 settings-shortcuts-custom = Sérsniðnir flýtilyklar
-settings-shortcuts-custom-description = Keyrðu skipun eða opnaðu forrit með lyklasamsetningu
 settings-shortcuts-untitled = Ónefndur
 settings-shortcuts-add = Bæta við flýtilykli
 settings-shortcuts-edit = Breyta flýtilykli
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Bæta við
 
 settings-dictation-title = Raddinnsláttur
 settings-dictation-not-installed = Raddinnsláttur er ekki uppsettur á þessari tölvu
-settings-dictation-hold = Haltu { $keys } inni til að tala inn texta
-settings-dictation-needs-shortcut = Slökkt þar til flýtilykill er valinn
-settings-dictation-copilot-key = Copilot-lyklinum
 settings-dictation-shortcut = Flýtilykill
-settings-dictation-shortcut-own = Eigin flýtilykill
 settings-dictation-shortcut-another = Annar flýtilykill…
 settings-dictation-shortcut-off = Slökkt
 settings-dictation-language = Tungumál
-settings-dictation-language-automatic = Sjálfvirkt
 settings-dictation-language-automatic-current = Sjálfvirkt ({ $language })
-settings-dictation-language-description = Sjálfvirkt fylgir lyklaborðsuppsetningunni sem þú skrifar með
 settings-dictation-language-unavailable = Tungumálið { $language } er ekki í boði á þessari tölvu
 settings-dictation-engine = Talgreinir
 settings-dictation-engine-automatic = Sjálfvirkt
-settings-dictation-engine-description = Talgreining með { $engine } – { $language }
-settings-dictation-engine-graphics-card = Talgreining með { $engine } á skjákortinu – { $language }
 settings-dictation-models = Talmálslíkön
 settings-dictation-credits = Höfundar
 settings-dictation-credit = { $credit }. Leyfi: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Hraði bendils
 settings-mouse-slower = Hægari
 settings-mouse-faster = Hraðari
 settings-mouse-acceleration = Hröðun músar
-settings-mouse-acceleration-description = Bendillinn fer lengra þegar þú hreyfir músina hratt
 settings-mouse-natural-scrolling = Náttúrulegt skrun
-settings-mouse-natural-scrolling-description = Skrun færir efnið í stað sýnarinnar
 settings-mouse-touchpad = Snertiflötur
-settings-mouse-touchpad-speed = Hraði bendils á snertifleti
 settings-mouse-touchpad-scroll-speed = Skrunhraði
-settings-mouse-touchpad-scroll-speed-label = Skrunhraði snertiflatar
 settings-mouse-touchpad-tap = Snerta til að smella
-settings-mouse-touchpad-natural-scrolling = Náttúrulegt skrun á snertifleti
-settings-mouse-touchpad-natural-scrolling-description = Efnið færist í sömu átt og fingurnir
 settings-mouse-touchpad-scroll-with = Skruna með
 settings-mouse-touchpad-two-fingers = Tveir fingur
 settings-mouse-touchpad-scroll-edge = Brún
 settings-mouse-touchpad-secondary-click = Aukasmellur
 settings-mouse-touchpad-click-corner = Horn
 settings-mouse-touchpad-disable-typing = Óvirkt við innslátt
-settings-mouse-touchpad-disable-typing-description = Svo bendillinn hoppi ekki til á meðan þú skrifar

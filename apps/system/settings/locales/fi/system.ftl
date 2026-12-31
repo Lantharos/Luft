@@ -21,21 +21,13 @@ settings-datetime-next-month = Seuraava kuukausi
 settings-datetime-hour = Tunti
 settings-datetime-minute = Minuutti
 settings-datetime-day-period = Aamupäivä tai iltapäivä
-settings-datetime-increase = Kasvata: { $label }
-settings-datetime-decrease = Pienennä: { $label }
 settings-datetime-set-failed = Päivämäärää ja aikaa ei voitu muuttaa.
-settings-datetime-cancel = Peruuta
 settings-datetime-set = Aseta
-settings-datetime-zone-search = Hae kaupunkia tai maata
-settings-datetime-zones = Aikavyöhykkeet
 settings-datetime-utc = Koordinoitu yleisaika
-settings-datetime-zone-no-match = Ei vastaavia paikkoja
-settings-datetime-zone-failed = Aikavyöhykettä ei voitu muuttaa.
 
 ## Users
 
 settings-users-picture = Vaihda kuva
-settings-users-picture-edit = Muokkaa
 settings-users-name = Nimi
 settings-users-administrator = Järjestelmänvalvoja
 settings-users-standard = Vakiotili
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Tämä on liian yksinkertainen. Pidennä si
 settings-users-password-rejected = Salasanaa ei hyväksytty. Kokeile toista.
 settings-users-fingerprints = Sormenjäljet
 settings-users-fingerprint-add = Lisää sormenjälki
-settings-users-fingerprint-add-description = Kirjaudu ja avaa lukitus sormella salasanan kirjoittamisen sijaan
-settings-users-fingerprint-choose = Valitse lisättävä sormi.
-settings-users-finger = Sormi
-settings-users-fingerprint-start = Aloita
 settings-users-fingerprint-another = Valitse toinen sormi
 settings-users-fingerprint-remove = Poista sormenjälki: { $finger }
 settings-users-fingerprint-remove-title = Poistetaanko tämä sormenjälki?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Jokainen näkee oman taustakuvansa va
 settings-login-wallpaper-own = Oma
 settings-login-wallpaper-shared = Sama kaikille
 settings-login-picture = Kuva
-settings-login-picture-description = Näkyy kirjautumisnäytön taustalla
-settings-login-picture-change = Vaihda
 settings-login-people = Käyttäjät
 settings-login-show-people = Näytä käyttäjät kirjautumisnäytössä
 settings-login-show-people-on = Kirjautumista varten tili valitaan luettelosta
 settings-login-show-people-off = Jokainen kirjoittaa käyttäjänimensä kirjautuessaan
-settings-login-person-hidden = Kirjoittaa käyttäjänimensä kirjautuessaan
 settings-login-show-person = Näytä { $name }
-settings-login-signing-in = Kirjautuminen
 settings-login-session = Oletusistunto
-settings-login-session-description = Käytetään, ellei joku valitse muuta
 settings-login-session-automatic = Automaattinen
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Valmis
 
 ## About
 
-settings-about-device-name = Laitteen nimi
 settings-about-rename = Nimeä uudelleen
 settings-about-rename-title = Nimeä tämä laite uudelleen
-settings-about-rename-description = Lähellä olevat laitteet näkevät tämän nimen.
 settings-about-cancel = Peruuta
 settings-about-processor = Suoritin
 settings-about-graphics = Näytönohjain
@@ -198,7 +179,6 @@ settings-about-done = Valmis
 ## Language & Region
 
 settings-region-language = Kieli
-settings-region-language-description = Kestrel ja Luftin sovellukset ottavat sen käyttöön heti
 settings-region-language-next-sign-in = Jo avoinna olevat sovellukset vaihtavat kieltä uudelleenkäynnistyksen jälkeen, kirjautumisnäyttö uloskirjautumisen jälkeen
 settings-region-formats-language = Sama kuin kieli
 settings-region-formats = Muodot

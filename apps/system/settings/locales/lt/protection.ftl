@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Atšaukti
-settings-protection-close = Uždaryti
 settings-protection-restart = Paleisti iš naujo
 settings-protection-remove = Pašalinti
 settings-protection-turn-on = Įjungti
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekrano išjungimas
 settings-privacy-screen-off-never = Niekada
 settings-privacy-lock-when-off = Užrakinti ekraną, kai jis išsijungia
 settings-privacy-lock-after = Užrakinti po
-settings-privacy-lock-after-hint = Kiek laukti, kai ekranas išsijungia
 settings-privacy-lock-immediately = Iš karto
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Programų prieiga
-settings-privacy-location-services = Vietos nustatymo paslaugos
-settings-privacy-location-services-hint = Leidžia programoms nustatyti, kur esate, žemėlapiams, orams ir laiko juostoms
 settings-privacy-camera-allow = Leisti programoms naudoti kamerą
 settings-privacy-microphone-allow = Leisti programoms naudoti mikrofoną
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Failų istorija
 settings-privacy-remember-files = Įsiminti neseniai naudotus failus
 settings-privacy-keep-history = Istoriją laikyti
 settings-privacy-keep-forever = Visada
-settings-privacy-clear-history = Valyti istoriją
 settings-privacy-clear = Valyti
 settings-privacy-clear-title = Valyti failų istoriją?
 settings-privacy-clear-description = Programos neberodys neseniai atidarytų failų. Patys failai liks savo vietose.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Programos neberodys neseniai atidarytų fai
 settings-privacy-cleanup = Šiukšlinė ir laikinieji failai
 settings-privacy-empty-trash = Automatiškai išvalyti šiukšlinę
 settings-privacy-delete-temp = Automatiškai naikinti laikinuosius failus
-settings-privacy-delete-temp-hint = Jūsų failai laikinuosiuose aplankuose, kurių pastaruoju metu niekas nenaudojo
 settings-privacy-delete-after = Naikinti po
 
 ## Security: summary at the top of the page
@@ -50,30 +44,19 @@ settings-security-protections = Apsaugos
 settings-security-protected = Jūsų įrenginys apsaugotas
 settings-security-could-be-safer = Jūsų įrenginys galėtų būti saugesnis
 settings-security-not-encrypted-description = Jo diskas nešifruotas, todėl bet kas, jį išėmęs, gali skaityti jūsų failus.
-settings-security-firmware-ready-description = Skiltyje Naujinimai laukia jūsų aparatinės įrangos programinės aparatinės įrangos naujinimai.
 settings-security-encrypted-secure-boot = Jūsų diskas šifruotas, o Secure Boot tikrina, kaip jis paleidžiamas.
 settings-security-encrypted = Jūsų diskas šifruotas.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Šį kompiuterį paleisti gali tik patikima programinė įranga
 settings-security-chip = Saugos lustas
 settings-security-chip-description = Saugo raktus ir tikrina, kaip šis kompiuteris buvo paleistas
-settings-firmware-updates-ready = Programinės aparatinės įrangos naujinimai paruošti
-settings-firmware-updates-count = { $count ->
-    [one] Skiltyje Naujinimai { $count } jūsų aparatinės įrangos naujinimas
-    [few] Skiltyje Naujinimai { $count } jūsų aparatinės įrangos naujinimai
-    [many] Skiltyje Naujinimai { $count } jūsų aparatinės įrangos naujinimo
-   *[other] Skiltyje Naujinimai { $count } jūsų aparatinės įrangos naujinimų
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Pasirašytas paleidimas
-settings-security-signed-startup-on = Paleidimo meniu ir sistema pasirašyti šiam kompiuteriui
 settings-security-signed-startup-purpose = Leidžia paleisti tik šiam kompiuteriui pasirašytą programinę įrangą
-settings-security-signed-startup-restart = Bus naudojamas paleidus iš naujo
 settings-security-try-again = Bandyti dar kartą
 
 ## Security: games with anti-cheat
@@ -89,7 +72,6 @@ settings-security-anti-cheat-ready-description = Žaidimai gali patikrinti, kaip
 settings-security-key-steps-remove = Pašalinkite raktus paleidę iš naujo
 settings-security-key-steps-remove-description = Paleidus iš naujo, mėlyname ekrane bus klausiama apie raktų šalinimą. Jis laukia tik 10 sekundžių, todėl vos jam pasirodžius paspauskite bet kurį klavišą.
 settings-security-key-enter = Enter
-settings-security-key-code = Kodas { $code }
 settings-security-key-steps-remove-missed = Jei nespėsite, kompiuteris pasileis kaip įprasta, o bandyti dar kartą galėsite čia.
 settings-security-later = Vėliau
 settings-security-restart-now = Paleisti iš naujo dabar
@@ -135,13 +117,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Įrenginio šifravimas
-settings-encryption-not-encrypted = Išjungta
 settings-encryption-starts-differently = Šis kompiuteris dabar paleidžiamas kitaip
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Kiti diskai
-settings-encryption-drives-hint = Kitus diskus ir USB atmintukus šifruokite programoje Diskai
 settings-encryption-drive-encrypting = Šifruojamas diskas, atlikta { $percent }
 settings-encryption-drive-encrypting-paused = Disko šifravimas pristabdytas ties { $percent }
 settings-encryption-drive-decrypting = Iššifruojamas diskas, atlikta { $percent }

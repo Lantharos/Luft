@@ -12,7 +12,7 @@ inputs:
     description: What the parts are built from, which names their compiler caches
     default: ""
   cargo:
-    description: Which cache of Cargo's downloaded crates and git repos to use, workspace or stack (empty for none)
+    description: Which cache of Cargo's downloaded crates and git repos to use, workspace, stack or native (empty for none)
     default: ""
 
 runs:
@@ -34,7 +34,7 @@ runs:
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
           ${{ runner.temp }}/luft-cache/cargo/git/db/*
           !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
-        key: luft-cargo-${{ inputs.cargo }}-${{ hashFiles(inputs.cargo == 'stack' && 'desktop/versions.env' || 'Cargo.lock') }}
+        key: luft-cargo-${{ inputs.cargo }}-${{ hashFiles(inputs.cargo == 'stack' && 'desktop/versions.env' || inputs.cargo == 'native' && 'apps/native/Cargo.lock' || 'Cargo.lock') }}
         restore-keys: luft-cargo-${{ inputs.cargo }}-
 
     - name: Restore the compiler caches
@@ -54,7 +54,7 @@ runs:
         os/image/build.sh part "${parts[@]}" --cache-from "$CACHE" --cache-to "$CACHE"
 
     - name: Keep the Cargo download cache
-      if: always() && github.ref_type != 'tag' && inputs.cargo == 'stack'
+      if: always() && github.ref_type != 'tag' && contains(fromJSON('["stack","native"]'), inputs.cargo)
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       continue-on-error: true
       with:
@@ -62,7 +62,7 @@ runs:
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
           ${{ runner.temp }}/luft-cache/cargo/git/db/*
           !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
-        key: luft-cargo-stack-${{ hashFiles('desktop/versions.env') }}
+        key: luft-cargo-${{ inputs.cargo }}-${{ hashFiles(inputs.cargo == 'stack' && 'desktop/versions.env' || 'apps/native/Cargo.lock') }}
 
     - name: Keep the compiler caches
       if: always() && github.ref_type != 'tag' && inputs.cache != ''

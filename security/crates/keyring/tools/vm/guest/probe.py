@@ -19,7 +19,7 @@ STATE = "/run/keyring-test"
 USER = pwd.getpwuid(os.getuid()).pw_name
 PASSWORD = "luft-vm1"
 SECRET = "repo-token"
-SETTINGS = "/usr/lib/sabine/com.lantharos.settings/settings"
+SETTINGS = "/usr/lib/luft/apps/com.lantharos.settings/settings"
 os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path=/run/user/{os.getuid()}/bus")
 with open(os.path.join(STATE, "scenario.json")) as file:
     scenario = json.load(file)["name"]

@@ -72,12 +72,10 @@ settings-board = Tahvel
 settings-board-description = Vajutage kaks korda Super või libistage nelja sõrmega üles, et paigutada tööala aknad kõrvuti
 settings-see-through = Läbipaistvad aknad
 settings-see-through-description = Töölaud paistab nende rakenduste akende kaudu läbi. Selle saab sisse lülitada ka akna tiitliriba menüüst.
-settings-see-through-app = Läbipaistev { $app }
 settings-see-through-add = Lisa rakendus
 settings-see-through-add-title = Muuda rakendus läbipaistvaks
 settings-see-through-amount = Kui läbipaistev
 settings-see-through-text = Hoia tekst täis
-settings-see-through-text-description = Läbipaistvaks muutub ainult akna taust
 
 ## Accessibility
 
@@ -93,20 +91,11 @@ settings-accessibility-motion-full = Täielik
 settings-accessibility-motion-reduced = Vähendatud
 settings-accessibility-motion-off = Väljas
 settings-accessibility-cursor-size = Kursori suurus
-settings-accessibility-typing = Tippimine
 settings-accessibility-osk = Ekraaniklaviatuur
 settings-accessibility-typing-assist = Tippimisabi
-settings-accessibility-typing-assist-count =
-    { $count ->
-        [0] Väljas
-        [one] { $count } sees
-       *[other] { $count } sees
-    }
 settings-accessibility-sticky-keys = Kleepklahvid
 settings-accessibility-slow-keys = Aeglased klahvid
-settings-accessibility-slow-keys-delay = Aeglaste klahvide viivitus
 settings-accessibility-bounce-keys = Põrkeklahvid
-settings-accessibility-bounce-keys-delay = Põrkeklahvide viivitus
 settings-accessibility-pointing = Osutamine
 settings-accessibility-mouse-keys = Hiireklahvid
 settings-accessibility-dwell = Klõps osuti peatamisega

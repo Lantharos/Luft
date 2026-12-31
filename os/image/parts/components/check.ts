@@ -18,6 +18,8 @@ const tree = checkoutTree(root, listed.stdout.toString().split('\0').filter(Bool
 const packages = workspacePackages(tree);
 
 const inside = (path: string, dirs: string[]) => dirs.some((dir) => within(path, dir));
+/** Whether all of a file or folder is in `paths`, or the part of it the build reads. */
+const given = (path: string, paths: string[]) => inside(path, paths) || paths.some((listed) => within(listed, path));
 
 function existing(path: string) {
   const candidates = [path, path.replace(/\.js$/, '.ts'), `${path}.ts`, `${path}.js`, `${path}/index.ts`, `${path}/index.js`];
@@ -53,8 +55,7 @@ function outsideReads(part: string) {
       specifiers(file, reached).flatMap((specifier) => {
         const read = target(file, specifier);
         if (!read) return [];
-        const given = specifier.startsWith('.') ? inside(read, reached.sources) || reached.sources.some((source) => within(source, read)) : inside(read, reached.packages);
-        return given ? [] : [`${part}: ${file} reads ${read}, which no ${MANIFEST} of the part lists`];
+        return given(read, specifier.startsWith('.') ? reached.sources : reached.packages) ? [] : [`${part}: ${file} reads ${read}, which no ${MANIFEST} of the part lists`];
       }),
     );
 }

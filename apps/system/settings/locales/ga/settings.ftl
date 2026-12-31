@@ -22,6 +22,3 @@ settings-more-show = { $count ->
         [many] Taispeáin { $count } eile
        *[other] Taispeáin { $count } eile
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Uair
-settings-time-picker-minute = Nóiméad

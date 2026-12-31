@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Duplica les pantalles
-settings-display-mirror-description = Mostra la mateixa imatge a totes les pantalles
 settings-display-mirrored = Pantalles duplicades
-settings-display-apply-failed = Aquesta configuració no ha funcionat. Proveu-ne una altra.
 settings-display-reset = Restableix
 settings-display-apply = Aplica
 settings-display-arrangement-main = { $name }, pantalla principal
 settings-display-use = Fes servir aquesta pantalla
 settings-display-main = Pantalla principal
-settings-display-main-description = La barra de tasques i les finestres noves apareixen aquí
 settings-display-resolution-title = Resolució
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Freqüència d’actualització
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Barra de tasques tàctil
-settings-display-touch-taskbar-description = Mostra en aquesta pantalla una barra de tasques pensada per a dits i llapis
 settings-display-variable-refresh = Freqüència d’actualització variable
 settings-display-variable-refresh-description = La pantalla segueix la freqüència de fotogrames dels jocs a pantalla completa perquè el moviment sigui més fluid
 settings-display-variable-refresh-off = Desactivada
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Calidesa
 
 ## Sound
 
-settings-sound-output-device = Dispositiu de sortida
-settings-sound-input-device = Dispositiu d’entrada
-settings-sound-output-connection = Connexió de sortida
-settings-sound-input-connection = Connexió d’entrada
 settings-sound-volume = Volum
 settings-sound-mute = Silencia: { $name }
 settings-sound-unmute = Activa el so: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Permet un volum superior al 100 %
 settings-sound-louder-description = El so es pot distorsionar a volums alts
 settings-sound-input-level = Nivell d’entrada
 settings-sound-apps = Volum de les aplicacions
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aplicació reprodueix so
-   *[other] { $count } aplicacions reprodueixen so
-}
 settings-sound-app-output = Sortida de { $app }
 settings-sound-profiles = Perfils dels dispositius
-settings-sound-profiles-description = Com es fa servir cada dispositiu de so, per exemple en estèreo o en so envolvent
-settings-sound-profile-label = Ús de { $device }
-settings-sound-profile-off = Desactivat
 
 ## System sounds
 
 settings-sound-system = Sons del sistema
-settings-sound-system-description = Sons per a notificacions, dispositius i altres esdeveniments
-settings-sound-system-volume = Volum dels sons del sistema
 settings-sound-kind-notifications = Notificacions
     .description = En silenci amb No molestis, durant els jocs i en compartir la pantalla
     .preview = Reprodueix el so de notificació
@@ -203,7 +186,6 @@ settings-power-backlight-high = Alta
 
 settings-power-screen-off = Apaga la pantalla després de
 settings-power-dim = Atenua la pantalla en inactivitat
-settings-power-dim-description = Abaixa la brillantor poc abans que s’apagui la pantalla
 settings-power-suspend-plugged-in = Suspèn quan està endollat
 settings-power-suspend-inactive = Suspèn quan està inactiu
 settings-power-suspend-battery = Suspèn amb bateria
@@ -215,7 +197,6 @@ settings-power-button-nothing = No facis res
 ## Keyboard
 
 settings-keyboard-sources = Fonts d’entrada
-settings-keyboard-sources-description = La primera és la predeterminada. Podeu canviar d’una a l’altra mentre escriviu.
 settings-keyboard-source-edit = Edita a Keyboards
 settings-keyboard-source-up = Mou amunt
 settings-keyboard-source-down = Mou avall
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Obre Keyboards
 settings-keyboard-own-open-description = Editeu les disposicions i els mètodes d’entrada que heu creat
 settings-keyboard-switch-source = Canvia la font d’entrada
 settings-keyboard-add-source = Afegiu una font d’entrada
-settings-keyboard-add-source-search = Cerca llengües, disposicions i mètodes d’entrada
-settings-keyboard-input-method = Mètode d’entrada
-settings-keyboard-add-source-no-match = No hi ha cap coincidència amb «{ $query }»
-settings-keyboard-cancel = Cancel·la
-settings-keyboard-add = Afegeix
 settings-keyboard-typing = Escriptura
 settings-keyboard-repeat = Repetició de tecles
-settings-keyboard-repeat-description = Si manteniu premuda una tecla, s’escriu una vegada i una altra
 settings-keyboard-repeat-delay = Retard abans de repetir
-settings-keyboard-repeat-delay-shorter = Més curt
-settings-keyboard-repeat-delay-longer = Més llarg
 settings-keyboard-repeat-speed = Velocitat de repetició
-settings-keyboard-repeat-speed-slower = Més lenta
-settings-keyboard-repeat-speed-faster = Més ràpida
 settings-keyboard-caps-lock = Tecla Bloq Maj
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Intercanvia-la amb Esc
 settings-keyboard-caps-lock-nothing = Res
-settings-keyboard-caps-lock-custom = Personalitzat
 settings-keyboard-lock-notices = Mostra Bloq Maj i Bloq Núm
-settings-keyboard-lock-notices-description = Ho indica breument a la pantalla quan s’activen o es desactiven
 settings-keyboard-dictation-on = Activat
 settings-keyboard-dictation-off = Desactivat
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Pulsació
 settings-keyboard-copilot-open-app = Obre una aplicació
 settings-keyboard-copilot-nothing = Res
 settings-keyboard-copilot-app = Aplicació
-settings-keyboard-copilot-no-app = Encara no s’ha triat cap aplicació
-settings-keyboard-copilot-change = Canvia
-settings-keyboard-copilot-choose = Tria
 settings-keyboard-copilot-hold = Mantén premut per dictar
-settings-keyboard-copilot-hold-description = Manteniu premuda la tecla i parleu per escriure el que dieu
-settings-keyboard-copilot-hold-off = Funciona quan el dictat està activat
-settings-keyboard-copilot-choose-app = Trieu una aplicació
-settings-keyboard-copilot-choose-app-description = S’obre en prémer la tecla Copilot.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Espais de treball
 settings-shortcuts-category-screenshots = Captures de pantalla
 settings-shortcuts-category-media = Multimèdia
 settings-shortcuts-reset = Restableix el valor predeterminat
-settings-shortcuts-apps = Dreceres d’aplicacions
-settings-shortcuts-apps-description = Les que han demanat les aplicacions, que funcionen encara que l’aplicació no estigui en primer pla
 settings-shortcuts-no-match = Cap drecera coincideix amb «{ $query }»
-settings-shortcuts-change = Canvia la drecera de { $name }
 settings-shortcuts-or = o
 settings-shortcuts-not-set = Sense assignar
 settings-shortcuts-press-keys = Premeu les tecles que vulgueu
 settings-shortcuts-needs-modifier = Afegiu Ctrl, Alt o Super perquè la drecera no interfereixi quan escriviu.
 settings-shortcuts-record-description = Premeu la drecera nova. Retrocés la desactiva i Esc cancel·la.
 settings-shortcuts-record-taken = Aquesta drecera ja es fa servir per a «{ $name }». Si la substituïu, es desactivarà allà.
-settings-shortcuts-try-another = Prova’n una altra
 settings-shortcuts-replace = Substitueix
 settings-shortcuts-cancel = Cancel·la
 settings-shortcuts-custom = Dreceres personalitzades
-settings-shortcuts-custom-description = Executeu una ordre o obriu una aplicació amb una combinació de tecles
 settings-shortcuts-untitled = Sense nom
 settings-shortcuts-add = Afegeix una drecera
 settings-shortcuts-edit = Edita la drecera
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Afegeix
 
 settings-dictation-title = Dictat
 settings-dictation-not-installed = El dictat no està instal·lat en aquest ordinador
-settings-dictation-hold = Manteniu premut { $keys } per dictar
-settings-dictation-needs-shortcut = Desactivat fins que tingui una drecera
-settings-dictation-copilot-key = la tecla Copilot
 settings-dictation-shortcut = Drecera
-settings-dictation-shortcut-own = Una drecera pròpia
 settings-dictation-shortcut-another = Una altra drecera…
 settings-dictation-shortcut-off = Desactivat
 settings-dictation-language = Llengua
-settings-dictation-language-automatic = Automàtica
 settings-dictation-language-automatic-current = Automàtica ({ $language })
-settings-dictation-language-description = En mode automàtic, segueix la disposició de teclat amb què escriviu
 settings-dictation-language-unavailable = Aquesta llengua no està disponible en aquest ordinador: { $language }
 settings-dictation-engine = Reconeixement de veu
 settings-dictation-engine-automatic = Automàtic
-settings-dictation-engine-description = { $engine } reconeix aquesta llengua: { $language }
-settings-dictation-engine-graphics-card = { $engine } reconeix aquesta llengua amb la targeta gràfica: { $language }
 settings-dictation-models = Models de veu
 settings-dictation-credits = Crèdits
 settings-dictation-credit = { $credit }. Llicència: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Velocitat del punter
 settings-mouse-slower = Més lent
 settings-mouse-faster = Més ràpid
 settings-mouse-acceleration = Acceleració del ratolí
-settings-mouse-acceleration-description = El punter es desplaça més lluny quan moveu el ratolí de pressa
 settings-mouse-natural-scrolling = Desplaçament natural
-settings-mouse-natural-scrolling-description = El desplaçament mou el contingut en lloc de la vista
 settings-mouse-touchpad = Ratolí tàctil
-settings-mouse-touchpad-speed = Velocitat del punter del ratolí tàctil
 settings-mouse-touchpad-scroll-speed = Velocitat de desplaçament
-settings-mouse-touchpad-scroll-speed-label = Velocitat de desplaçament del ratolí tàctil
 settings-mouse-touchpad-tap = Toc per fer clic
-settings-mouse-touchpad-natural-scrolling = Desplaçament natural del ratolí tàctil
-settings-mouse-touchpad-natural-scrolling-description = El contingut es mou en la mateixa direcció que els dits
 settings-mouse-touchpad-scroll-with = Desplaçament amb
 settings-mouse-touchpad-two-fingers = Dos dits
 settings-mouse-touchpad-scroll-edge = Vora
 settings-mouse-touchpad-secondary-click = Clic secundari
 settings-mouse-touchpad-click-corner = Cantonada
 settings-mouse-touchpad-disable-typing = Desactiva’l mentre s’escriu
-settings-mouse-touchpad-disable-typing-description = Perquè el punter no salti mentre escriviu

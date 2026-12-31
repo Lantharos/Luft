@@ -18,7 +18,8 @@ ENV CARGO_HOME=/var/cache/cargo CARGO_TARGET_DIR=/var/cache/luft-part/target LUF
 
 FROM builder AS desktop-stack-build
 COPY --from=sources . /src/
-COPY os/image/parts/stages/desktop-stack.sh os/image/parts/stages/needed.sh os/image/parts/stages/packages.sh os/image/parts/stages/source-times.ts \
+COPY os/image/parts/stages/desktop-stack.sh os/image/parts/stages/needed.sh os/image/parts/stages/packages.sh os/image/parts/stages/programs.sh \
+  os/image/parts/stages/source-times.ts \
   /src/os/image/parts/stages/
 RUN --mount=type=cache,from=work,target=/var/cache/luft-part,sharing=locked \
     --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
@@ -269,6 +270,25 @@ RUN --mount=type=cache,from=work,target=/var/cache/luft-part,sharing=locked \
 FROM scratch AS services
 COPY --from=services-build /stage /stage
 COPY --from=services-build /out/ /
+
+FROM builder AS native-build
+COPY --from=sources . /src/
+COPY os/image/parts/components /src/os/image/parts/components/
+COPY os/image/parts/stages/native.sh os/image/parts/stages/needed.sh os/image/parts/stages/packages.sh os/image/parts/stages/programs.sh \
+  os/image/parts/stages/source-times.ts os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
+RUN --mount=type=cache,from=work,target=/var/cache/luft-part,sharing=locked \
+    --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
+    --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
+    --mount=type=cache,from=cache,source=bun,target=/var/cache/bun \
+    exec 9>/var/cache/luft-part/lock && flock 9 && \
+    bun /src/os/image/parts/stages/workspace.ts /src && \
+    bun /src/os/image/parts/stages/source-times.ts /var/cache/luft-part/sources.json /src && \
+    /src/os/image/parts/stages/native.sh /stage /out/symbols && \
+    /src/os/image/parts/stages/needed.sh /stage /out
+
+FROM scratch AS native
+COPY --from=native-build /stage /stage
+COPY --from=native-build /out/ /
 
 FROM builder AS apps-build
 ARG APPS

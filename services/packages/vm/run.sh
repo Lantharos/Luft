@@ -26,7 +26,7 @@ place 755 "$here/check.sh" /usr/libexec/packager-check
 place 644 "$here/packager-check.service" /usr/lib/systemd/system/packager-check.service
 place 644 "$here/usr.mount" /usr/lib/systemd/system/usr.mount
 build_check_image "$image_name:45" "$image_name-packages-check" \
-  "install -Dm755 /usr/bin/busctl /usr/lib/sabine/com.lantharos.settings/settings && \
+  "install -Dm755 /usr/bin/busctl /usr/lib/luft/apps/com.lantharos.settings/settings && \
   systemctl enable usr.mount packager-check.service && useradd --create-home --uid 1000 mara"
 make_root_drive "$image_name-packages-check"
 

@@ -286,7 +286,6 @@ settings-bluetooth-details = Laitteen tiedot
 settings-bluetooth-connected = Yhdistetty
 settings-bluetooth-connected-battery = Yhdistetty · akku { $battery }
 settings-bluetooth-connecting = Yhdistetään
-settings-bluetooth-disconnecting = Katkaistaan yhteyttä
 settings-bluetooth-pairing = Muodostetaan pariliitosta
 settings-bluetooth-forget-confirm = Unohdetaanko laite ”{ $name }”?
     .description = Laitteen pariliitos on muodostettava uudelleen, jotta voit käyttää sitä tämän tietokoneen kanssa.

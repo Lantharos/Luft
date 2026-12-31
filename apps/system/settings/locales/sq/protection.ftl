@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Anulo
-settings-protection-close = Mbyll
 settings-protection-restart = Rinis
 settings-protection-remove = Hiq
 settings-protection-turn-on = Aktivizo
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekrani fiket
 settings-privacy-screen-off-never = Asnjëherë
 settings-privacy-lock-when-off = Blloko ekranin kur fiket
 settings-privacy-lock-after = Blloko pas
-settings-privacy-lock-after-hint = Sa të pritet pasi fiket ekrani
 settings-privacy-lock-immediately = Menjëherë
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Qasja e aplikacioneve
-settings-privacy-location-services = Shërbimet e vendndodhjes
-settings-privacy-location-services-hint = U lejon aplikacioneve të gjejnë ku je, për hartat, motin dhe zonat kohore
 settings-privacy-camera-allow = Lejo aplikacionet të përdorin kamerën
 settings-privacy-microphone-allow = Lejo aplikacionet të përdorin mikrofonin
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Historiku i skedarëve
 settings-privacy-remember-files = Mbaj mend skedarët e përdorur së fundi
 settings-privacy-keep-history = Mbaje historikun për
 settings-privacy-keep-forever = Përgjithmonë
-settings-privacy-clear-history = Pastro historikun
 settings-privacy-clear = Pastro
 settings-privacy-clear-title = Të pastrohet historiku i skedarëve?
 settings-privacy-clear-description = Aplikacionet nuk do t’i shfaqin më skedarët që hape së fundi. Skedarët mbeten aty ku janë.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Aplikacionet nuk do t’i shfaqin më skeda
 settings-privacy-cleanup = Koshi dhe skedarët e përkohshëm
 settings-privacy-empty-trash = Zbraz koshin automatikisht
 settings-privacy-delete-temp = Fshi automatikisht skedarët e përkohshëm
-settings-privacy-delete-temp-hint = Skedarët e tu në dosjet e përkohshme që nuk i ka përdorur asgjë së fundi
 settings-privacy-delete-after = Fshi pas
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Mbrojtjet
 settings-security-protected = Pajisja jote është e mbrojtur
 settings-security-could-be-safer = Pajisja jote mund të ishte më e sigurt
 settings-security-not-encrypted-description = Disku i saj nuk është i enkriptuar, ndaj kushdo që e nxjerr mund të lexojë skedarët e tu.
-settings-security-firmware-ready-description = Përditësimet e firmware për harduerin tënd janë gati te Përditësimet.
 settings-security-encrypted-secure-boot = Disku yt është i enkriptuar dhe Secure Boot kontrollon si niset.
 settings-security-encrypted = Disku yt është i enkriptuar.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Vetëm softuer i besuar mund ta nisë këtë kompjuter
 settings-security-chip = Çipi i sigurisë
 settings-security-chip-description = Mban çelësat të sigurt dhe kontrollon si u nis ky kompjuter
-settings-firmware-updates-ready = Përditësimet e firmware janë gati
-settings-firmware-updates-count = { $count ->
-    [one] { $count } përditësim për harduerin tënd te Përditësimet
-   *[other] { $count } përditësime për harduerin tënd te Përditësimet
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Nisja e nënshkruar
-settings-security-signed-startup-on = Menyja e nisjes dhe sistemi janë të nënshkruara për këtë kompjuter
 settings-security-signed-startup-purpose = Lejon të nisë këtë kompjuter vetëm softuerin e nënshkruar për të
-settings-security-signed-startup-restart = Fillon të përdoret pasi të rinisësh
 settings-security-try-again = Provo sërish
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Lojërat mund të kontrollojnë
 settings-security-key-steps-remove = Hiq çelësat kur të rinisësh
 settings-security-key-steps-remove-description = Pasi të rinisësh, një ekran blu pyet për heqjen e çelësave. Pret vetëm 10 sekonda, ndaj shtyp një tast sapo të shfaqet.
 settings-security-key-enter = Enter
-settings-security-key-code = Kodi { $code }
 settings-security-key-steps-remove-missed = Nëse e humbet, kompjuteri niset si zakonisht dhe mund të provosh sërish këtu.
 settings-security-later = Më vonë
 settings-security-restart-now = Rinis tani
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Enkriptimi i pajisjes
-settings-encryption-not-encrypted = Joaktiv
 settings-encryption-starts-differently = Ky kompjuter tani niset ndryshe
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Disqet e tjerë
-settings-encryption-drives-hint = Enkripto disqe të tjerë dhe memorie USB te Disqet
 settings-encryption-drive-encrypting = Po enkriptohet një disk, { $percent } kryer
 settings-encryption-drive-encrypting-paused = Po enkriptohet një disk, ndalur në { $percent }
 settings-encryption-drive-decrypting = Po dekriptohet një disk, { $percent } kryer

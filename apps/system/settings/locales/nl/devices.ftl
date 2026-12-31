@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Beeldschermen dupliceren
-settings-display-mirror-description = Toont hetzelfde beeld op elk beeldscherm
 settings-display-mirrored = Gedupliceerde beeldschermen
-settings-display-apply-failed = Deze instellingen werkten niet. Probeer een andere opstelling.
 settings-display-reset = Herstellen
 settings-display-apply = Toepassen
 settings-display-arrangement-main = { $name }, hoofdbeeldscherm
 settings-display-use = Dit beeldscherm gebruiken
 settings-display-main = Hoofdbeeldscherm
-settings-display-main-description = De taakbalk en nieuwe vensters verschijnen hier
 settings-display-resolution-title = Resolutie
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Vernieuwingsfrequentie
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Aanraaktaakbalk
-settings-display-touch-taskbar-description = Toont op dit scherm een taakbalk op maat van vingers en pennen
 settings-display-variable-refresh = Variabele vernieuwingsfrequentie
 settings-display-variable-refresh-description = Laat het beeldscherm de framerate van games op volledig scherm volgen, voor vloeiendere beweging
 settings-display-variable-refresh-off = Uit
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Warmte
 
 ## Sound
 
-settings-sound-output-device = Uitvoerapparaat
-settings-sound-input-device = Invoerapparaat
-settings-sound-output-connection = Uitvoeraansluiting
-settings-sound-input-connection = Invoeraansluiting
 settings-sound-volume = Volume
 settings-sound-mute = { $name } dempen
 settings-sound-unmute = Dempen van { $name } opheffen
@@ -67,21 +59,12 @@ settings-sound-louder = Harder dan 100% toestaan
 settings-sound-louder-description = Bij een hoger volume kan het geluid vervormen
 settings-sound-input-level = Invoerniveau
 settings-sound-apps = Volume per app
-settings-sound-apps-playing = { $count ->
-    [one] { $count } app speelt geluid af
-   *[other] { $count } apps spelen geluid af
-}
 settings-sound-app-output = { $app } afspelen via
 settings-sound-profiles = Apparaatprofielen
-settings-sound-profiles-description = Hoe elk geluidsapparaat wordt gebruikt, zoals stereo of surround
-settings-sound-profile-label = Gebruik van { $device }
-settings-sound-profile-off = Uit
 
 ## System sounds
 
 settings-sound-system = Systeemgeluiden
-settings-sound-system-description = Geluiden voor meldingen, apparaten en andere gebeurtenissen
-settings-sound-system-volume = Volume van systeemgeluiden
 settings-sound-kind-notifications = Meldingen
     .description = Stil tijdens Niet storen, games en scherm delen
     .preview = Meldingsgeluid afspelen
@@ -203,7 +186,6 @@ settings-power-backlight-high = Hoog
 
 settings-power-screen-off = Scherm uitschakelen na
 settings-power-dim = Dimmen bij inactiviteit
-settings-power-dim-description = Verlaagt de helderheid kort voordat het scherm uitgaat
 settings-power-suspend-plugged-in = Slaapstand wanneer aangesloten
 settings-power-suspend-inactive = Slaapstand bij inactiviteit
 settings-power-suspend-battery = Slaapstand op batterij
@@ -215,7 +197,6 @@ settings-power-button-nothing = Niets doen
 ## Keyboard
 
 settings-keyboard-sources = Invoerbronnen
-settings-keyboard-sources-description = De eerste wordt standaard gebruikt. Wissel ertussen terwijl je typt.
 settings-keyboard-source-edit = Bewerken in Keyboards
 settings-keyboard-source-up = Omhoog
 settings-keyboard-source-down = Omlaag
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Keyboards openen
 settings-keyboard-own-open-description = Bewerk de indelingen en invoermethoden die je hebt gemaakt
 settings-keyboard-switch-source = Invoerbron wisselen
 settings-keyboard-add-source = Invoerbron toevoegen
-settings-keyboard-add-source-search = Talen, indelingen en invoermethoden zoeken
-settings-keyboard-input-method = Invoermethode
-settings-keyboard-add-source-no-match = Niets gevonden voor “{ $query }”
-settings-keyboard-cancel = Annuleren
-settings-keyboard-add = Toevoegen
 settings-keyboard-typing = Typen
 settings-keyboard-repeat = Toetsherhaling
-settings-keyboard-repeat-description = Als je een toets ingedrukt houdt, wordt die steeds opnieuw getypt
 settings-keyboard-repeat-delay = Vertraging vóór herhalen
-settings-keyboard-repeat-delay-shorter = Korter
-settings-keyboard-repeat-delay-longer = Langer
 settings-keyboard-repeat-speed = Herhaalsnelheid
-settings-keyboard-repeat-speed-slower = Langzamer
-settings-keyboard-repeat-speed-faster = Sneller
 settings-keyboard-caps-lock = Caps Lock-toets
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Omwisselen met Esc
 settings-keyboard-caps-lock-nothing = Niets
-settings-keyboard-caps-lock-custom = Aangepast
 settings-keyboard-lock-notices = Caps Lock en Num Lock tonen
-settings-keyboard-lock-notices-description = Toont kort op het scherm wanneer een van beide aan- of uitgaat
 settings-keyboard-dictation-on = Aan
 settings-keyboard-dictation-off = Uit
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Indrukken
 settings-keyboard-copilot-open-app = Een app openen
 settings-keyboard-copilot-nothing = Niets
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = Nog geen app gekozen
-settings-keyboard-copilot-change = Wijzigen
-settings-keyboard-copilot-choose = Kiezen
 settings-keyboard-copilot-hold = Vasthouden om te dicteren
-settings-keyboard-copilot-hold-description = Houd de toets ingedrukt en praat om te typen wat je zegt
-settings-keyboard-copilot-hold-off = Werkt zodra dicteren aan staat
-settings-keyboard-copilot-choose-app = Een app kiezen
-settings-keyboard-copilot-choose-app-description = Als je op de Copilot-toets drukt, wordt deze app geopend.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Werkbladen
 settings-shortcuts-category-screenshots = Schermafbeeldingen
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Standaard herstellen
-settings-shortcuts-apps = Sneltoetsen van apps
-settings-shortcuts-apps-description = Aangevraagd door apps, en werken ook als de app niet op de voorgrond staat
 settings-shortcuts-no-match = Geen sneltoetsen gevonden voor “{ $query }”
-settings-shortcuts-change = Sneltoets voor { $name } wijzigen
 settings-shortcuts-or = of
 settings-shortcuts-not-set = Niet ingesteld
 settings-shortcuts-press-keys = Druk op de toetsen die je wilt gebruiken
 settings-shortcuts-needs-modifier = Voeg Ctrl, Alt of Super toe, zodat de sneltoets het typen niet hindert.
 settings-shortcuts-record-description = Druk op de nieuwe sneltoets. Backspace schakelt hem uit, Esc annuleert.
 settings-shortcuts-record-taken = Deze sneltoets wordt al gebruikt voor “{ $name }”. Als je hem vervangt, wordt hij daar uitgeschakeld.
-settings-shortcuts-try-another = Andere proberen
 settings-shortcuts-replace = Vervangen
 settings-shortcuts-cancel = Annuleren
 settings-shortcuts-custom = Eigen sneltoetsen
-settings-shortcuts-custom-description = Voer een opdracht uit of open een app met een sneltoets
 settings-shortcuts-untitled = Naamloos
 settings-shortcuts-add = Sneltoets toevoegen
 settings-shortcuts-edit = Sneltoets bewerken
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Toevoegen
 
 settings-dictation-title = Dicteren
 settings-dictation-not-installed = Dicteren is niet geïnstalleerd op deze computer
-settings-dictation-hold = Houd { $keys } ingedrukt om te dicteren
-settings-dictation-needs-shortcut = Uit totdat er een sneltoets is ingesteld
-settings-dictation-copilot-key = de Copilot-toets
 settings-dictation-shortcut = Sneltoets
-settings-dictation-shortcut-own = Eigen sneltoets
 settings-dictation-shortcut-another = Andere sneltoets…
 settings-dictation-shortcut-off = Uit
 settings-dictation-language = Taal
-settings-dictation-language-automatic = Automatisch
 settings-dictation-language-automatic-current = Automatisch ({ $language })
-settings-dictation-language-description = Automatisch volgt de toetsenbordindeling waarmee je typt
 settings-dictation-language-unavailable = { $language } is niet beschikbaar op deze computer
 settings-dictation-engine = Spraakherkenning
 settings-dictation-engine-automatic = Automatisch
-settings-dictation-engine-description = { $engine } herkent { $language }
-settings-dictation-engine-graphics-card = { $engine } herkent { $language } op de grafische kaart
 settings-dictation-models = Spraakmodellen
 settings-dictation-credits = Bronvermelding
 settings-dictation-credit = { $credit }. Licentie: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Aanwijzersnelheid
 settings-mouse-slower = Langzamer
 settings-mouse-faster = Sneller
 settings-mouse-acceleration = Muisversnelling
-settings-mouse-acceleration-description = De aanwijzer gaat verder als je de muis snel beweegt
 settings-mouse-natural-scrolling = Natuurlijk scrollen
-settings-mouse-natural-scrolling-description = Scrollen verplaatst de inhoud in plaats van de weergave
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Aanwijzersnelheid van touchpad
 settings-mouse-touchpad-scroll-speed = Scrollsnelheid
-settings-mouse-touchpad-scroll-speed-label = Scrollsnelheid van touchpad
 settings-mouse-touchpad-tap = Tikken om te klikken
-settings-mouse-touchpad-natural-scrolling = Natuurlijk scrollen op touchpad
-settings-mouse-touchpad-natural-scrolling-description = De inhoud beweegt in dezelfde richting als je vingers
 settings-mouse-touchpad-scroll-with = Scrollen met
 settings-mouse-touchpad-two-fingers = Twee vingers
 settings-mouse-touchpad-scroll-edge = Rand
 settings-mouse-touchpad-secondary-click = Secundaire klik
 settings-mouse-touchpad-click-corner = Hoek
 settings-mouse-touchpad-disable-typing = Uitschakelen tijdens typen
-settings-mouse-touchpad-disable-typing-description = Zodat de aanwijzer niet verspringt terwijl je typt

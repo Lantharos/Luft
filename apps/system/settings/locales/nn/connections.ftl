@@ -286,7 +286,6 @@ settings-bluetooth-details = Einingsdetaljar
 settings-bluetooth-connected = Tilkopla
 settings-bluetooth-connected-battery = Tilkopla · batteri { $battery }
 settings-bluetooth-connecting = Koplar til
-settings-bluetooth-disconnecting = Koplar frå
 settings-bluetooth-pairing = Parar
 settings-bluetooth-forget-confirm = Gløyme «{ $name }»?
     .description = Du må pare eininga på nytt før du kan bruke ho med denne datamaskinen.

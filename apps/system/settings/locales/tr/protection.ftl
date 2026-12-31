@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = İptal
-settings-protection-close = Kapat
 settings-protection-restart = Yeniden başlat
 settings-protection-remove = Kaldır
 settings-protection-turn-on = Aç
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekranın kapanması
 settings-privacy-screen-off-never = Hiçbir zaman
 settings-privacy-lock-when-off = Ekran kapanınca kilitle
 settings-privacy-lock-after = Kilitleme süresi
-settings-privacy-lock-after-hint = Ekran kapandıktan sonra ne kadar beklenecek
 settings-privacy-lock-immediately = Hemen
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Uygulama erişimi
-settings-privacy-location-services = Konum hizmetleri
-settings-privacy-location-services-hint = Uygulamaların haritalar, hava durumu ve saat dilimleri için konumunuzu bulmasını sağlar
 settings-privacy-camera-allow = Uygulamaların kamerayı kullanmasına izin ver
 settings-privacy-microphone-allow = Uygulamaların mikrofonu kullanmasına izin ver
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Dosya geçmişi
 settings-privacy-remember-files = Son kullanılan dosyaları hatırla
 settings-privacy-keep-history = Geçmişin tutulma süresi
 settings-privacy-keep-forever = Süresiz
-settings-privacy-clear-history = Geçmişi temizle
 settings-privacy-clear = Temizle
 settings-privacy-clear-title = Dosya geçmişi temizlensin mi?
 settings-privacy-clear-description = Uygulamalar son açtığınız dosyaları artık göstermez. Dosyalar oldukları yerde kalır.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Uygulamalar son açtığınız dosyaları a
 settings-privacy-cleanup = Çöp kutusu ve geçici dosyalar
 settings-privacy-empty-trash = Çöp kutusunu otomatik olarak boşalt
 settings-privacy-delete-temp = Geçici dosyaları otomatik olarak sil
-settings-privacy-delete-temp-hint = Geçici klasörlerdeki, son zamanlarda hiçbir şeyin kullanmadığı dosyalarınız
 settings-privacy-delete-after = Silme süresi
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Korumalar
 settings-security-protected = Cihazınız korunuyor
 settings-security-could-be-safer = Cihazınız daha güvenli olabilir
 settings-security-not-encrypted-description = Diski şifrelenmemiş, bu yüzden onu çıkaran herkes dosyalarınızı okuyabilir.
-settings-security-firmware-ready-description = Donanımınız için üretici yazılımı güncellemeleri Güncellemeler sayfasında hazır.
 settings-security-encrypted-secure-boot = Diskiniz şifreli ve Secure Boot bilgisayarın nasıl başladığını denetliyor.
 settings-security-encrypted = Diskiniz şifreli.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Bu bilgisayarı yalnızca güvenilir yazılımlar başlatabilir
 settings-security-chip = Güvenlik çipi
 settings-security-chip-description = Anahtarları güvende tutar ve bilgisayarın nasıl başladığını denetler
-settings-firmware-updates-ready = Üretici yazılımı güncellemeleri hazır
-settings-firmware-updates-count = { $count ->
-    [one] Güncellemeler sayfasında donanımınız için { $count } güncelleme var
-   *[other] Güncellemeler sayfasında donanımınız için { $count } güncelleme var
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = İmzalı başlatma
-settings-security-signed-startup-on = Önyükleme menüsü ve sistem bu bilgisayar için imzalandı
 settings-security-signed-startup-purpose = Bilgisayarın yalnızca onun için imzalanmış yazılımlarla başlamasına izin verir
-settings-security-signed-startup-restart = Yeniden başlattıktan sonra kullanılmaya başlar
 settings-security-try-again = Yeniden dene
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Oyunlar bu bilgisayarın nasıl
 settings-security-key-steps-remove = Yeniden başlattığınızda anahtarları kaldırın
 settings-security-key-steps-remove-description = Yeniden başlattıktan sonra mavi bir ekran anahtarların kaldırılmasını sorar. Bu ekran yalnızca 10 saniye bekler, bu yüzden görünür görünmez herhangi bir tuşa basın.
 settings-security-key-enter = Enter
-settings-security-key-code = Kod { $code }
 settings-security-key-steps-remove-missed = Kaçırırsanız bilgisayarınız her zamanki gibi başlar ve burada yeniden deneyebilirsiniz.
 settings-security-later = Daha sonra
 settings-security-restart-now = Şimdi yeniden başlat
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Cihaz şifreleme
-settings-encryption-not-encrypted = Kapalı
 settings-encryption-starts-differently = Bu bilgisayar artık farklı başlıyor
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Diğer sürücüler
-settings-encryption-drives-hint = Diğer sürücüleri ve USB bellekleri Diskler’de şifreleyin
 settings-encryption-drive-encrypting = Bir sürücü şifreleniyor, { $percent } tamamlandı
 settings-encryption-drive-encrypting-paused = Bir sürücü şifreleniyor, { $percent } noktasında duraklatıldı
 settings-encryption-drive-decrypting = Bir sürücünün şifresi çözülüyor, { $percent } tamamlandı

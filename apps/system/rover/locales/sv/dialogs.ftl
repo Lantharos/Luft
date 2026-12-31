@@ -2,13 +2,11 @@ rover-closing-title = Rover arbetar fortfarande
 rover-closing-description = Filer kopieras, flyttas eller raderas fortfarande. Om du stänger nu avbryts arbetet mitt i.
 rover-closing-close = Stäng ändå
 rover-closing-keep = Håll öppet
-rover-compress-title-one = Komprimera ”{ $name }”
 rover-compress-title = { $count ->
     [one] Komprimera { $count } objekt
    *[other] Komprimera { $count } objekt
 }
 rover-compress-name = Arkivnamn
-rover-compress-format = Format
 rover-compress-zip-hint = Öppnas på alla datorer.
 rover-compress-tar-hint = Mindre och snabbare, för Linux och andra Unix-system.
 rover-compress-confirm = Komprimera
@@ -22,8 +20,6 @@ rover-conflict-existing = Finns redan här
 rover-conflict-moving = Flyttas
 rover-conflict-copying = Kopieras
 rover-conflict-in = I { $folder }
-rover-conflict-size = Storlek
-rover-conflict-modified = Ändrad
 rover-conflict-modified-unknown = Okänt
 rover-conflict-apply-to-all = Gör så vid alla konflikter
 rover-conflict-stop = Stoppa
@@ -36,9 +32,7 @@ rover-look-title = { $count ->
     [one] Ikon för { $count } mapp
    *[other] Ikon för { $count } mappar
 }
-rover-look-color = Färg
 rover-look-color-default = Standard
-rover-look-icon = Ikon
 rover-look-reset = Återställ
 rover-look-save = Spara
 rover-ask-title = Logga in
@@ -51,13 +45,9 @@ rover-ask-password = Lösenord
 rover-ask-remember = Kom ihåg lösenordet
 rover-connect-title = Anslut till server
 rover-connect-address = Serveradress
-rover-connect-address-example = sftp://example.com eller smb://server/share
-rover-connect-protocol = Ansluter med { $protocol }
-rover-connect-protocols = SFTP, Windows-delningar (SMB), FTP, WebDAV eller NFS
 rover-connect-keep = Behåll i sidofältet
 rover-connect-recent = Senaste
 rover-connect-nearby = På det här nätverket
-rover-connect-looking = Söker efter servrar
 rover-connect-forget = Glöm { $address }
 rover-connect = Anslut
 rover-delete-forever-title = { $count ->
@@ -330,19 +320,15 @@ rover-decrypt-title = { $count ->
 }
 rover-change-lock-title = Lösenord och nycklar för { $name }
 rover-change-password-set = Lösenord
-rover-change-password-none = Inget lösenord
 rover-change-password = Ändra lösenord
 rover-change-password-add = Lägg till lösenord
-rover-change-password-remove = Ta bort
 rover-change-save = Spara
 rover-share-title = Dela en krypterad kopia av { $name }
-rover-share-with = Lås med
 rover-share-password = Ett lösenord
 rover-share-person = Deras nyckel
 rover-share-person-field = Deras age-nyckel
 rover-share-my-key = Din nyckel
 rover-share-save = Spara kopia
-rover-share-saved = Krypterad kopia sparad
 rover-my-key-title = Din krypteringsnyckel
 rover-my-key-description = Andra krypterar filer med den här nyckeln för att dela dem med dig.
 rover-my-key-copy = Kopiera

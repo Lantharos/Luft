@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Idduplika l-iskrins
-settings-display-mirror-description = Juri l-istess stampa fuq kull skrin
 settings-display-mirrored = Skrins duplikati
-settings-display-apply-failed = Dawn is-settings ma ħadmux. Ipprova tqassim ieħor.
 settings-display-reset = Irrisettja
 settings-display-apply = Applika
 settings-display-arrangement-main = { $name }, skrin prinċipali
 settings-display-use = Uża dan l-iskrin
 settings-display-main = Skrin prinċipali
-settings-display-main-description = It-taskbar u t-twieqi l-ġodda jidhru hawn
 settings-display-resolution-title = Riżoluzzjoni
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Rata ta’ aġġornament
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Taskbar tal-mess
-settings-display-touch-taskbar-description = Turi taskbar daqs is-swaba' u l-pinen fuq dan l-iskrin
 settings-display-variable-refresh = Rata ta’ aġġornament varjabbli
 settings-display-variable-refresh-description = Iħalli lill-iskrin isegwi l-frame rate tal-logħob fuq skrin sħiħ, għal moviment aktar bla xkiel
 settings-display-variable-refresh-off = Mitfija
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Sħana
 
 ## Sound
 
-settings-sound-output-device = Apparat tal-output
-settings-sound-input-device = Apparat tal-input
-settings-sound-output-connection = Konnessjoni tal-output
-settings-sound-input-connection = Konnessjoni tal-input
 settings-sound-volume = Volum
 settings-sound-mute = Itfi l-ħoss: { $name }
 settings-sound-unmute = Ixgħel il-ħoss: { $name }
@@ -67,24 +59,12 @@ settings-sound-louder = Ippermetti aktar minn 100%
 settings-sound-louder-description = Il-ħoss jista’ jitgħawweġ f’volum għoli
 settings-sound-input-level = Livell tal-input
 settings-sound-apps = Volum tal-apps
-settings-sound-apps-playing = { $count ->
-    [one] { $count } app qed iddoqq il-ħoss
-    [two] { $count } apps qed idoqqu l-ħoss
-    [few] { $count } apps qed idoqqu l-ħoss
-    [many] { $count } app qed iddoqq il-ħoss
-   *[other] { $count } app qed iddoqq il-ħoss
-}
 settings-sound-app-output = Doqq { $app } fuq
 settings-sound-profiles = Profili tal-apparati
-settings-sound-profiles-description = Kif jintuża kull apparat tal-ħoss, bħal stereo jew surround
-settings-sound-profile-label = Kif jintuża { $device }
-settings-sound-profile-off = Mitfi
 
 ## System sounds
 
 settings-sound-system = Ħsejjes tas-sistema
-settings-sound-system-description = Ħsejjes għan-notifiki, l-apparati u avvenimenti oħra
-settings-sound-system-volume = Volum tal-ħsejjes tas-sistema
 settings-sound-kind-notifications = Notifiki
     .description = Jieqfu waqt Tiddisturbax, il-logħob u l-qsim tal-iskrin
     .preview = Doqq il-ħoss tan-notifiki
@@ -221,7 +201,6 @@ settings-power-backlight-high = Għoli
 
 settings-power-screen-off = Itfi l-iskrin wara
 settings-power-dim = Naqqas id-dawl meta ma jintużax
-settings-power-dim-description = Inaqqas il-luminożità ftit qabel ma jintefa l-iskrin
 settings-power-suspend-plugged-in = Sospensjoni meta mqabbad mal-elettriku
 settings-power-suspend-inactive = Sospensjoni meta ma jintużax
 settings-power-suspend-battery = Sospensjoni fuq il-batterija
@@ -233,7 +212,6 @@ settings-power-button-nothing = Xejn
 ## Keyboard
 
 settings-keyboard-sources = Sorsi tal-input
-settings-keyboard-sources-description = L-ewwel wieħed jintuża awtomatikament. Aqleb bejniethom waqt li tittajpja.
 settings-keyboard-source-edit = Editja f’Keyboards
 settings-keyboard-source-up = Ċaqlaq ’il fuq
 settings-keyboard-source-down = Ċaqlaq ’l isfel
@@ -248,27 +226,15 @@ settings-keyboard-own-open = Iftaħ Keyboards
 settings-keyboard-own-open-description = Editja t-tqassim u l-metodi tal-input li għamilt
 settings-keyboard-switch-source = Aqleb is-sors tal-input
 settings-keyboard-add-source = Żid sors tal-input
-settings-keyboard-add-source-search = Fittex lingwi, tqassim u metodi tal-input
-settings-keyboard-input-method = Metodu tal-input
-settings-keyboard-add-source-no-match = Xejn ma jaqbel ma’ “{ $query }”
-settings-keyboard-cancel = Ikkanċella
-settings-keyboard-add = Żid
 settings-keyboard-typing = Ittajpjar
 settings-keyboard-repeat = Ripetizzjoni tat-tasti
-settings-keyboard-repeat-description = Meta żżomm tast magħfus, jibqa’ jittajpjah
 settings-keyboard-repeat-delay = Dewmien qabel ir-ripetizzjoni
-settings-keyboard-repeat-delay-shorter = Iqsar
-settings-keyboard-repeat-delay-longer = Itwal
 settings-keyboard-repeat-speed = Veloċità tar-ripetizzjoni
-settings-keyboard-repeat-speed-slower = Aktar bil-mod
-settings-keyboard-repeat-speed-faster = Aktar malajr
 settings-keyboard-caps-lock = Tast Caps Lock
 settings-keyboard-caps-lock-escape = Escape
 settings-keyboard-caps-lock-swap-escape = Aqleb ma’ Escape
 settings-keyboard-caps-lock-nothing = Xejn
-settings-keyboard-caps-lock-custom = Personalizzat
 settings-keyboard-lock-notices = Uri Caps Lock u Num Lock
-settings-keyboard-lock-notices-description = Juri fuq l-iskrin għal ftit meta xi wieħed minnhom jinxtegħel jew jintefa
 settings-keyboard-dictation-on = Mixgħula
 settings-keyboard-dictation-off = Mitfija
 
@@ -279,14 +245,7 @@ settings-keyboard-copilot-press = Għafsa
 settings-keyboard-copilot-open-app = Iftaħ app
 settings-keyboard-copilot-nothing = Xejn
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = L-ebda app magħżula s’issa
-settings-keyboard-copilot-change = Ibdel
-settings-keyboard-copilot-choose = Agħżel
 settings-keyboard-copilot-hold = Żomm biex tiddetta
-settings-keyboard-copilot-hold-description = Żomm it-tast u tkellem biex tittajpja dak li tgħid
-settings-keyboard-copilot-hold-off = Jaħdem ladarba d-dettatura tkun mixgħula
-settings-keyboard-copilot-choose-app = Agħżel app
-settings-keyboard-copilot-choose-app-description = Meta tagħfas it-tast Copilot, tinfetaħ din l-app.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -345,21 +304,16 @@ settings-shortcuts-category-workspaces = Spazji tax-xogħol
 settings-shortcuts-category-screenshots = Screenshots
 settings-shortcuts-category-media = Midja
 settings-shortcuts-reset = Irrisettja għad-default
-settings-shortcuts-apps = Shortcuts tal-apps
-settings-shortcuts-apps-description = Dawk li talbu l-apps, li jaħdmu anke meta l-app ma tkunx quddiem
 settings-shortcuts-no-match = L-ebda shortcut ma jaqbel ma’ “{ $query }”
-settings-shortcuts-change = Ibdel ix-shortcut għal { $name }
 settings-shortcuts-or = jew
 settings-shortcuts-not-set = Mhux issettjat
 settings-shortcuts-press-keys = Agħfas it-tasti li trid
 settings-shortcuts-needs-modifier = Żid Ctrl, Alt jew Super biex ix-shortcut ma jfixkilx l-ittajpjar.
 settings-shortcuts-record-description = Agħfas ix-shortcut il-ġdid. Backspace jitfih, Escape jikkanċella.
 settings-shortcuts-record-taken = Dan ix-shortcut diġà jintuża għal “{ $name }”. Jekk tissostitwih, jintefa hemmhekk.
-settings-shortcuts-try-another = Ipprova ieħor
 settings-shortcuts-replace = Issostitwixxi
 settings-shortcuts-cancel = Ikkanċella
 settings-shortcuts-custom = Shortcuts personalizzati
-settings-shortcuts-custom-description = Ħaddem kmand jew iftaħ app b’kombinazzjoni ta’ tasti
 settings-shortcuts-untitled = Mingħajr isem
 settings-shortcuts-add = Żid shortcut
 settings-shortcuts-edit = Editja x-shortcut
@@ -375,22 +329,14 @@ settings-shortcuts-add-button = Żid
 
 settings-dictation-title = Dettatura
 settings-dictation-not-installed = Id-dettatura mhix installata f’dan il-kompjuter
-settings-dictation-hold = Żomm { $keys } biex tiddetta
-settings-dictation-needs-shortcut = Mitfija sakemm ikollha shortcut
-settings-dictation-copilot-key = it-tast Copilot
 settings-dictation-shortcut = Shortcut
-settings-dictation-shortcut-own = Shortcut tiegħi
 settings-dictation-shortcut-another = Shortcut ieħor…
 settings-dictation-shortcut-off = Mitfija
 settings-dictation-language = Lingwa
-settings-dictation-language-automatic = Awtomatika
 settings-dictation-language-automatic-current = Awtomatika ({ $language })
-settings-dictation-language-description = Awtomatika ssegwi t-tqassim tat-tastiera li qed tittajpja bih
 settings-dictation-language-unavailable = Mhux disponibbli f’dan il-kompjuter: { $language }
 settings-dictation-engine = Għarfien tad-diskors
 settings-dictation-engine-automatic = Awtomatiku
-settings-dictation-engine-description = { $engine } jagħraf { $language }
-settings-dictation-engine-graphics-card = { $engine } jagħraf { $language } fuq il-karta grafika
 settings-dictation-models = Mudelli tad-diskors
 settings-dictation-credits = Krediti
 settings-dictation-credit = { $credit }. Liċenzjat taħt { $licence }.
@@ -419,20 +365,13 @@ settings-mouse-speed = Veloċità tal-pointer
 settings-mouse-slower = Aktar bil-mod
 settings-mouse-faster = Aktar malajr
 settings-mouse-acceleration = Aċċelerazzjoni tal-maws
-settings-mouse-acceleration-description = Il-pointer imur aktar ’il bogħod meta ċċaqlaq il-maws malajr
 settings-mouse-natural-scrolling = Scrolling naturali
-settings-mouse-natural-scrolling-description = L-iscrolling iċaqlaq il-kontenut minflok il-veduta
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Veloċità tal-pointer tat-touchpad
 settings-mouse-touchpad-scroll-speed = Veloċità tal-iscrolling
-settings-mouse-touchpad-scroll-speed-label = Veloċità tal-iscrolling tat-touchpad
 settings-mouse-touchpad-tap = Tap biex tikklikkja
-settings-mouse-touchpad-natural-scrolling = Scrolling naturali tat-touchpad
-settings-mouse-touchpad-natural-scrolling-description = Il-kontenut jiċċaqlaq fl-istess direzzjoni tas-swaba’
 settings-mouse-touchpad-scroll-with = Scrolling permezz ta’
 settings-mouse-touchpad-two-fingers = Żewġ swaba’
 settings-mouse-touchpad-scroll-edge = Xifer
 settings-mouse-touchpad-secondary-click = Klikk sekondarju
 settings-mouse-touchpad-click-corner = Kantuniera
 settings-mouse-touchpad-disable-typing = Itfi waqt l-ittajpjar
-settings-mouse-touchpad-disable-typing-description = Biex il-pointer ma jaqbiżx waqt li tittajpja

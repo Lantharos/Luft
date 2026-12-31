@@ -21,21 +21,13 @@ settings-datetime-next-month = Mês seguinte
 settings-datetime-hour = Hora
 settings-datetime-minute = Minuto
 settings-datetime-day-period = Manhã ou tarde
-settings-datetime-increase = Aumentar { $label }
-settings-datetime-decrease = Diminuir { $label }
 settings-datetime-set-failed = Não foi possível alterar a data e a hora.
-settings-datetime-cancel = Cancelar
 settings-datetime-set = Definir
-settings-datetime-zone-search = Pesquisar uma cidade ou um país
-settings-datetime-zones = Fusos horários
 settings-datetime-utc = Tempo Universal Coordenado
-settings-datetime-zone-no-match = Nenhum local corresponde
-settings-datetime-zone-failed = Não foi possível alterar o fuso horário.
 
 ## Users
 
 settings-users-picture = Alterar a imagem
-settings-users-picture-edit = Editar
 settings-users-name = Nome
 settings-users-administrator = Administrador
 settings-users-standard = Conta padrão
@@ -68,10 +60,6 @@ settings-users-password-too-simple = É demasiado simples. Torne-a mais longa ou
 settings-users-password-rejected = Esta palavra-passe não foi aceite. Experimente outra.
 settings-users-fingerprints = Impressões digitais
 settings-users-fingerprint-add = Adicionar uma impressão digital
-settings-users-fingerprint-add-description = Inicie sessão e desbloqueie com o dedo em vez de escrever a palavra-passe
-settings-users-fingerprint-choose = Escolha o dedo que quer adicionar.
-settings-users-finger = Dedo
-settings-users-fingerprint-start = Começar
 settings-users-fingerprint-another = Escolher outro dedo
 settings-users-fingerprint-remove = Remover { $finger }
 settings-users-fingerprint-remove-title = Remover esta impressão digital?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Cada pessoa vê a sua imagem de fundo
 settings-login-wallpaper-own = A de cada pessoa
 settings-login-wallpaper-shared = Igual para todos
 settings-login-picture = Imagem
-settings-login-picture-description = Mostrada por trás do ecrã de início de sessão
-settings-login-picture-change = Alterar
 settings-login-people = Pessoas
 settings-login-show-people = Mostrar pessoas no ecrã de início de sessão
 settings-login-show-people-on = Para iniciar sessão, escolhe-se uma conta numa lista
 settings-login-show-people-off = Para iniciar sessão, cada pessoa escreve o nome de utilizador
-settings-login-person-hidden = Escreve o nome de utilizador para iniciar sessão
 settings-login-show-person = Mostrar { $name }
-settings-login-signing-in = Início de sessão
 settings-login-session = Sessão predefinida
-settings-login-session-description = Utilizada, a menos que alguém escolha outra
 settings-login-session-automatic = Automática
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Concluído
 
 ## About
 
-settings-about-device-name = Nome do dispositivo
 settings-about-rename = Mudar o nome
 settings-about-rename-title = Mudar o nome deste dispositivo
-settings-about-rename-description = Os outros dispositivos próximos veem este nome.
 settings-about-cancel = Cancelar
 settings-about-processor = Processador
 settings-about-graphics = Gráficos
@@ -198,7 +179,6 @@ settings-about-done = Concluído
 ## Language & Region
 
 settings-region-language = Idioma
-settings-region-language-description = O Kestrel e as aplicações do Luft utilizam-no de imediato
 settings-region-language-next-sign-in = As aplicações já abertas mudam depois de reiniciarem; o ecrã de início de sessão, depois de terminar sessão
 settings-region-formats-language = Igual ao idioma
 settings-region-formats = Formatos

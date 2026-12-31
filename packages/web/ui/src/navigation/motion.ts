@@ -1,5 +1,4 @@
 import { Duration, Role } from '@luft/motion';
-import { createContext } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { motionPreference } from '../motion/preference';
 
@@ -8,11 +7,6 @@ type Way = 'deeper' | 'shallower' | 'below' | 'above';
 export interface Place {
 	order: number;
 	depth: number;
-}
-
-interface Visit {
-	key: string;
-	scroll: number;
 }
 
 const MOST_GHOSTS = 2;
@@ -47,8 +41,7 @@ export class PageMotion {
 	#entering: Animation | null = null;
 	#arriving: { way: Way; scroll: number } | null = null;
 	#place: Place | null = null;
-	#trail: Visit[] = [];
-	#settling = false;
+	#trail: number[] = [];
 	#restoring: (() => void) | null = null;
 
 	layer: Attachment<HTMLElement> = (layer) => {
@@ -77,47 +70,12 @@ export class PageMotion {
 		this.#place = place;
 		const way = from && wayBetween(from, place);
 		if (!way) return;
-		this.#settle();
 		let scroll = 0;
-		if (way === 'deeper') this.#trail.push({ key: `${from.depth}`, scroll: this.#scroller?.scrollTop ?? 0 });
-		else if (way === 'shallower') scroll = this.#trail.splice(place.depth).at(0)?.scroll ?? 0;
+		if (way === 'deeper') this.#trail.push(this.#scroller?.scrollTop ?? 0);
+		else if (way === 'shallower') scroll = this.#trail.splice(place.depth).at(0) ?? 0;
 		else this.#trail = [];
-		if (this.#page) this.#leave(this.#page, this.#page.cloneNode(true) as HTMLElement, way);
+		if (this.#page) this.#leave(this.#page, way);
 		this.#arriving = { way, scroll };
-	}
-
-	open(key: string): void {
-		const page = this.#page;
-		if (this.#settling || !page) {
-			this.#trail.push({ key, scroll: 0 });
-			return;
-		}
-		this.#settle();
-		const back = this.#trail.at(-2)?.key === key;
-		const way = back ? 'shallower' : 'deeper';
-		this.#leave(page, page.cloneNode(true) as HTMLElement, way);
-		if (back) this.#scroll(this.#trail.pop()!.scroll);
-		else {
-			this.#trail.push({ key, scroll: this.#scroller?.scrollTop ?? 0 });
-			this.#scroll(0);
-		}
-		this.#enter(page, way);
-	}
-
-	close(content: HTMLElement): void {
-		const page = this.#page;
-		if (this.#settling || !page) return;
-		this.#settle();
-		const shell = page.cloneNode(false) as HTMLElement;
-		shell.append(content.cloneNode(true));
-		this.#leave(page, shell, 'shallower', content);
-		this.#scroll(this.#trail.pop()?.scroll ?? 0);
-		this.#enter(page, 'shallower');
-	}
-
-	#settle() {
-		this.#settling = true;
-		queueMicrotask(() => (this.#settling = false));
 	}
 
 	#scroll(top: number) {
@@ -141,19 +99,20 @@ export class PageMotion {
 		this.#restoring = stop;
 	}
 
-	#leave(page: HTMLElement, ghost: HTMLElement, way: Way, from: HTMLElement = page) {
+	#leave(page: HTMLElement, way: Way) {
 		const layer = this.#layer;
 		const preference = motionPreference();
 		if (!layer || preference === 'off') return;
+		const ghost = page.cloneNode(true) as HTMLElement;
 		const { transform, opacity } = getComputedStyle(page);
 		const shift = new DOMMatrixReadOnly(transform);
-		const at = from.getBoundingClientRect();
+		const at = page.getBoundingClientRect();
 		const box = layer.getBoundingClientRect();
 		ghost.inert = true;
 		Object.assign(ghost.style, { position: 'absolute', top: `${at.top - shift.m42 - box.top}px`, left: `${at.left - shift.m41 - box.left}px`, width: `${at.width}px`, margin: '0' });
 		while (layer.childElementCount >= MOST_GHOSTS) layer.firstElementChild!.remove();
 		layer.append(ghost);
-		keepScroll(from, from === page ? ghost : ghost.firstElementChild!);
+		keepScroll(page, ghost);
 		const full = preference === 'full';
 		const timing = full ? travel(way) : Role.leave;
 		const frames: Keyframe[] = full
@@ -184,5 +143,3 @@ export class PageMotion {
 		entering.addEventListener('cancel', release, { once: true });
 	}
 }
-
-export const [pageMotion, providePageMotion] = createContext<PageMotion>();

@@ -9,6 +9,8 @@ mod injected;
 mod locations;
 mod replaced;
 
+pub use locations::is_luft_location;
+
 use std::os::fd::{BorrowedFd, OwnedFd};
 use std::path::{Path, PathBuf};
 
@@ -44,7 +46,7 @@ impl Program {
 /// one that crashed.
 pub fn is_installed_at(path: &Path) -> bool {
     image::image_path(path)
-        .is_some_and(|path| locations::is_luft_location(&path) && image::is_image_path(&path))
+        .is_some_and(|path| is_luft_location(&path) && image::is_image_path(&path))
         || development::built(path)
 }
 

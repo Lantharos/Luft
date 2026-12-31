@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Zrcadlit displeje
-settings-display-mirror-description = Na všech displejích se zobrazuje stejný obraz
 settings-display-mirrored = Zrcadlené displeje
-settings-display-apply-failed = Toto nastavení nefungovalo. Zkuste jiné uspořádání.
 settings-display-reset = Obnovit
 settings-display-apply = Použít
 settings-display-arrangement-main = { $name }, hlavní displej
 settings-display-use = Používat tento displej
 settings-display-main = Hlavní displej
-settings-display-main-description = Zobrazuje se tu hlavní panel a nová okna
 settings-display-resolution-title = Rozlišení
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Obnovovací frekvence
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Dotykový hlavní panel
-settings-display-touch-taskbar-description = Zobrazí na této obrazovce hlavní panel uzpůsobený prstům a perům
 settings-display-variable-refresh = Proměnlivá obnovovací frekvence
 settings-display-variable-refresh-description = Displej se přizpůsobí snímkové frekvenci her na celé obrazovce, takže pohyb je plynulejší
 settings-display-variable-refresh-off = Vypnuto
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Teplota barev
 
 ## Sound
 
-settings-sound-output-device = Výstupní zařízení
-settings-sound-input-device = Vstupní zařízení
-settings-sound-output-connection = Výstupní připojení
-settings-sound-input-connection = Vstupní připojení
 settings-sound-volume = Hlasitost
 settings-sound-mute = Ztlumit: { $name }
 settings-sound-unmute = Zrušit ztlumení: { $name }
@@ -67,23 +59,12 @@ settings-sound-louder = Povolit hlasitost nad 100 %
 settings-sound-louder-description = Při vyšší hlasitosti může být zvuk zkreslený
 settings-sound-input-level = Úroveň vstupu
 settings-sound-apps = Hlasitost aplikací
-settings-sound-apps-playing = { $count ->
-    [one] Zvuk přehrává { $count } aplikace
-    [few] Zvuk přehrávají { $count } aplikace
-    [many] Zvuk přehrává { $count } aplikace
-   *[other] Zvuk přehrává { $count } aplikací
-}
 settings-sound-app-output = Výstup pro { $app }
 settings-sound-profiles = Profily zařízení
-settings-sound-profiles-description = Jak se každé zvukové zařízení používá, například stereo nebo prostorový zvuk
-settings-sound-profile-label = Použití zařízení { $device }
-settings-sound-profile-off = Vypnuto
 
 ## System sounds
 
 settings-sound-system = Systémové zvuky
-settings-sound-system-description = Zvuky oznámení, zařízení a dalších událostí
-settings-sound-system-volume = Hlasitost systémových zvuků
 settings-sound-kind-notifications = Oznámení
     .description = Ztlumeno při režimu Nerušit, hraní her a sdílení obrazovky
     .preview = Přehrát zvuk oznámení
@@ -215,7 +196,6 @@ settings-power-backlight-high = Vysoké
 
 settings-power-screen-off = Vypnout obrazovku po nečinnosti
 settings-power-dim = Ztlumit při nečinnosti
-settings-power-dim-description = Krátce před vypnutím obrazovky sníží jas
 settings-power-suspend-plugged-in = Uspat při napájení ze sítě
 settings-power-suspend-inactive = Uspat při nečinnosti
 settings-power-suspend-battery = Uspat na baterii
@@ -227,7 +207,6 @@ settings-power-button-nothing = Nedělat nic
 ## Keyboard
 
 settings-keyboard-sources = Vstupní zdroje
-settings-keyboard-sources-description = Ve výchozím stavu se používá první z nich. Při psaní mezi nimi můžete přepínat.
 settings-keyboard-source-edit = Upravit v aplikaci Keyboards
 settings-keyboard-source-up = Posunout nahoru
 settings-keyboard-source-down = Posunout dolů
@@ -242,27 +221,15 @@ settings-keyboard-own-open = Otevřít Keyboards
 settings-keyboard-own-open-description = Upravte rozložení a metody zadávání, které jste vytvořili
 settings-keyboard-switch-source = Přepnout vstupní zdroj
 settings-keyboard-add-source = Přidat vstupní zdroj
-settings-keyboard-add-source-search = Hledat jazyky, rozložení a metody zadávání
-settings-keyboard-input-method = Metoda zadávání
-settings-keyboard-add-source-no-match = Výrazu „{ $query }“ nic neodpovídá
-settings-keyboard-cancel = Zrušit
-settings-keyboard-add = Přidat
 settings-keyboard-typing = Psaní
 settings-keyboard-repeat = Opakování kláves
-settings-keyboard-repeat-description = Podržená klávesa se píše znovu a znovu
 settings-keyboard-repeat-delay = Prodleva před opakováním
-settings-keyboard-repeat-delay-shorter = Kratší
-settings-keyboard-repeat-delay-longer = Delší
 settings-keyboard-repeat-speed = Rychlost opakování
-settings-keyboard-repeat-speed-slower = Pomalejší
-settings-keyboard-repeat-speed-faster = Rychlejší
 settings-keyboard-caps-lock = Klávesa Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Prohodit s Esc
 settings-keyboard-caps-lock-nothing = Nic
-settings-keyboard-caps-lock-custom = Vlastní
 settings-keyboard-lock-notices = Zobrazovat Caps Lock a Num Lock
-settings-keyboard-lock-notices-description = Při zapnutí nebo vypnutí se krátce zobrazí na obrazovce
 settings-keyboard-dictation-on = Zapnuto
 settings-keyboard-dictation-off = Vypnuto
 
@@ -273,14 +240,7 @@ settings-keyboard-copilot-press = Stisk
 settings-keyboard-copilot-open-app = Otevřít aplikaci
 settings-keyboard-copilot-nothing = Nic
 settings-keyboard-copilot-app = Aplikace
-settings-keyboard-copilot-no-app = Zatím není vybraná žádná aplikace
-settings-keyboard-copilot-change = Změnit
-settings-keyboard-copilot-choose = Vybrat
 settings-keyboard-copilot-hold = Podržením diktovat
-settings-keyboard-copilot-hold-description = Podržte klávesu a mluvte, napíše se to, co řeknete
-settings-keyboard-copilot-hold-off = Funguje, když je zapnuté diktování
-settings-keyboard-copilot-choose-app = Vyberte aplikaci
-settings-keyboard-copilot-choose-app-description = Stisknutím klávesy Copilot se otevře.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -339,21 +299,16 @@ settings-shortcuts-category-workspaces = Pracovní prostory
 settings-shortcuts-category-screenshots = Snímky obrazovky
 settings-shortcuts-category-media = Média
 settings-shortcuts-reset = Obnovit výchozí
-settings-shortcuts-apps = Zkratky aplikací
-settings-shortcuts-apps-description = Zkratky, o které aplikace požádaly a které fungují, i když aplikace není v popředí
 settings-shortcuts-no-match = Výrazu „{ $query }“ neodpovídá žádná zkratka
-settings-shortcuts-change = Změnit zkratku pro { $name }
 settings-shortcuts-or = nebo
 settings-shortcuts-not-set = Nenastaveno
 settings-shortcuts-press-keys = Stiskněte požadované klávesy
 settings-shortcuts-needs-modifier = Přidejte Ctrl, Alt nebo Super, aby zkratka nepřekážela při psaní.
 settings-shortcuts-record-description = Stiskněte novou zkratku. Backspace ji vypne, Esc zruší změnu.
 settings-shortcuts-record-taken = Tato zkratka se už používá pro „{ $name }“. Nahrazením se tam vypne.
-settings-shortcuts-try-another = Zkusit jinou
 settings-shortcuts-replace = Nahradit
 settings-shortcuts-cancel = Zrušit
 settings-shortcuts-custom = Vlastní zkratky
-settings-shortcuts-custom-description = Spuštění příkazu nebo otevření aplikace kombinací kláves
 settings-shortcuts-untitled = Bez názvu
 settings-shortcuts-add = Přidat zkratku
 settings-shortcuts-edit = Upravit zkratku
@@ -369,22 +324,14 @@ settings-shortcuts-add-button = Přidat
 
 settings-dictation-title = Diktování
 settings-dictation-not-installed = Diktování není v tomto počítači nainstalované
-settings-dictation-hold = Pro diktování podržte { $keys }
-settings-dictation-needs-shortcut = Vypnuto, dokud nemá zkratku
-settings-dictation-copilot-key = klávesu Copilot
 settings-dictation-shortcut = Zkratka
-settings-dictation-shortcut-own = Vlastní zkratka
 settings-dictation-shortcut-another = Jiná zkratka…
 settings-dictation-shortcut-off = Vypnuto
 settings-dictation-language = Jazyk
-settings-dictation-language-automatic = Automaticky
 settings-dictation-language-automatic-current = Automaticky ({ $language })
-settings-dictation-language-description = Automatický jazyk se řídí rozložením klávesnice, kterým píšete
 settings-dictation-language-unavailable = Jazyk { $language } není v tomto počítači k dispozici
 settings-dictation-engine = Rozpoznávání řeči
 settings-dictation-engine-automatic = Automaticky
-settings-dictation-engine-description = { $engine } rozpoznává jazyk { $language }
-settings-dictation-engine-graphics-card = { $engine } rozpoznává jazyk { $language } na grafické kartě
 settings-dictation-models = Řečové modely
 settings-dictation-credits = Autoři
 settings-dictation-credit = { $credit }. Licence: { $licence }.
@@ -413,20 +360,13 @@ settings-mouse-speed = Rychlost ukazatele
 settings-mouse-slower = Pomalejší
 settings-mouse-faster = Rychlejší
 settings-mouse-acceleration = Akcelerace myši
-settings-mouse-acceleration-description = Při rychlém pohybu myší se ukazatel posune dál
 settings-mouse-natural-scrolling = Přirozené posouvání
-settings-mouse-natural-scrolling-description = Posouváním se pohybuje obsah místo zobrazení
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Rychlost ukazatele touchpadu
 settings-mouse-touchpad-scroll-speed = Rychlost posouvání
-settings-mouse-touchpad-scroll-speed-label = Rychlost posouvání touchpadem
 settings-mouse-touchpad-tap = Klepnutí jako kliknutí
-settings-mouse-touchpad-natural-scrolling = Přirozené posouvání touchpadem
-settings-mouse-touchpad-natural-scrolling-description = Obsah se pohybuje stejným směrem jako prsty
 settings-mouse-touchpad-scroll-with = Posouvat
 settings-mouse-touchpad-two-fingers = Dvěma prsty
 settings-mouse-touchpad-scroll-edge = Okrajem
 settings-mouse-touchpad-secondary-click = Sekundární kliknutí
 settings-mouse-touchpad-click-corner = Rohem
 settings-mouse-touchpad-disable-typing = Vypnout při psaní
-settings-mouse-touchpad-disable-typing-description = Aby ukazatel při psaní neposkakoval

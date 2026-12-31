@@ -286,7 +286,6 @@ settings-bluetooth-details = Seadme üksikasjad
 settings-bluetooth-connected = Ühendatud
 settings-bluetooth-connected-battery = Ühendatud · aku { $battery }
 settings-bluetooth-connecting = Ühendamine
-settings-bluetooth-disconnecting = Ühenduse katkestamine
 settings-bluetooth-pairing = Sidumine
 settings-bluetooth-forget-confirm = Kas unustada „{ $name }“?
     .description = Selle arvutiga kasutamiseks tuleb seade uuesti siduda.

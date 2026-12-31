@@ -360,16 +360,13 @@ settings-post-public = { $network } is a public network
 settings-post-make-home = Make it a home network
 settings-post-name = Name
     .description = What other devices call this computer
-settings-post-rename = Rename
 settings-post-folder = Save received files in
 # Where received files go unless another folder is chosen: the Downloads folder
 settings-post-folder-default = Downloads
-settings-post-folder-change = Change
 settings-post-folder-downloads = Use Downloads
 settings-post-devices = Your devices
 # $device is a device's name
 settings-post-remove = Remove { $device }
-settings-post-add = Add a device
 settings-post-add-open = Add a device…
 # $name is what other devices call this computer, such as "Mara's Laptop"
 settings-post-pair = Add a device
@@ -379,8 +376,6 @@ settings-post-copy-text = Put text from your devices on the clipboard
 settings-post-copy-picture = Put a single picture someone sends on the clipboard too
 settings-post-localsend = Other devices need LocalSend on the same network.
 settings-post-localsend-link = Get LocalSend
-settings-post-cancel = Cancel
-settings-post-save = Save
 
 ## Network: VPN
 
@@ -460,7 +455,6 @@ settings-bluetooth-connected = Connected
 # $battery is the device's battery level, like "80%"
 settings-bluetooth-connected-battery = Connected · { $battery } battery
 settings-bluetooth-connecting = Connecting
-settings-bluetooth-disconnecting = Disconnecting
 settings-bluetooth-pairing = Pairing
 # $name is the device's name
 settings-bluetooth-forget-confirm = Forget “{ $name }”?

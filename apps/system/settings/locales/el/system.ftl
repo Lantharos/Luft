@@ -21,21 +21,13 @@ settings-datetime-next-month = Επόμενος μήνας
 settings-datetime-hour = Ώρα
 settings-datetime-minute = Λεπτό
 settings-datetime-day-period = Πρωί ή απόγευμα
-settings-datetime-increase = Αύξηση: { $label }
-settings-datetime-decrease = Μείωση: { $label }
 settings-datetime-set-failed = Δεν ήταν δυνατή η αλλαγή της ημερομηνίας και της ώρας.
-settings-datetime-cancel = Ακύρωση
 settings-datetime-set = Ορισμός
-settings-datetime-zone-search = Αναζήτηση πόλης ή χώρας
-settings-datetime-zones = Ζώνες ώρας
 settings-datetime-utc = Συντονισμένη Παγκόσμια Ώρα
-settings-datetime-zone-no-match = Δεν βρέθηκαν μέρη
-settings-datetime-zone-failed = Δεν ήταν δυνατή η αλλαγή της ζώνης ώρας.
 
 ## Users
 
 settings-users-picture = Αλλαγή της εικόνας σας
-settings-users-picture-edit = Επεξεργασία
 settings-users-name = Όνομα
 settings-users-administrator = Διαχειριστής
 settings-users-standard = Τυπικός λογαριασμός
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Είναι πολύ απλός. Κάντε 
 settings-users-password-rejected = Αυτός ο κωδικός πρόσβασης δεν έγινε δεκτός. Δοκιμάστε έναν άλλο.
 settings-users-fingerprints = Δακτυλικά αποτυπώματα
 settings-users-fingerprint-add = Προσθήκη δακτυλικού αποτυπώματος
-settings-users-fingerprint-add-description = Σύνδεση και ξεκλείδωμα με το δάχτυλό σας αντί για πληκτρολόγηση του κωδικού πρόσβασης
-settings-users-fingerprint-choose = Επιλέξτε ποιο δάχτυλο θα προσθέσετε.
-settings-users-finger = Δάχτυλο
-settings-users-fingerprint-start = Έναρξη
 settings-users-fingerprint-another = Επιλογή άλλου δαχτύλου
 settings-users-fingerprint-remove = Αφαίρεση: { $finger }
 settings-users-fingerprint-remove-title = Αφαίρεση αυτού του δακτυλικού αποτυπώματος;
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Ο καθένας βλέπει τη �
 settings-login-wallpaper-own = Η δική τους
 settings-login-wallpaper-shared = Ίδια για όλους
 settings-login-picture = Εικόνα
-settings-login-picture-description = Εμφανίζεται πίσω από την οθόνη σύνδεσης
-settings-login-picture-change = Αλλαγή
 settings-login-people = Άτομα
 settings-login-show-people = Εμφάνιση ατόμων στην οθόνη σύνδεσης
 settings-login-show-people-on = Για σύνδεση επιλέγετε λογαριασμό από μια λίστα
 settings-login-show-people-off = Για σύνδεση ο καθένας πληκτρολογεί το όνομα χρήστη του
-settings-login-person-hidden = Πληκτρολογεί το όνομα χρήστη για να συνδεθεί
 settings-login-show-person = Εμφάνιση: { $name }
-settings-login-signing-in = Σύνδεση
 settings-login-session = Προεπιλεγμένη περίοδος λειτουργίας
-settings-login-session-description = Χρησιμοποιείται εκτός αν κάποιος επιλέξει άλλη
 settings-login-session-automatic = Αυτόματα
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Τέλος
 
 ## About
 
-settings-about-device-name = Όνομα συσκευής
 settings-about-rename = Μετονομασία
 settings-about-rename-title = Μετονομασία αυτής της συσκευής
-settings-about-rename-description = Οι άλλες συσκευές κοντά σας βλέπουν αυτό το όνομα.
 settings-about-cancel = Ακύρωση
 settings-about-processor = Επεξεργαστής
 settings-about-graphics = Γραφικά
@@ -198,7 +179,6 @@ settings-about-done = Τέλος
 ## Language & Region
 
 settings-region-language = Γλώσσα
-settings-region-language-description = Το Kestrel και οι εφαρμογές του Luft τη χρησιμοποιούν αμέσως
 settings-region-language-next-sign-in = Οι εφαρμογές που είναι ήδη ανοιχτές αλλάζουν μετά από επανεκκίνησή τους, η οθόνη σύνδεσης μετά την αποσύνδεσή σας
 settings-region-formats-language = Ίδιες με τη γλώσσα
 settings-region-formats = Μορφές

@@ -21,21 +21,13 @@ settings-datetime-next-month = Следећи месец
 settings-datetime-hour = Сат
 settings-datetime-minute = Минут
 settings-datetime-day-period = Пре или после подне
-settings-datetime-increase = { $label }: повећај
-settings-datetime-decrease = { $label }: смањи
 settings-datetime-set-failed = Датум и време нису могли да се промене.
-settings-datetime-cancel = Откажи
 settings-datetime-set = Подеси
-settings-datetime-zone-search = Потражите град или државу
-settings-datetime-zones = Временске зоне
 settings-datetime-utc = Координисано универзално време
-settings-datetime-zone-no-match = Нема одговарајућих места
-settings-datetime-zone-failed = Временска зона није могла да се промени.
 
 ## Users
 
 settings-users-picture = Промени слику
-settings-users-picture-edit = Уреди
 settings-users-name = Име
 settings-users-administrator = Администратор
 settings-users-standard = Стандардни налог
@@ -69,10 +61,6 @@ settings-users-password-too-simple = Ова лозинка је превише �
 settings-users-password-rejected = Ова лозинка није прихваћена. Пробајте другу.
 settings-users-fingerprints = Отисци прстију
 settings-users-fingerprint-add = Додај отисак прста
-settings-users-fingerprint-add-description = Пријавите се и откључајте прстом уместо да уносите лозинку
-settings-users-fingerprint-choose = Изаберите прст који желите да додате.
-settings-users-finger = Прст
-settings-users-fingerprint-start = Почни
 settings-users-fingerprint-another = Изабери други прст
 settings-users-fingerprint-remove = Уклони: { $finger }
 settings-users-fingerprint-remove-title = Уклонити овај отисак прста?
@@ -88,17 +76,12 @@ settings-login-wallpaper-own-description = Свако види своју поз
 settings-login-wallpaper-own = Своја
 settings-login-wallpaper-shared = Иста за све
 settings-login-picture = Слика
-settings-login-picture-description = Приказује се иза екрана за пријаву
-settings-login-picture-change = Промени
 settings-login-people = Корисници
 settings-login-show-people = Прикажи кориснике на екрану за пријаву
 settings-login-show-people-on = За пријаву се налог бира са листе
 settings-login-show-people-off = Свако за пријаву уноси своје корисничко име
-settings-login-person-hidden = За пријаву уноси корисничко име
 settings-login-show-person = Прикажи корисника { $name }
-settings-login-signing-in = Пријављивање
 settings-login-session = Подразумевана сесија
-settings-login-session-description = Користи се ако неко не изабере другу
 settings-login-session-automatic = Аутоматски
 
 ## Updates
@@ -165,10 +148,8 @@ settings-updates-done = Готово
 
 ## About
 
-settings-about-device-name = Назив уређаја
 settings-about-rename = Преименуј
 settings-about-rename-title = Преименујте овај уређај
-settings-about-rename-description = Други уређаји у близини виде овај назив.
 settings-about-cancel = Откажи
 settings-about-processor = Процесор
 settings-about-graphics = Графика
@@ -200,7 +181,6 @@ settings-about-done = Готово
 ## Language & Region
 
 settings-region-language = Језик
-settings-region-language-description = Kestrel и апликације система Luft га одмах користе
 settings-region-language-next-sign-in = Већ отворене апликације прелазе на њега након поновног покретања, а екран за пријаву након одјаве
 settings-region-formats-language = Исто као језик
 settings-region-formats = Формати

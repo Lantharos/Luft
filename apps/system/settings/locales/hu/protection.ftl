@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Mégse
-settings-protection-close = Bezárás
 settings-protection-restart = Újraindítás
 settings-protection-remove = Eltávolítás
 settings-protection-turn-on = Bekapcsolás
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Képernyő kikapcsolása
 settings-privacy-screen-off-never = Soha
 settings-privacy-lock-when-off = Képernyő zárolása kikapcsoláskor
 settings-privacy-lock-after = Zárolás ennyi idő után
-settings-privacy-lock-after-hint = Mennyi ideig várjon a képernyő kikapcsolása után
 settings-privacy-lock-immediately = Azonnal
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Alkalmazások hozzáférése
-settings-privacy-location-services = Helymeghatározás
-settings-privacy-location-services-hint = Az alkalmazások megtudhatják, hol tartózkodik, például térképekhez, időjáráshoz és időzónákhoz
 settings-privacy-camera-allow = Kamerahasználat engedélyezése az alkalmazásoknak
 settings-privacy-microphone-allow = Mikrofonhasználat engedélyezése az alkalmazásoknak
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Fájlelőzmények
 settings-privacy-remember-files = Legutóbb használt fájlok megjegyzése
 settings-privacy-keep-history = Előzmények megőrzése
 settings-privacy-keep-forever = Mindig
-settings-privacy-clear-history = Előzmények törlése
 settings-privacy-clear = Törlés
 settings-privacy-clear-title = Törli a fájlelőzményeket?
 settings-privacy-clear-description = Az alkalmazások többé nem jelenítik meg a legutóbb megnyitott fájlokat. Maguk a fájlok a helyükön maradnak.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Az alkalmazások többé nem jelenítik meg
 settings-privacy-cleanup = Lomtár és ideiglenes fájlok
 settings-privacy-empty-trash = Lomtár automatikus ürítése
 settings-privacy-delete-temp = Ideiglenes fájlok automatikus törlése
-settings-privacy-delete-temp-hint = Az ideiglenes mappákban lévő saját fájlok, amelyeket mostanában semmi sem használt
 settings-privacy-delete-after = Törlés ennyi idő után
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Védelmek
 settings-security-protected = Az eszköz védett
 settings-security-could-be-safer = Az eszköz lehetne biztonságosabb
 settings-security-not-encrypted-description = A lemeze nincs titkosítva, így bárki, aki kiveszi, elolvashatja a fájlokat.
-settings-security-firmware-ready-description = A hardverhez firmware-frissítések várnak a Frissítések oldalon.
 settings-security-encrypted-secure-boot = A lemez titkosítva van, és a Secure Boot ellenőrzi a rendszerindítást.
 settings-security-encrypted = A lemez titkosítva van.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Csak megbízható szoftver indíthatja el ezt a számítógépet
 settings-security-chip = Biztonsági chip
 settings-security-chip-description = Biztonságban tartja a kulcsokat, és ellenőrzi a számítógép indítását
-settings-firmware-updates-ready = Firmware-frissítések érhetők el
-settings-firmware-updates-count = { $count ->
-    [one] { $count } frissítés a hardverhez a Frissítések oldalon
-   *[other] { $count } frissítés a hardverhez a Frissítések oldalon
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Aláírt rendszerindítás
-settings-security-signed-startup-on = A rendszerindító menü és a rendszer ehhez a számítógéphez van aláírva
 settings-security-signed-startup-purpose = Csak az ehhez a számítógéphez aláírt szoftver indíthatja el
-settings-security-signed-startup-restart = Az újraindítás után lép életbe
 settings-security-try-again = Újra
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = A játékok ellenőrizhetik, ho
 settings-security-key-steps-remove = Kulcsok eltávolítása újraindításkor
 settings-security-key-steps-remove-description = Újraindítás után egy kék képernyő rákérdez a kulcsok eltávolítására. Csak 10 másodpercig vár, ezért amint megjelenik, nyomjon meg egy billentyűt.
 settings-security-key-enter = Enter
-settings-security-key-code = Kód: { $code }
 settings-security-key-steps-remove-missed = Ha lemarad róla, a számítógép a szokásos módon indul el, és itt újra megpróbálhatja.
 settings-security-later = Később
 settings-security-restart-now = Újraindítás most
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Eszköztitkosítás
-settings-encryption-not-encrypted = Kikapcsolva
 settings-encryption-starts-differently = A számítógép most másképp indul
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Más meghajtók
-settings-encryption-drives-hint = Más meghajtók és pendrive-ok titkosítása a Lemezek alkalmazásban
 settings-encryption-drive-encrypting = Meghajtó titkosítása, { $percent } kész
 settings-encryption-drive-encrypting-paused = Meghajtó titkosítása szüneteltetve, { $percent } kész
 settings-encryption-drive-decrypting = Meghajtó visszafejtése, { $percent } kész

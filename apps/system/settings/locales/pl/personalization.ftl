@@ -74,12 +74,10 @@ settings-board = Tablica
 settings-board-description = Naciśnij dwukrotnie Super lub przesuń w górę czterema palcami, aby ułożyć okna obszaru roboczego obok siebie
 settings-see-through = Przezroczyste okna
 settings-see-through-description = Pulpit prześwituje przez okna tych aplikacji. Możesz to też włączyć z menu paska tytułu okna.
-settings-see-through-app = Przezroczyste: { $app }
 settings-see-through-add = Dodaj aplikację
 settings-see-through-add-title = Uczyń aplikację przezroczystą
 settings-see-through-amount = Stopień przezroczystości
 settings-see-through-text = Zachowaj pełny tekst
-settings-see-through-text-description = Przezroczyste staje się tylko tło okna
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Pełny
 settings-accessibility-motion-reduced = Ograniczony
 settings-accessibility-motion-off = Wyłączony
 settings-accessibility-cursor-size = Rozmiar kursora
-settings-accessibility-typing = Pisanie
 settings-accessibility-osk = Klawiatura ekranowa
 settings-accessibility-typing-assist = Wspomaganie pisania
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Wyłączone
-    [one] Włączone: { $count }
-    [few] Włączone: { $count }
-    [many] Włączone: { $count }
-   *[other] Włączone: { $count }
-}
 settings-accessibility-sticky-keys = Klawisze trwałe
 settings-accessibility-slow-keys = Klawisze powolne
-settings-accessibility-slow-keys-delay = Opóźnienie klawiszy powolnych
 settings-accessibility-bounce-keys = Klawisze odbijane
-settings-accessibility-bounce-keys-delay = Opóźnienie klawiszy odbijanych
 settings-accessibility-pointing = Wskazywanie
 settings-accessibility-mouse-keys = Klawisze myszy
 settings-accessibility-dwell = Kliknięcie przez zatrzymanie wskaźnika

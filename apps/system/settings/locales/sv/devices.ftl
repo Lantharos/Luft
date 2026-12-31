@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Spegla skärmar
-settings-display-mirror-description = Visar samma bild på alla skärmar
 settings-display-mirrored = Speglade skärmar
-settings-display-apply-failed = De här inställningarna fungerade inte. Prova en annan konfiguration.
 settings-display-reset = Återställ
 settings-display-apply = Tillämpa
 settings-display-arrangement-main = { $name }, huvudskärm
 settings-display-use = Använd den här skärmen
 settings-display-main = Huvudskärm
-settings-display-main-description = Aktivitetsfältet och nya fönster visas här
 settings-display-resolution-title = Upplösning
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Uppdateringsfrekvens
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Aktivitetsfält för pekskärm
-settings-display-touch-taskbar-description = Visar ett aktivitetsfält anpassat för fingrar och pennor på den här skärmen
 settings-display-variable-refresh = Variabel uppdateringsfrekvens
 settings-display-variable-refresh-description = Jämnare rörelser i spel i helskärm
 settings-display-variable-refresh-off = Av
@@ -27,7 +23,6 @@ settings-display-orientation-landscape = Liggande
 settings-display-orientation-portrait-right = Stående åt höger
 settings-display-orientation-portrait-left = Stående åt vänster
 settings-display-orientation-landscape-flipped = Liggande, vänd
-settings-display-more = Fler skärminställningar
 
 ## Display brightness
 
@@ -53,11 +48,6 @@ settings-display-night-light-warmth = Värme
 
 ## Sound
 
-settings-sound-output-device = Utgångsenhet
-settings-sound-input-device = Ingångsenhet
-settings-sound-output-connection = Utgångsanslutning
-settings-sound-input-connection = Ingångsanslutning
-settings-sound-connection-undetected = { $name } (inget har upptäckts)
 settings-sound-volume = Volym
 settings-sound-mute = Stäng av ljudet för { $name }
 settings-sound-unmute = Slå på ljudet för { $name }
@@ -69,25 +59,15 @@ settings-sound-louder = Tillåt volym över 100 %
 settings-sound-louder-description = Ljudet kan bli förvrängt vid höga volymer
 settings-sound-input-level = Ingångsnivå
 settings-sound-apps = Appvolymer
-settings-sound-apps-playing = { $count ->
-    [one] { $count } app spelar upp ljud
-   *[other] { $count } appar spelar upp ljud
-}
 settings-sound-app-output = Spela upp { $app } på
 settings-sound-profiles = Enhetsprofiler
-settings-sound-profiles-description = Hur varje ljudenhet används, till exempel stereo eller surround
-settings-sound-profile-label = Hur { $device } används
-settings-sound-profile-off = Av
 
 ## System sounds
 
 settings-sound-system = Systemljud
-settings-sound-system-description = Ljud för notiser, enheter och andra händelser
 settings-sound-system-on = På
 settings-sound-system-off = Av
-settings-sound-system-volume = Volym för systemljud
 settings-sound-notification-apps = Notisljud per app
-settings-sound-notification-apps-description = I automatiskt läge spelas inget ljud upp när appen spelar ett eget ljud
 settings-sound-app-automatic = Automatiskt
 settings-sound-app-luft = Lufts ljud
 settings-sound-app-own = Appens eget
@@ -114,14 +94,12 @@ settings-sound-kind-keyboard = Tangentljud
     .description = Varje tangent på skärmtangentbordet
     .preview = Spela upp ett tangentljud
 settings-sound-custom = Egna ljud
-settings-sound-custom-description = Använd egna ljudfiler för valfritt ljud
 settings-sound-custom-count = { $count ->
     [one] { $count } ljud ersatt
    *[other] { $count } ljud ersatta
 }
 settings-sound-kind-feedback = Vardagsljud
 settings-sound-kind-alerts = Varningsljud
-settings-sound-set = Ljuduppsättning
 settings-sound-set-folder = Använd en mapp med ljud
 settings-sound-set-folder-description = En fil med samma namn som ett ljud ersätter ljudet, till exempel message-new-instant.ogg. Övriga ljud använder Lufts standardljud.
 settings-sound-set-choose = Välj mapp
@@ -131,9 +109,7 @@ settings-sound-set-used = { $count ->
 }
 settings-sound-set-skipped = Det gick inte att använda { $files }.
 settings-sound-reset-all = Återställ alla
-settings-sound-default = Lufts ljud
 settings-sound-choose = Välj
-settings-sound-choose-label = Välj en fil för { $sound }
 settings-sound-play = Spela upp { $sound }
 settings-sound-reset = Återgå till Lufts ljud för { $sound }
 settings-sound-name-notification = Notis
@@ -256,7 +232,6 @@ settings-power-backlight-high = Hög
 
 settings-power-screen-off = Stäng av skärmen efter
 settings-power-dim = Dämpa vid inaktivitet
-settings-power-dim-description = Sänker ljusstyrkan strax innan skärmen stängs av
 settings-power-suspend-plugged-in = Vila när laddaren är ansluten
 settings-power-suspend-inactive = Vila vid inaktivitet
 settings-power-suspend-battery = Vila vid batteridrift
@@ -268,7 +243,6 @@ settings-power-button-nothing = Gör ingenting
 ## Keyboard
 
 settings-keyboard-sources = Inmatningskällor
-settings-keyboard-sources-description = Den första används som standard. Växla mellan dem medan du skriver.
 settings-keyboard-source-edit = Redigera i Keyboards
 settings-keyboard-source-up = Flytta upp
 settings-keyboard-source-down = Flytta ned
@@ -283,27 +257,15 @@ settings-keyboard-own-open = Öppna Keyboards
 settings-keyboard-own-open-description = Redigera layouterna och inmatningsmetoderna du har skapat
 settings-keyboard-switch-source = Växla inmatningskälla
 settings-keyboard-add-source = Lägg till en inmatningskälla
-settings-keyboard-add-source-search = Sök bland språk, layouter och inmatningsmetoder
-settings-keyboard-input-method = Inmatningsmetod
-settings-keyboard-add-source-no-match = Inget matchar ”{ $query }”
-settings-keyboard-cancel = Avbryt
-settings-keyboard-add = Lägg till
 settings-keyboard-typing = Skrivning
 settings-keyboard-repeat = Tangentupprepning
-settings-keyboard-repeat-description = När du håller ned en tangent skrivs tecknet om och om igen
 settings-keyboard-repeat-delay = Fördröjning före upprepning
-settings-keyboard-repeat-delay-shorter = Kortare
-settings-keyboard-repeat-delay-longer = Längre
 settings-keyboard-repeat-speed = Upprepningshastighet
-settings-keyboard-repeat-speed-slower = Långsammare
-settings-keyboard-repeat-speed-faster = Snabbare
 settings-keyboard-caps-lock = Caps Lock-tangenten
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Byt plats med Esc
 settings-keyboard-caps-lock-nothing = Ingenting
-settings-keyboard-caps-lock-custom = Anpassad
 settings-keyboard-lock-notices = Visa Caps Lock och Num Lock
-settings-keyboard-lock-notices-description = Visas en kort stund på skärmen när någon av dem slås på eller av
 settings-keyboard-dictation-on = På
 settings-keyboard-dictation-off = Av
 
@@ -315,14 +277,7 @@ settings-keyboard-copilot-open-gust = Öppna Start
 settings-keyboard-copilot-open-app = Öppna en app
 settings-keyboard-copilot-nothing = Ingenting
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = Ingen app vald än
-settings-keyboard-copilot-change = Ändra
-settings-keyboard-copilot-choose = Välj
 settings-keyboard-copilot-hold = Håll ned för att diktera
-settings-keyboard-copilot-hold-description = Håll ned tangenten och prata för att skriva det du säger
-settings-keyboard-copilot-hold-off = Fungerar när diktering är på
-settings-keyboard-copilot-choose-app = Välj en app
-settings-keyboard-copilot-choose-app-description = Appen öppnas när du trycker på Copilot-tangenten.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -381,22 +336,16 @@ settings-shortcuts-category-workspaces = Arbetsytor
 settings-shortcuts-category-screenshots = Skärmbilder
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Återställ till standard
-settings-shortcuts-apps = Appars kortkommandon
-settings-shortcuts-apps-description = Sådana som appar har bett om och som fungerar även när appen inte är i förgrunden
-settings-shortcuts-extensions = Tillägg
 settings-shortcuts-no-match = Inga kortkommandon matchar ”{ $query }”
-settings-shortcuts-change = Ändra kortkommando för { $name }
 settings-shortcuts-or = eller
 settings-shortcuts-not-set = Inte angivet
 settings-shortcuts-press-keys = Tryck på tangenterna du vill använda
 settings-shortcuts-needs-modifier = Lägg till Ctrl, Alt eller Super så att kortkommandot inte stör när du skriver.
 settings-shortcuts-record-description = Tryck på tangenterna för det nya kortkommandot. Backsteg stänger av det och Esc avbryter.
 settings-shortcuts-record-taken = Kortkommandot används redan för ”{ $name }”. Om du ersätter det stängs det av där.
-settings-shortcuts-try-another = Prova ett annat
 settings-shortcuts-replace = Ersätt
 settings-shortcuts-cancel = Avbryt
 settings-shortcuts-custom = Egna kortkommandon
-settings-shortcuts-custom-description = Kör ett kommando eller öppna en app med en tangentkombination
 settings-shortcuts-untitled = Namnlöst
 settings-shortcuts-add = Lägg till kortkommando
 settings-shortcuts-add-open = Lägg till kortkommando…
@@ -413,22 +362,14 @@ settings-shortcuts-add-button = Lägg till
 
 settings-dictation-title = Diktering
 settings-dictation-not-installed = Diktering är inte installerat på den här datorn
-settings-dictation-hold = Håll ned { $keys } för att diktera
-settings-dictation-needs-shortcut = Av tills ett kortkommando har valts
-settings-dictation-copilot-key = Copilot-tangenten
 settings-dictation-shortcut = Kortkommando
-settings-dictation-shortcut-own = Eget kortkommando
 settings-dictation-shortcut-another = Ett annat kortkommando …
 settings-dictation-shortcut-off = Av
 settings-dictation-language = Språk
-settings-dictation-language-automatic = Automatiskt
 settings-dictation-language-automatic-current = Automatiskt ({ $language })
-settings-dictation-language-description = Automatiskt följer tangentbordslayouten du skriver med
 settings-dictation-language-unavailable = Språket { $language } är inte tillgängligt på den här datorn
 settings-dictation-engine = Taligenkännare
 settings-dictation-engine-automatic = Automatiskt
-settings-dictation-engine-description = { $engine } känner igen { $language }
-settings-dictation-engine-graphics-card = { $engine } känner igen { $language } på grafikkortet
 settings-dictation-models = Talmodeller
 settings-dictation-credits = Erkännanden
 settings-dictation-credit = { $credit }. Licensierad under { $licence }.
@@ -457,37 +398,25 @@ settings-mouse-speed = Pekarhastighet
 settings-mouse-slower = Långsammare
 settings-mouse-faster = Snabbare
 settings-mouse-acceleration = Musacceleration
-settings-mouse-acceleration-description = Pekaren rör sig längre när du flyttar musen snabbt
 settings-mouse-natural-scrolling = Naturlig rullning
-settings-mouse-natural-scrolling-description = Rullningen flyttar innehållet i stället för vyn
 settings-mouse-touchpad = Styrplatta
-settings-mouse-touchpad-speed = Pekarhastighet för styrplattan
 settings-mouse-touchpad-scroll-speed = Rullningshastighet
-settings-mouse-touchpad-scroll-speed-label = Rullningshastighet för styrplattan
 settings-mouse-touchpad-tap = Tryck för att klicka
-settings-mouse-touchpad-natural-scrolling = Naturlig rullning på styrplattan
-settings-mouse-touchpad-natural-scrolling-description = Innehållet rör sig åt samma håll som fingrarna
 settings-mouse-touchpad-scroll-with = Rulla med
 settings-mouse-touchpad-two-fingers = Två fingrar
 settings-mouse-touchpad-scroll-edge = Kanten
 settings-mouse-touchpad-secondary-click = Sekundärklick
 settings-mouse-touchpad-click-corner = Hörnet
 settings-mouse-touchpad-disable-typing = Stäng av medan du skriver
-settings-mouse-touchpad-disable-typing-description = Så att pekaren inte hoppar medan du skriver
 settings-pen-hand = Skrivhand
-settings-pen-hand-left = Vänster
-settings-pen-hand-right = Höger
 settings-pen-tip-feel = Motstånd vid pennspetsen
 settings-pen-eraser-feel = Motstånd vid suddet
 settings-pen-feel-soft = Mjuk
 settings-pen-feel-firm = Fast
 settings-pen-buttons = Knappar
 settings-pen-upper-button = Övre sidoknapp
-settings-pen-upper-button-description = Sidoknappen längst från spetsen
 settings-pen-lower-button = Nedre sidoknapp
-settings-pen-lower-button-description = Sidoknappen närmast spetsen
 settings-pen-eraser = Suddgummi
-settings-pen-eraser-description = Pennans andra ände eller dess suddknapp
 settings-pen-eraser-erases = Suddar
 settings-pen-action-description = Vad som händer när du håller den nedtryckt
 settings-pen-action-right = Högerklick
@@ -503,25 +432,15 @@ settings-pen-action-keys = Tryck på tangenter
 settings-pen-action-nothing = Ingenting
 settings-pen-action-keys-unset = Inga tangenter valda
 settings-pen-keys-description = Tryck på tangenterna som knappen ska skicka. Esc tar dig tillbaka.
-settings-pen-back = Tillbaka
 settings-pen-cancel = Avbryt
 settings-pen-battery = Batteri
 settings-pen-battery-charging = Laddar
-settings-pen-tablets = Ritplattor
-settings-pen-tablet-description = Skärmen som ritplattan ritar på
 settings-pen-tablet-all-displays = Alla skärmar
 settings-pen-tablet-proportions = Behåll proportionerna
 settings-pen-tablet-proportions-description = Lämnar en del av ritplattan oanvänd så att cirklar förblir runda på skärmen
-settings-pen-tablet-choose = { $name }
-settings-pen-tablet-choose-description = Välj skärmen som ritplattan ritar på
 settings-printers-add = Lägg till en skrivare
 settings-printers-add-open = Lägg till en skrivare…
-settings-printers-available = På det här nätverket
 settings-printers-default = Standard
-settings-printers-waiting = { $count ->
-    [one] 1 dokument väntar
-   *[other] { $count } dokument väntar
-}
 settings-printers-status-ready = Redo
 settings-printers-status-printing = Skriver ut
 settings-printers-status-paused = Pausad
@@ -535,14 +454,10 @@ settings-printers-status-no-toner = Slut på toner
 settings-printers-status-low-toner = Lite toner kvar
 settings-printers-status-cover-open = Ett lock är öppet
 settings-printers-status-cant-print = Kan inte skriva ut det som skickas
-settings-printers-by-usb = Ansluten via USB
-settings-printers-on-network = På ditt nätverk
-settings-printers-found-nearby = Hittad på ditt nätverk och konfigurerad automatiskt
 settings-printers-supplies = Bläck och toner
 settings-printers-supply-some = En del kvar
 settings-printers-supply-unknown = Okänt
 settings-printers-queue = Väntar på utskrift
-settings-printers-queue-empty = Ingenting väntar
 settings-printers-job-untitled = Namnlöst dokument
 settings-printers-job-printing = Skriver ut
 settings-printers-job-waiting = Väntar
@@ -556,29 +471,15 @@ settings-printers-sides-short = Kortsida
 settings-printers-color = Färg
 settings-printers-color-color = Färg
 settings-printers-color-gray = Svartvitt
-settings-printers-make-default-description = Appar väljer den här skrivaren först
 settings-printers-test-page = Skriv ut en testsida
 settings-printers-test-page-sent = Testsidan har skickats
 settings-printers-remove = Ta bort skrivare
 settings-printers-remove-confirm = Ta bort { $name }?
 settings-printers-remove-confirm-description = Utskrifter som väntar på skrivaren avbryts. Du kan lägga till den igen senare.
-settings-printers-add-dialog-description = Skrivare som hittats via USB och på nätverket
 settings-printers-searching = Söker efter skrivare…
 settings-printers-none-found = Inga andra skrivare hittades. Kontrollera att skrivaren är på och ansluten eller skriv dess adress.
-settings-printers-by-address = Ange en adress
-settings-printers-by-address-detail = För en skrivare på ett annat nätverk eller en som inte kan hittas
 settings-printers-address = Adress
-settings-printers-address-description = Skrivarens IP-adress eller värdnamn, eller en fullständig ipp://-adress. Den måste kunna skriva ut utan drivrutin, som de flesta skrivare sedan 2012.
 settings-printers-add-button = Lägg till
-settings-printers-adding = Konfigurerar skrivaren…
 settings-printers-driver-title = Välj en drivrutin för { $name }
-settings-printers-driver-description = Den här skrivaren behöver en drivrutin för att skriva ut via USB
-settings-printers-finding-drivers = Söker efter drivrutiner…
-settings-printers-driver-best = Rekommenderad
-settings-printers-driver-search = Sök efter andra drivrutiner
 settings-printers-no-drivers = Ingen drivrutin för skrivaren är installerad. Drivrutiner kan läggas till som systempaket.
-settings-printers-back = Tillbaka
-settings-printers-cancel = Avbryt
-settings-devices-more = Fler tangentbordsinställningar
-settings-sound-more = Fler ljudinställningar
 settings-sound-set-choose-title = Välj en mapp med ljud

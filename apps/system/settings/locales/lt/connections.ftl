@@ -292,7 +292,6 @@ settings-bluetooth-details = Įrenginio informacija
 settings-bluetooth-connected = Prijungta
 settings-bluetooth-connected-battery = Prijungta · akumuliatorius { $battery }
 settings-bluetooth-connecting = Jungiama
-settings-bluetooth-disconnecting = Atjungiama
 settings-bluetooth-pairing = Susiejama
 settings-bluetooth-forget-confirm = Pamiršti įrenginį { $name }?
     .description = Norėdami jį naudoti su šiuo kompiuteriu, turėsite jį susieti iš naujo.

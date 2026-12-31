@@ -1,7 +1,0 @@
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Press any key to perform MOK management
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Password doesn't match
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Enroll MOK
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Enroll the key(s)?
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Delete MOK
-apps/system/settings/src/lib/panels/protection/security/secureboot/shim.ts	Delete the key(s)?
-apps/system/settings/src/lib/panels/protection/security/remote/AddKeyDialog.svelte	ssh-ed25519 AAAAC3NzaC1lZDI1NTE5… you@laptop

@@ -70,12 +70,10 @@ settings-board = Tavle
 settings-board-description = Trykk Super to gonger eller sveip opp med fire fingrar for å leggje vindauga i arbeidsområdet side om side
 settings-see-through = Gjennomsiktige vindauge
 settings-see-through-description = La skrivebordet synast gjennom vindauga til desse appane. Du kan òg slå det på frå menyen i tittellinja til eit vindauge.
-settings-see-through-app = Gjennomsiktig { $app }
 settings-see-through-add = Legg til ein app
 settings-see-through-add-title = Gjer ein app gjennomsiktig
 settings-see-through-amount = Kor gjennomsiktig
 settings-see-through-text = Hald teksten heildekkjande
-settings-see-through-text-description = Berre bakgrunnen i vindauget blir gjennomsiktig
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Full
 settings-accessibility-motion-reduced = Redusert
 settings-accessibility-motion-off = Av
 settings-accessibility-cursor-size = Peikarstorleik
-settings-accessibility-typing = Skriving
 settings-accessibility-osk = Skjermtastatur
 settings-accessibility-typing-assist = Skrivehjelp
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Av
-    [one] { $count } på
-   *[other] { $count } på
-}
 settings-accessibility-sticky-keys = Klebrige tastar
 settings-accessibility-slow-keys = Trege tastar
-settings-accessibility-slow-keys-delay = Forseinking for trege tastar
 settings-accessibility-bounce-keys = Sprettastar
-settings-accessibility-bounce-keys-delay = Forseinking for sprettastar
 settings-accessibility-pointing = Peiking
 settings-accessibility-mouse-keys = Musetastar
 settings-accessibility-dwell = Klikk ved å la peikaren kvile

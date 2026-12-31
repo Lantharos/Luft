@@ -1,7 +1,0 @@
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	DuckDuckGo
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Google
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Bing
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Brave Search
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Ecosia
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Startpage
-apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Kagi

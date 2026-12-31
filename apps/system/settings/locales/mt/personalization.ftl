@@ -76,12 +76,10 @@ settings-board = Bord
 settings-board-description = Agħfas Super darbtejn jew żerżaq ’il fuq b’erba’ swaba’ biex tqiegħed it-twieqi tal-ispazju tax-xogħol ħdejn xulxin
 settings-see-through = Twieqi trasparenti
 settings-see-through-description = Ħalli d-desktop jidher minn ġot-twieqi ta’ dawn l-apps. Tista’ tixgħelha wkoll mill-menu tal-bar tat-titlu ta’ tieqa.
-settings-see-through-app = { $app } trasparenti
 settings-see-through-add = Żid app
 settings-see-through-add-title = Agħmel app trasparenti
 settings-see-through-amount = Kemm trasparenti
 settings-see-through-text = Żomm it-test solidu
-settings-see-through-text-description = L-isfond tat-tieqa biss isir trasparenti
 
 ## Accessibility
 
@@ -97,22 +95,11 @@ settings-accessibility-motion-full = Sħiħ
 settings-accessibility-motion-reduced = Imnaqqas
 settings-accessibility-motion-off = Mitfi
 settings-accessibility-cursor-size = Daqs tal-kerser
-settings-accessibility-typing = Tajpjar
 settings-accessibility-osk = Tastiera fuq l-iskrin
 settings-accessibility-typing-assist = Għajnuna fit-tajpjar
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Mitfija
-    [one] { $count } mixgħula
-    [two] { $count } mixgħula
-    [few] { $count } mixgħula
-    [many] { $count } mixgħula
-   *[other] { $count } mixgħula
-}
 settings-accessibility-sticky-keys = Tasti permanenti
 settings-accessibility-slow-keys = Tasti bil-mod
-settings-accessibility-slow-keys-delay = Dewmien tat-tasti bil-mod
 settings-accessibility-bounce-keys = Bounce keys
-settings-accessibility-bounce-keys-delay = Dewmien tal-bounce keys
 settings-accessibility-pointing = Pointer
 settings-accessibility-mouse-keys = Tasti tal-maws
 settings-accessibility-dwell = Ikklikkja billi tieqaf bil-pointer

@@ -70,12 +70,10 @@ settings-board = Tableau
 settings-board-description = Appuyez deux fois sur Super ou balayez vers le haut avec quatre doigts pour disposer les fenêtres de l’espace de travail côte à côte
 settings-see-through = Fenêtres translucides
 settings-see-through-description = Laisse voir le bureau à travers les fenêtres de ces applications. Vous pouvez aussi l’activer depuis le menu de la barre de titre d’une fenêtre.
-settings-see-through-app = { $app } translucide
 settings-see-through-add = Ajouter une application
 settings-see-through-add-title = Rendre une application translucide
 settings-see-through-amount = Degré de translucidité
 settings-see-through-text = Garder le texte opaque
-settings-see-through-text-description = Seul le fond de la fenêtre devient translucide
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Complet
 settings-accessibility-motion-reduced = Réduit
 settings-accessibility-motion-off = Désactivé
 settings-accessibility-cursor-size = Taille du curseur
-settings-accessibility-typing = Saisie
 settings-accessibility-osk = Clavier visuel
 settings-accessibility-typing-assist = Aide à la saisie
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Désactivée
-    [one] { $count } activée
-   *[other] { $count } activées
-}
 settings-accessibility-sticky-keys = Touches rémanentes
 settings-accessibility-slow-keys = Touches lentes
-settings-accessibility-slow-keys-delay = Délai des touches lentes
 settings-accessibility-bounce-keys = Touches à rebonds
-settings-accessibility-bounce-keys-delay = Délai des touches à rebonds
 settings-accessibility-pointing = Pointage
 settings-accessibility-mouse-keys = Touches de la souris
 settings-accessibility-dwell = Cliquer en immobilisant le pointeur

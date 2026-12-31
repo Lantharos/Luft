@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Ekranları yansıt
-settings-display-mirror-description = Her ekranda aynı görüntüyü gösterir
 settings-display-mirrored = Yansıtılan ekranlar
-settings-display-apply-failed = Bu ayarlar işe yaramadı. Farklı bir düzen deneyin.
 settings-display-reset = Sıfırla
 settings-display-apply = Uygula
 settings-display-arrangement-main = { $name }, ana ekran
 settings-display-use = Bu ekranı kullan
 settings-display-main = Ana ekran
-settings-display-main-description = Görev çubuğu ve yeni pencereler burada görünür
 settings-display-resolution-title = Çözünürlük
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Yenileme hızı
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Dokunmatik görev çubuğu
-settings-display-touch-taskbar-description = Bu ekranda parmaklara ve kalemlere göre boyutlandırılmış bir görev çubuğu gösterir
 settings-display-variable-refresh = Değişken yenileme hızı
 settings-display-variable-refresh-description = Daha akıcı hareket için ekranın tam ekran oyunların kare hızını izlemesini sağlar
 settings-display-variable-refresh-off = Kapalı
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Sıcaklık
 
 ## Sound
 
-settings-sound-output-device = Çıkış cihazı
-settings-sound-input-device = Giriş cihazı
-settings-sound-output-connection = Çıkış bağlantısı
-settings-sound-input-connection = Giriş bağlantısı
 settings-sound-volume = Ses düzeyi
 settings-sound-mute = Sesi kapat: { $name }
 settings-sound-unmute = Sesi aç: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Ses düzeyinin %100’ü aşmasına izin ver
 settings-sound-louder-description = Yüksek ses düzeylerinde ses bozulabilir
 settings-sound-input-level = Giriş düzeyi
 settings-sound-apps = Uygulama ses düzeyleri
-settings-sound-apps-playing = { $count ->
-    [one] { $count } uygulama ses çalıyor
-   *[other] { $count } uygulama ses çalıyor
-}
 settings-sound-app-output = { $app } uygulamasının çıkışı
 settings-sound-profiles = Cihaz profilleri
-settings-sound-profiles-description = Her ses cihazının nasıl kullanılacağı, örneğin stereo ya da çevresel ses
-settings-sound-profile-label = { $device } kullanım biçimi
-settings-sound-profile-off = Kapalı
 
 ## System sounds
 
 settings-sound-system = Sistem sesleri
-settings-sound-system-description = Bildirimler, cihazlar ve diğer olaylar için sesler
-settings-sound-system-volume = Sistem sesleri düzeyi
 settings-sound-kind-notifications = Bildirimler
     .description = Rahatsız etmeyin açıkken, oyunlarda ve ekran paylaşımında sessizdir
     .preview = Bildirim sesini çal
@@ -203,7 +186,6 @@ settings-power-backlight-high = Yüksek
 
 settings-power-screen-off = Ekranın kapanma süresi
 settings-power-dim = Kullanılmadığında karart
-settings-power-dim-description = Ekran kapanmadan kısa süre önce parlaklığı düşürür
 settings-power-suspend-plugged-in = Prize takılıyken uyku
 settings-power-suspend-inactive = Kullanılmadığında uyku
 settings-power-suspend-battery = Pil gücündeyken uyku
@@ -215,7 +197,6 @@ settings-power-button-nothing = Hiçbir şey yapma
 ## Keyboard
 
 settings-keyboard-sources = Giriş kaynakları
-settings-keyboard-sources-description = Varsayılan olarak ilki kullanılır. Yazarken aralarında geçiş yapabilirsiniz.
 settings-keyboard-source-edit = Keyboards uygulamasında düzenle
 settings-keyboard-source-up = Yukarı taşı
 settings-keyboard-source-down = Aşağı taşı
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Keyboards uygulamasını aç
 settings-keyboard-own-open-description = Oluşturduğunuz düzenleri ve giriş yöntemlerini düzenleyin
 settings-keyboard-switch-source = Giriş kaynağını değiştir
 settings-keyboard-add-source = Giriş kaynağı ekle
-settings-keyboard-add-source-search = Dil, düzen ve giriş yöntemi ara
-settings-keyboard-input-method = Giriş yöntemi
-settings-keyboard-add-source-no-match = “{ $query }” ile eşleşen bir şey yok
-settings-keyboard-cancel = İptal
-settings-keyboard-add = Ekle
 settings-keyboard-typing = Yazma
 settings-keyboard-repeat = Tuş tekrarı
-settings-keyboard-repeat-description = Basılı tutulan tuş tekrar tekrar yazılır
 settings-keyboard-repeat-delay = Tekrar gecikmesi
-settings-keyboard-repeat-delay-shorter = Daha kısa
-settings-keyboard-repeat-delay-longer = Daha uzun
 settings-keyboard-repeat-speed = Tekrar hızı
-settings-keyboard-repeat-speed-slower = Daha yavaş
-settings-keyboard-repeat-speed-faster = Daha hızlı
 settings-keyboard-caps-lock = Caps Lock tuşu
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Esc ile yer değiştir
 settings-keyboard-caps-lock-nothing = Hiçbir şey
-settings-keyboard-caps-lock-custom = Özel
 settings-keyboard-lock-notices = Caps Lock ve Num Lock durumunu göster
-settings-keyboard-lock-notices-description = Biri açılıp kapandığında ekranda kısa süre gösterir
 settings-keyboard-dictation-on = Açık
 settings-keyboard-dictation-off = Kapalı
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Kısa basış
 settings-keyboard-copilot-open-app = Bir uygulama aç
 settings-keyboard-copilot-nothing = Hiçbir şey
 settings-keyboard-copilot-app = Uygulama
-settings-keyboard-copilot-no-app = Henüz uygulama seçilmedi
-settings-keyboard-copilot-change = Değiştir
-settings-keyboard-copilot-choose = Seç
 settings-keyboard-copilot-hold = Basılı tutarak dikte
-settings-keyboard-copilot-hold-description = Söylediklerinizi yazmak için tuşu basılı tutup konuşun
-settings-keyboard-copilot-hold-off = Dikte açıldığında çalışır
-settings-keyboard-copilot-choose-app = Bir uygulama seçin
-settings-keyboard-copilot-choose-app-description = Copilot tuşuna basıldığında bu uygulama açılır.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Çalışma alanları
 settings-shortcuts-category-screenshots = Ekran görüntüleri
 settings-shortcuts-category-media = Medya
 settings-shortcuts-reset = Varsayılana sıfırla
-settings-shortcuts-apps = Uygulama kısayolları
-settings-shortcuts-apps-description = Uygulamaların istediği, uygulama önde değilken de çalışan kısayollar
 settings-shortcuts-no-match = “{ $query }” ile eşleşen kısayol yok
-settings-shortcuts-change = Kısayolu değiştir: { $name }
 settings-shortcuts-or = ya da
 settings-shortcuts-not-set = Ayarlanmadı
 settings-shortcuts-press-keys = İstediğiniz tuşlara basın
 settings-shortcuts-needs-modifier = Kısayolun yazmanızı engellememesi için Ctrl, Alt ya da Super ekleyin.
 settings-shortcuts-record-description = Yeni kısayola basın. Backspace kısayolu kapatır, Esc iptal eder.
 settings-shortcuts-record-taken = Bu kısayol zaten “{ $name }” için kullanılıyor. Değiştirirseniz orada kapatılır.
-settings-shortcuts-try-another = Başka birini dene
 settings-shortcuts-replace = Değiştir
 settings-shortcuts-cancel = İptal
 settings-shortcuts-custom = Özel kısayollar
-settings-shortcuts-custom-description = Bir tuş birleşimiyle komut çalıştırın ya da uygulama açın
 settings-shortcuts-untitled = Adsız
 settings-shortcuts-add = Kısayol ekle
 settings-shortcuts-edit = Kısayolu düzenle
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Ekle
 
 settings-dictation-title = Dikte
 settings-dictation-not-installed = Dikte bu bilgisayarda yüklü değil
-settings-dictation-hold = Dikte için basılı tutun: { $keys }
-settings-dictation-needs-shortcut = Bir kısayol atanana kadar kapalı
-settings-dictation-copilot-key = Copilot tuşu
 settings-dictation-shortcut = Kısayol
-settings-dictation-shortcut-own = Kendi kısayolum
 settings-dictation-shortcut-another = Başka bir kısayol…
 settings-dictation-shortcut-off = Kapalı
 settings-dictation-language = Dil
-settings-dictation-language-automatic = Otomatik
 settings-dictation-language-automatic-current = Otomatik ({ $language })
-settings-dictation-language-description = Otomatik, yazarken kullandığınız klavye düzenini izler
 settings-dictation-language-unavailable = { $language } bu bilgisayarda kullanılamıyor
 settings-dictation-engine = Konuşma tanıyıcı
 settings-dictation-engine-automatic = Otomatik
-settings-dictation-engine-description = { $language } için { $engine } kullanılır
-settings-dictation-engine-graphics-card = { $language } için ekran kartında { $engine } kullanılır
 settings-dictation-models = Konuşma modelleri
 settings-dictation-credits = Emeği geçenler
 settings-dictation-credit = { $credit }. Lisans: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = İşaretçi hızı
 settings-mouse-slower = Daha yavaş
 settings-mouse-faster = Daha hızlı
 settings-mouse-acceleration = Fare ivmesi
-settings-mouse-acceleration-description = Fareyi hızlı hareket ettirdiğinizde işaretçi daha uzağa gider
 settings-mouse-natural-scrolling = Doğal kaydırma
-settings-mouse-natural-scrolling-description = Kaydırma, görünümü değil içeriği hareket ettirir
 settings-mouse-touchpad = Dokunmatik yüzey
-settings-mouse-touchpad-speed = Dokunmatik yüzey işaretçi hızı
 settings-mouse-touchpad-scroll-speed = Kaydırma hızı
-settings-mouse-touchpad-scroll-speed-label = Dokunmatik yüzey kaydırma hızı
 settings-mouse-touchpad-tap = Dokunarak tıklama
-settings-mouse-touchpad-natural-scrolling = Dokunmatik yüzeyde doğal kaydırma
-settings-mouse-touchpad-natural-scrolling-description = İçerik parmaklarınızla aynı yönde hareket eder
 settings-mouse-touchpad-scroll-with = Kaydırma yöntemi
 settings-mouse-touchpad-two-fingers = İki parmak
 settings-mouse-touchpad-scroll-edge = Kenar
 settings-mouse-touchpad-secondary-click = İkincil tıklama
 settings-mouse-touchpad-click-corner = Köşe
 settings-mouse-touchpad-disable-typing = Yazarken devre dışı bırak
-settings-mouse-touchpad-disable-typing-description = Yazarken işaretçi sıçramasın diye

@@ -21,21 +21,13 @@ settings-datetime-next-month = Muaji tjetër
 settings-datetime-hour = Ora
 settings-datetime-minute = Minuta
 settings-datetime-day-period = Paradite ose pasdite
-settings-datetime-increase = Rrit vlerën e fushës { $label }
-settings-datetime-decrease = Ul vlerën e fushës { $label }
 settings-datetime-set-failed = Data dhe ora nuk mund të ndryshoheshin.
-settings-datetime-cancel = Anulo
 settings-datetime-set = Cakto
-settings-datetime-zone-search = Kërko një qytet ose shtet
-settings-datetime-zones = Zonat kohore
 settings-datetime-utc = Koha universale e koordinuar
-settings-datetime-zone-no-match = Asnjë vend që përputhet
-settings-datetime-zone-failed = Zona kohore nuk mund të ndryshohej.
 
 ## Users
 
 settings-users-picture = Ndrysho foton
-settings-users-picture-edit = Redakto
 settings-users-name = Emri
 settings-users-administrator = Administrator
 settings-users-standard = Llogari standarde
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Ky është shumë i thjeshtë. Bëje më t�
 settings-users-password-rejected = Ky fjalëkalim nuk u pranua. Provo një tjetër.
 settings-users-fingerprints = Gjurmët e gishtave
 settings-users-fingerprint-add = Shto një gjurmë gishti
-settings-users-fingerprint-add-description = Hyr dhe zhblloko me gisht në vend që të shkruash fjalëkalimin
-settings-users-fingerprint-choose = Zgjidh cilin gisht do të shtosh.
-settings-users-finger = Gishti
-settings-users-fingerprint-start = Nis
 settings-users-fingerprint-another = Zgjidh një gisht tjetër
 settings-users-fingerprint-remove = Hiq { $finger }
 settings-users-fingerprint-remove-title = Të hiqet kjo gjurmë gishti?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Secili sheh sfondin e vet kur zgjedh 
 settings-login-wallpaper-own = I secilit
 settings-login-wallpaper-shared = I njëjtë për të gjithë
 settings-login-picture = Figura
-settings-login-picture-description = Shfaqet pas ekranit të hyrjes
-settings-login-picture-change = Ndrysho
 settings-login-people = Personat
 settings-login-show-people = Shfaq personat në ekranin e hyrjes
 settings-login-show-people-on = Zgjidhet një llogari nga lista për të hyrë
 settings-login-show-people-off = Secili shkruan emrin e përdoruesit për të hyrë
-settings-login-person-hidden = Shkruan emrin e përdoruesit për të hyrë
 settings-login-show-person = Shfaq { $name }
-settings-login-signing-in = Hyrja
 settings-login-session = Sesioni i parazgjedhur
-settings-login-session-description = Përdoret nëse dikush nuk zgjedh një tjetër
 settings-login-session-automatic = Automatik
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = U krye
 
 ## About
 
-settings-about-device-name = Emri i pajisjes
 settings-about-rename = Riemërto
 settings-about-rename-title = Riemërto këtë pajisje
-settings-about-rename-description = Pajisjet e tjera aty pranë e shohin këtë emër.
 settings-about-cancel = Anulo
 settings-about-processor = Procesori
 settings-about-graphics = Grafika
@@ -198,7 +179,6 @@ settings-about-done = U krye
 ## Language & Region
 
 settings-region-language = Gjuha
-settings-region-language-description = Kestrel dhe aplikacionet e Luft e përdorin menjëherë
 settings-region-language-next-sign-in = Aplikacionet që janë tashmë të hapura ndryshojnë pasi rinisen, ekrani i hyrjes pasi del
 settings-region-formats-language = Njësoj si gjuha
 settings-region-formats = Formatet

@@ -19,7 +19,6 @@ export { default as TextField } from './controls/TextField.svelte';
 
 export { default as ConfirmDialog } from './dialogs/ConfirmDialog.svelte';
 export { default as Dialog } from './dialogs/Dialog.svelte';
-export { default as DialogWindow } from './dialogs/DialogWindow.svelte';
 
 export { Curve, Gesture, motionPreference, Role, Spring, SpringValue, type SpringToken } from './motion';
 
@@ -30,19 +29,17 @@ export { default as ContextMenu } from './menus/ContextMenu.svelte';
 export { default as MenuButton } from './menus/MenuButton.svelte';
 export { default as MenuItem } from './menus/MenuItem.svelte';
 export { default as MenuSeparator } from './menus/MenuSeparator.svelte';
-export { default as MenuSubmenu } from './menus/MenuSubmenu.svelte';
 export { default as Popover } from './menus/Popover.svelte';
 export type { Side } from './menus/placement';
 export { tooltip } from './menus/tooltip';
 export { topLayer } from './menus/topLayer';
 
 export { default as ActionRow } from './rows/ActionRow.svelte';
-export { default as ItemRow } from './rows/ItemRow.svelte';
 export { default as Row } from './rows/Row.svelte';
 export { default as Section } from './rows/Section.svelte';
 
 export { default as CommandPalette } from './palette/CommandPalette.svelte';
-export { fuzzyMatch, topMatches, type FuzzyMatch } from './palette/fuzzy';
+export { fuzzyMatch, topMatches } from './palette/fuzzy';
 export { matchItems, PaletteState, type PaletteItem, type PaletteSource } from './palette/palette.svelte';
 
 export { formatClock } from './playback/clock';
@@ -53,27 +50,21 @@ export { default as NativeVideoSurface } from './playback/NativeVideoSurface.sve
 export { default as SeekBar } from './playback/SeekBar.svelte';
 export { default as VolumeControl } from './playback/VolumeControl.svelte';
 
-export { default as EncryptionWizard, type EncryptionCheck, type EncryptionStep } from './security/EncryptionWizard.svelte';
+export { default as EncryptionWizard, type EncryptionCheck } from './security/EncryptionWizard.svelte';
 export { default as PassphraseFields } from './security/PassphraseFields.svelte';
-export { default as StrengthMeter } from './security/strength/StrengthMeter.svelte';
-export { PASSWORD_MINIMUM, passwordStrength, type PasswordStrength } from './security/strength/strength';
 export { default as RecoveryKey } from './security/recovery/RecoveryKey.svelte';
 export { default as RecoveryKeyDialog } from './security/recovery/RecoveryKeyDialog.svelte';
-export { default as RecoveryEntry } from './security/recovery/RecoveryEntry.svelte';
 export { default as RecoveryWords } from './security/recovery/RecoveryWords.svelte';
 export { default as WriteDownDialog } from './security/recovery/WriteDownDialog.svelte';
 
 export { springTiming } from './motion/easing';
-export { listMotion, reorder } from './motion/lists';
+export { reorder } from './motion/lists';
 export { selectionPill } from './motion/pill';
-export { revealContents } from './motion/reveal';
 export { dialog, fade, menu, panel, rise, toast } from './motion/transitions';
 
-export { pageMotion, type PageMotion } from './navigation/motion';
-export { default as PageStack } from './navigation/PageStack.svelte';
 export { default as PageStage } from './navigation/PageStage.svelte';
 
-export { default as EmptyState, type EmptyAction, type EmptyStateProps } from './notices/EmptyState.svelte';
+export { default as EmptyState } from './notices/EmptyState.svelte';
 export { default as Spinner } from './notices/Spinner.svelte';
 export { default as Toast } from './notices/Toast.svelte';
 export { Toasts, type ToastAction, type ToastMessage } from './notices/toasts.svelte';
@@ -83,7 +74,7 @@ export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, memor
 export { latinKey } from './text/keys';
 export { renderMarkdown } from './text/markdown';
 export { default as RemoteImagesNotice } from './text/RemoteImagesNotice.svelte';
-export { basename, fileUri, fileUrlPath, isInside, join, parent, pathsFromUriList } from './text/paths';
+export { basename, fileUrlPath, isInside, join, parent } from './text/paths';
 
 export { activationToken } from './shell/activation';
 export { dragFiles, fileDragStart } from './shell/fileDrag';
@@ -93,5 +84,5 @@ export { default as TitleBar } from './shell/TitleBar.svelte';
 export { default as WindowControls } from './shell/WindowControls.svelte';
 export { keepWindowState } from './shell/windowState.svelte';
 
-export type { Rect as VirtualRect, VirtualHandle } from './virtual/layout';
+export type { VirtualHandle } from './virtual/layout';
 export { default as VirtualScroller } from './virtual/VirtualScroller.svelte';

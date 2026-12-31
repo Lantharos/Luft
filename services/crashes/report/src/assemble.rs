@@ -5,7 +5,7 @@ use crate::scrub::Scrubber;
 use crate::signature::{self, Failure};
 use crate::system;
 
-const APPS: &str = "/usr/lib/sabine/";
+const APPS: [&str; 2] = ["/usr/lib/luft/apps/", "/usr/lib/sabine/"];
 const ROOF: &str = "/usr/libexec/roof/";
 const LONGEST_MESSAGE: usize = 1000;
 const LONGEST_LINE: usize = 300;
@@ -29,7 +29,7 @@ pub struct Details {
 /// `roof-` and the part's name for a part of the shell, the file name of
 /// anything else.
 pub fn program_name(program: &Path) -> String {
-    if let Ok(app) = program.strip_prefix(APPS) {
+    if let Some(app) = APPS.iter().find_map(|apps| program.strip_prefix(apps).ok()) {
         return app
             .iter()
             .next()

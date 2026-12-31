@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Peruuta
-settings-protection-close = Sulje
 settings-protection-restart = Käynnistä uudelleen
 settings-protection-remove = Poista
 settings-protection-turn-on = Ota käyttöön
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Näyttö sammuu
 settings-privacy-screen-off-never = Ei koskaan
 settings-privacy-lock-when-off = Lukitse näyttö, kun se sammuu
 settings-privacy-lock-after = Lukitusviive
-settings-privacy-lock-after-hint = Kuinka kauan odotetaan näytön sammumisen jälkeen
 settings-privacy-lock-immediately = Heti
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Sovellusten käyttöoikeudet
-settings-privacy-location-services = Sijaintipalvelut
-settings-privacy-location-services-hint = Sovellukset voivat selvittää sijaintisi karttoja, säätä ja aikavyöhykkeitä varten
 settings-privacy-camera-allow = Salli sovellusten käyttää kameraa
 settings-privacy-microphone-allow = Salli sovellusten käyttää mikrofonia
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Tiedostohistoria
 settings-privacy-remember-files = Muista viimeksi käytetyt tiedostot
 settings-privacy-keep-history = Historian säilytysaika
 settings-privacy-keep-forever = Aina
-settings-privacy-clear-history = Tyhjennä historia
 settings-privacy-clear = Tyhjennä
 settings-privacy-clear-title = Tyhjennetäänkö tiedostohistoria?
 settings-privacy-clear-description = Sovellukset eivät enää näytä viimeksi avaamiasi tiedostoja. Itse tiedostot pysyvät paikallaan.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Sovellukset eivät enää näytä viimeksi 
 settings-privacy-cleanup = Roskakori ja väliaikaiset tiedostot
 settings-privacy-empty-trash = Tyhjennä roskakori automaattisesti
 settings-privacy-delete-temp = Poista väliaikaiset tiedostot automaattisesti
-settings-privacy-delete-temp-hint = Väliaikaiskansioissa olevat tiedostosi, joita mikään ei ole viime aikoina käyttänyt
 settings-privacy-delete-after = Poistoviive
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Suojaukset
 settings-security-protected = Laitteesi on suojattu
 settings-security-could-be-safer = Laitteesi voisi olla paremmin suojattu
 settings-security-not-encrypted-description = Sen levyä ei ole salattu, joten kuka tahansa sen irrottava voi lukea tiedostosi.
-settings-security-firmware-ready-description = Laitteistosi laiteohjelmistopäivitykset odottavat Päivitykset-sivulla.
 settings-security-encrypted-secure-boot = Levysi on salattu, ja Secure Boot valvoo sen käynnistystä.
 settings-security-encrypted = Levysi on salattu.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Vain luotettu ohjelmisto voi käynnistää tämän tietokoneen
 settings-security-chip = Suojaussiru
 settings-security-chip-description = Pitää avaimet turvassa ja tarkistaa, miten tietokone käynnistyi
-settings-firmware-updates-ready = Laiteohjelmistopäivityksiä on valmiina
-settings-firmware-updates-count = { $count ->
-    [one] { $count } laitteistopäivitys Päivitykset-sivulla
-   *[other] { $count } laitteistopäivitystä Päivitykset-sivulla
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Allekirjoitettu käynnistys
-settings-security-signed-startup-on = Käynnistysvalikko ja järjestelmä on allekirjoitettu tälle tietokoneelle
 settings-security-signed-startup-purpose = Sallii vain tälle tietokoneelle allekirjoitetun ohjelmiston käynnistyä
-settings-security-signed-startup-restart = Otetaan käyttöön uudelleenkäynnistyksen jälkeen
 settings-security-try-again = Yritä uudelleen
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Pelit voivat tarkistaa, miten t
 settings-security-key-steps-remove = Poista avaimet uudelleenkäynnistyksen yhteydessä
 settings-security-key-steps-remove-description = Uudelleenkäynnistyksen jälkeen sininen näyttö kysyy avainten poistamisesta. Se odottaa vain 10 sekuntia, joten paina mitä tahansa näppäintä heti, kun se tulee näkyviin.
 settings-security-key-enter = Enter
-settings-security-key-code = Koodi { $code }
 settings-security-key-steps-remove-missed = Jos et ehdi, tietokone käynnistyy tavalliseen tapaan ja voit yrittää uudelleen täällä.
 settings-security-later = Myöhemmin
 settings-security-restart-now = Käynnistä uudelleen nyt
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Laitteen salaus
-settings-encryption-not-encrypted = Pois päältä
 settings-encryption-starts-differently = Tietokone käynnistyy nyt eri tavalla
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Muut asemat
-settings-encryption-drives-hint = Salaa muita asemia ja USB-tikkuja Levyt-sovelluksessa
 settings-encryption-drive-encrypting = Asemaa salataan, { $percent } valmiina
 settings-encryption-drive-encrypting-paused = Aseman salaus keskeytetty, { $percent } valmiina
 settings-encryption-drive-decrypting = Aseman salausta puretaan, { $percent } valmiina

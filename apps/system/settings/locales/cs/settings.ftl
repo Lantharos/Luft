@@ -21,6 +21,3 @@ settings-more-show = { $count ->
         [many] Zobrazit ještě { $count }
        *[other] Zobrazit ještě { $count }
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Hodina
-settings-time-picker-minute = Minuta

@@ -4,7 +4,6 @@ rover-cancel = Cancel
 rover-close = Close
 # Opens a file or folder.
 rover-open = Open
-rover-ok = OK
 rover-dismiss = Dismiss
 rover-new-folder = New folder
 rover-new-file = New file
@@ -22,8 +21,6 @@ rover-cloud-mark-online = Online only, downloads when opened
 rover-cloud-mark-local = On this device
 rover-cloud-mark-syncing = Syncing
 rover-cloud-freeing = Sending changes up before freeing space
-# The variable is a file's name.
-rover-cloud-freed-one = { $name } is online only now
 rover-cloud-freed = Freed up space
 rover-cloud-link-copied = Share link copied
 rover-cloud-sign-in-again = Sign in again in Settings
@@ -62,30 +59,17 @@ rover-document-format = { $format ->
    *[pdf] PDF
 }
 rover-menu-copy-link = Copy link
-rover-document-link-copied = Link copied
 rover-document-trash = Move to Drive’s trash
 # The variable is a document's name.
 rover-document-saving = Downloading { $name }
-# The variable is the downloaded file's name.
-rover-document-saved = { $name } is in Downloads
-# The variable is a document's name.
-rover-document-trashed-one = { $name } is in Drive’s trash
-rover-document-trashed = { $count ->
-    [one] { $count } document is in Drive’s trash
-   *[other] { $count } documents are in Drive’s trash
-}
 rover-cloud-paused-metered = Syncing paused on a metered connection
 rover-cloud-paused-battery = Syncing paused while the battery is low
 rover-cloud-syncing-changes = { $count ->
     [one] Syncing { $count } change
    *[other] Syncing { $count } changes
 }
-# $used and $total are sizes, such as "4 GB".
-rover-cloud-usage = { $used } of { $total } used
 # $file and $copy are file names, shown in bold; $provider is a service such as Dropbox.
 rover-cloud-conflict = { $file } changed here and in { $provider }. Both are kept; the other is { $copy }.
-# $file and $copy are file names, shown in bold.
-rover-cloud-conflict-server = { $file } changed on this computer and in the server at the same time. Both versions are kept; the other one is { $copy }.
 # Selects the other version of a file.
 rover-cloud-conflict-show = Show
 
@@ -103,39 +87,13 @@ rover-details-items = { $count ->
     [one] { $count } item
    *[other] { $count } items
 }
-rover-details-folders = { $folders ->
-    [one] { $folders } folder
-   *[other] { $folders } folders
-}
-rover-details-files = { $files ->
-    [one] { $files } file
-   *[other] { $files } files
-}
-rover-details-folders-and-files = { $folders ->
-    [one] { $folders } folder
-   *[other] { $folders } folders
-}, { $files ->
-    [one] { $files } file
-   *[other] { $files } files
-}
 rover-details-size = Size
 # Where a folder is, such as ~/Documents.
 rover-details-where = Where
-rover-details-free-space = Free space
-# $free and $total are sizes, such as "40 GB".
-rover-details-free-space-value = { $free } of { $total }
 rover-open-with = Open with
 rover-open-in-default = Default
 rover-open-in-other = Other apps
-rover-open-in-no-suggestions = No suggested apps.
 rover-open-in-none = No other apps found.
-# Next to the app that opens the file by default.
-rover-open-with-default = Open
-rover-open-with-fewer = Show fewer
-rover-open-with-more = { $count ->
-    [one] { $count } more
-   *[other] { $count } more
-}
 
 ## File list
 
@@ -150,21 +108,14 @@ rover-empty-locked-title = This folder is encrypted
 rover-empty-disconnected-title = Not connected to this server
 rover-empty-failed-title = This folder couldn’t be opened
 rover-empty-no-matches-title = No matches
-# The variable is what was typed into the search field.
-rover-empty-no-matches-message = Nothing here matches “{ $query }”.
 rover-empty-clear-search = Clear search
 rover-empty-recent-title = Nothing recent yet
-rover-empty-recent-message = Files you open show up here.
 rover-empty-folder-title = This folder is empty
 
 ## Trash
 
 rover-trash-empty = Trash is empty
 rover-trash-location = Trash location
-rover-trash-items = { $count ->
-    [one] { $count } item
-   *[other] { $count } items
-}
 rover-trash-restore = Restore
 
 ## Quick Look and previews
@@ -176,7 +127,6 @@ rover-quicklook-folder-subtitle = { $kind } · { $position } of { $count }
 # $kind is the kind of file, such as "PNG image"; $size is its size; $position and $count say which of the folder's items this is.
 rover-quicklook-file-subtitle = { $kind } · { $size } · { $position } of { $count }
 rover-preview-source = Show source
-rover-preview-binary = This file can’t be shown as text.
 
 ## Choosing files for another app
 
@@ -195,12 +145,9 @@ rover-chooser-save = Save
 # Picks the folder the files are saved in.
 rover-chooser-select = Select
 rover-chooser-filter = Kind of file
-rover-chooser-name = Name
 # The name a new file gets until one is typed.
 rover-chooser-untitled = Untitled
 rover-chooser-file-name = File name
-# Shown on the New folder button in a folder the person can’t change.
-rover-chooser-no-new-folder = You can’t make folders here
 # Shown on the Save button in a folder the person can’t change.
 rover-chooser-no-save = You can’t save here
 # Asked before saving over files that are already there. $name is the file's name when there's one.
@@ -214,12 +161,9 @@ rover-chooser-replace-description = { $count ->
    *[other] { $names } are already here.
 }
 rover-chooser-replace = Replace
-# Shown when a name typed with slashes points into a folder that isn't there.
-rover-chooser-missing-folder = There’s no folder at { $path }
 
 ## Right-click menu
 
-rover-menu-share = Share
 rover-menu-show-in-folder = Show in folder
 rover-menu-more = More
 rover-menu-quick-look = Quick Look
@@ -231,8 +175,6 @@ rover-menu-change-icon = Change icon…
 rover-menu-keep-on-device = Keep on this device
 rover-menu-copy-share-link = Copy share link
 rover-menu-open-in-browser = Open in browser
-rover-menu-cut = Cut
-rover-menu-copy = Copy
 rover-menu-duplicate = Duplicate
 rover-menu-copy-paths = { $count ->
     [1] Copy path
@@ -250,7 +192,6 @@ rover-menu-explore-space = See what’s using space
 rover-menu-properties = Properties
 rover-menu-delete-permanently = Delete permanently…
 rover-menu-move-to-trash = Move to trash
-rover-menu-paste = Paste
 rover-menu-search-here = Search in this folder
 rover-menu-terminal-here = Open terminal here
 rover-menu-encrypt = Encrypt…
@@ -264,8 +205,6 @@ rover-lock-mark-open = Unlocked
 
 ## Copying, moving and deleting
 
-# The name of a progress card; the variable is its title, such as "Copying to Documents".
-rover-operation-label = { $title } operation
 rover-operation-safe-to-eject = Safe to eject
 rover-operation-done = { $operation ->
     [copy] Copied
@@ -287,28 +226,11 @@ rover-operation-running = { $operation ->
     [decrypt] Decrypting
    *[extract] Extracting
 }
-# The variable is the folder or drive the items go to.
-rover-operation-running-to = { $operation ->
-    [copy] Copying to { $destination }
-   *[move] Moving to { $destination }
-}
 rover-operation-finalizing = Finalizing writes
-# The variable is the drive the items go to.
-rover-operation-finalizing-to = Finalizing writes to { $destination }
 rover-operation-finalizing-unplug = Finalizing writes. Do not unplug yet.
 rover-operation-preparing = Preparing
 rover-operation-failed = Failed
-rover-operation-finished-short = Done
 rover-operation-cancelled = Cancelled
-rover-operation-do-not-unplug = Do not unplug yet
-rover-operation-finishing-writes = Finishing writes
-rover-operation-moved-safely = Moved successfully
-rover-operation-copied-safely = Copied successfully
-rover-operation-finished = { $count ->
-    [1] Finished
-    [one] { $count } item finished
-   *[other] { $count } items finished
-}
 # Sockets and devices, which only work where they are.
 rover-operation-left-out = { $count ->
     [one] { $count } special file left out
@@ -348,8 +270,6 @@ rover-status-free = { $size } free
 
 ## Sidebar
 
-rover-sidebar-search = Search current folder
-rover-sidebar-places = Places
 rover-place-home = Home
 # Recently opened files.
 rover-place-recent = Recent
@@ -357,22 +277,14 @@ rover-place-trash = Trash
 rover-place-open-in-new-tab = Open in new tab
 # The variable is the name of a folder hidden from the sidebar, such as "Music".
 rover-place-show = Show { $name }
-# The variable is the name of a file or folder.
-rover-sidebar-remove-named = Remove { $name } from the sidebar
 rover-sidebar-drop = Drop to add to the sidebar
-rover-cloud-heading = Cloud
 rover-cloud-add-account = Add a cloud account
-rover-cloud-add-account-short = Add an account
 rover-cloud-add-google = Google Drive
 # Opens Settings to add another kind of cloud account.
 rover-cloud-add-other = Other services…
 rover-google-working-title = Connecting to Google Drive
-rover-google-browser-title = Continue in your browser
 rover-google-browser-description = Your Drive opens here when you’re done.
 rover-google-browser-again = Open browser again
-rover-google-failed-title = Google Drive isn’t connected
-rover-cloud-sidebar-paused-metered = Paused on a metered connection
-rover-cloud-sidebar-paused-battery = Paused while the battery is low
 # $free and $total are sizes, such as "40 GB".
 rover-drive-summary = { $free } free of { $total }
 rover-drive-eject = Eject
@@ -381,14 +293,8 @@ rover-drive-unmount = Unmount
 rover-drive-eject-named = Eject { $name }
 # The variable is a drive's name.
 rover-drive-unmount-named = Unmount { $name }
-# The variable is a drive's name.
-rover-drive-ejecting = { $name } · Ejecting
-# The variable is a drive's name.
-rover-drive-unmounting = { $name } · Unmounting
 rover-drive-manage = Manage drive…
 rover-network-disconnect = Disconnect
-# The variable is a server's name.
-rover-network-disconnect-named = Disconnect { $name }
 rover-windows-asleep-title = Windows is still asleep
 rover-windows-asleep-description = Its drive is read-only. In Windows, hold Shift while you choose Shut down.
 rover-windows-open-read-only = Open read-only
@@ -423,15 +329,10 @@ rover-sort-group-date = Group by date
 # A menu for making new folders and files.
 rover-new = New
 rover-new-tab = New tab
-rover-tabs = Tabs
 rover-tabs-close = Close tab
 rover-more = More
 rover-more-show-hidden = Show hidden files
 rover-more-icon-size = Icon size
-rover-more-smaller-icons = Smaller icons
-rover-more-larger-icons = Larger icons
-# The variable is the name of a folder hidden from the sidebar, such as "Music".
-rover-more-show-place = Show { $name } in sidebar
 rover-more-go-to-location = Go to location
 rover-connect-to-server = Connect to server…
 rover-more-refresh = Refresh
@@ -491,57 +392,9 @@ rover-group-no-date = No date
 ## Kinds of files
 
 rover-kind-folder = Folder
-rover-kind-txt = Plain text
-rover-kind-pdf = PDF document
-rover-kind-rs = Rust source
-rover-kind-py = Python script
-rover-kind-sh = Shell script
-rover-kind-html = Web page
-rover-kind-css = Stylesheet
-rover-kind-svelte = Svelte component
-rover-kind-svg = SVG image
-# $extension is a file's extension in capitals, such as "PNG".
-rover-kind-extension = { $kind ->
-    [image] { $extension } image
-    [video] { $extension } video
-    [audio] { $extension } audio
-    [archive] { $extension } archive
-    [document] { $extension } document
-    [package] { $extension } package
-   *[file] { $extension } file
-}
-# The kind of a Google document. Google Docs, Sheets, Slides, Drawings and Forms are product names.
-rover-kind-google = { $kind ->
-    [document] Google Docs
-    [spreadsheet] Google Sheets
-    [presentation] Google Slides
-    [drawing] Google Drawings
-    [form] Google Forms
-   *[other] Google document
-}
-rover-kind = { $kind ->
-    [image] Image
-    [video] Video
-    [audio] Audio
-    [archive] Archive
-    [document] Document
-    [package] Package
-   *[file] File
-}
 
 ## Kinds of servers
 
-rover-protocol-sftp = SFTP
-rover-protocol-smb = Windows file sharing (SMB)
-rover-protocol-ftp = FTP
-rover-protocol-ftps = FTP with encryption
-rover-protocol-dav = WebDAV
-rover-protocol-davs = WebDAV with encryption
-rover-protocol-nfs = NFS
-rover-protocol-afp = Apple file sharing
-rover-protocol-mtp = Phone or camera
-rover-protocol-gphoto2 = Camera
-rover-protocol-afc = iPhone or iPad
 # The name of a shared folder on a server; $folder is the folder, $host the server's address.
 rover-address-name = { $folder } on { $host }
 rover-connect-invalid-address = That doesn’t look like a server address

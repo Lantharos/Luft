@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Дублировать экраны
-settings-display-mirror-description = Показывает одно и то же изображение на всех экранах
 settings-display-mirrored = Дублированные экраны
-settings-display-apply-failed = Эти настройки не сработали. Попробуйте другую конфигурацию.
 settings-display-reset = Сбросить
 settings-display-apply = Применить
 settings-display-arrangement-main = { $name }, основной экран
 settings-display-use = Использовать этот экран
 settings-display-main = Основной экран
-settings-display-main-description = Здесь появляются панель задач и новые окна
 settings-display-resolution-title = Разрешение
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Частота обновления
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Гц
 settings-display-touch-taskbar = Сенсорная панель задач
-settings-display-touch-taskbar-description = Показывает на этом экране панель задач под пальцы и перья
 settings-display-variable-refresh = Переменная частота обновления
 settings-display-variable-refresh-description = Экран подстраивается под частоту кадров полноэкранных игр, чтобы движение было плавнее
 settings-display-variable-refresh-off = Отключено
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Теплота
 
 ## Sound
 
-settings-sound-output-device = Устройство вывода
-settings-sound-input-device = Устройство ввода
-settings-sound-output-connection = Разъём вывода
-settings-sound-input-connection = Разъём ввода
 settings-sound-volume = Громкость
 settings-sound-mute = Выключить звук: { $name }
 settings-sound-unmute = Включить звук: { $name }
@@ -67,23 +59,12 @@ settings-sound-louder = Громкость выше 100 %
 settings-sound-louder-description = На высокой громкости звук может искажаться
 settings-sound-input-level = Уровень входного сигнала
 settings-sound-apps = Громкость приложений
-settings-sound-apps-playing = { $count ->
-    [one] Звук воспроизводит { $count } приложение
-    [few] Звук воспроизводят { $count } приложения
-    [many] Звук воспроизводят { $count } приложений
-   *[other] Звук воспроизводят { $count } приложения
-}
 settings-sound-app-output = Вывод звука приложения { $app }
 settings-sound-profiles = Профили устройств
-settings-sound-profiles-description = Как используется каждое звуковое устройство, например стерео или объёмный звук
-settings-sound-profile-label = Режим устройства { $device }
-settings-sound-profile-off = Отключено
 
 ## System sounds
 
 settings-sound-system = Системные звуки
-settings-sound-system-description = Звуки уведомлений, устройств и других событий
-settings-sound-system-volume = Громкость системных звуков
 settings-sound-kind-notifications = Уведомления
     .description = Не звучат в режиме «Не беспокоить», в играх и при показе экрана
     .preview = Воспроизвести звук уведомления
@@ -215,7 +196,6 @@ settings-power-backlight-high = Яркая
 
 settings-power-screen-off = Отключать экран через
 settings-power-dim = Затемнять при бездействии
-settings-power-dim-description = Снижает яркость незадолго до отключения экрана
 settings-power-suspend-plugged-in = Спящий режим при питании от сети
 settings-power-suspend-inactive = Спящий режим при бездействии
 settings-power-suspend-battery = Спящий режим при питании от батареи
@@ -227,7 +207,6 @@ settings-power-button-nothing = Ничего не делать
 ## Keyboard
 
 settings-keyboard-sources = Источники ввода
-settings-keyboard-sources-description = Первый используется по умолчанию. Переключайтесь между ними прямо во время ввода.
 settings-keyboard-source-edit = Изменить в Keyboards
 settings-keyboard-source-up = Переместить вверх
 settings-keyboard-source-down = Переместить вниз
@@ -242,27 +221,15 @@ settings-keyboard-own-open = Открыть Keyboards
 settings-keyboard-own-open-description = Изменяйте созданные вами раскладки и методы ввода
 settings-keyboard-switch-source = Сменить источник ввода
 settings-keyboard-add-source = Добавить источник ввода
-settings-keyboard-add-source-search = Поиск языков, раскладок и методов ввода
-settings-keyboard-input-method = Метод ввода
-settings-keyboard-add-source-no-match = По запросу «{ $query }» ничего не найдено
-settings-keyboard-cancel = Отмена
-settings-keyboard-add = Добавить
 settings-keyboard-typing = Ввод текста
 settings-keyboard-repeat = Повтор клавиш
-settings-keyboard-repeat-description = Если удерживать клавишу, символ вводится снова и снова
 settings-keyboard-repeat-delay = Задержка перед повтором
-settings-keyboard-repeat-delay-shorter = Короче
-settings-keyboard-repeat-delay-longer = Длиннее
 settings-keyboard-repeat-speed = Скорость повтора
-settings-keyboard-repeat-speed-slower = Медленнее
-settings-keyboard-repeat-speed-faster = Быстрее
 settings-keyboard-caps-lock = Клавиша Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Поменять местами с Esc
 settings-keyboard-caps-lock-nothing = Ничего
-settings-keyboard-caps-lock-custom = Своё
 settings-keyboard-lock-notices = Показывать Caps Lock и Num Lock
-settings-keyboard-lock-notices-description = Ненадолго показывает на экране, когда одна из них включается или отключается
 settings-keyboard-dictation-on = Включена
 settings-keyboard-dictation-off = Отключена
 
@@ -273,14 +240,7 @@ settings-keyboard-copilot-press = Нажатие
 settings-keyboard-copilot-open-app = Открыть приложение
 settings-keyboard-copilot-nothing = Ничего
 settings-keyboard-copilot-app = Приложение
-settings-keyboard-copilot-no-app = Приложение ещё не выбрано
-settings-keyboard-copilot-change = Изменить
-settings-keyboard-copilot-choose = Выбрать
 settings-keyboard-copilot-hold = Удерживать для диктовки
-settings-keyboard-copilot-hold-description = Удерживайте клавишу и говорите, чтобы вводить сказанное
-settings-keyboard-copilot-hold-off = Работает, когда включена диктовка
-settings-keyboard-copilot-choose-app = Выберите приложение
-settings-keyboard-copilot-choose-app-description = Оно будет открываться по нажатию клавиши Copilot.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -339,21 +299,16 @@ settings-shortcuts-category-workspaces = Рабочие области
 settings-shortcuts-category-screenshots = Снимки экрана
 settings-shortcuts-category-media = Мультимедиа
 settings-shortcuts-reset = Восстановить по умолчанию
-settings-shortcuts-apps = Сочетания приложений
-settings-shortcuts-apps-description = Запрошены приложениями и работают, даже когда приложение не на переднем плане
 settings-shortcuts-no-match = Нет сочетаний клавиш по запросу «{ $query }»
-settings-shortcuts-change = Изменить сочетание клавиш: { $name }
 settings-shortcuts-or = или
 settings-shortcuts-not-set = Не задано
 settings-shortcuts-press-keys = Нажмите нужные клавиши
 settings-shortcuts-needs-modifier = Добавьте Ctrl, Alt или Super, чтобы сочетание не мешало вводу текста.
 settings-shortcuts-record-description = Нажмите новое сочетание клавиш. Backspace отключает его, Esc отменяет.
 settings-shortcuts-record-taken = Это сочетание уже используется для действия «{ $name }». Если заменить его, там оно отключится.
-settings-shortcuts-try-another = Выбрать другое
 settings-shortcuts-replace = Заменить
 settings-shortcuts-cancel = Отмена
 settings-shortcuts-custom = Свои сочетания клавиш
-settings-shortcuts-custom-description = Запуск команды или приложения сочетанием клавиш
 settings-shortcuts-untitled = Без названия
 settings-shortcuts-add = Добавить сочетание клавиш
 settings-shortcuts-edit = Изменить сочетание клавиш
@@ -369,22 +324,14 @@ settings-shortcuts-add-button = Добавить
 
 settings-dictation-title = Диктовка
 settings-dictation-not-installed = Диктовка не установлена на этом компьютере
-settings-dictation-hold = Удерживайте { $keys } для диктовки
-settings-dictation-needs-shortcut = Отключена, пока не задано сочетание клавиш
-settings-dictation-copilot-key = клавишу Copilot
 settings-dictation-shortcut = Сочетание клавиш
-settings-dictation-shortcut-own = Своё сочетание
 settings-dictation-shortcut-another = Другое сочетание…
 settings-dictation-shortcut-off = Отключено
 settings-dictation-language = Язык
-settings-dictation-language-automatic = Автоматически
 settings-dictation-language-automatic-current = Автоматически ({ $language })
-settings-dictation-language-description = В автоматическом режиме язык следует за раскладкой клавиатуры, которой вы пользуетесь
 settings-dictation-language-unavailable = Язык «{ $language }» недоступен на этом компьютере
 settings-dictation-engine = Распознавание речи
 settings-dictation-engine-automatic = Автоматически
-settings-dictation-engine-description = { $engine } распознаёт язык «{ $language }»
-settings-dictation-engine-graphics-card = { $engine } распознаёт язык «{ $language }» на видеокарте
 settings-dictation-models = Речевые модели
 settings-dictation-credits = Авторы
 settings-dictation-credit = { $credit }. Лицензия: { $licence }.
@@ -413,20 +360,13 @@ settings-mouse-speed = Скорость указателя
 settings-mouse-slower = Медленнее
 settings-mouse-faster = Быстрее
 settings-mouse-acceleration = Ускорение мыши
-settings-mouse-acceleration-description = Указатель перемещается дальше, когда вы быстро двигаете мышь
 settings-mouse-natural-scrolling = Естественная прокрутка
-settings-mouse-natural-scrolling-description = Прокрутка перемещает содержимое, а не область просмотра
 settings-mouse-touchpad = Сенсорная панель
-settings-mouse-touchpad-speed = Скорость указателя сенсорной панели
 settings-mouse-touchpad-scroll-speed = Скорость прокрутки
-settings-mouse-touchpad-scroll-speed-label = Скорость прокрутки сенсорной панели
 settings-mouse-touchpad-tap = Касание для щелчка
-settings-mouse-touchpad-natural-scrolling = Естественная прокрутка сенсорной панели
-settings-mouse-touchpad-natural-scrolling-description = Содержимое движется в ту же сторону, что и пальцы
 settings-mouse-touchpad-scroll-with = Прокрутка
 settings-mouse-touchpad-two-fingers = Двумя пальцами
 settings-mouse-touchpad-scroll-edge = По краю
 settings-mouse-touchpad-secondary-click = Правый щелчок
 settings-mouse-touchpad-click-corner = Угол
 settings-mouse-touchpad-disable-typing = Отключать при вводе текста
-settings-mouse-touchpad-disable-typing-description = Чтобы указатель не прыгал, пока вы печатаете

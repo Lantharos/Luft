@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Atcelt
-settings-protection-close = Aizvērt
 settings-protection-restart = Restartēt
 settings-protection-remove = Noņemt
 settings-protection-turn-on = Ieslēgt
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekrāns izslēdzas
 settings-privacy-screen-off-never = Nekad
 settings-privacy-lock-when-off = Bloķēt ekrānu, kad tas izslēdzas
 settings-privacy-lock-after = Bloķēšanas aizture
-settings-privacy-lock-after-hint = Cik ilgi gaidīt pēc ekrāna izslēgšanās
 settings-privacy-lock-immediately = Uzreiz
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Lietotņu piekļuve
-settings-privacy-location-services = Atrašanās vietas pakalpojumi
-settings-privacy-location-services-hint = Ļauj lietotnēm noteikt jūsu atrašanās vietu kartēm, laikapstākļiem un laika joslām
 settings-privacy-camera-allow = Atļaut lietotnēm izmantot kameru
 settings-privacy-microphone-allow = Atļaut lietotnēm izmantot mikrofonu
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Failu vēsture
 settings-privacy-remember-files = Atcerēties nesen izmantotos failus
 settings-privacy-keep-history = Glabāt vēsturi
 settings-privacy-keep-forever = Bez termiņa
-settings-privacy-clear-history = Notīrīt vēsturi
 settings-privacy-clear = Notīrīt
 settings-privacy-clear-title = Notīrīt failu vēsturi?
 settings-privacy-clear-description = Lietotnes vairs nerādīs nesen atvērtos failus. Paši faili paliek savās vietās.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Lietotnes vairs nerādīs nesen atvērtos f
 settings-privacy-cleanup = Atkritne un pagaidu faili
 settings-privacy-empty-trash = Automātiski iztukšot atkritni
 settings-privacy-delete-temp = Automātiski dzēst pagaidu failus
-settings-privacy-delete-temp-hint = Jūsu faili pagaidu mapēs, kas pēdējā laikā nav izmantoti
 settings-privacy-delete-after = Dzēšanas termiņš
 
 ## Security: summary at the top of the page
@@ -50,29 +44,19 @@ settings-security-protections = Aizsardzības
 settings-security-protected = Ierīce ir aizsargāta
 settings-security-could-be-safer = Ierīce varētu būt drošāka
 settings-security-not-encrypted-description = Tās disks nav šifrēts, tāpēc ikviens, kas to izņem, var lasīt jūsu failus.
-settings-security-firmware-ready-description = Sadaļā Atjauninājumi ir gatavi aparatūras aparātprogrammatūras atjauninājumi.
 settings-security-encrypted-secure-boot = Disks ir šifrēts, un Secure Boot pārbauda, kā dators startē.
 settings-security-encrypted = Disks ir šifrēts.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Šo datoru var startēt tikai uzticama programmatūra
 settings-security-chip = Drošības mikroshēma
 settings-security-chip-description = Glabā atslēgas drošībā un pārbauda, kā šis dators tika startēts
-settings-firmware-updates-ready = Aparātprogrammatūras atjauninājumi ir gatavi
-settings-firmware-updates-count = { $count ->
-    [zero] Sadaļā Atjauninājumi ir { $count } aparatūras atjauninājumi
-    [one] Sadaļā Atjauninājumi ir { $count } aparatūras atjauninājums
-   *[other] Sadaļā Atjauninājumi ir { $count } aparatūras atjauninājumi
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Parakstīta startēšana
-settings-security-signed-startup-on = Sāknēšanas izvēlne un sistēma ir parakstītas šim datoram
 settings-security-signed-startup-purpose = Ļauj startēt tikai šim datoram parakstītu programmatūru
-settings-security-signed-startup-restart = Tiks izmantota pēc restartēšanas
 settings-security-try-again = Mēģināt vēlreiz
 
 ## Security: games with anti-cheat
@@ -88,7 +72,6 @@ settings-security-anti-cheat-ready-description = Spēles var pārbaudīt, kā š
 settings-security-key-steps-remove = Restartējot noņemiet atslēgas
 settings-security-key-steps-remove-description = Pēc restartēšanas zilajā ekrānā tiks jautāts par atslēgu noņemšanu. Tas gaida tikai 10 sekundes, tāpēc nospiediet jebkuru taustiņu, tiklīdz tas parādās.
 settings-security-key-enter = Enter
-settings-security-key-code = Kods { $code }
 settings-security-key-steps-remove-missed = Ja to nokavējat, dators startēsies kā parasti, un jūs varēsiet mēģināt vēlreiz šeit.
 settings-security-later = Vēlāk
 settings-security-restart-now = Restartēt tūlīt
@@ -130,13 +113,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Ierīces šifrēšana
-settings-encryption-not-encrypted = Izslēgta
 settings-encryption-starts-differently = Šis dators tagad startē citādi
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Citi diski
-settings-encryption-drives-hint = Šifrējiet citus diskus un USB zibatmiņas lietotnē Diski
 settings-encryption-drive-encrypting = Notiek diska šifrēšana, { $percent } pabeigti
 settings-encryption-drive-encrypting-paused = Diska šifrēšana pauzēta pie { $percent }
 settings-encryption-drive-decrypting = Notiek diska atšifrēšana, { $percent } pabeigti

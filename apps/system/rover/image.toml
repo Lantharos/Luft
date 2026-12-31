@@ -1,6 +1,11 @@
-part = "app-rover"
+part = "native"
 
 [files]
+"/usr/share/applications/" = ["data/com.lantharos.rover.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.rover.svg"]
 "/usr/share/xdg-desktop-portal/portals/" = ["data/rover.portal"]
 "/usr/lib/systemd/user/" = ["data/luft-rover-file-manager.service", "data/luft-rover-portal.service"]
 "/usr/share/dbus-1/services/" = ["data/dbus/org.freedesktop.FileManager1.service", "data/dbus/org.freedesktop.impl.portal.desktop.rover.service"]
+
+[links]
+"/usr/bin/rover" = "../lib/luft/apps/com.lantharos.rover/rover"

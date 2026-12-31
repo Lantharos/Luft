@@ -21,21 +21,13 @@ settings-datetime-next-month = Sonraki ay
 settings-datetime-hour = Saat
 settings-datetime-minute = Dakika
 settings-datetime-day-period = Öğleden önce ya da sonra
-settings-datetime-increase = { $label } değerini artır
-settings-datetime-decrease = { $label } değerini azalt
 settings-datetime-set-failed = Tarih ve saat değiştirilemedi.
-settings-datetime-cancel = İptal
 settings-datetime-set = Ayarla
-settings-datetime-zone-search = Şehir ya da ülke arayın
-settings-datetime-zones = Saat dilimleri
 settings-datetime-utc = Eş Güdümlü Evrensel Saat
-settings-datetime-zone-no-match = Eşleşen yer yok
-settings-datetime-zone-failed = Saat dilimi değiştirilemedi.
 
 ## Users
 
 settings-users-picture = Resminizi değiştirin
-settings-users-picture-edit = Düzenle
 settings-users-name = Ad
 settings-users-administrator = Yönetici
 settings-users-standard = Standart hesap
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Bu çok basit. Uzatın ya da daha fazla tü
 settings-users-password-rejected = Bu parola kabul edilmedi. Başka bir parola deneyin.
 settings-users-fingerprints = Parmak izleri
 settings-users-fingerprint-add = Parmak izi ekle
-settings-users-fingerprint-add-description = Parolanızı yazmak yerine parmağınızla oturum açın ve kilidi açın
-settings-users-fingerprint-choose = Eklenecek parmağı seçin.
-settings-users-finger = Parmak
-settings-users-fingerprint-start = Başla
 settings-users-fingerprint-another = Başka bir parmak seç
 settings-users-fingerprint-remove = Kaldır: { $finger }
 settings-users-fingerprint-remove-title = Bu parmak izi kaldırılsın mı?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Herkes hesabını seçtiğinde kendi 
 settings-login-wallpaper-own = Kişiye özel
 settings-login-wallpaper-shared = Herkes için aynı
 settings-login-picture = Resim
-settings-login-picture-description = Oturum açma ekranının arkasında gösterilir
-settings-login-picture-change = Değiştir
 settings-login-people = Kişiler
 settings-login-show-people = Kişileri oturum açma ekranında göster
 settings-login-show-people-on = Oturum açmak için listeden bir hesap seçilir
 settings-login-show-people-off = Herkes oturum açmak için kullanıcı adını yazar
-settings-login-person-hidden = Oturum açmak için kullanıcı adını yazar
 settings-login-show-person = Göster: { $name }
-settings-login-signing-in = Oturum açma
 settings-login-session = Varsayılan oturum
-settings-login-session-description = Başka biri seçilmedikçe kullanılır
 settings-login-session-automatic = Otomatik
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Bitti
 
 ## About
 
-settings-about-device-name = Cihaz adı
 settings-about-rename = Yeniden adlandır
 settings-about-rename-title = Bu cihazı yeniden adlandır
-settings-about-rename-description = Yakındaki diğer cihazlar bu adı görür.
 settings-about-cancel = İptal
 settings-about-processor = İşlemci
 settings-about-graphics = Grafik
@@ -198,7 +179,6 @@ settings-about-done = Bitti
 ## Language & Region
 
 settings-region-language = Dil
-settings-region-language-description = Kestrel ve Luft’un uygulamaları bunu hemen kullanır
 settings-region-language-next-sign-in = Açık uygulamalar yeniden başlatıldıktan sonra, oturum açma ekranı ise oturumu kapattıktan sonra değişir
 settings-region-formats-language = Dille aynı
 settings-region-formats = Biçimler

@@ -286,7 +286,6 @@ settings-bluetooth-details = Λεπτομέρειες συσκευής
 settings-bluetooth-connected = Συνδεδεμένη
 settings-bluetooth-connected-battery = Συνδεδεμένη · Μπαταρία { $battery }
 settings-bluetooth-connecting = Σύνδεση
-settings-bluetooth-disconnecting = Αποσύνδεση
 settings-bluetooth-pairing = Σύζευξη
 settings-bluetooth-forget-confirm = Αφαίρεση της συσκευής «{ $name }»;
     .description = Για να τη χρησιμοποιήσετε ξανά με αυτόν τον υπολογιστή, θα χρειαστεί νέα σύζευξη.

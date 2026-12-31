@@ -7,7 +7,7 @@ ConditionGroup=|luft-kiosk
 
 [Service]
 Type=oneshot
-ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf --update-apps-with-luft
+ExecStart=/usr/libexec/luft-launch /usr/lib/luft/apps/com.lantharos.schelf/schelf --update-apps-with-luft
 Nice=10
 IOSchedulingClass=idle
 NoNewPrivileges=yes

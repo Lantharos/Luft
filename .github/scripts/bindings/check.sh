@@ -48,7 +48,7 @@ fi
 
 for i in "${!pkg_packages[@]}"; do
   SABINE_BINDINGS="${pkg_bindings[$i]}" SABINE_BINDINGS_CHECK=1 \
-    cargo run --locked --quiet -p "${pkg_packages[$i]}" --example bindings || status=1
+    cargo run --locked --quiet --all-features -p "${pkg_packages[$i]}" --example bindings || status=1
 done
 
 exit "$status"

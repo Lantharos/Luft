@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Otkaži
-settings-protection-close = Zatvori
 settings-protection-restart = Ponovo pokreni
 settings-protection-remove = Ukloni
 settings-protection-turn-on = Uključi
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekran se isključuje
 settings-privacy-screen-off-never = Nikad
 settings-privacy-lock-when-off = Zaključaj ekran kad se isključi
 settings-privacy-lock-after = Zaključaj nakon
-settings-privacy-lock-after-hint = Koliko čekati nakon što se ekran isključi
 settings-privacy-lock-immediately = Odmah
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Pristup aplikacija
-settings-privacy-location-services = Usluge lokacije
-settings-privacy-location-services-hint = Omogućava aplikacijama da saznaju gdje se nalazite, za mape, vremensku prognozu i vremenske zone
 settings-privacy-camera-allow = Dozvoli aplikacijama da koriste kameru
 settings-privacy-microphone-allow = Dozvoli aplikacijama da koriste mikrofon
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Historija fajlova
 settings-privacy-remember-files = Pamti nedavno korištene fajlove
 settings-privacy-keep-history = Čuvaj historiju
 settings-privacy-keep-forever = Zauvijek
-settings-privacy-clear-history = Obriši historiju
 settings-privacy-clear = Obriši
 settings-privacy-clear-title = Obrisati historiju fajlova?
 settings-privacy-clear-description = Aplikacije više neće prikazivati fajlove koje ste nedavno otvarali. Fajlovi ostaju tamo gdje jesu.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Aplikacije više neće prikazivati fajlove 
 settings-privacy-cleanup = Smeće i privremeni fajlovi
 settings-privacy-empty-trash = Automatski isprazni smeće
 settings-privacy-delete-temp = Automatski briši privremene fajlove
-settings-privacy-delete-temp-hint = Vaši fajlovi u privremenim folderima koje ništa nije nedavno koristilo
 settings-privacy-delete-after = Izbriši nakon
 
 ## Security: summary at the top of the page
@@ -50,29 +44,19 @@ settings-security-protections = Zaštite
 settings-security-protected = Vaš uređaj je zaštićen
 settings-security-could-be-safer = Vaš uređaj bi mogao biti sigurniji
 settings-security-not-encrypted-description = Njegov disk nije šifriran, pa svako ko ga izvadi može čitati vaše datoteke.
-settings-security-firmware-ready-description = Ažuriranja firmvera za vaš hardver čekaju u odjeljku Ažuriranja.
 settings-security-encrypted-secure-boot = Vaš disk je šifriran, a Secure Boot provjerava kako se pokreće.
 settings-security-encrypted = Vaš disk je šifriran.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Samo pouzdani softver može pokrenuti ovaj računar
 settings-security-chip = Sigurnosni čip
 settings-security-chip-description = Čuva ključeve i provjerava kako se računar pokrenuo
-settings-firmware-updates-ready = Ažuriranja firmvera su spremna
-settings-firmware-updates-count = { $count ->
-    [one] { $count } ažuriranje za vaš hardver u odjeljku Ažuriranja
-    [few] { $count } ažuriranja za vaš hardver u odjeljku Ažuriranja
-   *[other] { $count } ažuriranja za vaš hardver u odjeljku Ažuriranja
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Potpisano pokretanje
-settings-security-signed-startup-on = Meni za pokretanje i sistem su potpisani za ovaj računar
 settings-security-signed-startup-purpose = Dozvoljava pokretanje samo softvera potpisanog za ovaj računar
-settings-security-signed-startup-restart = Počinje se koristiti nakon ponovnog pokretanja
 settings-security-try-again = Pokušaj ponovo
 
 ## Security: games with anti-cheat
@@ -88,7 +72,6 @@ settings-security-anti-cheat-ready-description = Igre mogu provjeriti kako se ov
 settings-security-key-steps-remove = Uklonite ključeve pri ponovnom pokretanju
 settings-security-key-steps-remove-description = Nakon ponovnog pokretanja, plavi ekran pita o uklanjanju ključeva. Čeka samo 10 sekundi, zato pritisnite bilo koju tipku čim se pojavi.
 settings-security-key-enter = Enter
-settings-security-key-code = Kôd { $code }
 settings-security-key-steps-remove-missed = Ako to propustite, računar se pokreće kao i obično i ovdje možete pokušati ponovo.
 settings-security-later = Kasnije
 settings-security-restart-now = Ponovo pokreni sada
@@ -126,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Šifriranje uređaja
-settings-encryption-not-encrypted = Isključeno
 settings-encryption-starts-differently = Ovaj računar se sada drugačije pokreće
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Ostali diskovi
-settings-encryption-drives-hint = Šifrirajte ostale diskove i USB fleševe u aplikaciji Diskovi
 settings-encryption-drive-encrypting = Šifriranje diska, završeno { $percent }
 settings-encryption-drive-encrypting-paused = Šifriranje diska, pauzirano na { $percent }
 settings-encryption-drive-decrypting = Dešifriranje diska, završeno { $percent }

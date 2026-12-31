@@ -21,21 +21,13 @@ settings-datetime-next-month = Ix-xahar li jmiss
 settings-datetime-hour = Siegħa
 settings-datetime-minute = Minuta
 settings-datetime-day-period = Filgħodu jew wara nofsinhar
-settings-datetime-increase = Żid { $label }
-settings-datetime-decrease = Naqqas { $label }
 settings-datetime-set-failed = Id-data u l-ħin ma setgħux jinbidlu.
-settings-datetime-cancel = Ikkanċella
 settings-datetime-set = Issettja
-settings-datetime-zone-search = Fittex belt jew pajjiż
-settings-datetime-zones = Żoni tal-ħin
 settings-datetime-utc = Ħin Universali Kkoordinat
-settings-datetime-zone-no-match = L-ebda post ma jaqbel
-settings-datetime-zone-failed = Iż-żona tal-ħin ma setgħetx tinbidel.
 
 ## Users
 
 settings-users-picture = Ibdel l-istampa
-settings-users-picture-edit = Editja
 settings-users-name = Isem
 settings-users-administrator = Amministratur
 settings-users-standard = Kont standard
@@ -71,10 +63,6 @@ settings-users-password-too-simple = Din sempliċi wisq. Agħmilha itwal jew ħa
 settings-users-password-rejected = Din il-password ma ġietx aċċettata. Ipprova oħra.
 settings-users-fingerprints = Marki tas-swaba’
 settings-users-fingerprint-add = Żid marka tas-saba’
-settings-users-fingerprint-add-description = Idħol u żblokka b’subgħajk minflok tittajpja l-password
-settings-users-fingerprint-choose = Agħżel liema saba’ trid iżżid.
-settings-users-finger = Saba’
-settings-users-fingerprint-start = Ibda
 settings-users-fingerprint-another = Agħżel saba’ ieħor
 settings-users-fingerprint-remove = Neħħi { $finger }
 settings-users-fingerprint-remove-title = Tneħħi din il-marka tas-saba’?
@@ -90,17 +78,12 @@ settings-login-wallpaper-own-description = Kulħadd jara l-isfond tiegħu meta j
 settings-login-wallpaper-own = Tiegħu stess
 settings-login-wallpaper-shared = L-istess għal kulħadd
 settings-login-picture = Stampa
-settings-login-picture-description = Tidher wara l-iskrin tad-dħul
-settings-login-picture-change = Ibdel
 settings-login-people = Persuni
 settings-login-show-people = Uri l-persuni fuq l-iskrin tad-dħul
 settings-login-show-people-on = Agħżel kont minn lista biex tidħol
 settings-login-show-people-off = Kulħadd jittajpja l-username tiegħu biex jidħol
-settings-login-person-hidden = Jittajpja l-username biex jidħol
 settings-login-show-person = Uri lil { $name }
-settings-login-signing-in = Dħul
 settings-login-session = Sessjoni default
-settings-login-session-description = Tintuża sakemm ħadd ma jagħżel oħra
 settings-login-session-automatic = Awtomatika
 
 ## Updates
@@ -169,10 +152,8 @@ settings-updates-done = Lest
 
 ## About
 
-settings-about-device-name = Isem l-apparat
 settings-about-rename = Semmi mill-ġdid
 settings-about-rename-title = Semmi mill-ġdid dan l-apparat
-settings-about-rename-description = L-apparati l-oħra fil-qrib jaraw dan l-isem.
 settings-about-cancel = Ikkanċella
 settings-about-processor = Proċessur
 settings-about-graphics = Grafika
@@ -204,7 +185,6 @@ settings-about-done = Lest
 ## Language & Region
 
 settings-region-language = Lingwa
-settings-region-language-description = Kestrel u l-apps ta’ Luft jużawha minnufih
 settings-region-language-next-sign-in = L-apps li huma diġà miftuħa jaqilbu wara li jirristartjaw, l-iskrin tad-dħul wara li toħroġ
 settings-region-formats-language = L-istess bħal-lingwa
 settings-region-formats = Formati

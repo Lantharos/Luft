@@ -21,21 +21,13 @@ settings-datetime-next-month = Naslednji mesec
 settings-datetime-hour = Ura
 settings-datetime-minute = Minuta
 settings-datetime-day-period = Dopoldne ali popoldne
-settings-datetime-increase = { $label }: povečaj
-settings-datetime-decrease = { $label }: zmanjšaj
 settings-datetime-set-failed = Datuma in ure ni bilo mogoče spremeniti.
-settings-datetime-cancel = Prekliči
 settings-datetime-set = Nastavi
-settings-datetime-zone-search = Poiščite mesto ali državo
-settings-datetime-zones = Časovni pasovi
 settings-datetime-utc = Usklajeni univerzalni čas
-settings-datetime-zone-no-match = Ni ustreznih krajev
-settings-datetime-zone-failed = Časovnega pasu ni bilo mogoče spremeniti.
 
 ## Users
 
 settings-users-picture = Spremeni sliko
-settings-users-picture-edit = Uredi
 settings-users-name = Ime
 settings-users-administrator = Skrbnik
 settings-users-standard = Standardni račun
@@ -70,10 +62,6 @@ settings-users-password-too-simple = Preveč je preprosto. Podaljšajte ga ali u
 settings-users-password-rejected = To geslo ni bilo sprejeto. Poskusite z drugim.
 settings-users-fingerprints = Prstni odtisi
 settings-users-fingerprint-add = Dodaj prstni odtis
-settings-users-fingerprint-add-description = Prijavite se in odklepajte s prstom, namesto da vnašate geslo
-settings-users-fingerprint-choose = Izberite, kateri prst želite dodati.
-settings-users-finger = Prst
-settings-users-fingerprint-start = Začni
 settings-users-fingerprint-another = Izberi drug prst
 settings-users-fingerprint-remove = Odstrani { $finger }
 settings-users-fingerprint-remove-title = Želite odstraniti ta prstni odtis?
@@ -89,17 +77,12 @@ settings-login-wallpaper-own-description = Ko vsak izbere svoj račun, vidi svoj
 settings-login-wallpaper-own = Lastno
 settings-login-wallpaper-shared = Enako za vse
 settings-login-picture = Slika
-settings-login-picture-description = Prikazana za zaslonom za prijavo
-settings-login-picture-change = Spremeni
 settings-login-people = Uporabniki
 settings-login-show-people = Pokaži uporabnike na zaslonu za prijavo
 settings-login-show-people-on = Za prijavo izberete račun s seznama
 settings-login-show-people-off = Za prijavo vsak vnese svoje uporabniško ime
-settings-login-person-hidden = Za prijavo vnese uporabniško ime
 settings-login-show-person = Pokaži { $name }
-settings-login-signing-in = Prijava
 settings-login-session = Privzeta seja
-settings-login-session-description = Uporabi se, razen če kdo izbere drugo
 settings-login-session-automatic = Samodejno
 
 ## Updates
@@ -167,10 +150,8 @@ settings-updates-done = Končano
 
 ## About
 
-settings-about-device-name = Ime naprave
 settings-about-rename = Preimenuj
 settings-about-rename-title = Preimenujte to napravo
-settings-about-rename-description = To ime vidijo druge naprave v bližini.
 settings-about-cancel = Prekliči
 settings-about-processor = Procesor
 settings-about-graphics = Grafika
@@ -202,7 +183,6 @@ settings-about-done = Končano
 ## Language & Region
 
 settings-region-language = Jezik
-settings-region-language-description = Kestrel in aplikacije sistema Luft ga začnejo uporabljati takoj
 settings-region-language-next-sign-in = Že odprte aplikacije preklopijo po vnovičnem zagonu, zaslon za prijavo pa po odjavi
 settings-region-formats-language = Enako kot jezik
 settings-region-formats = Oblike zapisa

@@ -1,6 +1,6 @@
 # Luft apps on Adler
 
-Settings, Rover and Schelf have development builds here. The image still ships their Sabine builds. Each app keeps its native interface and backend in its own `adler` directory. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
+Settings, Rover and Schelf are written with Adler. Each app keeps its interface and backend in its own `adler` directory, and this workspace builds them. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
 
 Use sibling checkouts of [Adler](https://github.com/Lantharos/Adler), [Kestrel](https://github.com/Lantharos/Kestrel) and Luft. Install the dependencies at the Luft root and in this directory.
 
@@ -20,6 +20,6 @@ Each preview opens in nested Kestrel with an in-memory settings backend. System 
 
 Name a page to open Settings there, such as `bun run preview settings sound/custom`, and pass installer files after `schelf` to try the installer window. Pages for hardware you don't have stay hidden.
 
-The Adler build of Rover can also serve file dialogs and FileManager1, with `rover --portal-backend` and `rover --file-manager-bus` in a separate session.
+Rover also serves file dialogs and FileManager1, with `rover --portal-backend` and `rover --file-manager-bus`. Try those in a separate session.
 
 Run `bun run check`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` here. To run directly on a desktop with matching Kestrel protocols and schemas, use `cargo run --bin settings`, `cargo run --bin rover` or `cargo run --bin schelf`. Direct launches use your normal desktop settings.

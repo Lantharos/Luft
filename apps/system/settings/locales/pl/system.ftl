@@ -21,21 +21,13 @@ settings-datetime-next-month = Następny miesiąc
 settings-datetime-hour = Godzina
 settings-datetime-minute = Minuta
 settings-datetime-day-period = Przed południem lub po południu
-settings-datetime-increase = Zwiększ: { $label }
-settings-datetime-decrease = Zmniejsz: { $label }
 settings-datetime-set-failed = Nie udało się zmienić daty i godziny.
-settings-datetime-cancel = Anuluj
 settings-datetime-set = Ustaw
-settings-datetime-zone-search = Szukaj miasta lub kraju
-settings-datetime-zones = Strefy czasowe
 settings-datetime-utc = Uniwersalny czas koordynowany
-settings-datetime-zone-no-match = Brak pasujących miejsc
-settings-datetime-zone-failed = Nie udało się zmienić strefy czasowej.
 
 ## Users
 
 settings-users-picture = Zmień zdjęcie
-settings-users-picture-edit = Edytuj
 settings-users-name = Imię i nazwisko
 settings-users-administrator = Administrator
 settings-users-standard = Konto standardowe
@@ -70,10 +62,6 @@ settings-users-password-too-simple = To hasło jest zbyt proste. Wydłuż je lub
 settings-users-password-rejected = To hasło nie zostało zaakceptowane. Spróbuj innego.
 settings-users-fingerprints = Odciski palców
 settings-users-fingerprint-add = Dodaj odcisk palca
-settings-users-fingerprint-add-description = Loguj się i odblokowuj komputer palcem zamiast wpisywać hasło
-settings-users-fingerprint-choose = Wybierz palec do dodania.
-settings-users-finger = Palec
-settings-users-fingerprint-start = Rozpocznij
 settings-users-fingerprint-another = Wybierz inny palec
 settings-users-fingerprint-remove = Usuń: { $finger }
 settings-users-fingerprint-remove-title = Usunąć ten odcisk palca?
@@ -89,17 +77,12 @@ settings-login-wallpaper-own-description = Po wybraniu konta każdy widzi swoją
 settings-login-wallpaper-own = Własna
 settings-login-wallpaper-shared = Wspólna
 settings-login-picture = Obraz
-settings-login-picture-description = Wyświetlany za ekranem logowania
-settings-login-picture-change = Zmień
 settings-login-people = Osoby
 settings-login-show-people = Pokazuj osoby na ekranie logowania
 settings-login-show-people-on = Aby się zalogować, wybierz konto z listy
 settings-login-show-people-off = Aby się zalogować, każdy wpisuje swoją nazwę użytkownika
-settings-login-person-hidden = Loguje się, wpisując nazwę użytkownika
 settings-login-show-person = Pokazuj: { $name }
-settings-login-signing-in = Logowanie
 settings-login-session = Domyślna sesja
-settings-login-session-description = Używana, chyba że ktoś wybierze inną
 settings-login-session-automatic = Automatycznie
 
 ## Updates
@@ -167,10 +150,8 @@ settings-updates-done = Gotowe
 
 ## About
 
-settings-about-device-name = Nazwa urządzenia
 settings-about-rename = Zmień nazwę
 settings-about-rename-title = Zmień nazwę tego urządzenia
-settings-about-rename-description = Pobliskie urządzenia widzą tę nazwę.
 settings-about-cancel = Anuluj
 settings-about-processor = Procesor
 settings-about-graphics = Grafika
@@ -202,7 +183,6 @@ settings-about-done = Gotowe
 ## Language & Region
 
 settings-region-language = Język
-settings-region-language-description = Kestrel i aplikacje systemu Luft używają go od razu
 settings-region-language-next-sign-in = Otwarte już aplikacje przełączą się po ponownym uruchomieniu, a ekran logowania po wylogowaniu
 settings-region-formats-language = Taki sam jak język
 settings-region-formats = Formaty

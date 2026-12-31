@@ -24,7 +24,7 @@ pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
 ) -> Result<(), adler::Error> {
     let role = dialog.map(|(title, parent)| Role::Dialog {
         title,
-        app_id: format!("com.lantharos.{}.adler", app.slug),
+        app_id: format!("com.lantharos.{}", app.slug),
         parent,
     });
     host(
@@ -64,7 +64,7 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
 ) -> Result<(), adler::Error> {
     locale::follow_system();
     let slug = app.slug;
-    let app_id = format!("com.lantharos.{slug}.adler");
+    let app_id = format!("com.lantharos.{slug}");
     let session = if role.is_none() {
         session::Session::start(&app_id)
             .inspect_err(|error| eprintln!("Could not open window state: {error}"))

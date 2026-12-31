@@ -70,12 +70,10 @@ settings-board = Quadro
 settings-board-description = Pressione Super duas vezes ou deslize para cima com quatro dedos para organizar as janelas do espaço de trabalho lado a lado
 settings-see-through = Janelas translúcidas
 settings-see-through-description = Deixa a área de trabalho aparecer através das janelas destes apps. Você também pode ativar pelo menu da barra de título de uma janela.
-settings-see-through-app = { $app } translúcido
 settings-see-through-add = Adicionar um app
 settings-see-through-add-title = Deixar um app translúcido
 settings-see-through-amount = Quão translúcido
 settings-see-through-text = Manter o texto sólido
-settings-see-through-text-description = Só o fundo da janela fica translúcido
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Completo
 settings-accessibility-motion-reduced = Reduzido
 settings-accessibility-motion-off = Desligado
 settings-accessibility-cursor-size = Tamanho do cursor
-settings-accessibility-typing = Digitação
 settings-accessibility-osk = Teclado virtual
 settings-accessibility-typing-assist = Assistência de digitação
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Desativada
-    [one] { $count } ativa
-   *[other] { $count } ativas
-}
 settings-accessibility-sticky-keys = Teclas de aderência
 settings-accessibility-slow-keys = Teclas lentas
-settings-accessibility-slow-keys-delay = Atraso das teclas lentas
 settings-accessibility-bounce-keys = Teclas de repercussão
-settings-accessibility-bounce-keys-delay = Atraso das teclas de repercussão
 settings-accessibility-pointing = Ponteiro
 settings-accessibility-mouse-keys = Teclas do mouse
 settings-accessibility-dwell = Clicar ao parar o ponteiro

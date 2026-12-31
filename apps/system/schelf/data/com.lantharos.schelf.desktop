@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Schelf
+GenericName=App Store
+Exec=schelf %U
+Icon=com.lantharos.schelf
+MimeType=application/vnd.flatpak;application/vnd.flatpak.ref;application/vnd.flatpak.repo;application/x-rpm;application/vnd.debian.binary-package;application/vnd.appimage;application/x-iso9660-appimage;application/x-executable;application/x-pie-executable;x-scheme-handler/schelf;
+Keywords=store;app store;software;apps;applications;install;uninstall;updates;flathub;flatpak;appimage;packages;rpm;dnf;gnome software;discover;gear lever;
+Categories=System;PackageManager;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.schelf

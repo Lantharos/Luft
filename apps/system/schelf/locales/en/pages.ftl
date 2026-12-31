@@ -6,7 +6,6 @@ app-from-fedora = From Fedora
 app-made-by = Made by { $developer }
 app-withdrawn = No longer available on { -schelf }
 app-remove = Remove
-app-update = Update
 # Verb: starts the app
 app-open = Open
 app-install = Install
@@ -25,42 +24,28 @@ app-whats-new = What's new in { $version }
 
 app-abilities = What it can do
 app-abilities-inside-luft = Runs inside { -luft }, approved by schelf.store
-app-abilities-sandboxed = Runs in a sandbox, with only what’s listed
 app-full-access = Full access
 # $reason is the developer's own explanation, in their words
 app-full-access-declared = “{ $reason }”
-app-full-access-unsandboxed = It runs outside a sandbox, like a program you start yourself.
 
 ## An app's page: details
 
 app-details = Details
 app-version = Version
-# $date is when this version came out
-app-released = Released { $date }
 app-size = Size
 # Above how much there is to download, such as 38 MB
 app-download-size = Download
 # $size is a size such as 84 MB
 app-size-on-disk = { $size } on disk
 app-size-download = { $size } to download
-app-size-download-and-disk = { $download } to download, { $installed } on disk
 app-source = Source
-app-origin-store = schelf.store
-app-origin-flathub = Flathub
-app-origin-fedora = Fedora, in the system for everyone
 # $source is where it came from, such as Flathub
 app-source-for-you = { $source }, for you only
 app-source-for-everyone = { $source }, for everyone on this computer
 app-commands = Commands
-app-commands-description = Run them in Terminal
 app-services = Services
-app-services-description = Start with the computer
-app-services-none = None start with the computer
-# Verb: opens the dialog to change it
-app-services-change = Change…
 # $name is the package's name
 app-services-title = What { $name } starts with the computer
-app-developer = Developer
 app-license = License
 app-license-proprietary = Proprietary
 app-website = Website
@@ -69,7 +54,6 @@ app-visit = Visit
 
 ## An app's page: versions
 
-app-versions = Versions
 app-channel = Channel
 app-channel-with-luft = Same as { -luft }
 app-channel-beta = Previews of the next version
@@ -90,26 +74,9 @@ app-channel-keep-stable = You keep this version until a stable one is newer.
 
 app-name-and-icon = Name and icon
 app-name = Name
-# $name is the name the app comes with
-app-name-custom = A name you chose, instead of “{ $name }”
-app-name-own = The one the app comes with
-app-rename = Rename…
 app-icon = Icon
-app-icon-custom = A picture you chose
-app-icon-own = The one the app comes with
-# Verb
-app-icon-change = Change…
 app-symbolic-icon = Symbolic icon
-app-symbolic-custom = One you chose, for monochrome icon styles
-app-symbolic-drawn = Drawn from the icon, for monochrome icon styles
 app-icon-reset-title = Use the app's own icon
-app-icon-reset-description = Puts back the icon it came with
-app-icon-reset = Reset
-# $name is the app's current name
-app-rename-title = Rename { $name }
-# $name is the name the app comes with
-app-rename-description = Leave it empty to use “{ $name }” again.
-app-rename-cancel = Cancel
 # Button that saves the new name
 app-rename-confirm = Rename
 
@@ -138,65 +105,39 @@ app-notifications-lock-screen-content = Content on the lock screen
 
 ## An app's page: full access
 
-app-full-access-on = It runs outside its sandbox, like a program you start yourself.
-# $reason is the developer's own explanation, in their words
-app-full-access-asks = It asks to run without its sandbox: “{ $reason }” Only turn this on if you trust it.
-app-full-access-off = Takes away its sandbox. For one drive or folder, give it just that instead.
-# $name is the app's name
-app-restart-title = { $name } is open
-app-restart-description = Changes apply once it opens again.
-app-restart = Restart
 app-full-access-consent-title = Give { $name } full access?
-app-full-access-consent-description = From the next time it opens, { $name } can do all of this without asking.
 app-full-access-consent-confirm = Give full access
 
 ## An app's page: what a sandboxed app can use
 
-app-sandbox-change-title = Change what it can use
-app-sandbox-change-description = Microphone, camera, Downloads and X11. More in Settings, under Apps.
-# Verb: opens the dialog to change it
-app-sandbox-change = Change…
 # $name is the app's name
 app-sandbox-title = What { $name } can use
 app-sandbox-microphone = Microphone
-app-sandbox-microphone-description = Records the microphone and what this computer plays. Applies right away.
 app-sandbox-camera = Camera
-app-sandbox-camera-description = Some apps only find it the next time they open.
 app-sandbox-downloads = Downloads folder
-app-sandbox-downloads-description = It can read and change the files there, from the next time it opens. Files you pick always reach it.
 app-sandbox-x11 = X11, for older apps
-app-sandbox-x11-description = For older apps that need X11, where apps can see each other’s windows and typing. Applies the next time it opens.
 # $name is the app's name
 app-restart-named = Restart { $name }
-app-done = Done
 
 ## An app's page: drives and folders
 
 app-places = Drives and folders
-app-places-none = A drive or a folder, without full access.
 # A drive with no name of its own; $size is its size, such as 64 GB
 app-places-drive-unnamed = { $size } drive
-# $name is the app's name
-app-places-title = Drives and folders { $name } can use
 app-places-drives = Drives
-app-places-drives-description = It can use everything on these drives once it opens again.
 app-places-give-drive = Give a drive…
 app-places-unplugged = Not plugged in
 app-places-read-only = Read only
 # $place is a drive's name or a folder's path
 app-places-stop-sharing = Stop sharing { $place }
-app-places-remove = Remove
 app-places-folders = Folders
-app-places-folders-description = It can read and change these folders once it opens again.
 app-places-add-folder = Add folder…
 app-places-give-title = Give { $name } a drive
 app-places-read-only-switch = Only let it read
 app-places-no-drives = No other drives are plugged in
-app-places-cancel = Cancel
 
 ## An app's page: where it comes from
 
-app-provenance = Where it comes from
 app-provenance-built = Built on GitHub Actions
 app-provenance-built-description = Checked by schelf.store
 # $repository is a GitHub repository such as owner/app
@@ -250,27 +191,15 @@ app-consent-replace-full = Replace with full access
 # $size is a size such as 84 MB
 app-consent-size = { $size } to download
 
-## Extensions and other lists of apps
-
-browse-try-again = Try again
-browse-no-extensions = There are no extensions yet.
-browse-extensions = Extensions add to your desktop, from the wallpaper to quick settings and the taskbar.
-
 ## Discover
 
 discover-offline = schelf.store can't be reached right now
-discover-try-again = Try again
 # When a category or another page of the store can't be loaded
 browse-failed = This page can't be loaded right now
 product-failed = Nothing to read about this app right now
-discover-empty = There are no apps here yet. Check back soon.
 
 ## Installed
 
-installed-show = Show
-installed-apps = Apps
-installed-packages = Packages
-installed-extensions = Extensions
 installed-kind = Kind of app
 installed-kind-any = Every kind
 installed-kind-store = From schelf.store
@@ -279,7 +208,6 @@ installed-kind-folder = From a folder
 installed-sources = Software sources
 installed-empty = No apps here yet.
 installed-extensions-failed = Your extensions can't be listed right now
-installed-empty-packages = Tools and packages you install from Fedora, your software sources and schelf.store show up here.
 # How many are shown, under the filter that's picked
 installed-count-apps = { $count ->
     [one] { $count } app
@@ -317,57 +245,31 @@ installed-remove = Remove
 
 ## Search
 
-search-on-computer = On this computer
-search-extensions = Extensions
 search-apps = Apps
-# $error says what went wrong
-search-apps-failed = Apps can't be searched right now. { $error }
 # When the store can't be searched
 search-apps-unavailable = Apps can't be searched right now
 # $query is what was typed into search
 search-nothing = Nothing matches “{ $query }”.
 # Looks for the same thing in the store, after nothing installed matched
 search-store = Search the store
-search-packages = Packages
-search-packages-description = From Fedora and your software sources, for everyone on this computer.
-# $error says why
-search-packages-failed = Packages can't be searched right now. { $error }
-search-installed = Installed
-search-install = Install
 
 ## Software sources
 
-sources-intro = Software from companies like Docker or 1Password, which becomes part of the system and updates with { -luft }.
 sources-add-title = Add a source
-sources-add-description = Type 1password, docker, google-chrome or vscode, or paste the address its maker gives you.
 sources-source = Source
 # Shown in the empty field; the first two are names people can type
 sources-example = docker, google-chrome or an address
-sources-checking = Checking
-sources-add = Add
-sources-other = Other kinds of address
-sources-other-description = For sources that give you a file address or a project name.
-# Verb: opens a dialog that explains them
-sources-show = Show
 # $name is the source's name
 sources-already-added = { $name } is already a software source.
-sources-added = Added
 # $packages lists what was installed from the source
 sources-installed-from = Installed from it: { $packages }
 sources-remove = Remove
-sources-remove-title = Remove { $name }?
 sources-remove-nothing = Nothing installed comes from it.
 # $packages lists what gets removed along with the source
 sources-remove-packages = { $count ->
     [one] This also removes { $packages } from the system, with everything it added.
    *[other] This also removes { $packages } from the system, with everything they added.
 }
-sources-cancel = Cancel
-sources-repo-file = A .repo file
-sources-repo-file-description = Its full https:// address, from the maker's install instructions.
-sources-copr = A COPR project
-sources-copr-description = Community builds for Fedora, typed like copr:owner/project.
-sources-done = Done
 sources-failed = Your sources can't be listed right now
 
 ## Updates
@@ -385,26 +287,15 @@ updates-failed = Updates can't be checked right now
 updates-incomplete = Some updates couldn't be checked
 updates-not-started = The update couldn't start
 updates-up-to-date = Your apps are up to date
-updates-available = { $count ->
-    [one] { $count } update available
-   *[other] { $count } updates available
-}
 # The name a batch of updates shows while it runs
 updates-batch = { $count ->
     [one] { $count } app
    *[other] { $count } apps
 }
-updates-looking = Looking at schelf.store, Flathub, your AppImages and your tools
-# $when says how long ago, such as 5 minutes ago
-updates-checked = Checked { $when }
-# $size is how much the updates download, such as 120 MB
-updates-checked-size = { $size } to download · Checked { $when }
 updates-check-now = Check now
 updates-update-all = Update all
-updates-apps = Apps
 updates-system = System packages
 updates-platforms = App platforms
-updates-platforms-description = Shared parts that apps are built on
 updates-moves-inside = Approved to run inside { -luft }
 updates-moves-out = No longer approved to run inside { -luft }
 updates-widens = Asks for more access

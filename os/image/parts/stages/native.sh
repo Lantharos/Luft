@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+luft="$(cd "$(dirname "$0")/../../../.." && pwd)"
+destdir="$1"
+symbols="$2"
+work="${LUFT_BUILD:-/var/tmp/luft-build}/desktop-stack"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/cargo}"
+# shellcheck source=os/image/parts/stages/programs.sh
+source "$luft/os/image/parts/stages/programs.sh"
+
+"$luft/desktop/stack/checkout.sh" "$work"
+ln -sfn "$work/adler" "$work/kestrel" "$(dirname "$luft")"
+"$luft/os/image/parts/stages/packages.sh" "$luft"
+"$luft/os/image/parts/stages/packages.sh" "$luft/apps/native"
+(
+  cd "$luft/apps/native"
+  cargo build --release --locked --bin settings --bin rover --bin schelf
+)
+for app in settings rover schelf; do
+  stage_programs "usr/lib/luft/apps/com.lantharos.$app" "$app"
+done
+bun "$luft/os/image/parts/components/install.ts" "$destdir" --part native

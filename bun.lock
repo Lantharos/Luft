@@ -270,70 +270,6 @@
         "vite": "^8.4.6",
       },
     },
-    "apps/system/rover": {
-      "name": "rover",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
-    "apps/system/schelf": {
-      "name": "schelf",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
-    "apps/system/settings": {
-      "name": "settings",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/network": "workspace:*",
-        "@luft/organization": "workspace:*",
-        "@luft/settings-pages": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/taskbar": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
     "apps/system/setup": {
       "name": "setup",
       "version": "0.1.0",
@@ -477,9 +413,6 @@
     "packages/web/network": {
       "name": "@luft/network",
       "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
       "devDependencies": {
         "typescript": "^7.1.2",
       },
@@ -487,9 +420,6 @@
     "packages/web/organization": {
       "name": "@luft/organization",
       "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
         "@luft/ui": "workspace:*",
@@ -508,6 +438,9 @@
     "packages/web/settings-pages": {
       "name": "@luft/settings-pages",
       "version": "0.1.0",
+      "dependencies": {
+        "@luft/i18n": "workspace:*",
+      },
     },
     "packages/web/taskbar": {
       "name": "@luft/taskbar",
@@ -1742,21 +1675,15 @@
 
     "rolldown": ["rolldown@1.5.1", "", { "dependencies": { "@oxc-project/types": "=0.163.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.5.1", "@rolldown/binding-android-arm64": "1.5.1", "@rolldown/binding-darwin-arm64": "1.5.1", "@rolldown/binding-darwin-x64": "1.5.1", "@rolldown/binding-freebsd-x64": "1.5.1", "@rolldown/binding-linux-arm-gnueabihf": "1.5.1", "@rolldown/binding-linux-arm64-gnu": "1.5.1", "@rolldown/binding-linux-arm64-musl": "1.5.1", "@rolldown/binding-linux-ppc64-gnu": "1.5.1", "@rolldown/binding-linux-s390x-gnu": "1.5.1", "@rolldown/binding-linux-x64-gnu": "1.5.1", "@rolldown/binding-linux-x64-musl": "1.5.1", "@rolldown/binding-openharmony-arm64": "1.5.1", "@rolldown/binding-wasm32-wasi": "1.5.1", "@rolldown/binding-win32-arm64-msvc": "1.5.1", "@rolldown/binding-win32-x64-msvc": "1.5.1" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-KWyt0TfYKmhdnGQk1+fXT2KWrH6bwdBL3hbUk4or2hA5NO3pVaKSY4905CwzntZi1pXIp9tcKNazviqlm0JAwQ=="],
 
-    "rover": ["rover@workspace:apps/system/rover"],
-
     "sade": ["sade@1.8.1", "", { "dependencies": { "mri": "^1.1.0" } }, "sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A=="],
 
     "satteri": ["satteri@0.10.5", "", { "dependencies": { "@types/estree-jsx": "^1.0.5", "@types/hast": "^3.0.5", "@types/mdast": "^4.0.4", "@types/unist": "^3.0.3" }, "optionalDependencies": { "@bruits/satteri-darwin-arm64": "0.10.5", "@bruits/satteri-darwin-x64": "0.10.5", "@bruits/satteri-linux-arm64-gnu": "0.10.5", "@bruits/satteri-linux-arm64-musl": "0.10.5", "@bruits/satteri-linux-x64-gnu": "0.10.5", "@bruits/satteri-linux-x64-musl": "0.10.5", "@bruits/satteri-wasm32-wasi": "0.10.5", "@bruits/satteri-win32-arm64-msvc": "0.10.5", "@bruits/satteri-win32-x64-msvc": "0.10.5" } }, "sha512-Ao1LKpAEa9Wdg0otgbVKViZHEq9ebdXe4DMrp3s9vQAU0HNIuHnFEuMuOcm0ZIXyV0Yzxj91NvhLpvXZJO/5ZQ=="],
 
     "sax": ["sax@1.6.1", "", {}, "sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q=="],
 
-    "schelf": ["schelf@workspace:apps/system/schelf"],
-
     "scule": ["scule@1.3.0", "", {}, "sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g=="],
 
     "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
-
-    "settings": ["settings@workspace:apps/system/settings"],
 
     "setup": ["setup@workspace:apps/system/setup"],
 

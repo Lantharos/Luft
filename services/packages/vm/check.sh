@@ -2,7 +2,7 @@
 set -uo pipefail
 
 BUS=(com.lantharos.Packages1 /com/lantharos/Packages1 com.lantharos.Packages1)
-SETTINGS=/usr/lib/sabine/com.lantharos.settings/settings
+SETTINGS=/usr/lib/luft/apps/com.lantharos.settings/settings
 CONFIG=/var/lib/luft-greeter/config.json
 ID=com.example.Clock
 FOLDER=/home/mara/.local/share/luft/extensions/$ID

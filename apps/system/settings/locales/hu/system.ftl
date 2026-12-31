@@ -21,21 +21,13 @@ settings-datetime-next-month = Következő hónap
 settings-datetime-hour = Óra
 settings-datetime-minute = Perc
 settings-datetime-day-period = Délelőtt vagy délután
-settings-datetime-increase = { $label } növelése
-settings-datetime-decrease = { $label } csökkentése
 settings-datetime-set-failed = Nem sikerült módosítani a dátumot és az időt.
-settings-datetime-cancel = Mégse
 settings-datetime-set = Beállítás
-settings-datetime-zone-search = Város vagy ország keresése
-settings-datetime-zones = Időzónák
 settings-datetime-utc = Egyezményes koordinált világidő
-settings-datetime-zone-no-match = Nincs egyező hely
-settings-datetime-zone-failed = Nem sikerült módosítani az időzónát.
 
 ## Users
 
 settings-users-picture = Kép módosítása
-settings-users-picture-edit = Szerkesztés
 settings-users-name = Név
 settings-users-administrator = Rendszergazda
 settings-users-standard = Normál fiók
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Ez túl egyszerű. Legyen hosszabb, vagy ke
 settings-users-password-rejected = Ez a jelszó nem fogadható el. Próbáljon egy másikat.
 settings-users-fingerprints = Ujjlenyomatok
 settings-users-fingerprint-add = Ujjlenyomat hozzáadása
-settings-users-fingerprint-add-description = Bejelentkezés és feloldás az ujjával, jelszó beírása helyett
-settings-users-fingerprint-choose = Válassza ki, melyik ujját adja hozzá.
-settings-users-finger = Ujj
-settings-users-fingerprint-start = Indítás
 settings-users-fingerprint-another = Másik ujj választása
 settings-users-fingerprint-remove = Eltávolítás: { $finger }
 settings-users-fingerprint-remove-title = Eltávolítja ezt az ujjlenyomatot?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Mindenki a saját háttérképét lá
 settings-login-wallpaper-own = Sajátjuk
 settings-login-wallpaper-shared = Mindenkinek ugyanaz
 settings-login-picture = Kép
-settings-login-picture-description = A bejelentkezési képernyő hátterében jelenik meg
-settings-login-picture-change = Módosítás
 settings-login-people = Felhasználók
 settings-login-show-people = Felhasználók megjelenítése a bejelentkezési képernyőn
 settings-login-show-people-on = A bejelentkezéshez egy listából kell fiókot választani
 settings-login-show-people-off = A bejelentkezéshez mindenki beírja a felhasználónevét
-settings-login-person-hidden = A bejelentkezéshez beírja a felhasználónevét
 settings-login-show-person = Megjelenítés: { $name }
-settings-login-signing-in = Bejelentkezés
 settings-login-session = Alapértelmezett munkamenet
-settings-login-session-description = Akkor használatos, ha valaki nem választ másikat
 settings-login-session-automatic = Automatikus
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Kész
 
 ## About
 
-settings-about-device-name = Eszköznév
 settings-about-rename = Átnevezés
 settings-about-rename-title = Az eszköz átnevezése
-settings-about-rename-description = A közeli eszközök ezt a nevet látják.
 settings-about-cancel = Mégse
 settings-about-processor = Processzor
 settings-about-graphics = Grafika
@@ -198,7 +179,6 @@ settings-about-done = Kész
 ## Language & Region
 
 settings-region-language = Nyelv
-settings-region-language-description = A Kestrel és a Luft alkalmazásai azonnal használják
 settings-region-language-next-sign-in = A már megnyitott alkalmazások újraindításuk után váltanak, a bejelentkezési képernyő kijelentkezés után
 settings-region-formats-language = Ugyanaz, mint a nyelv
 settings-region-formats = Formátumok

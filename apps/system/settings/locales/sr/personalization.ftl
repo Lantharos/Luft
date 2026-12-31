@@ -72,12 +72,10 @@ settings-board = Табла
 settings-board-description = Двапут притисните Super или превуците нагоре са четири прста да поређате прозоре радног простора један поред другог
 settings-see-through = Провидни прозори
 settings-see-through-description = Радна површина се види кроз прозоре ових апликација. Можете то укључити и из менија насловне траке прозора.
-settings-see-through-app = Провидно: { $app }
 settings-see-through-add = Додај апликацију
 settings-see-through-add-title = Учини апликацију провидном
 settings-see-through-amount = Колико провидно
 settings-see-through-text = Задржи текст пуним
-settings-see-through-text-description = Провидна постаје само позадина прозора
 
 ## Accessibility
 
@@ -93,20 +91,11 @@ settings-accessibility-motion-full = Пуно
 settings-accessibility-motion-reduced = Смањено
 settings-accessibility-motion-off = Искључено
 settings-accessibility-cursor-size = Величина показивача
-settings-accessibility-typing = Куцање
 settings-accessibility-osk = Тастатура на екрану
 settings-accessibility-typing-assist = Помоћ при куцању
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Искључено
-    [one] Укључена { $count }
-    [few] Укључене { $count }
-   *[other] Укључено { $count }
-}
 settings-accessibility-sticky-keys = Лепљиви тастери
 settings-accessibility-slow-keys = Спори тастери
-settings-accessibility-slow-keys-delay = Кашњење спорих тастера
 settings-accessibility-bounce-keys = Тастери против одскакања
-settings-accessibility-bounce-keys-delay = Кашњење против одскакања
 settings-accessibility-pointing = Показивање
 settings-accessibility-mouse-keys = Тастери миша
 settings-accessibility-dwell = Клик задржавањем показивача

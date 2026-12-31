@@ -21,21 +21,13 @@ settings-datetime-next-month = Mes següent
 settings-datetime-hour = Hora
 settings-datetime-minute = Minut
 settings-datetime-day-period = Matí o tarda
-settings-datetime-increase = Augmenta { $label }
-settings-datetime-decrease = Disminueix { $label }
 settings-datetime-set-failed = No s’ha pogut canviar la data i l’hora.
-settings-datetime-cancel = Cancel·la
 settings-datetime-set = Defineix
-settings-datetime-zone-search = Cerqueu una ciutat o un país
-settings-datetime-zones = Zones horàries
 settings-datetime-utc = Temps universal coordinat
-settings-datetime-zone-no-match = No hi ha cap lloc que coincideixi
-settings-datetime-zone-failed = No s’ha pogut canviar la zona horària.
 
 ## Users
 
 settings-users-picture = Canvia la imatge
-settings-users-picture-edit = Edita
 settings-users-name = Nom
 settings-users-administrator = Administrador
 settings-users-standard = Compte estàndard
@@ -68,10 +60,6 @@ settings-users-password-too-simple = És massa senzilla. Allargueu-la o combineu
 settings-users-password-rejected = No s’ha acceptat aquesta contrasenya. Proveu-ne una altra.
 settings-users-fingerprints = Empremtes digitals
 settings-users-fingerprint-add = Afegeix una empremta digital
-settings-users-fingerprint-add-description = Inicieu la sessió i desbloquegeu amb el dit en lloc d’escriure la contrasenya
-settings-users-fingerprint-choose = Trieu quin dit voleu afegir.
-settings-users-finger = Dit
-settings-users-fingerprint-start = Comença
 settings-users-fingerprint-another = Tria un altre dit
 settings-users-fingerprint-remove = Suprimeix { $finger }
 settings-users-fingerprint-remove-title = Voleu suprimir aquesta empremta?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Cadascú veu el seu fons de pantalla 
 settings-login-wallpaper-own = El de cadascú
 settings-login-wallpaper-shared = El mateix per a tothom
 settings-login-picture = Imatge
-settings-login-picture-description = Es mostra darrere de la pantalla d’inici de sessió
-settings-login-picture-change = Canvia
 settings-login-people = Persones
 settings-login-show-people = Mostra les persones a la pantalla d’inici de sessió
 settings-login-show-people-on = Per iniciar la sessió es tria un compte d’una llista
 settings-login-show-people-off = Per iniciar la sessió cadascú escriu el seu nom d’usuari
-settings-login-person-hidden = Escriu el seu nom d’usuari per iniciar la sessió
 settings-login-show-person = Mostra { $name }
-settings-login-signing-in = Inici de sessió
 settings-login-session = Sessió predeterminada
-settings-login-session-description = S’utilitza tret que algú en triï una altra
 settings-login-session-automatic = Automàtica
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Fet
 
 ## About
 
-settings-about-device-name = Nom del dispositiu
 settings-about-rename = Canvia el nom
 settings-about-rename-title = Canvieu el nom d’aquest dispositiu
-settings-about-rename-description = Els altres dispositius propers veuen aquest nom.
 settings-about-cancel = Cancel·la
 settings-about-processor = Processador
 settings-about-graphics = Gràfics
@@ -198,7 +179,6 @@ settings-about-done = Fet
 ## Language & Region
 
 settings-region-language = Llengua
-settings-region-language-description = Kestrel i les aplicacions de Luft la fan servir immediatament
 settings-region-language-next-sign-in = Les aplicacions que ja són obertes canvien quan es reinicien, i la pantalla d’inici de sessió quan tanqueu la sessió
 settings-region-formats-language = Els mateixos que la llengua
 settings-region-formats = Formats

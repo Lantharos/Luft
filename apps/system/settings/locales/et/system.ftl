@@ -21,21 +21,13 @@ settings-datetime-next-month = Järgmine kuu
 settings-datetime-hour = Tund
 settings-datetime-minute = Minut
 settings-datetime-day-period = Enne või pärast keskpäeva
-settings-datetime-increase = Suurenda: { $label }
-settings-datetime-decrease = Vähenda: { $label }
 settings-datetime-set-failed = Kuupäeva ja kellaaega ei õnnestunud muuta.
-settings-datetime-cancel = Loobu
 settings-datetime-set = Määra
-settings-datetime-zone-search = Otsi linna või riiki
-settings-datetime-zones = Ajavööndid
 settings-datetime-utc = Koordineeritud maailmaaeg
-settings-datetime-zone-no-match = Sobivaid kohti pole
-settings-datetime-zone-failed = Ajavööndit ei õnnestunud muuta.
 
 ## Users
 
 settings-users-picture = Muuda pilti
-settings-users-picture-edit = Muuda
 settings-users-name = Nimi
 settings-users-administrator = Administraator
 settings-users-standard = Tavakonto
@@ -69,10 +61,6 @@ settings-users-password-too-simple = See salasõna on liiga lihtne. Muuda see pi
 settings-users-password-rejected = See salasõna ei sobinud. Proovi muud salasõna.
 settings-users-fingerprints = Sõrmejäljed
 settings-users-fingerprint-add = Lisa sõrmejälg
-settings-users-fingerprint-add-description = Logi sisse ja ava lukk sõrmejäljega, salasõna sisestamata
-settings-users-fingerprint-choose = Vali lisatav sõrm.
-settings-users-finger = Sõrm
-settings-users-fingerprint-start = Alusta
 settings-users-fingerprint-another = Vali teine sõrm
 settings-users-fingerprint-remove = Eemalda { $finger }
 settings-users-fingerprint-remove-title = Kas eemaldada see sõrmejälg?
@@ -88,17 +76,12 @@ settings-login-wallpaper-own-description = Igaüks näeb oma kontot valides oma 
 settings-login-wallpaper-own = Igaühe oma
 settings-login-wallpaper-shared = Kõigile sama
 settings-login-picture = Pilt
-settings-login-picture-description = Kuvatakse sisselogimiskuva taustal
-settings-login-picture-change = Muuda
 settings-login-people = Kasutajad
 settings-login-show-people = Kuva kasutajad sisselogimiskuval
 settings-login-show-people-on = Sisselogimiseks valitakse konto loendist
 settings-login-show-people-off = Sisselogimiseks tipivad kõik oma kasutajanime
-settings-login-person-hidden = Tipib sisselogimiseks oma kasutajanime
 settings-login-show-person = Kuva { $name }
-settings-login-signing-in = Sisselogimine
 settings-login-session = Vaikeseanss
-settings-login-session-description = Kasutatakse, kui keegi muud ei vali
 settings-login-session-automatic = Automaatne
 
 ## Updates
@@ -165,10 +148,8 @@ settings-updates-done = Valmis
 
 ## About
 
-settings-about-device-name = Seadme nimi
 settings-about-rename = Nimeta ümber
 settings-about-rename-title = Seadme ümbernimetamine
-settings-about-rename-description = Seda nime näevad läheduses olevad teised seadmed.
 settings-about-cancel = Loobu
 settings-about-processor = Protsessor
 settings-about-graphics = Graafika
@@ -200,7 +181,6 @@ settings-about-done = Valmis
 ## Language & Region
 
 settings-region-language = Keel
-settings-region-language-description = Kestrel ja Lufti rakendused kasutavad seda kohe
 settings-region-language-next-sign-in = Juba avatud rakendused vahetavad keelt pärast taaskäivitamist, sisselogimiskuva pärast väljalogimist
 settings-region-formats-language = Sama mis keel
 settings-region-formats = Vormingud

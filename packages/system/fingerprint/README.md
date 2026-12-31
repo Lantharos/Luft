@@ -7,7 +7,7 @@ luft-fingerprint.workspace = true
 ```
 
 ```rust
-let window = luft_fingerprint::register(window, &events);
+let prints = luft_fingerprint::list().await?;
 ```
 
-`register` adds the `fingerprint_*` bridge commands. `fingerprint_enroll` starts adding a finger and sends `fingerprint.enroll` with each scan's result until it's done; `fingerprint_stop` cancels it.
+`enroll` starts adding a finger and reports each scan's result until it's done, and `stop` cancels it.

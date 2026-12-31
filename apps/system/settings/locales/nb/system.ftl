@@ -21,21 +21,13 @@ settings-datetime-next-month = Neste måned
 settings-datetime-hour = Time
 settings-datetime-minute = Minutt
 settings-datetime-day-period = Formiddag eller ettermiddag
-settings-datetime-increase = Øk { $label }
-settings-datetime-decrease = Reduser { $label }
 settings-datetime-set-failed = Kunne ikke endre dato og klokkeslett.
-settings-datetime-cancel = Avbryt
 settings-datetime-set = Angi
-settings-datetime-zone-search = Søk etter en by eller et land
-settings-datetime-zones = Tidssoner
 settings-datetime-utc = Koordinert universaltid
-settings-datetime-zone-no-match = Ingen steder samsvarer
-settings-datetime-zone-failed = Kunne ikke endre tidssonen.
 
 ## Users
 
 settings-users-picture = Endre bildet ditt
-settings-users-picture-edit = Rediger
 settings-users-name = Navn
 settings-users-administrator = Administrator
 settings-users-standard = Standardkonto
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Dette er for enkelt. Gjør det lengre, elle
 settings-users-password-rejected = Dette passordet ble ikke godtatt. Prøv et annet.
 settings-users-fingerprints = Fingeravtrykk
 settings-users-fingerprint-add = Legg til et fingeravtrykk
-settings-users-fingerprint-add-description = Logg inn og lås opp med fingeren i stedet for å skrive inn passordet
-settings-users-fingerprint-choose = Velg hvilken finger du vil legge til.
-settings-users-finger = Finger
-settings-users-fingerprint-start = Start
 settings-users-fingerprint-another = Velg en annen finger
 settings-users-fingerprint-remove = Fjern { $finger }
 settings-users-fingerprint-remove-title = Vil du fjerne dette fingeravtrykket?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Alle ser sitt eget bakgrunnsbilde nå
 settings-login-wallpaper-own = Sitt eget
 settings-login-wallpaper-shared = Likt for alle
 settings-login-picture = Bilde
-settings-login-picture-description = Vises bak påloggingsskjermen
-settings-login-picture-change = Endre
 settings-login-people = Personer
 settings-login-show-people = Vis personer på påloggingsskjermen
 settings-login-show-people-on = Velg en konto fra en liste for å logge inn
 settings-login-show-people-off = Alle skriver inn brukernavnet sitt for å logge inn
-settings-login-person-hidden = Skriver inn brukernavnet for å logge inn
 settings-login-show-person = Vis { $name }
-settings-login-signing-in = Pålogging
 settings-login-session = Standardøkt
-settings-login-session-description = Brukes med mindre noen velger en annen
 settings-login-session-automatic = Automatisk
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Ferdig
 
 ## About
 
-settings-about-device-name = Enhetsnavn
 settings-about-rename = Gi nytt navn
 settings-about-rename-title = Gi denne enheten nytt navn
-settings-about-rename-description = Andre enheter i nærheten ser dette navnet.
 settings-about-cancel = Avbryt
 settings-about-processor = Prosessor
 settings-about-graphics = Grafikk
@@ -198,7 +179,6 @@ settings-about-done = Ferdig
 ## Language & Region
 
 settings-region-language = Språk
-settings-region-language-description = Kestrel og Lufts apper bruker det med en gang
 settings-region-language-next-sign-in = Apper som allerede er åpne, bytter når de startes på nytt, påloggingsskjermen når du logger ut
 settings-region-formats-language = Samme som språket
 settings-region-formats = Formater

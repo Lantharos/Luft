@@ -5,10 +5,7 @@ use serde_json::{Value, json};
 use settings_lib::protection::remote_login::{self, service, sessions};
 
 async fn keys(out: &Sender) {
-    out.send(
-        "settings.authorized",
-        &remote_login::keys().await.ok(),
-    );
+    out.send("settings.authorized", &remote_login::keys().await.ok());
 }
 
 async fn status(out: &Sender) -> Result<(), String> {
@@ -41,10 +38,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
         follow(out),
         keys(out),
         async {
-            out.send(
-                "settings.remote.users",
-                &settings_lib::users().await.ok(),
-            );
+            out.send("settings.remote.users", &settings_lib::users().await.ok());
         },
         async {
             out.send("settings.remote.sessions", &sessions::list().await.ok());

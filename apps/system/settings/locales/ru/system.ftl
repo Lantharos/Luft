@@ -21,21 +21,13 @@ settings-datetime-next-month = Следующий месяц
 settings-datetime-hour = Час
 settings-datetime-minute = Минута
 settings-datetime-day-period = До или после полудня
-settings-datetime-increase = Увеличить: { $label }
-settings-datetime-decrease = Уменьшить: { $label }
 settings-datetime-set-failed = Не удалось изменить дату и время.
-settings-datetime-cancel = Отмена
 settings-datetime-set = Установить
-settings-datetime-zone-search = Поиск города или страны
-settings-datetime-zones = Часовые пояса
 settings-datetime-utc = Всемирное координированное время
-settings-datetime-zone-no-match = Места не найдены
-settings-datetime-zone-failed = Не удалось изменить часовой пояс.
 
 ## Users
 
 settings-users-picture = Изменить фото
-settings-users-picture-edit = Изменить
 settings-users-name = Имя
 settings-users-administrator = Администратор
 settings-users-standard = Обычная учётная запись
@@ -70,10 +62,6 @@ settings-users-password-too-simple = Пароль слишком простой.
 settings-users-password-rejected = Этот пароль не принят. Попробуйте другой.
 settings-users-fingerprints = Отпечатки пальцев
 settings-users-fingerprint-add = Добавить отпечаток пальца
-settings-users-fingerprint-add-description = Входите и разблокируйте компьютер пальцем, не вводя пароль
-settings-users-fingerprint-choose = Выберите палец, который хотите добавить.
-settings-users-finger = Палец
-settings-users-fingerprint-start = Начать
 settings-users-fingerprint-another = Выбрать другой палец
 settings-users-fingerprint-remove = Удалить отпечаток: { $finger }
 settings-users-fingerprint-remove-title = Удалить этот отпечаток?
@@ -89,17 +77,12 @@ settings-login-wallpaper-own-description = Каждый видит свои об
 settings-login-wallpaper-own = Свои у каждого
 settings-login-wallpaper-shared = Общие для всех
 settings-login-picture = Изображение
-settings-login-picture-description = Показывается на фоне экрана входа
-settings-login-picture-change = Изменить
 settings-login-people = Пользователи
 settings-login-show-people = Показывать пользователей на экране входа
 settings-login-show-people-on = Для входа учётная запись выбирается из списка
 settings-login-show-people-off = Для входа каждый вводит имя пользователя
-settings-login-person-hidden = Для входа вводит имя пользователя
 settings-login-show-person = Показывать: { $name }
-settings-login-signing-in = Вход в систему
 settings-login-session = Сеанс по умолчанию
-settings-login-session-description = Используется, если не выбран другой
 settings-login-session-automatic = Автоматически
 
 ## Updates
@@ -167,10 +150,8 @@ settings-updates-done = Готово
 
 ## About
 
-settings-about-device-name = Имя устройства
 settings-about-rename = Переименовать
 settings-about-rename-title = Переименовать устройство
-settings-about-rename-description = Это имя видят другие устройства поблизости.
 settings-about-cancel = Отмена
 settings-about-processor = Процессор
 settings-about-graphics = Видеокарта
@@ -202,7 +183,6 @@ settings-about-done = Готово
 ## Language & Region
 
 settings-region-language = Язык
-settings-region-language-description = Kestrel и приложения Luft сразу переходят на него
 settings-region-language-next-sign-in = Уже открытые приложения переключатся после перезапуска, а экран входа — после выхода из системы
 settings-region-formats-language = Как у языка
 settings-region-formats = Форматы

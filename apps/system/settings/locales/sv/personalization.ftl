@@ -75,12 +75,10 @@ settings-hot-corners = Aktiva hörn
 settings-hot-corners-description = Låt pekaren vila i något av de övre hörnen för att öppna Aktivitetsvyn
 settings-see-through = Genomskinliga fönster
 settings-see-through-description = Låt skrivbordet synas genom fönstren i de här apparna.
-settings-see-through-app = Genomskinliga fönster för { $app }
 settings-see-through-add = Lägg till en app
 settings-see-through-add-title = Gör en app genomskinlig
 settings-see-through-amount = Hur genomskinlig
 settings-see-through-text = Behåll texten ogenomskinlig
-settings-see-through-text-description = Bara fönstrets bakgrund blir genomskinlig
 
 ## Accessibility
 
@@ -96,19 +94,11 @@ settings-accessibility-motion-full = Full
 settings-accessibility-motion-reduced = Minskad
 settings-accessibility-motion-off = Av
 settings-accessibility-cursor-size = Pekarstorlek
-settings-accessibility-typing = Skrivning
 settings-accessibility-osk = Skärmtangentbord
 settings-accessibility-typing-assist = Skrivhjälp
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Av
-    [one] { $count } aktiv
-   *[other] { $count } aktiva
-}
 settings-accessibility-sticky-keys = Tröga tangenter
 settings-accessibility-slow-keys = Långsamma tangenter
-settings-accessibility-slow-keys-delay = Fördröjning för långsamma tangenter
 settings-accessibility-bounce-keys = Studsande tangenter
-settings-accessibility-bounce-keys-delay = Fördröjning för studsande tangenter
 settings-accessibility-pointing = Peka
 settings-accessibility-mouse-keys = Musstyrning med tangentbord
 settings-accessibility-dwell = Klicka genom att låta pekaren vila
@@ -215,7 +205,6 @@ settings-extensions-place-beside-tray = Bredvid systemfältet
 settings-extensions-place-start = I början av aktivitetsfältet
 settings-extensions-place-end = I slutet av aktivitetsfältet
 settings-extensions-place-elsewhere = På annan plats
-settings-windows-more = Fler fönsterinställningar
 
 ## Names luft and the review of changes give settings Customise shows
 
@@ -291,7 +280,6 @@ settings-appearance-dark-from = Mörkt från
 settings-appearance-light-from = Ljust från
 settings-appearance-text = Text och teckensnitt
 settings-appearance-theme-apps = Anpassa andra appar till bakgrundsbilden
-settings-appearance-theme-apps-description = Andra appar och terminaler använder samma färger
 settings-appearance-desktop = Skrivbord
 settings-desktop-icons-description = Filer i skrivbordsmappen, diskar och platser
 settings-desktop-shown = Visa även
@@ -315,21 +303,14 @@ settings-appearance-tint-pink = Rosa
 settings-appearance-tint-purple = Lila
 settings-appearance-tint-slate = Skiffergrå
 settings-appearance-text-size = Textstorlek
-settings-appearance-preview = Förhandsvisning av skrivbordet
-settings-taskbar-preview = Förhandsvisning av aktivitetsfältet
 settings-gust-look-pinned-description = Dina fästa appar och mappar bredvid aktivitetsfältet
 settings-gust-look-grid-description = Alla appar mitt på skärmen, sorterade efter kategori
-settings-gust-pin-new-apps-description = Appar du installerar visas bland dina fästa appar
-settings-gust-button-description = Super öppnar Start oavsett vilket
-settings-taskbar-hidden = Dolt
-settings-taskbar-hidden-description = Klockan och statusikonerna stannar i ett hörn och Super öppnar Start
 settings-taskbar-presets = Layouter
 settings-taskbar-preset-classic = Klassisk
 settings-taskbar-preset-centered = Centrerad docka
 settings-taskbar-preset-mac = Som macOS
 settings-taskbar-preset-two = Två fält
 settings-taskbar-preset-side = Docka på sidan
-settings-taskbar-island = Ö med { $parts }
 settings-taskbar-island-move = Dra för att flytta den här ön
 settings-taskbar-element-gust = Start
 settings-taskbar-element-dock = Appar
@@ -337,7 +318,6 @@ settings-taskbar-element-tray = Systemfält
 settings-taskbar-element-status = Nätverk, ljud och batteri
 settings-taskbar-element-clock = Klocka och notiser
 settings-taskbar-size-pixels = { $size } px
-settings-taskbar-more = Fler alternativ
 settings-fonts = Teckensnitt
 settings-fonts-interface = Gränssnitt
 settings-fonts-interface-description = Menyer, knappar och text på skrivbordet och i appar
@@ -400,11 +380,7 @@ settings-themes-undo = Ångra
 settings-themes-changed = Ändrat sedan { $name } tillämpades
 settings-themes-update = Uppdatera tema
 settings-themes-save-as = Spara som tema
-settings-themes-save-new = Spara som nytt tema
 settings-themes-import = Importera
-settings-themes-name = Namn
-settings-themes-cancel = Avbryt
-settings-themes-save = Spara
 settings-themes-more = Fler alternativ för { $name }
 settings-themes-rename = Byt namn
 settings-themes-duplicate = Duplicera

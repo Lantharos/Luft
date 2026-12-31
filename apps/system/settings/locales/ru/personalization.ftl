@@ -74,12 +74,10 @@ settings-board = Доска
 settings-board-description = Дважды нажмите Super или проведите вверх четырьмя пальцами, чтобы разложить окна рабочего пространства рядом
 settings-see-through = Полупрозрачные окна
 settings-see-through-description = Рабочий стол просвечивает сквозь окна этих приложений. Это можно включить и в меню заголовка окна.
-settings-see-through-app = Полупрозрачное: { $app }
 settings-see-through-add = Добавить приложение
 settings-see-through-add-title = Сделать приложение полупрозрачным
 settings-see-through-amount = Насколько прозрачно
 settings-see-through-text = Оставлять текст чётким
-settings-see-through-text-description = Полупрозрачным становится только фон окна
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Полное
 settings-accessibility-motion-reduced = Уменьшенное
 settings-accessibility-motion-off = Выключено
 settings-accessibility-cursor-size = Размер курсора
-settings-accessibility-typing = Ввод текста
 settings-accessibility-osk = Экранная клавиатура
 settings-accessibility-typing-assist = Помощь при вводе
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Отключено
-    [one] Включено: { $count }
-    [few] Включено: { $count }
-    [many] Включено: { $count }
-   *[other] Включено: { $count }
-}
 settings-accessibility-sticky-keys = Залипание клавиш
 settings-accessibility-slow-keys = Медленные клавиши
-settings-accessibility-slow-keys-delay = Задержка медленных клавиш
 settings-accessibility-bounce-keys = Фильтрация повторных нажатий
-settings-accessibility-bounce-keys-delay = Задержка фильтрации повторных нажатий
 settings-accessibility-pointing = Указатель
 settings-accessibility-mouse-keys = Управление указателем с клавиатуры
 settings-accessibility-dwell = Щелчок при наведении

@@ -191,8 +191,8 @@ mod tests {
             ("/bin/kestrel", "/usr/bin/kestrel"),
             ("/libexec/trustd", "/usr/libexec/trustd"),
             (
-                "/lib/sabine/com.lantharos.settings/settings",
-                "/usr/lib/sabine/com.lantharos.settings/settings",
+                "/lib/luft/apps/com.lantharos.settings/settings",
+                "/usr/lib/luft/apps/com.lantharos.settings/settings",
             ),
         ] {
             assert_eq!(

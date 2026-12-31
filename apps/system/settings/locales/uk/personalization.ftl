@@ -74,12 +74,10 @@ settings-board = Дошка
 settings-board-description = Двічі натисніть Super або проведіть угору чотирма пальцями, щоб розкласти вікна робочого простору поруч
 settings-see-through = Напівпрозорі вікна
 settings-see-through-description = Робочий стіл просвічує крізь вікна цих застосунків. Це можна ввімкнути й у меню заголовка вікна.
-settings-see-through-app = Напівпрозоре: { $app }
 settings-see-through-add = Додати застосунок
 settings-see-through-add-title = Зробити застосунок напівпрозорим
 settings-see-through-amount = Наскільки прозоро
 settings-see-through-text = Залишати текст чітким
-settings-see-through-text-description = Напівпрозорим стає лише тло вікна
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Повний
 settings-accessibility-motion-reduced = Зменшений
 settings-accessibility-motion-off = Вимкнений
 settings-accessibility-cursor-size = Розмір курсора
-settings-accessibility-typing = Введення
 settings-accessibility-osk = Екранна клавіатура
 settings-accessibility-typing-assist = Допомога під час введення
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Вимкнено
-    [one] Увімкнено: { $count }
-    [few] Увімкнено: { $count }
-    [many] Увімкнено: { $count }
-   *[other] Увімкнено: { $count }
-}
 settings-accessibility-sticky-keys = Залипання клавіш
 settings-accessibility-slow-keys = Повільні клавіші
-settings-accessibility-slow-keys-delay = Затримка повільних клавіш
 settings-accessibility-bounce-keys = Фільтрація клавіш
-settings-accessibility-bounce-keys-delay = Затримка фільтрації клавіш
 settings-accessibility-pointing = Вказування
 settings-accessibility-mouse-keys = Клавіші миші
 settings-accessibility-dwell = Клацання наведенням

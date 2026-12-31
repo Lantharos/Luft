@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Огледално прикажување
-settings-display-mirror-description = Иста слика на секој екран
 settings-display-mirrored = Огледални екрани
-settings-display-apply-failed = Овие поставки не функционираа. Обидете се со поинаков распоред.
 settings-display-reset = Врати
 settings-display-apply = Примени
 settings-display-arrangement-main = { $name }, главен екран
 settings-display-use = Користи го овој екран
 settings-display-main = Главен екран
-settings-display-main-description = Лентата со задачи и новите прозорци се појавуваат тука
 settings-display-resolution-title = Резолуција
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Стапка на освежување
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Лента со задачи за допир
-settings-display-touch-taskbar-description = На овој екран прикажува лента со задачи прилагодена за прсти и пенкала
 settings-display-variable-refresh = Променлива стапка на освежување
 settings-display-variable-refresh-description = Екранот ја следи брзината на сликите во игрите на цел екран, за помазно движење
 settings-display-variable-refresh-off = Исклучено
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Топлина
 
 ## Sound
 
-settings-sound-output-device = Излезен уред
-settings-sound-input-device = Влезен уред
-settings-sound-output-connection = Излезен приклучок
-settings-sound-input-connection = Влезен приклучок
 settings-sound-volume = Јачина на звук
 settings-sound-mute = Исклучи звук – { $name }
 settings-sound-unmute = Вклучи звук – { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Дозволи над 100%
 settings-sound-louder-description = Звукот може да се изобличи при поголема јачина
 settings-sound-input-level = Ниво на влезот
 settings-sound-apps = Јачина по апликации
-settings-sound-apps-playing = { $count ->
-    [one] { $count } апликација пушта звук
-   *[other] { $count } апликации пуштаат звук
-}
 settings-sound-app-output = Излез за { $app }
 settings-sound-profiles = Профили на уредите
-settings-sound-profiles-description = Како се користи секој звучен уред, на пр. стерео или опкружувачки звук
-settings-sound-profile-label = Како се користи { $device }
-settings-sound-profile-off = Исклучено
 
 ## System sounds
 
 settings-sound-system = Системски звуци
-settings-sound-system-description = Звуци за известувања, уреди и други настани
-settings-sound-system-volume = Јачина на системските звуци
 settings-sound-kind-notifications = Известувања
     .description = Тивко за време на Не вознемирувај, игри и споделување на екранот
     .preview = Пушти го звукот за известување
@@ -203,7 +186,6 @@ settings-power-backlight-high = Силно
 
 settings-power-screen-off = Гаснење на екранот по
 settings-power-dim = Затемнување при неактивност
-settings-power-dim-description = Осветленоста се намалува непосредно пред екранот да се исклучи
 settings-power-suspend-plugged-in = Спиење кога е приклучен
 settings-power-suspend-inactive = Спиење при неактивност
 settings-power-suspend-battery = Спиење на батерија
@@ -215,7 +197,6 @@ settings-power-button-nothing = Ништо
 ## Keyboard
 
 settings-keyboard-sources = Извори за внесување
-settings-keyboard-sources-description = Првиот се користи стандардно. Префрлајте се меѓу нив додека пишувате.
 settings-keyboard-source-edit = Уреди во Keyboards
 settings-keyboard-source-up = Помести нагоре
 settings-keyboard-source-down = Помести надолу
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Отвори Keyboards
 settings-keyboard-own-open-description = Уредете ги распоредите и методите за внесување што сте ги направиле
 settings-keyboard-switch-source = Промени извор за внесување
 settings-keyboard-add-source = Додавање извор за внесување
-settings-keyboard-add-source-search = Пребарај јазици, распореди и методи за внесување
-settings-keyboard-input-method = Метод за внесување
-settings-keyboard-add-source-no-match = Ништо не одговара на „{ $query }“
-settings-keyboard-cancel = Откажи
-settings-keyboard-add = Додај
 settings-keyboard-typing = Пишување
 settings-keyboard-repeat = Повторување на копчињата
-settings-keyboard-repeat-description = Кога држите копче, тоа се пишува постојано
 settings-keyboard-repeat-delay = Задоцнување пред повторување
-settings-keyboard-repeat-delay-shorter = Пократко
-settings-keyboard-repeat-delay-longer = Подолго
 settings-keyboard-repeat-speed = Брзина на повторување
-settings-keyboard-repeat-speed-slower = Побавно
-settings-keyboard-repeat-speed-faster = Побрзо
 settings-keyboard-caps-lock = Копче Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Замени со Esc
 settings-keyboard-caps-lock-nothing = Ништо
-settings-keyboard-caps-lock-custom = Сопствено
 settings-keyboard-lock-notices = Прикажи Caps Lock и Num Lock
-settings-keyboard-lock-notices-description = Накратко се прикажува на екранот кога некое од нив ќе се вклучи или исклучи
 settings-keyboard-dictation-on = Вклучено
 settings-keyboard-dictation-off = Исклучено
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Притискање
 settings-keyboard-copilot-open-app = Отвори апликација
 settings-keyboard-copilot-nothing = Ништо
 settings-keyboard-copilot-app = Апликација
-settings-keyboard-copilot-no-app = Сè уште не е избрана апликација
-settings-keyboard-copilot-change = Промени
-settings-keyboard-copilot-choose = Избери
 settings-keyboard-copilot-hold = Држење за диктирање
-settings-keyboard-copilot-hold-description = Држете го копчето и зборувајте, а она што го кажувате ќе се внесе како текст
-settings-keyboard-copilot-hold-off = Работи кога диктирањето е вклучено
-settings-keyboard-copilot-choose-app = Избор на апликација
-settings-keyboard-copilot-choose-app-description = Ќе се отвора со притискање на копчето Copilot.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Работни простори
 settings-shortcuts-category-screenshots = Слики од екранот
 settings-shortcuts-category-media = Медиуми
 settings-shortcuts-reset = Врати на стандардно
-settings-shortcuts-apps = Кратенки на апликациите
-settings-shortcuts-apps-description = Кратенки што ги побарале апликациите и што работат и кога апликацијата не е во преден план
 settings-shortcuts-no-match = Ниедна кратенка не одговара на „{ $query }“
-settings-shortcuts-change = Промени ја кратенката за { $name }
 settings-shortcuts-or = или
 settings-shortcuts-not-set = Не е поставена
 settings-shortcuts-press-keys = Притиснете ги копчињата што ги сакате
 settings-shortcuts-needs-modifier = Додајте Ctrl, Alt или Super за кратенката да не пречи при пишување.
 settings-shortcuts-record-description = Притиснете ја новата кратенка. Backspace ја исклучува, Esc откажува.
 settings-shortcuts-record-taken = Оваа кратенка веќе се користи за „{ $name }“. Ако ја замените, таму ќе се исклучи.
-settings-shortcuts-try-another = Обиди се со друга
 settings-shortcuts-replace = Замени
 settings-shortcuts-cancel = Откажи
 settings-shortcuts-custom = Сопствени кратенки
-settings-shortcuts-custom-description = Извршете команда или отворете апликација со комбинација на копчиња
 settings-shortcuts-untitled = Без име
 settings-shortcuts-add = Додај кратенка
 settings-shortcuts-edit = Уреди кратенка
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Додај
 
 settings-dictation-title = Диктирање
 settings-dictation-not-installed = Диктирањето не е инсталирано на овој компјутер
-settings-dictation-hold = Држете { $keys } за да диктирате
-settings-dictation-needs-shortcut = Исклучено додека нема кратенка
-settings-dictation-copilot-key = копчето Copilot
 settings-dictation-shortcut = Кратенка
-settings-dictation-shortcut-own = Моја кратенка
 settings-dictation-shortcut-another = Друга кратенка…
 settings-dictation-shortcut-off = Исклучено
 settings-dictation-language = Јазик
-settings-dictation-language-automatic = Автоматски
 settings-dictation-language-automatic-current = Автоматски ({ $language })
-settings-dictation-language-description = Автоматскиот избор го следи распоредот на тастатура со кој пишувате
 settings-dictation-language-unavailable = { $language } не е достапен на овој компјутер
 settings-dictation-engine = Препознавач на говор
 settings-dictation-engine-automatic = Автоматски
-settings-dictation-engine-description = { $engine } препознава { $language }
-settings-dictation-engine-graphics-card = { $engine } препознава { $language } на графичката картичка
 settings-dictation-models = Говорни модели
 settings-dictation-credits = Заслуги
 settings-dictation-credit = { $credit }. Лиценца: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Брзина на покажувачот
 settings-mouse-slower = Побавно
 settings-mouse-faster = Побрзо
 settings-mouse-acceleration = Забрзување на глувчето
-settings-mouse-acceleration-description = Покажувачот оди подалеку кога брзо го движите глувчето
 settings-mouse-natural-scrolling = Природно лизгање
-settings-mouse-natural-scrolling-description = Лизгањето ја поместува содржината наместо погледот
 settings-mouse-touchpad = Тачпед
-settings-mouse-touchpad-speed = Брзина на покажувачот на тачпедот
 settings-mouse-touchpad-scroll-speed = Брзина на лизгање
-settings-mouse-touchpad-scroll-speed-label = Брзина на лизгање на тачпедот
 settings-mouse-touchpad-tap = Допир за клик
-settings-mouse-touchpad-natural-scrolling = Природно лизгање на тачпедот
-settings-mouse-touchpad-natural-scrolling-description = Содржината се движи во истата насока како прстите
 settings-mouse-touchpad-scroll-with = Лизгање со
 settings-mouse-touchpad-two-fingers = Два прста
 settings-mouse-touchpad-scroll-edge = Раб
 settings-mouse-touchpad-secondary-click = Секундарен клик
 settings-mouse-touchpad-click-corner = Агол
 settings-mouse-touchpad-disable-typing = Исклучување при пишување
-settings-mouse-touchpad-disable-typing-description = За покажувачот да не скока додека пишувате

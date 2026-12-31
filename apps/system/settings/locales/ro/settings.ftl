@@ -20,6 +20,3 @@ settings-more-show = { $count ->
         [few] Afișează încă { $count }
        *[other] Afișează încă { $count }
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Oră
-settings-time-picker-minute = Minut

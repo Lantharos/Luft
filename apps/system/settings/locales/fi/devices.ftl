@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Peilaa näytöt
-settings-display-mirror-description = Näyttää saman kuvan kaikissa näytöissä
 settings-display-mirrored = Peilatut näytöt
-settings-display-apply-failed = Nämä asetukset eivät toimineet. Kokeile toisenlaisia asetuksia.
 settings-display-reset = Palauta
 settings-display-apply = Käytä
 settings-display-arrangement-main = { $name }, päänäyttö
 settings-display-use = Käytä tätä näyttöä
 settings-display-main = Päänäyttö
-settings-display-main-description = Tehtäväpalkki ja uudet ikkunat näkyvät tässä näytössä
 settings-display-resolution-title = Tarkkuus
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Virkistystaajuus
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Kosketustehtäväpalkki
-settings-display-touch-taskbar-description = Näyttää tällä näytöllä sormille ja kynille mitoitetun tehtäväpalkin
 settings-display-variable-refresh = Vaihteleva virkistystaajuus
 settings-display-variable-refresh-description = Näyttö seuraa koko näytön pelien kuvataajuutta, jolloin liike on sulavampaa
 settings-display-variable-refresh-off = Pois
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Lämpimyys
 
 ## Sound
 
-settings-sound-output-device = Ulostulolaite
-settings-sound-input-device = Sisääntulolaite
-settings-sound-output-connection = Ulostulon liitäntä
-settings-sound-input-connection = Sisääntulon liitäntä
 settings-sound-volume = Äänenvoimakkuus
 settings-sound-mute = Mykistä: { $name }
 settings-sound-unmute = Poista mykistys: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Salli yli 100 %
 settings-sound-louder-description = Ääni voi säröillä suurilla voimakkuuksilla
 settings-sound-input-level = Sisääntulon taso
 settings-sound-apps = Sovellusten äänenvoimakkuus
-settings-sound-apps-playing = { $count ->
-    [one] { $count } sovellus toistaa ääntä
-   *[other] { $count } sovellusta toistaa ääntä
-}
 settings-sound-app-output = { $app } -sovelluksen ulostulo
 settings-sound-profiles = Laiteprofiilit
-settings-sound-profiles-description = Kunkin äänilaitteen käyttötapa, kuten stereo tai tilaääni
-settings-sound-profile-label = { $device } -laitteen käyttötapa
-settings-sound-profile-off = Pois
 
 ## System sounds
 
 settings-sound-system = Järjestelmän äänet
-settings-sound-system-description = Ilmoitusten, laitteiden ja muiden tapahtumien äänet
-settings-sound-system-volume = Järjestelmän äänten voimakkuus
 settings-sound-kind-notifications = Ilmoitukset
     .description = Hiljaa Älä häiritse -tilassa, peleissä ja näyttöä jaettaessa
     .preview = Toista ilmoitusääni
@@ -203,7 +186,6 @@ settings-power-backlight-high = Korkea
 
 settings-power-screen-off = Näytön sammutus
 settings-power-dim = Himmennä käyttämättömänä
-settings-power-dim-description = Vähentää kirkkautta hetkeä ennen kuin näyttö sammuu
 settings-power-suspend-plugged-in = Lepotila verkkovirralla
 settings-power-suspend-inactive = Lepotila käyttämättömänä
 settings-power-suspend-battery = Lepotila akkuvirralla
@@ -215,7 +197,6 @@ settings-power-button-nothing = Älä tee mitään
 ## Keyboard
 
 settings-keyboard-sources = Syöttölähteet
-settings-keyboard-sources-description = Ensimmäistä käytetään oletuksena. Voit vaihtaa niiden välillä kirjoittaessasi.
 settings-keyboard-source-edit = Muokkaa Keyboards-sovelluksessa
 settings-keyboard-source-up = Siirrä ylös
 settings-keyboard-source-down = Siirrä alas
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Avaa Keyboards
 settings-keyboard-own-open-description = Muokkaa luomiasi asetteluja ja syöttötapoja
 settings-keyboard-switch-source = Vaihda syöttölähdettä
 settings-keyboard-add-source = Lisää syöttölähde
-settings-keyboard-add-source-search = Hae kieliä, asetteluja ja syöttötapoja
-settings-keyboard-input-method = Syöttötapa
-settings-keyboard-add-source-no-match = Ei osumia haulle ”{ $query }”
-settings-keyboard-cancel = Peruuta
-settings-keyboard-add = Lisää
 settings-keyboard-typing = Kirjoittaminen
 settings-keyboard-repeat = Näppäintoisto
-settings-keyboard-repeat-description = Pohjassa pidetty näppäin kirjoittaa merkkiä yhä uudelleen
 settings-keyboard-repeat-delay = Viive ennen toistoa
-settings-keyboard-repeat-delay-shorter = Lyhyempi
-settings-keyboard-repeat-delay-longer = Pidempi
 settings-keyboard-repeat-speed = Toistonopeus
-settings-keyboard-repeat-speed-slower = Hitaampi
-settings-keyboard-repeat-speed-faster = Nopeampi
 settings-keyboard-caps-lock = Caps Lock -näppäin
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Vaihda Esc-näppäimen kanssa
 settings-keyboard-caps-lock-nothing = Ei mitään
-settings-keyboard-caps-lock-custom = Mukautettu
 settings-keyboard-lock-notices = Näytä Caps Lock ja Num Lock
-settings-keyboard-lock-notices-description = Näyttää hetken ilmoituksen, kun jompikumpi kytkeytyy päälle tai pois
 settings-keyboard-dictation-on = Päällä
 settings-keyboard-dictation-off = Pois
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Painallus
 settings-keyboard-copilot-open-app = Avaa sovellus
 settings-keyboard-copilot-nothing = Ei mitään
 settings-keyboard-copilot-app = Sovellus
-settings-keyboard-copilot-no-app = Sovellusta ei ole vielä valittu
-settings-keyboard-copilot-change = Vaihda
-settings-keyboard-copilot-choose = Valitse
 settings-keyboard-copilot-hold = Sanele pitämällä painettuna
-settings-keyboard-copilot-hold-description = Pidä näppäintä painettuna ja puhu, niin puheesi kirjoitetaan
-settings-keyboard-copilot-hold-off = Toimii, kun sanelu on käytössä
-settings-keyboard-copilot-choose-app = Valitse sovellus
-settings-keyboard-copilot-choose-app-description = Copilot-näppäimen painallus avaa sen.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Työtilat
 settings-shortcuts-category-screenshots = Kuvakaappaukset
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Palauta oletus
-settings-shortcuts-apps = Sovellusten pikanäppäimet
-settings-shortcuts-apps-description = Sovellusten pyytämät pikanäppäimet, jotka toimivat, vaikka sovellus ei olisi edessä
 settings-shortcuts-no-match = Ei pikanäppäimiä haulle ”{ $query }”
-settings-shortcuts-change = Vaihda pikanäppäin: { $name }
 settings-shortcuts-or = tai
 settings-shortcuts-not-set = Ei asetettu
 settings-shortcuts-press-keys = Paina haluamiasi näppäimiä
 settings-shortcuts-needs-modifier = Lisää Ctrl, Alt tai Super, jotta pikanäppäin ei häiritse kirjoittamista.
 settings-shortcuts-record-description = Paina uutta pikanäppäintä. Askelpalautin poistaa sen käytöstä, Esc peruuttaa.
 settings-shortcuts-record-taken = Tämä pikanäppäin on jo käytössä: ”{ $name }”. Jos korvaat sen, se poistuu sieltä käytöstä.
-settings-shortcuts-try-another = Kokeile toista
 settings-shortcuts-replace = Korvaa
 settings-shortcuts-cancel = Peruuta
 settings-shortcuts-custom = Omat pikanäppäimet
-settings-shortcuts-custom-description = Suorita komento tai avaa sovellus näppäinyhdistelmällä
 settings-shortcuts-untitled = Nimetön
 settings-shortcuts-add = Lisää pikanäppäin
 settings-shortcuts-edit = Muokkaa pikanäppäintä
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Lisää
 
 settings-dictation-title = Sanelu
 settings-dictation-not-installed = Sanelua ei ole asennettu tähän tietokoneeseen
-settings-dictation-hold = Sanele pitämällä { $keys } painettuna
-settings-dictation-needs-shortcut = Pois, kunnes sille on asetettu pikanäppäin
-settings-dictation-copilot-key = Copilot-näppäin
 settings-dictation-shortcut = Pikanäppäin
-settings-dictation-shortcut-own = Oma pikanäppäin
 settings-dictation-shortcut-another = Muu pikanäppäin…
 settings-dictation-shortcut-off = Pois
 settings-dictation-language = Kieli
-settings-dictation-language-automatic = Automaattinen
 settings-dictation-language-automatic-current = Automaattinen ({ $language })
-settings-dictation-language-description = Automaattinen seuraa näppäimistöasettelua, jolla kirjoitat
 settings-dictation-language-unavailable = Kieli ei ole käytettävissä tässä tietokoneessa: { $language }
 settings-dictation-engine = Puheentunnistin
 settings-dictation-engine-automatic = Automaattinen
-settings-dictation-engine-description = { $engine } tunnistaa kieltä: { $language }
-settings-dictation-engine-graphics-card = { $engine } tunnistaa näytönohjaimella kieltä: { $language }
 settings-dictation-models = Puhemallit
 settings-dictation-credits = Tekijät
 settings-dictation-credit = { $credit }. Lisenssi: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Osoittimen nopeus
 settings-mouse-slower = Hitaampi
 settings-mouse-faster = Nopeampi
 settings-mouse-acceleration = Hiiren kiihdytys
-settings-mouse-acceleration-description = Osoitin liikkuu pidemmälle, kun liikutat hiirtä nopeasti
 settings-mouse-natural-scrolling = Luonnollinen vieritys
-settings-mouse-natural-scrolling-description = Vieritys liikuttaa sisältöä eikä näkymää
 settings-mouse-touchpad = Kosketuslevy
-settings-mouse-touchpad-speed = Kosketuslevyn osoitinnopeus
 settings-mouse-touchpad-scroll-speed = Vieritysnopeus
-settings-mouse-touchpad-scroll-speed-label = Kosketuslevyn vieritysnopeus
 settings-mouse-touchpad-tap = Napsautus napauttamalla
-settings-mouse-touchpad-natural-scrolling = Kosketuslevyn luonnollinen vieritys
-settings-mouse-touchpad-natural-scrolling-description = Sisältö liikkuu samaan suuntaan kuin sormesi
 settings-mouse-touchpad-scroll-with = Vieritystapa
 settings-mouse-touchpad-two-fingers = Kaksi sormea
 settings-mouse-touchpad-scroll-edge = Reuna
 settings-mouse-touchpad-secondary-click = Toissijainen napsautus
 settings-mouse-touchpad-click-corner = Kulma
 settings-mouse-touchpad-disable-typing = Pois käytöstä kirjoitettaessa
-settings-mouse-touchpad-disable-typing-description = Jotta osoitin ei hyppää kirjoittaessasi

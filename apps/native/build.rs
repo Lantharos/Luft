@@ -5,8 +5,6 @@ fn main() {
     for path in [
         "src",
         "build.ts",
-        "../system/settings/rows.ts",
-        "../system/settings/src/lib/panels",
         "../system/settings/locales/en",
         "tsconfig.json",
         "../../packages/kontur",
@@ -14,7 +12,6 @@ fn main() {
         "../../packages/web/settings-pages/locales/en/pages.ftl",
         "../../packages/web/organization/managed.ts",
         "../../packages/web/network/signal.ts",
-        "../../packages/web/ui/src/security/strength/level.ts",
         "../../packages/i18n/src",
         "../../packages/symbols/src",
         "../../packages/symbols/components",

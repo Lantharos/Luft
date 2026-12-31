@@ -6,7 +6,7 @@ ConditionUser=|!@system
 ConditionGroup=|luft-kiosk
 
 [Service]
-ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf --watch-drives
+ExecStart=/usr/libexec/luft-launch /usr/lib/luft/apps/com.lantharos.schelf/schelf --watch-drives
 Restart=on-failure
 RestartSec=5
 

@@ -4,11 +4,12 @@ use std::ffi::c_char;
 use gio::glib::{self, prelude::*, subclass::prelude::*, translate::ToGlibPtr};
 use gio::prelude::*;
 
+use luft_identity::program::is_luft_location;
+
 use super::{IDENTITY_VARIABLES, TOKEN_VARIABLES};
 use crate::tasks::block_on;
 
 const LUFT_APP: &str = "com.lantharos.";
-const INSTALLED_LUFT_APPS: &str = "/usr/lib/sabine/com.lantharos.";
 
 fn is_luft_app(app: &gio::AppInfo) -> bool {
     app.id().is_some_and(|id| id.starts_with(LUFT_APP))
@@ -16,7 +17,7 @@ fn is_luft_app(app: &gio::AppInfo) -> bool {
             .executable()
             .and_then(glib::find_program_in_path)
             .and_then(|program| std::fs::canonicalize(program).ok())
-            .is_some_and(|program| program.starts_with(INSTALLED_LUFT_APPS))
+            .is_some_and(|program| is_luft_location(&program))
 }
 
 /// Gives every program but Luft's own apps your environment, which this app

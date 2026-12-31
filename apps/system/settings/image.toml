@@ -1,10 +1,13 @@
-part = "app-settings"
+part = "native"
 
 [files]
+"/usr/share/applications/" = ["data/com.lantharos.settings.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.settings.svg"]
+"/usr/share/mime/packages/" = ["data/com.lantharos.settings.xml"]
 "/usr/lib/systemd/user/" = ["data/luft-graphics-notice.service"]
 
-[generated]
-"/usr/share/luft/settings-pages/" = "pages.ts"
+[links]
+"/usr/bin/settings" = "../lib/luft/apps/com.lantharos.settings/settings"
 
 [enable]
 user = ["luft-graphics-notice.service"]

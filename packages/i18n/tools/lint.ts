@@ -21,6 +21,11 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	rover: ['ui', 'rover-desktop'],
 	schelf: ['ui', 'settings']
 };
+const APP_CODE: Record<string, string[]> = {
+	settings: ['apps/system/settings/desktop/src', 'services', 'packages/system'],
+	rover: ['apps/system/rover/desktop/src'],
+	schelf: ['apps/system/schelf/desktop/src', 'apps/system/schelf/core/src', 'packages/system/software']
+};
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;
 const ID = `([a-z][a-z0-9-]*)(?:\\.[a-z][a-z0-9-]*)?`;
@@ -30,6 +35,9 @@ const REFERENCES = [
 	new RegExp(`\\bt!\\(\\s*[\\w:]+\\s*,\\s*"${ID}"`, 'g'),
 	new RegExp(`\\.(?:t|format)\\(\\s*"${ID}"`, 'g')
 ];
+
+const BUILT = /["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)+-)(?:["']\s*\+|\$\{)/g;
+const WORD = /[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*/g;
 
 const components: Component[] = JSON.parse(readFileSync(join(import.meta.dir, '../components.json'), 'utf8'));
 const ALLOWED = join(import.meta.dir, '../allowed');
@@ -106,6 +114,15 @@ for (const component of components) {
 }
 
 const sourcesOf = (component: Component) => component.sources.flatMap(walk);
+const kebab = (word: string) => word.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replaceAll('_', '-').toLowerCase();
+const wordsOf = (text: string) => new Set((text.match(WORD) ?? []).flatMap((word) => [word.toLowerCase(), kebab(word)]));
+
+/** Whether words of the code make up the whole text, such as `square` and `dark` in `square-dark`. */
+function madeOf(words: Set<string>, text: string): boolean {
+	if (words.has(text)) return true;
+	return [...text.matchAll(/-/g)].some(({ index }) => words.has(text.slice(0, index)) && madeOf(words, text.slice(index + 1)));
+}
+
 const bundleText = new Map<string, string>();
 for (const component of components) {
 	const text = sourcesOf(component).map((file) => readFileSync(file, 'utf8'));
@@ -136,11 +153,15 @@ for (const component of components) {
 	const files = sourcesOf(component);
 	const users = [component.bundle, ...Object.keys(SHARED_BUNDLES).filter((bundle) => SHARED_BUNDLES[bundle].includes(component.bundle))];
 	const text = users.map((bundle) => bundleText.get(bundle)).join('\n');
+	const built = [...new Set([...text.matchAll(BUILT)].map(([, start]) => start))];
+	const words = built.length ? wordsOf([text, ...(APP_CODE[component.bundle] ?? []).flatMap(walk).map((file) => readFileSync(file, 'utf8'))].join('\n')) : new Set<string>();
+	const used = (id: string) =>
+		new RegExp(`['"\`]${id}(?:\\.[a-z-]+)?['"\`]`).test(text) || built.some((start) => id.startsWith(start) && madeOf(words, id.slice(start.length)));
 	const visible = new Set([...(bundleIds.get(component.bundle) ?? []), ...(SHARED_BUNDLES[component.bundle] ?? []).flatMap((bundle) => [...(bundleIds.get(bundle) ?? [])])]);
 	for (const id of source.keys()) {
 		if (id.startsWith('-')) continue;
 		if (component.name.startsWith('extension-') && (id === 'extension-name' || id === 'extension-description')) continue;
-		if (!new RegExp(`['"\`]${id}(?:\\.[a-z-]+)?['"\`]`).test(text)) problems.push(`${component.mask}: ${id} isn't used`);
+		if (!used(id)) problems.push(`${component.mask}: ${id} isn't used`);
 	}
 	for (const file of files) {
 		const content = readFileSync(file, 'utf8');

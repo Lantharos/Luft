@@ -2,7 +2,6 @@
 
 settings-datetime-automatic = Ställ in tiden automatiskt
 settings-datetime-automatic-zone = Ställ in tidszonen automatiskt
-settings-datetime-follow-location = Följ min position
 settings-datetime-automatic-zone-location-off = Slå på platstjänster i Integritet för att använda det här
 settings-datetime-zone = Tidszon
 settings-datetime-zone-description = { $place } · { $offset }
@@ -22,21 +21,13 @@ settings-datetime-next-month = Nästa månad
 settings-datetime-hour = Timme
 settings-datetime-minute = Minut
 settings-datetime-day-period = För- eller eftermiddag
-settings-datetime-increase = Öka { $label }
-settings-datetime-decrease = Minska { $label }
 settings-datetime-set-failed = Det gick inte att ändra datum och tid.
-settings-datetime-cancel = Avbryt
 settings-datetime-set = Ställ in
-settings-datetime-zone-search = Sök efter en stad eller ett land
-settings-datetime-zones = Tidszoner
 settings-datetime-utc = Koordinerad universell tid
-settings-datetime-zone-no-match = Inga platser matchar
-settings-datetime-zone-failed = Det gick inte att ändra tidszonen.
 
 ## Users
 
 settings-users-picture = Byt bild
-settings-users-picture-edit = Redigera
 settings-users-name = Namn
 settings-users-administrator = Administratör
 settings-users-standard = Standardkonto
@@ -44,7 +35,6 @@ settings-users-kiosk = Kioskläge, hanteras av organisationen
 settings-users-one-app = Endast valda appar, hanteras av organisationen
 settings-users-others = Andra personer på den här datorn
 settings-users-name-title = Ändra ditt namn
-settings-users-name-title-open = Ändra ditt namn…
 settings-users-save = Spara
 settings-users-cancel = Avbryt
 settings-users-close = Stäng
@@ -81,10 +71,6 @@ settings-users-sign-in = Loggar in
 settings-users-fingerprints = Fingeravtryck
 settings-users-fingerprint-add = Lägg till ett fingeravtryck
 settings-users-fingerprint-add-open = Lägg till ett fingeravtryck…
-settings-users-fingerprint-add-description = Logga in och lås upp med fingeravtryck utan att skriva lösenordet
-settings-users-fingerprint-choose = Välj vilket finger du vill lägga till.
-settings-users-finger = Finger
-settings-users-fingerprint-start = Börja
 settings-users-fingerprint-another = Välj ett annat finger
 settings-users-fingerprint-remove = Ta bort { $finger }
 settings-users-fingerprint-remove-title = Vill du ta bort det här fingeravtrycket?
@@ -117,17 +103,12 @@ settings-login-wallpaper-own-description = Alla ser sin egen bakgrundsbild när 
 settings-login-wallpaper-own = Var och ens egen
 settings-login-wallpaper-shared = Samma för alla
 settings-login-picture = Bild
-settings-login-picture-description = Visas bakom inloggningsskärmen
-settings-login-picture-change = Ändra
 settings-login-people = Personer
 settings-login-show-people = Visa personer på inloggningsskärmen
 settings-login-show-people-on = Välj ett konto i en lista för att logga in
 settings-login-show-people-off = Alla skriver sitt användarnamn för att logga in
-settings-login-person-hidden = Skriver sitt användarnamn för att logga in
 settings-login-show-person = Visa { $name }
-settings-login-signing-in = Inloggning
 settings-login-session = Standardsession
-settings-login-session-description = Används om ingen väljer en annan
 settings-login-session-automatic = Automatisk
 
 ## Updates
@@ -215,7 +196,6 @@ settings-updates-stay-stable-body = Datorn byter inte till nattbyggen utan forts
 settings-updates-stay-stable = Stanna på stabil version
 settings-updates-done = Klar
 settings-about-report = Rapportera ett problem
-settings-system-more = Fler alternativ för datorn
 settings-system-firmware-count = { $count ->
     [one] { $count } uppdatering av fast programvara
    *[other] { $count } uppdateringar av fast programvara
@@ -224,10 +204,8 @@ settings-about-report-description = Öppnar Lufts ärendehanterare med din versi
 
 ## About
 
-settings-about-device-name = Enhetsnamn
 settings-about-rename = Byt namn
 settings-about-rename-title = Byt namn på enheten
-settings-about-rename-description = Andra enheter i närheten ser det här namnet.
 settings-about-cancel = Avbryt
 settings-about-processor = Processor
 settings-about-graphics = Grafik
@@ -276,13 +254,9 @@ settings-about-leave-files = Filer för utträde ur organisationen
 ## Language & Region
 
 settings-region-language = Språk
-settings-region-language-description = Skrivbordet och Lufts appar byter språk direkt
 settings-region-language-next-sign-in = Appar som redan är öppna byter när de startas om, inloggningsskärmen när du loggar ut
 settings-region-formats-language = Samma som språket
 settings-region-formats = Format
-settings-region-language-search = Sök efter språk
-settings-region-formats-search = Sök efter regioner
-settings-region-no-match = Inga träffar
 settings-region-formats-next-sign-in = { $sample }, från nästa inloggning
 
 ## Accounts panel
@@ -383,7 +357,6 @@ settings-calendars = Kalendrar
 settings-calendars-personal = Personlig
 settings-calendars-on-this-computer = På den här datorn
 settings-calendars-name = Namn
-settings-calendars-name-placeholder = Från kalendern
 settings-calendars-color = Färg
 settings-calendars-color-blue = Blå
 settings-calendars-color-teal = Blågrön
@@ -405,7 +378,6 @@ settings-calendars-subscribe = Prenumerera på en kalender…
 settings-calendars-subscription = Kalenderprenumeration
     .description = Helgdagar, sport eller annat som publiceras som en kalenderadress.
 settings-calendars-address = Adress
-settings-calendars-error-address = Ange kalenderns adress
 settings-calendars-problem-offline = Det går inte att nå kalenderns server. Kontrollera din internetanslutning.
 settings-calendars-problem-unavailable = Kalenderns server svarar inte. Försök igen senare.
 settings-calendars-problem-sign-in = Logga in på kontot igen.
@@ -504,6 +476,5 @@ settings-erase-description = Använd det här om du ska sälja eller ge bort dat
 settings-erase-open = Radera
 settings-erase-title = Radera allt?
 settings-erase-explanation = Alla konton, filer och appar på datorn tas bort permanent. Luft förblir installerat och startar som nytt.
-settings-erase-cancel = Avbryt
 settings-erase-confirm = Radera
 settings-apps-folder-title = Välj en mapp för appen

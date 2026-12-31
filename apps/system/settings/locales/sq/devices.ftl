@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Pasqyro ekranet
-settings-display-mirror-description = Shfaq të njëjtën pamje në çdo ekran
 settings-display-mirrored = Ekranet e pasqyruara
-settings-display-apply-failed = Këto cilësime nuk funksionuan. Provo një konfigurim tjetër.
 settings-display-reset = Rivendos
 settings-display-apply = Zbato
 settings-display-arrangement-main = { $name }, ekrani kryesor
 settings-display-use = Përdor këtë ekran
 settings-display-main = Ekrani kryesor
-settings-display-main-description = Shiriti i detyrave dhe dritaret e reja shfaqen këtu
 settings-display-resolution-title = Rezolucioni
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Shpejtësia e rifreskimit
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Shiriti i detyrave me prekje
-settings-display-touch-taskbar-description = Shfaq në këtë ekran një shirit detyrash të përshtatur për gishtat dhe lapsat
 settings-display-variable-refresh = Shpejtësi rifreskimi e ndryshueshme
 settings-display-variable-refresh-description = Lejon ekranin të ndjekë shpejtësinë e kuadrove të lojërave në ekran të plotë për lëvizje më të butë
 settings-display-variable-refresh-off = Joaktive
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Ngrohtësia
 
 ## Sound
 
-settings-sound-output-device = Pajisja e daljes
-settings-sound-input-device = Pajisja e hyrjes
-settings-sound-output-connection = Lidhja e daljes
-settings-sound-input-connection = Lidhja e hyrjes
 settings-sound-volume = Volumi
 settings-sound-mute = Hesht: { $name }
 settings-sound-unmute = Aktivizo zërin: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Lejo mbi 100%
 settings-sound-louder-description = Zëri mund të shtrembërohet në volume më të larta
 settings-sound-input-level = Niveli i hyrjes
 settings-sound-apps = Volumi i aplikacioneve
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aplikacion po luan zë
-   *[other] { $count } aplikacione po luajnë zë
-}
 settings-sound-app-output = Dalja për { $app }
 settings-sound-profiles = Profilet e pajisjeve
-settings-sound-profiles-description = Si përdoret secila pajisje zëri, p.sh. stereo ose surround
-settings-sound-profile-label = Si përdoret { $device }
-settings-sound-profile-off = Joaktive
 
 ## System sounds
 
 settings-sound-system = Tingujt e sistemit
-settings-sound-system-description = Tinguj për njoftimet, pajisjet dhe ngjarje të tjera
-settings-sound-system-volume = Volumi i tingujve të sistemit
 settings-sound-kind-notifications = Njoftimet
     .description = Heshtin gjatë “Mos shqetëso”, lojërave dhe ndarjes së ekranit
     .preview = Luaj tingullin e njoftimit
@@ -203,7 +186,6 @@ settings-power-backlight-high = I lartë
 
 settings-power-screen-off = Fik ekranin pas
 settings-power-dim = Errëso kur është joaktiv
-settings-power-dim-description = Ul ndriçimin pak para se të fiket ekrani
 settings-power-suspend-plugged-in = Vëre në gjumë kur është në prizë
 settings-power-suspend-inactive = Vëre në gjumë kur është joaktiv
 settings-power-suspend-battery = Vëre në gjumë kur është me bateri
@@ -215,7 +197,6 @@ settings-power-button-nothing = Mos bëj asgjë
 ## Keyboard
 
 settings-keyboard-sources = Burimet e hyrjes
-settings-keyboard-sources-description = I pari përdoret si parazgjedhje. Kalo nga njëri te tjetri ndërsa shkruan.
 settings-keyboard-source-edit = Redakto në Keyboards
 settings-keyboard-source-up = Lëviz lart
 settings-keyboard-source-down = Lëviz poshtë
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Hap Keyboards
 settings-keyboard-own-open-description = Redakto skemat dhe metodat e futjes që ke krijuar
 settings-keyboard-switch-source = Ndërro burimin e hyrjes
 settings-keyboard-add-source = Shto një burim hyrjeje
-settings-keyboard-add-source-search = Kërko gjuhë, skema dhe metoda futjeje
-settings-keyboard-input-method = Metodë futjeje
-settings-keyboard-add-source-no-match = Asgjë nuk përputhet me “{ $query }”
-settings-keyboard-cancel = Anulo
-settings-keyboard-add = Shto
 settings-keyboard-typing = Shkrimi
 settings-keyboard-repeat = Përsëritja e tasteve
-settings-keyboard-repeat-description = Kur mban një tast të shtypur, ai shkruhet vazhdimisht
 settings-keyboard-repeat-delay = Vonesa para përsëritjes
-settings-keyboard-repeat-delay-shorter = Më e shkurtër
-settings-keyboard-repeat-delay-longer = Më e gjatë
 settings-keyboard-repeat-speed = Shpejtësia e përsëritjes
-settings-keyboard-repeat-speed-slower = Më ngadalë
-settings-keyboard-repeat-speed-faster = Më shpejt
 settings-keyboard-caps-lock = Tasti Caps Lock
 settings-keyboard-caps-lock-escape = Escape
 settings-keyboard-caps-lock-swap-escape = Ndërro me Escape
 settings-keyboard-caps-lock-nothing = Asgjë
-settings-keyboard-caps-lock-custom = I personalizuar
 settings-keyboard-lock-notices = Shfaq Caps Lock dhe Num Lock
-settings-keyboard-lock-notices-description = Shfaqet shkurtimisht në ekran kur njëri prej tyre aktivizohet ose çaktivizohet
 settings-keyboard-dictation-on = Aktiv
 settings-keyboard-dictation-off = Joaktiv
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Shtypja
 settings-keyboard-copilot-open-app = Hap një aplikacion
 settings-keyboard-copilot-nothing = Asgjë
 settings-keyboard-copilot-app = Aplikacioni
-settings-keyboard-copilot-no-app = Ende nuk është zgjedhur asnjë aplikacion
-settings-keyboard-copilot-change = Ndrysho
-settings-keyboard-copilot-choose = Zgjidh
 settings-keyboard-copilot-hold = Mbaje për të diktuar
-settings-keyboard-copilot-hold-description = Mbaje tastin dhe fol për të shkruar atë që thua
-settings-keyboard-copilot-hold-off = Funksionon kur diktimi është aktiv
-settings-keyboard-copilot-choose-app = Zgjidh një aplikacion
-settings-keyboard-copilot-choose-app-description = Shtypja e tastit Copilot e hap atë.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Hapësirat e punës
 settings-shortcuts-category-screenshots = Fotot e ekranit
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Rivendos parazgjedhjen
-settings-shortcuts-apps = Shkurtoret e aplikacioneve
-settings-shortcuts-apps-description = Ato që kanë kërkuar aplikacionet, që funksionojnë edhe kur aplikacioni nuk është përpara
 settings-shortcuts-no-match = Asnjë shkurtore nuk përputhet me “{ $query }”
-settings-shortcuts-change = Ndrysho shkurtoren për { $name }
 settings-shortcuts-or = ose
 settings-shortcuts-not-set = E pacaktuar
 settings-shortcuts-press-keys = Shtyp tastet që dëshiron
 settings-shortcuts-needs-modifier = Shto Ctrl, Alt ose Super, që shkurtorja të mos pengojë shkrimin.
 settings-shortcuts-record-description = Shtyp shkurtoren e re. Backspace e çaktivizon, Escape anulon.
 settings-shortcuts-record-taken = Kjo shkurtore përdoret tashmë për “{ $name }”. Nëse e zëvendëson, atje çaktivizohet.
-settings-shortcuts-try-another = Provo një tjetër
 settings-shortcuts-replace = Zëvendëso
 settings-shortcuts-cancel = Anulo
 settings-shortcuts-custom = Shkurtore të personalizuara
-settings-shortcuts-custom-description = Ekzekuto një komandë ose hap një aplikacion me një kombinim tastesh
 settings-shortcuts-untitled = Pa titull
 settings-shortcuts-add = Shto shkurtore
 settings-shortcuts-edit = Redakto shkurtoren
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Shto
 
 settings-dictation-title = Diktimi
 settings-dictation-not-installed = Diktimi nuk është instaluar në këtë kompjuter
-settings-dictation-hold = Mbaj { $keys } për të diktuar
-settings-dictation-needs-shortcut = Joaktiv derisa të ketë një shkurtore
-settings-dictation-copilot-key = tastin Copilot
 settings-dictation-shortcut = Shkurtorja
-settings-dictation-shortcut-own = Shkurtorja ime
 settings-dictation-shortcut-another = Një shkurtore tjetër…
 settings-dictation-shortcut-off = Joaktiv
 settings-dictation-language = Gjuha
-settings-dictation-language-automatic = Automatike
 settings-dictation-language-automatic-current = Automatike ({ $language })
-settings-dictation-language-description = Automatikja ndjek skemën e tastierës me të cilën shkruan
 settings-dictation-language-unavailable = { $language } nuk është e disponueshme në këtë kompjuter
 settings-dictation-engine = Njohësi i të folurit
 settings-dictation-engine-automatic = Automatik
-settings-dictation-engine-description = { $engine } njeh gjuhën { $language }
-settings-dictation-engine-graphics-card = { $engine } njeh gjuhën { $language } në kartën grafike
 settings-dictation-models = Modelet e të folurit
 settings-dictation-credits = Meritat
 settings-dictation-credit = { $credit }. Licencuar sipas { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Shpejtësia e treguesit
 settings-mouse-slower = Më ngadalë
 settings-mouse-faster = Më shpejt
 settings-mouse-acceleration = Përshpejtimi i miut
-settings-mouse-acceleration-description = Treguesi shkon më larg kur e lëviz miun shpejt
 settings-mouse-natural-scrolling = Rrëshqitje natyrale
-settings-mouse-natural-scrolling-description = Rrëshqitja lëviz përmbajtjen në vend të pamjes
 settings-mouse-touchpad = Blloku i prekjes
-settings-mouse-touchpad-speed = Shpejtësia e treguesit të bllokut të prekjes
 settings-mouse-touchpad-scroll-speed = Shpejtësia e rrëshqitjes
-settings-mouse-touchpad-scroll-speed-label = Shpejtësia e rrëshqitjes së bllokut të prekjes
 settings-mouse-touchpad-tap = Trokit për të klikuar
-settings-mouse-touchpad-natural-scrolling = Rrëshqitje natyrale në bllokun e prekjes
-settings-mouse-touchpad-natural-scrolling-description = Përmbajtja lëviz në të njëjtin drejtim si gishtat
 settings-mouse-touchpad-scroll-with = Rrëshqit me
 settings-mouse-touchpad-two-fingers = Dy gishta
 settings-mouse-touchpad-scroll-edge = Buza
 settings-mouse-touchpad-secondary-click = Klikimi dytësor
 settings-mouse-touchpad-click-corner = Këndi
 settings-mouse-touchpad-disable-typing = Çaktivizo gjatë shkrimit
-settings-mouse-touchpad-disable-typing-description = Që treguesi të mos kërcejë ndërsa shkruan

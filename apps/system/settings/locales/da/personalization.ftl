@@ -70,12 +70,10 @@ settings-board = Tavle
 settings-board-description = Tryk to gange på Super, eller stryg op med fire fingre for at lægge arbejdsområdets vinduer side om side
 settings-see-through = Gennemsigtige vinduer
 settings-see-through-description = Lad skrivebordet skinne igennem disse apps' vinduer. Du kan også slå det til fra menuen i et vindues titellinje.
-settings-see-through-app = Gennemsigtig { $app }
 settings-see-through-add = Tilføj en app
 settings-see-through-add-title = Gør en app gennemsigtig
 settings-see-through-amount = Hvor gennemsigtig
 settings-see-through-text = Bevar teksten fast
-settings-see-through-text-description = Kun vinduets baggrund bliver gennemsigtig
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Fuld
 settings-accessibility-motion-reduced = Reduceret
 settings-accessibility-motion-off = Fra
 settings-accessibility-cursor-size = Markørstørrelse
-settings-accessibility-typing = Indtastning
 settings-accessibility-osk = Skærmtastatur
 settings-accessibility-typing-assist = Tastehjælp
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Fra
-    [one] { $count } slået til
-   *[other] { $count } slået til
-}
 settings-accessibility-sticky-keys = Klæbende taster
 settings-accessibility-slow-keys = Langsomme taster
-settings-accessibility-slow-keys-delay = Forsinkelse for langsomme taster
 settings-accessibility-bounce-keys = Afvisningstaster
-settings-accessibility-bounce-keys-delay = Forsinkelse for afvisningstaster
 settings-accessibility-pointing = Mus og markør
 settings-accessibility-mouse-keys = Musetaster
 settings-accessibility-dwell = Klik ved at holde markøren stille

@@ -286,7 +286,6 @@ settings-bluetooth-details = Detajet e pajisjes
 settings-bluetooth-connected = Lidhur
 settings-bluetooth-connected-battery = Lidhur · bateria { $battery }
 settings-bluetooth-connecting = Po lidhet
-settings-bluetooth-disconnecting = Po shkëputet
 settings-bluetooth-pairing = Po çiftohet
 settings-bluetooth-forget-confirm = Të harrohet “{ $name }”?
     .description = Do të duhet ta çiftosh sërish për ta përdorur me këtë kompjuter.

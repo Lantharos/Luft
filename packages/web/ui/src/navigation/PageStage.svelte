@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
-	import { PageMotion, providePageMotion } from './motion';
+	import { PageMotion } from './motion';
 
 	interface Props {
 		page: unknown;
@@ -14,7 +14,7 @@
 
 	let { page, order = 0, depth = 0, scrolls = true, class: className, children }: Props = $props();
 
-	const motion = providePageMotion(new PageMotion());
+	const motion = new PageMotion();
 
 	$effect.pre(() => {
 		void page;

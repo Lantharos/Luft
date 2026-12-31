@@ -292,7 +292,6 @@ settings-bluetooth-details = Відомості про пристрій
 settings-bluetooth-connected = Під’єднано
 settings-bluetooth-connected-battery = Під’єднано · Акумулятор { $battery }
 settings-bluetooth-connecting = Під’єднання
-settings-bluetooth-disconnecting = Від’єднання
 settings-bluetooth-pairing = Створення пари
 settings-bluetooth-forget-confirm = Забути «{ $name }»?
     .description = Щоб користуватися ним із цим комп’ютером, доведеться знову створити пару.

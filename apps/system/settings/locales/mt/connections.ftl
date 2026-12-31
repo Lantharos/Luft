@@ -295,7 +295,6 @@ settings-bluetooth-details = Dettalji tal-apparat
 settings-bluetooth-connected = Ikkonnettjat
 settings-bluetooth-connected-battery = Ikkonnettjat · batterija { $battery }
 settings-bluetooth-connecting = Qed jikkonnettja
-settings-bluetooth-disconnecting = Qed jiskonnettja
 settings-bluetooth-pairing = Qed jitqabbad
 settings-bluetooth-forget-confirm = Tinsa “{ $name }”?
     .description = Biex terġa’ tużah ma’ dan il-kompjuter, ikollok terġa’ tqabbdu.

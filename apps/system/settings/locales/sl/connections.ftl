@@ -292,7 +292,6 @@ settings-bluetooth-details = Podrobnosti naprave
 settings-bluetooth-connected = Povezano
 settings-bluetooth-connected-battery = Povezano · baterija { $battery }
 settings-bluetooth-connecting = Povezovanje
-settings-bluetooth-disconnecting = Prekinjanje povezave
 settings-bluetooth-pairing = Seznanjanje
 settings-bluetooth-forget-confirm = Želite pozabiti napravo „{ $name }“?
     .description = Če jo boste želeli uporabljati s tem računalnikom, jo boste morali znova seznaniti.

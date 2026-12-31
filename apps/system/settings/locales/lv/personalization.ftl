@@ -72,12 +72,10 @@ settings-board = Tāfele
 settings-board-description = Divreiz nospiediet Super vai pavelciet uz augšu ar četriem pirkstiem, lai darbvietas logus izkārtotu blakus
 settings-see-through = Caurspīdīgi logi
 settings-see-through-description = Darbvirsma redzama cauri šo lietotņu logiem. To var ieslēgt arī loga virsrakstjoslas izvēlnē.
-settings-see-through-app = Caurspīdīgs: { $app }
 settings-see-through-add = Pievienot lietotni
 settings-see-through-add-title = Padarīt lietotni caurspīdīgu
 settings-see-through-amount = Cik caurspīdīgs
 settings-see-through-text = Saglabāt tekstu necaurspīdīgu
-settings-see-through-text-description = Caurspīdīgs kļūst tikai loga fons
 
 ## Accessibility
 
@@ -93,20 +91,11 @@ settings-accessibility-motion-full = Pilna
 settings-accessibility-motion-reduced = Samazināta
 settings-accessibility-motion-off = Izslēgta
 settings-accessibility-cursor-size = Kursora lielums
-settings-accessibility-typing = Rakstīšana
 settings-accessibility-osk = Ekrāntastatūra
 settings-accessibility-typing-assist = Rakstīšanas palīdzība
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Izslēgta
-    [zero] { $count } ieslēgtas
-    [one] { $count } ieslēgta
-   *[other] { $count } ieslēgtas
-}
 settings-accessibility-sticky-keys = Taustiņu fiksācija
 settings-accessibility-slow-keys = Lēnie taustiņi
-settings-accessibility-slow-keys-delay = Lēno taustiņu aizture
 settings-accessibility-bounce-keys = Atlecošie taustiņi
-settings-accessibility-bounce-keys-delay = Atlecošo taustiņu aizture
 settings-accessibility-pointing = Norādīšana
 settings-accessibility-mouse-keys = Peles taustiņi
 settings-accessibility-dwell = Klikšķis, apturot rādītāju

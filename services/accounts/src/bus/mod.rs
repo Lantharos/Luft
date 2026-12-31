@@ -22,8 +22,8 @@ luft_dbus::errors!("com.lantharos.Accounts1.Error" {
     Unsynced,
 });
 
-pub const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
-pub const ROVER: &str = "/usr/lib/sabine/com.lantharos.rover/rover";
+pub const SETTINGS: &str = "/usr/lib/luft/apps/com.lantharos.settings/settings";
+pub const ROVER: &str = "/usr/lib/luft/apps/com.lantharos.rover/rover";
 pub const CALENDAR: &str = "/usr/libexec/luft-calendar";
 
 impl Error {

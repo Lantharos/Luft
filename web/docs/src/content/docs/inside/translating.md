@@ -83,7 +83,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 - Labels used by code that runs on every refresh, such as table cells or a list rebuilt every second, come from `resolved(() => ({ ... }))` in `@luft/i18n`, which formats them once per language instead of on every call. In a component, a `$derived` object of labels does the same.
 - Log messages and errors meant for developers stay in English.
 
-The native builds of Settings, Rover and Schelf embed the same catalogs as their Svelte interfaces. The checker scans both interfaces, including TSX. Rebuild the app after editing a translation.
+Settings, Rover and Schelf embed their catalogs, so rebuild the app after editing a translation. An ID can be put together from an ending the code has as a word of its own, such as `t("rover-sort-" + key)`. The checker follows those.
 
 New strings go into the English file only; translators add the rest.
 
@@ -96,7 +96,7 @@ Builds give each language its own file: apps load one chunk per language on dema
 ## Adding a language
 
 1. Add it to `LANGUAGES` in `packages/i18n/src/locales.ts`, which Settings offers, sorted by the language's own name with English first; to `LOCALES` in `packages/i18n/rust/locales.rs`; and to the `localizer!` macro in `packages/i18n/rust/lib.rs`.
-2. Add its locales, with the country each is spoken in, to `LOCALES` in `apps/system/setup/src/lib/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/src/lib/panels/system/language/region/formats.ts`.
+2. Add its locales, with the country each is spoken in, to `LOCALES` in `apps/system/setup/src/lib/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/adler/language/formats.ts`.
 3. In Kestrel, add its files to `crates/kestrel/locales` and to the `Localizer` that reads them.
 4. Add its CEF locale to `languages` in `os/image/parts/stages/runtime.sh` if CEF ships one.
 5. Create its folder with an empty file for every component, and its glossary and style file in `packages/i18n/glossary`. In Roof, create `locales/<tag>` with an empty file for every area.

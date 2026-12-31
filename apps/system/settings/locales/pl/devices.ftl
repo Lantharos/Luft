@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Duplikuj ekrany
-settings-display-mirror-description = Pokazuje ten sam obraz na każdym ekranie
 settings-display-mirrored = Zduplikowane ekrany
-settings-display-apply-failed = Te ustawienia nie zadziałały. Spróbuj innej konfiguracji.
 settings-display-reset = Resetuj
 settings-display-apply = Zastosuj
 settings-display-arrangement-main = { $name }, ekran główny
 settings-display-use = Używaj tego ekranu
 settings-display-main = Ekran główny
-settings-display-main-description = Tutaj pojawiają się pasek zadań i nowe okna
 settings-display-resolution-title = Rozdzielczość
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Częstotliwość odświeżania
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Pasek zadań dotykowy
-settings-display-touch-taskbar-description = Pokazuje na tym ekranie pasek zadań dopasowany do palców i rysików
 settings-display-variable-refresh = Zmienna częstotliwość odświeżania
 settings-display-variable-refresh-description = Ekran dopasowuje się do liczby klatek w grach pełnoekranowych, więc ruch jest płynniejszy
 settings-display-variable-refresh-off = Wyłączona
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Ciepło barw
 
 ## Sound
 
-settings-sound-output-device = Urządzenie wyjściowe
-settings-sound-input-device = Urządzenie wejściowe
-settings-sound-output-connection = Złącze wyjściowe
-settings-sound-input-connection = Złącze wejściowe
 settings-sound-volume = Głośność
 settings-sound-mute = Wycisz: { $name }
 settings-sound-unmute = Wyłącz wyciszenie: { $name }
@@ -67,23 +59,12 @@ settings-sound-louder = Zezwalaj na głośność powyżej 100%
 settings-sound-louder-description = Przy wyższej głośności dźwięk może być zniekształcony
 settings-sound-input-level = Poziom wejścia
 settings-sound-apps = Głośność aplikacji
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aplikacja odtwarza dźwięk
-    [few] { $count } aplikacje odtwarzają dźwięk
-    [many] { $count } aplikacji odtwarza dźwięk
-   *[other] { $count } aplikacji odtwarza dźwięk
-}
 settings-sound-app-output = Wyjście dźwięku aplikacji { $app }
 settings-sound-profiles = Profile urządzeń
-settings-sound-profiles-description = Sposób używania każdego urządzenia dźwiękowego, na przykład stereo lub dźwięk przestrzenny
-settings-sound-profile-label = Profil urządzenia { $device }
-settings-sound-profile-off = Wyłączone
 
 ## System sounds
 
 settings-sound-system = Dźwięki systemowe
-settings-sound-system-description = Dźwięki powiadomień, urządzeń i innych zdarzeń
-settings-sound-system-volume = Głośność dźwięków systemowych
 settings-sound-kind-notifications = Powiadomienia
     .description = Wyciszone w trybie Nie przeszkadzać, podczas gier i udostępniania ekranu
     .preview = Odtwórz dźwięk powiadomienia
@@ -215,7 +196,6 @@ settings-power-backlight-high = Wysokie
 
 settings-power-screen-off = Wyłączanie ekranu po czasie
 settings-power-dim = Przyciemniaj przy bezczynności
-settings-power-dim-description = Zmniejsza jasność na krótko przed wyłączeniem ekranu
 settings-power-suspend-plugged-in = Usypiaj przy zasilaniu z sieci
 settings-power-suspend-inactive = Usypiaj przy bezczynności
 settings-power-suspend-battery = Usypiaj przy zasilaniu z baterii
@@ -227,7 +207,6 @@ settings-power-button-nothing = Nic nie rób
 ## Keyboard
 
 settings-keyboard-sources = Źródła wprowadzania
-settings-keyboard-sources-description = Pierwsze jest używane domyślnie. Możesz przełączać się między nimi podczas pisania.
 settings-keyboard-source-edit = Edytuj w aplikacji Keyboards
 settings-keyboard-source-up = Przenieś wyżej
 settings-keyboard-source-down = Przenieś niżej
@@ -242,27 +221,15 @@ settings-keyboard-own-open = Otwórz aplikację Keyboards
 settings-keyboard-own-open-description = Edytuj utworzone przez siebie układy i metody wprowadzania
 settings-keyboard-switch-source = Przełącz źródło wprowadzania
 settings-keyboard-add-source = Dodaj źródło wprowadzania
-settings-keyboard-add-source-search = Szukaj języków, układów i metod wprowadzania
-settings-keyboard-input-method = Metoda wprowadzania
-settings-keyboard-add-source-no-match = Brak wyników dla „{ $query }”
-settings-keyboard-cancel = Anuluj
-settings-keyboard-add = Dodaj
 settings-keyboard-typing = Pisanie
 settings-keyboard-repeat = Powtarzanie klawiszy
-settings-keyboard-repeat-description = Przytrzymanie klawisza wpisuje go wielokrotnie
 settings-keyboard-repeat-delay = Opóźnienie przed powtarzaniem
-settings-keyboard-repeat-delay-shorter = Krótsze
-settings-keyboard-repeat-delay-longer = Dłuższe
 settings-keyboard-repeat-speed = Szybkość powtarzania
-settings-keyboard-repeat-speed-slower = Wolniej
-settings-keyboard-repeat-speed-faster = Szybciej
 settings-keyboard-caps-lock = Klawisz Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Zamień z Esc
 settings-keyboard-caps-lock-nothing = Nic
-settings-keyboard-caps-lock-custom = Własne
 settings-keyboard-lock-notices = Pokazuj Caps Lock i Num Lock
-settings-keyboard-lock-notices-description = Krótko pokazuje na ekranie włączenie lub wyłączenie każdego z nich
 settings-keyboard-dictation-on = Włączone
 settings-keyboard-dictation-off = Wyłączone
 
@@ -273,14 +240,7 @@ settings-keyboard-copilot-press = Naciśnięcie
 settings-keyboard-copilot-open-app = Otwórz aplikację
 settings-keyboard-copilot-nothing = Nic
 settings-keyboard-copilot-app = Aplikacja
-settings-keyboard-copilot-no-app = Nie wybrano jeszcze aplikacji
-settings-keyboard-copilot-change = Zmień
-settings-keyboard-copilot-choose = Wybierz
 settings-keyboard-copilot-hold = Przytrzymaj, aby dyktować
-settings-keyboard-copilot-hold-description = Przytrzymaj klawisz i mów, aby wpisać to, co mówisz
-settings-keyboard-copilot-hold-off = Działa po włączeniu dyktowania
-settings-keyboard-copilot-choose-app = Wybierz aplikację
-settings-keyboard-copilot-choose-app-description = Naciśnięcie klawisza Copilot ją otworzy.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -339,21 +299,16 @@ settings-shortcuts-category-workspaces = Obszary robocze
 settings-shortcuts-category-screenshots = Zrzuty ekranu
 settings-shortcuts-category-media = Multimedia
 settings-shortcuts-reset = Przywróć domyślny
-settings-shortcuts-apps = Skróty aplikacji
-settings-shortcuts-apps-description = Skróty, o które poprosiły aplikacje, działające nawet wtedy, gdy aplikacja nie jest na wierzchu
 settings-shortcuts-no-match = Brak skrótów pasujących do „{ $query }”
-settings-shortcuts-change = Zmień skrót: { $name }
 settings-shortcuts-or = lub
 settings-shortcuts-not-set = Nie ustawiono
 settings-shortcuts-press-keys = Naciśnij wybrane klawisze
 settings-shortcuts-needs-modifier = Dodaj Ctrl, Alt lub Super, aby skrót nie przeszkadzał w pisaniu.
 settings-shortcuts-record-description = Naciśnij nowy skrót. Backspace go wyłącza, Esc anuluje.
 settings-shortcuts-record-taken = Ten skrót jest już używany dla „{ $name }”. Zastąpienie go wyłączy go tam.
-settings-shortcuts-try-another = Spróbuj innego
 settings-shortcuts-replace = Zastąp
 settings-shortcuts-cancel = Anuluj
 settings-shortcuts-custom = Własne skróty
-settings-shortcuts-custom-description = Uruchamiaj polecenie lub otwieraj aplikację kombinacją klawiszy
 settings-shortcuts-untitled = Bez nazwy
 settings-shortcuts-add = Dodaj skrót
 settings-shortcuts-edit = Edytuj skrót
@@ -369,22 +324,14 @@ settings-shortcuts-add-button = Dodaj
 
 settings-dictation-title = Dyktowanie
 settings-dictation-not-installed = Dyktowanie nie jest zainstalowane na tym komputerze
-settings-dictation-hold = Przytrzymaj { $keys }, aby dyktować
-settings-dictation-needs-shortcut = Wyłączone, dopóki nie ma skrótu
-settings-dictation-copilot-key = klawisz Copilot
 settings-dictation-shortcut = Skrót
-settings-dictation-shortcut-own = Własny skrót
 settings-dictation-shortcut-another = Inny skrót…
 settings-dictation-shortcut-off = Wyłączony
 settings-dictation-language = Język
-settings-dictation-language-automatic = Automatycznie
 settings-dictation-language-automatic-current = Automatycznie ({ $language })
-settings-dictation-language-description = Tryb automatyczny podąża za układem klawiatury, którego używasz
 settings-dictation-language-unavailable = Język niedostępny na tym komputerze: { $language }
 settings-dictation-engine = Rozpoznawanie mowy
 settings-dictation-engine-automatic = Automatycznie
-settings-dictation-engine-description = { $engine } rozpoznaje język: { $language }
-settings-dictation-engine-graphics-card = { $engine } rozpoznaje język: { $language }, na karcie graficznej
 settings-dictation-models = Modele mowy
 settings-dictation-credits = Autorzy
 settings-dictation-credit = { $credit }. Licencja: { $licence }.
@@ -413,20 +360,13 @@ settings-mouse-speed = Szybkość wskaźnika
 settings-mouse-slower = Wolniej
 settings-mouse-faster = Szybciej
 settings-mouse-acceleration = Przyspieszenie myszy
-settings-mouse-acceleration-description = Wskaźnik przesuwa się dalej, gdy szybko ruszasz myszą
 settings-mouse-natural-scrolling = Naturalne przewijanie
-settings-mouse-natural-scrolling-description = Przewijanie przesuwa zawartość zamiast widoku
 settings-mouse-touchpad = Panel dotykowy
-settings-mouse-touchpad-speed = Szybkość wskaźnika panelu dotykowego
 settings-mouse-touchpad-scroll-speed = Szybkość przewijania
-settings-mouse-touchpad-scroll-speed-label = Szybkość przewijania panelu dotykowego
 settings-mouse-touchpad-tap = Stuknij, aby kliknąć
-settings-mouse-touchpad-natural-scrolling = Naturalne przewijanie panelu dotykowego
-settings-mouse-touchpad-natural-scrolling-description = Zawartość przesuwa się w tym samym kierunku co palce
 settings-mouse-touchpad-scroll-with = Przewijanie
 settings-mouse-touchpad-two-fingers = Dwoma palcami
 settings-mouse-touchpad-scroll-edge = Przy krawędzi
 settings-mouse-touchpad-secondary-click = Kliknięcie prawym przyciskiem
 settings-mouse-touchpad-click-corner = W rogu
 settings-mouse-touchpad-disable-typing = Wyłączaj podczas pisania
-settings-mouse-touchpad-disable-typing-description = Wskaźnik nie przeskakuje, gdy piszesz

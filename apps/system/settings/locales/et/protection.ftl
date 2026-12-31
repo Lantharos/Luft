@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Loobu
-settings-protection-close = Sulge
 settings-protection-restart = Taaskäivita
 settings-protection-remove = Eemalda
 settings-protection-turn-on = Lülita sisse
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Ekraan lülitub välja
 settings-privacy-screen-off-never = Mitte kunagi
 settings-privacy-lock-when-off = Lukusta ekraan, kui see välja lülitub
 settings-privacy-lock-after = Lukusta pärast
-settings-privacy-lock-after-hint = Kui kaua oodata pärast ekraani väljalülitumist
 settings-privacy-lock-immediately = Kohe
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Rakenduste juurdepääs
-settings-privacy-location-services = Asukohateenused
-settings-privacy-location-services-hint = Rakendused saavad sinu asukoha teada kaartide, ilma ja ajavööndite jaoks
 settings-privacy-camera-allow = Luba rakendustel kaamerat kasutada
 settings-privacy-microphone-allow = Luba rakendustel mikrofoni kasutada
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Failiajalugu
 settings-privacy-remember-files = Jäta hiljuti kasutatud failid meelde
 settings-privacy-keep-history = Säilita ajalugu
 settings-privacy-keep-forever = Alatiseks
-settings-privacy-clear-history = Tühjenda ajalugu
 settings-privacy-clear = Tühjenda
 settings-privacy-clear-title = Kas tühjendada failiajalugu?
 settings-privacy-clear-description = Rakendused ei näita enam hiljuti avatud faile. Failid ise jäävad oma kohale.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Rakendused ei näita enam hiljuti avatud fa
 settings-privacy-cleanup = Prügikast ja ajutised failid
 settings-privacy-empty-trash = Tühjenda prügikast automaatselt
 settings-privacy-delete-temp = Kustuta ajutised failid automaatselt
-settings-privacy-delete-temp-hint = Sinu failid ajutistes kaustades, mida pole viimasel ajal kasutatud
 settings-privacy-delete-after = Kustuta pärast
 
 ## Security: summary at the top of the page
@@ -50,29 +44,19 @@ settings-security-protections = Kaitsed
 settings-security-protected = Sinu seade on kaitstud
 settings-security-could-be-safer = Sinu seade võiks olla turvalisem
 settings-security-not-encrypted-description = Selle ketas pole krüptitud, nii et igaüks, kes selle välja võtab, saab sinu faile lugeda.
-settings-security-firmware-ready-description = Sinu riistvara püsivaravärskendused on lehel Värskendused valmis.
 settings-security-encrypted-secure-boot = Sinu ketas on krüptitud ja Secure Boot kontrollib, kuidas see käivitub.
 settings-security-encrypted = Sinu ketas on krüptitud.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Seda arvutit saab käivitada ainult usaldusväärne tarkvara
 settings-security-chip = Turvakiip
 settings-security-chip-description = Hoiab võtmeid turvaliselt ja kontrollib, kuidas arvuti käivitus
-settings-firmware-updates-ready = Püsivaravärskendused on valmis
-settings-firmware-updates-count =
-    { $count ->
-        [one] Lehel Värskendused on sinu riistvarale { $count } värskendus
-       *[other] Lehel Värskendused on sinu riistvarale { $count } värskendust
-    }
 
 ## Security: signed startup
 
 settings-security-signed-startup = Allkirjastatud käivitus
-settings-security-signed-startup-on = Alglaadimismenüü ja süsteem on selle arvuti jaoks allkirjastatud
 settings-security-signed-startup-purpose = Lubab arvutit käivitada ainult selle arvuti jaoks allkirjastatud tarkvaral
-settings-security-signed-startup-restart = Võetakse kasutusele pärast taaskäivitust
 settings-security-try-again = Proovi uuesti
 
 ## Security: games with anti-cheat
@@ -88,7 +72,6 @@ settings-security-anti-cheat-ready-description = Mängud saavad kontrollida, kui
 settings-security-key-steps-remove = Eemalda võtmed taaskäivitamisel
 settings-security-key-steps-remove-description = Pärast taaskäivitust küsib sinine ekraan võtmete eemaldamise kohta.
 settings-security-key-enter = Enter
-settings-security-key-code = Kood { $code }
 settings-security-key-steps-remove-missed = Kui see vahele jääb, käivitub arvuti tavapäraselt ja saad siin uuesti proovida.
 settings-security-later = Hiljem
 settings-security-restart-now = Taaskäivita kohe
@@ -130,13 +113,11 @@ settings-security-hardware-fix-unknown =
 ## Device encryption
 
 settings-encryption = Seadme krüptimine
-settings-encryption-not-encrypted = Väljas
 settings-encryption-starts-differently = See arvuti käivitub nüüd teisiti
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Muud kettad
-settings-encryption-drives-hint = Krüpti muid kettaid ja USB-mälupulki rakenduses Kettad
 settings-encryption-drive-encrypting = Ketta krüptimine, valmis { $percent }
 settings-encryption-drive-encrypting-paused = Ketta krüptimine, peatatud: { $percent }
 settings-encryption-drive-decrypting = Ketta dekrüptimine, valmis { $percent }
@@ -231,14 +212,9 @@ settings-passwords-ssh-chip-unsupported = Selle arvuti turvakiip ei saa SSH-võt
 settings-passwords-ssh-add = Lisa võti
 
 settings-privacy-delete-screenshots = Kustuta ekraanitõmmised automaatselt
-settings-privacy-delete-screenshots-hint = Vana ekraanitõmmised viskame esmalt prügikasti ja vajadusel saad neid taastada
 settings-security-secure-boot-unfinished = Secure Boot pole Lufti jaoks veel seadistatud
-settings-security-signed-startup-finish = Järgmisel taaskäivitusel lõpeta sinisest ekraanivaatest Secure Booti seadistamine
-settings-security-signed-startup-retry = Sinine käivitusekraan jäi vahele. Näed seda järgmisel taaskäivitusel uuesti
-settings-security-signed-startup-gave-up = Secure Boot jäi mitme taaskäivituse käigus seadistamata
 settings-secure-boot-off = Secure Boot pole kasutusel
 settings-secure-boot-not-set-up = Pole veel Lufti jaoks seadistatud
-settings-secure-boot-off-description = Saad ta sisse lülitada oma arvuti püsivara seadistustest
 settings-secure-boot-ready = Seadista Lufti jaoks
 settings-secure-boot-pending-title = Lõpeta Secure Booti seadistamine
 settings-secure-boot-pending-description = Käivita arvuti uuesti ja sinise käivitusekraani kuvamisel järgi seal nimetatud samme

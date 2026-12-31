@@ -289,7 +289,6 @@ settings-bluetooth-details = Ierīces informācija
 settings-bluetooth-connected = Savienota
 settings-bluetooth-connected-battery = Savienota · akumulators { $battery }
 settings-bluetooth-connecting = Notiek savienošana
-settings-bluetooth-disconnecting = Notiek atvienošana
 settings-bluetooth-pairing = Notiek savienošana pārī
 settings-bluetooth-forget-confirm = Vai aizmirst „{ $name }“?
     .description = Lai to atkal izmantotu ar šo datoru, ierīce būs vēlreiz jāsavieno pārī.

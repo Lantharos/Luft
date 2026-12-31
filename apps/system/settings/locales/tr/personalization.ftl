@@ -70,12 +70,10 @@ settings-board = Tahta
 settings-board-description = Çalışma alanının pencerelerini yan yana dizmek için Super tuşuna iki kez basın veya dört parmakla yukarı kaydırın
 settings-see-through = Yarı saydam pencereler
 settings-see-through-description = Masaüstünün bu uygulamaların pencerelerinden görünmesini sağlar. Bunu bir pencerenin başlık çubuğu menüsünden de açabilirsiniz.
-settings-see-through-app = { $app } yarı saydam
 settings-see-through-add = Uygulama ekle
 settings-see-through-add-title = Bir uygulamayı yarı saydam yap
 settings-see-through-amount = Ne kadar saydam
 settings-see-through-text = Metni katı tut
-settings-see-through-text-description = Yalnızca pencerenin arka planı saydamlaşır
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Tam
 settings-accessibility-motion-reduced = Azaltılmış
 settings-accessibility-motion-off = Kapalı
 settings-accessibility-cursor-size = İmleç boyutu
-settings-accessibility-typing = Yazma
 settings-accessibility-osk = Ekran klavyesi
 settings-accessibility-typing-assist = Yazma yardımı
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Kapalı
-    [one] { $count } açık
-   *[other] { $count } açık
-}
 settings-accessibility-sticky-keys = Yapışkan tuşlar
 settings-accessibility-slow-keys = Yavaş tuşlar
-settings-accessibility-slow-keys-delay = Yavaş tuşlar gecikmesi
 settings-accessibility-bounce-keys = Sıçrama tuşları
-settings-accessibility-bounce-keys-delay = Sıçrama tuşları gecikmesi
 settings-accessibility-pointing = İşaretleme
 settings-accessibility-mouse-keys = Fare tuşları
 settings-accessibility-dwell = İşaretçiyi bekleterek tıklama

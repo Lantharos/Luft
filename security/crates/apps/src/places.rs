@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use crate::desktop;
 
 const MOUNTS: &str = "/proc/self/mountinfo";
-const SABINE: &str = "/usr/lib/sabine";
+const APPS: [&str; 2] = ["/usr/lib/luft/apps", "/usr/lib/sabine"];
 const USR: &str = "/usr";
 const SHARED: [&str; 7] = [
     "/usr/bin",
@@ -124,11 +124,11 @@ fn names_of(path: &Path) -> Vec<Vec<u8>> {
 }
 
 /// The files and folders that make up `app` on this system: its own folder when it has one,
-/// such as Luft's apps in `/usr/lib/sabine`, or else the program its launcher runs.
+/// such as Luft's apps in `/usr/lib/luft/apps`, or else the program its launcher runs.
 fn places(app: &str) -> Vec<PathBuf> {
-    let sabine = Path::new(SABINE).join(app);
-    if sabine.is_dir() {
-        return vec![sabine];
+    let own = APPS.map(|apps| Path::new(apps).join(app));
+    if let Some(folder) = own.into_iter().find(|folder| folder.is_dir()) {
+        return vec![folder];
     }
     let Some(program) = desktop::program(app).and_then(|program| fs::canonicalize(program).ok())
     else {
@@ -168,14 +168,13 @@ pub fn of<'a>(apps: impl IntoIterator<Item = &'a str>) -> BTreeSet<Vec<Vec<u8>>>
 
 /// The apps that come with the system: Luft's own and every other one Start shows.
 pub fn system_apps() -> BTreeSet<String> {
-    let sabine = fs::read_dir(SABINE)
-        .into_iter()
-        .flatten()
-        .flatten()
+    let own = APPS
+        .iter()
+        .flat_map(|apps| fs::read_dir(apps).into_iter().flatten().flatten())
         .filter(|entry| entry.path().is_dir())
         .filter_map(|entry| entry.file_name().into_string().ok())
         .filter(|name| name.contains('.'));
-    sabine.chain(desktop::shown()).collect()
+    own.chain(desktop::shown()).collect()
 }
 
 #[cfg(test)]

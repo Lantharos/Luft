@@ -292,7 +292,6 @@ settings-bluetooth-details = Сведения об устройстве
 settings-bluetooth-connected = Подключено
 settings-bluetooth-connected-battery = Подключено · батарея { $battery }
 settings-bluetooth-connecting = Подключение
-settings-bluetooth-disconnecting = Отключение
 settings-bluetooth-pairing = Сопряжение
 settings-bluetooth-forget-confirm = Забыть «{ $name }»?
     .description = Чтобы снова использовать его с этим компьютером, понадобится повторное сопряжение.

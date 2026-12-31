@@ -74,12 +74,10 @@ settings-board = Tabule
 settings-board-description = Dvojím stisknutím Super nebo přejetím čtyřmi prsty nahoru rozložíte okna pracovní plochy vedle sebe
 settings-see-through = Průhledná okna
 settings-see-through-description = Plocha prosvítá okny těchto aplikací. Zapnout to můžete i z nabídky v záhlaví okna.
-settings-see-through-app = Průhledné: { $app }
 settings-see-through-add = Přidat aplikaci
 settings-see-through-add-title = Zprůhlednit aplikaci
 settings-see-through-amount = Míra průhlednosti
 settings-see-through-text = Ponechat text plný
-settings-see-through-text-description = Průhledné bude jen pozadí okna
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Plný
 settings-accessibility-motion-reduced = Omezený
 settings-accessibility-motion-off = Vypnutý
 settings-accessibility-cursor-size = Velikost kurzoru
-settings-accessibility-typing = Psaní
 settings-accessibility-osk = Klávesnice na obrazovce
 settings-accessibility-typing-assist = Pomoc s psaním
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Vypnuto
-    [one] Zapnuto: { $count }
-    [few] Zapnuto: { $count }
-    [many] Zapnuto: { $count }
-   *[other] Zapnuto: { $count }
-}
 settings-accessibility-sticky-keys = Lepicí klávesy
 settings-accessibility-slow-keys = Pomalé klávesy
-settings-accessibility-slow-keys-delay = Prodleva pomalých kláves
 settings-accessibility-bounce-keys = Filtrování opakovaných stisků
-settings-accessibility-bounce-keys-delay = Prodleva filtrování stisků
 settings-accessibility-pointing = Ukazování
 settings-accessibility-mouse-keys = Myš klávesnicí
 settings-accessibility-dwell = Kliknutí podržením ukazatele

@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Скасувати
-settings-protection-close = Закрити
 settings-protection-restart = Перезавантажити
 settings-protection-remove = Вилучити
 settings-protection-turn-on = Увімкнути
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Вимкнення екрана
 settings-privacy-screen-off-never = Ніколи
 settings-privacy-lock-when-off = Блокувати екран, коли він вимикається
 settings-privacy-lock-after = Блокувати через
-settings-privacy-lock-after-hint = Скільки чекати після вимкнення екрана
 settings-privacy-lock-immediately = Одразу
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Доступ застосунків
-settings-privacy-location-services = Служби розташування
-settings-privacy-location-services-hint = Дає програмам змогу визначати, де ви, для карт, погоди й часових поясів
 settings-privacy-camera-allow = Дозволити програмам використовувати камеру
 settings-privacy-microphone-allow = Дозволити програмам використовувати мікрофон
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Журнал файлів
 settings-privacy-remember-files = Запам’ятовувати нещодавно використані файли
 settings-privacy-keep-history = Зберігати журнал
 settings-privacy-keep-forever = Завжди
-settings-privacy-clear-history = Очистити журнал
 settings-privacy-clear = Очистити
 settings-privacy-clear-title = Очистити журнал файлів?
 settings-privacy-clear-description = Програми більше не показуватимуть нещодавно відкриті файли. Самі файли залишаться на своїх місцях.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Програми більше не пока
 settings-privacy-cleanup = Кошик і тимчасові файли
 settings-privacy-empty-trash = Автоматично очищати кошик
 settings-privacy-delete-temp = Автоматично видаляти тимчасові файли
-settings-privacy-delete-temp-hint = Ваші файли в тимчасових папках, які останнім часом не використовувалися
 settings-privacy-delete-after = Видаляти через
 
 ## Security: summary at the top of the page
@@ -50,30 +44,19 @@ settings-security-protections = Засоби захисту
 settings-security-protected = Ваш пристрій захищено
 settings-security-could-be-safer = Ваш пристрій можна захистити краще
 settings-security-not-encrypted-description = Його диск не зашифровано, тож будь-хто, хто його вийме, зможе прочитати ваші файли.
-settings-security-firmware-ready-description = Оновлення мікропрограми для вашого обладнання готові на сторінці «Оновлення».
 settings-security-encrypted-secure-boot = Ваш диск зашифровано, а Secure Boot перевіряє, як він запускається.
 settings-security-encrypted = Ваш диск зашифровано.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Запускати цей комп’ютер може лише надійне програмне забезпечення
 settings-security-chip = Процесор безпеки
 settings-security-chip-description = Зберігає ключі в безпеці й перевіряє, як запустився цей комп’ютер
-settings-firmware-updates-ready = Оновлення мікропрограми готові
-settings-firmware-updates-count = { $count ->
-    [one] { $count } оновлення для вашого обладнання на сторінці «Оновлення»
-    [few] { $count } оновлення для вашого обладнання на сторінці «Оновлення»
-    [many] { $count } оновлень для вашого обладнання на сторінці «Оновлення»
-   *[other] { $count } оновлення для вашого обладнання на сторінці «Оновлення»
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Підписаний запуск
-settings-security-signed-startup-on = Меню завантаження й система підписані для цього комп’ютера
 settings-security-signed-startup-purpose = Дозволяє запускати лише програмне забезпечення, підписане для цього комп’ютера
-settings-security-signed-startup-restart = Почне діяти після перезавантаження
 settings-security-try-again = Спробувати ще раз
 
 ## Security: games with anti-cheat
@@ -89,7 +72,6 @@ settings-security-anti-cheat-ready-description = Ігри можуть пере�
 settings-security-key-steps-remove = Вилучіть ключі під час перезавантаження
 settings-security-key-steps-remove-description = Після перезавантаження з’явиться синій екран із запитанням про вилучення ключів. Він чекає лише 10 секунд, тож натисніть будь-яку клавішу, щойно він з’явиться.
 settings-security-key-enter = Enter
-settings-security-key-code = Код { $code }
 settings-security-key-steps-remove-missed = Якщо ви не встигнете, комп’ютер запуститься як зазвичай, і ви зможете спробувати ще раз тут.
 settings-security-later = Пізніше
 settings-security-restart-now = Перезавантажити зараз
@@ -135,13 +117,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Шифрування пристрою
-settings-encryption-not-encrypted = Вимкнено
 settings-encryption-starts-differently = Цей комп’ютер тепер запускається інакше
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Інші диски
-settings-encryption-drives-hint = Шифруйте інші диски й USB-накопичувачі у програмі «Диски»
 settings-encryption-drive-encrypting = Шифрування диска, виконано { $percent }
 settings-encryption-drive-encrypting-paused = Шифрування диска призупинено на { $percent }
 settings-encryption-drive-decrypting = Розшифрування диска, виконано { $percent }

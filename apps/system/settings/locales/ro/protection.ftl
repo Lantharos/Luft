@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Anulează
-settings-protection-close = Închide
 settings-protection-restart = Repornește
 settings-protection-remove = Elimină
 settings-protection-turn-on = Activează
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Oprirea ecranului
 settings-privacy-screen-off-never = Niciodată
 settings-privacy-lock-when-off = Blochează ecranul când se oprește
 settings-privacy-lock-after = Blochează după
-settings-privacy-lock-after-hint = Cât timp se așteaptă după oprirea ecranului
 settings-privacy-lock-immediately = Imediat
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Accesul aplicațiilor
-settings-privacy-location-services = Servicii de localizare
-settings-privacy-location-services-hint = Permite aplicațiilor să afle unde vă aflați, pentru hărți, vreme și fusuri orare
 settings-privacy-camera-allow = Permite aplicațiilor să folosească camera
 settings-privacy-microphone-allow = Permite aplicațiilor să folosească microfonul
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Istoric fișiere
 settings-privacy-remember-files = Reține fișierele folosite recent
 settings-privacy-keep-history = Păstrează istoricul
 settings-privacy-keep-forever = Pentru totdeauna
-settings-privacy-clear-history = Șterge istoricul
 settings-privacy-clear = Șterge
 settings-privacy-clear-title = Ștergeți istoricul fișierelor?
 settings-privacy-clear-description = Aplicațiile nu vor mai afișa fișierele deschise recent. Fișierele rămân unde sunt.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Aplicațiile nu vor mai afișa fișierele d
 settings-privacy-cleanup = Coș de gunoi și fișiere temporare
 settings-privacy-empty-trash = Golește automat coșul de gunoi
 settings-privacy-delete-temp = Șterge automat fișierele temporare
-settings-privacy-delete-temp-hint = Fișierele din folderele temporare pe care nu le-a mai folosit nimic în ultima vreme
 settings-privacy-delete-after = Șterge după
 
 ## Security: summary at the top of the page
@@ -50,29 +44,19 @@ settings-security-protections = Protecții
 settings-security-protected = Dispozitivul este protejat
 settings-security-could-be-safer = Dispozitivul ar putea fi mai sigur
 settings-security-not-encrypted-description = Discul său nu este criptat, așa că oricine îl scoate poate citi fișierele.
-settings-security-firmware-ready-description = Actualizările de firmware pentru hardware sunt gata în Actualizări.
 settings-security-encrypted-secure-boot = Discul este criptat, iar Secure Boot verifică modul în care pornește computerul.
 settings-security-encrypted = Discul este criptat.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Doar software-ul de încredere poate porni acest computer
 settings-security-chip = Cip de securitate
 settings-security-chip-description = Păstrează cheile în siguranță și verifică modul în care a pornit computerul
-settings-firmware-updates-ready = Actualizările de firmware sunt gata
-settings-firmware-updates-count = { $count ->
-    [one] { $count } actualizare pentru hardware în Actualizări
-    [few] { $count } actualizări pentru hardware în Actualizări
-   *[other] { $count } de actualizări pentru hardware în Actualizări
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Pornire semnată
-settings-security-signed-startup-on = Meniul de pornire și sistemul sunt semnate pentru acest computer
 settings-security-signed-startup-purpose = Permite pornirea doar cu software semnat pentru acest computer
-settings-security-signed-startup-restart = Se aplică după repornire
 settings-security-try-again = Încearcă din nou
 
 ## Security: games with anti-cheat
@@ -88,7 +72,6 @@ settings-security-anti-cheat-ready-description = Jocurile pot verifica modul în
 settings-security-key-steps-remove = Eliminați cheile la repornire
 settings-security-key-steps-remove-description = După repornire, un ecran albastru vă întreabă dacă vreți să eliminați cheile. Așteaptă doar 10 secunde, așa că apăsați orice tastă imediat ce apare.
 settings-security-key-enter = Enter
-settings-security-key-code = Cod { $code }
 settings-security-key-steps-remove-missed = Dacă îl ratați, computerul pornește normal și puteți încerca din nou de aici.
 settings-security-later = Mai târziu
 settings-security-restart-now = Repornește acum
@@ -130,13 +113,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Criptarea dispozitivului
-settings-encryption-not-encrypted = Dezactivată
 settings-encryption-starts-differently = Acest computer pornește acum altfel
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Alte unități
-settings-encryption-drives-hint = Criptați alte unități și stickuri USB în aplicația Discuri
 settings-encryption-drive-encrypting = Se criptează o unitate, finalizat: { $percent }
 settings-encryption-drive-encrypting-paused = Criptarea unei unități este întreruptă la { $percent }
 settings-encryption-drive-decrypting = Se decriptează o unitate, finalizat: { $percent }

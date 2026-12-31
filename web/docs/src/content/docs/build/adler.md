@@ -3,7 +3,7 @@ title: Building with Adler
 description: "Write native shells and apps with Adler in TSX: nodes, styles and motion, input, windows and layer surfaces, and what shells can ask the compositor."
 ---
 
-[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it.
+[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover and Schelf.
 
 Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. Adler takes its Wayland protocols from a Kestrel checkout next to it. The `counter` example is the smallest TSX app:
 
@@ -24,7 +24,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 
 | Node or option | What it does |
 | --- | --- |
-| `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Luft’s native Settings preview. |
+| `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Settings. |
 | `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |

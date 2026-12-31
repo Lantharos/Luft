@@ -19,6 +19,3 @@ settings-more-show = { $count ->
         [one] Nog { $count } tonen
        *[other] Nog { $count } tonen
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Uur
-settings-time-picker-minute = Minuut

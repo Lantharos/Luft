@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cancel·la
-settings-protection-close = Tanca
 settings-protection-restart = Reinicia
 settings-protection-remove = Treu
 settings-protection-turn-on = Activa
@@ -14,14 +13,11 @@ settings-privacy-screen-off = La pantalla s’apaga
 settings-privacy-screen-off-never = Mai
 settings-privacy-lock-when-off = Bloqueja la pantalla quan s’apaga
 settings-privacy-lock-after = Bloqueja després de
-settings-privacy-lock-after-hint = Quant de temps cal esperar un cop apagada la pantalla
 settings-privacy-lock-immediately = Immediatament
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Accés de les aplicacions
-settings-privacy-location-services = Serveis d’ubicació
-settings-privacy-location-services-hint = Permet que les aplicacions sàpiguen on sou, per als mapes, el temps i la zona horària
 settings-privacy-camera-allow = Permet que les aplicacions facin servir la càmera
 settings-privacy-microphone-allow = Permet que les aplicacions facin servir el micròfon
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Historial de fitxers
 settings-privacy-remember-files = Recorda els fitxers usats recentment
 settings-privacy-keep-history = Conserva l’historial durant
 settings-privacy-keep-forever = Per sempre
-settings-privacy-clear-history = Esborra l’historial
 settings-privacy-clear = Esborra
 settings-privacy-clear-title = Voleu esborrar l’historial de fitxers?
 settings-privacy-clear-description = Les aplicacions deixaran de mostrar els fitxers que heu obert recentment. Els fitxers es queden on són.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Les aplicacions deixaran de mostrar els fit
 settings-privacy-cleanup = Paperera i fitxers temporals
 settings-privacy-empty-trash = Buida la paperera automàticament
 settings-privacy-delete-temp = Suprimeix els fitxers temporals automàticament
-settings-privacy-delete-temp-hint = Els vostres fitxers de les carpetes temporals que fa temps que no es fan servir
 settings-privacy-delete-after = Suprimeix després de
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Proteccions
 settings-security-protected = El dispositiu està protegit
 settings-security-could-be-safer = El dispositiu podria estar més protegit
 settings-security-not-encrypted-description = El disc no està xifrat, així que qualsevol que el tregui pot llegir els fitxers.
-settings-security-firmware-ready-description = Hi ha actualitzacions del microprogramari del maquinari a punt a Actualitzacions.
 settings-security-encrypted-secure-boot = El disc està xifrat i Secure Boot comprova com s’inicia.
 settings-security-encrypted = El disc està xifrat.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Només el programari de confiança pot iniciar aquest ordinador
 settings-security-chip = Xip de seguretat
 settings-security-chip-description = Guarda les claus de manera segura i comprova com s’ha iniciat aquest ordinador
-settings-firmware-updates-ready = Hi ha actualitzacions del microprogramari a punt
-settings-firmware-updates-count = { $count ->
-    [one] { $count } actualització del maquinari a Actualitzacions
-   *[other] { $count } actualitzacions del maquinari a Actualitzacions
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Arrencada signada
-settings-security-signed-startup-on = El menú d’arrencada i el sistema estan signats per a aquest ordinador
 settings-security-signed-startup-purpose = Només deixa iniciar aquest ordinador amb programari signat per a ell
-settings-security-signed-startup-restart = S’aplicarà quan reinicieu
 settings-security-try-again = Torna-ho a provar
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Els jocs poden comprovar com s�
 settings-security-key-steps-remove = Traieu les claus quan reinicieu
 settings-security-key-steps-remove-description = Després de reiniciar, una pantalla blava us preguntarà si voleu treure claus. Només espera 10 segons, així que premeu qualsevol tecla tan bon punt aparegui.
 settings-security-key-enter = Retorn
-settings-security-key-code = Codi { $code }
 settings-security-key-steps-remove-missed = Si se us passa, l’ordinador s’iniciarà com sempre i ho podreu tornar a provar aquí.
 settings-security-later = Més tard
 settings-security-restart-now = Reinicia ara
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Xifratge del dispositiu
-settings-encryption-not-encrypted = Desactivat
 settings-encryption-starts-differently = Ara aquest ordinador s’inicia d’una altra manera
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Altres unitats
-settings-encryption-drives-hint = Xifreu altres unitats i memòries USB a Discs
 settings-encryption-drive-encrypting = S’està xifrant una unitat, { $percent } completat
 settings-encryption-drive-encrypting-paused = S’està xifrant una unitat, en pausa al { $percent }
 settings-encryption-drive-decrypting = S’està desxifrant una unitat, { $percent } completat

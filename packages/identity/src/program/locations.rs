@@ -3,7 +3,10 @@
 
 use std::path::Path;
 
-const APPS: &str = "/usr/lib/sabine/com.lantharos.";
+const APPS: [&str; 2] = [
+    "/usr/lib/luft/apps/com.lantharos.",
+    "/usr/lib/sabine/com.lantharos.",
+];
 const ROOF: &str = "/usr/libexec/roof";
 const PROGRAM_FOLDERS: [&str; 2] = ["/usr/bin", "/usr/libexec"];
 const PREFIXES: [&str; 2] = ["kestrel", "luft-"];
@@ -32,7 +35,8 @@ const NAMED: [&str; 21] = [
 ];
 
 pub fn is_luft_location(path: &Path) -> bool {
-    if path.to_string_lossy().starts_with(APPS) {
+    let named = path.to_string_lossy();
+    if APPS.iter().any(|apps| named.starts_with(apps)) {
         return true;
     }
     let (Some(folder), Some(name)) = (path.parent(), path.file_name()) else {

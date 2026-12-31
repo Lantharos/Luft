@@ -22,6 +22,3 @@ settings-more-show = { $count ->
         [many] Uri { $count } aktar
        *[other] Uri { $count } aktar
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Siegħa
-settings-time-picker-minute = Minuta

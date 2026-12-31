@@ -68,14 +68,15 @@ function crateDependencies(tree: Tree, paths: Map<string, string>, crate: string
       if (typeof spec === 'string') return [];
       if (spec.workspace) return paths.has(name) ? [paths.get(name)!] : [];
       return spec.path ? [normalize(join(crate, spec.path))] : [];
-    });
+    })
+    .filter((path) => !path.startsWith('../'));
 }
 
 function packageDependencies(tree: Tree, packages: Map<string, string>, dir: string) {
   const manifest = JSON.parse(tree.read(`${dir}/package.json`)) as Record<string, Record<string, string> | undefined>;
   return PACKAGE_KINDS.flatMap((kind) => Object.entries(manifest[kind] ?? {}))
     .filter(([, version]) => version.startsWith('workspace:'))
-    .map(([name]) => packages.get(name)!);
+    .flatMap(([name]) => packages.get(name) ?? []);
 }
 
 export const within = (path: string, dir: string) => path === dir || path.startsWith(`${dir}/`);
@@ -112,7 +113,9 @@ function reach(tree: Tree, owner: string, paths: string[]) {
     if (reached[kind].has(path)) return;
     reached[kind].add(path);
     if (kind === 'crates') {
-      for (const crate of cargo.members.filter((member) => within(member, path) && !nestedComponent(member, path, tree.has))) {
+      const members = cargo.members.filter((member) => within(member, path) && !nestedComponent(member, path, tree.has));
+      const standsAlone = tree.has(`${path}/Cargo.toml`) && !cargo.members.includes(path);
+      for (const crate of standsAlone ? [path, ...members] : members) {
         rust = true;
         crateDependencies(tree, cargo.paths, crate).forEach((dependency) => visit(dependency, 'crates'));
       }

@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cealaigh
-settings-protection-close = Dún
 settings-protection-restart = Atosaigh
 settings-protection-remove = Bain
 settings-protection-turn-on = Cas air
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Múchtar an scáileán
 settings-privacy-screen-off-never = Riamh
 settings-privacy-lock-when-off = Glasáil an scáileán nuair a mhúchtar é
 settings-privacy-lock-after = Glasáil tar éis
-settings-privacy-lock-after-hint = Cé chomh fada is a fhanfar nuair atá an scáileán múchta
 settings-privacy-lock-immediately = Láithreach
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Rochtain aipeanna
-settings-privacy-location-services = Seirbhísí suímh
-settings-privacy-location-services-hint = Ligeann sé d’aipeanna d’áit a aimsiú, le haghaidh léarscáileanna, na haimsire agus criosanna ama
 settings-privacy-camera-allow = Lig d’aipeanna an ceamara a úsáid
 settings-privacy-microphone-allow = Lig d’aipeanna an micreafón a úsáid
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Stair comhad
 settings-privacy-remember-files = Cuimhnigh ar chomhaid a úsáideadh le déanaí
 settings-privacy-keep-history = Coinnigh an stair ar feadh
 settings-privacy-keep-forever = Go deo
-settings-privacy-clear-history = Glan an stair
 settings-privacy-clear = Glan
 settings-privacy-clear-title = Glan stair na gcomhad?
 settings-privacy-clear-description = Ní thaispeánfaidh aipeanna na comhaid a d’oscail tú le déanaí a thuilleadh. Fanfaidh na comhaid féin san áit a bhfuil siad.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Ní thaispeánfaidh aipeanna na comhaid a d
 settings-privacy-cleanup = Bruscar agus comhaid shealadacha
 settings-privacy-empty-trash = Folmhaigh an bruscar go huathoibríoch
 settings-privacy-delete-temp = Scrios comhaid shealadacha go huathoibríoch
-settings-privacy-delete-temp-hint = Do chomhaid i bhfillteáin shealadacha nár úsáid aon rud le déanaí
 settings-privacy-delete-after = Scrios tar éis
 
 ## Security: summary at the top of the page
@@ -50,31 +44,19 @@ settings-security-protections = Cosaintí
 settings-security-protected = Tá do ghléas cosanta
 settings-security-could-be-safer = D’fhéadfadh do ghléas a bheith níos sábháilte
 settings-security-not-encrypted-description = Níl a dhiosca criptithe, mar sin is féidir le duine ar bith a bhaineann amach é do chuid comhad a léamh.
-settings-security-firmware-ready-description = Tá nuashonruithe dochtearraí do do chrua-earraí réidh ar an leathanach Nuashonruithe.
 settings-security-encrypted-secure-boot = Tá do dhiosca criptithe agus seiceálann Secure Boot conas a thosaíonn sé.
 settings-security-encrypted = Tá do dhiosca criptithe.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Ní féidir ach le bogearraí iontaofa an ríomhaire seo a thosú
 settings-security-chip = Slis slándála
 settings-security-chip-description = Coinníonn sí eochracha slán agus seiceálann sí conas a thosaigh an ríomhaire seo
-settings-firmware-updates-ready = Tá nuashonruithe dochtearraí réidh
-settings-firmware-updates-count = { $count ->
-    [one] { $count } nuashonrú do do chrua-earraí ar an leathanach Nuashonruithe
-    [two] { $count } nuashonrú do do chrua-earraí ar an leathanach Nuashonruithe
-    [few] { $count } nuashonrú do do chrua-earraí ar an leathanach Nuashonruithe
-    [many] { $count } nuashonrú do do chrua-earraí ar an leathanach Nuashonruithe
-   *[other] { $count } nuashonrú do do chrua-earraí ar an leathanach Nuashonruithe
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Tosú sínithe
-settings-security-signed-startup-on = Tá an roghchlár tosaithe agus an córas sínithe don ríomhaire seo
 settings-security-signed-startup-purpose = Ní ligeann sé ach do bhogearraí atá sínithe don ríomhaire seo é a thosú
-settings-security-signed-startup-restart = Úsáidfear é tar éis duit atosú
 settings-security-try-again = Bain triail eile as
 
 ## Security: games with anti-cheat
@@ -90,7 +72,6 @@ settings-security-anti-cheat-ready-description = Is féidir le cluichí seiceái
 settings-security-key-steps-remove = Bain na heochracha nuair a atosaíonn tú
 settings-security-key-steps-remove-description = Tar éis duit atosú, fiafróidh scáileán gorm faoi eochracha a bhaint. Ní fhanann sé ach 10 soicind, mar sin brúigh eochair ar bith chomh luath is a fheiceann tú é.
 settings-security-key-enter = Enter
-settings-security-key-code = Cód { $code }
 settings-security-key-steps-remove-missed = Má chailleann tú é, tosóidh do ríomhaire mar is gnáth agus is féidir leat triail eile a bhaint as anseo.
 settings-security-later = Ar ball
 settings-security-restart-now = Atosaigh anois
@@ -140,13 +121,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Criptiú gléis
-settings-encryption-not-encrypted = As
 settings-encryption-starts-differently = Tosaíonn an ríomhaire seo ar bhealach eile anois
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Tiomántáin eile
-settings-encryption-drives-hint = Criptigh tiomántáin eile agus cipíní USB san aip Dioscaí
 settings-encryption-drive-encrypting = Tiomántán á chriptiú, { $percent } déanta
 settings-encryption-drive-encrypting-paused = Tiomántán á chriptiú, ar sos ag { $percent }
 settings-encryption-drive-decrypting = Tiomántán á dhíchriptiú, { $percent } déanta

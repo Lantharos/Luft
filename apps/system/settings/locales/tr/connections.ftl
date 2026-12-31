@@ -286,7 +286,6 @@ settings-bluetooth-details = Cihaz ayrıntıları
 settings-bluetooth-connected = Bağlı
 settings-bluetooth-connected-battery = Bağlı · Pil { $battery }
 settings-bluetooth-connecting = Bağlanıyor
-settings-bluetooth-disconnecting = Bağlantı kesiliyor
 settings-bluetooth-pairing = Eşleştiriliyor
 settings-bluetooth-forget-confirm = “{ $name }” unutulsun mu?
     .description = Bu bilgisayarla kullanmak için cihazı yeniden eşleştirmeniz gerekir.

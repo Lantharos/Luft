@@ -6,31 +6,27 @@ Network locations need GVfs with `gvfs-fuse` and the backend for each protocol, 
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and its backend are in `adler`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # Sabine bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview rover
 ```
-
-Thumbnails only load from the packaged app, so they show in builds and bundles, not against the Vite dev server.
 
 The desktop entry opens folders, archives, which it extracts next to themselves, and `sftp://`, `smb://`, `dav://`, `davs://` and `nfs://` links. If Rover is running, a path opens in a new tab.
 
 ## File dialogs and "Show in folder"
 
-On Luft, Rover provides file dialogs and Show in folder for every app. One `rover --portal-backend` process answers every request and opens each dialog in a window of its own, over the window of the app that asked. Elsewhere, register it for your account:
+On Luft, Rover provides file dialogs and Show in folder for every app. One `rover --portal-backend` process answers every request and opens each dialog in a window of its own, over the window of the app that asked. Elsewhere, register it for your account from `apps/native`:
 
 ```sh
-../../../target/debug/rover --install-file-chooser-portal   # the xdg-desktop-portal FileChooser backend
+target/debug/rover --install-file-chooser-portal   # the xdg-desktop-portal FileChooser backend
 systemctl --user restart xdg-desktop-portal.service
-../../../target/debug/rover --install-file-manager-bus      # org.freedesktop.FileManager1
+target/debug/rover --install-file-manager-bus      # org.freedesktop.FileManager1
 ```
 
-The install flags point at the executable that ran them, so they work from a bundle or a local build. On other desktops, also add `org.freedesktop.impl.portal.FileChooser=rover;*` under `[preferred]` in `~/.config/xdg-desktop-portal/portals.conf`.
+The install flags point at the executable that ran them, so they work from any build. On other desktops, also add `org.freedesktop.impl.portal.FileChooser=rover;*` under `[preferred]` in `~/.config/xdg-desktop-portal/portals.conf`.
 
 ## License
 

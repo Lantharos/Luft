@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Avbryt
-settings-protection-close = Stäng
 settings-protection-restart = Starta om
 settings-protection-remove = Ta bort
 settings-protection-turn-on = Slå på
@@ -14,19 +13,15 @@ settings-privacy-screen-off = Skärmen släcks
 settings-privacy-screen-off-never = Aldrig
 settings-privacy-lock-when-off = Lås skärmen när den släcks
 settings-privacy-lock-after = Lås efter
-settings-privacy-lock-after-hint = När skärmen har släckts
 settings-privacy-lock-immediately = Direkt
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Appåtkomst
-settings-privacy-location-services = Platstjänster
-settings-privacy-location-services-hint = För kartor, väder och tidszoner
 settings-privacy-camera-allow = Tillåt att appar använder kameran
 settings-privacy-microphone-allow = Tillåt att appar använder mikrofonen
 settings-privacy-online = Online
 settings-privacy-lookups = Väder och valutakurser
-settings-privacy-lookups-hint = Via luft.computer, som bara får veta ungefär var du är
 settings-crash-reports = Kraschrapporter
 settings-crash-reports-description = När ett av Lufts egna program stängs oväntat kan en rapport hjälpa till att åtgärda felet.
 settings-crash-reports-unavailable = Den här versionen av Luft skickar inga kraschrapporter.
@@ -54,7 +49,6 @@ settings-privacy-file-history = Filhistorik
 settings-privacy-remember-files = Kom ihåg senast använda filer
 settings-privacy-keep-history = Spara historik i
 settings-privacy-keep-forever = För alltid
-settings-privacy-clear-history = Rensa historik
 settings-privacy-clear = Rensa
 settings-privacy-clear-title = Vill du rensa filhistoriken?
 settings-privacy-clear-description = Filerna ligger kvar där de är.
@@ -64,9 +58,7 @@ settings-privacy-clear-description = Filerna ligger kvar där de är.
 settings-privacy-cleanup = Papperskorg och tillfälliga filer
 settings-privacy-empty-trash = Töm papperskorgen automatiskt
 settings-privacy-delete-temp = Radera tillfälliga filer automatiskt
-settings-privacy-delete-temp-hint = Dina filer i tillfälliga mappar som inte har använts på sistone
 settings-privacy-delete-screenshots = Radera skärmbilder automatiskt
-settings-privacy-delete-screenshots-hint = De hamnar först i papperskorgen
 settings-privacy-delete-after = Radera efter
 
 ## Security: summary at the top of the page
@@ -76,7 +68,6 @@ settings-security-protected = Din enhet är skyddad
 settings-security-could-be-safer = Din enhet kan bli säkrare
 settings-security-not-encrypted-description = Disken är okrypterad. Den som tar ut den kan läsa dina filer.
 settings-security-starts-differently-description = Om du ändrade inställningarna för Secure Boot kan en administratör välja ”{ $action }” på { $page }.
-settings-security-firmware-ready-description = Firmwareuppdateringar för din maskinvara finns i Uppdateringar.
 settings-security-encrypted-secure-boot = Disken är krypterad och Secure Boot kontrollerar hur den startar.
 settings-security-encrypted = Din disk är krypterad.
 settings-security-secure-boot-unfinished = Secure Boot är ännu inte konfigurerat för Luft
@@ -84,25 +75,13 @@ settings-security-secure-boot-unfinished = Secure Boot är ännu inte konfigurer
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Bara betrodd programvara kan starta den här datorn
 settings-security-chip = Säkerhetschip
 settings-security-chip-description = Förvarar nycklar säkert och kontrollerar hur datorn startade
-settings-firmware-updates-ready = Firmwareuppdateringar finns
-settings-firmware-updates-count = { $count ->
-    [one] { $count } uppdatering för din maskinvara i Uppdateringar
-   *[other] { $count } uppdateringar för din maskinvara i Uppdateringar
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Signerad start
-settings-security-signed-startup-on = Startmenyn och systemet är signerade för den här datorn
 settings-security-signed-startup-purpose = Låter bara programvara som är signerad för den här datorn starta den
-settings-security-signed-startup-restart = Börjar användas efter att du startar om
-settings-security-signed-startup-next = Luft har en ny nyckel för Secure Boot som behöver läggas till på datorn
-settings-security-signed-startup-finish = Slutför konfigurationen av Secure Boot på den blå skärmen när du startar om
-settings-security-signed-startup-retry = Du missade den blå skärmen. Den visas igen när du startar om.
-settings-security-signed-startup-gave-up = Secure Boot blev inte konfigurerat efter några omstarter
 settings-security-try-again = Försök igen
 
 ## Security: games with anti-cheat
@@ -114,7 +93,6 @@ settings-security-anti-cheat-luft-key = Epic behöver fortfarande lägga till Lu
 settings-security-anti-cheat-ready-description = Spel kan kontrollera hur datorn startade
 settings-secure-boot-not-set-up = Ännu inte konfigurerat för Luft
 settings-secure-boot-off = Secure Boot är avstängt
-settings-secure-boot-off-description = Du kan aktivera funktionen i datorns inställningar för fast programvara
 settings-secure-boot-ready = Konfigurerat för Luft
 settings-secure-boot-pending-title = Slutför konfigurationen av Secure Boot
 settings-secure-boot-pending-description = Starta om och följ sedan stegen nedan på den blå skärmen som visas
@@ -127,7 +105,6 @@ settings-secure-boot-without-key = Luft startar utan startmenyn och kräver åte
 settings-secure-boot-without-key-unencrypted = Tills det är konfigurerat startar Luft utan sin startmeny.
 settings-secure-boot-steps = På den blå skärmen
 settings-secure-boot-steps-description = Den blå skärmen är alltid på engelska. Använd piltangenterna och Enter där.
-settings-secure-boot-code-hidden = Du behöver koden på den blå skärmen.
 settings-secure-boot-show-code = Visa kod
 settings-secure-boot-code-hint = Skriv alla åtta siffror utan mellanslag.
 settings-secure-boot-missed-note = Om du missar den startar Luft ändå. Koden förblir densamma, så du kan försöka igen.
@@ -142,7 +119,6 @@ settings-secure-boot-wrong-code = Om det står { $error }, välj { $ok } och skr
 settings-security-key-steps-remove = Ta bort nycklarna när du startar om
 settings-security-key-steps-remove-description = När du har startat om visas en blå skärm som frågar om att ta bort nycklar. Den väntar bara i 10 sekunder, så tryck på valfri tangent så fort den visas.
 settings-security-key-enter = Enter
-settings-security-key-code = Kod { $code }
 settings-security-key-steps-remove-missed = Om du missar den startar datorn som vanligt och du kan försöka igen här.
 settings-security-later = Senare
 settings-security-restart-now = Starta om nu
@@ -190,31 +166,22 @@ settings-usb-known-only-warning = Det som är anslutet nu betraktas som betrott 
 settings-usb-known-only-confirm = Endast kända enheter
 settings-usb-trusted = Kända enheter
 settings-usb-trusted-hint = En enhet räknas bara som känd i den port där den tilläts.
-settings-usb-trusted-count = { $count ->
-    [one] En enhet
-   *[other] { $count } enheter
-}
 settings-usb-waiting-count = { $count ->
     [one] En enhet väntar
    *[other] { $count } enheter väntar
 }
-settings-usb-trusted-none = Inga ännu
 settings-usb-allow = Tillåt
-settings-usb-allow-device = Tillåt { $device }
 settings-usb-forget = Glöm
-settings-usb-forget-device = Glöm { $device }
 settings-encryption-pending = Policyns krav är inte uppfyllda
 
 ## Device encryption
 
 settings-encryption = Enhetskryptering
-settings-encryption-not-encrypted = Av
 settings-encryption-starts-differently = Datorn startar på ett annat sätt nu
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Andra diskar
-settings-encryption-drives-hint = Kryptera andra diskar och USB-minnen i Diskar
 settings-encryption-drive-encrypting = En disk krypteras, { $percent } klart
 settings-encryption-drive-encrypting-paused = En disk krypteras, pausad vid { $percent }
 settings-encryption-drive-decrypting = En disk dekrypteras, { $percent } klart
@@ -379,7 +346,6 @@ settings-usb-turn-off-title = Tillåta USB-enheter direkt?
 settings-usb-turn-off-warning = Allt som ansluts medan datorn är låst fungerar då direkt, även en enhet som utger sig för att vara ett tangentbord.
 settings-usb-turn-off = Tillåt direkt
 settings-security-secure-boot-off-description = Din disk är krypterad men Secure Boot är avstängt, så inget kontrollerar vad som startar före Luft. Aktivera funktionen i datorns inställningar för fast programvara.
-settings-privacy-more = Fler integritetsinställningar
 settings-homes-title = Krypterade konton
 settings-homes-signed-in = Ditt inloggningslösenord låser upp dina filer och installerade paket.
 settings-homes-trusted = Om starten ändras behöver du din återställningsnyckel för att logga in.

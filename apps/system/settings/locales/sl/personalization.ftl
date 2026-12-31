@@ -74,12 +74,10 @@ settings-board = Tabla
 settings-board-description = Dvakrat pritisnite Super ali podrsajte navzgor s štirimi prsti, da razporedite okna delovne površine drugo ob drugem
 settings-see-through = Prosojna okna
 settings-see-through-description = Namizje se vidi skozi okna teh aplikacij. Vklopite ga lahko tudi v meniju naslovne vrstice okna.
-settings-see-through-app = Prosojno: { $app }
 settings-see-through-add = Dodaj aplikacijo
 settings-see-through-add-title = Naredi aplikacijo prosojno
 settings-see-through-amount = Kako prosojno
 settings-see-through-text = Ohrani polno besedilo
-settings-see-through-text-description = Prosojno postane le ozadje okna
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Polno
 settings-accessibility-motion-reduced = Zmanjšano
 settings-accessibility-motion-off = Izklopljeno
 settings-accessibility-cursor-size = Velikost kazalca
-settings-accessibility-typing = Tipkanje
 settings-accessibility-osk = Zaslonska tipkovnica
 settings-accessibility-typing-assist = Pomoč pri tipkanju
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Izklopljeno
-    [one] Vklopljeno: { $count }
-    [two] Vklopljeno: { $count }
-    [few] Vklopljeno: { $count }
-   *[other] Vklopljeno: { $count }
-}
 settings-accessibility-sticky-keys = Lepljive tipke
 settings-accessibility-slow-keys = Počasne tipke
-settings-accessibility-slow-keys-delay = Zakasnitev počasnih tipk
 settings-accessibility-bounce-keys = Odbojne tipke
-settings-accessibility-bounce-keys-delay = Zakasnitev odbojnih tipk
 settings-accessibility-pointing = Kazanje
 settings-accessibility-mouse-keys = Tipke miške
 settings-accessibility-dwell = Klik z zadržanjem kazalca

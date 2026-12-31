@@ -70,12 +70,10 @@ settings-board = Tábla
 settings-board-description = Nyomja meg kétszer a Super billentyűt, vagy húzzon felfelé négy ujjal, hogy a munkaterület ablakai egymás mellé kerüljenek
 settings-see-through = Áttetsző ablakok
 settings-see-through-description = Az asztal átlátszik ezeknek az alkalmazásoknak az ablakain. Az ablak címsorának menüjéből is bekapcsolható.
-settings-see-through-app = Áttetsző: { $app }
 settings-see-through-add = Alkalmazás hozzáadása
 settings-see-through-add-title = Alkalmazás áttetszővé tétele
 settings-see-through-amount = Mennyire áttetsző
 settings-see-through-text = Tömör szöveg
-settings-see-through-text-description = Csak az ablak háttere lesz áttetsző
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Teljes
 settings-accessibility-motion-reduced = Csökkentett
 settings-accessibility-motion-off = Ki
 settings-accessibility-cursor-size = Kurzorméret
-settings-accessibility-typing = Gépelés
 settings-accessibility-osk = Képernyő-billentyűzet
 settings-accessibility-typing-assist = Gépelési segítség
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Ki
-    [one] { $count } bekapcsolva
-   *[other] { $count } bekapcsolva
-}
 settings-accessibility-sticky-keys = Beragadó billentyűk
 settings-accessibility-slow-keys = Lassú billentyűk
-settings-accessibility-slow-keys-delay = Lassú billentyűk késleltetése
 settings-accessibility-bounce-keys = Billentyűvisszapattanás
-settings-accessibility-bounce-keys-delay = Billentyűvisszapattanás késleltetése
 settings-accessibility-pointing = Mutatás
 settings-accessibility-mouse-keys = Egérbillentyűk
 settings-accessibility-dwell = Kattintás a mutató megállításával

@@ -21,21 +21,13 @@ settings-datetime-next-month = Volgende maand
 settings-datetime-hour = Uur
 settings-datetime-minute = Minuut
 settings-datetime-day-period = Ochtend of middag
-settings-datetime-increase = { $label } verhogen
-settings-datetime-decrease = { $label } verlagen
 settings-datetime-set-failed = De datum en tijd konden niet worden gewijzigd.
-settings-datetime-cancel = Annuleren
 settings-datetime-set = Instellen
-settings-datetime-zone-search = Zoek een stad of land
-settings-datetime-zones = Tijdzones
 settings-datetime-utc = Gecoördineerde wereldtijd
-settings-datetime-zone-no-match = Geen plaatsen gevonden
-settings-datetime-zone-failed = De tijdzone kon niet worden gewijzigd.
 
 ## Users
 
 settings-users-picture = Je afbeelding wijzigen
-settings-users-picture-edit = Bewerken
 settings-users-name = Naam
 settings-users-administrator = Beheerder
 settings-users-standard = Standaardaccount
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Dit is te eenvoudig. Maak het langer of geb
 settings-users-password-rejected = Dit wachtwoord is niet geaccepteerd. Probeer een ander.
 settings-users-fingerprints = Vingerafdrukken
 settings-users-fingerprint-add = Vingerafdruk toevoegen
-settings-users-fingerprint-add-description = Meld je aan en ontgrendel met je vinger in plaats van je wachtwoord te typen
-settings-users-fingerprint-choose = Kies welke vinger je wilt toevoegen.
-settings-users-finger = Vinger
-settings-users-fingerprint-start = Starten
 settings-users-fingerprint-another = Andere vinger kiezen
 settings-users-fingerprint-remove = { $finger } verwijderen
 settings-users-fingerprint-remove-title = Deze vingerafdruk verwijderen?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Iedereen ziet zijn eigen achtergrond 
 settings-login-wallpaper-own = Eigen achtergrond
 settings-login-wallpaper-shared = Voor iedereen hetzelfde
 settings-login-picture = Afbeelding
-settings-login-picture-description = Getoond achter het aanmeldscherm
-settings-login-picture-change = Wijzigen
 settings-login-people = Personen
 settings-login-show-people = Personen tonen op het aanmeldscherm
 settings-login-show-people-on = Kies een account uit een lijst om je aan te melden
 settings-login-show-people-off = Iedereen typt zijn gebruikersnaam om zich aan te melden
-settings-login-person-hidden = Typt een gebruikersnaam om zich aan te melden
 settings-login-show-person = { $name } tonen
-settings-login-signing-in = Aanmelden
 settings-login-session = Standaardsessie
-settings-login-session-description = Gebruikt tenzij iemand een andere kiest
 settings-login-session-automatic = Automatisch
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Klaar
 
 ## About
 
-settings-about-device-name = Apparaatnaam
 settings-about-rename = Naam wijzigen
 settings-about-rename-title = Naam van dit apparaat wijzigen
-settings-about-rename-description = Andere apparaten in de buurt zien deze naam.
 settings-about-cancel = Annuleren
 settings-about-processor = Processor
 settings-about-graphics = Grafische kaart
@@ -198,7 +179,6 @@ settings-about-done = Klaar
 ## Language & Region
 
 settings-region-language = Taal
-settings-region-language-description = Kestrel en de apps van Luft gebruiken hem meteen
 settings-region-language-next-sign-in = Apps die al open zijn, wisselen nadat ze opnieuw zijn gestart, het aanmeldscherm nadat je je hebt afgemeld
 settings-region-formats-language = Zelfde als de taal
 settings-region-formats = Notaties

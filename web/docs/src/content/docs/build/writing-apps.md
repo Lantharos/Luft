@@ -3,14 +3,14 @@ title: Writing a Luft app
 description: Set up a Sabine app with luft-app and @luft/ui, open its glass window, talk to its native side, and bring its windows back after a restart.
 ---
 
-A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/system` or `apps/store`, such as Rover, and change what you need.
+A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/system` or `apps/store`, such as Disks, and change what you need. Settings, Rover and Schelf are written with [Adler](/build/adler/) and [Kontur](/build/kontur/) instead.
 
 ## The native side
 
-Add `luft-app` to the app's `desktop/Cargo.toml` with the features it needs, such as `apps`, `thumbnails`, `watch`, `fonts` or `camera`:
+Add `luft-app` to the app's `desktop/Cargo.toml` with the `sabine` feature and the others it needs, such as `apps`, `thumbnails`, `watch`, `fonts` or `camera`:
 
 ```toml
-luft-app = { workspace = true, features = ["apps", "thumbnails"] }
+luft-app = { workspace = true, features = ["sabine", "apps", "thumbnails"] }
 ```
 
 ```rust
@@ -108,30 +108,6 @@ Extend `@luft/ui/tsconfig.base.json` in `tsconfig.json`, and preload `/fonts/Ope
 The shared styles give every app the same behaviour: buttons and other controls keep the arrow cursor and only links show the hand, text in the window can't be selected except in fields and where an app adds `select-text`, every scroller has the same thin scrollbar, and toasts sit centred over the content beside the sidebar.
 
 Inside `GlassShell`, right-clicking a text field or selected text opens Luft's edit menu, with corrections for a misspelled word and whichever of undo, redo, cut, copy, paste and select all apply there. Sabine only asks for it when the page leaves the `contextmenu` event alone, so an app's own menu, opened from a handler that calls `preventDefault()`, takes its place.
-
-## Dialog windows
-
-A `Dialog` opens over the page it belongs to. When that page's window is too small for it, open the dialog as a window of its own, attached to its parent: Kestrel keeps it centred over the parent, dims the parent and keeps it from being used until the dialog closes. The parent's page passes `await appWindow.identifier()` to a command that opens the window:
-
-```rust
-window
-    .fixed_size(420, 240)
-    .frameless()
-    .transparent(true)
-    .skip_taskbar(true)
-    .parent_window(parent)
-    .modal(true)
-```
-
-The dialog's page renders the same `Dialog` inside `DialogWindow`, which sizes the window to the dialog and shows it once it fits:
-
-```svelte
-<DialogWindow>
-	<Dialog title={title} onclose={() => appWindow.close()}>…</Dialog>
-</DialogWindow>
-```
-
-Schelf's install window opens its dialogs this way, and gets their answers back through the command that opened them.
 
 ## Startup state
 

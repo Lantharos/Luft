@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Hætta við
-settings-protection-close = Loka
 settings-protection-restart = Endurræsa
 settings-protection-remove = Fjarlægja
 settings-protection-turn-on = Kveikja
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Slökkt á skjánum
 settings-privacy-screen-off-never = Aldrei
 settings-privacy-lock-when-off = Læsa skjánum þegar slokknar á honum
 settings-privacy-lock-after = Læsa eftir
-settings-privacy-lock-after-hint = Hve lengi á að bíða eftir að slokknar á skjánum
 settings-privacy-lock-immediately = Strax
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Aðgangur forrita
-settings-privacy-location-services = Staðsetningarþjónusta
-settings-privacy-location-services-hint = Leyfir forritum að finna hvar þú ert, fyrir kort, veður og tímabelti
 settings-privacy-camera-allow = Leyfa forritum að nota myndavélina
 settings-privacy-microphone-allow = Leyfa forritum að nota hljóðnemann
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Skráaferill
 settings-privacy-remember-files = Muna nýlega notaðar skrár
 settings-privacy-keep-history = Geyma feril í
 settings-privacy-keep-forever = Alltaf
-settings-privacy-clear-history = Hreinsa feril
 settings-privacy-clear = Hreinsa
 settings-privacy-clear-title = Hreinsa skráaferil?
 settings-privacy-clear-description = Forrit sýna ekki lengur skrárnar sem þú opnaðir nýlega. Skrárnar sjálfar eru áfram þar sem þær eru.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Forrit sýna ekki lengur skrárnar sem þú
 settings-privacy-cleanup = Ruslafata og bráðabirgðaskrár
 settings-privacy-empty-trash = Tæma ruslafötuna sjálfkrafa
 settings-privacy-delete-temp = Eyða bráðabirgðaskrám sjálfkrafa
-settings-privacy-delete-temp-hint = Skrárnar þínar í bráðabirgðamöppum sem ekkert hefur notað nýlega
 settings-privacy-delete-after = Eyða eftir
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Varnir
 settings-security-protected = Tækið þitt er varið
 settings-security-could-be-safer = Tækið þitt gæti verið öruggara
 settings-security-not-encrypted-description = Diskurinn í því er ekki dulritaður, svo hver sem tekur hann út getur lesið skrárnar þínar.
-settings-security-firmware-ready-description = Fastbúnaðaruppfærslur fyrir vélbúnaðinn þinn eru tilbúnar í Uppfærslum.
 settings-security-encrypted-secure-boot = Diskurinn þinn er dulritaður og Secure Boot athugar hvernig hann ræsist.
 settings-security-encrypted = Diskurinn þinn er dulritaður.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Aðeins traustur hugbúnaður getur ræst þessa tölvu
 settings-security-chip = Öryggiskubbur
 settings-security-chip-description = Geymir lykla á öruggan hátt og athugar hvernig tölvan ræstist
-settings-firmware-updates-ready = Fastbúnaðaruppfærslur eru tilbúnar
-settings-firmware-updates-count = { $count ->
-    [one] { $count } uppfærsla fyrir vélbúnaðinn þinn í Uppfærslum
-   *[other] { $count } uppfærslur fyrir vélbúnaðinn þinn í Uppfærslum
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Undirrituð ræsing
-settings-security-signed-startup-on = Ræsivalmyndin og kerfið eru undirrituð fyrir þessa tölvu
 settings-security-signed-startup-purpose = Leyfir aðeins hugbúnaði sem er undirritaður fyrir þessa tölvu að ræsa hana
-settings-security-signed-startup-restart = Tekur gildi eftir endurræsingu
 settings-security-try-again = Reyna aftur
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Leikir geta athugað hvernig þ
 settings-security-key-steps-remove = Fjarlægðu lyklana þegar þú endurræsir
 settings-security-key-steps-remove-description = Eftir endurræsingu birtist blár skjár sem spyr um að fjarlægja lykla. Hann bíður aðeins í 10 sekúndur, svo ýttu á einhvern lykil um leið og hann birtist.
 settings-security-key-enter = Enter
-settings-security-key-code = Kóði { $code }
 settings-security-key-steps-remove-missed = Ef þú missir af honum ræsist tölvan eins og venjulega og þú getur reynt aftur hér.
 settings-security-later = Seinna
 settings-security-restart-now = Endurræsa núna
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Dulritun tækis
-settings-encryption-not-encrypted = Slökkt
 settings-encryption-starts-differently = Þessi tölva ræsist öðruvísi núna
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Önnur drif
-settings-encryption-drives-hint = Dulritaðu önnur drif og USB-lykla í Diskum
 settings-encryption-drive-encrypting = Dulritar drif, { $percent } lokið
 settings-encryption-drive-encrypting-paused = Dulritar drif, hlé við { $percent }
 settings-encryption-drive-decrypting = Afdulritar drif, { $percent } lokið

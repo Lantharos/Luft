@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Откажи
-settings-protection-close = Затвори
 settings-protection-restart = Рестартирај
 settings-protection-remove = Отстрани
 settings-protection-turn-on = Вклучи
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Екранот се гаси
 settings-privacy-screen-off-never = Никогаш
 settings-privacy-lock-when-off = Заклучи го екранот кога ќе се изгаси
 settings-privacy-lock-after = Заклучи по
-settings-privacy-lock-after-hint = Колку да се чека откако екранот ќе се изгаси
 settings-privacy-lock-immediately = Веднаш
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Пристап на апликации
-settings-privacy-location-services = Услуги за локација
-settings-privacy-location-services-hint = Им дозволува на апликациите да откријат каде сте, за мапи, временска прогноза и временски зони
 settings-privacy-camera-allow = Дозволи им на апликациите да ја користат камерата
 settings-privacy-microphone-allow = Дозволи им на апликациите да го користат микрофонот
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Историја на датотеки
 settings-privacy-remember-files = Памти ги неодамна користените датотеки
 settings-privacy-keep-history = Чувај ја историјата
 settings-privacy-keep-forever = Засекогаш
-settings-privacy-clear-history = Исчисти ја историјата
 settings-privacy-clear = Исчисти
 settings-privacy-clear-title = Да се исчисти историјата на датотеки?
 settings-privacy-clear-description = Апликациите повеќе нема да ги прикажуваат датотеките што неодамна сте ги отвориле. Датотеките остануваат каде што се.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Апликациите повеќе нем�
 settings-privacy-cleanup = Корпа и привремени датотеки
 settings-privacy-empty-trash = Автоматски празни ја корпата
 settings-privacy-delete-temp = Автоматски бриши ги привремените датотеки
-settings-privacy-delete-temp-hint = Вашите датотеки во привремени папки што ништо не ги користело во последно време
 settings-privacy-delete-after = Избриши по
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Заштити
 settings-security-protected = Вашиот уред е заштитен
 settings-security-could-be-safer = Вашиот уред може да биде побезбеден
 settings-security-not-encrypted-description = Неговиот диск не е шифриран, па секој што ќе го извади може да ги чита вашите датотеки.
-settings-security-firmware-ready-description = Ажурирањата на фирмверот за вашиот хардвер се подготвени во Ажурирања.
 settings-security-encrypted-secure-boot = Вашиот диск е шифриран, а Secure Boot проверува како се стартува.
 settings-security-encrypted = Вашиот диск е шифриран.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Само доверлив софтвер може да го стартува овој компјутер
 settings-security-chip = Безбедносен чип
 settings-security-chip-description = Ги чува клучевите безбедни и проверува како се стартувал овој компјутер
-settings-firmware-updates-ready = Ажурирањата на фирмверот се подготвени
-settings-firmware-updates-count = { $count ->
-    [one] { $count } ажурирање за вашиот хардвер во Ажурирања
-   *[other] { $count } ажурирања за вашиот хардвер во Ажурирања
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Потпишано стартување
-settings-security-signed-startup-on = Менито за подигање и системот се потпишани за овој компјутер
 settings-security-signed-startup-purpose = Дозволува стартување само на софтвер потпишан за овој компјутер
-settings-security-signed-startup-restart = Ќе се користи откако ќе рестартирате
 settings-security-try-again = Обиди се повторно
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Игрите можат да п
 settings-security-key-steps-remove = Отстранете ги клучевите кога ќе рестартирате
 settings-security-key-steps-remove-description = По рестартирањето, син екран прашува за отстранување клучеви. Чека само 10 секунди, затоа притиснете кое било копче штом ќе се појави.
 settings-security-key-enter = Enter
-settings-security-key-code = Код { $code }
 settings-security-key-steps-remove-missed = Ако го пропуштите, компјутерот се стартува вообичаено и можете повторно да се обидете тука.
 settings-security-later = Подоцна
 settings-security-restart-now = Рестартирај сега
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Шифрирање на уредот
-settings-encryption-not-encrypted = Исклучено
 settings-encryption-starts-differently = Овој компјутер сега се стартува поинаку
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Други дискови
-settings-encryption-drives-hint = Шифрирајте други дискови и USB-мемории во Дискови
 settings-encryption-drive-encrypting = Се шифрира диск, { $percent } завршено
 settings-encryption-drive-encrypting-paused = Се шифрира диск, паузирано на { $percent }
 settings-encryption-drive-decrypting = Се дешифрира диск, { $percent } завршено

@@ -29,7 +29,7 @@ pub fn run<Handler: FnMut(&str, &str) + 'static>(
     } else {
         ""
     };
-    let id = format!("com.lantharos.{slug}.adler{suffix}");
+    let id = format!("com.lantharos.{slug}{suffix}");
     let application = Application::new(Some(&id), ApplicationFlags::HANDLES_COMMAND_LINE);
     let (send, receive) = async_channel::unbounded::<Launch>();
     let window = RefCell::new(Some((app, start, receive, interface)));

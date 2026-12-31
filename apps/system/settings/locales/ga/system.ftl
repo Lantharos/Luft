@@ -21,21 +21,13 @@ settings-datetime-next-month = An chéad mhí eile
 settings-datetime-hour = Uair
 settings-datetime-minute = Nóiméad
 settings-datetime-day-period = Maidin nó tráthnóna
-settings-datetime-increase = Méadaigh: { $label }
-settings-datetime-decrease = Laghdaigh: { $label }
 settings-datetime-set-failed = Níorbh fhéidir an dáta agus an t-am a athrú.
-settings-datetime-cancel = Cealaigh
 settings-datetime-set = Socraigh
-settings-datetime-zone-search = Cuardaigh cathair nó tír
-settings-datetime-zones = Criosanna ama
 settings-datetime-utc = Am Uilíoch Comhordaithe
-settings-datetime-zone-no-match = Níl aon áit ag teacht leis sin
-settings-datetime-zone-failed = Níorbh fhéidir an crios ama a athrú.
 
 ## Users
 
 settings-users-picture = Athraigh do phictiúr
-settings-users-picture-edit = Cuir in eagar
 settings-users-name = Ainm
 settings-users-administrator = Riarthóir
 settings-users-standard = Cuntas caighdeánach
@@ -71,10 +63,6 @@ settings-users-password-too-simple = Tá sé seo róshimplí. Déan níos faide 
 settings-users-password-rejected = Níor glacadh leis an bpasfhocal seo. Bain triail as ceann eile.
 settings-users-fingerprints = Méarloirg
 settings-users-fingerprint-add = Cuir méarlorg leis
-settings-users-fingerprint-add-description = Sínigh isteach agus díghlasáil le do mhéar in áit do phasfhocal a chlóscríobh
-settings-users-fingerprint-choose = Roghnaigh an mhéar le cur leis.
-settings-users-finger = Méar
-settings-users-fingerprint-start = Tosaigh
 settings-users-fingerprint-another = Roghnaigh méar eile
 settings-users-fingerprint-remove = Bain an méarlorg: { $finger }
 settings-users-fingerprint-remove-title = Bain an méarlorg seo?
@@ -90,17 +78,12 @@ settings-login-wallpaper-own-description = Feiceann gach duine a chúlbhrat féi
 settings-login-wallpaper-own = A gcúlbhrat féin
 settings-login-wallpaper-shared = Mar an gcéanna do chách
 settings-login-picture = Pictiúr
-settings-login-picture-description = Taispeántar é taobh thiar den scáileán sínithe isteach
-settings-login-picture-change = Athraigh
 settings-login-people = Daoine
 settings-login-show-people = Taispeáin daoine ar an scáileán sínithe isteach
 settings-login-show-people-on = Roghnaítear cuntas ó liosta chun síniú isteach
 settings-login-show-people-off = Clóscríobhann gach duine a ainm úsáideora chun síniú isteach
-settings-login-person-hidden = Clóscríobhtar an t-ainm úsáideora chun síniú isteach
 settings-login-show-person = Taispeáin { $name }
-settings-login-signing-in = Síniú isteach
 settings-login-session = Seisiún réamhshocraithe
-settings-login-session-description = Úsáidtear é mura roghnaíonn duine seisiún eile
 settings-login-session-automatic = Uathoibríoch
 
 ## Updates
@@ -169,10 +152,8 @@ settings-updates-done = Déanta
 
 ## About
 
-settings-about-device-name = Ainm an ghléis
 settings-about-rename = Athainmnigh
 settings-about-rename-title = Athainmnigh an gléas seo
-settings-about-rename-description = Feiceann gléasanna eile in aice láimhe an t-ainm seo.
 settings-about-cancel = Cealaigh
 settings-about-processor = Próiseálaí
 settings-about-graphics = Grafaic
@@ -204,7 +185,6 @@ settings-about-done = Déanta
 ## Language & Region
 
 settings-region-language = Teanga
-settings-region-language-description = Úsáideann Kestrel agus aipeanna Luft í láithreach
 settings-region-language-next-sign-in = Athraíonn aipeanna atá oscailte cheana nuair a atosaíonn siad, agus an scáileán sínithe isteach tar éis duit síniú amach
 settings-region-formats-language = Mar an gcéanna leis an teanga
 settings-region-formats = Formáidí

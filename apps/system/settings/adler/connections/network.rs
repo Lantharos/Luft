@@ -94,18 +94,14 @@ pub async fn run(command: Value) -> Result<Value, String> {
             }
         }
         StartPairing => {
-            return Ok(json!(
-                settings_lib::post::start_pairing().await?
-            ));
+            return Ok(json!(settings_lib::post::start_pairing().await?));
         }
         StopPairing => settings_lib::post::stop_pairing().await?,
         GetLocalsend => settings_lib::post::get_localsend(luft_app::launch::Token { token: None })?,
         Firewall => return Ok(json!(firewall::read().await?)),
         FirewallDetails => {
-            let (rules, extensions) = tokio::join!(
-                firewall::read(),
-                schelf_lib::extensions::list()
-            );
+            let (rules, extensions) =
+                tokio::join!(firewall::read(), schelf_lib::extensions::list());
             return Ok(json!({
                 "rules": rules?,
                 "extensions": extensions.ok(),

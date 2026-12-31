@@ -51,7 +51,7 @@ const templates: Template[] = [
 	{ name: 'fish', command: '/usr/bin/fish', app: 'com.lantharos.terminal.desktop', count: 3, cpu: 0, memory: 12 },
 	{ name: 'cargo', command: 'cargo build --release', app: 'com.lantharos.terminal.desktop', cpu: 3.4, memory: 380 },
 	{ name: 'rustc', command: 'rustc --crate-name barometer_lib --edition=2024 src/lib.rs', app: 'com.lantharos.terminal.desktop', count: 4, cpu: 92, memory: 520 },
-	{ name: 'rover', command: '/home/mara/.local/share/sabine/apps/com.lantharos.rover/rover', app: 'com.lantharos.rover.desktop', cpu: 0.2, memory: 64 },
+	{ name: 'rover', command: '/usr/lib/luft/apps/com.lantharos.rover/rover', app: 'com.lantharos.rover.desktop', cpu: 0.2, memory: 64 },
 	{ name: 'sabine-host', command: 'sabine-host --type=renderer', app: 'com.lantharos.rover.desktop', count: 2, cpu: 0.3, memory: 110 },
 	{ name: 'draft', command: '/home/mara/.local/share/sabine/apps/com.lantharos.draft/draft', app: 'com.lantharos.draft.desktop', cpu: 0.1, memory: 44 },
 	{ name: 'sabine-host', command: 'sabine-host --type=renderer', app: 'com.lantharos.draft.desktop', count: 2, cpu: 0.5, memory: 150 },

@@ -1,14 +1,9 @@
-developer-cancel = Avbryt
-developer-done = Klar
 developer-try-again = Försök igen
-developer-show = Visa
 developer-invite = Bjud in…
 developer-invite-send = Bjud in
-developer-invite-someone = Bjud in någon
 developer-nothing-yet = Ingenting ännu
 developer-not-proven = Ännu inte styrkt
 developer-copy-link = Kopiera länken
-developer-copied = Kopierad
 developer-offline-cached = Offline, visar det som { -schelf } läste senast
 developer-problem-offline = Du är offline eller så gick det inte att nå schelf.store.
 developer-problem-signed-out = Din inloggning på schelf.store har avslutats.
@@ -124,7 +119,6 @@ developer-overview-privacy-facts =
        *[none] inga AI-funktioner
     }
 developer-releases-every-channel = Alla kanaler
-developer-releases-channel = Kanal
 developer-releases-facts = { $promoted ->
     [yes] { $channel } · { $date } · uppflyttad från en annan kanal
    *[no] { $channel } · { $date }
@@ -181,8 +175,6 @@ developer-channels-facts =
         [yes] , avslutades till { $endedInto }
        *[no] { "" }
     }
-developer-channels-people = Personer
-developer-channels-where = Kanaler anges under [channels] i schelf.toml.
 developer-people-invited-by = Inbjuden av { $by }, { $date }
 developer-people-remove = Ta bort
 developer-people-nobody = Ingen ännu
@@ -190,12 +182,6 @@ developer-people-tokens = Hämtningstoken
 developer-people-last-used = Senast använd { $date }
 developer-people-not-used = Har inte använts ännu
 developer-people-revoke = Återkalla
-developer-people-revoke-title = Återkalla { $name }?
-developer-people-revoke-description = Allt som använder den slutar få den här kanalen.
-developer-people-revoked = { $name } fungerar inte längre
-developer-people-remove-title = Ta bort { $name }?
-developer-people-remove-description = Personen behåller det som installerats och återgår till offentliga utgåvor.
-developer-people-removed = { $name } kan inte längre hämta den
 developer-people-invite-title = Bjud in till { $channel }
 developer-people-invite-description = schelf.store skickar ett mejl till personen efter att du godkänt det i webbläsaren.
 developer-people-email = E-postadress
@@ -225,7 +211,6 @@ developer-role-admin = Administratör
 developer-role-developer = Utvecklare
 developer-members-role = Roll
 developer-members-since = { $email } · medlem sedan { $date }
-developer-members-more = Fler alternativ för { $name }
 developer-members-make = { $role ->
     [admin] Gör till administratör
    *[developer] Gör till utvecklare
@@ -236,13 +221,11 @@ developer-members-make-approval = { $role ->
 }
 developer-members-remove = Ta bort
 developer-members-remove-approval = Ta bort { $name }
-developer-members-invited = Inbjuden
 developer-members-invite-facts = { $role }, till { $date }
 developer-members-invite-facts-by = { $role }, till { $date }, från { $by }
 developer-members-take-back = Dra tillbaka
 developer-members-take-back-title = Dra tillbaka inbjudan till { $who }?
 developer-members-take-back-description = Länken i personens e-post slutar fungera.
-developer-members-taken-back = Inbjudan till { $who } har dragits tillbaka
 developer-members-invite-title = Bjud in till { $publisher }
 developer-members-who = E-postadress eller GitHub-användarnamn
 developer-members-who-placeholder = name@example.com eller @username
@@ -276,12 +259,10 @@ developer-verification-namespaces = Namnrymder
 developer-verification-proven-on = Styrkt { $date }
 developer-verification-proven = Styrkt
 developer-release-why-review = Varför utgåvan behövde granskas
-developer-release-reason = { $check }: { $summary }
 developer-release-reviewed = Granskad: { $decision }
 developer-release-waiting = Väntar på granskare
 developer-release-on = På { $channel }
 developer-release-published-approved = Publicerad { $date }, godkänd av { $by }
-developer-release-offer-other = Erbjud på en annan kanal…
 developer-release-built = Byggd med GitHub Actions
 developer-release-by-hand = Uppladdad manuellt
 developer-release-commit = Vid { $commit }
@@ -295,7 +276,6 @@ developer-release-files = Filer
 developer-release-file = { $platform } · { $size }
 developer-release-file-part = { $part } för { $platform } · { $size }
 developer-checks-title = Kontroller
-developer-checks-details = Detaljer
 developer-checks-more-passed = { $count ->
     [one] Ytterligare { $count } kontroll godkänd
    *[other] Ytterligare { $count } kontroller godkända
@@ -316,22 +296,14 @@ developer-fix-impersonation = En person kontrollerar detta under granskningen. O
 developer-fix-licence = Lägg till en LICENSE-fil med en öppen licens eller ange licensen i presentationen.
 developer-rollout-resume = Återuppta
 developer-rollout-pause = Pausa
-developer-rollout-resumed = Den stegvisa utrullningen har återupptagits
 developer-rollout-set = Ange procentandel…
 developer-rollout-everyone-button = Släpp till alla
 developer-rollout-progress = Stegvis utrullning
 developer-rollout-roll-back-to = Återgå till { $version }
 developer-rollout-stops = Stoppar { $version } för alla
 developer-rollout-roll-back = Återgå
-developer-rollout-reaches = { $version } når { $percent } av användarna
 developer-rollout-everyone-title = Släppa { $version } till alla?
 developer-rollout-everyone-description = Alla får den nästa gång deras system söker efter uppdateringar.
-developer-rollout-out = { $version } är tillgänglig för alla
 developer-rollout-dialog-title = Ange stegvis utrullning
 developer-rollout-dialog-description = Andelen fortsätter sedan att öka ett steg per dag om du inte pausar utrullningen.
 developer-rollout-percentage = Andel användare
-developer-rollout-set-to = Ange { $percent }
-developer-promote-title = Erbjud { $version } på en annan kanal
-developer-promote-channel = Kanal
-developer-promote-offer = Erbjud
-developer-promote-done = { $version } finns nu även på { $channel }

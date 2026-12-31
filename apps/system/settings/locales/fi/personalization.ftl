@@ -70,12 +70,10 @@ settings-board = Taulu
 settings-board-description = Paina Superia kahdesti tai pyyhkäise ylös neljällä sormella asettaaksesi työtilan ikkunat rinnakkain
 settings-see-through = Läpikuultavat ikkunat
 settings-see-through-description = Työpöytä näkyy näiden sovellusten ikkunoiden läpi. Voit ottaa sen käyttöön myös ikkunan otsikkopalkin valikosta.
-settings-see-through-app = Läpikuultava { $app }
 settings-see-through-add = Lisää sovellus
 settings-see-through-add-title = Tee sovelluksesta läpikuultava
 settings-see-through-amount = Kuinka läpikuultava
 settings-see-through-text = Pidä teksti kiinteänä
-settings-see-through-text-description = Vain ikkunan tausta muuttuu läpikuultavaksi
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Täysi
 settings-accessibility-motion-reduced = Vähennetty
 settings-accessibility-motion-off = Pois
 settings-accessibility-cursor-size = Osoittimen koko
-settings-accessibility-typing = Kirjoittaminen
 settings-accessibility-osk = Näyttönäppäimistö
 settings-accessibility-typing-assist = Kirjoitusapu
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Pois
-    [one] { $count } päällä
-   *[other] { $count } päällä
-}
 settings-accessibility-sticky-keys = Alas jäävät näppäimet
 settings-accessibility-slow-keys = Hitaat näppäimet
-settings-accessibility-slow-keys-delay = Hitaiden näppäinten viive
 settings-accessibility-bounce-keys = Toistuvien painallusten esto
-settings-accessibility-bounce-keys-delay = Toistuvien painallusten viive
 settings-accessibility-pointing = Osoittaminen
 settings-accessibility-mouse-keys = Hiirinäppäimet
 settings-accessibility-dwell = Napsauta pysäyttämällä osoitin

@@ -2,7 +2,6 @@
 
 settings-datetime-automatic = Set the time automatically
 settings-datetime-automatic-zone = Set the time zone automatically
-settings-datetime-follow-location = Follow my location
 settings-datetime-automatic-zone-location-off = Turn on location services in Privacy to use this
 settings-datetime-zone = Time zone
 # $place is a country, $offset is like UTC+2
@@ -24,25 +23,15 @@ settings-datetime-hour = Hour
 settings-datetime-minute = Minute
 # Screen-reader label of the AM/PM choice
 settings-datetime-day-period = Morning or afternoon
-# Screen-reader labels of the arrows of a time field; $label is Hour or Minute
-settings-datetime-increase = Increase { $label }
-settings-datetime-decrease = Decrease { $label }
 settings-datetime-set-failed = The date and time couldn’t be changed.
-settings-datetime-cancel = Cancel
 # Button, verb: apply the chosen date and time
 settings-datetime-set = Set
-settings-datetime-zone-search = Search for a city or country
-settings-datetime-zones = Time zones
 # Shown instead of a country for the UTC time zone
 settings-datetime-utc = Coordinated Universal Time
-settings-datetime-zone-no-match = No matching places
-settings-datetime-zone-failed = The time zone couldn’t be changed.
 
 ## Users
 
 settings-users-picture = Change your picture
-# Shown over the account picture on hover
-settings-users-picture-edit = Edit
 settings-users-name = Name
 settings-users-administrator = Administrator
 settings-users-standard = Standard account
@@ -50,7 +39,6 @@ settings-users-kiosk = Kiosk, managed by your organization
 settings-users-one-app = Only chosen apps, managed by your organization
 settings-users-others = Other people on this computer
 settings-users-name-title = Change your name
-settings-users-name-title-open = Change your name…
 settings-users-save = Save
 settings-users-cancel = Cancel
 settings-users-close = Close
@@ -89,11 +77,6 @@ settings-users-sign-in = Signing in
 settings-users-fingerprints = Fingerprints
 settings-users-fingerprint-add = Add a fingerprint
 settings-users-fingerprint-add-open = Add a fingerprint…
-settings-users-fingerprint-add-description = Sign in and unlock without typing your password
-settings-users-fingerprint-choose = Choose which finger to add.
-settings-users-finger = Finger
-# Button, verb: begin scanning the finger
-settings-users-fingerprint-start = Start
 settings-users-fingerprint-another = Choose another finger
 # Screen-reader label; $finger is a finger name, like Right index finger
 settings-users-fingerprint-remove = Remove { $finger }
@@ -133,19 +116,13 @@ settings-login-wallpaper-own-description = Everyone sees their own wallpaper whe
 settings-login-wallpaper-own = Their own
 settings-login-wallpaper-shared = Same for everyone
 settings-login-picture = Picture
-settings-login-picture-description = Shown behind the login screen
-# Button, verb
-settings-login-picture-change = Change
 settings-login-people = People
 settings-login-show-people = Show people on the login screen
 settings-login-show-people-on = Choose an account from a list to sign in
 settings-login-show-people-off = Everyone types their username to sign in
-settings-login-person-hidden = Types their username to sign in
 # Screen-reader label of a switch; $name is a person's name
 settings-login-show-person = Show { $name }
-settings-login-signing-in = Signing in
 settings-login-session = Default session
-settings-login-session-description = Used unless someone picks another
 settings-login-session-automatic = Automatic
 
 ## Updates
@@ -251,8 +228,6 @@ settings-updates-done = Done
 
 settings-about-report = Report a problem
 settings-about-report-open = Report a problem…
-# Title of the dialog with this computer's less used settings
-settings-system-more = More for this computer
 # Part of the Update settings tile, beside the schedule and release channel
 settings-system-firmware-count = { $count ->
         [one] { $count } firmware update
@@ -260,11 +235,9 @@ settings-system-firmware-count = { $count ->
     }
 settings-about-report-description = Opens Luft’s issue tracker with your version filled in.
 
-settings-about-device-name = Device name
 # Button, verb
 settings-about-rename = Rename
 settings-about-rename-title = Rename this device
-settings-about-rename-description = Other devices nearby see this name.
 settings-about-cancel = Cancel
 settings-about-processor = Processor
 settings-about-graphics = Graphics
@@ -330,14 +303,10 @@ settings-about-leave-files = Release files
 ## Language & Region
 
 settings-region-language = Language
-settings-region-language-description = The desktop and Luft’s apps switch right away
 settings-region-language-next-sign-in = Open apps switch after they restart
 # Choice in the Formats list that follows the chosen language
 settings-region-formats-language = Same as the language
 settings-region-formats = Formats
-settings-region-language-search = Search languages
-settings-region-formats-search = Search regions
-settings-region-no-match = Nothing matches
 settings-region-formats-next-sign-in = { $sample }, from the next sign-in
 
 ## Accounts panel
@@ -463,7 +432,6 @@ settings-calendars = Calendars
 settings-calendars-personal = Personal
 settings-calendars-on-this-computer = On this computer
 settings-calendars-name = Name
-settings-calendars-name-placeholder = From the calendar
 settings-calendars-color = Color
 settings-calendars-color-blue = Blue
 settings-calendars-color-teal = Teal
@@ -487,7 +455,6 @@ settings-calendars-subscribe = Subscribe to a calendar…
 settings-calendars-subscription = Calendar subscription
     .description = Holidays, sports or anything else published as a calendar address
 settings-calendars-address = Address
-settings-calendars-error-address = Enter the calendar’s address
 settings-calendars-problem-offline = The calendar’s server can’t be reached.
 settings-calendars-problem-unavailable = The calendar’s server isn’t answering. Try again later.
 settings-calendars-problem-sign-in = Sign in to this account again.
@@ -617,7 +584,6 @@ settings-erase-description = For selling this computer or giving it away.
 settings-erase-open = Erase
 settings-erase-title = Erase everything?
 settings-erase-explanation = Every account, file and app is removed for good.
-settings-erase-cancel = Cancel
 # Button, verb: erases the computer after asking for an administrator's password
 settings-erase-confirm = Erase
 settings-apps-folder-title = Choose a folder for the app

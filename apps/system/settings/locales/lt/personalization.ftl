@@ -74,12 +74,10 @@ settings-board = Lenta
 settings-board-description = Du kartus paspauskite Super arba perbraukite aukštyn keturiais pirštais, kad darbo srities langai išsidėstytų greta
 settings-see-through = Permatomi langai
 settings-see-through-description = Darbalaukis matosi pro šių programų langus. Tai galima įjungti ir lango pavadinimo juostos meniu.
-settings-see-through-app = Permatoma: { $app }
 settings-see-through-add = Pridėti programą
 settings-see-through-add-title = Padaryti programą permatomą
 settings-see-through-amount = Kiek permatoma
 settings-see-through-text = Palikti tekstą ryškų
-settings-see-through-text-description = Permatomas tampa tik lango fonas
 
 ## Accessibility
 
@@ -95,21 +93,11 @@ settings-accessibility-motion-full = Pilnas
 settings-accessibility-motion-reduced = Sumažintas
 settings-accessibility-motion-off = Išjungtas
 settings-accessibility-cursor-size = Žymiklio dydis
-settings-accessibility-typing = Rašymas
 settings-accessibility-osk = Ekrano klaviatūra
 settings-accessibility-typing-assist = Rašymo pagalba
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Išjungta
-    [one] Įjungta: { $count }
-    [few] Įjungta: { $count }
-    [many] Įjungta: { $count }
-   *[other] Įjungta: { $count }
-}
 settings-accessibility-sticky-keys = Lipnieji klavišai
 settings-accessibility-slow-keys = Lėtieji klavišai
-settings-accessibility-slow-keys-delay = Lėtųjų klavišų delsa
 settings-accessibility-bounce-keys = Atmetimo klavišai
-settings-accessibility-bounce-keys-delay = Atmetimo klavišų delsa
 settings-accessibility-pointing = Žymėjimas
 settings-accessibility-mouse-keys = Pelės klavišai
 settings-accessibility-dwell = Spustelėjimas užlaikius žymiklį

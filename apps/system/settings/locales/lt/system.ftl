@@ -21,21 +21,13 @@ settings-datetime-next-month = Kitas mėnuo
 settings-datetime-hour = Valanda
 settings-datetime-minute = Minutė
 settings-datetime-day-period = Prieš pietus ar po pietų
-settings-datetime-increase = Didinti: { $label }
-settings-datetime-decrease = Mažinti: { $label }
 settings-datetime-set-failed = Nepavyko pakeisti datos ir laiko.
-settings-datetime-cancel = Atšaukti
 settings-datetime-set = Nustatyti
-settings-datetime-zone-search = Ieškoti miesto ar šalies
-settings-datetime-zones = Laiko juostos
 settings-datetime-utc = Suderintasis pasaulinis laikas
-settings-datetime-zone-no-match = Tokių vietų nerasta
-settings-datetime-zone-failed = Nepavyko pakeisti laiko juostos.
 
 ## Users
 
 settings-users-picture = Keisti nuotrauką
-settings-users-picture-edit = Redaguoti
 settings-users-name = Vardas
 settings-users-administrator = Administratorius
 settings-users-standard = Standartinė paskyra
@@ -70,10 +62,6 @@ settings-users-password-too-simple = Jis per paprastas. Pailginkite jį arba įm
 settings-users-password-rejected = Šis slaptažodis nepriimtas. Pabandykite kitą.
 settings-users-fingerprints = Pirštų atspaudai
 settings-users-fingerprint-add = Pridėti piršto atspaudą
-settings-users-fingerprint-add-description = Prisijunkite ir atrakinkite pirštu, užuot vedę slaptažodį
-settings-users-fingerprint-choose = Pasirinkite, kurį pirštą pridėti.
-settings-users-finger = Pirštas
-settings-users-fingerprint-start = Pradėti
 settings-users-fingerprint-another = Pasirinkti kitą pirštą
 settings-users-fingerprint-remove = Pašalinti: { $finger }
 settings-users-fingerprint-remove-title = Pašalinti šį piršto atspaudą?
@@ -89,17 +77,12 @@ settings-login-wallpaper-own-description = Pasirinkęs savo paskyrą, kiekvienas
 settings-login-wallpaper-own = Kiekvieno savas
 settings-login-wallpaper-shared = Visiems tas pats
 settings-login-picture = Paveikslėlis
-settings-login-picture-description = Rodomas prisijungimo ekrano fone
-settings-login-picture-change = Keisti
 settings-login-people = Naudotojai
 settings-login-show-people = Rodyti naudotojus prisijungimo ekrane
 settings-login-show-people-on = Prisijungiant paskyra pasirenkama iš sąrašo
 settings-login-show-people-off = Prisijungdami visi įveda savo naudotojo vardą
-settings-login-person-hidden = Prisijungiant įvedamas naudotojo vardas
 settings-login-show-person = Rodyti naudotoją { $name }
-settings-login-signing-in = Prisijungimas
 settings-login-session = Numatytasis seansas
-settings-login-session-description = Naudojamas, jei niekas nepasirenka kito
 settings-login-session-automatic = Automatinis
 
 ## Updates
@@ -167,10 +150,8 @@ settings-updates-done = Atlikta
 
 ## About
 
-settings-about-device-name = Įrenginio pavadinimas
 settings-about-rename = Pervardyti
 settings-about-rename-title = Pervardyti šį įrenginį
-settings-about-rename-description = Šį pavadinimą mato kiti netoliese esantys įrenginiai.
 settings-about-cancel = Atšaukti
 settings-about-processor = Procesorius
 settings-about-graphics = Grafika
@@ -202,7 +183,6 @@ settings-about-done = Atlikta
 ## Language & Region
 
 settings-region-language = Kalba
-settings-region-language-description = Kestrel ir Luft programos ją naudoja iš karto
 settings-region-language-next-sign-in = Jau atidarytos programos persijungs jas paleidus iš naujo, prisijungimo ekranas – jums atsijungus
 settings-region-formats-language = Kaip kalba
 settings-region-formats = Formatai

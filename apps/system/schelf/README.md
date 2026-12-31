@@ -13,23 +13,21 @@ Schelf is where you get apps on Luft. Its catalog is [schelf.store](https://sche
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and its backend are in `adler`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # Sabine bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview schelf
 ```
 
-The [Adler build](../../native) forwards `schelf:` links to the running store window. Each local path or file URL opens its own installer. You can close the store and keep the installers open. All windows share one software queue.
+`schelf:` links open in the running store window. Each local path or file URL opens its own installer. You can close the store and keep the installers open. All windows share one software queue.
 
 In a normal session, opening a program you already approved runs it if the file is unchanged. The isolated preview always shows it for review and disables Run.
 
 The developer view reads schelf.store's publisher API through `publish`. The `store` example of the desktop crate serves a stand-in publisher with someone signed in, on a session bus and home of its own. The top of `desktop/examples/store/main.rs` explains how to start a debug build against it.
 
-Installing makes Schelf the app for `.flatpak`, `.flatpakref`, `.deb`, `.flatpakrepo`, `.rpm` and `.AppImage` files, each opened in a small install window of its own, as is a folder holding an app, which Rover hands over after extracting an archive, and for `schelf:` links (`schelf:app/<id>`, `schelf:updates`, `schelf:installed`, `schelf:extensions`, `schelf:search?<query>`).
+Schelf is the app for `.flatpak`, `.flatpakref`, `.deb`, `.flatpakrepo`, `.rpm` and `.AppImage` files, each opened in a small install window of its own, as is a folder holding an app, which Rover hands over after extracting an archive, and for `schelf:` links (`schelf:app/<id>`, `schelf:updates`, `schelf:installed`, `schelf:extensions`, `schelf:search?<query>`).
 
 ## Command line
 

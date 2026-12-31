@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { PASSWORD_MINIMUM, passwordLevel } from "@luft/ui/strength";
+import { PASSWORD_MINIMUM, passwordLevel } from "./strength";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
 import { Labelled } from "./labelled.tsx";

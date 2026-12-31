@@ -88,13 +88,11 @@ settings-hot-corners = Hot corners
 settings-hot-corners-description = Open Task View from the top corners
 settings-see-through = See-through windows
 settings-see-through-description = Apps you add here let the desktop show through their windows
-settings-see-through-app = See-through { $app }
 settings-see-through-remove = Remove { $app }
 settings-see-through-add = Add an app…
 settings-see-through-add-title = Make an app see-through
 settings-see-through-amount = How see-through
 settings-see-through-text = Keep text solid
-settings-see-through-text-description = Only the window's background turns see-through
 
 ## Accessibility
 
@@ -111,20 +109,11 @@ settings-accessibility-motion-full = Full
 settings-accessibility-motion-reduced = Reduced
 settings-accessibility-motion-off = Off
 settings-accessibility-cursor-size = Cursor size
-settings-accessibility-typing = Typing
 settings-accessibility-osk = On-screen keyboard
 settings-accessibility-typing-assist = Typing assist
-# How many typing assists are on
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Off
-    [one] { $count } on
-   *[other] { $count } on
-}
 settings-accessibility-sticky-keys = Sticky keys
 settings-accessibility-slow-keys = Slow keys
-settings-accessibility-slow-keys-delay = Slow keys delay
 settings-accessibility-bounce-keys = Bounce keys
-settings-accessibility-bounce-keys-delay = Bounce keys delay
 settings-accessibility-pointing = Pointing
 settings-accessibility-mouse-keys = Mouse keys
 settings-accessibility-dwell = Click by resting the pointer
@@ -247,11 +236,6 @@ settings-extensions-place-end = At the end of the taskbar
 # Shown when the element sits somewhere else, where it was put while editing the taskbar.
 settings-extensions-place-elsewhere = Elsewhere
 
-## Windows page
-
-# Title of the dialog with the less used window settings
-settings-windows-more = More window settings
-
 ## Names luft and the review of changes give settings Customise shows
 
 settings-appearance-style = Style
@@ -336,7 +320,6 @@ settings-appearance-dark-from = Dark from
 settings-appearance-light-from = Light from
 settings-appearance-text = Text and fonts
 settings-appearance-theme-apps = Match other apps to the wallpaper
-settings-appearance-theme-apps-description = Other apps and terminals take on the same colors
 settings-appearance-desktop = Desktop
 settings-desktop-icons-description = Files in your Desktop folder, drives and places
 settings-desktop-shown = Also show
@@ -360,21 +343,14 @@ settings-appearance-tint-pink = Pink
 settings-appearance-tint-purple = Purple
 settings-appearance-tint-slate = Slate
 settings-appearance-text-size = Text size
-settings-appearance-preview = Desktop preview
-settings-taskbar-preview = Taskbar preview
 settings-gust-look-pinned-description = Your pinned apps and folders next to the taskbar
 settings-gust-look-grid-description = Every app in the middle of the screen, sorted into categories
-settings-gust-pin-new-apps-description = Apps you install show up with your pinned apps
-settings-gust-button-description = Super opens Start either way
-settings-taskbar-hidden = Hidden
-settings-taskbar-hidden-description = The clock and status icons stay in a corner, and Super opens Start
 settings-taskbar-presets = Layouts
 settings-taskbar-preset-classic = Classic
 settings-taskbar-preset-centered = Centered dock
 settings-taskbar-preset-mac = macOS-like
 settings-taskbar-preset-two = Two bars
 settings-taskbar-preset-side = Side dock
-settings-taskbar-island = Island with { $parts }
 settings-taskbar-island-move = Drag to move this island
 settings-taskbar-element-gust = Start
 settings-taskbar-element-dock = Apps
@@ -382,7 +358,6 @@ settings-taskbar-element-tray = Tray
 settings-taskbar-element-status = Network, sound and battery
 settings-taskbar-element-clock = Clock and notifications
 settings-taskbar-size-pixels = { $size } px
-settings-taskbar-more = More options
 settings-fonts = Fonts
 settings-fonts-interface = Interface
 settings-fonts-interface-description = Menus, buttons and text across the desktop and apps
@@ -448,11 +423,7 @@ settings-themes-undo = Undo
 settings-themes-changed = Changed since applying { $name }
 settings-themes-update = Update theme
 settings-themes-save-as = Save as theme
-settings-themes-save-new = Save as new theme
 settings-themes-import = Import
-settings-themes-name = Name
-settings-themes-cancel = Cancel
-settings-themes-save = Save
 settings-themes-more = More for { $name }
 settings-themes-rename = Rename
 settings-themes-duplicate = Duplicate

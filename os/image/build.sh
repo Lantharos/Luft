@@ -47,8 +47,8 @@ localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 The image is put together from parts: Kestrel, the boot services, the Twemoji font, the assets (Luft's
 cursors and what the FIDO Alliance's Metadata Service says about each model of
 security key), the upstream programs (bootc, IBus, xdg-desktop-portal, virglrenderer, libusbmuxd and QEMU
-rebuilt with Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, each app, the
-schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
+rebuilt with Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, the apps built on Adler, each
+other app, the schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
 built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
 localhost/luft-parts), so a build only makes the parts that changed. The apps that are missing
 are built together, sharing one install of their dependencies and the Rust they have in common.
@@ -412,7 +412,7 @@ gather_parts() {
   [[ ! -d "$parts/apps" ]] || { chmod -R u+w "$parts/apps"; rm -rf "$parts/apps"; }
   mkdir -p "$parts/apps"
   for name in "${names[@]}"; do
-    [[ "$name" != services && "$name" != store && "$name" != app-* ]] || cp -alf "$parts/$name/stage/." "$parts/apps/"
+    [[ "$name" != services && "$name" != native && "$name" != store && "$name" != app-* ]] || cp -alf "$parts/$name/stage/." "$parts/apps/"
   done
   part_files needed.txt "${names[@]}" | sort -u | { grep -vxF -f <(part_files provided.txt "${names[@]}") || true; } |
     sed 's/$/()(64bit)/' > "$parts/needed.txt"

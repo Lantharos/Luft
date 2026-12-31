@@ -286,7 +286,6 @@ settings-bluetooth-details = Eszköz adatai
 settings-bluetooth-connected = Csatlakozva
 settings-bluetooth-connected-battery = Csatlakozva · akkumulátor: { $battery }
 settings-bluetooth-connecting = Csatlakozás
-settings-bluetooth-disconnecting = Leválasztás
 settings-bluetooth-pairing = Párosítás
 settings-bluetooth-forget-confirm = Elfelejti ezt az eszközt: „{ $name }”?
     .description = Ahhoz, hogy újra használja ezzel a számítógéppel, ismét párosítania kell.

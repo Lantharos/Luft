@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Scáthánaigh na scáileáin
-settings-display-mirror-description = Taispeántar an pictiúr céanna ar gach scáileán
 settings-display-mirrored = Scáileáin scáthánaithe
-settings-display-apply-failed = Níor oibrigh na socruithe seo. Bain triail as socrú eile.
 settings-display-reset = Athshocraigh
 settings-display-apply = Cuir i bhfeidhm
 settings-display-arrangement-main = { $name }, príomhscáileán
 settings-display-use = Úsáid an scáileán seo
 settings-display-main = Príomhscáileán
-settings-display-main-description = Is anseo a thaispeántar an tascbharra agus fuinneoga nua
 settings-display-resolution-title = Taifeach
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Ráta athnuachana
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Tascbharra tadhaill
-settings-display-touch-taskbar-description = Taispeánann sé tascbharra atá oiriúnach do mhéara agus do pheann ar an scáileán seo
 settings-display-variable-refresh = Ráta athnuachana athraitheach
 settings-display-variable-refresh-description = Leanann an scáileán ráta frámaí cluichí lánscáileáin ionas go mbíonn an ghluaiseacht níos míne
 settings-display-variable-refresh-off = As
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Teas
 
 ## Sound
 
-settings-sound-output-device = Gléas aschuir
-settings-sound-input-device = Gléas ionchuir
-settings-sound-output-connection = Ceangal aschuir
-settings-sound-input-connection = Ceangal ionchuir
 settings-sound-volume = Airde
 settings-sound-mute = Balbhaigh { $name }
 settings-sound-unmute = Díbhalbhaigh { $name }
@@ -67,24 +59,12 @@ settings-sound-louder = Ceadaigh airde os cionn 100%
 settings-sound-louder-description = D’fhéadfadh an fhuaim a bheith díchumtha ag airde ard
 settings-sound-input-level = Leibhéal ionchuir
 settings-sound-apps = Airde aipeanna
-settings-sound-apps-playing = { $count ->
-    [one] { $count } aip ag seinm fuaime
-    [two] { $count } aip ag seinm fuaime
-    [few] { $count } aip ag seinm fuaime
-    [many] { $count } n-aip ag seinm fuaime
-   *[other] { $count } aip ag seinm fuaime
-}
 settings-sound-app-output = Aschur { $app }
 settings-sound-profiles = Próifílí gléis
-settings-sound-profiles-description = Conas a úsáidtear gach gléas fuaime, mar shampla steiréafónach nó timpeallach
-settings-sound-profile-label = Conas a úsáidtear { $device }
-settings-sound-profile-off = As
 
 ## System sounds
 
 settings-sound-system = Fuaimeanna córais
-settings-sound-system-description = Fuaimeanna d’fhógraí, do ghléasanna agus d’imeachtaí eile
-settings-sound-system-volume = Airde fhuaimeanna an chórais
 settings-sound-kind-notifications = Fógraí
     .description = Ciúin le linn Ná cuir isteach orm, cluichí agus comhroinnt scáileáin
     .preview = Seinn fuaim na bhfógraí
@@ -221,7 +201,6 @@ settings-power-backlight-high = Ard
 
 settings-power-screen-off = Cas as an scáileán tar éis
 settings-power-dim = Laghdaigh an ghile nuair atá sé díomhaoin
-settings-power-dim-description = Íslítear an ghile go gairid sula gcastar as an scáileán
 settings-power-suspend-plugged-in = Codladh agus é plugáilte isteach
 settings-power-suspend-inactive = Codladh nuair atá sé díomhaoin
 settings-power-suspend-battery = Codladh ar cheallra
@@ -233,7 +212,6 @@ settings-power-button-nothing = Ná déan faic
 ## Keyboard
 
 settings-keyboard-sources = Foinsí ionchurtha
-settings-keyboard-sources-description = Úsáidtear an chéad cheann de réir réamhshocraithe. Athraigh eatarthu agus tú ag clóscríobh.
 settings-keyboard-source-edit = Cuir in eagar i Keyboards
 settings-keyboard-source-up = Bog suas
 settings-keyboard-source-down = Bog síos
@@ -248,27 +226,15 @@ settings-keyboard-own-open = Oscail Keyboards
 settings-keyboard-own-open-description = Cuir in eagar na leaganacha amach agus na modhanna ionchurtha a rinne tú
 settings-keyboard-switch-source = Athraigh an fhoinse ionchurtha
 settings-keyboard-add-source = Cuir foinse ionchurtha leis
-settings-keyboard-add-source-search = Cuardaigh teangacha, leaganacha amach agus modhanna ionchurtha
-settings-keyboard-input-method = Modh ionchurtha
-settings-keyboard-add-source-no-match = Níl aon rud ag teacht le “{ $query }”
-settings-keyboard-cancel = Cealaigh
-settings-keyboard-add = Cuir leis
 settings-keyboard-typing = Clóscríobh
 settings-keyboard-repeat = Athdhéanamh eochracha
-settings-keyboard-repeat-description = Má choinníonn tú eochair síos, clóscríobhtar arís agus arís eile í
 settings-keyboard-repeat-delay = Moill roimh athdhéanamh
-settings-keyboard-repeat-delay-shorter = Níos giorra
-settings-keyboard-repeat-delay-longer = Níos faide
 settings-keyboard-repeat-speed = Luas athdhéanta
-settings-keyboard-repeat-speed-slower = Níos moille
-settings-keyboard-repeat-speed-faster = Níos tapúla
 settings-keyboard-caps-lock = Eochair Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Babhtáil le Esc
 settings-keyboard-caps-lock-nothing = Faic
-settings-keyboard-caps-lock-custom = Saincheaptha
 settings-keyboard-lock-notices = Taispeáin Caps Lock agus Num Lock
-settings-keyboard-lock-notices-description = Taispeántar ar an scáileán ar feadh nóiméid é nuair a chastar ceachtar acu air nó as
 settings-keyboard-dictation-on = Ar siúl
 settings-keyboard-dictation-off = As
 
@@ -279,14 +245,7 @@ settings-keyboard-copilot-press = Brú
 settings-keyboard-copilot-open-app = Oscail aip
 settings-keyboard-copilot-nothing = Faic
 settings-keyboard-copilot-app = Aip
-settings-keyboard-copilot-no-app = Níl aon aip roghnaithe fós
-settings-keyboard-copilot-change = Athraigh
-settings-keyboard-copilot-choose = Roghnaigh
 settings-keyboard-copilot-hold = Coinnigh síos chun deachtú
-settings-keyboard-copilot-hold-description = Coinnigh an eochair síos agus labhair chun a ndeir tú a chlóscríobh
-settings-keyboard-copilot-hold-off = Oibríonn sé nuair atá deachtú casta air
-settings-keyboard-copilot-choose-app = Roghnaigh aip
-settings-keyboard-copilot-choose-app-description = Osclaítear í nuair a bhrúnn tú an eochair Copilot.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -345,21 +304,16 @@ settings-shortcuts-category-workspaces = Spásanna oibre
 settings-shortcuts-category-screenshots = Gabhálacha scáileáin
 settings-shortcuts-category-media = Meáin
 settings-shortcuts-reset = Athshocraigh go dtí an réamhshocrú
-settings-shortcuts-apps = Aicearraí aipeanna
-settings-shortcuts-apps-description = Aicearraí a d’iarr aipeanna, a oibríonn fiú nuair nach bhfuil an aip chun tosaigh
 settings-shortcuts-no-match = Níl aon aicearra ag teacht le “{ $query }”
-settings-shortcuts-change = Athraigh an t-aicearra do { $name }
 settings-shortcuts-or = nó
 settings-shortcuts-not-set = Gan socrú
 settings-shortcuts-press-keys = Brúigh na heochracha is mian leat
 settings-shortcuts-needs-modifier = Cuir Ctrl, Alt nó Super leis ionas nach gcuirfidh an t-aicearra isteach ar an gclóscríobh.
 settings-shortcuts-record-description = Brúigh an t-aicearra nua. Casann Backspace as é, cealaíonn Esc é.
 settings-shortcuts-record-taken = Úsáidtear an t-aicearra seo cheana le haghaidh “{ $name }”. Má chuireann tú ina áit é, castar as ansin é.
-settings-shortcuts-try-another = Bain triail as ceann eile
 settings-shortcuts-replace = Cuir ina áit
 settings-shortcuts-cancel = Cealaigh
 settings-shortcuts-custom = Aicearraí saincheaptha
-settings-shortcuts-custom-description = Rith ordú nó oscail aip le teaglaim eochracha
 settings-shortcuts-untitled = Gan teideal
 settings-shortcuts-add = Cuir aicearra leis
 settings-shortcuts-edit = Cuir an t-aicearra in eagar
@@ -375,22 +329,14 @@ settings-shortcuts-add-button = Cuir leis
 
 settings-dictation-title = Deachtú
 settings-dictation-not-installed = Níl deachtú suiteáilte ar an ríomhaire seo
-settings-dictation-hold = Coinnigh { $keys } síos chun deachtú
-settings-dictation-needs-shortcut = As go dtí go mbíonn aicearra aige
-settings-dictation-copilot-key = an eochair Copilot
 settings-dictation-shortcut = Aicearra
-settings-dictation-shortcut-own = M’aicearra féin
 settings-dictation-shortcut-another = Aicearra eile…
 settings-dictation-shortcut-off = As
 settings-dictation-language = Teanga
-settings-dictation-language-automatic = Uathoibríoch
 settings-dictation-language-automatic-current = Uathoibríoch ({ $language })
-settings-dictation-language-description = Leanann an rogha uathoibríoch an leagan amach méarchláir a úsáideann tú
 settings-dictation-language-unavailable = Níl { $language } ar fáil ar an ríomhaire seo
 settings-dictation-engine = Aitheantóir urlabhra
 settings-dictation-engine-automatic = Uathoibríoch
-settings-dictation-engine-description = Aithníonn { $engine } { $language }
-settings-dictation-engine-graphics-card = Aithníonn { $engine } { $language } ar an gcárta grafaice
 settings-dictation-models = Samhlacha urlabhra
 settings-dictation-credits = Admhálacha
 settings-dictation-credit = { $credit }. Ceadúnaithe faoi { $licence }.
@@ -419,20 +365,13 @@ settings-mouse-speed = Luas an phointeora
 settings-mouse-slower = Níos moille
 settings-mouse-faster = Níos tapúla
 settings-mouse-acceleration = Luasghéarú luiche
-settings-mouse-acceleration-description = Téann an pointeoir níos faide nuair a bhogann tú an luch go tapa
 settings-mouse-natural-scrolling = Scrollú nádúrtha
-settings-mouse-natural-scrolling-description = Bogann an scrollú an t-ábhar seachas an t-amharc
 settings-mouse-touchpad = Ceap tadhaill
-settings-mouse-touchpad-speed = Luas pointeora an chip tadhaill
 settings-mouse-touchpad-scroll-speed = Luas scrollaithe
-settings-mouse-touchpad-scroll-speed-label = Luas scrollaithe an chip tadhaill
 settings-mouse-touchpad-tap = Tapáil le cliceáil
-settings-mouse-touchpad-natural-scrolling = Scrollú nádúrtha an chip tadhaill
-settings-mouse-touchpad-natural-scrolling-description = Bogann an t-ábhar sa treo céanna le do mhéara
 settings-mouse-touchpad-scroll-with = Scrollaigh le
 settings-mouse-touchpad-two-fingers = Dhá mhéar
 settings-mouse-touchpad-scroll-edge = Imeall
 settings-mouse-touchpad-secondary-click = Cliceáil thánaisteach
 settings-mouse-touchpad-click-corner = Cúinne
 settings-mouse-touchpad-disable-typing = Díchumasaigh le linn clóscríofa
-settings-mouse-touchpad-disable-typing-description = Ionas nach léimeann an pointeoir agus tú ag clóscríobh

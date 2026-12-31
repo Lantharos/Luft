@@ -72,12 +72,10 @@ settings-board = Tablă
 settings-board-description = Apăsați de două ori Super sau glisați în sus cu patru degete pentru a așeza ferestrele spațiului de lucru una lângă alta
 settings-see-through = Ferestre translucide
 settings-see-through-description = Lasă desktopul să se vadă prin ferestrele acestor aplicații. Poți activa asta și din meniul barei de titlu a unei ferestre.
-settings-see-through-app = { $app } translucidă
 settings-see-through-add = Adaugă o aplicație
 settings-see-through-add-title = Fă o aplicație translucidă
 settings-see-through-amount = Cât de translucidă
 settings-see-through-text = Păstrează textul opac
-settings-see-through-text-description = Doar fundalul ferestrei devine translucid
 
 ## Accessibility
 
@@ -93,20 +91,11 @@ settings-accessibility-motion-full = Completă
 settings-accessibility-motion-reduced = Redusă
 settings-accessibility-motion-off = Oprită
 settings-accessibility-cursor-size = Mărime cursor
-settings-accessibility-typing = Tastare
 settings-accessibility-osk = Tastatură pe ecran
 settings-accessibility-typing-assist = Asistență la tastare
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Dezactivată
-    [one] { $count } opțiune activă
-    [few] { $count } opțiuni active
-   *[other] { $count } de opțiuni active
-}
 settings-accessibility-sticky-keys = Taste adezive
 settings-accessibility-slow-keys = Taste lente
-settings-accessibility-slow-keys-delay = Întârziere taste lente
 settings-accessibility-bounce-keys = Taste de respingere
-settings-accessibility-bounce-keys-delay = Întârziere taste de respingere
 settings-accessibility-pointing = Indicare
 settings-accessibility-mouse-keys = Taste mouse
 settings-accessibility-dwell = Clic prin staționarea indicatorului

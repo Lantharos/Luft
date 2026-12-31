@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annuleren
-settings-protection-close = Sluiten
 settings-protection-restart = Opnieuw opstarten
 settings-protection-remove = Verwijderen
 settings-protection-turn-on = Inschakelen
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Scherm gaat uit
 settings-privacy-screen-off-never = Nooit
 settings-privacy-lock-when-off = Scherm vergrendelen als het uitgaat
 settings-privacy-lock-after = Vergrendelen na
-settings-privacy-lock-after-hint = Hoelang er gewacht wordt nadat het scherm uit is gegaan
 settings-privacy-lock-immediately = Meteen
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Toegang voor apps
-settings-privacy-location-services = Locatievoorzieningen
-settings-privacy-location-services-hint = Laat apps zien waar je bent, voor kaarten, weer en tijdzones
 settings-privacy-camera-allow = Apps toegang geven tot de camera
 settings-privacy-microphone-allow = Apps toegang geven tot de microfoon
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Bestandsgeschiedenis
 settings-privacy-remember-files = Onlangs gebruikte bestanden onthouden
 settings-privacy-keep-history = Geschiedenis bewaren
 settings-privacy-keep-forever = Altijd
-settings-privacy-clear-history = Geschiedenis wissen
 settings-privacy-clear = Wissen
 settings-privacy-clear-title = Bestandsgeschiedenis wissen?
 settings-privacy-clear-description = Apps tonen de bestanden die je onlangs hebt geopend niet meer. De bestanden zelf blijven waar ze zijn.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Apps tonen de bestanden die je onlangs hebt
 settings-privacy-cleanup = Prullenbak en tijdelijke bestanden
 settings-privacy-empty-trash = Prullenbak automatisch legen
 settings-privacy-delete-temp = Tijdelijke bestanden automatisch verwijderen
-settings-privacy-delete-temp-hint = Je bestanden in tijdelijke mappen die al een tijd niet zijn gebruikt
 settings-privacy-delete-after = Verwijderen na
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Beveiligingen
 settings-security-protected = Je apparaat is beveiligd
 settings-security-could-be-safer = Je apparaat kan veiliger
 settings-security-not-encrypted-description = De schijf is niet versleuteld, dus iedereen die hem eruit haalt, kan je bestanden lezen.
-settings-security-firmware-ready-description = Firmware-updates voor je hardware staan klaar in Updates.
 settings-security-encrypted-secure-boot = Je schijf is versleuteld en Secure Boot controleert hoe de computer opstart.
 settings-security-encrypted = Je schijf is versleuteld.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Alleen vertrouwde software kan deze computer opstarten
 settings-security-chip = Beveiligingschip
 settings-security-chip-description = Bewaart sleutels veilig en controleert hoe deze computer is opgestart
-settings-firmware-updates-ready = Firmware-updates staan klaar
-settings-firmware-updates-count = { $count ->
-    [one] { $count } update voor je hardware in Updates
-   *[other] { $count } updates voor je hardware in Updates
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Ondertekend opstarten
-settings-security-signed-startup-on = Het opstartmenu en het systeem zijn ondertekend voor deze computer
 settings-security-signed-startup-purpose = Laat alleen software opstarten die voor deze computer is ondertekend
-settings-security-signed-startup-restart = Wordt gebruikt nadat je opnieuw hebt opgestart
 settings-security-try-again = Opnieuw proberen
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Games kunnen controleren hoe de
 settings-security-key-steps-remove = Verwijder de sleutels als je opnieuw opstart
 settings-security-key-steps-remove-description = Na het opnieuw opstarten vraagt een blauw scherm of je sleutels wilt verwijderen. Het wacht maar 10 seconden, dus druk op een toets zodra het verschijnt.
 settings-security-key-enter = Enter
-settings-security-key-code = Code { $code }
 settings-security-key-steps-remove-missed = Als je het mist, start je computer gewoon op en kun je het hier opnieuw proberen.
 settings-security-later = Later
 settings-security-restart-now = Nu opnieuw opstarten
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Apparaatversleuteling
-settings-encryption-not-encrypted = Uit
 settings-encryption-starts-differently = Deze computer start nu anders op
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Andere schijven
-settings-encryption-drives-hint = Versleutel andere schijven en usb-sticks in Schijven
 settings-encryption-drive-encrypting = Schijf wordt versleuteld, { $percent } klaar
 settings-encryption-drive-encrypting-paused = Schijf wordt versleuteld, gepauzeerd bij { $percent }
 settings-encryption-drive-decrypting = Schijf wordt ontsleuteld, { $percent } klaar

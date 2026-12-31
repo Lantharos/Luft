@@ -70,12 +70,10 @@ settings-board = Tauler
 settings-board-description = Premeu Super dues vegades o llisqueu cap amunt amb quatre dits per posar les finestres de l'espai de treball una al costat de l'altra
 settings-see-through = Finestres translúcides
 settings-see-through-description = Deixa veure l'escriptori a través de les finestres d'aquestes aplicacions. També ho podeu activar des del menú de la barra de títol d'una finestra.
-settings-see-through-app = { $app } translúcida
 settings-see-through-add = Afegeix una aplicació
 settings-see-through-add-title = Fes translúcida una aplicació
 settings-see-through-amount = Com de translúcides
 settings-see-through-text = Mantén el text sòlid
-settings-see-through-text-description = Només el fons de la finestra es torna translúcid
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Complet
 settings-accessibility-motion-reduced = Reduït
 settings-accessibility-motion-off = Desactivat
 settings-accessibility-cursor-size = Mida del cursor
-settings-accessibility-typing = Escriptura
 settings-accessibility-osk = Teclat en pantalla
 settings-accessibility-typing-assist = Ajudes per escriure
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Desactivades
-    [one] { $count } activada
-   *[other] { $count } activades
-}
 settings-accessibility-sticky-keys = Tecles enganxoses
 settings-accessibility-slow-keys = Tecles lentes
-settings-accessibility-slow-keys-delay = Retard de les tecles lentes
 settings-accessibility-bounce-keys = Tecles de rebot
-settings-accessibility-bounce-keys-delay = Retard de les tecles de rebot
 settings-accessibility-pointing = Punter
 settings-accessibility-mouse-keys = Tecles del ratolí
 settings-accessibility-dwell = Fes clic deixant el punter quiet

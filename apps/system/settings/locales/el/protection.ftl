@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Ακύρωση
-settings-protection-close = Κλείσιμο
 settings-protection-restart = Επανεκκίνηση
 settings-protection-remove = Αφαίρεση
 settings-protection-turn-on = Ενεργοποίηση
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Σβήσιμο οθόνης
 settings-privacy-screen-off-never = Ποτέ
 settings-privacy-lock-when-off = Κλείδωμα της οθόνης όταν σβήνει
 settings-privacy-lock-after = Κλείδωμα μετά από
-settings-privacy-lock-after-hint = Πόσο να περιμένει αφού σβήσει η οθόνη
 settings-privacy-lock-immediately = Αμέσως
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Πρόσβαση εφαρμογών
-settings-privacy-location-services = Υπηρεσίες τοποθεσίας
-settings-privacy-location-services-hint = Οι εφαρμογές μπορούν να βρουν πού βρίσκεστε, για χάρτες, καιρό και ζώνες ώρας
 settings-privacy-camera-allow = Να επιτρέπεται στις εφαρμογές η χρήση της κάμερας
 settings-privacy-microphone-allow = Να επιτρέπεται στις εφαρμογές η χρήση του μικροφώνου
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Ιστορικό αρχείων
 settings-privacy-remember-files = Απομνημόνευση πρόσφατων αρχείων
 settings-privacy-keep-history = Διατήρηση ιστορικού για
 settings-privacy-keep-forever = Πάντα
-settings-privacy-clear-history = Διαγραφή ιστορικού
 settings-privacy-clear = Διαγραφή
 settings-privacy-clear-title = Διαγραφή ιστορικού αρχείων;
 settings-privacy-clear-description = Οι εφαρμογές δεν θα εμφανίζουν πια τα αρχεία που ανοίξατε πρόσφατα. Τα ίδια τα αρχεία μένουν εκεί που είναι.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Οι εφαρμογές δεν θα εμφ�
 settings-privacy-cleanup = Κάδος και προσωρινά αρχεία
 settings-privacy-empty-trash = Αυτόματο άδειασμα κάδου
 settings-privacy-delete-temp = Αυτόματη διαγραφή προσωρινών αρχείων
-settings-privacy-delete-temp-hint = Αρχεία σας σε προσωρινούς φακέλους που δεν έχουν χρησιμοποιηθεί πρόσφατα
 settings-privacy-delete-after = Διαγραφή μετά από
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Προστασίες
 settings-security-protected = Η συσκευή σας προστατεύεται
 settings-security-could-be-safer = Η συσκευή σας θα μπορούσε να είναι πιο ασφαλής
 settings-security-not-encrypted-description = Ο δίσκος της δεν είναι κρυπτογραφημένος, οπότε όποιος τον αφαιρέσει μπορεί να διαβάσει τα αρχεία σας.
-settings-security-firmware-ready-description = Υπάρχουν ενημερώσεις υλικολογισμικού για το υλικό σας στη σελίδα «Ενημερώσεις».
 settings-security-encrypted-secure-boot = Ο δίσκος σας είναι κρυπτογραφημένος και το Secure Boot ελέγχει πώς ξεκινά.
 settings-security-encrypted = Ο δίσκος σας είναι κρυπτογραφημένος.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Μόνο αξιόπιστο λογισμικό μπορεί να εκκινήσει αυτόν τον υπολογιστή
 settings-security-chip = Τσιπ ασφαλείας
 settings-security-chip-description = Φυλάει τα κλειδιά με ασφάλεια και ελέγχει πώς ξεκίνησε ο υπολογιστής
-settings-firmware-updates-ready = Υπάρχουν έτοιμες ενημερώσεις υλικολογισμικού
-settings-firmware-updates-count = { $count ->
-    [one] { $count } ενημέρωση για το υλικό σας στη σελίδα «Ενημερώσεις»
-   *[other] { $count } ενημερώσεις για το υλικό σας στη σελίδα «Ενημερώσεις»
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Υπογεγραμμένη εκκίνηση
-settings-security-signed-startup-on = Το μενού εκκίνησης και το σύστημα είναι υπογεγραμμένα για αυτόν τον υπολογιστή
 settings-security-signed-startup-purpose = Επιτρέπει να ξεκινά μόνο λογισμικό υπογεγραμμένο για αυτόν τον υπολογιστή
-settings-security-signed-startup-restart = Τίθεται σε χρήση μετά την επανεκκίνηση
 settings-security-try-again = Επανάληψη
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Τα παιχνίδια μπο�
 settings-security-key-steps-remove = Αφαίρεση των κλειδιών κατά την επανεκκίνηση
 settings-security-key-steps-remove-description = Μετά την επανεκκίνηση, μια μπλε οθόνη ρωτά για την αφαίρεση κλειδιών. Περιμένει μόνο 10 δευτερόλεπτα, οπότε πατήστε οποιοδήποτε πλήκτρο μόλις εμφανιστεί.
 settings-security-key-enter = Enter
-settings-security-key-code = Κωδικός { $code }
 settings-security-key-steps-remove-missed = Αν τη χάσετε, ο υπολογιστής ξεκινά κανονικά και μπορείτε να δοκιμάσετε ξανά εδώ.
 settings-security-later = Αργότερα
 settings-security-restart-now = Επανεκκίνηση τώρα
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Κρυπτογράφηση συσκευής
-settings-encryption-not-encrypted = Ανενεργή
 settings-encryption-starts-differently = Ο υπολογιστής ξεκινά πλέον διαφορετικά
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Άλλες μονάδες δίσκου
-settings-encryption-drives-hint = Κρυπτογραφήστε άλλες μονάδες δίσκου και στικ USB στους Δίσκους
 settings-encryption-drive-encrypting = Κρυπτογράφηση μονάδας δίσκου, ολοκληρώθηκε { $percent }
 settings-encryption-drive-encrypting-paused = Κρυπτογράφηση μονάδας δίσκου, σε παύση στο { $percent }
 settings-encryption-drive-decrypting = Αποκρυπτογράφηση μονάδας δίσκου, ολοκληρώθηκε { $percent }

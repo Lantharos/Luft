@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Spegl skjermar
-settings-display-mirror-description = Viser same bilete på alle skjermar
 settings-display-mirrored = Spegla skjermar
-settings-display-apply-failed = Desse innstillingane fungerte ikkje. Prøv eit anna oppsett.
 settings-display-reset = Tilbakestill
 settings-display-apply = Bruk
 settings-display-arrangement-main = { $name }, hovudskjerm
 settings-display-use = Bruk denne skjermen
 settings-display-main = Hovudskjerm
-settings-display-main-description = Oppgåvelinja og nye vindauge blir viste her
 settings-display-resolution-title = Oppløysing
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Oppdateringsfrekvens
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Oppgåvelinje for berøring
-settings-display-touch-taskbar-description = Viser ei oppgåvelinje tilpassa fingrar og pennar på denne skjermen
 settings-display-variable-refresh = Variabel oppdateringsfrekvens
 settings-display-variable-refresh-description = Lèt skjermen følgje biletfrekvensen i spel i fullskjerm, så rørslene blir jamnare
 settings-display-variable-refresh-off = Av
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Varme
 
 ## Sound
 
-settings-sound-output-device = Utgangseining
-settings-sound-input-device = Inngangseining
-settings-sound-output-connection = Utgangstilkopling
-settings-sound-input-connection = Inngangstilkopling
 settings-sound-volume = Lydstyrke
 settings-sound-mute = Slå av lyden for { $name }
 settings-sound-unmute = Slå på lyden for { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Tillat høgare enn 100 %
 settings-sound-louder-description = Lyden kan bli forvrengd ved høg lydstyrke
 settings-sound-input-level = Inngangsnivå
 settings-sound-apps = Lydstyrke for appar
-settings-sound-apps-playing = { $count ->
-    [one] { $count } app spelar av lyd
-   *[other] { $count } appar spelar av lyd
-}
 settings-sound-app-output = Spel av { $app } på
 settings-sound-profiles = Einingsprofilar
-settings-sound-profiles-description = Korleis kvar lydeining blir brukt, til dømes stereo eller surround
-settings-sound-profile-label = Korleis { $device } blir brukt
-settings-sound-profile-off = Av
 
 ## System sounds
 
 settings-sound-system = Systemlydar
-settings-sound-system-description = Lydar for varslingar, einingar og andre hendingar
-settings-sound-system-volume = Lydstyrke for systemlydar
 settings-sound-kind-notifications = Varslingar
     .description = Stille under Ikkje forstyrr, spel og skjermdeling
     .preview = Spel av varslingslyden
@@ -203,7 +186,6 @@ settings-power-backlight-high = Høgt
 
 settings-power-screen-off = Slå av skjermen etter
 settings-power-dim = Demp ved inaktivitet
-settings-power-dim-description = Senkar lysstyrken litt før skjermen blir slått av
 settings-power-suspend-plugged-in = Kvilemodus når kopla til straum
 settings-power-suspend-inactive = Kvilemodus ved inaktivitet
 settings-power-suspend-battery = Kvilemodus på batteri
@@ -215,7 +197,6 @@ settings-power-button-nothing = Ikkje gjer noko
 ## Keyboard
 
 settings-keyboard-sources = Inndatakjelder
-settings-keyboard-sources-description = Den første blir brukt som standard. Byt mellom dei medan du skriv.
 settings-keyboard-source-edit = Rediger i Keyboards
 settings-keyboard-source-up = Flytt opp
 settings-keyboard-source-down = Flytt ned
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Opne Keyboards
 settings-keyboard-own-open-description = Rediger oppsetta og inndatametodane du har laga
 settings-keyboard-switch-source = Byt inndatakjelde
 settings-keyboard-add-source = Legg til ei inndatakjelde
-settings-keyboard-add-source-search = Søk etter språk, oppsett og inndatametodar
-settings-keyboard-input-method = Inndatametode
-settings-keyboard-add-source-no-match = Ingenting passar til «{ $query }»
-settings-keyboard-cancel = Avbryt
-settings-keyboard-add = Legg til
 settings-keyboard-typing = Skriving
 settings-keyboard-repeat = Gjenta tastar
-settings-keyboard-repeat-description = Når du held ein tast inne, blir han skriven gong på gong
 settings-keyboard-repeat-delay = Forseinking før gjentaking
-settings-keyboard-repeat-delay-shorter = Kortare
-settings-keyboard-repeat-delay-longer = Lengre
 settings-keyboard-repeat-speed = Gjentakingsfart
-settings-keyboard-repeat-speed-slower = Saktare
-settings-keyboard-repeat-speed-faster = Raskare
 settings-keyboard-caps-lock = Caps Lock-tasten
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Byt med Esc
 settings-keyboard-caps-lock-nothing = Ingenting
-settings-keyboard-caps-lock-custom = Eigendefinert
 settings-keyboard-lock-notices = Vis Caps Lock og Num Lock
-settings-keyboard-lock-notices-description = Blir vist kort på skjermen når ein av dei blir slått på eller av
 settings-keyboard-dictation-on = På
 settings-keyboard-dictation-off = Av
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Trykk
 settings-keyboard-copilot-open-app = Opne ein app
 settings-keyboard-copilot-nothing = Ingenting
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = Ingen app er vald enno
-settings-keyboard-copilot-change = Endre
-settings-keyboard-copilot-choose = Vel
 settings-keyboard-copilot-hold = Hald inne for å diktere
-settings-keyboard-copilot-hold-description = Hald inne tasten og snakk for å skrive det du seier
-settings-keyboard-copilot-hold-off = Fungerer når diktering er slått på
-settings-keyboard-copilot-choose-app = Vel ein app
-settings-keyboard-copilot-choose-app-description = Copilot-tasten opnar appen du vel.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Arbeidsområde
 settings-shortcuts-category-screenshots = Skjermbilete
 settings-shortcuts-category-media = Media
 settings-shortcuts-reset = Tilbakestill til standard
-settings-shortcuts-apps = Appsnarvegar
-settings-shortcuts-apps-description = Snarvegar som appar har bede om, og som fungerer sjølv når appen ikkje er i framgrunnen
 settings-shortcuts-no-match = Ingen snarvegar passar til «{ $query }»
-settings-shortcuts-change = Endre snarvegen for { $name }
 settings-shortcuts-or = eller
 settings-shortcuts-not-set = Ikkje sett
 settings-shortcuts-press-keys = Trykk tastane du vil bruke
 settings-shortcuts-needs-modifier = Legg til Ctrl, Alt eller Super, så snarvegen ikkje kjem i vegen når du skriv.
 settings-shortcuts-record-description = Trykk den nye snarvegen. Tilbaketast slår han av, Esc avbryt.
 settings-shortcuts-record-taken = Denne snarvegen blir alt brukt til «{ $name }». Byter du han ut, blir han slått av der.
-settings-shortcuts-try-another = Prøv ein annan
 settings-shortcuts-replace = Byt ut
 settings-shortcuts-cancel = Avbryt
 settings-shortcuts-custom = Eigne snarvegar
-settings-shortcuts-custom-description = Køyr ein kommando eller opne ein app med ein tastekombinasjon
 settings-shortcuts-untitled = Utan namn
 settings-shortcuts-add = Legg til snarveg
 settings-shortcuts-edit = Rediger snarveg
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Legg til
 
 settings-dictation-title = Diktering
 settings-dictation-not-installed = Diktering er ikkje installert på denne datamaskinen
-settings-dictation-hold = Hald inne { $keys } for å diktere
-settings-dictation-needs-shortcut = Av til diktering har ein snarveg
-settings-dictation-copilot-key = Copilot-tasten
 settings-dictation-shortcut = Snarveg
-settings-dictation-shortcut-own = Min eigen snarveg
 settings-dictation-shortcut-another = Ein annan snarveg…
 settings-dictation-shortcut-off = Av
 settings-dictation-language = Språk
-settings-dictation-language-automatic = Automatisk
 settings-dictation-language-automatic-current = Automatisk ({ $language })
-settings-dictation-language-description = Automatisk følgjer tastaturoppsettet du skriv med
 settings-dictation-language-unavailable = { $language } er ikkje tilgjengeleg på denne datamaskinen
 settings-dictation-engine = Talegjenkjenning
 settings-dictation-engine-automatic = Automatisk
-settings-dictation-engine-description = { $engine } kjenner att { $language }
-settings-dictation-engine-graphics-card = { $engine } kjenner att { $language } på grafikkortet
 settings-dictation-models = Talemodellar
 settings-dictation-credits = Opphav
 settings-dictation-credit = { $credit }. Lisensiert under { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Peikarfart
 settings-mouse-slower = Saktare
 settings-mouse-faster = Raskare
 settings-mouse-acceleration = Museakselerasjon
-settings-mouse-acceleration-description = Peikaren flyttar seg lenger når du flyttar musa raskt
 settings-mouse-natural-scrolling = Naturleg rulling
-settings-mouse-natural-scrolling-description = Rulling flyttar innhaldet i staden for visinga
 settings-mouse-touchpad = Styreplate
-settings-mouse-touchpad-speed = Peikarfart for styreplata
 settings-mouse-touchpad-scroll-speed = Rullefart
-settings-mouse-touchpad-scroll-speed-label = Rullefart for styreplata
 settings-mouse-touchpad-tap = Trykk lett for å klikke
-settings-mouse-touchpad-natural-scrolling = Naturleg rulling på styreplata
-settings-mouse-touchpad-natural-scrolling-description = Innhaldet flyttar seg same veg som fingrane
 settings-mouse-touchpad-scroll-with = Rull med
 settings-mouse-touchpad-two-fingers = To fingrar
 settings-mouse-touchpad-scroll-edge = Kanten
 settings-mouse-touchpad-secondary-click = Sekundærklikk
 settings-mouse-touchpad-click-corner = Hjørnet
 settings-mouse-touchpad-disable-typing = Slå av medan du skriv
-settings-mouse-touchpad-disable-typing-description = Så peikaren ikkje hoppar medan du skriv

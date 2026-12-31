@@ -286,7 +286,6 @@ settings-bluetooth-details = Enhedsoplysninger
 settings-bluetooth-connected = Forbundet
 settings-bluetooth-connected-battery = Forbundet · batteri { $battery }
 settings-bluetooth-connecting = Opretter forbindelse
-settings-bluetooth-disconnecting = Afbryder
 settings-bluetooth-pairing = Parrer
 settings-bluetooth-forget-confirm = Vil du glemme »{ $name }«?
     .description = Du skal parre den igen for at bruge den med denne computer.

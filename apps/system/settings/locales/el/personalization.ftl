@@ -70,12 +70,10 @@ settings-board = Πίνακας
 settings-board-description = Πατήστε δύο φορές Super ή σύρετε προς τα πάνω με τέσσερα δάχτυλα για να απλώσετε τα παράθυρα του χώρου εργασίας δίπλα δίπλα
 settings-see-through = Διαφανή παράθυρα
 settings-see-through-description = Η επιφάνεια εργασίας φαίνεται μέσα από τα παράθυρα αυτών των εφαρμογών. Μπορείτε επίσης να το ενεργοποιήσετε από το μενού της γραμμής τίτλου ενός παραθύρου.
-settings-see-through-app = Διαφανές { $app }
 settings-see-through-add = Προσθήκη εφαρμογής
 settings-see-through-add-title = Διαφανής εφαρμογή
 settings-see-through-amount = Πόσο διαφανή
 settings-see-through-text = Συμπαγές κείμενο
-settings-see-through-text-description = Μόνο το φόντο του παραθύρου γίνεται διαφανές
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Πλήρης
 settings-accessibility-motion-reduced = Μειωμένη
 settings-accessibility-motion-off = Ανενεργή
 settings-accessibility-cursor-size = Μέγεθος δρομέα
-settings-accessibility-typing = Πληκτρολόγηση
 settings-accessibility-osk = Πληκτρολόγιο οθόνης
 settings-accessibility-typing-assist = Βοήθεια πληκτρολόγησης
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Ανενεργή
-    [one] { $count } ενεργή
-   *[other] { $count } ενεργές
-}
 settings-accessibility-sticky-keys = Κολλώδη πλήκτρα
 settings-accessibility-slow-keys = Αργά πλήκτρα
-settings-accessibility-slow-keys-delay = Καθυστέρηση αργών πλήκτρων
 settings-accessibility-bounce-keys = Πλήκτρα αναπήδησης
-settings-accessibility-bounce-keys-delay = Καθυστέρηση πλήκτρων αναπήδησης
 settings-accessibility-pointing = Κατάδειξη
 settings-accessibility-mouse-keys = Πλήκτρα ποντικιού
 settings-accessibility-dwell = Κλικ με παραμονή του δείκτη

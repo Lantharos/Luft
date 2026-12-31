@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Espelhar telas
-settings-display-mirror-description = Mostra a mesma imagem em todas as telas
 settings-display-mirrored = Telas espelhadas
-settings-display-apply-failed = Estas configurações não funcionaram. Tente outra combinação.
 settings-display-reset = Redefinir
 settings-display-apply = Aplicar
 settings-display-arrangement-main = { $name }, tela principal
 settings-display-use = Usar esta tela
 settings-display-main = Tela principal
-settings-display-main-description = A barra de tarefas e as novas janelas aparecem aqui
 settings-display-resolution-title = Resolução
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Taxa de atualização
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Barra de tarefas touch
-settings-display-touch-taskbar-description = Mostra nesta tela uma barra de tarefas no tamanho de dedos e canetas
 settings-display-variable-refresh = Taxa de atualização variável
 settings-display-variable-refresh-description = Faz a tela acompanhar a taxa de quadros de jogos em tela cheia para movimentos mais suaves
 settings-display-variable-refresh-off = Desativada
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Intensidade
 
 ## Sound
 
-settings-sound-output-device = Dispositivo de saída
-settings-sound-input-device = Dispositivo de entrada
-settings-sound-output-connection = Conexão de saída
-settings-sound-input-connection = Conexão de entrada
 settings-sound-volume = Volume
 settings-sound-mute = Silenciar { $name }
 settings-sound-unmute = Ativar o som de { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Permitir volume acima de 100%
 settings-sound-louder-description = O som pode distorcer em volumes mais altos
 settings-sound-input-level = Nível de entrada
 settings-sound-apps = Volume dos apps
-settings-sound-apps-playing = { $count ->
-    [one] { $count } app reproduzindo som
-   *[other] { $count } apps reproduzindo som
-}
 settings-sound-app-output = Saída de { $app }
 settings-sound-profiles = Perfis de dispositivo
-settings-sound-profiles-description = Como cada dispositivo de som é usado, como estéreo ou surround
-settings-sound-profile-label = Uso de { $device }
-settings-sound-profile-off = Desativado
 
 ## System sounds
 
 settings-sound-system = Sons do sistema
-settings-sound-system-description = Sons de notificações, dispositivos e outros eventos
-settings-sound-system-volume = Volume dos sons do sistema
 settings-sound-kind-notifications = Notificações
     .description = Silenciados durante o Não perturbe, jogos e compartilhamento de tela
     .preview = Tocar o som de notificação
@@ -203,7 +186,6 @@ settings-power-backlight-high = Alta
 
 settings-power-screen-off = Desligar a tela após
 settings-power-dim = Escurecer quando inativo
-settings-power-dim-description = Reduz o brilho pouco antes de a tela desligar
 settings-power-suspend-plugged-in = Suspender quando conectado
 settings-power-suspend-inactive = Suspender quando inativo
 settings-power-suspend-battery = Suspender ao usar bateria
@@ -215,7 +197,6 @@ settings-power-button-nothing = Não fazer nada
 ## Keyboard
 
 settings-keyboard-sources = Fontes de entrada
-settings-keyboard-sources-description = A primeira é usada por padrão. Alterne entre elas enquanto digita.
 settings-keyboard-source-edit = Editar no Keyboards
 settings-keyboard-source-up = Mover para cima
 settings-keyboard-source-down = Mover para baixo
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Abrir o Keyboards
 settings-keyboard-own-open-description = Edite os layouts e métodos de entrada que você criou
 settings-keyboard-switch-source = Alternar fonte de entrada
 settings-keyboard-add-source = Adicionar uma fonte de entrada
-settings-keyboard-add-source-search = Pesquisar idiomas, layouts e métodos de entrada
-settings-keyboard-input-method = Método de entrada
-settings-keyboard-add-source-no-match = Nada corresponde a “{ $query }”
-settings-keyboard-cancel = Cancelar
-settings-keyboard-add = Adicionar
 settings-keyboard-typing = Digitação
 settings-keyboard-repeat = Repetição de teclas
-settings-keyboard-repeat-description = Manter uma tecla pressionada digita o caractere várias vezes
 settings-keyboard-repeat-delay = Atraso antes de repetir
-settings-keyboard-repeat-delay-shorter = Menor
-settings-keyboard-repeat-delay-longer = Maior
 settings-keyboard-repeat-speed = Velocidade de repetição
-settings-keyboard-repeat-speed-slower = Mais lenta
-settings-keyboard-repeat-speed-faster = Mais rápida
 settings-keyboard-caps-lock = Tecla Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Trocar com Esc
 settings-keyboard-caps-lock-nothing = Nada
-settings-keyboard-caps-lock-custom = Personalizado
 settings-keyboard-lock-notices = Mostrar Caps Lock e Num Lock
-settings-keyboard-lock-notices-description = Mostra um aviso rápido na tela quando um deles é ativado ou desativado
 settings-keyboard-dictation-on = Ativado
 settings-keyboard-dictation-off = Desativado
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Ao pressionar
 settings-keyboard-copilot-open-app = Abrir um app
 settings-keyboard-copilot-nothing = Nada
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = Nenhum app escolhido
-settings-keyboard-copilot-change = Alterar
-settings-keyboard-copilot-choose = Escolher
 settings-keyboard-copilot-hold = Segurar para ditar
-settings-keyboard-copilot-hold-description = Segure a tecla e fale para digitar o que você diz
-settings-keyboard-copilot-hold-off = Funciona quando o ditado está ativado
-settings-keyboard-copilot-choose-app = Escolher um app
-settings-keyboard-copilot-choose-app-description = A tecla Copilot abre este app.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Espaços de trabalho
 settings-shortcuts-category-screenshots = Capturas de tela
 settings-shortcuts-category-media = Mídia
 settings-shortcuts-reset = Restaurar padrão
-settings-shortcuts-apps = Atalhos de apps
-settings-shortcuts-apps-description = Atalhos que os apps pediram e que funcionam mesmo quando o app não está em primeiro plano
 settings-shortcuts-no-match = Nenhum atalho corresponde a “{ $query }”
-settings-shortcuts-change = Alterar atalho de { $name }
 settings-shortcuts-or = ou
 settings-shortcuts-not-set = Não definido
 settings-shortcuts-press-keys = Pressione as teclas que você quer usar
 settings-shortcuts-needs-modifier = Inclua Ctrl, Alt ou Super para que o atalho não atrapalhe a digitação.
 settings-shortcuts-record-description = Pressione o novo atalho. Backspace desativa, Esc cancela.
 settings-shortcuts-record-taken = Este atalho já é usado para “{ $name }”. Se você substituir, ele será desativado lá.
-settings-shortcuts-try-another = Tentar outro
 settings-shortcuts-replace = Substituir
 settings-shortcuts-cancel = Cancelar
 settings-shortcuts-custom = Atalhos personalizados
-settings-shortcuts-custom-description = Execute um comando ou abra um app com uma combinação de teclas
 settings-shortcuts-untitled = Sem nome
 settings-shortcuts-add = Adicionar atalho
 settings-shortcuts-edit = Editar atalho
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Adicionar
 
 settings-dictation-title = Ditado
 settings-dictation-not-installed = O ditado não está instalado neste computador
-settings-dictation-hold = Segure { $keys } para ditar
-settings-dictation-needs-shortcut = Desativado até ter um atalho
-settings-dictation-copilot-key = a tecla Copilot
 settings-dictation-shortcut = Atalho
-settings-dictation-shortcut-own = Meu próprio atalho
 settings-dictation-shortcut-another = Outro atalho…
 settings-dictation-shortcut-off = Desativado
 settings-dictation-language = Idioma
-settings-dictation-language-automatic = Automático
 settings-dictation-language-automatic-current = Automático ({ $language })
-settings-dictation-language-description = No modo automático, segue o layout de teclado que você usa para digitar
 settings-dictation-language-unavailable = { $language } não está disponível neste computador
 settings-dictation-engine = Reconhecimento de fala
 settings-dictation-engine-automatic = Automático
-settings-dictation-engine-description = { $engine } reconhece { $language }
-settings-dictation-engine-graphics-card = { $engine } reconhece { $language } na placa de vídeo
 settings-dictation-models = Modelos de fala
 settings-dictation-credits = Créditos
 settings-dictation-credit = { $credit }. Licenciado sob { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Velocidade do ponteiro
 settings-mouse-slower = Mais lenta
 settings-mouse-faster = Mais rápida
 settings-mouse-acceleration = Aceleração do mouse
-settings-mouse-acceleration-description = O ponteiro vai mais longe quando você move o mouse rapidamente
 settings-mouse-natural-scrolling = Rolagem natural
-settings-mouse-natural-scrolling-description = A rolagem move o conteúdo em vez da visualização
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Velocidade do ponteiro no touchpad
 settings-mouse-touchpad-scroll-speed = Velocidade de rolagem
-settings-mouse-touchpad-scroll-speed-label = Velocidade de rolagem do touchpad
 settings-mouse-touchpad-tap = Tocar para clicar
-settings-mouse-touchpad-natural-scrolling = Rolagem natural do touchpad
-settings-mouse-touchpad-natural-scrolling-description = O conteúdo se move na mesma direção dos dedos
 settings-mouse-touchpad-scroll-with = Rolar com
 settings-mouse-touchpad-two-fingers = Dois dedos
 settings-mouse-touchpad-scroll-edge = Borda
 settings-mouse-touchpad-secondary-click = Clique secundário
 settings-mouse-touchpad-click-corner = Canto
 settings-mouse-touchpad-disable-typing = Desativar ao digitar
-settings-mouse-touchpad-disable-typing-description = Para o ponteiro não pular enquanto você digita

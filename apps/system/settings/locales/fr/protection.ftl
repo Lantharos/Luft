@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annuler
-settings-protection-close = Fermer
 settings-protection-restart = Redémarrer
 settings-protection-remove = Supprimer
 settings-protection-turn-on = Activer
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Extinction de l’écran
 settings-privacy-screen-off-never = Jamais
 settings-privacy-lock-when-off = Verrouiller l’écran quand il s’éteint
 settings-privacy-lock-after = Verrouiller après
-settings-privacy-lock-after-hint = Délai après l’extinction de l’écran
 settings-privacy-lock-immediately = Immédiatement
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Accès des applications
-settings-privacy-location-services = Services de localisation
-settings-privacy-location-services-hint = Permet aux applications de savoir où vous êtes, pour les cartes, la météo et les fuseaux horaires
 settings-privacy-camera-allow = Autoriser les applications à utiliser la caméra
 settings-privacy-microphone-allow = Autoriser les applications à utiliser le microphone
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Historique des fichiers
 settings-privacy-remember-files = Mémoriser les fichiers récents
 settings-privacy-keep-history = Conserver l’historique
 settings-privacy-keep-forever = Toujours
-settings-privacy-clear-history = Effacer l’historique
 settings-privacy-clear = Effacer
 settings-privacy-clear-title = Effacer l’historique des fichiers ?
 settings-privacy-clear-description = Les applications n’afficheront plus les fichiers ouverts récemment. Les fichiers eux-mêmes restent où ils sont.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Les applications n’afficheront plus les f
 settings-privacy-cleanup = Corbeille et fichiers temporaires
 settings-privacy-empty-trash = Vider la Corbeille automatiquement
 settings-privacy-delete-temp = Supprimer automatiquement les fichiers temporaires
-settings-privacy-delete-temp-hint = Vos fichiers des dossiers temporaires qui n’ont pas servi récemment
 settings-privacy-delete-after = Supprimer après
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Protections
 settings-security-protected = Votre appareil est protégé
 settings-security-could-be-safer = Votre appareil pourrait être mieux protégé
 settings-security-not-encrypted-description = Son disque n’est pas chiffré, donc quiconque le retire peut lire vos fichiers.
-settings-security-firmware-ready-description = Des mises à jour du micrologiciel de votre matériel sont prêtes dans Mises à jour.
 settings-security-encrypted-secure-boot = Votre disque est chiffré et Secure Boot vérifie son démarrage.
 settings-security-encrypted = Votre disque est chiffré.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Seuls des logiciels de confiance peuvent démarrer cet ordinateur
 settings-security-chip = Puce de sécurité
 settings-security-chip-description = Protège les clés et vérifie comment cet ordinateur a démarré
-settings-firmware-updates-ready = Des mises à jour du micrologiciel sont prêtes
-settings-firmware-updates-count = { $count ->
-    [one] { $count } mise à jour de votre matériel dans Mises à jour
-   *[other] { $count } mises à jour de votre matériel dans Mises à jour
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Démarrage signé
-settings-security-signed-startup-on = Le menu de démarrage et le système sont signés pour cet ordinateur
 settings-security-signed-startup-purpose = Seuls les logiciels signés pour cet ordinateur peuvent le démarrer
-settings-security-signed-startup-restart = Pris en compte après le redémarrage
 settings-security-try-again = Réessayer
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Les jeux peuvent vérifier comm
 settings-security-key-steps-remove = Supprimer les clés au redémarrage
 settings-security-key-steps-remove-description = Après le redémarrage, un écran bleu propose de supprimer des clés. Il n’attend que 10 secondes : appuyez sur une touche dès qu’il apparaît.
 settings-security-key-enter = Entrée
-settings-security-key-code = Code { $code }
 settings-security-key-steps-remove-missed = Si vous le manquez, l’ordinateur démarre normalement et vous pourrez réessayer ici.
 settings-security-later = Plus tard
 settings-security-restart-now = Redémarrer maintenant
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Chiffrement de l’appareil
-settings-encryption-not-encrypted = Désactivé
 settings-encryption-starts-differently = Cet ordinateur démarre différemment
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Autres lecteurs
-settings-encryption-drives-hint = Chiffrez d’autres lecteurs et clés USB dans Disques
 settings-encryption-drive-encrypting = Chiffrement d’un lecteur, terminé à { $percent }
 settings-encryption-drive-encrypting-paused = Chiffrement d’un lecteur, en pause à { $percent }
 settings-encryption-drive-decrypting = Déchiffrement d’un lecteur, terminé à { $percent }

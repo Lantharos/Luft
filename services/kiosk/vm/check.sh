@@ -66,8 +66,8 @@ kiosk_runs_only_its_app() {
   eventually "the kiosk runs its app" runs kiosk /usr/lib/sabine/org.example.Signage/run
   eventually "the kiosk can't run other apps" refused kiosk /usr/lib/sabine/org.example.Other/run
   refused kiosk /usr/lib/sabine/com.lantharos.terminal/terminal || fail "the kiosk can run Terminal"
-  refused kiosk /usr/lib/sabine/com.lantharos.settings/settings || fail "the kiosk can run Settings"
-  refused kiosk /usr/lib/sabine/com.lantharos.rover/rover || fail "the kiosk can run Rover"
+  refused kiosk /usr/lib/luft/apps/com.lantharos.settings/settings || fail "the kiosk can run Settings"
+  refused kiosk /usr/lib/luft/apps/com.lantharos.rover/rover || fail "the kiosk can run Rover"
   refused kiosk "$flatpak" || fail "the kiosk can run a Flatpak it isn't allowed"
   runs kiosk /usr/bin/true || fail "the kiosk can't run what its session needs"
   say "ok: the kiosk runs its app and what its session needs, nothing else"
@@ -82,8 +82,8 @@ one_app_runs_only_its_apps() {
   refused desk /usr/lib/sabine/org.example.Other/run || fail "a one-app account runs another app"
   refused desk "$own/org.example.Store/install/run" || fail "a one-app account runs another store app it installed"
   refused desk /usr/lib/sabine/com.lantharos.terminal/terminal || fail "a one-app account can run Terminal"
-  allowed desk /usr/lib/sabine/com.lantharos.rover/rover || fail "a one-app account choosing files in Documents can't run Rover's chooser"
-  allowed desk /usr/lib/sabine/com.lantharos.settings/settings --version || fail "a one-app account can't run Settings"
+  allowed desk /usr/lib/luft/apps/com.lantharos.rover/rover || fail "a one-app account choosing files in Documents can't run Rover's chooser"
+  allowed desk /usr/lib/luft/apps/com.lantharos.settings/settings --version || fail "a one-app account can't run Settings"
   refused desk "$flatpak" || fail "a one-app account runs a Flatpak it isn't allowed"
   signed_in desk unshare --map-auto --setuid 1 /usr/lib/sabine/org.example.Pos/run || fail "a one-app account can't run its app under another user ID"
   ! signed_in desk unshare --map-auto --setuid 1 /usr/lib/sabine/org.example.Other/run 2> /dev/null || fail "a one-app account runs another app under another user ID"

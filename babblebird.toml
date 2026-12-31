@@ -46,7 +46,7 @@ files = [
   "apps/system/settings/desktop/locales/{lang}/desktop.ftl",
   "packages/web/settings-pages/locales/{lang}/pages.ftl",
 ]
-icon = "apps/system/settings/public/favicon.svg"
+icon = "apps/system/settings/data/com.lantharos.settings.svg"
 
 [[areas]]
 name = "Settings: Connections"

@@ -7,14 +7,11 @@ rover-closing-keep = Keep open
 
 ## Compress
 
-# The variable is the name of the one file or folder being compressed.
-rover-compress-title-one = Compress “{ $name }”
 rover-compress-title = { $count ->
     [one] Compress { $count } item
    *[other] Compress { $count } items
 }
 rover-compress-name = Archive name
-rover-compress-format = Format
 rover-compress-zip-hint = Opens on any computer.
 rover-compress-tar-hint = Smaller and faster, for Linux and Unix
 # A button that makes the archive.
@@ -37,9 +34,6 @@ rover-conflict-moving = Being moved
 rover-conflict-copying = Being copied
 # The variable is the name of the folder the item is in.
 rover-conflict-in = In { $folder }
-rover-conflict-size = Size
-# Label for when the item was last changed.
-rover-conflict-modified = Modified
 rover-conflict-modified-unknown = Unknown
 rover-conflict-apply-to-all = Do this for every conflict
 # Stops the whole copy or move.
@@ -57,10 +51,8 @@ rover-look-title = { $count ->
     [one] Icon for { $count } folder
    *[other] Icon for { $count } folders
 }
-rover-look-color = Color
 # The folder's usual color, with no color chosen.
 rover-look-color-default = Default
-rover-look-icon = Icon
 rover-look-reset = Reset
 rover-look-save = Save
 
@@ -80,10 +72,6 @@ rover-ask-remember = Remember password
 
 rover-connect-title = Connect to server
 rover-connect-address = Server address
-rover-connect-address-example = sftp://example.com or smb://server/share
-# The variable is the name of a protocol, such as "SFTP".
-rover-connect-protocol = Connects with { $protocol }
-rover-connect-protocols = SFTP, Windows shares (SMB), FTP, WebDAV or NFS
 # Kinds of server to connect to.
 rover-connect-kind-smb = Windows
 rover-connect-kind-ssh = SSH
@@ -94,7 +82,6 @@ rover-connect-keep = Keep in sidebar
 # Servers connected to before.
 rover-connect-recent = Recent
 rover-connect-nearby = On this network
-rover-connect-looking = Looking for servers
 # The variable is a server's address.
 rover-connect-forget = Forget { $address }
 rover-connect = Connect
@@ -429,22 +416,18 @@ rover-decrypt-title = { $count ->
 
 rover-change-lock-title = Password and keys for { $name }
 rover-change-password-set = Password
-rover-change-password-none = No password
 rover-change-password = Change password
 rover-change-password-add = Add password
-rover-change-password-remove = Remove
 rover-change-save = Save
 
 ## Sharing encrypted
 
 rover-share-title = Share { $name } encrypted
-rover-share-with = Lock with
 rover-share-password = A password
 rover-share-person = Their key
 rover-share-person-field = Their age key
 rover-share-my-key = Your key
 rover-share-save = Save copy
-rover-share-saved = Encrypted copy saved
 rover-my-key-title = Your encryption key
 rover-my-key-description = People use it to encrypt files for you.
 rover-my-key-copy = Copy

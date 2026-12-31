@@ -29,9 +29,9 @@ pub fn run() -> Result<(), adler::Error> {
         return Ok(());
     };
     let id = if preview {
-        "com.lantharos.schelf.adler.preview"
+        "com.lantharos.schelf.preview"
     } else {
-        "com.lantharos.schelf.adler"
+        "com.lantharos.schelf"
     };
     let app = Application::new(Some(id), ApplicationFlags::HANDLES_COMMAND_LINE);
     let main = Main::default();
@@ -89,7 +89,7 @@ fn open(
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned(),
-            app_id: "com.lantharos.schelf.adler.parcel".into(),
+            app_id: "com.lantharos.schelf.parcel".into(),
             tag: None,
         });
         let size = if installer.is_some() {

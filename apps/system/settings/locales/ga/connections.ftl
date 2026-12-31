@@ -295,7 +295,6 @@ settings-bluetooth-details = Sonraí an ghléis
 settings-bluetooth-connected = Ceangailte
 settings-bluetooth-connected-battery = Ceangailte · ceallra { $battery }
 settings-bluetooth-connecting = Ag ceangal
-settings-bluetooth-disconnecting = Ag dícheangal
 settings-bluetooth-pairing = Ag péireáil
 settings-bluetooth-forget-confirm = Bain “{ $name }”?
     .description = Beidh ort é a phéireáil arís chun é a úsáid leis an ríomhaire seo.

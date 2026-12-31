@@ -1,19 +1,13 @@
 ## Shared by the pages for people who publish on schelf.store
 
-developer-cancel = Cancel
-developer-done = Done
 developer-try-again = Try again
-# Button that opens a list, such as the people on a channel or every check that passed
-developer-show = Show
 # Button that opens the dialog for inviting someone
 developer-invite = Invite…
 # Button that sends an invitation
 developer-invite-send = Invite
-developer-invite-someone = Invite someone
 developer-nothing-yet = Nothing yet
 developer-not-proven = Not proven yet
 developer-copy-link = Copy the link
-developer-copied = Copied
 developer-offline-cached = Offline, showing what { -schelf } read last
 developer-problem-offline = You're offline, or schelf.store couldn't be reached.
 developer-problem-signed-out = Your schelf.store sign-in ended.
@@ -171,7 +165,6 @@ developer-overview-privacy-facts = { $telemetry ->
 ## A project's releases
 
 developer-releases-every-channel = Every channel
-developer-releases-channel = Channel
 # $channel is the channel's name and $date when it was published; $promoted is yes when it was offered on this channel after another
 developer-releases-facts = { $promoted ->
     [yes] { $channel } · { $date } · promoted
@@ -236,8 +229,6 @@ developer-channels-facts = { $gradual ->
     [yes] , ended into { $endedInto }
    *[no] {""}
 }
-developer-channels-people = People
-developer-channels-where = Channels are set under [channels] in schelf.toml.
 
 ## People on an invite-only channel
 
@@ -249,14 +240,6 @@ developer-people-tokens = Download tokens
 developer-people-last-used = Last used { $date }
 developer-people-not-used = Not used yet
 developer-people-revoke = Revoke
-# $name is the download token's name
-developer-people-revoke-title = Revoke { $name }?
-developer-people-revoke-description = Anything using it stops getting this channel.
-developer-people-revoked = { $name } no longer works
-# $name is the invited person's email
-developer-people-remove-title = Remove { $name }?
-developer-people-remove-description = They keep what they installed and go back to public releases.
-developer-people-removed = { $name } can't download it any more
 # $channel is the channel's name
 developer-people-invite-title = Invite to { $channel }
 developer-people-invite-description = You approve it in your browser first.
@@ -303,8 +286,6 @@ developer-role-developer = Developer
 developer-members-role = Role
 # $email is the member's email and $date when they joined
 developer-members-since = { $email } · since { $date }
-# $name is the member's name
-developer-members-more = More for { $name }
 # $role is admin or developer
 developer-members-make = { $role ->
     [admin] Make admin
@@ -316,7 +297,6 @@ developer-members-make-approval = { $role ->
 }
 developer-members-remove = Remove
 developer-members-remove-approval = Remove { $name }
-developer-members-invited = Invited
 # $role is the role they're invited as, $date when the invitation ends, $by who sent it
 developer-members-invite-facts = { $role }, until { $date }
 developer-members-invite-facts-by = { $role }, until { $date }, from { $by }
@@ -324,7 +304,6 @@ developer-members-take-back = Take back
 # $who is the invited person's email or GitHub username
 developer-members-take-back-title = Take back { $who }'s invitation?
 developer-members-take-back-description = The link in their email stops working.
-developer-members-taken-back = Took back { $who }'s invitation
 # $publisher is the publisher's name
 developer-members-invite-title = Invite to { $publisher }
 developer-members-who = Email or GitHub username
@@ -369,8 +348,6 @@ developer-verification-proven = Proven
 ## A release
 
 developer-release-why-review = Why it went to review
-# $check is a check's name and $summary what it found
-developer-release-reason = { $check }: { $summary }
 # $decision is what the reviewer decided, such as approved
 developer-release-reviewed = Reviewed: { $decision }
 developer-release-waiting = Waiting for a reviewer
@@ -378,7 +355,6 @@ developer-release-waiting = Waiting for a reviewer
 developer-release-on = On { $channel }
 # $date is when it was published and $by who approved it
 developer-release-published-approved = Published { $date }, approved by { $by }
-developer-release-offer-other = Offer on another channel…
 developer-release-built = Built on GitHub Actions
 developer-release-by-hand = Uploaded by hand
 # $commit is the short commit hash it was built from
@@ -399,7 +375,6 @@ developer-release-file-part = { $part } for { $platform } · { $size }
 ## A release's checks
 
 developer-checks-title = Checks
-developer-checks-details = Details
 # $count is how many checks passed besides the ones shown
 developer-checks-more-passed = { $count ->
     [one] { $count } more passed
@@ -425,7 +400,6 @@ developer-fix-licence = Add an open licence as a LICENSE file.
 
 developer-rollout-resume = Resume
 developer-rollout-pause = Pause
-developer-rollout-resumed = Rollout resumed
 developer-rollout-set = Set percentage…
 developer-rollout-everyone-button = Release to everyone
 developer-rollout-progress = Rollout
@@ -434,21 +408,9 @@ developer-rollout-roll-back-to = Roll back to { $version }
 # $version is the version being rolled out
 developer-rollout-stops = Stops { $version } for everyone
 developer-rollout-roll-back = Roll back
-# $percent is already formatted, such as 40%
-developer-rollout-reaches = { $version } reaches { $percent } of people
 developer-rollout-everyone-title = Release { $version } to everyone?
 developer-rollout-everyone-description = Everyone gets it with their next check.
-developer-rollout-out = { $version } is out for everyone
 developer-rollout-dialog-title = Set the rollout
 developer-rollout-dialog-description = It rises a step a day until you pause it.
 developer-rollout-percentage = Rollout percentage
-developer-rollout-set-to = Set to { $percent }
 
-## Offering a release on another channel
-
-# $version is the release's version
-developer-promote-title = Offer { $version } on another channel
-developer-promote-channel = Channel
-developer-promote-offer = Offer it
-# $channel is the channel it's now offered on too
-developer-promote-done = { $version } is on { $channel } too

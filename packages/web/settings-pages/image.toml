@@ -1,0 +1,4 @@
+part = "native"
+
+[generated]
+"/usr/share/luft/settings-pages/" = "install.ts"

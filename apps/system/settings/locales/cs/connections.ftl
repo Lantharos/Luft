@@ -292,7 +292,6 @@ settings-bluetooth-details = Podrobnosti o zařízení
 settings-bluetooth-connected = Připojeno
 settings-bluetooth-connected-battery = Připojeno · baterie { $battery }
 settings-bluetooth-connecting = Připojování
-settings-bluetooth-disconnecting = Odpojování
 settings-bluetooth-pairing = Párování
 settings-bluetooth-forget-confirm = Zapomenout zařízení „{ $name }“?
     .description = Abyste ho mohli s tímto počítačem znovu používat, budete ho muset znovu spárovat.

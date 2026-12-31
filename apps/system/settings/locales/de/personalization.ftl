@@ -70,12 +70,10 @@ settings-board = Board
 settings-board-description = Zweimal Super drücken oder mit vier Fingern nach oben wischen, um die Fenster eines Arbeitsbereichs nebeneinander anzuordnen
 settings-see-through = Durchscheinende Fenster
 settings-see-through-description = Lässt den Schreibtisch durch die Fenster dieser Apps scheinen. Lässt sich auch im Menü der Titelleiste eines Fensters einschalten.
-settings-see-through-app = { $app } durchscheinend
 settings-see-through-add = App hinzufügen
 settings-see-through-add-title = App durchscheinend machen
 settings-see-through-amount = Wie durchscheinend
 settings-see-through-text = Text deckend lassen
-settings-see-through-text-description = Nur der Hintergrund des Fensters scheint durch
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Voll
 settings-accessibility-motion-reduced = Reduziert
 settings-accessibility-motion-off = Aus
 settings-accessibility-cursor-size = Zeigergröße
-settings-accessibility-typing = Tippen
 settings-accessibility-osk = Bildschirmtastatur
 settings-accessibility-typing-assist = Tipphilfen
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Aus
-    [one] { $count } aktiv
-   *[other] { $count } aktiv
-}
 settings-accessibility-sticky-keys = Einrastfunktion
 settings-accessibility-slow-keys = Anschlagverzögerung
-settings-accessibility-slow-keys-delay = Dauer der Anschlagverzögerung
 settings-accessibility-bounce-keys = Tastenprellunterdrückung
-settings-accessibility-bounce-keys-delay = Dauer der Tastenprellunterdrückung
 settings-accessibility-pointing = Zeigen
 settings-accessibility-mouse-keys = Maustasten
 settings-accessibility-dwell = Klicken durch Verweilen des Zeigers

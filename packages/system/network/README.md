@@ -7,13 +7,8 @@ luft-network.workspace = true
 ```
 
 ```rust
-let window = luft_network::register(window, &events);
+let network = luft_network::subscribe(observer, true).await?;
+luft_network::airplane::set(true).await?;
 ```
 
-`register` adds the `network_*` bridge commands. `network_open` returns a snapshot and starts sending `network.changed` with fresh snapshots and `network.failed` when joining fails; `network_close` stops them.
-
-Svelte apps call these commands through [`@luft/network`](../../web/network), which has the snapshot's types and one function per command:
-
-```ts
-import { join, onChanged, open } from '@luft/network';
-```
+`subscribe` returns a snapshot and keeps telling an `Observer` about changes and failed joins until `close`. `actions` joins, leaves and scans, `profile` edits saved connections, and `vpn`, `firewall` and `certificate` do what they're named for.

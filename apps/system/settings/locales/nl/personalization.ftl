@@ -70,12 +70,10 @@ settings-board = Board
 settings-board-description = Druk twee keer op Super of veeg met vier vingers omhoog om de vensters van een werkblad naast elkaar te leggen
 settings-see-through = Doorschijnende vensters
 settings-see-through-description = Laat het bureaublad door de vensters van deze apps heen schijnen. Je kunt het ook aanzetten via het menu in de titelbalk van een venster.
-settings-see-through-app = { $app } doorschijnend
 settings-see-through-add = App toevoegen
 settings-see-through-add-title = Een app doorschijnend maken
 settings-see-through-amount = Hoe doorschijnend
 settings-see-through-text = Tekst dekkend houden
-settings-see-through-text-description = Alleen de achtergrond van het venster wordt doorschijnend
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Volledig
 settings-accessibility-motion-reduced = Beperkt
 settings-accessibility-motion-off = Uit
 settings-accessibility-cursor-size = Cursorgrootte
-settings-accessibility-typing = Typen
 settings-accessibility-osk = Schermtoetsenbord
 settings-accessibility-typing-assist = Typhulp
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Uit
-    [one] { $count } aan
-   *[other] { $count } aan
-}
 settings-accessibility-sticky-keys = Plaktoetsen
 settings-accessibility-slow-keys = Langzame toetsen
-settings-accessibility-slow-keys-delay = Vertraging langzame toetsen
 settings-accessibility-bounce-keys = Filtertoetsen
-settings-accessibility-bounce-keys-delay = Vertraging filtertoetsen
 settings-accessibility-pointing = Aanwijzen
 settings-accessibility-mouse-keys = Muistoetsen
 settings-accessibility-dwell = Klikken door stil te houden

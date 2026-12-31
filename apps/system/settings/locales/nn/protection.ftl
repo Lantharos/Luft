@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Avbryt
-settings-protection-close = Lukk
 settings-protection-restart = Start på nytt
 settings-protection-remove = Fjern
 settings-protection-turn-on = Slå på
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Skjermen blir slått av
 settings-privacy-screen-off-never = Aldri
 settings-privacy-lock-when-off = Lås skjermen når han blir slått av
 settings-privacy-lock-after = Lås etter
-settings-privacy-lock-after-hint = Kor lenge det skal ventast etter at skjermen er av
 settings-privacy-lock-immediately = Med ein gong
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Apptilgang
-settings-privacy-location-services = Posisjonstenester
-settings-privacy-location-services-hint = Lèt appar finne ut kvar du er, for kart, vêr og tidssoner
 settings-privacy-camera-allow = Tillat appar å bruke kameraet
 settings-privacy-microphone-allow = Tillat appar å bruke mikrofonen
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Filhistorikk
 settings-privacy-remember-files = Hugs nyleg brukte filer
 settings-privacy-keep-history = Behald historikken i
 settings-privacy-keep-forever = For alltid
-settings-privacy-clear-history = Tøm historikken
 settings-privacy-clear = Tøm
 settings-privacy-clear-title = Tømme filhistorikken?
 settings-privacy-clear-description = Appar viser ikkje lenger filene du har opna nyleg. Sjølve filene blir verande der dei er.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Appar viser ikkje lenger filene du har opna
 settings-privacy-cleanup = Papirkorg og mellombelse filer
 settings-privacy-empty-trash = Tøm papirkorga automatisk
 settings-privacy-delete-temp = Slett mellombelse filer automatisk
-settings-privacy-delete-temp-hint = Filene dine i mellombelse mapper som ingenting har brukt i det siste
 settings-privacy-delete-after = Slett etter
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Vern
 settings-security-protected = Eininga di er verna
 settings-security-could-be-safer = Eininga di kunne vore tryggare
 settings-security-not-encrypted-description = Disken er ikkje kryptert, så alle som tek han ut, kan lese filene dine.
-settings-security-firmware-ready-description = Fastvareoppdateringar for maskinvara di er klare under Oppdateringar.
 settings-security-encrypted-secure-boot = Disken din er kryptert, og Secure Boot kontrollerer korleis datamaskinen startar.
 settings-security-encrypted = Disken din er kryptert.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Berre klarert programvare kan starte denne datamaskinen
 settings-security-chip = Tryggleiksbrikke
 settings-security-chip-description = Held nøklar trygge og kontrollerer korleis denne datamaskinen starta
-settings-firmware-updates-ready = Fastvareoppdateringar er klare
-settings-firmware-updates-count = { $count ->
-    [one] { $count } oppdatering for maskinvara di under Oppdateringar
-   *[other] { $count } oppdateringar for maskinvara di under Oppdateringar
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Signert oppstart
-settings-security-signed-startup-on = Oppstartsmenyen og systemet er signerte for denne datamaskinen
 settings-security-signed-startup-purpose = Lèt berre programvare som er signert for denne datamaskinen, starte han
-settings-security-signed-startup-restart = Blir teken i bruk når du har starta på nytt
 settings-security-try-again = Prøv igjen
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Spel kan kontrollere korleis de
 settings-security-key-steps-remove = Fjern nøklane når du startar på nytt
 settings-security-key-steps-remove-description = Når du har starta på nytt, spør ein blå skjerm om å fjerne nøklar. Han ventar berre i 10 sekund, så trykk på ein tast med ein gong han dukkar opp.
 settings-security-key-enter = Enter
-settings-security-key-code = Kode { $code }
 settings-security-key-steps-remove-missed = Om du ikkje rekk det, startar datamaskinen som vanleg, og du kan prøve igjen her.
 settings-security-later = Seinare
 settings-security-restart-now = Start på nytt no
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Einingskryptering
-settings-encryption-not-encrypted = Av
 settings-encryption-starts-differently = Denne datamaskinen startar annleis no
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Andre stasjonar
-settings-encryption-drives-hint = Krypter andre stasjonar og minnepinnar i Diskar
 settings-encryption-drive-encrypting = Krypterer ein stasjon, { $percent } ferdig
 settings-encryption-drive-encrypting-paused = Krypterer ein stasjon, sett på pause ved { $percent }
 settings-encryption-drive-decrypting = Dekrypterer ein stasjon, { $percent } ferdig

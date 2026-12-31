@@ -70,12 +70,10 @@ settings-board = Lavagna
 settings-board-description = Premi Super due volte o scorri verso l’alto con quattro dita per affiancare le finestre dell’area di lavoro
 settings-see-through = Finestre traslucide
 settings-see-through-description = Lascia intravedere la scrivania attraverso le finestre di queste app. Puoi attivarlo anche dal menu della barra del titolo di una finestra.
-settings-see-through-app = { $app } traslucida
 settings-see-through-add = Aggiungi un’app
 settings-see-through-add-title = Rendi traslucida un’app
 settings-see-through-amount = Quanto traslucide
 settings-see-through-text = Mantieni il testo pieno
-settings-see-through-text-description = Diventa traslucido solo lo sfondo della finestra
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Completo
 settings-accessibility-motion-reduced = Ridotto
 settings-accessibility-motion-off = Disattivato
 settings-accessibility-cursor-size = Dimensione del cursore
-settings-accessibility-typing = Digitazione
 settings-accessibility-osk = Tastiera su schermo
 settings-accessibility-typing-assist = Assistenza alla digitazione
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Disattivata
-    [one] { $count } attiva
-   *[other] { $count } attive
-}
 settings-accessibility-sticky-keys = Tasti permanenti
 settings-accessibility-slow-keys = Tasti lenti
-settings-accessibility-slow-keys-delay = Ritardo dei tasti lenti
 settings-accessibility-bounce-keys = Tasti filtro
-settings-accessibility-bounce-keys-delay = Ritardo dei tasti filtro
 settings-accessibility-pointing = Puntamento
 settings-accessibility-mouse-keys = Tasti del mouse
 settings-accessibility-dwell = Fai clic fermando il puntatore

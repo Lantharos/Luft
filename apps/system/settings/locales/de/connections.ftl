@@ -286,7 +286,6 @@ settings-bluetooth-details = Gerätedetails
 settings-bluetooth-connected = Verbunden
 settings-bluetooth-connected-battery = Verbunden · Akku { $battery }
 settings-bluetooth-connecting = Wird verbunden
-settings-bluetooth-disconnecting = Wird getrennt
 settings-bluetooth-pairing = Wird gekoppelt
 settings-bluetooth-forget-confirm = „{ $name }“ entfernen?
     .description = Du musst es erneut koppeln, um es mit diesem Computer zu verwenden.

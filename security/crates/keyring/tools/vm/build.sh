@@ -7,7 +7,7 @@ luft="$(cd "$keyring/../../.." && pwd)"
 source "$luft/os/vm/check.sh" "${KEYRING_VM:-$luft/target/vm/keyring}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 base="${LUFT_SYSTEM:-$image_name-system:45}"
-settings=/usr/lib/sabine/com.lantharos.settings/settings
+settings=/usr/lib/luft/apps/com.lantharos.settings/settings
 
 # shellcheck source=os/image/throwaway-keys.sh
 source "$luft/os/image/throwaway-keys.sh"

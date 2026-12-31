@@ -286,7 +286,6 @@ settings-bluetooth-details = Детали за уредот
 settings-bluetooth-connected = Поврзано
 settings-bluetooth-connected-battery = Поврзано · батерија { $battery }
 settings-bluetooth-connecting = Се поврзува
-settings-bluetooth-disconnecting = Се прекинува врската
 settings-bluetooth-pairing = Се спарува
 settings-bluetooth-forget-confirm = Да се заборави „{ $name }“?
     .description = Ќе треба повторно да го спарите за да го користите со овој компјутер.

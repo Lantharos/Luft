@@ -78,11 +78,7 @@ async fn observe(out: &Sender) -> Result<(), String> {
         .receive_signal("PageChanged")
         .await
         .map_err(luft_dbus::failed)?;
-    let developer = developer::read()
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or(false);
+    let developer = developer::read().await.ok().flatten().unwrap_or(false);
     let add = extensions::can_add();
     loop {
         let list = extensions::list().await?;

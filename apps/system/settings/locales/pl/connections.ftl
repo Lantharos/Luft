@@ -292,7 +292,6 @@ settings-bluetooth-details = Szczegóły urządzenia
 settings-bluetooth-connected = Połączono
 settings-bluetooth-connected-battery = Połączono · bateria { $battery }
 settings-bluetooth-connecting = Łączenie
-settings-bluetooth-disconnecting = Rozłączanie
 settings-bluetooth-pairing = Parowanie
 settings-bluetooth-forget-confirm = Zapomnieć urządzenie „{ $name }”?
     .description = Aby używać go z tym komputerem, trzeba będzie sparować je ponownie.

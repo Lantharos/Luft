@@ -1,0 +1,14 @@
+part = "native"
+sources = [
+    "desktop/versions.env",
+    "desktop/stack/checkout.sh",
+    "packages/i18n",
+    "packages/kontur",
+    "packages/symbols",
+    "packages/web/network/signal.ts",
+    "packages/web/organization/locales",
+    "packages/web/organization/managed.ts",
+    "packages/web/organization/types.ts",
+    "packages/web/taskbar/src",
+    "packages/web/ui/locales",
+]

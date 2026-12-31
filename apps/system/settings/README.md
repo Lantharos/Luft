@@ -4,17 +4,15 @@ Settings is Luft's system settings app, from network and displays to security, a
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and its backend are in `adler`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # Sabine bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview settings
 ```
 
-Installing registers the `luft-settings:` link scheme, which [opens a page](https://docs.luft.computer/build/links/) from another app.
+The `luft-settings:` link scheme [opens a page](https://docs.luft.computer/build/links/) from another app.
 
 ## Automatic updates
 

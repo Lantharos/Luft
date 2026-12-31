@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Abbrechen
-settings-protection-close = Schließen
 settings-protection-restart = Neu starten
 settings-protection-remove = Entfernen
 settings-protection-turn-on = Einschalten
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Bildschirm schaltet sich aus
 settings-privacy-screen-off-never = Nie
 settings-privacy-lock-when-off = Bildschirm sperren, wenn er sich ausschaltet
 settings-privacy-lock-after = Sperren nach
-settings-privacy-lock-after-hint = Wie lange gewartet wird, nachdem der Bildschirm aus ist
 settings-privacy-lock-immediately = Sofort
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = App-Zugriff
-settings-privacy-location-services = Ortungsdienste
-settings-privacy-location-services-hint = Lässt Apps herausfinden, wo du bist – für Karten, Wetter und Zeitzonen
 settings-privacy-camera-allow = Apps die Kamera verwenden lassen
 settings-privacy-microphone-allow = Apps das Mikrofon verwenden lassen
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Dateiverlauf
 settings-privacy-remember-files = Zuletzt verwendete Dateien merken
 settings-privacy-keep-history = Verlauf behalten für
 settings-privacy-keep-forever = Unbegrenzt
-settings-privacy-clear-history = Verlauf löschen
 settings-privacy-clear = Löschen
 settings-privacy-clear-title = Dateiverlauf löschen?
 settings-privacy-clear-description = Apps zeigen die zuletzt geöffneten Dateien nicht mehr an. Die Dateien selbst bleiben, wo sie sind.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Apps zeigen die zuletzt geöffneten Dateien
 settings-privacy-cleanup = Papierkorb und temporäre Dateien
 settings-privacy-empty-trash = Papierkorb automatisch leeren
 settings-privacy-delete-temp = Temporäre Dateien automatisch löschen
-settings-privacy-delete-temp-hint = Deine Dateien in temporären Ordnern, die zuletzt nichts verwendet hat
 settings-privacy-delete-after = Löschen nach
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Schutzfunktionen
 settings-security-protected = Dein Gerät ist geschützt
 settings-security-could-be-safer = Dein Gerät könnte sicherer sein
 settings-security-not-encrypted-description = Sein Datenträger ist nicht verschlüsselt, daher kann jeder, der ihn ausbaut, deine Dateien lesen.
-settings-security-firmware-ready-description = Firmware-Updates für deine Hardware liegen unter „Updates“ bereit.
 settings-security-encrypted-secure-boot = Dein Datenträger ist verschlüsselt und Secure Boot prüft, wie er startet.
 settings-security-encrypted = Dein Datenträger ist verschlüsselt.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Nur vertrauenswürdige Software kann diesen Computer starten
 settings-security-chip = Sicherheitschip
 settings-security-chip-description = Schützt Schlüssel und prüft, wie dieser Computer gestartet ist
-settings-firmware-updates-ready = Firmware-Updates sind bereit
-settings-firmware-updates-count = { $count ->
-    [one] { $count } Update für deine Hardware unter „Updates“
-   *[other] { $count } Updates für deine Hardware unter „Updates“
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Signierter Start
-settings-security-signed-startup-on = Bootmenü und System sind für diesen Computer signiert
 settings-security-signed-startup-purpose = Lässt nur Software starten, die für diesen Computer signiert ist
-settings-security-signed-startup-restart = Wird nach einem Neustart verwendet
 settings-security-try-again = Erneut versuchen
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = Spiele können prüfen, wie die
 settings-security-key-steps-remove = Schlüssel beim Neustart entfernen
 settings-security-key-steps-remove-description = Nach dem Neustart fragt ein blauer Bildschirm, ob Schlüssel entfernt werden sollen. Er wartet nur 10 Sekunden, also drück eine beliebige Taste, sobald er erscheint.
 settings-security-key-enter = Eingabe
-settings-security-key-code = Code { $code }
 settings-security-key-steps-remove-missed = Wenn du ihn verpasst, startet dein Computer wie gewohnt und du kannst es hier erneut versuchen.
 settings-security-later = Später
 settings-security-restart-now = Jetzt neu starten
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Geräteverschlüsselung
-settings-encryption-not-encrypted = Aus
 settings-encryption-starts-differently = Dieser Computer startet jetzt anders
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Andere Laufwerke
-settings-encryption-drives-hint = Andere Laufwerke und USB-Sticks in Datenträger verschlüsseln
 settings-encryption-drive-encrypting = Ein Laufwerk wird verschlüsselt, { $percent } erledigt
 settings-encryption-drive-encrypting-paused = Ein Laufwerk wird verschlüsselt, bei { $percent } angehalten
 settings-encryption-drive-decrypting = Ein Laufwerk wird entschlüsselt, { $percent } erledigt

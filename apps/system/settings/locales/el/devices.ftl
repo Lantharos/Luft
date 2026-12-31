@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Κατοπτρισμός οθονών
-settings-display-mirror-description = Εμφανίζει την ίδια εικόνα σε όλες τις οθόνες
 settings-display-mirrored = Κατοπτρισμένες οθόνες
-settings-display-apply-failed = Αυτές οι ρυθμίσεις δεν λειτούργησαν. Δοκιμάστε μια διαφορετική διάταξη.
 settings-display-reset = Επαναφορά
 settings-display-apply = Εφαρμογή
 settings-display-arrangement-main = { $name }, κύρια οθόνη
 settings-display-use = Χρήση αυτής της οθόνης
 settings-display-main = Κύρια οθόνη
-settings-display-main-description = Η γραμμή εργασιών και τα νέα παράθυρα εμφανίζονται εδώ
 settings-display-resolution-title = Ανάλυση
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Ρυθμός ανανέωσης
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Γραμμή εργασιών αφής
-settings-display-touch-taskbar-description = Εμφανίζει σε αυτή την οθόνη γραμμή εργασιών στο μέγεθος των δαχτύλων και των γραφίδων
 settings-display-variable-refresh = Μεταβλητός ρυθμός ανανέωσης
 settings-display-variable-refresh-description = Η οθόνη ακολουθεί τον ρυθμό καρέ των παιχνιδιών σε πλήρη οθόνη για πιο ομαλή κίνηση
 settings-display-variable-refresh-off = Ανενεργός
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Θερμότητα
 
 ## Sound
 
-settings-sound-output-device = Συσκευή εξόδου
-settings-sound-input-device = Συσκευή εισόδου
-settings-sound-output-connection = Σύνδεση εξόδου
-settings-sound-input-connection = Σύνδεση εισόδου
 settings-sound-volume = Ένταση
 settings-sound-mute = Σίγαση: { $name }
 settings-sound-unmute = Κατάργηση σίγασης: { $name }
@@ -67,21 +59,12 @@ settings-sound-louder = Ένταση πάνω από 100%
 settings-sound-louder-description = Ο ήχος μπορεί να παραμορφώνεται σε υψηλότερη ένταση
 settings-sound-input-level = Στάθμη εισόδου
 settings-sound-apps = Ένταση εφαρμογών
-settings-sound-apps-playing = { $count ->
-    [one] { $count } εφαρμογή αναπαράγει ήχο
-   *[other] { $count } εφαρμογές αναπαράγουν ήχο
-}
 settings-sound-app-output = Έξοδος για { $app }
 settings-sound-profiles = Προφίλ συσκευών
-settings-sound-profiles-description = Πώς χρησιμοποιείται κάθε συσκευή ήχου, π.χ. στερεοφωνικά ή surround
-settings-sound-profile-label = Τρόπος χρήσης: { $device }
-settings-sound-profile-off = Ανενεργή
 
 ## System sounds
 
 settings-sound-system = Ήχοι συστήματος
-settings-sound-system-description = Ήχοι για ειδοποιήσεις, συσκευές και άλλα συμβάντα
-settings-sound-system-volume = Ένταση ήχων συστήματος
 settings-sound-kind-notifications = Ειδοποιήσεις
     .description = Σιωπούν στη λειτουργία «Μην ενοχλείτε», στα παιχνίδια και κατά την κοινή χρήση οθόνης
     .preview = Αναπαραγωγή ήχου ειδοποίησης
@@ -203,7 +186,6 @@ settings-power-backlight-high = Υψηλός
 
 settings-power-screen-off = Απενεργοποίηση οθόνης μετά από
 settings-power-dim = Χαμήλωμα όταν δεν χρησιμοποιείται
-settings-power-dim-description = Μειώνει τη φωτεινότητα λίγο πριν σβήσει η οθόνη
 settings-power-suspend-plugged-in = Αναστολή λειτουργίας όταν είναι στην πρίζα
 settings-power-suspend-inactive = Αναστολή λειτουργίας όταν δεν χρησιμοποιείται
 settings-power-suspend-battery = Αναστολή λειτουργίας με μπαταρία
@@ -215,7 +197,6 @@ settings-power-button-nothing = Καμία ενέργεια
 ## Keyboard
 
 settings-keyboard-sources = Πηγές εισαγωγής
-settings-keyboard-sources-description = Η πρώτη χρησιμοποιείται από προεπιλογή. Μπορείτε να κάνετε εναλλαγή ενώ πληκτρολογείτε.
 settings-keyboard-source-edit = Επεξεργασία στο Keyboards
 settings-keyboard-source-up = Μετακίνηση πάνω
 settings-keyboard-source-down = Μετακίνηση κάτω
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Άνοιγμα του Keyboards
 settings-keyboard-own-open-description = Επεξεργασία των διατάξεων και των μεθόδων εισαγωγής που έχετε δημιουργήσει
 settings-keyboard-switch-source = Εναλλαγή πηγής εισαγωγής
 settings-keyboard-add-source = Προσθήκη πηγής εισαγωγής
-settings-keyboard-add-source-search = Αναζήτηση γλωσσών, διατάξεων και μεθόδων εισαγωγής
-settings-keyboard-input-method = Μέθοδος εισαγωγής
-settings-keyboard-add-source-no-match = Δεν βρέθηκε τίποτα για «{ $query }»
-settings-keyboard-cancel = Ακύρωση
-settings-keyboard-add = Προσθήκη
 settings-keyboard-typing = Πληκτρολόγηση
 settings-keyboard-repeat = Επανάληψη πλήκτρων
-settings-keyboard-repeat-description = Όταν κρατάτε πατημένο ένα πλήκτρο, πληκτρολογείται ξανά και ξανά
 settings-keyboard-repeat-delay = Καθυστέρηση πριν από την επανάληψη
-settings-keyboard-repeat-delay-shorter = Μικρότερη
-settings-keyboard-repeat-delay-longer = Μεγαλύτερη
 settings-keyboard-repeat-speed = Ταχύτητα επανάληψης
-settings-keyboard-repeat-speed-slower = Πιο αργή
-settings-keyboard-repeat-speed-faster = Πιο γρήγορη
 settings-keyboard-caps-lock = Πλήκτρο Caps Lock
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Εναλλαγή με το Esc
 settings-keyboard-caps-lock-nothing = Τίποτα
-settings-keyboard-caps-lock-custom = Προσαρμοσμένο
 settings-keyboard-lock-notices = Εμφάνιση Caps Lock και Num Lock
-settings-keyboard-lock-notices-description = Εμφανίζεται για λίγο στην οθόνη όταν κάποιο από τα δύο ενεργοποιείται ή απενεργοποιείται
 settings-keyboard-dictation-on = Ενεργή
 settings-keyboard-dictation-off = Ανενεργή
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Πάτημα
 settings-keyboard-copilot-open-app = Άνοιγμα εφαρμογής
 settings-keyboard-copilot-nothing = Τίποτα
 settings-keyboard-copilot-app = Εφαρμογή
-settings-keyboard-copilot-no-app = Δεν έχει επιλεγεί εφαρμογή
-settings-keyboard-copilot-change = Αλλαγή
-settings-keyboard-copilot-choose = Επιλογή
 settings-keyboard-copilot-hold = Κράτημα για υπαγόρευση
-settings-keyboard-copilot-hold-description = Κρατήστε πατημένο το πλήκτρο και μιλήστε για να πληκτρολογηθούν όσα λέτε
-settings-keyboard-copilot-hold-off = Λειτουργεί όταν είναι ενεργή η υπαγόρευση
-settings-keyboard-copilot-choose-app = Επιλογή εφαρμογής
-settings-keyboard-copilot-choose-app-description = Ανοίγει όταν πατάτε το πλήκτρο Copilot.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Χώροι εργασίας
 settings-shortcuts-category-screenshots = Στιγμιότυπα οθόνης
 settings-shortcuts-category-media = Πολυμέσα
 settings-shortcuts-reset = Επαναφορά προεπιλογής
-settings-shortcuts-apps = Συντομεύσεις εφαρμογών
-settings-shortcuts-apps-description = Συντομεύσεις που ζήτησαν οι εφαρμογές και λειτουργούν ακόμη κι όταν η εφαρμογή δεν βρίσκεται σε πρώτο πλάνο
 settings-shortcuts-no-match = Καμία συντόμευση δεν ταιριάζει με «{ $query }»
-settings-shortcuts-change = Αλλαγή συντόμευσης: { $name }
 settings-shortcuts-or = ή
 settings-shortcuts-not-set = Δεν έχει οριστεί
 settings-shortcuts-press-keys = Πατήστε τα πλήκτρα που θέλετε
 settings-shortcuts-needs-modifier = Προσθέστε Ctrl, Alt ή Super, ώστε η συντόμευση να μην εμποδίζει την πληκτρολόγηση.
 settings-shortcuts-record-description = Πατήστε τη νέα συντόμευση. Το Backspace την απενεργοποιεί, το Esc ακυρώνει.
 settings-shortcuts-record-taken = Αυτή η συντόμευση χρησιμοποιείται ήδη για «{ $name }». Αν την αντικαταστήσετε, θα απενεργοποιηθεί εκεί.
-settings-shortcuts-try-another = Δοκιμή άλλης
 settings-shortcuts-replace = Αντικατάσταση
 settings-shortcuts-cancel = Ακύρωση
 settings-shortcuts-custom = Προσαρμοσμένες συντομεύσεις
-settings-shortcuts-custom-description = Εκτέλεση εντολής ή άνοιγμα εφαρμογής με έναν συνδυασμό πλήκτρων
 settings-shortcuts-untitled = Χωρίς όνομα
 settings-shortcuts-add = Προσθήκη συντόμευσης
 settings-shortcuts-edit = Επεξεργασία συντόμευσης
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Προσθήκη
 
 settings-dictation-title = Υπαγόρευση
 settings-dictation-not-installed = Η υπαγόρευση δεν είναι εγκατεστημένη σε αυτόν τον υπολογιστή
-settings-dictation-hold = Κρατήστε πατημένο { $keys } για υπαγόρευση
-settings-dictation-needs-shortcut = Ανενεργή μέχρι να οριστεί συντόμευση
-settings-dictation-copilot-key = το πλήκτρο Copilot
 settings-dictation-shortcut = Συντόμευση
-settings-dictation-shortcut-own = Δική μου συντόμευση
 settings-dictation-shortcut-another = Άλλη συντόμευση…
 settings-dictation-shortcut-off = Ανενεργή
 settings-dictation-language = Γλώσσα
-settings-dictation-language-automatic = Αυτόματα
 settings-dictation-language-automatic-current = Αυτόματα ({ $language })
-settings-dictation-language-description = Η αυτόματη επιλογή ακολουθεί τη διάταξη πληκτρολογίου με την οποία πληκτρολογείτε
 settings-dictation-language-unavailable = Η γλώσσα { $language } δεν είναι διαθέσιμη σε αυτόν τον υπολογιστή
 settings-dictation-engine = Αναγνώριση ομιλίας
 settings-dictation-engine-automatic = Αυτόματα
-settings-dictation-engine-description = { $language }: αναγνώριση με { $engine }
-settings-dictation-engine-graphics-card = { $language }: αναγνώριση με { $engine } στην κάρτα γραφικών
 settings-dictation-models = Μοντέλα ομιλίας
 settings-dictation-credits = Ευχαριστίες
 settings-dictation-credit = { $credit }. Άδεια χρήσης: { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Ταχύτητα δείκτη
 settings-mouse-slower = Πιο αργή
 settings-mouse-faster = Πιο γρήγορη
 settings-mouse-acceleration = Επιτάχυνση ποντικιού
-settings-mouse-acceleration-description = Ο δείκτης διανύει μεγαλύτερη απόσταση όταν μετακινείτε γρήγορα το ποντίκι
 settings-mouse-natural-scrolling = Φυσική κύλιση
-settings-mouse-natural-scrolling-description = Η κύλιση μετακινεί το περιεχόμενο αντί για την προβολή
 settings-mouse-touchpad = Επιφάνεια αφής
-settings-mouse-touchpad-speed = Ταχύτητα δείκτη επιφάνειας αφής
 settings-mouse-touchpad-scroll-speed = Ταχύτητα κύλισης
-settings-mouse-touchpad-scroll-speed-label = Ταχύτητα κύλισης επιφάνειας αφής
 settings-mouse-touchpad-tap = Άγγιγμα για κλικ
-settings-mouse-touchpad-natural-scrolling = Φυσική κύλιση επιφάνειας αφής
-settings-mouse-touchpad-natural-scrolling-description = Το περιεχόμενο κινείται προς την ίδια κατεύθυνση με τα δάχτυλά σας
 settings-mouse-touchpad-scroll-with = Κύλιση με
 settings-mouse-touchpad-two-fingers = Δύο δάχτυλα
 settings-mouse-touchpad-scroll-edge = Άκρη
 settings-mouse-touchpad-secondary-click = Δευτερεύον κλικ
 settings-mouse-touchpad-click-corner = Γωνία
 settings-mouse-touchpad-disable-typing = Απενεργοποίηση κατά την πληκτρολόγηση
-settings-mouse-touchpad-disable-typing-description = Ώστε ο δείκτης να μην μετακινείται απότομα ενώ πληκτρολογείτε

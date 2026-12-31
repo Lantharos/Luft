@@ -21,21 +21,13 @@ settings-datetime-next-month = Næsti mánuður
 settings-datetime-hour = Klukkustund
 settings-datetime-minute = Mínúta
 settings-datetime-day-period = Fyrir eða eftir hádegi
-settings-datetime-increase = Hækka { $label }
-settings-datetime-decrease = Lækka { $label }
 settings-datetime-set-failed = Ekki tókst að breyta dagsetningu og tíma.
-settings-datetime-cancel = Hætta við
 settings-datetime-set = Stilla
-settings-datetime-zone-search = Leita að borg eða landi
-settings-datetime-zones = Tímabelti
 settings-datetime-utc = Samræmdur heimstími
-settings-datetime-zone-no-match = Engir staðir passa
-settings-datetime-zone-failed = Ekki tókst að breyta tímabeltinu.
 
 ## Users
 
 settings-users-picture = Skipta um mynd
-settings-users-picture-edit = Breyta
 settings-users-name = Nafn
 settings-users-administrator = Stjórnandi
 settings-users-standard = Venjulegur aðgangur
@@ -68,10 +60,6 @@ settings-users-password-too-simple = Þetta er of einfalt. Hafðu það lengra e
 settings-users-password-rejected = Þetta lykilorð var ekki samþykkt. Prófaðu annað.
 settings-users-fingerprints = Fingraför
 settings-users-fingerprint-add = Bæta við fingrafari
-settings-users-fingerprint-add-description = Skráðu þig inn og taktu úr lás með fingrinum í stað þess að slá inn lykilorðið
-settings-users-fingerprint-choose = Veldu hvaða fingri á að bæta við.
-settings-users-finger = Fingur
-settings-users-fingerprint-start = Byrja
 settings-users-fingerprint-another = Velja annan fingur
 settings-users-fingerprint-remove = Fjarlægja { $finger }
 settings-users-fingerprint-remove-title = Fjarlægja þetta fingrafar?
@@ -87,17 +75,12 @@ settings-login-wallpaper-own-description = Hver og einn sér sína eigin bakgrun
 settings-login-wallpaper-own = Hver sína
 settings-login-wallpaper-shared = Sú sama fyrir alla
 settings-login-picture = Mynd
-settings-login-picture-description = Sýnd á bak við innskráningarskjáinn
-settings-login-picture-change = Breyta
 settings-login-people = Fólk
 settings-login-show-people = Sýna fólk á innskráningarskjánum
 settings-login-show-people-on = Valið er úr lista yfir aðganga til að skrá sig inn
 settings-login-show-people-off = Allir slá inn notandanafnið sitt til að skrá sig inn
-settings-login-person-hidden = Slær inn notandanafn til að skrá sig inn
 settings-login-show-person = Sýna { $name }
-settings-login-signing-in = Innskráning
 settings-login-session = Sjálfgefin seta
-settings-login-session-description = Notuð nema einhver velji aðra
 settings-login-session-automatic = Sjálfvirk
 
 ## Updates
@@ -163,10 +146,8 @@ settings-updates-done = Lokið
 
 ## About
 
-settings-about-device-name = Heiti tækis
 settings-about-rename = Endurnefna
 settings-about-rename-title = Endurnefna þetta tæki
-settings-about-rename-description = Önnur tæki í nágrenninu sjá þetta heiti.
 settings-about-cancel = Hætta við
 settings-about-processor = Örgjörvi
 settings-about-graphics = Skjákort
@@ -198,7 +179,6 @@ settings-about-done = Lokið
 ## Language & Region
 
 settings-region-language = Tungumál
-settings-region-language-description = Kestrel og forrit Luft nota það strax
 settings-region-language-next-sign-in = Forrit sem eru þegar opin skipta eftir að þau eru endurræst, innskráningarskjárinn eftir að þú skráir þig út
 settings-region-formats-language = Sama og tungumálið
 settings-region-formats = Snið

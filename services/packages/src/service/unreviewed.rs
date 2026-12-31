@@ -8,7 +8,7 @@ use super::interface::allowed;
 
 const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";
-const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
+const SETTINGS: &str = "/usr/lib/luft/apps/com.lantharos.settings/settings";
 const UNREVIEWED: &str = "com.lantharos.packages.unreviewed-extensions";
 
 async fn developer_tools(connection: &Connection) -> zbus::Result<bool> {

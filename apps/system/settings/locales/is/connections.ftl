@@ -286,7 +286,6 @@ settings-bluetooth-details = Upplýsingar um tæki
 settings-bluetooth-connected = Tengt
 settings-bluetooth-connected-battery = Tengt · rafhlaða { $battery }
 settings-bluetooth-connecting = Tengist
-settings-bluetooth-disconnecting = Aftengist
 settings-bluetooth-pairing = Parar
 settings-bluetooth-forget-confirm = Gleyma tækinu „{ $name }“?
     .description = Þú þarft að para það aftur til að nota það með þessari tölvu.

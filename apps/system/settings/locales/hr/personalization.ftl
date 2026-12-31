@@ -72,12 +72,10 @@ settings-board = Ploča
 settings-board-description = Dvaput pritisnite Super ili povucite prema gore s četiri prsta za slaganje prozora radnog prostora jedan pokraj drugog
 settings-see-through = Prozirni prozori
 settings-see-through-description = Radna površina vidi se kroz prozore ovih aplikacija. Možete to uključiti i iz izbornika naslovne trake prozora.
-settings-see-through-app = Prozirno: { $app }
 settings-see-through-add = Dodaj aplikaciju
 settings-see-through-add-title = Učini aplikaciju prozirnom
 settings-see-through-amount = Koliko prozirno
 settings-see-through-text = Zadrži tekst punim
-settings-see-through-text-description = Proziran postaje samo pozadina prozora
 
 ## Accessibility
 
@@ -93,20 +91,11 @@ settings-accessibility-motion-full = Puno
 settings-accessibility-motion-reduced = Smanjeno
 settings-accessibility-motion-off = Isključeno
 settings-accessibility-cursor-size = Veličina pokazivača
-settings-accessibility-typing = Tipkanje
 settings-accessibility-osk = Zaslonska tipkovnica
 settings-accessibility-typing-assist = Pomoć pri tipkanju
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Isključeno
-    [one] { $count } uključena
-    [few] { $count } uključene
-   *[other] { $count } uključenih
-}
 settings-accessibility-sticky-keys = Ljepljive tipke
 settings-accessibility-slow-keys = Spore tipke
-settings-accessibility-slow-keys-delay = Odgoda sporih tipki
 settings-accessibility-bounce-keys = Tipke protiv odskakivanja
-settings-accessibility-bounce-keys-delay = Odgoda tipki protiv odskakivanja
 settings-accessibility-pointing = Pokazivanje
 settings-accessibility-mouse-keys = Tipke miša
 settings-accessibility-dwell = Klik zadržavanjem pokazivača

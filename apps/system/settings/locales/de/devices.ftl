@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Bildschirme spiegeln
-settings-display-mirror-description = Zeigt auf jedem Bildschirm dasselbe Bild
 settings-display-mirrored = Gespiegelte Bildschirme
-settings-display-apply-failed = Diese Einstellungen haben nicht funktioniert. Versuch eine andere Anordnung.
 settings-display-reset = Zurücksetzen
 settings-display-apply = Übernehmen
 settings-display-arrangement-main = { $name }, Hauptbildschirm
 settings-display-use = Diesen Bildschirm verwenden
 settings-display-main = Hauptbildschirm
-settings-display-main-description = Die Taskleiste und neue Fenster erscheinen hier
 settings-display-resolution-title = Auflösung
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Bildwiederholrate
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Touch-Taskleiste
-settings-display-touch-taskbar-description = Zeigt auf diesem Bildschirm eine Taskleiste in der Größe für Finger und Stifte
 settings-display-variable-refresh = Variable Bildwiederholrate
 settings-display-variable-refresh-description = Lässt den Bildschirm der Bildrate von Spielen im Vollbild folgen, für flüssigere Bewegungen
 settings-display-variable-refresh-off = Aus
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Wärme
 
 ## Sound
 
-settings-sound-output-device = Ausgabegerät
-settings-sound-input-device = Eingabegerät
-settings-sound-output-connection = Ausgabeanschluss
-settings-sound-input-connection = Eingabeanschluss
 settings-sound-volume = Lautstärke
 settings-sound-mute = { $name } stummschalten
 settings-sound-unmute = Stummschaltung von { $name } aufheben
@@ -67,21 +59,12 @@ settings-sound-louder = Lauter als 100 % zulassen
 settings-sound-louder-description = Bei höherer Lautstärke kann der Sound verzerren
 settings-sound-input-level = Eingangspegel
 settings-sound-apps = App-Lautstärke
-settings-sound-apps-playing = { $count ->
-    [one] { $count } App gibt Sound wieder
-   *[other] { $count } Apps geben Sound wieder
-}
 settings-sound-app-output = { $app } wiedergeben über
 settings-sound-profiles = Geräteprofile
-settings-sound-profiles-description = Wie jedes Audiogerät verwendet wird, etwa Stereo oder Surround
-settings-sound-profile-label = Verwendung von { $device }
-settings-sound-profile-off = Aus
 
 ## System sounds
 
 settings-sound-system = Systemklänge
-settings-sound-system-description = Klänge für Benachrichtigungen, Geräte und andere Ereignisse
-settings-sound-system-volume = Lautstärke der Systemklänge
 settings-sound-kind-notifications = Benachrichtigungen
     .description = Stumm bei „Nicht stören“, in Spielen und beim Teilen des Bildschirms
     .preview = Benachrichtigungsklang abspielen
@@ -203,7 +186,6 @@ settings-power-backlight-high = Hoch
 
 settings-power-screen-off = Bildschirm ausschalten nach
 settings-power-dim = Bei Inaktivität abdunkeln
-settings-power-dim-description = Verringert die Helligkeit kurz bevor sich der Bildschirm ausschaltet
 settings-power-suspend-plugged-in = Standby im Netzbetrieb
 settings-power-suspend-inactive = Standby bei Inaktivität
 settings-power-suspend-battery = Standby im Akkubetrieb
@@ -215,7 +197,6 @@ settings-power-button-nothing = Nichts tun
 ## Keyboard
 
 settings-keyboard-sources = Eingabequellen
-settings-keyboard-sources-description = Die erste wird standardmäßig verwendet. Beim Tippen kannst du zwischen ihnen wechseln.
 settings-keyboard-source-edit = In Keyboards bearbeiten
 settings-keyboard-source-up = Nach oben
 settings-keyboard-source-down = Nach unten
@@ -230,27 +211,15 @@ settings-keyboard-own-open = Keyboards öffnen
 settings-keyboard-own-open-description = Deine eigenen Layouts und Eingabemethoden bearbeiten
 settings-keyboard-switch-source = Eingabequelle wechseln
 settings-keyboard-add-source = Eingabequelle hinzufügen
-settings-keyboard-add-source-search = Sprachen, Layouts und Eingabemethoden durchsuchen
-settings-keyboard-input-method = Eingabemethode
-settings-keyboard-add-source-no-match = Keine Treffer für „{ $query }“
-settings-keyboard-cancel = Abbrechen
-settings-keyboard-add = Hinzufügen
 settings-keyboard-typing = Tippen
 settings-keyboard-repeat = Tastenwiederholung
-settings-keyboard-repeat-description = Eine gedrückt gehaltene Taste wird immer wieder getippt
 settings-keyboard-repeat-delay = Verzögerung vor der Wiederholung
-settings-keyboard-repeat-delay-shorter = Kürzer
-settings-keyboard-repeat-delay-longer = Länger
 settings-keyboard-repeat-speed = Wiederholrate
-settings-keyboard-repeat-speed-slower = Langsamer
-settings-keyboard-repeat-speed-faster = Schneller
 settings-keyboard-caps-lock = Feststelltaste
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Mit Esc tauschen
 settings-keyboard-caps-lock-nothing = Nichts
-settings-keyboard-caps-lock-custom = Benutzerdefiniert
 settings-keyboard-lock-notices = Feststell- und Num-Taste anzeigen
-settings-keyboard-lock-notices-description = Wird kurz eingeblendet, wenn eine davon ein- oder ausgeschaltet wird
 settings-keyboard-dictation-on = Ein
 settings-keyboard-dictation-off = Aus
 
@@ -261,14 +230,7 @@ settings-keyboard-copilot-press = Drücken
 settings-keyboard-copilot-open-app = App öffnen
 settings-keyboard-copilot-nothing = Nichts
 settings-keyboard-copilot-app = App
-settings-keyboard-copilot-no-app = Noch keine App ausgewählt
-settings-keyboard-copilot-change = Ändern
-settings-keyboard-copilot-choose = Auswählen
 settings-keyboard-copilot-hold = Zum Diktieren gedrückt halten
-settings-keyboard-copilot-hold-description = Halt die Taste gedrückt und sprich, um zu tippen, was du sagst
-settings-keyboard-copilot-hold-off = Funktioniert, sobald Diktieren eingeschaltet ist
-settings-keyboard-copilot-choose-app = App auswählen
-settings-keyboard-copilot-choose-app-description = Die Copilot-Taste öffnet sie.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -327,21 +289,16 @@ settings-shortcuts-category-workspaces = Arbeitsflächen
 settings-shortcuts-category-screenshots = Bildschirmfotos
 settings-shortcuts-category-media = Medien
 settings-shortcuts-reset = Auf Standard zurücksetzen
-settings-shortcuts-apps = App-Tastenkürzel
-settings-shortcuts-apps-description = Von Apps angefordert, funktionieren auch, wenn die App nicht im Vordergrund ist
 settings-shortcuts-no-match = Keine Tastenkürzel für „{ $query }“
-settings-shortcuts-change = Tastenkürzel für { $name } ändern
 settings-shortcuts-or = oder
 settings-shortcuts-not-set = Nicht festgelegt
 settings-shortcuts-press-keys = Drück die gewünschten Tasten
 settings-shortcuts-needs-modifier = Nimm Strg, Alt oder Super dazu, damit das Tastenkürzel beim Tippen nicht stört.
 settings-shortcuts-record-description = Drück das neue Tastenkürzel. Rücktaste schaltet es aus, Esc bricht ab.
 settings-shortcuts-record-taken = Dieses Tastenkürzel wird schon für „{ $name }“ verwendet. Beim Ersetzen wird es dort ausgeschaltet.
-settings-shortcuts-try-another = Anderes versuchen
 settings-shortcuts-replace = Ersetzen
 settings-shortcuts-cancel = Abbrechen
 settings-shortcuts-custom = Eigene Tastenkürzel
-settings-shortcuts-custom-description = Mit einer Tastenkombination einen Befehl ausführen oder eine App öffnen
 settings-shortcuts-untitled = Unbenannt
 settings-shortcuts-add = Tastenkürzel hinzufügen
 settings-shortcuts-edit = Tastenkürzel bearbeiten
@@ -357,22 +314,14 @@ settings-shortcuts-add-button = Hinzufügen
 
 settings-dictation-title = Diktieren
 settings-dictation-not-installed = Diktieren ist auf diesem Computer nicht installiert
-settings-dictation-hold = Zum Diktieren { $keys } gedrückt halten
-settings-dictation-needs-shortcut = Aus, bis ein Tastenkürzel festgelegt ist
-settings-dictation-copilot-key = die Copilot-Taste
 settings-dictation-shortcut = Tastenkürzel
-settings-dictation-shortcut-own = Eigenes Tastenkürzel
 settings-dictation-shortcut-another = Anderes Tastenkürzel …
 settings-dictation-shortcut-off = Aus
 settings-dictation-language = Sprache
-settings-dictation-language-automatic = Automatisch
 settings-dictation-language-automatic-current = Automatisch ({ $language })
-settings-dictation-language-description = „Automatisch“ richtet sich nach dem Tastaturlayout, mit dem du tippst
 settings-dictation-language-unavailable = { $language } ist auf diesem Computer nicht verfügbar
 settings-dictation-engine = Spracherkennung
 settings-dictation-engine-automatic = Automatisch
-settings-dictation-engine-description = { $engine } erkennt { $language }
-settings-dictation-engine-graphics-card = { $engine } erkennt { $language } auf der Grafikkarte
 settings-dictation-models = Sprachmodelle
 settings-dictation-credits = Danksagungen
 settings-dictation-credit = { $credit }. Lizenziert unter { $licence }.
@@ -401,20 +350,13 @@ settings-mouse-speed = Zeigergeschwindigkeit
 settings-mouse-slower = Langsamer
 settings-mouse-faster = Schneller
 settings-mouse-acceleration = Mausbeschleunigung
-settings-mouse-acceleration-description = Der Zeiger bewegt sich weiter, wenn du die Maus schnell bewegst
 settings-mouse-natural-scrolling = Natürliches Scrollen
-settings-mouse-natural-scrolling-description = Beim Scrollen bewegt sich der Inhalt statt der Ansicht
 settings-mouse-touchpad = Touchpad
-settings-mouse-touchpad-speed = Zeigergeschwindigkeit des Touchpads
 settings-mouse-touchpad-scroll-speed = Scrollgeschwindigkeit
-settings-mouse-touchpad-scroll-speed-label = Scrollgeschwindigkeit des Touchpads
 settings-mouse-touchpad-tap = Tippen zum Klicken
-settings-mouse-touchpad-natural-scrolling = Natürliches Scrollen auf dem Touchpad
-settings-mouse-touchpad-natural-scrolling-description = Der Inhalt bewegt sich in dieselbe Richtung wie deine Finger
 settings-mouse-touchpad-scroll-with = Scrollen mit
 settings-mouse-touchpad-two-fingers = Zwei Finger
 settings-mouse-touchpad-scroll-edge = Rand
 settings-mouse-touchpad-secondary-click = Sekundärklick
 settings-mouse-touchpad-click-corner = Ecke
 settings-mouse-touchpad-disable-typing = Beim Tippen deaktivieren
-settings-mouse-touchpad-disable-typing-description = Damit der Zeiger beim Tippen nicht springt

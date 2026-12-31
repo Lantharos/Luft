@@ -76,12 +76,10 @@ settings-board = Clár
 settings-board-description = Brúigh Super faoi dhó nó svaidhpeáil suas le ceithre mhéar chun fuinneoga an spáis oibre a leagan amach taobh le taobh
 settings-see-through = Fuinneoga tréshoilseacha
 settings-see-through-description = Lig don deasc taispeáint trí fhuinneoga na n-aipeanna seo. Is féidir é a chur ar siúl freisin ó roghchlár bharra teidil fuinneoige.
-settings-see-through-app = { $app } tréshoilseach
 settings-see-through-add = Cuir aip leis
 settings-see-through-add-title = Déan aip tréshoilseach
 settings-see-through-amount = Cé chomh tréshoilseach
 settings-see-through-text = Coinnigh an téacs soladach
-settings-see-through-text-description = Ní théann ach cúlra na fuinneoige tréshoilseach
 
 ## Accessibility
 
@@ -97,22 +95,11 @@ settings-accessibility-motion-full = Iomlán
 settings-accessibility-motion-reduced = Laghdaithe
 settings-accessibility-motion-off = As
 settings-accessibility-cursor-size = Méid an chúrsóra
-settings-accessibility-typing = Clóscríobh
 settings-accessibility-osk = Méarchlár ar an scáileán
 settings-accessibility-typing-assist = Cúnamh clóscríofa
-settings-accessibility-typing-assist-count = { $count ->
-    [0] As
-    [one] { $count } ar siúl
-    [two] { $count } ar siúl
-    [few] { $count } ar siúl
-    [many] { $count } ar siúl
-   *[other] { $count } ar siúl
-}
 settings-accessibility-sticky-keys = Eochracha greamaitheacha
 settings-accessibility-slow-keys = Eochracha malla
-settings-accessibility-slow-keys-delay = Moill na n-eochracha mall
 settings-accessibility-bounce-keys = Eochracha preabtha
-settings-accessibility-bounce-keys-delay = Moill na n-eochracha preabtha
 settings-accessibility-pointing = Pointeáil
 settings-accessibility-mouse-keys = Eochracha luiche
 settings-accessibility-dwell = Cliceáil tríd an bpointeoir a choinneáil socair

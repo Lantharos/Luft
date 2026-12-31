@@ -31,25 +31,13 @@ settings-more-show = { $count ->
         [one] Show { $count } more
        *[other] Show { $count } more
     }
-# Button that closes a list or a group of settings opened from a row
-settings-more-done = Done
 # Button at the bottom of a page that opens its less used settings
 settings-more = More
 settings-apps-all = All apps
-# Button beside a command or value that puts it on the clipboard
-settings-copy = Copy
-# Shown on the copy button for a moment after copying
-settings-copied = Copied
 # Screen-reader label of a copy button. $text is what gets copied.
 settings-copy-label = Copy { $text }
 # Last chip of a shortened list of values, like addresses; it opens the whole list
 settings-chips-more = +{ $count }
-# Screen-reader label of a time picker button. $label names the setting, like "From"; $time is the chosen time.
-settings-time-picker = { $label }, { $time }
-# Screen-reader label of the list of hours in a time picker
-settings-time-picker-hour = Hour
-# Screen-reader label of the list of minutes in a time picker
-settings-time-picker-minute = Minute
 
 ## Home, the first page of Settings, with cards that show how things are right now
 

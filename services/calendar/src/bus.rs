@@ -75,7 +75,7 @@ pub async fn ringing(hub: Arc<Hub>, session: Connection) {
 
 const SHELL: &str = "/usr/libexec/roof/shell";
 const EXTENSIONS: &str = "/usr/libexec/roof/roof-extensions";
-const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
+const SETTINGS: &str = "/usr/lib/luft/apps/com.lantharos.settings/settings";
 
 async fn admit(
     connection: &Connection,

@@ -289,7 +289,6 @@ settings-bluetooth-details = Detaliile dispozitivului
 settings-bluetooth-connected = Conectat
 settings-bluetooth-connected-battery = Conectat · baterie { $battery }
 settings-bluetooth-connecting = Se conectează
-settings-bluetooth-disconnecting = Se deconectează
 settings-bluetooth-pairing = Se asociază
 settings-bluetooth-forget-confirm = Eliminați „{ $name }”?
     .description = Va trebui să-l asociați din nou pentru a-l folosi cu acest computer.

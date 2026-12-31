@@ -23,6 +23,7 @@ across restarts until reset, and is taken off by itself when Luft updates.
   desktop-stack Kestrel compositor and Roof shell
   boot        trustd, USB protection and Sushi, as far as they run after startup
   services    The installer, updater, system packages, sleep, accounts, speech and Windows services
+  native      Settings, Rover and Schelf
   app-NAME    An app from apps/system or apps/store
 USAGE
 }
@@ -31,7 +32,7 @@ check_parts() {
   local name
   for name; do
     case "$name" in
-      desktop | desktop-stack | boot | services) ;;
+      desktop | desktop-stack | boot | services | native) ;;
       app-meet) echo "Meet Luft runs on Windows, not on Luft." >&2; exit 2 ;;
       app-*) app_folder "${name#app-}" >/dev/null || { echo "There is no app called ${name#app-}." >&2; exit 2; } ;;
       *) layer_usage >&2; exit 2 ;;

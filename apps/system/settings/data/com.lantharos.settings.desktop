@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=Settings
+Exec=settings %U
+Icon=com.lantharos.settings
+MimeType=x-scheme-handler/luft-settings;application/vnd.lantharos.luft-theme;
+Keywords=preferences;control panel;control center;system settings;system preferences;configuration;options;setup;
+Categories=Settings;System;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.settings

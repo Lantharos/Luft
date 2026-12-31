@@ -21,21 +21,13 @@ settings-datetime-next-month = Nākamais mēnesis
 settings-datetime-hour = Stunda
 settings-datetime-minute = Minūte
 settings-datetime-day-period = Priekšpusdiena vai pēcpusdiena
-settings-datetime-increase = Palielināt: { $label }
-settings-datetime-decrease = Samazināt: { $label }
 settings-datetime-set-failed = Datumu un laiku neizdevās mainīt.
-settings-datetime-cancel = Atcelt
 settings-datetime-set = Iestatīt
-settings-datetime-zone-search = Meklēt pilsētu vai valsti
-settings-datetime-zones = Laika joslas
 settings-datetime-utc = Koordinētais universālais laiks
-settings-datetime-zone-no-match = Nav atbilstošu vietu
-settings-datetime-zone-failed = Laika joslu neizdevās mainīt.
 
 ## Users
 
 settings-users-picture = Mainīt attēlu
-settings-users-picture-edit = Rediģēt
 settings-users-name = Vārds
 settings-users-administrator = Administrators
 settings-users-standard = Standarta konts
@@ -69,10 +61,6 @@ settings-users-password-too-simple = Tā ir pārāk vienkārša. Padariet to gar
 settings-users-password-rejected = Šī parole netika pieņemta. Izmēģiniet citu.
 settings-users-fingerprints = Pirkstu nospiedumi
 settings-users-fingerprint-add = Pievienot pirksta nospiedumu
-settings-users-fingerprint-add-description = Pierakstieties un atbloķējiet ar pirkstu, nevis rakstot paroli
-settings-users-fingerprint-choose = Izvēlieties, kuru pirkstu pievienot.
-settings-users-finger = Pirksts
-settings-users-fingerprint-start = Sākt
 settings-users-fingerprint-another = Izvēlēties citu pirkstu
 settings-users-fingerprint-remove = Noņemt: { $finger }
 settings-users-fingerprint-remove-title = Noņemt šo pirksta nospiedumu?
@@ -88,17 +76,12 @@ settings-login-wallpaper-own-description = Izvēloties savu kontu, katrs redz sa
 settings-login-wallpaper-own = Katram savs
 settings-login-wallpaper-shared = Visiem vienāds
 settings-login-picture = Attēls
-settings-login-picture-description = Tiek rādīts pierakstīšanās ekrāna fonā
-settings-login-picture-change = Mainīt
 settings-login-people = Lietotāji
 settings-login-show-people = Rādīt lietotājus pierakstīšanās ekrānā
 settings-login-show-people-on = Lai pierakstītos, konts tiek izvēlēts no saraksta
 settings-login-show-people-off = Lai pierakstītos, katrs ieraksta savu lietotājvārdu
-settings-login-person-hidden = Lai pierakstītos, ieraksta savu lietotājvārdu
 settings-login-show-person = Rādīt: { $name }
-settings-login-signing-in = Pierakstīšanās
 settings-login-session = Noklusējuma sesija
-settings-login-session-description = Tiek izmantota, ja vien kāds neizvēlas citu
 settings-login-session-automatic = Automātiski
 
 ## Updates
@@ -165,10 +148,8 @@ settings-updates-done = Gatavs
 
 ## About
 
-settings-about-device-name = Ierīces nosaukums
 settings-about-rename = Pārdēvēt
 settings-about-rename-title = Pārdēvēt šo ierīci
-settings-about-rename-description = Šo nosaukumu redz citas tuvumā esošās ierīces.
 settings-about-cancel = Atcelt
 settings-about-processor = Procesors
 settings-about-graphics = Grafika
@@ -200,7 +181,6 @@ settings-about-done = Gatavs
 ## Language & Region
 
 settings-region-language = Valoda
-settings-region-language-description = Kestrel un Luft lietotnes to izmanto uzreiz
 settings-region-language-next-sign-in = Jau atvērtās lietotnes pārslēdzas pēc restartēšanas, pierakstīšanās ekrāns – pēc izrakstīšanās
 settings-region-formats-language = Tāda pati kā valoda
 settings-region-formats = Formāti

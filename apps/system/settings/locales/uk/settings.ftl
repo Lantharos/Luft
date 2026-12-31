@@ -21,6 +21,3 @@ settings-more-show = { $count ->
         [many] Показати ще { $count }
        *[other] Показати ще { $count }
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Година
-settings-time-picker-minute = Хвилина

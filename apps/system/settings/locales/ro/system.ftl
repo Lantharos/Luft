@@ -21,21 +21,13 @@ settings-datetime-next-month = Luna următoare
 settings-datetime-hour = Oră
 settings-datetime-minute = Minut
 settings-datetime-day-period = Dimineața sau după-amiaza
-settings-datetime-increase = Mărește { $label }
-settings-datetime-decrease = Micșorează { $label }
 settings-datetime-set-failed = Data și ora nu au putut fi schimbate.
-settings-datetime-cancel = Anulează
 settings-datetime-set = Setează
-settings-datetime-zone-search = Căutați un oraș sau o țară
-settings-datetime-zones = Fusuri orare
 settings-datetime-utc = Timpul universal coordonat
-settings-datetime-zone-no-match = Niciun loc corespunzător
-settings-datetime-zone-failed = Fusul orar nu a putut fi schimbat.
 
 ## Users
 
 settings-users-picture = Schimbați imaginea
-settings-users-picture-edit = Editează
 settings-users-name = Nume
 settings-users-administrator = Administrator
 settings-users-standard = Cont standard
@@ -69,10 +61,6 @@ settings-users-password-too-simple = Parola este prea simplă. Faceți-o mai lun
 settings-users-password-rejected = Parola nu a fost acceptată. Încercați alta.
 settings-users-fingerprints = Amprente
 settings-users-fingerprint-add = Adaugă o amprentă
-settings-users-fingerprint-add-description = Conectați-vă și deblocați cu degetul în loc să tastați parola
-settings-users-fingerprint-choose = Alegeți degetul pe care îl adăugați.
-settings-users-finger = Deget
-settings-users-fingerprint-start = Începe
 settings-users-fingerprint-another = Alege alt deget
 settings-users-fingerprint-remove = Elimină { $finger }
 settings-users-fingerprint-remove-title = Eliminați această amprentă?
@@ -88,17 +76,12 @@ settings-login-wallpaper-own-description = Fiecare persoană își vede propria 
 settings-login-wallpaper-own = Proprie fiecăruia
 settings-login-wallpaper-shared = Aceeași pentru toți
 settings-login-picture = Imagine
-settings-login-picture-description = Afișată în spatele ecranului de conectare
-settings-login-picture-change = Schimbă
 settings-login-people = Persoane
 settings-login-show-people = Afișează persoanele pe ecranul de conectare
 settings-login-show-people-on = Fiecare își alege contul dintr-o listă pentru a se conecta
 settings-login-show-people-off = Fiecare își tastează numele de utilizator pentru a se conecta
-settings-login-person-hidden = Își tastează numele de utilizator pentru a se conecta
 settings-login-show-person = Afișează { $name }
-settings-login-signing-in = Conectare
 settings-login-session = Sesiune implicită
-settings-login-session-description = Folosită dacă nu se alege alta
 settings-login-session-automatic = Automată
 
 ## Updates
@@ -165,10 +148,8 @@ settings-updates-done = Gata
 
 ## About
 
-settings-about-device-name = Numele dispozitivului
 settings-about-rename = Redenumește
 settings-about-rename-title = Redenumiți acest dispozitiv
-settings-about-rename-description = Dispozitivele din apropiere văd acest nume.
 settings-about-cancel = Anulează
 settings-about-processor = Procesor
 settings-about-graphics = Placă grafică
@@ -200,7 +181,6 @@ settings-about-done = Gata
 ## Language & Region
 
 settings-region-language = Limbă
-settings-region-language-description = Kestrel și aplicațiile sistemului Luft o folosesc imediat
 settings-region-language-next-sign-in = Aplicațiile deja deschise se schimbă după ce repornesc, iar ecranul de conectare după ce vă deconectați
 settings-region-formats-language = La fel ca limba
 settings-region-formats = Formate

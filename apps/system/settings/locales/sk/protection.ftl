@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Zrušiť
-settings-protection-close = Zavrieť
 settings-protection-restart = Reštartovať
 settings-protection-remove = Odstrániť
 settings-protection-turn-on = Zapnúť
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Vypnutie obrazovky
 settings-privacy-screen-off-never = Nikdy
 settings-privacy-lock-when-off = Zamknúť obrazovku, keď sa vypne
 settings-privacy-lock-after = Zamknúť po
-settings-privacy-lock-after-hint = Ako dlho čakať po vypnutí obrazovky
 settings-privacy-lock-immediately = Okamžite
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Prístup aplikácií
-settings-privacy-location-services = Služby určovania polohy
-settings-privacy-location-services-hint = Aplikácie môžu zistiť, kde ste, pre mapy, počasie a časové pásma
 settings-privacy-camera-allow = Povoliť aplikáciám používať kameru
 settings-privacy-microphone-allow = Povoliť aplikáciám používať mikrofón
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = História súborov
 settings-privacy-remember-files = Pamätať si nedávno použité súbory
 settings-privacy-keep-history = Uchovávať históriu
 settings-privacy-keep-forever = Navždy
-settings-privacy-clear-history = Vymazať históriu
 settings-privacy-clear = Vymazať
 settings-privacy-clear-title = Vymazať históriu súborov?
 settings-privacy-clear-description = Aplikácie už nebudú zobrazovať súbory, ktoré ste nedávno otvorili. Súbory zostanú tam, kde sú.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Aplikácie už nebudú zobrazovať súbory,
 settings-privacy-cleanup = Kôš a dočasné súbory
 settings-privacy-empty-trash = Automaticky vyprázdňovať kôš
 settings-privacy-delete-temp = Automaticky vymazávať dočasné súbory
-settings-privacy-delete-temp-hint = Vaše súbory v dočasných priečinkoch, ktoré nič v poslednom čase nepoužilo
 settings-privacy-delete-after = Vymazať po
 
 ## Security: summary at the top of the page
@@ -50,30 +44,19 @@ settings-security-protections = Ochrany
 settings-security-protected = Vaše zariadenie je chránené
 settings-security-could-be-safer = Vaše zariadenie by mohlo byť bezpečnejšie
 settings-security-not-encrypted-description = Jeho disk nie je zašifrovaný, takže ktokoľvek, kto ho vyberie, si môže prečítať vaše súbory.
-settings-security-firmware-ready-description = Aktualizácie firmvéru pre váš hardvér sú pripravené v časti Aktualizácie.
 settings-security-encrypted-secure-boot = Disk je zašifrovaný a Secure Boot kontroluje, ako sa počítač spúšťa.
 settings-security-encrypted = Disk je zašifrovaný.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Tento počítač môže spustiť len dôveryhodný softvér
 settings-security-chip = Bezpečnostný čip
 settings-security-chip-description = Bezpečne uchováva kľúče a kontroluje, ako sa počítač spustil
-settings-firmware-updates-ready = Aktualizácie firmvéru sú pripravené
-settings-firmware-updates-count = { $count ->
-    [one] { $count } aktualizácia pre váš hardvér v časti Aktualizácie
-    [few] { $count } aktualizácie pre váš hardvér v časti Aktualizácie
-    [many] { $count } aktualizácie pre váš hardvér v časti Aktualizácie
-   *[other] { $count } aktualizácií pre váš hardvér v časti Aktualizácie
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Podpísané spustenie
-settings-security-signed-startup-on = Ponuka zavádzania a systém sú podpísané pre tento počítač
 settings-security-signed-startup-purpose = Počítač spustí len softvér podpísaný preň
-settings-security-signed-startup-restart = Začne sa používať po reštarte
 settings-security-try-again = Skúsiť znova
 
 ## Security: games with anti-cheat
@@ -89,7 +72,6 @@ settings-security-anti-cheat-ready-description = Hry môžu skontrolovať, ako s
 settings-security-key-steps-remove = Pri reštarte odstráňte kľúče
 settings-security-key-steps-remove-description = Po reštarte sa modrá obrazovka spýta na odstránenie kľúčov. Čaká len 10 sekúnd, preto hneď, ako sa zobrazí, stlačte ľubovoľný kláves.
 settings-security-key-enter = Enter
-settings-security-key-code = Kód { $code }
 settings-security-key-steps-remove-missed = Ak to nestihnete, počítač sa spustí ako zvyčajne a môžete to skúsiť znova tu.
 settings-security-later = Neskôr
 settings-security-restart-now = Reštartovať teraz
@@ -135,13 +117,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Šifrovanie zariadenia
-settings-encryption-not-encrypted = Vypnuté
 settings-encryption-starts-differently = Tento počítač sa teraz spúšťa inak
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Ďalšie jednotky
-settings-encryption-drives-hint = Ďalšie jednotky a USB kľúče môžete zašifrovať v aplikácii Disky
 settings-encryption-drive-encrypting = Šifruje sa jednotka, hotovo: { $percent }
 settings-encryption-drive-encrypting-paused = Šifrovanie jednotky pozastavené na { $percent }
 settings-encryption-drive-decrypting = Dešifruje sa jednotka, hotovo: { $percent }

@@ -70,12 +70,10 @@ settings-board = Tablero
 settings-board-description = Pulsa Super dos veces o desliza hacia arriba con cuatro dedos para colocar las ventanas del espacio de trabajo una al lado de otra
 settings-see-through = Ventanas translúcidas
 settings-see-through-description = Deja ver el escritorio a través de las ventanas de estas aplicaciones. También puedes activarlo desde el menú de la barra de título de una ventana.
-settings-see-through-app = { $app } translúcida
 settings-see-through-add = Añadir una aplicación
 settings-see-through-add-title = Hacer translúcida una aplicación
 settings-see-through-amount = Cuánta translucidez
 settings-see-through-text = Mantener el texto sólido
-settings-see-through-text-description = Solo el fondo de la ventana se vuelve translúcido
 
 ## Accessibility
 
@@ -91,19 +89,11 @@ settings-accessibility-motion-full = Completo
 settings-accessibility-motion-reduced = Reducido
 settings-accessibility-motion-off = Desactivado
 settings-accessibility-cursor-size = Tamaño del cursor
-settings-accessibility-typing = Escritura
 settings-accessibility-osk = Teclado en pantalla
 settings-accessibility-typing-assist = Ayuda para escribir
-settings-accessibility-typing-assist-count = { $count ->
-    [0] Desactivada
-    [one] { $count } activada
-   *[other] { $count } activadas
-}
 settings-accessibility-sticky-keys = Teclas persistentes
 settings-accessibility-slow-keys = Teclas lentas
-settings-accessibility-slow-keys-delay = Retardo de las teclas lentas
 settings-accessibility-bounce-keys = Teclas de rebote
-settings-accessibility-bounce-keys-delay = Retardo de las teclas de rebote
 settings-accessibility-pointing = Puntero
 settings-accessibility-mouse-keys = Teclas del ratón
 settings-accessibility-dwell = Clic al detener el puntero

@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Dublēt displejus
-settings-display-mirror-description = Visos displejos rāda vienu un to pašu attēlu
 settings-display-mirrored = Dublēti displeji
-settings-display-apply-failed = Šie iestatījumi nedarbojās. Izmēģiniet citu konfigurāciju.
 settings-display-reset = Atiestatīt
 settings-display-apply = Lietot
 settings-display-arrangement-main = { $name }, galvenais displejs
 settings-display-use = Izmantot šo displeju
 settings-display-main = Galvenais displejs
-settings-display-main-description = Šeit tiek rādīta uzdevumjosla un jaunie logi
 settings-display-resolution-title = Izšķirtspēja
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Atsvaidzes intensitāte
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Skārienuzdevumjosla
-settings-display-touch-taskbar-description = Šajā ekrānā rāda uzdevumjoslu, kas piemērota pirkstiem un pildspalvām
 settings-display-variable-refresh = Mainīga atsvaidzes intensitāte
 settings-display-variable-refresh-description = Ļauj displejam sekot pilnekrāna spēļu kadru nomaiņas ātrumam, lai kustība būtu plūdenāka
 settings-display-variable-refresh-off = Izslēgta
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Siltums
 
 ## Sound
 
-settings-sound-output-device = Izvades ierīce
-settings-sound-input-device = Ievades ierīce
-settings-sound-output-connection = Izvades savienojums
-settings-sound-input-connection = Ievades savienojums
 settings-sound-volume = Skaļums
 settings-sound-mute = Izslēgt skaņu: { $name }
 settings-sound-unmute = Ieslēgt skaņu: { $name }
@@ -67,22 +59,12 @@ settings-sound-louder = Atļaut skaļumu virs 100 %
 settings-sound-louder-description = Lielā skaļumā skaņa var kropļoties
 settings-sound-input-level = Ievades līmenis
 settings-sound-apps = Lietotņu skaļums
-settings-sound-apps-playing = { $count ->
-    [zero] { $count } lietotnes atskaņo skaņu
-    [one] { $count } lietotne atskaņo skaņu
-   *[other] { $count } lietotnes atskaņo skaņu
-}
 settings-sound-app-output = Lietotnes { $app } izvade
 settings-sound-profiles = Ierīču profili
-settings-sound-profiles-description = Kā tiek izmantota katra skaņas ierīce, piemēram, stereo vai telpiskā skaņa
-settings-sound-profile-label = Ierīces { $device } lietojums
-settings-sound-profile-off = Izslēgta
 
 ## System sounds
 
 settings-sound-system = Sistēmas skaņas
-settings-sound-system-description = Skaņas paziņojumiem, ierīcēm un citiem notikumiem
-settings-sound-system-volume = Sistēmas skaņu skaļums
 settings-sound-kind-notifications = Paziņojumi
     .description = Klusē režīmā Netraucēt, spēļu un ekrāna kopīgošanas laikā
     .preview = Atskaņot paziņojuma skaņu
@@ -209,7 +191,6 @@ settings-power-backlight-high = Spēcīgs
 
 settings-power-screen-off = Izslēgt ekrānu pēc
 settings-power-dim = Aptumšot neaktivitātes laikā
-settings-power-dim-description = Samazina spilgtumu neilgi pirms ekrāna izslēgšanās
 settings-power-suspend-plugged-in = Miega režīms, kad pievienots barošanai
 settings-power-suspend-inactive = Miega režīms neaktivitātes laikā
 settings-power-suspend-battery = Miega režīms, darbojoties ar akumulatoru
@@ -221,7 +202,6 @@ settings-power-button-nothing = Neko nedarīt
 ## Keyboard
 
 settings-keyboard-sources = Ievades avoti
-settings-keyboard-sources-description = Pirmais tiek izmantots pēc noklusējuma. Rakstot varat pārslēgties starp tiem.
 settings-keyboard-source-edit = Rediģēt lietotnē Keyboards
 settings-keyboard-source-up = Pārvietot augšup
 settings-keyboard-source-down = Pārvietot lejup
@@ -236,27 +216,15 @@ settings-keyboard-own-open = Atvērt Keyboards
 settings-keyboard-own-open-description = Rediģēt jūsu izveidotos izkārtojumus un ievades metodes
 settings-keyboard-switch-source = Pārslēgt ievades avotu
 settings-keyboard-add-source = Pievienot ievades avotu
-settings-keyboard-add-source-search = Meklēt valodas, izkārtojumus un ievades metodes
-settings-keyboard-input-method = Ievades metode
-settings-keyboard-add-source-no-match = Nekas neatbilst vaicājumam „{ $query }“
-settings-keyboard-cancel = Atcelt
-settings-keyboard-add = Pievienot
 settings-keyboard-typing = Rakstīšana
 settings-keyboard-repeat = Taustiņu atkārtošana
-settings-keyboard-repeat-description = Turot taustiņu nospiestu, tas tiek rakstīts atkal un atkal
 settings-keyboard-repeat-delay = Aizture pirms atkārtošanas
-settings-keyboard-repeat-delay-shorter = Īsāka
-settings-keyboard-repeat-delay-longer = Garāka
 settings-keyboard-repeat-speed = Atkārtošanas ātrums
-settings-keyboard-repeat-speed-slower = Lēnāk
-settings-keyboard-repeat-speed-faster = Ātrāk
 settings-keyboard-caps-lock = Caps Lock taustiņš
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Apmainīt ar Esc
 settings-keyboard-caps-lock-nothing = Nekas
-settings-keyboard-caps-lock-custom = Pielāgots
 settings-keyboard-lock-notices = Rādīt Caps Lock un Num Lock
-settings-keyboard-lock-notices-description = Uz brīdi parāda ekrānā, kad kāds no tiem tiek ieslēgts vai izslēgts
 settings-keyboard-dictation-on = Ieslēgta
 settings-keyboard-dictation-off = Izslēgta
 
@@ -267,14 +235,7 @@ settings-keyboard-copilot-press = Nospiešana
 settings-keyboard-copilot-open-app = Atvērt lietotni
 settings-keyboard-copilot-nothing = Neko nedarīt
 settings-keyboard-copilot-app = Lietotne
-settings-keyboard-copilot-no-app = Lietotne vēl nav izvēlēta
-settings-keyboard-copilot-change = Mainīt
-settings-keyboard-copilot-choose = Izvēlēties
 settings-keyboard-copilot-hold = Turēt, lai diktētu
-settings-keyboard-copilot-hold-description = Turiet taustiņu nospiestu un runājiet, lai rakstītu sacīto
-settings-keyboard-copilot-hold-off = Darbojas, kad ir ieslēgta diktēšana
-settings-keyboard-copilot-choose-app = Izvēlēties lietotni
-settings-keyboard-copilot-choose-app-description = Nospiežot Copilot taustiņu, tā tiks atvērta.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -333,21 +294,16 @@ settings-shortcuts-category-workspaces = Darbvietas
 settings-shortcuts-category-screenshots = Ekrānuzņēmumi
 settings-shortcuts-category-media = Multivide
 settings-shortcuts-reset = Atjaunot noklusējumu
-settings-shortcuts-apps = Lietotņu īsinājumtaustiņi
-settings-shortcuts-apps-description = Tie, ko pieprasījušas lietotnes. Tie darbojas arī tad, ja lietotne nav priekšplānā
 settings-shortcuts-no-match = Neviens īsinājumtaustiņš neatbilst vaicājumam „{ $query }“
-settings-shortcuts-change = Mainīt īsinājumtaustiņu: { $name }
 settings-shortcuts-or = vai
 settings-shortcuts-not-set = Nav iestatīts
 settings-shortcuts-press-keys = Nospiediet vajadzīgos taustiņus
 settings-shortcuts-needs-modifier = Pievienojiet Ctrl, Alt vai Super, lai īsinājumtaustiņš netraucētu rakstīšanai.
 settings-shortcuts-record-description = Nospiediet jauno īsinājumtaustiņu. Backspace to izslēdz, Esc atceļ.
 settings-shortcuts-record-taken = Šis īsinājumtaustiņš jau tiek izmantots darbībai „{ $name }“. Ja to aizstāsit, tur tas tiks izslēgts.
-settings-shortcuts-try-another = Mēģināt citu
 settings-shortcuts-replace = Aizstāt
 settings-shortcuts-cancel = Atcelt
 settings-shortcuts-custom = Pielāgoti īsinājumtaustiņi
-settings-shortcuts-custom-description = Palaidiet komandu vai atveriet lietotni ar taustiņu kombināciju
 settings-shortcuts-untitled = Bez nosaukuma
 settings-shortcuts-add = Pievienot īsinājumtaustiņu
 settings-shortcuts-edit = Rediģēt īsinājumtaustiņu
@@ -363,22 +319,14 @@ settings-shortcuts-add-button = Pievienot
 
 settings-dictation-title = Diktēšana
 settings-dictation-not-installed = Diktēšana šajā datorā nav instalēta
-settings-dictation-hold = Lai diktētu, turiet nospiestu { $keys }
-settings-dictation-needs-shortcut = Izslēgta, līdz tiks iestatīts īsinājumtaustiņš
-settings-dictation-copilot-key = Copilot taustiņu
 settings-dictation-shortcut = Īsinājumtaustiņš
-settings-dictation-shortcut-own = Mans īsinājumtaustiņš
 settings-dictation-shortcut-another = Cits īsinājumtaustiņš…
 settings-dictation-shortcut-off = Izslēgts
 settings-dictation-language = Valoda
-settings-dictation-language-automatic = Automātiski
 settings-dictation-language-automatic-current = Automātiski ({ $language })
-settings-dictation-language-description = Automātiskais režīms seko tastatūras izkārtojumam, ar kuru rakstāt
 settings-dictation-language-unavailable = Šī valoda šajā datorā nav pieejama: { $language }
 settings-dictation-engine = Runas atpazinējs
 settings-dictation-engine-automatic = Automātiski
-settings-dictation-engine-description = { $engine } atpazīst šo valodu: { $language }
-settings-dictation-engine-graphics-card = { $engine } atpazīst šo valodu, izmantojot videokarti: { $language }
 settings-dictation-models = Runas modeļi
 settings-dictation-credits = Autori
 settings-dictation-credit = { $credit }. Licence: { $licence }.
@@ -407,20 +355,13 @@ settings-mouse-speed = Rādītāja ātrums
 settings-mouse-slower = Lēnāk
 settings-mouse-faster = Ātrāk
 settings-mouse-acceleration = Peles paātrinājums
-settings-mouse-acceleration-description = Ātri kustinot peli, rādītājs pārvietojas tālāk
 settings-mouse-natural-scrolling = Dabiskā ritināšana
-settings-mouse-natural-scrolling-description = Ritinot pārvietojas saturs, nevis skats
 settings-mouse-touchpad = Skārienpaliktnis
-settings-mouse-touchpad-speed = Skārienpaliktņa rādītāja ātrums
 settings-mouse-touchpad-scroll-speed = Ritināšanas ātrums
-settings-mouse-touchpad-scroll-speed-label = Skārienpaliktņa ritināšanas ātrums
 settings-mouse-touchpad-tap = Pieskarties, lai noklikšķinātu
-settings-mouse-touchpad-natural-scrolling = Skārienpaliktņa dabiskā ritināšana
-settings-mouse-touchpad-natural-scrolling-description = Saturs pārvietojas tajā pašā virzienā, kurā pirksti
 settings-mouse-touchpad-scroll-with = Ritināšana
 settings-mouse-touchpad-two-fingers = Ar diviem pirkstiem
 settings-mouse-touchpad-scroll-edge = Gar malu
 settings-mouse-touchpad-secondary-click = Sekundārais klikšķis
 settings-mouse-touchpad-click-corner = Stūris
 settings-mouse-touchpad-disable-typing = Atspējot rakstīšanas laikā
-settings-mouse-touchpad-disable-typing-description = Lai rādītājs nelēkātu, kamēr rakstāt

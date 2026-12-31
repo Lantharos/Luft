@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annulla
-settings-protection-close = Chiudi
 settings-protection-restart = Riavvia
 settings-protection-remove = Rimuovi
 settings-protection-turn-on = Attiva
@@ -14,14 +13,11 @@ settings-privacy-screen-off = Spegnimento dello schermo
 settings-privacy-screen-off-never = Mai
 settings-privacy-lock-when-off = Blocca lo schermo quando si spegne
 settings-privacy-lock-after = Blocca dopo
-settings-privacy-lock-after-hint = Quanto aspettare dopo lo spegnimento dello schermo
 settings-privacy-lock-immediately = Subito
 
 ## Privacy: location, camera and microphone
 
 settings-privacy-app-access = Accesso delle app
-settings-privacy-location-services = Servizi di localizzazione
-settings-privacy-location-services-hint = Consente alle app di sapere dove ti trovi, per mappe, meteo e fusi orari
 settings-privacy-camera-allow = Consenti alle app di usare la fotocamera
 settings-privacy-microphone-allow = Consenti alle app di usare il microfono
 
@@ -31,7 +27,6 @@ settings-privacy-file-history = Cronologia dei file
 settings-privacy-remember-files = Ricorda i file usati di recente
 settings-privacy-keep-history = Conserva la cronologia per
 settings-privacy-keep-forever = Sempre
-settings-privacy-clear-history = Cancella la cronologia
 settings-privacy-clear = Cancella
 settings-privacy-clear-title = Cancellare la cronologia dei file?
 settings-privacy-clear-description = Le app non mostreranno più i file che hai aperto di recente. I file restano dove sono.
@@ -41,7 +36,6 @@ settings-privacy-clear-description = Le app non mostreranno più i file che hai 
 settings-privacy-cleanup = Cestino e file temporanei
 settings-privacy-empty-trash = Svuota automaticamente il Cestino
 settings-privacy-delete-temp = Elimina automaticamente i file temporanei
-settings-privacy-delete-temp-hint = I tuoi file nelle cartelle temporanee che nessuno ha usato di recente
 settings-privacy-delete-after = Elimina dopo
 
 ## Security: summary at the top of the page
@@ -50,28 +44,19 @@ settings-security-protections = Protezioni
 settings-security-protected = Il dispositivo è protetto
 settings-security-could-be-safer = Il dispositivo potrebbe essere più sicuro
 settings-security-not-encrypted-description = Il suo disco non è crittografato, quindi chiunque lo estragga può leggerne i file.
-settings-security-firmware-ready-description = Gli aggiornamenti del firmware per il tuo hardware sono pronti in Aggiornamenti.
 settings-security-encrypted-secure-boot = Il disco è crittografato e Secure Boot controlla come si avvia.
 settings-security-encrypted = Il disco è crittografato.
 
 ## Security: protections
 
 settings-security-secure-boot = Secure Boot
-settings-security-secure-boot-description = Solo software attendibile può avviare questo computer
 settings-security-chip = Chip di sicurezza
 settings-security-chip-description = Protegge le chiavi e controlla come si è avviato questo computer
-settings-firmware-updates-ready = Gli aggiornamenti del firmware sono pronti
-settings-firmware-updates-count = { $count ->
-    [one] { $count } aggiornamento per il tuo hardware in Aggiornamenti
-   *[other] { $count } aggiornamenti per il tuo hardware in Aggiornamenti
-}
 
 ## Security: signed startup
 
 settings-security-signed-startup = Avvio firmato
-settings-security-signed-startup-on = Il menu di avvio e il sistema sono firmati per questo computer
 settings-security-signed-startup-purpose = Consente di avviare questo computer solo con software firmato appositamente
-settings-security-signed-startup-restart = Entra in uso dopo il riavvio
 settings-security-try-again = Riprova
 
 ## Security: games with anti-cheat
@@ -87,7 +72,6 @@ settings-security-anti-cheat-ready-description = I giochi possono controllare co
 settings-security-key-steps-remove = Rimuovi le chiavi al riavvio
 settings-security-key-steps-remove-description = Dopo il riavvio, una schermata blu chiede se rimuovere le chiavi. Aspetta solo 10 secondi, quindi premi un tasto qualsiasi appena compare.
 settings-security-key-enter = Invio
-settings-security-key-code = Codice { $code }
 settings-security-key-steps-remove-missed = Se non fai in tempo, il computer si avvia come al solito e puoi riprovare da qui.
 settings-security-later = Più tardi
 settings-security-restart-now = Riavvia ora
@@ -125,13 +109,11 @@ settings-security-hardware-fix-unknown = { $count ->
 ## Device encryption
 
 settings-encryption = Crittografia del dispositivo
-settings-encryption-not-encrypted = Disattivata
 settings-encryption-starts-differently = Questo computer ora si avvia in modo diverso
 
 ## Device encryption: other drives
 
 settings-encryption-drives = Altre unità
-settings-encryption-drives-hint = Crittografa altre unità e chiavette USB in Dischi
 settings-encryption-drive-encrypting = Crittografia di un’unità, { $percent } completato
 settings-encryption-drive-encrypting-paused = Crittografia di un’unità, in pausa al { $percent }
 settings-encryption-drive-decrypting = Decrittografia di un’unità, { $percent } completato

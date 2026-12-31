@@ -9,10 +9,7 @@ pub async fn observe_power(out: &Sender, history: bool) -> Result<(), String> {
     let mut changes = power::changes().await?;
     out.send("settings.power", &power::read().await?);
     if history {
-        out.send(
-            "settings.history",
-            &power::charge_history().await.ok(),
-        );
+        out.send("settings.history", &power::charge_history().await.ok());
     }
     while let Some(signal) = changes.next().await {
         if signal.is_ok()

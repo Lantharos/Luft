@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Kuvarite peegeldamine
-settings-display-mirror-description = Kuvab igal kuvaril sama pilti
 settings-display-mirrored = Peegeldatud kuvarid
-settings-display-apply-failed = Need seadistused ei toiminud. Proovi teistsugust seadistust.
 settings-display-reset = Lähtesta
 settings-display-apply = Rakenda
 settings-display-arrangement-main = { $name }, põhikuvar
 settings-display-use = Kasuta seda kuvarit
 settings-display-main = Põhikuvar
-settings-display-main-description = Tegumiriba ja uued aknad ilmuvad siia
 settings-display-resolution-title = Eraldusvõime
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Värskendussagedus
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Puutetegumiriba
-settings-display-touch-taskbar-description = Näitab sellel ekraanil sõrmede ja pliiatsite jaoks mõõdetud tegumiriba
 settings-display-variable-refresh = Muutuv värskendussagedus
 settings-display-variable-refresh-description = Kuvar järgib täisekraanmängude kaadrisagedust, et liikumine oleks sujuvam
 settings-display-variable-refresh-off = Väljas
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Soojus
 
 ## Sound
 
-settings-sound-output-device = Väljundseade
-settings-sound-input-device = Sisendseade
-settings-sound-output-connection = Väljundi ühendus
-settings-sound-input-connection = Sisendi ühendus
 settings-sound-volume = Helitugevus
 settings-sound-mute = Vaigista: { $name }
 settings-sound-unmute = Tühista vaigistus: { $name }
@@ -67,22 +59,12 @@ settings-sound-louder = Luba valjemat heli kui 100%
 settings-sound-louder-description = Suurema helitugevuse korral võib heli moonduda
 settings-sound-input-level = Sisendi tase
 settings-sound-apps = Rakenduste helitugevus
-settings-sound-apps-playing =
-    { $count ->
-        [one] { $count } rakendus esitab heli
-       *[other] { $count } rakendust esitab heli
-    }
 settings-sound-app-output = Rakenduse { $app } heliväljund
 settings-sound-profiles = Seadmeprofiilid
-settings-sound-profiles-description = Kuidas iga heliseadet kasutatakse, näiteks stereo või ruumiline heli
-settings-sound-profile-label = Seadme { $device } kasutusviis
-settings-sound-profile-off = Väljas
 
 ## System sounds
 
 settings-sound-system = Süsteemihelid
-settings-sound-system-description = Teavituste, seadmete ja muude sündmuste helid
-settings-sound-system-volume = Süsteemihelide tugevus
 settings-sound-kind-notifications = Teavitused
     .description = Vaikivad režiimi Ära sega, mängude ja ekraani jagamise ajal
     .preview = Esita teavitusheli
@@ -208,7 +190,6 @@ settings-power-backlight-high = Kõrge
 
 settings-power-screen-off = Lülita ekraan välja pärast
 settings-power-dim = Tumenda jõudeolekus
-settings-power-dim-description = Vähendab heledust veidi enne ekraani väljalülitamist
 settings-power-suspend-plugged-in = Unerežiim vooluvõrgus
 settings-power-suspend-inactive = Unerežiim jõudeolekus
 settings-power-suspend-battery = Unerežiim akutoitel
@@ -220,7 +201,6 @@ settings-power-button-nothing = Ära tee midagi
 ## Keyboard
 
 settings-keyboard-sources = Sisendallikad
-settings-keyboard-sources-description = Esimest kasutatakse vaikimisi. Saad nende vahel tippimise ajal vahetada.
 settings-keyboard-source-edit = Muuda rakenduses Keyboards
 settings-keyboard-source-up = Teisalda üles
 settings-keyboard-source-down = Teisalda alla
@@ -235,27 +215,15 @@ settings-keyboard-own-open = Ava Keyboards
 settings-keyboard-own-open-description = Muuda loodud paigutusi ja sisestusmeetodeid
 settings-keyboard-switch-source = Vaheta sisendallikat
 settings-keyboard-add-source = Sisendallika lisamine
-settings-keyboard-add-source-search = Otsi keeli, paigutusi ja sisestusmeetodeid
-settings-keyboard-input-method = Sisestusmeetod
-settings-keyboard-add-source-no-match = Päringule „{ $query }“ ei leitud vasteid
-settings-keyboard-cancel = Loobu
-settings-keyboard-add = Lisa
 settings-keyboard-typing = Tippimine
 settings-keyboard-repeat = Klahvikordus
-settings-keyboard-repeat-description = Klahvi allhoidmine sisestab märki ikka ja jälle
 settings-keyboard-repeat-delay = Viivitus enne kordamist
-settings-keyboard-repeat-delay-shorter = Lühem
-settings-keyboard-repeat-delay-longer = Pikem
 settings-keyboard-repeat-speed = Kordamiskiirus
-settings-keyboard-repeat-speed-slower = Aeglasem
-settings-keyboard-repeat-speed-faster = Kiirem
 settings-keyboard-caps-lock = Caps Locki klahv
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Vaheta Esc-klahviga
 settings-keyboard-caps-lock-nothing = Mitte midagi
-settings-keyboard-caps-lock-custom = Kohandatud
 settings-keyboard-lock-notices = Kuva Caps Lock ja Num Lock
-settings-keyboard-lock-notices-description = Kuvab ekraanil hetkeks teate, kui kumbki sisse või välja lülitub
 settings-keyboard-dictation-on = Sees
 settings-keyboard-dictation-off = Väljas
 
@@ -266,14 +234,7 @@ settings-keyboard-copilot-press = Vajutus
 settings-keyboard-copilot-open-app = Ava rakendus
 settings-keyboard-copilot-nothing = Mitte midagi
 settings-keyboard-copilot-app = Rakendus
-settings-keyboard-copilot-no-app = Rakendust pole veel valitud
-settings-keyboard-copilot-change = Muuda
-settings-keyboard-copilot-choose = Vali
 settings-keyboard-copilot-hold = Dikteerimine allhoidmisel
-settings-keyboard-copilot-hold-description = Hoia klahvi all ja räägi, et öeldu kirja panna
-settings-keyboard-copilot-hold-off = Toimib, kui dikteerimine on sisse lülitatud
-settings-keyboard-copilot-choose-app = Vali rakendus
-settings-keyboard-copilot-choose-app-description = Copiloti klahvi vajutamine avab selle.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -332,21 +293,16 @@ settings-shortcuts-category-workspaces = Tööalad
 settings-shortcuts-category-screenshots = Kuvatõmmised
 settings-shortcuts-category-media = Meedia
 settings-shortcuts-reset = Taasta vaikeväärtus
-settings-shortcuts-apps = Rakenduste kiirklahvid
-settings-shortcuts-apps-description = Rakenduste soovitud kiirklahvid, mis töötavad ka siis, kui rakendus pole esiplaanil
 settings-shortcuts-no-match = Päringule „{ $query }“ ei leitud ühtegi kiirklahvi
-settings-shortcuts-change = Muuda kiirklahvi: { $name }
 settings-shortcuts-or = või
 settings-shortcuts-not-set = Määramata
 settings-shortcuts-press-keys = Vajuta soovitud klahve
 settings-shortcuts-needs-modifier = Lisa Ctrl, Alt või Super, et kiirklahv ei segaks tippimist.
 settings-shortcuts-record-description = Vajuta uut kiirklahvi. Backspace lülitab selle välja, Esc tühistab.
 settings-shortcuts-record-taken = Seda kiirklahvi kasutab juba „{ $name }“. Asendamisel lülitatakse see seal välja.
-settings-shortcuts-try-another = Proovi teist
 settings-shortcuts-replace = Asenda
 settings-shortcuts-cancel = Loobu
 settings-shortcuts-custom = Kohandatud kiirklahvid
-settings-shortcuts-custom-description = Käivita käsk või ava rakendus klahvikombinatsiooniga
 settings-shortcuts-untitled = Nimetu
 settings-shortcuts-add = Lisa kiirklahv
 settings-shortcuts-edit = Muuda kiirklahvi
@@ -362,22 +318,14 @@ settings-shortcuts-add-button = Lisa
 
 settings-dictation-title = Dikteerimine
 settings-dictation-not-installed = Dikteerimine pole sellesse arvutisse installitud
-settings-dictation-hold = Dikteerimiseks hoia all { $keys }
-settings-dictation-needs-shortcut = Väljas, kuni sellele on määratud kiirklahv
-settings-dictation-copilot-key = Copiloti klahv
 settings-dictation-shortcut = Kiirklahv
-settings-dictation-shortcut-own = Minu oma kiirklahv
 settings-dictation-shortcut-another = Muu kiirklahv…
 settings-dictation-shortcut-off = Väljas
 settings-dictation-language = Keel
-settings-dictation-language-automatic = Automaatne
 settings-dictation-language-automatic-current = Automaatne ({ $language })
-settings-dictation-language-description = Automaatne valik järgib klaviatuuripaigutust, millega tipid
 settings-dictation-language-unavailable = See keel pole selles arvutis saadaval: { $language }
 settings-dictation-engine = Kõnetuvastus
 settings-dictation-engine-automatic = Automaatne
-settings-dictation-engine-description = { $engine }, keel: { $language }
-settings-dictation-engine-graphics-card = { $engine } graafikakaardil, keel: { $language }
 settings-dictation-models = Kõnemudelid
 settings-dictation-credits = Tänuavaldused
 settings-dictation-credit = { $credit }. Litsents: { $licence }.
@@ -406,35 +354,24 @@ settings-mouse-speed = Kursori kiirus
 settings-mouse-slower = Aeglasem
 settings-mouse-faster = Kiirem
 settings-mouse-acceleration = Hiire kiirendus
-settings-mouse-acceleration-description = Kursor liigub kaugemale, kui hiirt kiiresti liigutad
 settings-mouse-natural-scrolling = Loomulik kerimine
-settings-mouse-natural-scrolling-description = Kerimine liigutab sisu, mitte vaadet
 settings-mouse-touchpad = Puuteplaat
-settings-mouse-touchpad-speed = Puuteplaadi kursori kiirus
 settings-mouse-touchpad-scroll-speed = Kerimiskiirus
-settings-mouse-touchpad-scroll-speed-label = Puuteplaadi kerimiskiirus
 settings-mouse-touchpad-tap = Puudutusega klõpsamine
-settings-mouse-touchpad-natural-scrolling = Puuteplaadi loomulik kerimine
-settings-mouse-touchpad-natural-scrolling-description = Sisu liigub samas suunas kui sinu sõrmed
 settings-mouse-touchpad-scroll-with = Kerimisviis
 settings-mouse-touchpad-two-fingers = Kahe sõrmega
 settings-mouse-touchpad-scroll-edge = Servas
 settings-mouse-touchpad-secondary-click = Teisene klõps
 settings-mouse-touchpad-click-corner = Nurgas
 settings-mouse-touchpad-disable-typing = Keela tippimise ajal
-settings-mouse-touchpad-disable-typing-description = Et kursor tippimise ajal ei hüppaks
-settings-sound-connection-undetected = { $name } (mitte midagi ei õnnestunud tuvastada)
-settings-shortcuts-extensions = Lisamoodulid
 settings-sound-kind-feedback = Igapäevased helid
 settings-sound-custom = Sinu omad helid
-settings-sound-custom-description = Kasuta oma helifaile ükspuha mis helide jaoks
 settings-sound-custom-count =
     { $count ->
         [one] { $count } heli on asendatud
        *[other] { $count } heli on asendatud
     }
 settings-sound-kind-alerts = Teavitushelid
-settings-sound-set = Heli on seadistatud
 settings-sound-set-folder = Kasuta helide kausta
 settings-sound-set-folder-description = Heli järgi nimetatud failid asendavad ta, näiteks message-new-instant.ogg. Kõik muud helid jäävad Lufti omadeks.
 settings-sound-set-choose = Vali kaust
@@ -446,7 +383,6 @@ settings-sound-set-used =
 settings-sound-set-skipped = Failide kasutamine ei õnnestunud: { $files }.
 settings-sound-reset-all = Lähtesta kõik
 settings-sound-choose = Vali
-settings-sound-default = Lufti helid
 settings-sound-name-notification = Teavitus
 settings-sound-name-quiet-notification = Vaikne teavitus
 settings-sound-name-new-mail = Uus e-kiri
@@ -466,7 +402,6 @@ settings-sound-name-question = Küsimus
 settings-sound-name-key = Võti
 settings-sound-name-delete-key = Kustuta võti
 settings-sound-name-space-key = Tühikuklahv
-settings-sound-choose-label = Vali fail heli jaoks: { $sound }
 settings-sound-play = Esita heli: { $sound }
 settings-sound-reset = Kasuta selle heliteate jaoks Lufti vaikimisi valikut: { $sound }
 settings-sound-set-choose-title = Vali helide kaust

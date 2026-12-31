@@ -1,21 +1,17 @@
 ## Displays
 
 settings-display-mirror = Dubliuoti ekranus
-settings-display-mirror-description = Visuose ekranuose rodomas tas pats vaizdas
 settings-display-mirrored = Dubliuojami ekranai
-settings-display-apply-failed = Šie nustatymai netiko. Pabandykite kitą sąranką.
 settings-display-reset = Atkurti
 settings-display-apply = Taikyti
 settings-display-arrangement-main = { $name }, pagrindinis ekranas
 settings-display-use = Naudoti šį ekraną
 settings-display-main = Pagrindinis ekranas
-settings-display-main-description = Čia rodoma užduočių juosta ir atsiranda nauji langai
 settings-display-resolution-title = Skyra
 settings-display-resolution = { $width } × { $height }
 settings-display-refresh-rate-title = Atnaujinimo dažnis
 settings-display-refresh-rate = { NUMBER($rate, maximumFractionDigits: 2) } Hz
 settings-display-touch-taskbar = Liečiamoji užduočių juosta
-settings-display-touch-taskbar-description = Šiame ekrane rodo pirštams ir rašikliams pritaikytą užduočių juostą
 settings-display-variable-refresh = Kintamas atnaujinimo dažnis
 settings-display-variable-refresh-description = Ekranas prisitaiko prie viso ekrano žaidimų kadrų dažnio, todėl judesys sklandesnis
 settings-display-variable-refresh-off = Išjungta
@@ -52,10 +48,6 @@ settings-display-night-light-warmth = Šiltumas
 
 ## Sound
 
-settings-sound-output-device = Išvesties įrenginys
-settings-sound-input-device = Įvesties įrenginys
-settings-sound-output-connection = Išvesties jungtis
-settings-sound-input-connection = Įvesties jungtis
 settings-sound-volume = Garsumas
 settings-sound-mute = Nutildyti: { $name }
 settings-sound-unmute = Įjungti garsą: { $name }
@@ -67,23 +59,12 @@ settings-sound-louder = Leisti garsiau nei 100 %
 settings-sound-louder-description = Didesniu garsumu garsas gali būti iškraipytas
 settings-sound-input-level = Įvesties lygis
 settings-sound-apps = Programų garsumas
-settings-sound-apps-playing = { $count ->
-    [one] { $count } programa leidžia garsą
-    [few] { $count } programos leidžia garsą
-    [many] { $count } programos leidžia garsą
-   *[other] { $count } programų leidžia garsą
-}
 settings-sound-app-output = Kur leisti programos { $app } garsą
 settings-sound-profiles = Įrenginių profiliai
-settings-sound-profiles-description = Kaip naudojamas kiekvienas garso įrenginys, pvz., stereo ar erdvinis garsas
-settings-sound-profile-label = Kaip naudojamas įrenginys { $device }
-settings-sound-profile-off = Išjungtas
 
 ## System sounds
 
 settings-sound-system = Sistemos garsai
-settings-sound-system-description = Pranešimų, įrenginių ir kitų įvykių garsai
-settings-sound-system-volume = Sistemos garsų garsumas
 settings-sound-kind-notifications = Pranešimai
     .description = Nutyla, kai įjungta Netrukdyti, žaidžiama ar bendrinamas ekranas
     .preview = Paleisti pranešimo garsą
@@ -215,7 +196,6 @@ settings-power-backlight-high = Stiprus
 
 settings-power-screen-off = Laikas iki ekrano išjungimo
 settings-power-dim = Pritemdyti, kai neaktyvus
-settings-power-dim-description = Sumažina šviesumą prieš pat išjungiant ekraną
 settings-power-suspend-plugged-in = Miego režimas, kai prijungtas prie maitinimo
 settings-power-suspend-inactive = Miego režimas, kai neaktyvus
 settings-power-suspend-battery = Miego režimas, kai maitinama iš akumuliatoriaus
@@ -227,7 +207,6 @@ settings-power-button-nothing = Nieko nedaryti
 ## Keyboard
 
 settings-keyboard-sources = Įvesties šaltiniai
-settings-keyboard-sources-description = Pirmasis naudojamas pagal numatytuosius nustatymus. Rašydami galite perjungti šaltinius.
 settings-keyboard-source-edit = Redaguoti programoje Keyboards
 settings-keyboard-source-up = Perkelti aukštyn
 settings-keyboard-source-down = Perkelti žemyn
@@ -242,27 +221,15 @@ settings-keyboard-own-open = Atidaryti Keyboards
 settings-keyboard-own-open-description = Redaguokite savo sukurtus išdėstymus ir įvesties būdus
 settings-keyboard-switch-source = Perjungti įvesties šaltinį
 settings-keyboard-add-source = Pridėti įvesties šaltinį
-settings-keyboard-add-source-search = Ieškoti kalbų, išdėstymų ir įvesties būdų
-settings-keyboard-input-method = Įvesties būdas
-settings-keyboard-add-source-no-match = Pagal „{ $query }“ nieko nerasta
-settings-keyboard-cancel = Atšaukti
-settings-keyboard-add = Pridėti
 settings-keyboard-typing = Rašymas
 settings-keyboard-repeat = Klavišų kartojimas
-settings-keyboard-repeat-description = Laikant nuspaustą klavišą, jis rašomas vėl ir vėl
 settings-keyboard-repeat-delay = Delsa prieš kartojimą
-settings-keyboard-repeat-delay-shorter = Trumpesnė
-settings-keyboard-repeat-delay-longer = Ilgesnė
 settings-keyboard-repeat-speed = Kartojimo sparta
-settings-keyboard-repeat-speed-slower = Lėčiau
-settings-keyboard-repeat-speed-faster = Greičiau
 settings-keyboard-caps-lock = Caps Lock klavišas
 settings-keyboard-caps-lock-escape = Esc
 settings-keyboard-caps-lock-swap-escape = Sukeisti su Esc
 settings-keyboard-caps-lock-nothing = Nieko
-settings-keyboard-caps-lock-custom = Pasirinktinis
 settings-keyboard-lock-notices = Rodyti Caps Lock ir Num Lock
-settings-keyboard-lock-notices-description = Trumpam parodo ekrane, kai kuris nors iš jų įjungiamas ar išjungiamas
 settings-keyboard-dictation-on = Įjungta
 settings-keyboard-dictation-off = Išjungta
 
@@ -273,14 +240,7 @@ settings-keyboard-copilot-press = Paspaudimas
 settings-keyboard-copilot-open-app = Atidaryti programą
 settings-keyboard-copilot-nothing = Nieko
 settings-keyboard-copilot-app = Programa
-settings-keyboard-copilot-no-app = Programa dar nepasirinkta
-settings-keyboard-copilot-change = Keisti
-settings-keyboard-copilot-choose = Pasirinkti
 settings-keyboard-copilot-hold = Laikyti diktavimui
-settings-keyboard-copilot-hold-description = Laikykite klavišą ir kalbėkite – tai, ką sakote, bus parašyta
-settings-keyboard-copilot-hold-off = Veikia, kai įjungtas diktavimas
-settings-keyboard-copilot-choose-app = Pasirinkite programą
-settings-keyboard-copilot-choose-app-description = Ji atsidarys paspaudus Copilot klavišą.
 
 ## Key names on shortcut labels, as printed on keyboards. Keep them short.
 
@@ -339,21 +299,16 @@ settings-shortcuts-category-workspaces = Darbo sritys
 settings-shortcuts-category-screenshots = Ekrano kopijos
 settings-shortcuts-category-media = Medija
 settings-shortcuts-reset = Atkurti numatytąjį
-settings-shortcuts-apps = Programų spartieji klavišai
-settings-shortcuts-apps-description = Programų užregistruoti klavišai, kurie veikia net tada, kai programa ne priekyje
 settings-shortcuts-no-match = Pagal „{ $query }“ sparčiųjų klavišų nerasta
-settings-shortcuts-change = Keisti sparčiąjį klavišą: { $name }
 settings-shortcuts-or = arba
 settings-shortcuts-not-set = Nenustatyta
 settings-shortcuts-press-keys = Paspauskite norimus klavišus
 settings-shortcuts-needs-modifier = Pridėkite Ctrl, Alt arba Super, kad spartusis klavišas netrukdytų rašyti.
 settings-shortcuts-record-description = Paspauskite naują spartųjį klavišą. Backspace jį išjungia, Esc atšaukia.
 settings-shortcuts-record-taken = Šis spartusis klavišas jau naudojamas veiksmui „{ $name }“. Jį pakeitus, ten jis bus išjungtas.
-settings-shortcuts-try-another = Bandyti kitą
 settings-shortcuts-replace = Pakeisti
 settings-shortcuts-cancel = Atšaukti
 settings-shortcuts-custom = Pasirinktiniai spartieji klavišai
-settings-shortcuts-custom-description = Klavišų deriniu paleiskite komandą arba atidarykite programą
 settings-shortcuts-untitled = Be pavadinimo
 settings-shortcuts-add = Pridėti spartųjį klavišą
 settings-shortcuts-edit = Redaguoti spartųjį klavišą
@@ -369,22 +324,14 @@ settings-shortcuts-add-button = Pridėti
 
 settings-dictation-title = Diktavimas
 settings-dictation-not-installed = Diktavimas šiame kompiuteryje neįdiegtas
-settings-dictation-hold = Diktuokite laikydami { $keys }
-settings-dictation-needs-shortcut = Išjungta, kol nepriskirtas spartusis klavišas
-settings-dictation-copilot-key = Copilot klavišą
 settings-dictation-shortcut = Spartusis klavišas
-settings-dictation-shortcut-own = Mano spartusis klavišas
 settings-dictation-shortcut-another = Kitas spartusis klavišas…
 settings-dictation-shortcut-off = Išjungta
 settings-dictation-language = Kalba
-settings-dictation-language-automatic = Automatiškai
 settings-dictation-language-automatic-current = Automatiškai ({ $language })
-settings-dictation-language-description = Automatiškai parenkama pagal klaviatūros išdėstymą, kuriuo rašote
 settings-dictation-language-unavailable = Ši kalba šiame kompiuteryje nepasiekiama: { $language }
 settings-dictation-engine = Kalbos atpažinimas
 settings-dictation-engine-automatic = Automatiškai
-settings-dictation-engine-description = { $engine } atpažįsta šią kalbą: { $language }
-settings-dictation-engine-graphics-card = { $engine } vaizdo plokšte atpažįsta šią kalbą: { $language }
 settings-dictation-models = Kalbos modeliai
 settings-dictation-credits = Autoriai
 settings-dictation-credit = { $credit }. Licencija: { $licence }.
@@ -413,20 +360,13 @@ settings-mouse-speed = Žymiklio greitis
 settings-mouse-slower = Lėčiau
 settings-mouse-faster = Greičiau
 settings-mouse-acceleration = Pelės pagreitis
-settings-mouse-acceleration-description = Greitai judinant pelę, žymiklis nukeliauja toliau
 settings-mouse-natural-scrolling = Natūralusis slinkimas
-settings-mouse-natural-scrolling-description = Slenkant judinamas turinys, o ne rodinys
 settings-mouse-touchpad = Jutiklinis kilimėlis
-settings-mouse-touchpad-speed = Jutiklinio kilimėlio žymiklio greitis
 settings-mouse-touchpad-scroll-speed = Slinkimo greitis
-settings-mouse-touchpad-scroll-speed-label = Jutiklinio kilimėlio slinkimo greitis
 settings-mouse-touchpad-tap = Spustelėjimas bakstelėjus
-settings-mouse-touchpad-natural-scrolling = Jutiklinio kilimėlio natūralusis slinkimas
-settings-mouse-touchpad-natural-scrolling-description = Turinys juda ta pačia kryptimi kaip pirštai
 settings-mouse-touchpad-scroll-with = Slinkti
 settings-mouse-touchpad-two-fingers = Dviem pirštais
 settings-mouse-touchpad-scroll-edge = Kraštu
 settings-mouse-touchpad-secondary-click = Antrinis spustelėjimas
 settings-mouse-touchpad-click-corner = Kampu
 settings-mouse-touchpad-disable-typing = Išjungti rašant
-settings-mouse-touchpad-disable-typing-description = Kad rašant žymiklis nešokinėtų

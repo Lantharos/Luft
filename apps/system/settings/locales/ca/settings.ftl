@@ -19,6 +19,3 @@ settings-more-show = { $count ->
         [one] Mostra’n { $count } més
        *[other] Mostra’n { $count } més
     }
-settings-time-picker = { $label }, { $time }
-settings-time-picker-hour = Hora
-settings-time-picker-minute = Minut

@@ -502,7 +502,8 @@
 		{
 			"id": "touchpad.natural-scrolling",
 			"page": "input",
-			"title": "settings-mouse-touchpad-natural-scrolling",
+			"group": "settings-mouse-touchpad",
+			"title": "settings-mouse-natural-scrolling",
 			"key": "org.gnome.desktop.peripherals.touchpad natural-scroll"
 		},
 		{

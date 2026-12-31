@@ -1,4 +1,4 @@
-import type { Child } from "@lantharos/adler";
+import type { Accessor, Child } from "@lantharos/adler";
 import { colors, Icon, Meter } from "@luft/kontur";
 import type { Destination } from "../pages";
 import { tint, type Tint } from "../shared/tints";
@@ -10,7 +10,7 @@ export interface CardProps {
   title: string;
   detail?: string;
   /** How full or loud it is. */
-  level?: number;
+  level?: Accessor<number>;
   /** Fills the card. */
   picture?: string | null;
   large?: boolean;
@@ -35,9 +35,9 @@ export function Card({ icon, plate, title, detail, level, picture, large, onClic
       </view>
       {children ?? <view class="grow" />}
       <view class="flex-col gap-px" style={picture ? { textShadow: { y: 1, blur: 6, color: "#00000099" } } : undefined}>
-        {level !== undefined && (
+        {level && (
           <view class="pb-2">
-            <Meter label={title} fraction={() => level} />
+            <Meter label={title} fraction={level} />
           </view>
         )}
         <view class="truncate text-label font-semibold" style={{ color: picture ? "#ffffff" : colors.text }}>

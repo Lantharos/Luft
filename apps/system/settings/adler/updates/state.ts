@@ -1,4 +1,4 @@
-import { feed, post } from "@lantharos/adler";
+import { createMemo, feed, post } from "@lantharos/adler";
 import { bytes, t } from "@luft/kontur";
 import type {
   Channel,
@@ -32,7 +32,7 @@ export interface Firmware {
 
 export const image = feed<Image | null>("updates.system");
 export const devices = feed<Firmware[] | null>("updates.firmware");
-export const busy = feed<UpdateKind | "restart" | "schedule" | "status" | null>("updates.busy");
+export const busy = feed<UpdateKind | "restart" | "schedule" | null>("updates.busy");
 const problem = feed<string | null>("updates.problem");
 const target = feed<Variant | Channel>("updates.target");
 const progress = feed<Progress | null>("updates.progress");
@@ -51,7 +51,7 @@ export function stoppable() {
 }
 
 /** What is changing on this computer right now. */
-export function work() {
+export const work = createMemo(() => {
   const action = busy();
   if (action === "firmware") return t("settings-updates-firmware-installing");
   if (action === "rollback") return t("settings-updates-rolling-back");
@@ -62,12 +62,18 @@ export function work() {
   if (action === "switch")
     return t(target() === "nvidia" ? "settings-updates-switching-nvidia" : "settings-updates-switching-standard");
   return t("settings-updates-downloading");
-}
+});
+
+/** The version a restart starts, unless there’s a newer one to download first. */
+export const ready = ({ available, status: { staged } }: Image) => (!available || available.needsKey ? staged : null);
 
 /** What a restart finishes. */
-export const pending = ({ status: { returning, staged, switching } }: Image) => returning || staged || switching;
+export const pending = (data: Image) => data.status.returning || data.status.switching || ready(data);
 
-export function summary({ available, checked, status: { staged, returning, switching } }: Image) {
+export function summary(data: Image) {
+  const { available, checked, status } = data;
+  const { returning, switching } = status;
+  const staged = ready(data);
   const versioned = (id: string, version: string | null, without: string) =>
     version ? t("settings-updates-" + id, { version: versionName(version) }) : t("settings-updates-" + without);
   if (returning) return versioned("returning", returning.version, "returning-unversioned");
@@ -82,11 +88,16 @@ export function detail(data: Image) {
   const wrong = problem();
   if (wrong != null) return wrong || t("settings-updates-failed");
   if (work() || pending(data)) return undefined;
-  if (data.available?.needsKey) return t("settings-updates-needs-key");
-  if (data.available?.size) return t("settings-updates-download-size", { size: bytes(data.available.size) });
-  return data.checked && !data.available
-    ? t("settings-updates-last-checked", { when: ago(data.checked) })
-    : undefined;
+  const { available, checked } = data;
+  if (available?.needsKey) return t("settings-updates-needs-key");
+  if (available)
+    return [
+      available.size && t("settings-updates-download-size", { size: bytes(available.size) }),
+      available.released && t("settings-updates-released", { when: ago(available.released) }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  return checked ? t("settings-updates-last-checked", { when: ago(checked) }) : undefined;
 }
 
 export const channelName = ({ chosen, waiting }: ChannelChoice) =>

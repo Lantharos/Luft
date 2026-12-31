@@ -5,6 +5,7 @@ import { power } from "../power/page";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
 import type { Network, SoundSnapshot, Storage, Trust } from "../shared/types";
+import { fraction, image, work, type Image } from "../updates/state";
 import type { CardProps } from "./card";
 
 type Head = [
@@ -16,18 +17,11 @@ type Head = [
   [string, number, number, number, boolean, boolean, boolean][],
 ];
 
-interface Update {
-  status: { staged: unknown; current: { version: string | null } };
-  checked: number | null;
-  available: unknown;
-}
-
 export type CardInfo = Omit<CardProps, "onClick" | "children" | "large" | "picture">;
 
 const monitors = feed<[number, boolean, Head[]] | null>("settings.display");
 export const network = feed<Network | null>("settings.network");
 const audio = feed<SoundSnapshot | null>("settings.audio");
-const updates = feed<Update | null>("updates.system");
 const storage = feed<Storage | null>("settings.storage");
 const security = feed<{ trust?: Trust }>("settings.trust");
 
@@ -105,7 +99,7 @@ function sound(): CardInfo | undefined {
     icon: muted ? "volume-x" : "volume-2",
     title: description,
     detail: muted ? t("settings-home-muted") : t("settings-home-volume", { volume: percent(volume) }),
-    level: muted ? 0 : volume,
+    level: () => (muted ? 0 : volume),
   };
 }
 
@@ -119,24 +113,26 @@ function drive(): CardInfo | undefined {
     icon: "hard-drive",
     title: t("settings-home-free", { free: bytes(free) }),
     detail: t("settings-home-total", { total: bytes(total) }),
-    level: 1 - free / total,
+    level: () => 1 - free / total,
   };
 }
 
-function updateTitle(update: Update | null | undefined) {
+function updateTitle(update: Image | null | undefined) {
   if (!update) return "settings-page-updates";
   if (update.available || update.status.staged) return "settings-home-update-ready";
   return update.checked ? "settings-home-up-to-date" : "settings-home-never-checked";
 }
 
 function update(): CardInfo {
-  const state = updates();
+  const state = image();
+  const running = work();
   return {
     id: "updates",
     plate: "system",
     icon: "refresh-cw",
-    title: t(updateTitle(state)),
+    title: running ?? t(updateTitle(state)),
     detail: versionName(state?.status.current.version || computer().os),
+    level: running ? () => fraction() ?? 0 : undefined,
   };
 }
 
@@ -150,7 +146,7 @@ function battery(): CardInfo | undefined {
     icon: charge === "charging" ? "battery-charging" : "battery-full",
     title: percentPoints(level),
     detail: t("settings-power-" + (charge === "discharging" ? "on-battery" : charge)),
-    level: level / 100,
+    level: () => level / 100,
   };
 }
 

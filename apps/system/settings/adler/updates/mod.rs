@@ -1,6 +1,7 @@
 mod firmware;
 mod options;
 use crate::Sender;
+use futures_util::StreamExt;
 use luft_dbus::runtime::{self, block_on};
 use luft_software::{
     progress::Stage,
@@ -11,20 +12,33 @@ use luft_software::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::{UpdateCheck, UpdateOffer};
+use std::pin::pin;
 use std::sync::{Arc, Mutex};
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "lowercase")]
 enum Action {
-    Status,
+    /// A download someone or something else started.
+    #[serde(skip)]
+    Follow,
     Check,
     Download,
     Rollback,
-    Channel { channel: Channel, waiting: bool },
-    Switch { variant: Variant },
+    Channel {
+        channel: Channel,
+        waiting: bool,
+    },
+    Switch {
+        variant: Variant,
+    },
     Restart,
-    Schedule { policy: UpdatePolicy },
-    Firmware { id: String, version: String },
+    Schedule {
+        policy: UpdatePolicy,
+    },
+    Firmware {
+        id: String,
+        version: String,
+    },
     Cancel,
 }
 
@@ -33,26 +47,72 @@ struct State {
     offer: Option<Update>,
     active: Option<Cancel>,
     stoppable: bool,
+    watching: bool,
     options: options::Options,
+}
+
+fn check() -> Result<(), String> {
+    let update = block_on(Deployments::load())?.check()?;
+    UpdateOffer { update }.save()?;
+    UpdateCheck::now().map(drop)
+}
+
+/// Whether the computer looked for updates on schedule after Settings last did.
+fn checked_since() -> bool {
+    let scheduled = block_on(image::policy())
+        .ok()
+        .and_then(|policy| policy.checked);
+    scheduled > UpdateCheck::load().at
 }
 
 #[derive(Clone, Default)]
 pub struct Updates(Arc<Mutex<State>>);
 
 impl Updates {
-    pub fn overview(&self, out: &Sender, system: bool) {
+    pub fn load(&self, out: &Sender, page: &str) {
         let updates = self.clone();
         let out = out.clone();
+        let options = page == "updates";
+        let firmware = page != "home";
         runtime::handle().spawn_blocking(move || {
-            updates.refresh(&out, false);
-            if system && !super::system::preview() {
+            updates.refresh(&out, options);
+            if super::system::preview() {
+                return;
+            }
+            updates.watch(&out);
+            if firmware {
                 out.send("updates.firmware", &block_on(firmware::list()).ok());
+            }
+            if checked_since() && check().is_ok() {
+                updates.refresh(&out, false);
             }
         });
     }
 
-    pub fn load(&self, out: &Sender) {
-        self.start(out, Action::Status);
+    /// Follows downloads that start on schedule or from elsewhere, for as long as Settings is open.
+    fn watch(&self, out: &Sender) {
+        if std::mem::replace(&mut self.0.lock().unwrap().watching, true) {
+            return;
+        }
+        let updates = self.clone();
+        let out = out.clone();
+        runtime::spawn(async move {
+            let changes = image::changes().await;
+            updates.follow(&out).await;
+            let Ok(changes) = changes else {
+                return;
+            };
+            let mut changes = pin!(changes);
+            while changes.next().await.is_some() {
+                updates.follow(&out).await;
+            }
+        });
+    }
+
+    async fn follow(&self, out: &Sender) {
+        if self.0.lock().unwrap().active.is_none() && image::downloading().await.unwrap_or(false) {
+            self.start(out, Action::Follow);
+        }
     }
 
     pub fn request(&self, out: &Sender, json: &str) {
@@ -72,10 +132,9 @@ impl Updates {
             return;
         }
         let label = match action {
-            Action::Status => "status",
             Action::Check => "check",
             Action::Download if state.offer.is_none() => return,
-            Action::Download => "download",
+            Action::Download | Action::Follow => "download",
             Action::Rollback => "rollback",
             Action::Channel { channel, .. } => {
                 out.send("updates.target", &channel);
@@ -108,35 +167,24 @@ impl Updates {
                     out.send("updates.progress", &progress);
                 },
             };
-            let mut result = this.run(action, task);
+            let result = this.run(action, task);
             this.refresh(
                 &out,
-                matches!(
-                    label,
-                    "status" | "check" | "channel" | "switch" | "rollback"
-                ),
+                matches!(label, "check" | "channel" | "switch" | "rollback"),
             );
-            if label == "status"
-                && !super::system::preview()
-                && block_on(image::downloading()).unwrap_or(false)
-            {
-                this.0.lock().unwrap().stoppable = true;
-                out.send("updates.busy", "download");
-                let size = this.0.lock().unwrap().offer.as_ref().map(|item| item.size);
-                result = block_on(image::follow(size, task));
-                this.refresh(&out, true);
-            }
             if let Err(error) = result
                 && !cancel.is_cancelled()
             {
                 out.send("updates.problem", &error);
             }
-            if matches!(label, "status" | "check" | "firmware") && !super::system::preview() {
+            if matches!(label, "check" | "firmware") {
                 out.send("updates.firmware", &block_on(firmware::list()).ok());
             }
-            let mut state = this.0.lock().unwrap();
-            state.active = None;
+            this.0.lock().unwrap().active = None;
             out.send("updates.busy", &Value::Null);
+            if label != "download" {
+                block_on(this.follow(&out));
+            }
         });
     }
 
@@ -179,19 +227,16 @@ impl Updates {
         }
     }
 
+    fn offered_size(&self) -> Option<u64> {
+        self.0.lock().unwrap().offer.as_ref().map(|item| item.size)
+    }
+
     fn run(&self, action: Action, task: Task) -> Result<(), String> {
         match action {
-            Action::Status | Action::Cancel => Ok(()),
-            Action::Check => {
-                let update = block_on(Deployments::load())?.check()?;
-                UpdateOffer { update }.save()?;
-                UpdateCheck::now()?;
-                Ok(())
-            }
-            Action::Download => {
-                let size = self.0.lock().unwrap().offer.as_ref().map(|item| item.size);
-                block_on(image::download(size, task))
-            }
+            Action::Cancel => Ok(()),
+            Action::Check => check(),
+            Action::Download => block_on(image::download(self.offered_size(), task)),
+            Action::Follow => block_on(image::follow(self.offered_size(), task)),
             Action::Channel { channel, waiting } => {
                 let rules = luft_policy::Policy::load().updates;
                 if rules.channel.is_some() || rules.image.is_some() {

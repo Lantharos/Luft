@@ -158,8 +158,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
                     .then(|| tablets::Tablets::watch(out.clone()));
                 drop(shortcuts.take());
                 match page.as_deref() {
-                    Ok("updates") => updates.load(&out),
-                    Ok(page @ ("home" | "system")) => updates.overview(&out, page == "system"),
+                    Ok(page @ ("home" | "system" | "updates")) => updates.load(&out, page),
                     Ok("startup") => startup::load(&out),
                     Ok("keyboard" | "shortcuts" | "dictation") => {
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));

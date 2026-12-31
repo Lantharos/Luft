@@ -22,7 +22,7 @@ import { versionName } from "../system/about";
 import { ComputerPicture } from "../system/computer";
 import { allowedPath } from "../shell/visibility";
 import { ChannelSetting, GraphicsSetting, Preferences } from "./options";
-import { busy, detail, devices, image, run, summary, work, type Firmware, type Image } from "./state";
+import { busy, detail, devices, image, ready, run, summary, work, type Firmware, type Image } from "./state";
 import { ask, statusIcon, UpdateAction, UpdateMeter } from "./status";
 
 function showNotes({ version, released, notes }: Release) {
@@ -80,7 +80,7 @@ function GoBack({ version }: { version: string | null }) {
 
 function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
   const { status, available, policy, channel } = data;
-  const release = status.returning ?? status.staged ?? available ?? status.current;
+  const release = status.returning ?? ready(data) ?? available ?? status.current;
   const { os, preview } = computer();
   const { version } = status.current;
   const installed = version ? t("settings-about-version", { system: os, version: versionName(version) }) : os;

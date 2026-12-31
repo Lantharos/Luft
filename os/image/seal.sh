@@ -18,7 +18,8 @@ localhost/luft-kernel:$FEDORA (LUFT_IMAGE_NAME-kernel:$FEDORA), made by os/image
 Signs with the keys named by LUFT_SECUREBOOT_KEY and LUFT_SECUREBOOT_CERT, a
 second time with LUFT_SECUREBOOT_NEXT_KEY and LUFT_SECUREBOOT_NEXT_CERT when
 those are set, and its TPM policy with the LUFT_PCR_KEY_<generation> of each
-generation whose public half SYSTEM ships in /usr/lib/luft/pcr-keys.
+generation whose public half SYSTEM ships in /usr/lib/luft/pcr-keys. SEALED's
+com.lantharos.startup-keys label names the Secure Boot certificates it used.
 USAGE
 }
 
@@ -37,10 +38,14 @@ while read -r _ key; do
   cat "$key"
 done < <(pcr_keys) > "$policy_keys"
 
-signed_by="$(openssl x509 -in "$LUFT_SECUREBOOT_CERT" -noout -fingerprint -sha256)"
+fingerprint() {
+  openssl x509 -in "$1" -outform DER | sha256sum | cut -d' ' -f1
+}
+
+signed_by="$(fingerprint "$LUFT_SECUREBOOT_CERT")"
 next_signer=()
 if [[ -n "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]]; then
-  signed_by+=" $(openssl x509 -in "$LUFT_SECUREBOOT_NEXT_CERT" -noout -fingerprint -sha256)"
+  signed_by+=" $(fingerprint "$LUFT_SECUREBOOT_NEXT_CERT")"
   next_signer=(
     --secret "id=secureboot-next-key,src=$LUFT_SECUREBOOT_NEXT_KEY"
     --secret "id=secureboot-next-cert,src=$LUFT_SECUREBOOT_NEXT_CERT"
@@ -80,7 +85,7 @@ version="$(podman image inspect --format '{{index .Labels "org.opencontainers.im
 podman build --quiet --layers --file "$image/startup/Containerfile" \
   --annotation "org.opencontainers.image.version=$version" \
   --build-arg "IMAGE=$system" --build-arg "KERNEL=$kernel" \
-  --build-arg "SIGNED_BY=$signed_by" \
+  --build-arg "SIGNED_BY=$signed_by" --label "com.lantharos.startup-keys=$signed_by" \
   --secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" \
   --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT" \
   "${next_signer[@]}" \

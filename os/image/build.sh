@@ -427,12 +427,20 @@ gather_parts() {
   done < <(pcr_keys)
 }
 
+# The certificates SushiBoot is signed with, by SHA-256, for the updater.
+boot_menu_keys() {
+  local certificate
+  for certificate in "$state/parts/keys/secure-boot"/*.der; do
+    sha256sum <"$certificate" | cut -d' ' -f1
+  done | paste -sd' '
+}
+
 build_system() {
   local target="$1" tag="$2"
   shift 2
   podman build "${retries[@]}" --layers --no-hosts --no-hostname --security-opt label=disable --target "$target" --file "$image/Containerfile" \
     --build-context "parts=$state/parts" --build-arg "BASE=$base" --build-arg "MAJOR=$MAJOR" --build-arg "CEF=$cef" \
-    --build-arg "STORE=$store" --build-arg "EARLY=${EARLY:-}" --build-arg "STABLE_RELEASED=${LUFT_STABLE_RELEASED:-}" "$@" \
+    --build-arg "STORE=$store" --build-arg "BOOT_MENU_KEYS=$(boot_menu_keys)" --build-arg "EARLY=${EARLY:-}" --build-arg "STABLE_RELEASED=${LUFT_STABLE_RELEASED:-}" "$@" \
     "${podman_options[@]}" --tag "$tag" "$luft"
 }
 

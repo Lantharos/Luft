@@ -3,6 +3,7 @@ mod progress;
 mod schedule;
 mod service;
 mod space;
+mod startup;
 mod storage;
 
 use std::process::ExitCode;

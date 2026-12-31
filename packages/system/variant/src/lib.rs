@@ -3,6 +3,7 @@ mod graphics;
 #[cfg(feature = "policy")]
 pub mod policy;
 mod release;
+pub mod signing;
 mod version;
 
 use serde::{Deserialize, Serialize};

@@ -80,6 +80,8 @@ enum SecureBootAction {
     RemoveOthers,
     /// Withdraw the request to remove them
     KeepOthers,
+    /// Say "yes" or "no" to whether this computer can start files signed with SIGNERS, each the SHA-256 of the certificates that signed one file
+    Starts { signers: Vec<String> },
 }
 
 #[derive(Subcommand)]
@@ -204,7 +206,14 @@ enum SystemDiskAction {
 
 impl Command {
     fn changes_the_system(&self) -> bool {
-        !matches!(self, Command::Status | Command::AntiCheat)
+        !matches!(
+            self,
+            Command::Status
+                | Command::AntiCheat
+                | Command::SecureBoot {
+                    action: SecureBootAction::Starts { .. }
+                }
+        )
     }
 }
 
@@ -295,6 +304,10 @@ fn secure_boot(action: SecureBootAction) -> Result<()> {
             Ok(())
         }
         SecureBootAction::KeepOthers => others::withdraw_removal(),
+        SecureBootAction::Starts { signers } => {
+            println!("{}", if mok::starts(&signers) { "yes" } else { "no" });
+            Ok(())
+        }
     }
 }
 

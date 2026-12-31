@@ -14,6 +14,7 @@ asks:
   - { ask: go back to previous version, to: going-back }
   - { ask: rollback update, to: going-back }
   - { ask: downgrade, to: going-back }
+  - { ask: secure boot key changed, to: getting-an-update }
   - { ask: update failed, to: when-an-update-doesnt-start }
   - { ask: nightly updates, to: releases-and-nightly-builds }
   - { ask: switch to stable, to: releases-and-nightly-builds }
@@ -37,6 +38,8 @@ Luft looks for updates every day and downloads them in the background. When one 
 3. The **Restart** and **Power off** dialogs have an **Install version …** box, ticked unless the battery is low. Leave it unticked and the update simply waits for another time. The dialog stays up until the update is installed. If it can't be installed, the dialog says so and you can still restart without it.
 
 The version you had stays on the computer as the previous version.
+
+Once in a while Luft changes the Secure Boot key its updates are signed with. A notification then reminds you after every start until you've added the new one in **Settings, Privacy and security, Secure Boot**. It takes a restart and a code you type on [the blue screen](/start/first-start/#the-blue-screen). Without the new key the computer keeps working, but it stops getting updates.
 
 After a restart to install an update, the apps you had open come back once you sign in, with their windows where you left them. Luft's own apps also come back with what you had open in them, such as your folders in Rover or the page you were on in Settings. To have them come back after every restart and sign-out too, turn on **Reopen apps when I sign in** in Settings, under Apps.
 

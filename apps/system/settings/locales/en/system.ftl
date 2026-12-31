@@ -195,6 +195,9 @@ settings-updates-firmware-update = Update
 settings-updates-firmware-failed = The firmware couldn’t be updated
 # Button, verb
 settings-updates-download = Download
+# Shown under an update that only starts once Luft's new Secure Boot key is added to the computer
+settings-updates-needs-key = Needs Luft’s new Secure Boot key
+settings-updates-add-key = Add the key
 # $when is a relative time, like 3 days ago
 settings-updates-released = Released { $when }
 # $size is a download size, like 1.2 GB

@@ -1008,6 +1008,7 @@ export type AuthorizedKey = {
 
 export type Available = {
 	size: number,
+	needsKey: boolean,
 } & Release;
 
 export type AvailablePrinter = {

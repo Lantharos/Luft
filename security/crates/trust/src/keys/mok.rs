@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
+use sha2::{Digest, Sha256};
 
 use super::request::Request;
 use crate::boot::startup;
@@ -8,6 +9,7 @@ use crate::disk::unlock::seal;
 use crate::errors::Unsupported;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
+use crate::system::firmware::eventlog::hex;
 use crate::system::host::command::Tool;
 use crate::system::secrets::scratch::Scratch;
 use crate::system::secrets::secret::Secret;
@@ -58,6 +60,23 @@ pub fn enrollment() -> Enrollment {
 /// Whether shim also trusts the key Luft is moving to, when this image ships one.
 pub fn next_key() -> Option<Enrollment> {
     super::next_certificate().map(|next| enrollment_of(&[next]))
+}
+
+/// Whether this computer can start files that are each signed with the keys of one entry in
+/// `signers`, whose certificates it names by their SHA-256. Without Secure Boot, or through
+/// "Luft without its key", it starts any.
+pub fn starts(signers: &[String]) -> bool {
+    if efi::secure_boot() != SecureBoot::On || enrollment() != Enrollment::Enrolled {
+        return true;
+    }
+    let trusted: Vec<String> = efi::enrolled_certificates()
+        .iter()
+        .map(|certificate| hex(&Sha256::digest(certificate)))
+        .collect();
+    signers.iter().all(|keys| {
+        keys.split_ascii_whitespace()
+            .any(|key| trusted.iter().any(|trusted| trusted == key))
+    })
 }
 
 fn asked() -> Enrollment {

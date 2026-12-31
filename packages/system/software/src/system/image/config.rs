@@ -3,6 +3,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
+use luft_variant::signing::SIGNERS;
+
 use super::notes::{self, Section};
 
 const VERSION: &str = "org.opencontainers.image.version";
@@ -63,6 +65,13 @@ impl Config {
 
     pub fn layers(&self) -> &[String] {
         &self.rootfs.diff_ids
+    }
+
+    pub fn signers(&self) -> Vec<String> {
+        SIGNERS
+            .iter()
+            .filter_map(|label| self.label(label))
+            .collect()
     }
 
     pub fn nvidia_driver(&self) -> Option<String> {

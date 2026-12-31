@@ -50,6 +50,12 @@ Every image says in its `com.lantharos.storage-layouts` label how it expects the
 
 `/etc/passwd`, `/etc/shadow` and `/etc/group` belong to each version, so before going back the updater also compares people, passwords and groups with the version it would start, and refuses when they differ. Otherwise an old password could come back that no longer opens someone's home. Direct bootc commands and the boot menu are outside the updater.
 
+### Secure Boot keys
+
+Every image names the certificates its files are signed with, by their SHA-256: SushiBoot's in the `com.lantharos.boot-menu-keys` label, which `os/image/build.sh` sets, and the startup image's in `com.lantharos.startup-keys`, which `os/image/seal.sh` sets as it signs it. An organization's own image keeps Luft's first label and gets its own second one.
+
+While Secure Boot is on, the updater asks `trustctl secure-boot starts` whether shim trusts at least one key from each label, and refuses an image it doesn't, whether it's offered, staged or kept from before. That's how a computer that never [added Luft's new key](/inside/system/boot/#moving-to-a-new-key) stays on a version it can start. Settings asks the same question about the version it offers, and opens its Secure Boot page instead of downloading.
+
 ### The schedule
 
 The updater owns when updates are looked for. The schedule (every day, every week or only on request) and whether to download what's found live in `/var/lib/updater/schedule.json`, so they're the same for every account and survive going back to an earlier version.

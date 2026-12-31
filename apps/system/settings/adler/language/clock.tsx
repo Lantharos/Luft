@@ -44,9 +44,14 @@ function Dial({ hands }: { hands: Accessor<{ hour: number; minute: number }> }) 
   );
 }
 
-export function ClockFace({ zone, locale }: { zone: Accessor<string>; locale: Accessor<string> }) {
-  const now = ticker();
-  const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
+interface ClockProps {
+  now: Accessor<number>;
+  minute: Accessor<number>;
+  zone: Accessor<string>;
+  locale: Accessor<string>;
+}
+
+export function ClockFace({ now, minute, zone, locale }: ClockProps) {
   const hands = createMemo(() => wallTime(zone(), minute()));
   const [wide, resize] = createSignal(true);
   const date = createMemo(() => new Intl.DateTimeFormat(locale(), { dateStyle: "full", timeZone: zone() }));

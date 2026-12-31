@@ -19,6 +19,9 @@ export interface PickerProps<T> {
   onClose: () => void;
   /** A picture for each choice. */
   leading?: (value: T) => Child;
+  trailing?: (value: T) => Child;
+  /** Other words that find a choice, besides its label. */
+  terms?: (value: T) => string;
   /** Draws a choice in place of its label, such as a font’s name in the font. */
   render?: (value: T) => Child;
   /** Leaves this open after choosing, when a choice opens a dialog of its own. */
@@ -31,7 +34,8 @@ export function PickerDialog<T extends string | number | boolean>(props: PickerP
   const [term, search] = createSignal("");
   const matches = createMemo(() => {
     const wanted = term().trim().toLocaleLowerCase();
-    const place = ([, label]: readonly [T, string]) => label.toLocaleLowerCase().indexOf(wanted);
+    const place = ([value, label]: readonly [T, string]) =>
+      (label + " " + (props.terms?.(value) ?? "")).toLocaleLowerCase().indexOf(wanted);
     if (!wanted) return options;
     return [...options.filter((option) => place(option) === 0), ...options.filter((option) => place(option) > 0)];
   });
@@ -85,6 +89,7 @@ export function PickerDialog<T extends string | number | boolean>(props: PickerP
               <view class="grow min-w-0 text-label font-medium truncate">
                 {() => (props.render ? props.render(option()[0]) : option()[1])}
               </view>
+              {() => props.trailing?.(option()[0])}
               {() => option()[0] === props.current() && <Icon name="check" size={16} color={colors.accent} />}
             </view>
           )}

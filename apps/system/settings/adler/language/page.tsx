@@ -20,15 +20,21 @@ import { ManagedTile } from "../shared/managed";
 import { computer } from "../shared/system";
 import type { Clock, Zone } from "../shared/types";
 import { policy } from "../shell/visibility";
-import { ClockFace } from "./clock";
+import { ClockFace, ticker } from "./clock";
 import { FORMATS, formatsSample } from "./formats";
-import { SetTime } from "./time";
+import { hour12, hourCycle, SetTime } from "./time";
 import { city, offsetLabel, offsetMinutes } from "./wall";
 
 const regions = new Intl.DisplayNames(spoken, { type: "region" });
 const languages = new Intl.DisplayNames(spoken, { type: "language" });
 
-function ZoneTile({ clock, zone }: { clock: Clock | null; zone: () => string }) {
+interface ZoneProps {
+  clock: Clock | null;
+  zone: () => string;
+  minute: () => number;
+}
+
+function ZoneTile({ clock, zone, minute }: ZoneProps) {
   const zones = feed<Zone[] | null>("settings.zones");
   const choices = createMemo(() =>
     (zones() ?? [])
@@ -38,10 +44,22 @@ function ZoneTile({ clock, zone }: { clock: Clock | null; zone: () => string }) 
       })
       .sort(([, a], [, b]) => a.localeCompare(b)),
   );
+  const time = createMemo(
+    () =>
+      new Intl.DateTimeFormat(written, {
+        hour: hour12() ? "numeric" : "2-digit",
+        minute: "2-digit",
+        hourCycle: hourCycle(),
+        timeZone: "UTC",
+      }),
+  );
+  const offset = (id: string) => offsetMinutes(id, minute());
   const detail = () => {
     const country = zones()?.find(({ id }) => id === zone())?.country;
-    const offset = offsetLabel(offsetMinutes(zone(), Date.now()));
-    return country ? t("settings-datetime-zone-description", { place: regions.of(country) ?? country, offset }) : offset;
+    const label = offsetLabel(offset(zone()));
+    return country
+      ? t("settings-datetime-zone-description", { place: regions.of(country) ?? country, offset: label })
+      : label;
   };
   const tile = { icon: "globe", label: t("settings-datetime-zone") };
   return () => {
@@ -54,6 +72,13 @@ function ZoneTile({ clock, zone }: { clock: Clock | null; zone: () => string }) 
         options={choices()}
         disabled={() => read<boolean>("datetime.automatic-timezone")}
         choose={(timezone) => run("timezone", { timezone })}
+        terms={(id) => id.replaceAll("_", " ") + " " + offsetLabel(offset(id))}
+        trailing={(id) => (
+          <view class="shrink-0 gap-3 text-body text-muted tabular-nums">
+            {() => offsetLabel(offset(id))}
+            {() => time().format(minute() + offset(id) * 60000)}
+          </view>
+        )}
       />
     ) : (
       <NavTile {...tile} detail={detail} value={() => city(zone())} />
@@ -61,7 +86,7 @@ function ZoneTile({ clock, zone }: { clock: Clock | null; zone: () => string }) 
   };
 }
 
-function DateAndTime({ zone, locale }: { zone: () => string; locale: () => string }) {
+function DateAndTime({ zone, minute, locale }: { zone: () => string; minute: () => number; locale: () => string }) {
   const clock = feed<Clock | null>("settings.clock");
   const { preview } = computer();
   return (
@@ -95,7 +120,7 @@ function DateAndTime({ zone, locale }: { zone: () => string; locale: () => strin
                 onClick={() => openDialog((close) => <SetTime zone={state.timezone} locale={locale()} close={close} />)}
               />
             )}
-            <ZoneTile clock={clock() ?? null} zone={zone} />
+            <ZoneTile clock={clock() ?? null} zone={zone} minute={minute} />
           </Tiles>
         );
       }}
@@ -151,13 +176,15 @@ export function LanguageAndTime() {
     policy()!.region.language ?? updated() ?? LANGUAGES.find(({ tag }) => tag === spoken)?.posix ?? LANGUAGES[0]!.posix;
   const region = () => read<string>("locale.region");
   const locale = createMemo(() => bcp47(region() || selected()) ?? spoken);
+  const now = ticker();
+  const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
   const regionFormats = FORMATS.map((id) => [id, languages.of(bcp47(id)!) ?? id] as const).sort(([, a], [, b]) =>
     a.localeCompare(b),
   );
   return (
     <Sections>
-      <ClockFace zone={zone} locale={locale} />
-      <DateAndTime zone={zone} locale={locale} />
+      <ClockFace now={now} minute={minute} zone={zone} locale={locale} />
+      <DateAndTime zone={zone} minute={minute} locale={locale} />
       <Section title={t("settings-datetime-clock")}>
         <Spread>
           <TimeFormat locale={locale} />

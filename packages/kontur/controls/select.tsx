@@ -16,6 +16,10 @@ export interface SelectProps<T> {
   disabled?: Flag;
   /** A picture for each choice, for the size it should be. */
   leading?: (value: T, size: number) => Child;
+  /** What stands at the end of each choice when there are enough of them for a dialog. */
+  trailing?: (value: T) => Child;
+  /** Other words that find a choice when there are enough of them to search. */
+  terms?: (value: T) => string;
 }
 
 const LONGEST_MENU = 12;
@@ -40,6 +44,8 @@ export function createChoice<T extends string | number | boolean>(props: SelectP
         options={props.options}
         choose={props.choose}
         leading={props.leading && ((value) => props.leading!(value, 26))}
+        trailing={props.trailing}
+        terms={props.terms}
         onClose={close}
       />
     ));

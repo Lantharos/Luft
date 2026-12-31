@@ -114,9 +114,19 @@ pub struct Known {
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+pub struct KnownWired {
+    connection: String,
+    name: String,
+    network_type: Option<NetworkType>,
+    managed: bool,
+}
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct Network {
     pub wifi: Option<Wifi>,
     known: Vec<Known>,
+    known_wired: Vec<KnownWired>,
     wired: Vec<Wired>,
     vpns: Vec<Vpn>,
     airplane: Option<super::airplane::Airplane>,
@@ -375,6 +385,21 @@ fn known(saved: &[Saved]) -> Vec<Known> {
     known
 }
 
+fn known_wired(saved: &[Saved]) -> Vec<KnownWired> {
+    let mut known: Vec<KnownWired> = saved
+        .iter()
+        .filter(|saved| matches!(saved.kind, Kind::Wired))
+        .map(|saved| KnownWired {
+            connection: saved.path.clone(),
+            name: saved.name.clone(),
+            network_type: saved.network_type,
+            managed: saved.managed,
+        })
+        .collect();
+    known.sort_by_key(|network| network.name.to_lowercase());
+    known
+}
+
 pub fn names(objects: &Objects) -> HashMap<String, String> {
     objects
         .implementing(ACTIVE)
@@ -397,6 +422,7 @@ pub async fn build(objects: &Objects) -> Network {
     Network {
         wifi: wifi(objects, &saved),
         known: known(&saved),
+        known_wired: known_wired(&saved),
         wired: wired(objects),
         vpns: vpns(objects, &saved),
         airplane: super::airplane::state().await,

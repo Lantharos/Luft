@@ -36,8 +36,14 @@ export interface Part extends Box {
   element: string;
 }
 
-export function scene(layout: Layout, screen: Screen, icons: number, gust: boolean, editing: boolean) {
-  const shown = presentIn(layout.arrangement, (el) => el !== "gust" || gust);
+export function scene(
+  layout: Layout,
+  screen: Screen,
+  icons: number,
+  present: (element: string) => boolean,
+  editing: boolean,
+) {
+  const shown = presentIn(layout.arrangement, present);
   const frames = edgesIn(shown).map((edge) => {
     const { shape, autoHide } = layout.bars[edge];
     return {

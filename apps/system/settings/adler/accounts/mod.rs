@@ -12,9 +12,10 @@ use settings_lib::{
     sign_in::{self, fingerprints},
 };
 use std::pin::pin;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Notify};
 
 static READER: Mutex<()> = Mutex::const_new(());
+static STOP_FINDING: Notify = Notify::const_new();
 
 async fn online(out: &Sender) {
     let accounts = match online::snapshot().await {
@@ -62,9 +63,6 @@ async fn watch_calendars(out: &Sender) {
 }
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
-    let policy = luft_policy::Policy::load();
-    out.send("settings.signin.ways", &policy.sign_in.ways);
-    out.send("settings.users.add", &policy.accounts.add);
     let accounts = async {
         if watch(out).await.is_err() {
             out.send("settings.accounts", &Value::Null);
@@ -80,6 +78,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
     Ok(())
 }
 pub async fn stop() {
+    STOP_FINDING.notify_waiters();
     let _reader = READER.lock().await;
     fingerprints::stop().await;
 }
@@ -127,6 +126,7 @@ enum Command {
     Remove(online::AccountRemoval),
     FindKey,
     FindCard,
+    StopFinding,
     AddKey(String),
     AddCard(String),
     RemoveKey(String),
@@ -187,8 +187,9 @@ pub async fn run(command: Value, out: &Sender) -> Result<Value, String> {
             password,
         } => client::set_services(&account, &services, &password).await?,
         Remove(target) => return Ok(json!(online::remove(target).await?)),
-        FindKey => return Ok(json!(sign_in::find_key(Empty {}).await?)),
-        FindCard => return Ok(json!(sign_in::find_card(Empty {}).await?)),
+        FindKey => return find(sign_in::wait_for_key()).await,
+        FindCard => return find(sign_in::wait_for_card()).await,
+        StopFinding => STOP_FINDING.notify_waiters(),
         Enroll(finger) => {
             let _reader = READER.lock().await;
             let events = out.clone();
@@ -219,6 +220,16 @@ pub async fn run(command: Value, out: &Sender) -> Result<Value, String> {
         Lock { id, lock } => return refreshed(out, sign_in::set_lock(id, lock).await?).await,
     }
     Ok(Value::Null)
+}
+
+/// Waits for a key or card for as long as someone is about to add one.
+async fn find<T: serde::Serialize>(
+    device: impl Future<Output = Result<T, String>>,
+) -> Result<Value, String> {
+    tokio::select! {
+        found = device => Ok(json!(found?)),
+        () = STOP_FINDING.notified() => Ok(Value::Null),
+    }
 }
 
 async fn refreshed(out: &Sender, change: impl serde::Serialize) -> Result<Value, String> {

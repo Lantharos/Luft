@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { Message, parse } from '@fluent/syntax';
 import { PAGES } from '@luft/settings-pages';
 import { SETTINGS, SETTINGS_ONLY, SYSTEM_SETTINGS, splitKey, type Setting } from './catalogue.js';
+import { changesKey, opens, showsMessage } from './shown.js';
 
 const ROOT = join(import.meta.dir, '../../..');
 const SETTINGS_APP = join(ROOT, 'apps/system/settings');
-const PANELS = join(SETTINGS_APP, 'src/lib/panels');
 const DESKTOP_SCHEMAS = join(ROOT, 'desktop/data/schemas');
-const FOLDER = /\[['"]([a-z/-]+)['"],\s*['"]([a-z/-]+)['"]\]/g;
 
 function files(folder: string, pattern: RegExp): string[] {
 	return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -17,19 +16,6 @@ function files(folder: string, pattern: RegExp): string[] {
 		if (entry.isDirectory()) return files(path, pattern);
 		return pattern.test(entry.name) ? [path] : [];
 	});
-}
-
-const folders = [...readFileSync(join(SETTINGS_APP, 'rows.ts'), 'utf8').matchAll(FOLDER)].map(([, folder, page]) => ({ folder, page }));
-
-function pageOf(file: string): string | undefined {
-	const path = relative(PANELS, file);
-	return folders.find(({ folder }) => path.startsWith(`${folder}/`))?.page;
-}
-
-const sources = new Map<string, string>();
-for (const file of files(PANELS, /\.(svelte|ts)$/)) {
-	const page = pageOf(file);
-	if (page) sources.set(page, `${sources.get(page) ?? ''}\n${readFileSync(file, 'utf8')}`);
 }
 
 const messages = new Set(
@@ -49,22 +35,12 @@ const desktopKeys = new Set(
 	})
 );
 
-const appearance = files(join(PANELS, 'personalization/appearance'), /\.(svelte|ts)$/)
-	.map((file) => readFileSync(file, 'utf8'))
-	.join('\n');
+/** Settings shows these only as pictures of their choices, without a name above them. */
+const DRAWN = ['appearance.style', 'appearance.glass-material', 'gust.look'];
 
-const opensAppearance = (page: string) => page.split('/')[0] === 'appearance';
 const pageIds = new Set(PAGES.map((page) => page.id));
 const pageTitles = new Set(PAGES.map((page) => page.title));
 const keysOf = (setting: Setting) => [setting.key, ...(setting.options ?? []).flatMap((option) => [...Object.keys(option.when ?? {}), ...Object.keys(option.set ?? {})])].filter((key): key is string => !!key);
-
-function hasQuoted(text: string | undefined, value: string) {
-	return text !== undefined && (text.includes(`'${value}'`) || text.includes(`"${value}"`));
-}
-
-function shownOn(page: string, id: string) {
-	return hasQuoted(opensAppearance(page) ? appearance : sources.get(page), id);
-}
 
 describe('the settings luft and the review of changes offer', () => {
 	test('have one id each', () => {
@@ -76,17 +52,11 @@ describe('the settings luft and the review of changes offer', () => {
 	for (const setting of SETTINGS) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
-			for (const id of [setting.title!, setting.group].filter((id): id is string => !!id)) {
-				expect(messages.has(id)).toBe(true);
-				expect(shownOn(setting.page!, id)).toBe(true);
-			}
-			for (const option of setting.options ?? []) {
-				for (const id of [option.label, option.note].filter((id): id is string => !!id)) {
-					expect(messages.has(id)).toBe(true);
-					expect(shownOn(setting.page!, id)).toBe(true);
-				}
-			}
-			for (const key of keysOf(setting)) expect(shownOn(setting.page!, splitKey(key).key)).toBe(true);
+			const shows = (id: string) => messages.has(id) && showsMessage(setting.page!, id);
+			expect(messages.has(setting.title!)).toBe(true);
+			const ids = [DRAWN.includes(setting.id) ? undefined : setting.title, setting.group, ...(setting.options ?? []).flatMap((option) => [option.label, option.note])];
+			for (const id of ids) if (id) expect(shows(id)).toBe(true);
+			for (const key of keysOf(setting)) expect(changesKey(setting.page!, splitKey(key))).toBe(true);
 		});
 	}
 
@@ -94,6 +64,7 @@ describe('the settings luft and the review of changes offer', () => {
 		for (const only of SETTINGS_ONLY) {
 			expect(pageIds.has(only.page)).toBe(true);
 			expect(pageTitles.has(only.title)).toBe(true);
+			expect(only.page === 'extensions' || opens(only.page) !== undefined).toBe(true);
 		}
 	});
 

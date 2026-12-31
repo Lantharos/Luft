@@ -5,9 +5,10 @@ import { SystemTile, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { CrashReportsState } from "../shared/types";
+import { ManagedTile } from "../shared/managed";
+import { policy } from "../shell/visibility";
 
 interface PrivacyState {
-  managed: string | null;
   reports: CrashReportsState | null;
   developer: boolean | null;
 }
@@ -39,17 +40,22 @@ const allowDeveloper = () =>
     data: { on: true },
   });
 
-function crashReports({ managed, reports }: PrivacyState) {
+function crashReports({ reports }: PrivacyState) {
   if (!reports?.available) return [<NavTile icon="bomb" label={text("unavailable")} />];
-  const choices = managed ? [managed] : ["ask", "always", "never"];
+  const decided = policy()!["crash-reports"].send;
+  const label = t("settings-crash-reports");
   return [
-    <SelectTile
-      icon="send"
-      label={t("settings-crash-reports")}
-      current={() => managed ?? reports.choice}
-      options={choices.map((id) => [id, text(id)] as const)}
-      choose={(choice) => run("reports", { choice })}
-    />,
+    decided ? (
+      <ManagedTile icon="send" label={label} value={text(decided)} />
+    ) : (
+      <SelectTile
+        icon="send"
+        label={label}
+        current={() => reports.choice}
+        options={["ask", "always", "never"].map((id) => [id, text(id)] as const)}
+        choose={(choice) => run("reports", { choice })}
+      />
+    ),
     <NavTile icon="file-text" label={text("contents")} onClick={showContents} />,
     <NavTile icon="refresh-cw" label={t("settings-crash-reports-install")} value={text("reset")} trailing={false} onClick={reset} />,
   ];
@@ -73,6 +79,7 @@ export function Online() {
                   label={t("settings-developer-tools")}
                   detail={t("settings-developer-tools-description")}
                   checked={state.developer}
+                  managed={policy()!.developer.tools !== null}
                   op="developer"
                   data={(on) => ({ on })}
                   ask={allowDeveloper}

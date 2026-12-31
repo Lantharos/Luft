@@ -7,6 +7,8 @@ export interface SliderProps {
   label: string;
   current: () => number;
   apply: (value: number) => void;
+  /** Runs once someone has settled on an amount, after letting go or pressing a key. */
+  settled?: () => void;
   min?: number;
   max?: number;
   step?: number;
@@ -18,6 +20,7 @@ export function Slider({
   label,
   current,
   apply,
+  settled,
   min = 0,
   max = 1,
   step = 0.01,
@@ -60,18 +63,23 @@ export function Slider({
         if (direction) set(value() + direction * Math.max(step, (max - min) / 20));
         else if (key.key === "Home" || key.key === "End") set(key.key === "Home" ? min : max);
         else return false;
+        settled?.();
         return true;
       }}
       style={() => ({ opacity: disabled() ? 0.5 : 1 })}
       onLayout={resize}
       onMove={(x) => (pointer = x)}
-      onClick={() => at(pointer)}
+      onClick={() => {
+        at(pointer);
+        settled?.();
+      }}
       onDrag={{
         start: (x) => {
           start = pointer = x;
           at(x);
         },
         move: (dx) => at(start + dx),
+        end: () => settled?.(),
       }}
       accessibility={() => ({ role: "slider", label, value: format(value()), disabled: disabled() })}
     >

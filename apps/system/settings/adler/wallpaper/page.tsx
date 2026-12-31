@@ -15,7 +15,9 @@ import {
 } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
 import { change, read, toggleTile } from "../shared/controls";
+import { Managed } from "../shared/managed";
 import { computer, hardware } from "../shared/system";
+import { policy } from "../shell/visibility";
 import { themeFromWallpaper } from "../themes/page";
 import type { Focus, Library as Collection, WallpaperGroup } from "../shared/types";
 import { Library } from "./library";
@@ -36,7 +38,7 @@ const modes = [
   ["dark", "settings-appearance-style-dark"],
 ] as const;
 
-const state = feed<[managed: boolean, Collection] | null>("wallpapers");
+const state = feed<Collection | null>("wallpapers");
 const label = (id: string) => t("settings-appearance-wallpaper-" + id);
 
 function every(minutes: number) {
@@ -147,7 +149,7 @@ export function WallpaperPage() {
     () =>
       read<string>("luft.live-wallpaper" + suffix(mode())) || read<string>("background.picture-uri" + suffix(mode())),
   );
-  const locked = createMemo(() => !!state()?.[0]);
+  const locked = createMemo(() => policy()!.appearance.wallpaper !== null);
   let latest = 0;
   const choose = (path: string) => {
     const request = ++latest;
@@ -171,7 +173,8 @@ export function WallpaperPage() {
         const collection = state();
         if (collection === undefined) return <Loading label={t("settings-page-wallpaper")} />;
         if (!collection) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
-        const [managed, { folder, wallpapers, groups, system }] = collection;
+        const { folder, wallpapers, groups, system } = collection;
+        const managed = policy()!.appearance.wallpaper !== null;
         const folders = [
           ...(wallpapers.length ? [{ name: label("yours"), path: folder, wallpapers }] : []),
           ...groups,
@@ -179,7 +182,11 @@ export function WallpaperPage() {
         ];
         return (
           <>
-            {!managed && (
+            {managed ? (
+              <view class="justify-center">
+                <Managed />
+              </view>
+            ) : (
               <view class="flex-col gap-3">
                 {folders.length ? (
                   <Library folders={folders} selected={selected} choose={choose} />

@@ -98,7 +98,7 @@ function automatic() {
     t("settings-network-proxy-url"),
     address(),
     (url) => change({ "proxy.mode": "auto", "proxy.autoconfig-url": url }),
-    (url) => /^https?:\/\/[^\s/]+/i.test(url),
+    (url) => /^(https?|file):\/\/\S+$/i.test(url),
   );
 }
 

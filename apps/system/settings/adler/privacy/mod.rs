@@ -18,7 +18,7 @@ async fn status(out: &Sender) {
     out.send(
         "settings.privacy",
         &json!({
-            "reports":reports.ok(),"managed":luft_policy::Policy::load().crash_reports.send,
+            "reports":reports.ok(),
             "developer":tools.ok().flatten()
         }),
     );
@@ -26,10 +26,6 @@ async fn status(out: &Sender) {
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
     let devices = async {
-        out.send(
-            "settings.usb.managed",
-            &luft_policy::Policy::load().usb.protection.is_some(),
-        );
         let changes = usb::USB_PROTECTION.changes().await;
         out.send("settings.usb", &usb::read().await.ok().flatten());
         if let Ok(mut changes) = changes {

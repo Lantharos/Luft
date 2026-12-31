@@ -80,11 +80,10 @@ pub fn user_folder() -> Result<PathBuf, String> {
         .ok_or_else(|| "There is no data folder".into())
 }
 
-fn user_folders() -> Vec<PathBuf> {
+pub fn user_folders() -> Vec<PathBuf> {
     user_folder()
         .into_iter()
         .chain(dirs::home_dir().map(|home| home.join(".fonts")))
-        .filter_map(|folder| folder.canonicalize().ok())
         .collect()
 }
 
@@ -100,7 +99,10 @@ pub fn belongs_to_user(path: &Path) -> bool {
     };
     path.is_file()
         && is_font_file(&path)
-        && user_folders().iter().any(|folder| path.starts_with(folder))
+        && user_folders()
+            .iter()
+            .filter_map(|folder| folder.canonicalize().ok())
+            .any(|folder| path.starts_with(folder))
 }
 
 pub fn refresh() -> Result<(), String> {

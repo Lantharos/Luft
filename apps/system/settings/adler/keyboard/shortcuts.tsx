@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onKey } from "@lantharos/adler";
+import { createMemo, createSignal, inhibitShortcuts, onKey } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -34,6 +34,7 @@ function listen({ title, initial, editing, accept }: ListenOptions) {
     const [invalid, warn] = createSignal(false);
     const [value, set] = createSignal<string | undefined>(undefined);
     const other = createMemo(() => collision(value() ?? "", editing));
+    inhibitShortcuts();
     onKey((event) => {
       const keys = capture(event);
       if (keys === undefined) return;

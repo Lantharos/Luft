@@ -1,17 +1,23 @@
 import { createSignal, For } from "@lantharos/adler";
 import { Button, IconButton, Row, t, TextField } from "@luft/kontur";
 import type { Route } from "../../shared/types";
+import { EXAMPLES, isAddress, isNetwork, type Family } from "./addresses";
 
 const HIGHEST = 0xffffffff;
 
-function draft(route: Route) {
+function draft(family: Family, route: Route) {
   const [destination, setDestination] = createSignal(route.destination);
   const [gateway, setGateway] = createSignal(route.gateway);
   const [priority, setPriority] = createSignal(route.metric?.toString() ?? "");
   const metric = () => (priority().trim() ? Number(priority()) : null);
+  const { network, router } = EXAMPLES[family];
   const problem = () => {
     const value = metric();
-    return value !== null && !(Number.isInteger(value) && value >= 0 && value <= HIGHEST);
+    const [to, through] = [destination().trim(), gateway().trim()];
+    if (to && !isNetwork(family, to, false)) return t("settings-network-error-route", { example: network });
+    if (through && !isAddress(family, through)) return t("settings-network-error-router", { example: router });
+    if (value !== null && !(Number.isInteger(value) && value >= 0 && value <= HIGHEST))
+      return t("settings-network-error-priority");
   };
   const cell = (id: string, value: () => string, write: (text: string) => void, width?: number) => (
     <view class="min-w-0 flex-col" style={width ? { width } : { width: 0, grow: 1 }}>
@@ -29,15 +35,15 @@ function draft(route: Route) {
           {cell("settings-network-route-priority", priority, setPriority, 100)}
           <IconButton icon="x" label={t("settings-network-route-remove")} onClick={remove} />
         </view>
-        {() => problem() && <view class="text-caption text-danger pl-4">{t("settings-network-error-priority")}</view>}
+        {() => problem() && <view class="text-caption text-danger pl-4">{problem()}</view>}
       </view>
     ),
   };
 }
 
-export function routes(initial: Route[]) {
-  const [items, set] = createSignal(initial.map(draft));
-  const add = () => set((list) => [...list, draft({ destination: "", gateway: "", metric: null })]);
+export function routes(family: Family, initial: Route[]) {
+  const [items, set] = createSignal(initial.map((route) => draft(family, route)));
+  const add = () => set((list) => [...list, draft(family, { destination: "", gateway: "", metric: null })]);
   return {
     valid: () => items().every((item) => item.valid()),
     value: () => items().map((item) => item.value()),

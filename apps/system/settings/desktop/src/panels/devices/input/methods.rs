@@ -6,7 +6,7 @@ use serde::Serialize;
 use specta::Type;
 use tokio::task::spawn_blocking;
 
-const COMPONENTS: &str = "/usr/share/ibus/component";
+pub const COMPONENTS: &str = "/usr/share/ibus/component";
 const XKB_PREFIX: &str = "xkb:";
 
 #[derive(Debug, PartialEq, Serialize, Type)]

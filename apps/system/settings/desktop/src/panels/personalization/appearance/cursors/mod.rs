@@ -19,7 +19,7 @@ use installed::UserThemes;
 pub use preview::preview;
 use specta::Type;
 pub use store::browse;
-pub use themes::list;
+pub use themes::{list, search_path};
 
 const INSTALL_PROGRESS: AppEvent<InstallEvent> = AppEvent::new("appearance.cursorInstall");
 

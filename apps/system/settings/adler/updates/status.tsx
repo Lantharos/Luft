@@ -1,6 +1,7 @@
 import { Button, Group, Loading, Meter, openDialog, ConfirmDialog, percent, Row, Spinner, t } from "@luft/kontur";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
+import { versionName } from "../system/about";
 import { busy, detail, fraction, image, pending, run, stoppable, summary, work, type Image } from "./state";
 
 interface Question {
@@ -45,20 +46,42 @@ export function UpdateAction({ data, open }: { data: Image; open: Navigation["op
     check: { label: "settings-updates-check", press: () => run("check") },
     key: { label: "settings-updates-add-key", press: () => open("encryption") },
   };
-  const { available } = data;
+  const { available, status } = data;
   const next = pending(data) ? "restart" : available?.needsKey ? "key" : available ? "download" : "check";
   const { label, press } = buttons[next];
+  const { version } = status.current;
+  const beside = status.returning
+    ? {
+        id: "rollback",
+        label: version
+          ? t("settings-updates-stay", { version: versionName(version) })
+          : t("settings-updates-stay-unversioned"),
+        press: () => run("rollback"),
+      }
+    : next === "download" && status.staged
+      ? { id: "restart", label: t("settings-updates-restart"), press: restart }
+      : null;
   return () => {
     if (stoppable()) return <Button label={t("settings-updates-stop")} onClick={() => run("cancel")} />;
     if (work()) return null;
     return (
-      <Button
-        primary={next !== "check"}
-        label={t(label)}
-        busy={() => busy() === next}
-        disabled={() => !!busy()}
-        onClick={press}
-      />
+      <view class="gap-2 flex-wrap justify-center">
+        {beside && (
+          <Button
+            label={beside.label}
+            busy={() => busy() === beside.id}
+            disabled={() => !!busy()}
+            onClick={beside.press}
+          />
+        )}
+        <Button
+          primary={next !== "check"}
+          label={t(label)}
+          busy={() => busy() === next}
+          disabled={() => !!busy()}
+          onClick={press}
+        />
+      </view>
     );
   };
 }
@@ -66,7 +89,8 @@ export function UpdateAction({ data, open }: { data: Image; open: Navigation["op
 export function statusIcon(data: Image) {
   if (data.status.returning) return "rotate-ccw";
   if (pending(data)) return "refresh-cw";
-  return data.available ? "download" : "check";
+  if (data.available) return "download";
+  return data.checked ? "check" : "clock";
 }
 
 export function UpdateMeter() {
@@ -105,7 +129,7 @@ export function UpdateStatus({ open }: Pick<Navigation, "open">) {
 export function SidebarProgress() {
   return () => {
     const action = busy();
-    if (!action || action === "status" || action === "schedule") return null;
+    if (!action || action === "schedule") return null;
     const done = fraction();
     return (
       <view class="grow justify-end items-center">

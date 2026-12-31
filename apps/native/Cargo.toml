@@ -27,7 +27,7 @@ libc = "0.2"
 libpulse-binding = "2.30.1"
 lopdf = { version = "0.48.0", default-features = false }
 luft-accounts = { path = "../../packages/system/accounts" }
-luft-app = { path = "../../packages/app", features = ["apps"] }
+luft-app = { path = "../../packages/app", features = ["apps", "watch"] }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
 luft-network = { path = "../../packages/system/network" }

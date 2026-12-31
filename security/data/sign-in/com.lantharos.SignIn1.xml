@@ -20,7 +20,8 @@
     credential on it, giving it the PIN first when it has none, and sends TouchSecurityKey(1) and
     TouchSecurityKey(2) before the two touches it needs. Where the policy asks keys to prove their
     model, adding the same key again replaces one added before it asked. FindSmartCard and AddSmartCard do the same
-    for the card in a reader. Adding asks polkit (com.lantharos.sign-in.enroll) to confirm it's
+    for the card in a reader, and WaitForSmartCard answers like FindSmartCard once a card is in or
+    after half a minute without one. Adding asks polkit (com.lantharos.sign-in.enroll) to confirm it's
     the caller.
 
     AddSecurityKeyFor(uid, pin) adds a key for another account, and only the owner of
@@ -66,6 +67,10 @@
       <arg name="id" type="s" direction="in"/>
     </method>
     <method name="FindSmartCard">
+      <arg name="found" type="b" direction="out"/>
+      <arg name="name" type="s" direction="out"/>
+    </method>
+    <method name="WaitForSmartCard">
       <arg name="found" type="b" direction="out"/>
       <arg name="name" type="s" direction="out"/>
     </method>

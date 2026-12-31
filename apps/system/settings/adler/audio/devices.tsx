@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, feed, tw } from "@lantharos/adler";
 import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type MenuItem } from "@luft/kontur";
+import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { Choice } from "../shared/types";
 import { active, audio, loudest, sound, type Target } from "./state";
@@ -145,6 +146,7 @@ export function DeviceTile({ target }: { target: Target }) {
             label={t(input ? "settings-sound-input-level" : "settings-sound-volume")}
             current={() => current()?.volume ?? 0}
             apply={(volume) => audio("volume", { target, index: current()!.index, volume })}
+            settled={input ? undefined : () => run("volumeChanged")}
             max={input ? 1 : loudest()}
             disabled={() => preview || muted()}
           />

@@ -1,6 +1,8 @@
-import { formats, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
+import { formats, Icon, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
 import { change, read, toggleTile } from "../shared/controls";
+import { ManagedTile } from "../shared/managed";
 import { duration } from "../power/duration";
+import { policy } from "../shell/visibility";
 
 const DELAYS = [0, 30, 60, 120, 180, 300, 1800, 3600];
 const second = new Intl.NumberFormat(formats, { style: "unit", unit: "second", unitDisplay: "long" });
@@ -17,20 +19,39 @@ export function ScreenLock({ openPower }: { openPower?: () => void }) {
     const idle = read<number>("session.idle-delay");
     return idle ? duration(idle) : t("settings-privacy-screen-off-never");
   };
-  const after = () => (
-    <Select
-      label={t("settings-privacy-lock-after")}
-      current={delay}
-      options={[...new Set([...DELAYS, delay()])].sort((a, b) => a - b).map((v) => [v, wait(v)] as const)}
-      choose={(next) => change({ "screensaver.lock-delay": next })}
-    />
-  );
+  const rules = () => policy()!["screen-lock"];
+  const after = () =>
+    rules()["lock-after"] !== null ? (
+      <view class="items-center gap-1.5 text-body text-muted">
+        <Icon name="lock" size={12} />
+        {wait(delay())}
+      </view>
+    ) : (
+      <Select
+        label={t("settings-privacy-lock-after")}
+        current={delay}
+        options={[...new Set([...DELAYS, delay()])].sort((a, b) => a - b).map((v) => [v, wait(v)] as const)}
+        choose={(next) => change({ "screensaver.lock-delay": next })}
+      />
+    );
   return (
     <Section title={t("settings-privacy-screen-lock")}>
       {() => (
         <Tiles fill narrowest={300}>
-          <NavTile icon="weather-clear-night" label={t("settings-privacy-screen-off")} value={off} onClick={openPower} />
-          {toggleTile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock", { extra: after })}
+          <NavTile
+            icon="weather-clear-night"
+            label={t("settings-privacy-screen-off")}
+            value={off}
+            onClick={openPower}
+          />
+          {rules().enabled && rules()["lock-after"] !== null ? (
+            <ManagedTile icon="lock" label={t("settings-privacy-lock-when-off")} value={() => wait(delay())} />
+          ) : (
+            toggleTile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock", {
+              extra: rules().enabled === false ? undefined : after,
+              managed: rules().enabled !== null,
+            })
+          )}
           {toggleTile("notifications.show-in-lock-screen", "settings-lock-show-notifications", "bell")}
           {read("notifications.show-in-lock-screen") &&
             toggleTile("luft.lock-screen-content", "settings-lock-show-content", "messages-square")}

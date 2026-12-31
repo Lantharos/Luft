@@ -23,6 +23,7 @@ import {
   type Layout,
   type Screen,
 } from "@luft/taskbar";
+import { extensions } from "../shared/extensions";
 import type { Scene } from "./scene";
 
 export interface Editor {
@@ -38,7 +39,9 @@ interface Grip extends Box {
 
 const directions: Record<string, Direction> = { Left: [-1, 0], Right: [1, 0], Up: [0, -1], Down: [0, 1] };
 const label = (element: string) =>
-  BUILT_IN_ELEMENTS.includes(element) ? t("settings-taskbar-element-" + element) : element.split("/")[0]!;
+  BUILT_IN_ELEMENTS.includes(element)
+    ? t("settings-taskbar-element-" + element)
+    : extensions()!.find(({ id }) => element.startsWith(id + "/"))!.name;
 const center = (box: Box, vertical: boolean) => (vertical ? box.y + box.height / 2 : box.x + box.width / 2);
 const matches = (box: Box, x: number, y: number, pad: number) =>
   x >= box.x - pad && y >= box.y - pad && x < box.x + box.width + pad && y < box.y + box.height + pad;

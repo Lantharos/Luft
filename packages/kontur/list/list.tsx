@@ -75,7 +75,7 @@ export interface ListProps<T, K> {
   start?: () => number;
   /** Hears how far the list is scrolled. */
   onOffset?: (offset: number) => void;
-  empty?: Child;
+  empty?: () => Child;
   /** Scrolls away above the items. */
   lead?: Child;
   /** Space at both sides, where a drag can start. */
@@ -309,6 +309,7 @@ export function List<T, K>(props: ListProps<T, K>) {
     );
   };
 
+  const bare = createMemo(() => !items().length && !!props.empty);
   const node = (
     <view
       class="grow min-h-0 min-w-0"
@@ -355,7 +356,7 @@ export function List<T, K>(props: ListProps<T, K>) {
         </For>
         {marquee.overlay}
       </view>
-      {() => !items().length && props.empty && <view class="absolute inset-0 flex-col">{props.empty}</view>}
+      {() => bare() && <view class="absolute inset-0 flex-col">{props.empty}</view>}
       <Scrollbar scroller={scroller} near={near} />
       {() => {
         const at = menu();

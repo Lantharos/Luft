@@ -109,7 +109,6 @@ pub async fn run(command: Value) -> Result<Value, String> {
             return Ok(json!({
                 "rules": rules?,
                 "extensions": extensions.ok(),
-                "policy": luft_policy::Policy::load().firewall,
             }));
         }
         Classify(data) => firewall::classify(data).await?,

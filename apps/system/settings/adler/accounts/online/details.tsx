@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, t, ValueRow } from "@luft/kontur";
+import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, Row, t, ValueRow } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { Account, Drive, Removal } from "../../shared/types";
@@ -89,6 +89,16 @@ export const showDetails = (account: Account, drive?: Drive) =>
           {server && <ValueRow label={t("settings-accounts-server")} value={server} />}
           {drive && <ValueRow label={t("settings-accounts-folder")} value={drive.path} />}
           {usage && <ValueRow label={t("settings-accounts-storage")} value={usage} />}
+          {drive && (
+            <Row
+              label={t("settings-accounts-on-device")}
+              detail={
+                drive.kept.length
+                  ? t("settings-accounts-kept", { count: drive.kept.length })
+                  : t("settings-accounts-on-demand")
+              }
+            />
+          )}
         </Group>
         {picked.render()}
         {() => needsPassword() && password.render(save)}

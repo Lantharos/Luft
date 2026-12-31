@@ -7,6 +7,7 @@ import type { Navigation } from "../pages";
 import { tint } from "../shared/tints";
 import { ComputerPicture } from "../system/computer";
 import type { Keyring, RemoteLogin, Trust } from "../shared/types";
+import { policy } from "../shell/visibility";
 import { Files } from "./files";
 import { ScreenLock } from "./lock";
 import { Online } from "./reports";
@@ -116,19 +117,23 @@ export function Privacy({ open, visible }: Navigation) {
           ))}
       </Tiles>
       <Section title={t("settings-privacy-app-access")}>
-        <Tiles columns={3} narrowest={150}>
-          {toggleTile("location.enabled", "settings-apps-location", "map-pin", { tall: true })}
-          {toggleTile("privacy.disable-camera", "settings-privacy-camera-allow", "camera", {
-            on: false,
-            off: true,
-            tall: true,
-          })}
-          {toggleTile("privacy.disable-microphone", "settings-privacy-microphone-allow", "mic", {
-            on: false,
-            off: true,
-            tall: true,
-          })}
-        </Tiles>
+        {() => (
+          <Tiles columns={3} narrowest={150}>
+            {toggleTile("location.enabled", "settings-apps-location", "map-pin", { tall: true })}
+            {toggleTile("privacy.disable-camera", "settings-privacy-camera-allow", "camera", {
+              on: false,
+              off: true,
+              tall: true,
+              managed: !policy()!.devices.camera,
+            })}
+            {toggleTile("privacy.disable-microphone", "settings-privacy-microphone-allow", "mic", {
+              on: false,
+              off: true,
+              tall: true,
+              managed: !policy()!.devices.microphone,
+            })}
+          </Tiles>
+        )}
       </Section>
       <ScreenLock openPower={visible("power") ? () => open("power") : undefined} />
       <Usb />

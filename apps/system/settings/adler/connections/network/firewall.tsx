@@ -17,13 +17,14 @@ import {
 } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
-import type { Extension, Firewall, FirewallApp, FirewallPolicy } from "../../shared/types";
+import type { Extension, Firewall, FirewallApp } from "../../shared/types";
 import { field } from "../../shared/form";
+import { Managed } from "../../shared/managed";
+import { policy } from "../../shell/visibility";
 
 interface State {
   rules: Firewall | null;
   extensions: Extension[] | null;
-  policy: FirewallPolicy;
 }
 
 type Access = FirewallApp["access"];
@@ -80,8 +81,8 @@ function openPort(anywhere: boolean, reload: () => void) {
   });
 }
 
-function Rules({ rules, extensions, policy, reload }: State & { rules: Firewall; reload: () => void }) {
-  const anywhere = policy["public-access"];
+function Rules({ rules, extensions, reload }: State & { rules: Firewall; reload: () => void }) {
+  const { "home-networks": home, "public-access": anywhere } = policy()!.firewall;
   const choices = (anywhere ? ["home", "anywhere", "blocked"] : ["home", "blocked"]) as Access[];
   const ports = new Intl.ListFormat(formats);
   const listening = extensions?.filter(({ enabled, listen }) => enabled && listen.length) ?? [];
@@ -92,7 +93,7 @@ function Rules({ rules, extensions, policy, reload }: State & { rules: Firewall;
           {rules.networks.map(({ name, connection, networkType }) => {
             const kind = networkType ?? "public";
             const label = (id: string) => t("settings-network-firewall-" + id);
-            if (!policy["home-networks"]) return <ValueRow label={name} value={label(kind)} />;
+            if (!home) return <ValueRow label={name} detail={t("ui-row-managed")} value={label(kind)} />;
             return (
               <SelectRow
                 label={name}
@@ -170,15 +171,14 @@ export function firewall() {
           size="large"
           onClose={close}
           actions={() => {
-            const { rules, policy } = state();
+            const { firewall } = policy()!;
+            if (!state().rules) return null;
+            if (!firewall["open-ports"]) return <Managed />;
             return (
-              rules &&
-              policy["open-ports"] && (
-                <Button
-                  label={t("settings-network-firewall-open-port-open")}
-                  onClick={() => openPort(policy["public-access"], reload)}
-                />
-              )
+              <Button
+                label={t("settings-network-firewall-open-port-open")}
+                onClick={() => openPort(firewall["public-access"], reload)}
+              />
             );
           }}
         >

@@ -3,6 +3,7 @@ mod error;
 mod storage;
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use luft_dbus::idle::Idle;
 use luft_dbus::polkit;
@@ -14,6 +15,7 @@ use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
+use crate::card::Found;
 use crate::keyring;
 use crate::rules::Rules;
 use crate::store::{Person, Store};
@@ -26,6 +28,7 @@ pub const PATH: &str = "/com/lantharos/SignIn1";
 const ENROLL: &str = "com.lantharos.sign-in.enroll";
 const INSTALLER: &str = "com.lantharos.Installer1";
 const ROOT: u32 = 0;
+const CARD_PATIENCE: Duration = Duration::from_secs(30);
 
 type Enrolled = (String, String);
 type EnrolledKey = (String, String, bool, String);
@@ -34,6 +37,7 @@ pub struct SignIn {
     idle: Arc<Idle>,
     watches: Arc<Watches>,
     changing: Mutex<()>,
+    waiting: Mutex<()>,
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<(u32, String), Error> {
@@ -64,6 +68,13 @@ async fn blocking<T: Send + 'static>(
     tokio::task::spawn_blocking(work)
         .await
         .map_err(|error| Error::Failed(error.to_string()))?
+}
+
+fn found_card(cards: Vec<Found>) -> (bool, String) {
+    cards
+        .into_iter()
+        .next()
+        .map_or((false, String::new()), |found| (true, found.label))
 }
 
 fn listed(person: &Person, rules: &Rules) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
@@ -183,6 +194,7 @@ impl SignIn {
             idle,
             watches,
             changing: Mutex::new(()),
+            waiting: Mutex::new(()),
         }
     }
 
@@ -358,12 +370,18 @@ impl SignIn {
     /// Whether a card with a certificate on it is in a reader, and its name.
     async fn find_smart_card(&self) -> Result<(bool, String), Error> {
         let _activity = self.idle.hold();
+        blocking(|| Ok(found_card(crate::card::inserted().unwrap_or_default()))).await
+    }
+
+    /// Answers like `FindSmartCard` as soon as a card is in a reader, or
+    /// after half a minute without one.
+    async fn wait_for_smart_card(&self) -> Result<(bool, String), Error> {
+        let _activity = self.idle.hold();
+        let _waiting = self.waiting.lock().await;
         blocking(|| {
-            Ok(crate::card::inserted()
-                .unwrap_or_default()
-                .into_iter()
-                .next()
-                .map_or((false, String::new()), |found| (true, found.label)))
+            crate::card::awaited(CARD_PATIENCE)
+                .map(found_card)
+                .map_err(enroll::card_failed)
         })
         .await
     }

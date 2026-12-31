@@ -25,7 +25,7 @@ pub(super) async fn extensions(out: &Sender) -> Result<(), String> {
         .await
         .map_err(luft_dbus::failed)?;
     loop {
-        out.send("settings.shortcut.extensions", &extensions::list().await?);
+        out.send("settings.extensions", &extensions::list().await?);
         if changes.next().await.is_none() {
             return Ok(());
         }
@@ -49,7 +49,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
     };
     tokio::join!(controls, async {
         if extensions(out).await.is_err() {
-            out.send("settings.shortcut.extensions", &Value::Null);
+            out.send("settings.extensions", &Value::Null);
         }
     });
     Ok(())

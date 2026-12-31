@@ -162,7 +162,8 @@ export function connectionDetails(editProfile: (path: string) => void, device: s
       if (preview || !link) return;
       const connected = link.state === "connected";
       const profile = "saved" in link ? link.saved : link.connection;
-      const managed = ssid !== undefined && status()?.known.some((known) => known.connection === profile && known.managed);
+      const { known, knownWired } = status()!;
+      const managed = [...known, ...knownWired].some(({ connection, managed }) => connection === profile && managed);
       return (
         <view class="items-center gap-2">
           {profile && !managed && <Button label={t("settings-network-edit")} onClick={() => editProfile(profile)} />}

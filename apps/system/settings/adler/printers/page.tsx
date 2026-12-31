@@ -1,10 +1,12 @@
 import { feed } from "@lantharos/adler";
 import { Button, Empty, Group, Loading, Row, Section, Sections, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../shared/bridge";
-import { Action, confirm } from "../shared/dialogs";
+import { Action, confirm, notify } from "../shared/dialogs";
+import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
 import { ago } from "../shared/time";
 import type { Printer, PrintersState, PrintJob } from "../shared/types";
+import { policy } from "../shell/visibility";
 import { addPrinter } from "./add";
 import { COLOR_MODES, needsAttention, papers, SIDES, statusLabel } from "./details";
 import { PrintedPage } from "./picture";
@@ -16,9 +18,12 @@ const PRINTING = 5;
 const known = (values: string[], labels: Record<string, string>) =>
   values.filter((value) => value in labels).map((value) => [value, t(labels[value]!)] as const);
 
-const remove = (name: string) =>
+/** The name CUPS gives the queue of a printer an organization set up. */
+const queue = (name: string) => name.replace(/[^A-Za-z0-9]/g, "_");
+
+const remove = ({ name, description }: Printer) =>
   confirm({
-    title: t("settings-printers-remove-confirm", { name }),
+    title: t("settings-printers-remove-confirm", { name: description || name }),
     detail: t("settings-printers-remove-confirm-description"),
     action: t("settings-printers-remove"),
     op: "remove",
@@ -70,8 +75,9 @@ function Options({ printer }: { printer: Printer }) {
 }
 
 function PrinterCard({ printer }: { printer: Printer }) {
-  const { name, description, location, markers } = printer;
+  const { name, description, location, markers, temporary } = printer;
   const { preview } = computer();
+  const managed = () => policy()!.printers.some((listed) => queue(listed.name) === name);
   const detail = [t(statusLabel(printer)), location, printer.default && t("settings-printers-default")];
   return (
     <view class="flex-col gap-2">
@@ -84,9 +90,20 @@ function PrinterCard({ printer }: { printer: Printer }) {
           {markers.length > 0 && <Supplies markers={markers} />}
         </PrintedPage>
         {!preview && (
-          <view class="gap-2">
-            <Action label={t("settings-printers-test-page")} op="test" data={() => name} />
-            <Button label={t("settings-printers-remove")} onClick={() => remove(name)} />
+          <view class="items-center gap-2">
+            <Action
+              label={t("settings-printers-test-page")}
+              op="test"
+              data={() => name}
+              done={() => notify({ title: t("settings-printers-test-page-sent"), icon: "check" })}
+            />
+            {() =>
+              managed() ? (
+                <Managed />
+              ) : (
+                !temporary && <Button label={t("settings-printers-remove")} onClick={() => remove(printer)} />
+              )
+            }
           </view>
         )}
       </view>

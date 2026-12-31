@@ -121,12 +121,24 @@ pub async fn find_card(Empty {}: Empty) -> Result<FoundSmartCard, String> {
     Ok(FoundSmartCard { found, name })
 }
 
+/// Finds the card that's in a reader, waiting for one when there is none yet.
+pub async fn wait_for_card() -> Result<FoundSmartCard, String> {
+    loop {
+        let (found, name) = call("WaitForSmartCard", &())
+            .await
+            .map_err(|error| explain(&error))?;
+        if found {
+            return Ok(FoundSmartCard { found, name });
+        }
+    }
+}
+
 async fn add_key(pin: String) -> zbus::Result<String> {
     call("AddSecurityKey", &pin).await
 }
 
 pub use luft_fingerprint as fingerprints;
-pub use luft_security_keys::find as find_key;
+pub use luft_security_keys::wait_for_key;
 
 pub async fn enroll_key(
     pin: String,

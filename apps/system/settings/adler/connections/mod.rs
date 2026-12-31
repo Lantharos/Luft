@@ -3,6 +3,8 @@ mod accounts;
 mod bluetooth;
 #[path = "../audio/effects.rs"]
 mod effects;
+#[path = "../services/folders.rs"]
+mod folders;
 #[path = "../services/grants.rs"]
 mod grants;
 mod hardware;
@@ -17,6 +19,7 @@ mod speech;
 
 use super::system::preview;
 use crate::Sender;
+use folders::Followed;
 use luft_dbus::runtime;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -25,9 +28,11 @@ use tokio::sync::watch;
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Page {
-    #[serde(alias = "custom", alias = "notificationSounds")]
+    #[serde(alias = "sounds", alias = "custom", alias = "notificationSounds")]
     Effects,
     Home,
+    #[serde(alias = "appearance", alias = "desktop")]
+    Taskbar,
     Themes,
     Wallpaper,
     Text,
@@ -73,7 +78,7 @@ impl Page {
             Self::Display => "settings.brightness",
             Self::Language => "settings.clock",
             Self::Keyboard => "settings.layouts",
-            Self::Shortcuts => "settings.shortcut.extensions",
+            Self::Shortcuts | Self::Taskbar => "settings.extensions",
             Self::Dictation => "settings.dictation",
             Self::Accounts => "settings.accounts",
             Self::Apps => "settings.grants",
@@ -95,8 +100,20 @@ impl Page {
             Self::Effects => Ok(()),
             Self::Themes => load_themes(out).await,
             Self::Wallpaper => Ok(()),
-            Self::Text => library::fonts(out).await,
-            Self::Pointer => library::cursors(out).await,
+            Self::Text => {
+                let folders = Followed::new(luft_app::fonts::user_folders(), 4);
+                loop {
+                    library::fonts(out).await?;
+                    folders.changed().await;
+                }
+            }
+            Self::Pointer => {
+                let folders = Followed::new(settings_lib::cursors::search_path(), 1);
+                loop {
+                    library::cursors(out).await?;
+                    folders.changed().await;
+                }
+            }
             Self::Home => {
                 tokio::join!(
                     Self::Network.report(out, network::observe(out, false)),
@@ -120,10 +137,17 @@ impl Page {
             }
             Self::Language => hardware::observe_clock(out).await,
             Self::Keyboard => {
-                speech::sources(out).await;
-                Ok(())
+                let folders = settings_lib::layouts::user_folder()
+                    .into_iter()
+                    .chain([settings_lib::methods::COMPONENTS.into()])
+                    .collect();
+                let folders = Followed::new(folders, 0);
+                loop {
+                    speech::sources(out).await;
+                    folders.changed().await;
+                }
             }
-            Self::Shortcuts => speech::extensions(out).await,
+            Self::Shortcuts | Self::Taskbar => speech::extensions(out).await,
             Self::Dictation => speech::observe(out).await,
             Self::Accounts => accounts::observe(out).await,
             Self::Apps => {
@@ -253,6 +277,7 @@ impl Devices {
                     Page::Keyboard | Page::Shortcuts | Page::Dictation => {
                         speech::run(request.command).await
                     }
+                    Page::Taskbar => return,
                     Page::Accounts => accounts::run(request.command, &out).await,
                     Page::Apps => grants::run(request.command).await,
                     Page::Network => network::run(request.command).await,

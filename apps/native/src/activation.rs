@@ -22,7 +22,13 @@ pub fn run<Handler: FnMut(&str, &str) + 'static>(
 ) -> Result<(), adler::Error> {
     let slug = app.slug;
     let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
-    let suffix = if preview { ".preview" } else { "" };
+    let suffix = if preview {
+        ".preview"
+    } else if luft_policy::kiosk_unlocked(rustix::process::getuid().as_raw()) {
+        ".administrator"
+    } else {
+        ""
+    };
     let id = format!("com.lantharos.{slug}.adler{suffix}");
     let application = Application::new(Some(&id), ApplicationFlags::HANDLES_COMMAND_LINE);
     let (send, receive) = async_channel::unbounded::<Launch>();

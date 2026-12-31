@@ -4,7 +4,7 @@ import { createTask } from "../../shared/bridge";
 import type { Profile, Security, Wireless } from "../../shared/types";
 import { field } from "../../shared/form";
 import { macChoice } from "./mac";
-import { enterprise, minimumPassword, SecurityRow } from "./wifi";
+import { enterprise, minimumPassword, SecurityRow } from "./enterprise";
 
 const PACKET = { lowest: 576, highest: 9000 };
 

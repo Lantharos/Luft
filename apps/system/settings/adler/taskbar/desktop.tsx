@@ -7,17 +7,29 @@ import {
   parseArrangement,
   isVerticalEdge,
   mainEdge,
+  presentIn,
   type Layout,
   type Bars,
   type StoredArrangement,
 } from "@luft/taskbar";
 import { read } from "../shared/controls";
+import { extensions } from "../shared/extensions";
 import { Backdrop } from "../wallpaper/current";
 import { Targets, type Editor } from "./arrange";
 import { paint, scene } from "./scene";
 
 export const arrangement = () =>
   completeArrangement(parseArrangement(read<StoredArrangement>("luft.taskbar-arrangement")), BUILT_IN_ELEMENTS);
+
+/** Whether an element is on the taskbar now. What an extension puts there is gone while it doesn’t run. */
+export const present = (element: string) =>
+  element === "gust"
+    ? read<boolean>("luft.taskbar-gust-button")
+    : BUILT_IN_ELEMENTS.includes(element) ||
+      !!extensions()?.some(({ id, state }) => state === "running" && element.startsWith(id + "/"));
+
+/** The arrangement without what isn’t there now, for counting and drawing. */
+export const visible = () => presentIn(arrangement(), present);
 
 export const bars = () =>
   Object.fromEntries(
@@ -58,8 +70,7 @@ function Taskbars({ editor }: { editor?: Editor }) {
   );
   const current = createMemo(() => ({ arrangement: arrangement(), bars: bars() }));
   const [draft, preview] = createSignal<Layout | null>(null);
-  const draw = (layout: Layout) =>
-    scene(layout, screen(), icons().length, read<boolean>("luft.taskbar-gust-button"), !!editor);
+  const draw = (layout: Layout) => scene(layout, screen(), icons().length, present, !!editor);
   const drawn = createMemo(() => draw(current()));
   return (
     <view class="absolute inset-0" onLayout={(width, height) => setScreen({ width, height })}>
@@ -126,7 +137,7 @@ function Taskbars({ editor }: { editor?: Editor }) {
 }
 
 function Corner() {
-  const edge = mainEdge(arrangement());
+  const edge = mainEdge(visible());
   return (
     <view
       class="absolute gap-1.5"

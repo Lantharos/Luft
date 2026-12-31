@@ -12,6 +12,7 @@ path = "../../web/ui/src/bindings/securityKeys.ts"
 
 [dependencies]
 futures-util.workspace = true
+inotify = { workspace = true, features = ["stream"] }
 luft-app.workspace = true
 sabine.workspace = true
 serde.workspace = true

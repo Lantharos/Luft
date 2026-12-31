@@ -1,10 +1,11 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import {
   Button,
-  Dialog,
+  colors,
   dialogOpen,
   Empty,
   Group,
+  Icon,
   IconButton,
   Loading,
   NavTile,
@@ -26,18 +27,19 @@ import { Header } from "../../shared/header";
 import { onSection } from "../../shell/launch";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
-import type { Failure, Firewall, Network, WifiNetwork, Wired } from "../../shared/types";
+import type { Failure, Firewall, Network, Profile, WifiNetwork, Wired } from "../../shared/types";
 import { allowedPath } from "../../shell/visibility";
 import { activeTint, tint } from "../../shared/tints";
 import { Route } from "../pictures";
 import { channelOf } from "./channel";
 import { connectionDetails, SignalBars, speed } from "./details";
 import { firewall } from "./firewall";
+import { Known, knownNetworks } from "./known";
 import { Post } from "./post";
 import { proxy, proxySummary } from "./proxy";
 import { Traffic } from "./traffic";
-import { removeConnection, vpns } from "./vpn";
-import { join } from "./wifi";
+import { vpns } from "./vpn";
+import { join, joining, joinOpen, secured } from "./wifi";
 
 const reach = { excellent: 3, good: 3, ok: 2, weak: 1, none: 0 };
 const signals = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" };
@@ -58,34 +60,20 @@ function Fact({ value, id }: { value: string; id: string }) {
   );
 }
 
-function Known({ close, editProfile }: { close: () => void; editProfile: (path: string) => void }) {
-  const status = feed<Network | null>("settings.network");
-  return (
-    <Dialog title={t("settings-network-known")} size="medium" onClose={close}>
-      <Group>
-        {() =>
-          status()?.known.map(({ ssid, connection, managed }) => (
-            <Row label={ssid}>
-              {!managed && (
-                <>
-                  <IconButton
-                    icon="settings"
-                    label={t("settings-network-connection-settings")}
-                    onClick={() => editProfile(connection)}
-                  />
-                  <IconButton
-                    icon="trash-2"
-                    label={t("settings-network-forget")}
-                    onClick={() => removeConnection(connection, ssid)}
-                  />
-                </>
-              )}
-            </Row>
-          ))
-        }
-      </Group>
-    </Dialog>
+/** Asks for a password that no longer works, keeping how a work or school network was set up. */
+function askAgain(device: string, network: WifiNetwork) {
+  const problem = t("settings-network-wifi-saved-password-failed");
+  if (network.security !== "enterprise" || !network.saved) return join(device, network, { problem });
+  run<Profile>("profile", network.saved, ({ wireless }) =>
+    join(device, network, { problem, enterprise: wireless?.enterprise }),
   );
+}
+
+/** What there is to know about a network before joining it. */
+function standing({ state, joined, security }: WifiNetwork) {
+  if (state === "connected") return t("settings-network-link-connected");
+  if (joined) return t("settings-network-wifi-saved");
+  return security === "enterprise" && t("settings-network-wifi-enterprise");
 }
 
 export function NetworkPage({ editProfile }: Navigation) {
@@ -109,8 +97,9 @@ export function NetworkPage({ editProfile }: Navigation) {
     if (!problem || problem === seen) return;
     seen = problem;
     const radio = untrack(wifi);
+    if (untrack(joining) === problem.path) return;
     const target = radio?.networks.find(({ ssid }) => ssid === problem.name);
-    if (problem.reason === "password" && radio && target) join(radio.device, target);
+    if (problem.reason === "password" && radio && target) askAgain(radio.device, target);
     else showMessage(t("settings-network-connect-failed"), problem.name);
   });
   if (!preview && (allowedPath("network/firewall") || allowedPath("post")))
@@ -132,7 +121,9 @@ export function NetworkPage({ editProfile }: Navigation) {
     const network = wireless();
     const link = wired();
     if (network)
-      return t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security);
+      return secured(network.security)
+        ? t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security)
+        : t("settings-network-link-connected");
     if (link)
       return link.speed
         ? t("settings-network-wired-connected", { speed: speed(link.speed) })
@@ -200,19 +191,22 @@ export function NetworkPage({ editProfile }: Navigation) {
   const connect = (network: WifiNetwork) => {
     const radio = wifi()!.device;
     if (network.saved) run("activate", { device: radio, connection: network.saved });
+    else if (!secured(network.security)) joinOpen(radio, network);
     else join(radio, network);
   };
   const nearby = () => {
     const known = status()!.known;
-    return wifi()?.networks.map((network) => {
-      const { ssid, state, saved, strength } = network;
+    const networks = wifi()?.networks ?? [];
+    if (!networks.length) return <Row icon="wifi" label={t("settings-network-wifi-searching")} />;
+    return networks.map((network) => {
+      const { ssid, state, saved, strength, security } = network;
       const editable = !preview && saved && known.some(({ connection, managed }) => connection === saved && !managed);
       const connected = state === "connected";
       return (
         <Row
           icon="wifi"
           label={ssid}
-          detail={connected && t("settings-network-link-connected")}
+          detail={standing(network)}
           disabled={preview}
           onClick={() => (connected ? showDetails() : state !== "connecting" && connect(network))}
         >
@@ -224,6 +218,7 @@ export function NetworkPage({ editProfile }: Navigation) {
               onClick={() => editProfile(saved)}
             />
           )}
+          {secured(security) && <Icon name="lock" size={13} color={colors.muted} />}
           <SignalBars strength={strength} />
         </Row>
       );
@@ -304,12 +299,12 @@ export function NetworkPage({ editProfile }: Navigation) {
               onClick={() => details(link)}
             />
           )),
-          wifi() && !preview && status()!.known.length > 0 && (
+          !preview && knownNetworks().length > 0 && (
             <NavTile
               plate={plate}
               icon="history"
               label={t("settings-network-known")}
-              value={String(status()!.known.length)}
+              value={String(knownNetworks().length)}
               onClick={() => openDialog((close) => <Known close={close} editProfile={editProfile} />)}
             />
           ),

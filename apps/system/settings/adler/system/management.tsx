@@ -4,9 +4,10 @@ import type { Joining, Member, Policy, Stick } from "@luft/organization/bindings
 import { describe } from "@luft/organization/managed";
 import { field } from "../shared/form";
 import { tint } from "../shared/tints";
+import { policy } from "../shell/visibility";
 import { confirm, step, task } from "./action";
 
-const management = feed<{ policy: Policy; member: Member | null; erasable: boolean }>("settings.management");
+const management = feed<{ member: Member | null; erasable: boolean }>("settings.management");
 const stick = feed<Stick | null>("settings.stick");
 
 const managed = describe(t, (seconds) => {
@@ -38,9 +39,9 @@ function showManagement() {
   step(() => {
     const job = task();
     return () => {
-      const { policy, member } = management()!;
-      const { name } = policy.organization;
-      const organization = member?.name;
+      const rules = policy()!;
+      const { name } = rules.organization;
+      const organization = management()!.member?.name;
       const leave = (from: string) =>
         job.run<boolean>(
           {
@@ -70,7 +71,7 @@ function showManagement() {
             </>
           }
         >
-          {decisions(policy, t("settings-about-managed-nothing"))}
+          {decisions(rules, t("settings-about-managed-nothing"))}
           {job.problem}
         </Dialog>
       );
@@ -79,9 +80,9 @@ function showManagement() {
 }
 
 export function managedTile() {
-  const policy = management()?.policy;
-  const organization = policy?.organization.name;
-  if (!policy || (!organization && !managed(policy).length)) return null;
+  const rules = policy()!;
+  const organization = rules.organization.name;
+  if (!management() || (!organization && !managed(rules).length)) return null;
   return (
     <NavTile
       icon="building-2"
@@ -175,10 +176,10 @@ export function Management() {
   return () => {
     const data = management();
     if (!data) return null;
-    const { policy, member, erasable } = data;
+    const { member, erasable } = data;
     const joinable = member && !member.name;
     if (!erasable && !joinable) return null;
-    const locked = policy.erase.allowed === "no-one";
+    const locked = policy()!.erase.allowed === "no-one";
     return (
       <Tiles fill>
         {joinable && <NavTile icon="building-2" label={t("settings-about-join-open")} onClick={join} />}

@@ -1,7 +1,9 @@
 use gio::glib;
 use luft_dbus::runtime::{handle, spawn};
 use luft_policy::{Follow, Policy};
+use serde::Serialize;
 use serde_json::json;
+use settings_lib::{Confinement, confinement};
 
 use crate::Sender;
 
@@ -70,17 +72,21 @@ pub(super) fn identify(out: &Sender, args: Vec<String>) {
     );
 }
 
+#[derive(Serialize)]
+struct Rules<'a> {
+    #[serde(flatten)]
+    policy: &'a Policy,
+    /// Whether this account only gets the apps chosen for it.
+    limited: bool,
+}
+
 fn publish(out: &Sender, policy: &Policy) {
     out.send(
         "settings.policy",
-        &json!({
-            "hidden":policy.settings.hidden,
-            "kiosk":policy.kiosk.account,
-            "oneAppAccounts":policy.one_app.accounts,
-            "oneApp": matches!(settings_lib::confinement(),Some(settings_lib::Confinement::OneApp)),
-            "language":policy.region.language,
-            "timezone":policy.region.time_zone,
-        }),
+        &Rules {
+            policy,
+            limited: matches!(confinement(), Some(Confinement::OneApp)),
+        },
     );
 }
 

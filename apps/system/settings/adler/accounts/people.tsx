@@ -2,7 +2,7 @@ import { createSignal, feed, forgetImage } from "@lantharos/adler";
 import { Avatar, Group, Icon, openDialog, PromptDialog, Row, Section, Spinner, t } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { administration } from "../encryption/homes";
-import { security } from "../encryption/state";
+import { needsRecovery, security } from "../encryption/state";
 import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import type { User, Users } from "../shared/types";
@@ -12,8 +12,8 @@ const users = feed<Users | null>("settings.users");
 
 function accountType({ userName, administrator }: User) {
   const rules = policy()!;
-  if (rules.kiosk === userName) return t("settings-users-kiosk");
-  if (rules.oneAppAccounts.includes(userName)) return t("settings-users-one-app");
+  if (rules.kiosk.account === userName) return t("settings-users-kiosk");
+  if (rules["one-app"].accounts.includes(userName)) return t("settings-users-one-app");
   return t(administrator ? "settings-users-administrator" : "settings-users-standard");
 }
 
@@ -86,7 +86,7 @@ export function Others({ manage }: { manage: boolean }) {
     const { me, others } = people;
     const state = manage && me.administrator ? security() : undefined;
     const disk = state?.trust?.disk;
-    const admin = state && disk?.encrypted ? administration(disk, state.needsRecovery) : undefined;
+    const admin = state && disk?.encrypted ? administration(disk, needsRecovery()) : undefined;
     const listed = others.length > 0 || !!admin?.kept.length;
     if (!listed && !admin?.add) return null;
     return (

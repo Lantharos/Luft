@@ -1,8 +1,9 @@
-import { feed } from "@lantharos/adler";
 import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles } from "@luft/kontur";
 import type { User, Users } from "../shared/types";
 import { change, type Operation, type Target } from "./change";
 import type { Disk } from "./state";
+import { Managed } from "../shared/managed";
+import { policy } from "../shell/visibility";
 
 const labels: Record<Operation, string> = {
   add: "settings-homes-add-open",
@@ -98,15 +99,17 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
 
 /** What an administrator can do with other people’s encrypted accounts. */
 export function administration(disk: Disk, required: boolean) {
-  const canAdd = feed<boolean>("settings.users.add")();
+  const canAdd = policy()!.accounts.add;
   const protectedKey = required || disk.trusted;
   return {
-    add: canAdd && (
+    add: canAdd ? (
       <Button
         icon="plus"
         label={t(labels.add)}
         onClick={() => change({ operation: "add", user: "", required: protectedKey })}
       />
+    ) : (
+      <Managed />
     ),
     menu(user: string) {
       const actions: Target[] = [{ operation: "retire", user }];

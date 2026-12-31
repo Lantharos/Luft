@@ -1615,6 +1615,13 @@ export type Known = {
 	managed: boolean,
 };
 
+export type KnownWired = {
+	connection: string,
+	name: string,
+	networkType: NetworkType | null,
+	managed: boolean,
+};
+
 export type Language = {
 	code: string,
 	name: string,
@@ -1760,6 +1767,7 @@ export type NearbySharingPolicy = {
 export type Network = {
 	wifi: Wifi | null,
 	known: Known[],
+	knownWired: KnownWired[],
 	wired: Wired[],
 	vpns: Vpn[],
 	airplane: Airplane | null,

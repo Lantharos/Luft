@@ -45,7 +45,7 @@ const names: Record<string, Destination> = {
   region: "language",
   datetime: "language",
   about: "system",
-  security: "encryption",
+  security: "privacy",
   recovery: "encryption",
   vpn: "network",
   firewall: "network",

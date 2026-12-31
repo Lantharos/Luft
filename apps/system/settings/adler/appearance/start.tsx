@@ -9,15 +9,14 @@ const fillers = ["rover", "terminal", "schelf", "settings", "keys", "disks", "te
   (id) => "com.lantharos." + id + ".desktop",
 );
 
-const icons = createMemo(() =>
+const pinned = () =>
   Array.from(new Set([...read<string[]>("luft.favorite-apps").slice(0, 6), ...fillers]))
     .map((id) => app(id))
     .filter((info) => info.file && info.icon)
     .slice(0, 12)
-    .map((info) => info.icon!),
-);
+    .map((info) => info.icon!);
 
-function Look({ panel }: { panel: boolean }) {
+function Look({ panel, icons }: { panel: boolean; icons: () => string[] }) {
   return (
     <view class="absolute inset-0 flex-col items-center justify-end">
       <view
@@ -71,11 +70,18 @@ function Look({ panel }: { panel: boolean }) {
 }
 
 export function Start() {
+  const icons = createMemo(pinned);
   return (
     <Sections>
       <Tiles>
         {["panel", "palette"].map((look) =>
-          sample("luft.gust-look", look, "settings-gust-look-" + look, HEIGHT, <Look panel={look === "panel"} />),
+          sample(
+            "luft.gust-look",
+            look,
+            "settings-gust-look-" + look,
+            HEIGHT,
+            <Look panel={look === "panel"} icons={icons} />,
+          ),
         )}
       </Tiles>
       <Tiles columns={3} narrowest={190}>

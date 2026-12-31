@@ -74,8 +74,8 @@ fn parse(rules: &Path, custom: bool) -> Vec<Layout> {
     layouts
 }
 
-fn user_rules() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("xkb/rules/evdev.xml"))
+pub fn user_folder() -> Option<PathBuf> {
+    Some(dirs::config_dir()?.join("xkb/rules"))
 }
 
 pub fn all() -> Vec<Layout> {
@@ -85,8 +85,8 @@ pub fn all() -> Vec<Layout> {
         layouts
     });
     let names = SystemCatalog::load(NAMES, L10N.locale());
-    let mut layouts = user_rules()
-        .map(|rules| parse(&rules, true))
+    let mut layouts = user_folder()
+        .map(|rules| parse(&rules.join("evdev.xml"), true))
         .unwrap_or_default();
     layouts.extend(system.iter().map(|layout| Layout {
         name: names.translate(&layout.name).to_owned(),

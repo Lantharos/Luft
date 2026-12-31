@@ -1,6 +1,7 @@
 import { feed } from "@lantharos/adler";
 import { Button, IconButton, NavTile, Section, t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../../shared/bridge";
+import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
 import type { SignInChange, SignInEnrolled, SignInKey, SignInMethods } from "../../shared/types";
 import { addMethod, removeMethod, reportRefusal } from "./method";
@@ -68,9 +69,9 @@ export function Keys() {
     if (!data) return null;
     const { securityKeys, smartCards } = data;
     const editable = !computer().preview;
+    if (!editable && !securityKeys.length && !smartCards.length) return null;
     const addsKey = editable && allowedWay("security-key");
     const addsCard = editable && allowedWay("smart-card");
-    if (!securityKeys.length && !smartCards.length && !addsKey && !addsCard) return null;
     return (
       <Section
         title={t("settings-users-keys")}
@@ -82,6 +83,7 @@ export function Keys() {
             {addsCard && (
               <Button icon="plus" label={t("settings-users-keys-add-card-open")} onClick={() => addMethod("card")} />
             )}
+            {editable && !addsKey && !addsCard && <Managed />}
           </view>
         }
       >

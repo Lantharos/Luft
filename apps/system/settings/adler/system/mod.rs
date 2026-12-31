@@ -27,11 +27,8 @@ async fn describe(out: &Sender) {
 }
 
 async fn publish(out: &Sender) {
-    let policy = luft_policy::Policy::load().encryption;
     let data = match trust::read().await {
-        Ok(trust) => {
-            json!({"trust":trust, "needsRecovery":policy.needs_recovery()})
-        }
+        Ok(trust) => json!({"trust":trust}),
         Err(error) => json!({"error":error}),
     };
     out.send("settings.trust", &data);

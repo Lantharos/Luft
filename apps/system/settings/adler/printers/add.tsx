@@ -21,7 +21,10 @@ export const addPrinter = (available: PrintersState["available"]) =>
     const [problem, fail] = createSignal("");
     const { busy, start } = createTask();
     const address = field("settings-printers-address");
-    run<PrinterDevice[]>("devices", undefined, found);
+    run<PrinterDevice[]>("devices", undefined, found, undefined, (error) => {
+      fail(error);
+      found([]);
+    });
 
     const add = (device: string, name: string, driver = "") =>
       start("add", { device, name, driver, location: "" }, close);
@@ -56,7 +59,7 @@ export const addPrinter = (available: PrintersState["available"]) =>
       >
         {() => {
           const nearby = devices();
-          if (!available.length && nearby?.length === 0)
+          if (!available.length && nearby?.length === 0 && !problem())
             return <view class="text-body text-muted">{t("settings-printers-none-found")}</view>;
           return (
             <>

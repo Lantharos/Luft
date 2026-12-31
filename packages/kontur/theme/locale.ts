@@ -29,3 +29,17 @@ export function bytes(value: number) {
   }));
   return formatter.format(value);
 }
+
+const spans: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["day", 86400],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+/** How long ago something happened, from when it did in seconds. */
+export function ago(at: number) {
+  const delta = at - Date.now() / 1000;
+  const span = spans.find(([, seconds]) => Math.abs(delta) >= seconds);
+  if (!span) return t("ui-time-just-now");
+  return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(Math.round(delta / span[1]), span[0]);
+}

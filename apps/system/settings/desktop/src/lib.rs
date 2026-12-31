@@ -10,7 +10,9 @@ use sabine::SabineWindow;
 use gsettings::Watcher;
 pub use luft_calendar::{client as calendars, types::CalendarChange};
 pub use luft_joining as joining;
-pub use panels::{Confinement, app_sounds, confinement, effects, erase};
+pub use panels::{
+    CHECK_GRAPHICS_ARGUMENT, Confinement, app_sounds, check_graphics, confinement, effects, erase,
+};
 pub use panels::{
     Meters, SoundDirection, UpdateCheck, UpdateOffer, about, brightness, datetime, hardware, pen,
     power, protection, security, users,
@@ -29,8 +31,8 @@ pub static L10N: Localizer = localizer!("locales", ["desktop"]);
 
 pub fn run() {
     let given = |wanted: &str| std::env::args().any(|argument| argument == wanted);
-    if given(panels::CHECK_GRAPHICS_ARGUMENT) {
-        panels::check_graphics();
+    if given(CHECK_GRAPHICS_ARGUMENT) {
+        check_graphics();
     } else {
         run_app();
     }

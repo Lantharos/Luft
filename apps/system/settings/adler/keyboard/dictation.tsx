@@ -223,14 +223,16 @@ export function Dictation() {
           {toggleTile("dictation.enabled", "settings-dictation-title", "mic")}
           {dictate() && <Shortcut />}
           <SelectTile
-            icon="cpu"
-            label={t("settings-dictation-engine")}
-            current={() => read<string>("dictation.engine")}
+            icon="languages"
+            label={t("settings-dictation-language")}
+            current={() => read<string>("dictation.language")}
             options={[
-              ["automatic", t("settings-dictation-engine-automatic")],
-              ...data.engines.map((id) => [id, engines[id]] as const),
+              ["", t("settings-dictation-language-automatic-current", { language: data.language.name })],
+              ...data.languages
+                .filter(({ engine }) => data.engines.includes(engine))
+                .map(({ code, name }) => [code, name] as const),
             ]}
-            choose={(engine) => change({ "dictation.engine": engine })}
+            choose={(language) => change({ "dictation.language": language })}
           />
           {data.engines.length > 1 && (
             <SelectTile

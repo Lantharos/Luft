@@ -67,7 +67,7 @@ function ZoneTile({ clock, zone, minute }: ZoneProps) {
     return !computer().preview && clock && choices().length > 0 ? (
       <SelectTile
         {...tile}
-        detail={detail}
+        detail={() => offsetLabel(offset(zone()))}
         current={zone}
         options={choices()}
         disabled={() => read<boolean>("datetime.automatic-timezone")}

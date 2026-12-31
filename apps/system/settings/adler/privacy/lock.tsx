@@ -1,5 +1,6 @@
 import { formats, Icon, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
 import { change, read, toggleTile } from "../shared/controls";
+import { ManagedTile } from "../shared/managed";
 import { duration } from "../power/duration";
 import { policy } from "../shell/visibility";
 
@@ -43,10 +44,14 @@ export function ScreenLock({ openPower }: { openPower?: () => void }) {
             value={off}
             onClick={openPower}
           />
-          {toggleTile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock", {
-            extra: after,
-            managed: rules().enabled !== null,
-          })}
+          {rules().enabled && rules()["lock-after"] !== null ? (
+            <ManagedTile icon="lock" label={t("settings-privacy-lock-when-off")} value={() => wait(delay())} />
+          ) : (
+            toggleTile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock", {
+              extra: rules().enabled === false ? undefined : after,
+              managed: rules().enabled !== null,
+            })
+          )}
           {toggleTile("notifications.show-in-lock-screen", "settings-lock-show-notifications", "bell")}
           {read("notifications.show-in-lock-screen") &&
             toggleTile("luft.lock-screen-content", "settings-lock-show-content", "messages-square")}

@@ -89,7 +89,8 @@ export function UpdateAction({ data, open }: { data: Image; open: Navigation["op
 export function statusIcon(data: Image) {
   if (data.status.returning) return "rotate-ccw";
   if (pending(data)) return "refresh-cw";
-  return data.available ? "download" : "check";
+  if (data.available) return "download";
+  return data.checked ? "check" : "clock";
 }
 
 export function UpdateMeter() {

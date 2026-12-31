@@ -1,4 +1,4 @@
-//! `schelf --watch-drives`: keeps Flatpak apps' drives in step with where
+//! `sandbox --watch-drives`: keeps Flatpak apps' drives in step with where
 //! they're mounted, and puts stand-ins for the drives they weren't given in
 //! each running Flatpak sandbox.
 //!

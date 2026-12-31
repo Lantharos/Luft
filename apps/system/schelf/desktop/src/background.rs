@@ -20,9 +20,7 @@ const SEEDS: &str = "/usr/share/luft/preinstall";
 
 pub fn dispatch() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
-    if let Some(code) =
-        luft_sandbox::run(&arguments).or_else(|| arguments.first().and_then(|command| run(command)))
-    {
+    if let Some(code) = arguments.first().and_then(|command| run(command)) {
         std::process::exit(code);
     }
 }

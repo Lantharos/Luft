@@ -48,8 +48,8 @@ pub fn run(id: &str, arguments: Vec<String>) -> i32 {
 
 /// Shows why schelf.store pulled the app in Schelf, which offers to remove it.
 fn refuse_pulled(store_id: &str) -> String {
-    if let Ok(schelf) = std::env::current_exe() {
-        let _ = Command::new(schelf)
+    if let Ok(program) = std::env::current_exe() {
+        let _ = Command::new(program.with_file_name("schelf"))
             .arg(format!("schelf:app/{store_id}"))
             .spawn();
     }

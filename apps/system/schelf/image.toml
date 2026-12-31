@@ -1,5 +1,8 @@
 part = "native"
 
+[programs]
+"/usr/lib/luft/apps/com.lantharos.schelf/sandbox" = "luft-sandbox"
+
 [files]
 "/usr/share/applications/" = ["data/com.lantharos.schelf.desktop", "data/com.lantharos.schelf.parcel.desktop"]
 "/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.schelf.svg", "data/com.lantharos.schelf.parcel.svg"]
@@ -16,8 +19,8 @@ part = "native"
 ]
 
 [links]
-"/usr/lib/sabine/com.lantharos.schelf/schelf" = "../../luft/apps/com.lantharos.schelf/schelf"
-"/usr/bin/flatpak-spawn" = "../lib/luft/apps/com.lantharos.schelf/schelf"
+"/usr/lib/sabine/com.lantharos.schelf/schelf" = "../../luft/apps/com.lantharos.schelf/sandbox"
+"/usr/bin/flatpak-spawn" = "../lib/luft/apps/com.lantharos.schelf/sandbox"
 
 [enable]
 user = ["luft-sign-in.timer", "luft-app-drives.service", "luft-app-updates.timer", "luft-app-updates-with-luft.path", "luft-app-revocations.timer"]

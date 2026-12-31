@@ -14,7 +14,7 @@ Apps from outside Luft run in a sandbox. Flatpaks get Flatpak's. AppImages, Sabi
 | AppImages and Sabine apps | In the AppImage sandbox, with what they declare and you allow |
 | Anything given full access | Outside a sandbox, as you |
 
-Menu entries start an AppImage with `schelf --sandbox APP-ID`. The first launch sets the sandbox up, and later launches hand their arguments to it over a socket, so all of an app's windows share one sandbox. What an app may ask for, and how Schelf decides, is on [App permissions](/build/sandbox/app-permissions/).
+Menu entries start an AppImage with `/usr/lib/luft/apps/com.lantharos.schelf/sandbox --sandbox APP-ID`, a small program of its own beside Schelf. The first launch sets the sandbox up, and later launches hand their arguments to it over a socket, so all of an app's windows share one sandbox. What an app may ask for, and how Schelf decides, is on [App permissions](/build/sandbox/app-permissions/).
 
 ## Files
 

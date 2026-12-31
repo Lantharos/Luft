@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use super::Folders;
 
 const NAME: &str = "net.imput.helium.desktop";
-const LAUNCHER: &str = "[Desktop Entry]\nName=Helium\nExec=schelf --sandbox net.imput.helium @@u %U @@\nX-Sabine-Autostart-Arguments=--no-startup-window\n";
+const LAUNCHER: &str = "[Desktop Entry]\nName=Helium\nExec=sandbox --sandbox net.imput.helium @@u %U @@\nX-Sabine-Autostart-Arguments=--no-startup-window\n";
 
 struct Scratch {
     root: PathBuf,
@@ -59,7 +59,7 @@ fn a_stale_copy_follows_the_launcher_and_keeps_the_persons_choice() {
     scratch.folders.refresh_all().unwrap();
     assert_eq!(
         scratch.startup().unwrap(),
-        "[Desktop Entry]\nHidden=true\nStartupNotify=false\nName=Helium\nExec=schelf --sandbox net.imput.helium @@u @@ --no-startup-window\nX-Sabine-Autostart-Arguments=--no-startup-window\n"
+        "[Desktop Entry]\nHidden=true\nStartupNotify=false\nName=Helium\nExec=sandbox --sandbox net.imput.helium @@u @@ --no-startup-window\nX-Sabine-Autostart-Arguments=--no-startup-window\n"
     );
 }
 
@@ -84,7 +84,7 @@ fn the_persons_launcher_wins_over_the_systems() {
 fn an_entry_the_app_wrote_stays_as_it_is() {
     let scratch = Scratch::new("portal");
     scratch.launcher(LAUNCHER);
-    let written = "[Desktop Entry]\nExec=schelf --sandbox net.imput.helium --minimized\nX-XDP-Autostart=net.imput.helium\n";
+    let written = "[Desktop Entry]\nExec=sandbox --sandbox net.imput.helium --minimized\nX-XDP-Autostart=net.imput.helium\n";
     fs::write(scratch.folders.autostart.join(NAME), written).unwrap();
     scratch.folders.refresh(NAME).unwrap();
     assert_eq!(scratch.startup().unwrap(), written);

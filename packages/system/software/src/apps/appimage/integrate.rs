@@ -262,14 +262,8 @@ fn forwarded(argument: &str) -> String {
     }
 }
 
-static LAUNCHER: OnceLock<Option<PathBuf>> = OnceLock::new();
-
-/// Starts AppImages through `sandbox`, the program that runs them in their
-/// sandbox, or straight away on a system without one. Unless told
-/// otherwise, the running program is that sandbox.
-pub fn launch_through(sandbox: Option<PathBuf>) {
-    let _ = LAUNCHER.set(sandbox);
-}
+/// The program in Luft's image that runs AppImages in their sandbox.
+const LAUNCHER: &str = "/usr/lib/luft/apps/com.lantharos.schelf/sandbox";
 
 /// Whether AppImages start in a sandbox here.
 pub fn sandboxed() -> bool {
@@ -277,9 +271,11 @@ pub fn sandboxed() -> bool {
 }
 
 fn launcher() -> Option<&'static Path> {
-    LAUNCHER
-        .get_or_init(|| std::env::current_exe().ok())
-        .as_deref()
+    static PRESENT: OnceLock<bool> = OnceLock::new();
+    let launcher = Path::new(LAUNCHER);
+    PRESENT
+        .get_or_init(|| launcher.is_file())
+        .then_some(launcher)
 }
 
 fn quoted(path: &Path) -> String {

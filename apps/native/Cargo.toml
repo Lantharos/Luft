@@ -63,6 +63,10 @@ syntect = { version = "5.3.0", default-features = false, features = ["default-sy
 [build-dependencies]
 adler-engine = { path = "../../../adler/crates/adler-engine" }
 
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
 [profile.dev]
 debug = "line-tables-only"
 

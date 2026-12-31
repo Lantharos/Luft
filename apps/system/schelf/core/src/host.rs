@@ -8,8 +8,8 @@ const OS_RELEASE: [&str; 2] = ["/etc/os-release", "/usr/lib/os-release"];
 const SABINE_SERVICE: &str = "bin/current/sabine-service";
 const SYSTEM_SABINE: &str = "/usr/lib/sabine";
 
-/// The Schelf app in Luft's image, which also runs AppImages in their sandbox.
-pub const APP: &str = "/usr/lib/luft/apps/com.lantharos.schelf/schelf";
+/// The Schelf app in Luft's image.
+const APP: &str = "/usr/lib/luft/apps/com.lantharos.schelf/schelf";
 
 /// Whether this computer runs Luft.
 pub fn luft() -> bool {

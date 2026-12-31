@@ -85,7 +85,7 @@ fn declared(exec: &str, arguments: &str) -> String {
 mod tests {
     use super::*;
 
-    const SANDBOXED: &str = "[Desktop Entry]\nName=Helium\nTryExec=/home/me/Applications/helium.AppImage\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/schelf\" --sandbox net.imput.helium --load-extension=/usr/share/luft/chromium/autoscroll @@u %U @@\nStartupNotify=true\nX-Sabine-Autostart-Arguments=--no-startup-window\n\n[Desktop Action new-window]\nName=New Window\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/schelf\" --sandbox net.imput.helium --new-window\n";
+    const SANDBOXED: &str = "[Desktop Entry]\nName=Helium\nTryExec=/home/me/Applications/helium.AppImage\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/sandbox\" --sandbox net.imput.helium --load-extension=/usr/share/luft/chromium/autoscroll @@u %U @@\nStartupNotify=true\nX-Sabine-Autostart-Arguments=--no-startup-window\n\n[Desktop Action new-window]\nName=New Window\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/sandbox\" --sandbox net.imput.helium --new-window\n";
 
     const STALE: &str = "[Desktop Entry]\nName=Helium\nExec=env DESKTOPINTEGRATION=1 \"/home/me/Applications/helium.AppImage\" --no-startup-window\nStartupNotify=false\nHidden=true\nX-GNOME-Autostart-enabled=false\nX-GNOME-Autostart-Delay=5\n";
 
@@ -93,7 +93,7 @@ mod tests {
     fn a_refreshed_entry_starts_the_current_launcher_with_its_autostart_arguments() {
         assert_eq!(
             from_launcher(SANDBOXED, &choices(STALE)),
-            "[Desktop Entry]\nHidden=true\nX-GNOME-Autostart-enabled=false\nX-GNOME-Autostart-Delay=5\nStartupNotify=false\nName=Helium\nTryExec=/home/me/Applications/helium.AppImage\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/schelf\" --sandbox net.imput.helium --load-extension=/usr/share/luft/chromium/autoscroll @@u @@ --no-startup-window\nX-Sabine-Autostart-Arguments=--no-startup-window\n\n[Desktop Action new-window]\nName=New Window\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/schelf\" --sandbox net.imput.helium --new-window\n"
+            "[Desktop Entry]\nHidden=true\nX-GNOME-Autostart-enabled=false\nX-GNOME-Autostart-Delay=5\nStartupNotify=false\nName=Helium\nTryExec=/home/me/Applications/helium.AppImage\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/sandbox\" --sandbox net.imput.helium --load-extension=/usr/share/luft/chromium/autoscroll @@u @@ --no-startup-window\nX-Sabine-Autostart-Arguments=--no-startup-window\n\n[Desktop Action new-window]\nName=New Window\nExec=\"/usr/lib/luft/apps/com.lantharos.schelf/sandbox\" --sandbox net.imput.helium --new-window\n"
         );
     }
 

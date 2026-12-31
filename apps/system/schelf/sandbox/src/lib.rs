@@ -1,5 +1,5 @@
-//! The sandbox AppImages run in, started as `schelf --sandbox APP-ID ARGUMENT…`,
-//! and `schelf --watch-drives`, which asks you when a Flatpak app looks for a
+//! The sandbox AppImages run in, started as `sandbox --sandbox APP-ID ARGUMENT…`,
+//! and `sandbox --watch-drives`, which asks you when a Flatpak app looks for a
 //! drive it wasn't given.
 
 mod app;

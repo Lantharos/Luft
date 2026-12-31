@@ -67,7 +67,7 @@ The prompt names the app from `polkit.subject-pid` the way every prompt does, an
 Ask(h app, s drive) → (b allowed)
 ```
 
-`app` is a pidfd of a process in the app's sandbox and `drive` a filesystem UUID. Roof judges the app by the sandbox that process is in, while the pidfd holds it, and looks the drive up in UDisks itself, so the asker picks neither the name nor the drive's label and size the prompt shows. It answers only Schelf from the system image running outside a sandbox: `schelf --sandbox` for AppImages and `schelf --watch-drives` for Flatpak apps.
+`app` is a pidfd of a process in the app's sandbox and `drive` a filesystem UUID. Roof judges the app by the sandbox that process is in, while the pidfd holds it, and looks the drive up in UDisks itself, so the asker picks neither the name nor the drive's label and size the prompt shows. It answers only Schelf's `sandbox` program from the system image running outside a sandbox: `sandbox --sandbox` for AppImages and `sandbox --watch-drives` for Flatpak apps.
 
 | Error | When |
 | --- | --- |

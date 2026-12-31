@@ -135,7 +135,7 @@ pub fn security_key(
     })
 }
 
-fn card_failed(error: card::Error) -> Error {
+pub(super) fn card_failed(error: card::Error) -> Error {
     match error {
         card::Error::WrongPin => Error::WrongPin,
         card::Error::Blocked => Error::Blocked,

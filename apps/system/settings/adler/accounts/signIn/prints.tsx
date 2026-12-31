@@ -45,11 +45,14 @@ function instruction({ swipe }: Fingerprints, finger: string, result: string) {
   return t("ui-fingerprint-" + (results[result] ?? "failed"));
 }
 
-const enroll = (reader: Fingerprints, finger: string) =>
+const waiting: EnrollProgress = { result: "", done: false };
+
+const enroll = (reader: Fingerprints, finger: string, free: string[]) =>
   openDialog((close) => {
     const event = feed<EnrollProgress>("settings.print.progress");
     let last = untrack(event);
-    const [phase, setPhase] = createSignal<EnrollProgress>({ result: "", done: false });
+    const [phase, setPhase] = createSignal(waiting);
+    const [error, setError] = createSignal("");
     const [passed, setPassed] = createSignal(0);
     createEffect(() => {
       const next = event();
@@ -62,17 +65,41 @@ const enroll = (reader: Fingerprints, finger: string) =>
       run("stop");
       close();
     };
-    run("enroll", finger);
+    const start = () => {
+      setPhase(waiting);
+      setPassed(0);
+      setError("");
+      run("enroll", finger, undefined, undefined, setError);
+    };
+    start();
+    const another = () => {
+      stop();
+      chooseFinger(reader, free);
+    };
+    const actions = () => {
+      const { result, done } = phase();
+      if (result === "enroll-completed") return <Button primary label={t("settings-users-done")} onClick={stop} />;
+      if (!done && !error()) return <Button label={t("settings-users-cancel")} onClick={stop} />;
+      return (
+        <>
+          <Button label={t("settings-users-close")} onClick={stop} />
+          {result === "enroll-duplicate" && free.length > 0 && (
+            <Button primary label={t("settings-users-fingerprint-another")} onClick={another} />
+          )}
+          {result !== "enroll-duplicate" && result !== "enroll-data-full" && (
+            <Button primary label={t("settings-users-try-again")} onClick={start} />
+          )}
+        </>
+      );
+    };
     const fraction = () => (phase().result === "enroll-completed" ? 1 : passed() / reader.stages);
     return (
-      <Dialog
-        title={nameOf(finger)}
-        onClose={stop}
-        actions={() => <Button label={t("settings-users-" + (phase().done ? "done" : "cancel"))} onClick={stop} />}
-      >
+      <Dialog title={nameOf(finger)} onClose={stop} actions={actions}>
         <view class="flex-col items-center gap-4 py-3">
           <Icon name="fingerprint" color={colors.accent} size={52} />
-          <view class="text-body text-center">{() => instruction(reader, finger, phase().result)}</view>
+          <view class="w-full text-body text-center">
+            {() => error() || instruction(reader, finger, phase().result)}
+          </view>
           {reader.stages > 0 && (
             <view class="w-[240px]">
               <Meter label={nameOf(finger)} fraction={fraction} />
@@ -89,7 +116,13 @@ const chooseFinger = (reader: Fingerprints, free: string[]) =>
       title={t("settings-users-fingerprint-add")}
       current={() => null}
       options={free.map((finger) => [finger, nameOf(finger)] as const)}
-      choose={(finger) => enroll(reader, finger)}
+      choose={(finger) =>
+        enroll(
+          reader,
+          finger,
+          free.filter((other) => other !== finger),
+        )
+      }
       onClose={close}
     />
   ));

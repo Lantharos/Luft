@@ -1,16 +1,6 @@
-import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
-import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Loading,
-  openDialog,
-  SecurityKeyTile,
-  showMessage,
-  Spinner,
-  t,
-} from "@luft/kontur";
-import { createTask } from "../../shared/bridge";
+import { createEffect, createSignal, feed, onCleanup, untrack, type Child } from "@lantharos/adler";
+import { Button, ConfirmDialog, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@luft/kontur";
+import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../../shared/types";
 
@@ -39,7 +29,7 @@ const texts = {
 };
 
 /** Says why a change was turned down, and whether it was. */
-export function reportRefusal(result: SignInChange) {
+export function reportRefusal(result: SignInChange): result is Extract<SignInChange, { outcome: "refused" }> {
   if (result.outcome !== "refused") return false;
   const reason = result.refusal === "already-enrolled" ? "already-added" : result.refusal;
   showMessage(t("settings-change-failed"), t("ui-sign-in-" + reason));
@@ -111,11 +101,15 @@ export const addMethod = (method: Method) =>
     });
     const find = () => {
       setDevice(null);
-      finding.start<Found>(ops.find, undefined, setDevice);
+      finding.start<Found>(ops.find, undefined, setDevice, (error) => {
+        close();
+        showMessage(t("settings-change-failed"), error);
+      });
     };
     find();
+    onCleanup(() => run("stopFinding"));
     const ready = () => {
-      if (!device()?.found) return false;
+      if (!device()) return false;
       const way = access(device());
       return (
         way === "fingerprint" ||
@@ -126,34 +120,27 @@ export const addMethod = (method: Method) =>
       if (!ready() || adding.busy()) return;
       setStatus(t(waiting));
       adding.start<SignInChange>(ops.add, pin.raw(), (result) => {
-        if (reportRefusal(result)) return;
+        if (reportRefusal(result)) {
+          if (result.refusal === "no-" + method) find();
+          return;
+        }
         close();
         showMessage(t(add), t(added));
       });
       pin.set("");
       again.set("");
     };
-    const action = () => {
-      if (device()?.found)
-        return (
-          <Button
-            primary
-            busy={adding.busy}
-            disabled={() => !ready()}
-            label={t("ui-sign-in-add")}
-            onClick={submit}
-          />
-        );
-      return (
-        <Button primary busy={finding.busy} label={t("settings-users-try-again")} onClick={find} />
-      );
-    };
     return (
-      <Dialog title={t(add)} onClose={close} actions={action}>
+      <Dialog
+        title={t(add)}
+        onClose={close}
+        actions={
+          <Button primary busy={adding.busy} disabled={() => !ready()} label={t("ui-sign-in-add")} onClick={submit} />
+        }
+      >
         {() => {
           const found = device();
-          if (!found) return <Loading label={t(add)} />;
-          if (!found.found) return <Device method={method} state="out" text={t(missing)} />;
+          if (!found) return <Device method={method} state="out" text={t(missing)} />;
           if (adding.busy()) return <Device method={method} state="touch" text={status} />;
           const way = access(found);
           return (

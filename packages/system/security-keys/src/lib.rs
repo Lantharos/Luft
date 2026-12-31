@@ -1,7 +1,9 @@
+use std::pin::pin;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use futures_util::StreamExt;
+use futures_util::{Stream, StreamExt, stream};
+use inotify::{Inotify, WatchMask};
 use luft_app::dbus::{self, error_name, explain};
 use luft_app::{Commands, Empty, Events};
 use sabine::{AppEvent, SabineWindow};
@@ -13,6 +15,9 @@ use zbus::{MatchRule, MessageStream, Proxy};
 pub const SERVICE: &str = "com.lantharos.SignIn1";
 pub const PATH: &str = "/com/lantharos/SignIn1";
 const ERRORS: &str = "com.lantharos.SignIn1.Error.";
+const DEVICES: &str = "/dev";
+const HID_DEVICE: &str = "hidraw";
+const EVENT_BUFFER: usize = 4096;
 const WAIT_FOR_TOUCH: Duration = Duration::from_secs(300);
 
 pub const TOUCH: AppEvent<u32> = AppEvent::new("security-key.touch");
@@ -115,6 +120,36 @@ pub async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
         has_pin,
         checks_fingerprints,
     })
+}
+
+/// Tells when a device a key could be was plugged in or became ready.
+fn arrivals() -> std::io::Result<impl Stream<Item = ()>> {
+    let inotify = Inotify::init()?;
+    inotify
+        .watches()
+        .add(DEVICES, WatchMask::CREATE | WatchMask::ATTRIB)?;
+    let events = inotify.into_event_stream([0; EVENT_BUFFER])?;
+    Ok(events.filter_map(async |event| {
+        event
+            .ok()?
+            .name?
+            .to_string_lossy()
+            .starts_with(HID_DEVICE)
+            .then_some(())
+    }))
+}
+
+/// Finds the key that's plugged in, waiting for one when there is none yet.
+pub async fn wait_for_key() -> Result<FoundSecurityKey, String> {
+    let arrivals = arrivals().map_err(|error| error.to_string())?;
+    let mut looks = pin!(stream::iter([()]).chain(arrivals));
+    while looks.next().await.is_some() {
+        let key = find(Empty {}).await?;
+        if key.found {
+            return Ok(key);
+        }
+    }
+    Err("Couldn't watch for security keys".to_owned())
 }
 
 async fn listen_for_touches(touch: impl Fn(u32)) {

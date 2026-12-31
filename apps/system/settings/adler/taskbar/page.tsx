@@ -19,7 +19,7 @@ import {
   type Shape,
 } from "@luft/taskbar";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
-import { arrangement, bars, Desktop } from "./desktop";
+import { arrangement, bars, Desktop, visible } from "./desktop";
 import { Looks } from "./looks";
 import { AUTO_HIDE, PRESETS as presets, SHAPES } from "./options";
 import { HEIGHT, sketch, WIDTH } from "./sketch";
@@ -124,14 +124,14 @@ function Placed({ edge, shape = "bar", selected }: { edge: Edge; shape?: Shape; 
 }
 
 function Size({ edge }: { edge: Edge }) {
-  const smallest = createMemo(() => smallestSize(arrangement(), edge));
+  const smallest = createMemo(() => smallestSize(visible(), edge));
   return () => (
     <SliderTile
       label={t("settings-taskbar-size")}
       min={smallest()}
       max={LARGEST}
       step={1}
-      current={() => sizeOf(bars(), arrangement(), edge)}
+      current={() => sizeOf(bars(), visible(), edge)}
       apply={(size) => change({ [edge + ".size"]: size })}
       format={(size) => t("settings-taskbar-size-pixels", { size })}
     />
@@ -139,7 +139,7 @@ function Size({ edge }: { edge: Edge }) {
 }
 
 function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void }) {
-  const edges = createMemo(() => edgesIn(arrangement()));
+  const edges = createMemo(() => edgesIn(visible()));
   const named = (edges: Edge[]) => edges.map((edge) => [edge, t("settings-taskbar-bar-" + edge)] as const);
   return (
     <Section
@@ -209,7 +209,7 @@ export function Taskbar() {
   const [picked, choose] = createSignal<Edge | null>(null);
   const current = createMemo(() => {
     const edge = picked();
-    return edge && edgesIn(arrangement()).includes(edge) ? edge : mainEdge(arrangement());
+    return edge && edgesIn(visible()).includes(edge) ? edge : mainEdge(visible());
   });
   return (
     <Sections>

@@ -5,7 +5,7 @@ import { read } from "../shared/controls";
 import { Cover } from "../shared/screen";
 import { LockPicture } from "../lock/preview";
 import { pages, type Destination, type Navigation } from "../pages";
-import { arrangement, bars, Desktop } from "../taskbar/desktop";
+import { arrangement, bars, Desktop, visible } from "../taskbar/desktop";
 import { tint } from "../shared/tints";
 import { Backdrop } from "../wallpaper/current";
 import { mode, Style } from "./colors";
@@ -18,7 +18,9 @@ const links = ["themes", "gust", "glass", "desktop", "pointer", "text"] as const
 
 function taskbar() {
   const preset = presetIn(arrangement(), bars());
-  return t(preset ? "settings-taskbar-preset-" + preset : "settings-taskbar-shape-" + bars()[mainEdge(arrangement())].shape);
+  return t(
+    preset ? "settings-taskbar-preset-" + preset : "settings-taskbar-shape-" + bars()[mainEdge(visible())].shape,
+  );
 }
 
 function icons() {

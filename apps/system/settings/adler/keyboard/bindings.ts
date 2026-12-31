@@ -1,6 +1,7 @@
 import { feed, type Key } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { Shortcut, Extension } from "../shared/types";
+import type { Shortcut } from "../shared/types";
+import { extensions } from "../shared/extensions";
 import { canonical, formatKeys, sameAccelerators, typesText } from "./format";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
@@ -25,7 +26,6 @@ export interface Binding {
 const system = feed<{ entry: Shortcut; accelerators: string[] }[]>("settings.shortcut.system");
 const apps = feed<Registry>("settings.shortcut.apps");
 const custom = feed<Custom[]>("settings.shortcut.custom");
-const extensions = feed<Extension[] | null>("settings.shortcut.extensions");
 export const keys = (key: string) => formatKeys(key, t).join(" + ");
 export const shown = (values: string[]) =>
   values.map(keys).join("  " + t("settings-shortcuts-or") + "  ") || t("settings-shortcuts-not-set");

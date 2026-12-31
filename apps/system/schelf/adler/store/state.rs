@@ -2,9 +2,12 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use luft_dbus::runtime::block_on;
 use luft_policy::Policy;
 use luft_software::http::missing;
-use schelf_core::library::InstalledApp;
+use luft_software::system::system_packages;
+use schelf_core::library::{InstalledApp, Source};
+use schelf_core::operations::Job;
 use schelf_core::store::{invited, listing::channel};
 use schelf_lib::native::{self, Installing};
 use serde_json::{Value, json};
@@ -120,11 +123,7 @@ impl Store {
             .send("schelf.discovery", &result(catalog::front(&apps)));
     }
 
-    fn send_page(
-        &self,
-        id: &str,
-        page: Result<(Value, Option<schelf_core::operations::Job>), String>,
-    ) {
+    fn send_page(&self, id: &str, page: Result<(Value, Option<Job>), String>) {
         let reply = page.map(|(mut page, job)| {
             let mut state = self.state();
             state.pages += 1;
@@ -144,8 +143,23 @@ impl Store {
     }
 
     pub fn show_product(&self, id: &str) {
-        self.send_page(id, catalog::detail(id));
+        let page = catalog::detail(id);
+        let packages = match &page {
+            Ok((_, Some(Job::InstallSystemPackages { packages }))) => packages.clone(),
+            _ => Vec::new(),
+        };
+        self.send_page(id, page);
+        self.prepare(&packages);
         self.refresh_profile();
+    }
+
+    /// Has system packages someone looks at downloaded, so installing them starts right away.
+    fn prepare(&self, packages: &[String]) {
+        let installed =
+            |app: &InstalledApp| app.source == Source::System && packages.contains(&app.id);
+        if !self.preview && !packages.is_empty() && !self.state().apps.iter().any(installed) {
+            let _ = block_on(system_packages::prepare(packages));
+        }
     }
 
     pub fn follow_channel(&self, id: &str, name: &str) {

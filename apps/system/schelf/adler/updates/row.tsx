@@ -84,7 +84,10 @@ export function UpdateRow({ update, show }: UpdateRowProps) {
       <view class="flex-col grow min-w-0 gap-0.5">
         <view class="text-label font-medium truncate">{() => update().action.name}</view>
         <view class="text-body text-muted truncate">
-          {() => (failed() ? op()!.error : stage() ? [t(stage()), transferred(op())].filter(Boolean).join(" · ") : about())}
+          {() => {
+            if (failed()) return op()!.error;
+            return stage() ? [t(stage()), transferred(op())].filter(Boolean).join(" · ") : about();
+          }}
         </view>
       </view>
       {() => {

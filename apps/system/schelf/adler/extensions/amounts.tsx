@@ -37,7 +37,7 @@ function stepOf(min: number, max: number) {
   const rough = (max - min) / 100;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = Number(([5, 2, 1].find((count) => count * power <= rough * 1.001)! * power).toPrecision(1));
-  const whole = Number.isInteger(min) && Number.isInteger(max) && max - min >= 20;
+  const whole = Number.isInteger(min) && Number.isInteger(max) && max - min >= 5;
   return whole ? Math.max(1, step) : step;
 }
 

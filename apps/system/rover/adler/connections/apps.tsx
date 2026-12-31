@@ -1,7 +1,7 @@
 import { createMemo, feed, post } from "@lantharos/adler";
 import { AppIcon, Dialog, Icon, NavTile, openDialog, PickerDialog, t, type MenuItem } from "@luft/kontur";
 import { printableType } from "../files/classify";
-import type { Entry } from "../model.ts";
+import { isPlace, type Entry } from "../model.ts";
 
 interface App {
   id: string;
@@ -43,7 +43,7 @@ function matches(action: Action, entry: Entry) {
   );
 }
 function localFiles(entries: Entry[]) {
-  return entries.length > 0 && entries.every((entry) => !entry.locked && entry.uri.startsWith("file:"));
+  return entries.length > 0 && entries.every((entry) => !entry.locked && isPlace(entry.uri));
 }
 export function printAction(entries: Entry[]): MenuItem | undefined {
   if (!localFiles(entries) || !entries.every((entry) => !entry.directory && printableType(entry.mimeType))) return;

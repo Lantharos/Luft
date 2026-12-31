@@ -164,8 +164,17 @@ fn stage(folder: &Path) -> Result<tempfile::TempDir> {
 
 fn publish(staged: &Path, target: &File) -> Result<()> {
     use rustix::fs::{CWD, RenameFlags, renameat_with};
-    renameat_with(CWD, staged, CWD, local(target)?, RenameFlags::NOREPLACE)
-        .map_err(std::io::Error::from)?;
+    use rustix::io::Errno;
+    let path = local(target)?;
+    match renameat_with(CWD, staged, CWD, &path, RenameFlags::NOREPLACE) {
+        Err(Errno::INVAL | Errno::NOSYS | Errno::OPNOTSUPP) if !target.is_native() => {
+            if path.symlink_metadata().is_ok() {
+                return Err(Failure::Message("rover-files-name-taken"));
+            }
+            fs::rename(staged, path)?;
+        }
+        renamed => renamed.map_err(std::io::Error::from)?,
+    }
     Ok(())
 }
 

@@ -67,6 +67,9 @@ export function parentOf(uri: string) {
   return folder.endsWith("/") ? folder + "/" : folder;
 }
 
+/** Whether something is a file or folder of its own, and not somewhere that gathers others, like the trash. */
+export const isPlace = (uri: string | undefined) => !!uri && !/^(trash|recent|network):/.test(uri);
+
 /** What in a folder leads to something further down in it. */
 function towards(folder: string, uri: string) {
   const inside = folder.replace(/\/?$/, "/");
@@ -331,12 +334,12 @@ export function browser() {
     if (trash()) return;
     if (openLocked(app, entry)) return;
     if (entry.directory) visit(entry.uri);
-    else if (entry.archive && location()?.startsWith("file:") && chosen.find(entry.uri))
+    else if (entry.archive && isPlace(location()) && chosen.find(entry.uri))
       post("rover.launchWith", [entry.uri, null]);
     else open(entry.uri);
   }
 
-  const searching = createMemo(() => (searchFocused() || !!query().trim()) && !!location()?.startsWith("file:"));
+  const searching = createMemo(() => (searchFocused() || !!query().trim()) && isPlace(location()));
   const app = {
     folderSort: ordering.folderSort,
     special,

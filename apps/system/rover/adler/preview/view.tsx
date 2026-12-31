@@ -11,7 +11,7 @@ import {
 } from "@lantharos/adler";
 import { colors, enter, Icon, IconButton, Spinner, t } from "@luft/kontur";
 import { embedded, sourceUri, thumbnail } from "./pictures/thumbnails.ts";
-import type { Entry } from "../model.ts";
+import { isPlace, type Entry } from "../model.ts";
 
 let serial = 0;
 const error = feed<number>("preview.error");
@@ -20,7 +20,7 @@ const page = feed<[number, number, number]>("preview.page");
 const send = (action: string, values: object = {}) => post("rover.preview", { action, ...values });
 
 export function previewKind(entry: Entry) {
-  if (entry.directory || entry.locked || !sourceUri(entry).startsWith("file:")) return;
+  if (entry.directory || entry.locked || !isPlace(sourceUri(entry))) return;
   const mime = entry.mimeType;
   if (mime === "application/pdf" || /\.pdf$/i.test(entry.name)) return "pdf";
   if (mime?.startsWith("image/") || embedded(entry)) return "image";

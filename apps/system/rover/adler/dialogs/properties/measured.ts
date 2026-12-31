@@ -1,5 +1,5 @@
 import { feed, onCleanup, post } from "@lantharos/adler";
-import type { Entry } from "../../model.ts";
+import { isPlace, type Entry } from "../../model.ts";
 
 interface Totals {
   bytes: number;
@@ -12,8 +12,7 @@ const measurement = feed<[number, Totals]>("rover.measurement");
 let serial = 0;
 
 /** Whether everything inside these can be added up. */
-export const measurable = (entries: Entry[]) =>
-  entries.every((entry) => entry.uri.startsWith("file:") && !entry.locked);
+export const measurable = (entries: Entry[]) => entries.every((entry) => isPlace(entry.uri) && !entry.locked);
 
 /** Adds up everything inside files and folders, and gives what it has so far. */
 export function measured(entries: Entry[]) {

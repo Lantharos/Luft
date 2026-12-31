@@ -103,7 +103,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
     out.send("places", &places());
     let mut folders = Folders::new(out.clone(), folder);
 
-    apps::watch(out.clone());
+    let applications = apps::watch(out.clone());
     let mut locations = locations::watch(out.clone());
     let search = search::worker(out.clone());
     let mut preview = preview::worker(out.clone());
@@ -112,6 +112,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
     let mut operations = operations::worker(out.clone());
     let mut measure = inspect::measurements(out.clone());
     move |topic, json| {
+        let _applications = &applications;
         let folder = folders.current();
         if apps::request(topic, json, &out)
             || folders.request(topic, json)

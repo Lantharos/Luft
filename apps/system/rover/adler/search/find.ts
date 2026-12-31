@@ -59,7 +59,7 @@ export function find(app: Browser) {
   createEffect(() => {
     const chosen = kind();
     const query = {
-      root: app.folder()?.address,
+      root: app.location(),
       text: app.query().trim(),
       showHidden: app.hidden(),
       contents: contents(),

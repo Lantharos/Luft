@@ -34,7 +34,7 @@ export function PickerSidebar(props: {
             icon={place.look?.icon || place.icon}
             tint={folderTint(place.look?.color)}
             label={label(place)}
-            groupStart={i > 0 && rows[i - 1]!.key.startsWith("/") !== place.key.startsWith("/")}
+            groupStart={i > 0 && rows[i - 1]!.key.includes("/") !== place.key.includes("/")}
             selected={() => props.location() === place.uri}
             onClick={() => (place.directory ? props.visit(place.uri) : props.pin!(place.uri))}
           />

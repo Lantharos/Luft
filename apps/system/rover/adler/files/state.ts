@@ -16,7 +16,7 @@ import {
 } from "@lantharos/adler";
 import { createSelection, focusSearch } from "@luft/kontur";
 import { completedTitle, createJobs, subject, type Command, type Completed } from "./jobs.ts";
-import { parentOf, type Place, type Entry } from "../model.ts";
+import { isPlace, parentOf, type Place, type Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
 export type DialogState =
@@ -60,7 +60,7 @@ export function selection(
   const [dialog, setDialog] = createSignal<DialogState | null>(null);
   const { jobs, start } = createJobs();
   const inTrash = () => location()?.startsWith("trash:") ?? false;
-  const virtual = () => inTrash() || !!location()?.match(/^(recent|network):/);
+  const virtual = () => !isPlace(location());
   const find = (uri: string) => files().find((entry) => entry.uri === uri);
   const extract = feed<[string]>("rover.extract");
   createEffect(() => {
@@ -159,7 +159,7 @@ export function selection(
     if (virtual()) return;
     const entries = selectedEntries();
     if (entries.length === 1) edit(entries[0]!.uri);
-    if (entries.length > 1 && location()?.startsWith("file:")) ask({ type: "renameMany", entries });
+    if (entries.length > 1) ask({ type: "renameMany", entries });
   }
   function copy(cut: boolean) {
     if (inTrash() || (cut && virtual()) || !uris().length) return;

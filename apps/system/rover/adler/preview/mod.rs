@@ -169,7 +169,7 @@ fn thumbnails(out: Sender, topic: &'static str, size: ThumbnailSize) -> impl FnM
 }
 
 fn local_file(file: &File) -> Option<std::path::PathBuf> {
-    file.path().filter(|p| file.is_native() && readable(p))
+    file.path().filter(|path| readable(path))
 }
 
 fn thumbnail_allowed(path: &std::path::Path) -> bool {

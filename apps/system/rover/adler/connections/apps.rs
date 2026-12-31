@@ -6,11 +6,18 @@ use gio::{File, glib, prelude::*};
 use luft_dbus::runtime;
 use rover_lib::{file_actions, open_with};
 
-pub fn watch(out: Sender) {
+/// Tells what files can be done with, for as long as what it gives back is held.
+pub fn watch(out: Sender) -> gio::AppInfoMonitor {
     out.send("rover.convertible", &open_with::converter_installed());
+    let changed = out.clone();
+    let monitor = gio::AppInfoMonitor::get();
+    monitor.connect_changed(move |_| {
+        changed.send("rover.convertible", &open_with::converter_installed());
+    });
     runtime::spawn(async move {
         let _ = file_actions::watch(|items| out.send("rover.extensions", &items), true).await;
     });
+    monitor
 }
 
 fn local(uri: &str) -> Option<String> {

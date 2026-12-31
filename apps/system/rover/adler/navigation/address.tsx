@@ -10,7 +10,7 @@ import {
   untrack,
 } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/kontur";
-import { label, type Browser, type Place } from "../model.ts";
+import { isPlace, label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 import { LocationInput } from "./completion.tsx";
 
@@ -29,8 +29,7 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
   const result = feed<[string]>("rover.destination");
   const error = feed<[string]>("rover.locationError");
   const saved = () => pins()?.some((place) => place.uri === app.location()) ?? false;
-  const canPin = () =>
-    !!app.location()?.startsWith("file:") && !app.places()?.some((place) => place.uri === app.location());
+  const canPin = () => isPlace(app.location()) && !app.places()?.some((place) => place.uri === app.location());
   const pin = () => post("rover.pin", app.location());
   const start = () => {
     if (!app.location()) return;

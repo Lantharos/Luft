@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, feed, open, post } from "@lantharos/adler";
 import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@luft/kontur";
-import { type Browser, type Entry, label } from "../model.ts";
+import { type Browser, type Entry, isPlace, label } from "../model.ts";
 import { sidebar, type Pin } from "../navigation/address.tsx";
 import { folderTint } from "../listing/types.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
@@ -66,7 +66,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     const opening: MenuItem[] = [{ label: t("rover-open"), icon: "folder-open", run: () => visit(app, place) }];
     if (directory)
       opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(place) });
-    if (uri.startsWith("file:"))
+    if (isPlace(uri))
       opening.push({ label: t("rover-menu-properties"), icon: "info", run: () => post("rover.placeInfo", uri) });
     const removal = {
       label: t("rover-menu-remove-from-sidebar"),
@@ -81,7 +81,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     const { rows, hidden } = list();
     const fresh: string[] = [];
     for (const uri of uris) {
-      if (!uri.startsWith("file:") || rows.some((p) => p.uri === uri)) continue;
+      if (!isPlace(uri) || rows.some((p) => p.uri === uri)) continue;
       const place = hidden.find((p) => p.uri === uri);
       if (place) restore(place.key);
       else fresh.push(uri);
@@ -91,8 +91,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
   function row(place: Pin, i: number, rows: Pin[]) {
     const prev = rows[i - 1];
     const groupStart =
-      !!prev &&
-      (prev.key === "recent" || place.key === "trash" || prev.key.startsWith("/") !== place.key.startsWith("/"));
+      !!prev && (prev.key === "recent" || place.key === "trash" || prev.key.includes("/") !== place.key.includes("/"));
     const [over, hover] = createSignal(false);
     const { onMenu, menu } = createContextMenu(() => choices(place));
     let start = 0;

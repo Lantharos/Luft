@@ -3,7 +3,7 @@ import { Button, bytes, Dialog, NavTile, Spinner, t, Tiles, ToggleTile } from "@
 import { defaultAppTile } from "../../connections/apps.tsx";
 import { path } from "../../connections/state.tsx";
 import { Art } from "../../listing/art.tsx";
-import { kind, type Browser, type Entry } from "../../model.ts";
+import { isPlace, kind, type Browser, type Entry } from "../../model.ts";
 import type { Text } from "../../preview/text/reading.tsx";
 import { Hero } from "./hero.tsx";
 import { measurable, measured } from "./measured.ts";
@@ -68,7 +68,8 @@ function Size({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata
 function placeOf(app: Browser, entry: Entry) {
   const folder = entry.uri.slice(0, entry.uri.lastIndexOf("/"));
   if (entry.original) return { text: entry.original };
-  if (!folder.startsWith("file:")) return;
+  if (!isPlace(folder)) return;
+  if (!folder.startsWith("file:")) return { text: decodeURIComponent(folder), folder };
   const full = path({ uri: folder });
   const home = path(app.places()?.find((place) => place.icon === "user-home") ?? { uri: "" });
   const inside = home && (full === home || full.startsWith(home + "/"));
@@ -76,7 +77,7 @@ function placeOf(app: Browser, entry: Entry) {
 }
 
 function Facts({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata }) {
-  const local = entry.uri.startsWith("file:") && !app.virtual() && !entry.locked;
+  const local = isPlace(entry.uri) && !app.virtual() && !entry.locked;
   const own =
     !app.virtual() && (app.selected()?.uri === entry.uri || app.entries().some((item) => item.uri === entry.uri));
   const identity = own ? info.identity : null;

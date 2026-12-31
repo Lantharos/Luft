@@ -3,7 +3,6 @@ use crate::Sender;
 use gio::{Cancellable, File, FileQueryInfoFlags, prelude::*};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::path::Path;
 
 const PLACES: [&str; 8] = [
     "home",
@@ -39,24 +38,34 @@ fn key(entry: &Value) -> Option<&str> {
     }
 }
 
+/// Something pinned is known by its path, or by its address when it's on a server.
+fn at(id: &str) -> File {
+    if id.contains("://") {
+        File::for_uri(id)
+    } else {
+        File::for_path(id)
+    }
+}
+
 fn pin(entry: &Value) -> Option<Pin> {
-    let path = Path::new(entry["path"].as_str()?);
+    let id = entry["path"].as_str()?;
+    let file = at(id);
     let directory = entry["isDir"] == true;
     let icon = if directory {
         "folder"
     } else {
         "text-x-generic"
     };
-    let mut place = Place::new(&File::for_path(path), icon);
+    let mut place = Place::new(&file, icon);
     if let Some(name) = entry["name"].as_str() {
         place.name = name.to_owned();
     }
     Some(Pin {
-        key: path.to_str()?.to_owned(),
+        key: id.to_owned(),
         place,
         directory,
         look: if directory {
-            rover_lib::folder_look(path)
+            file.path().and_then(|path| rover_lib::folder_look(&path))
         } else {
             None
         },
@@ -89,23 +98,29 @@ enum Edit {
 fn add(entries: &mut Vec<Value>, uri: &str, toggle: bool) {
     let file = File::for_uri(uri);
     let Some(path) = file.path() else { return };
-    let Some(path) = path.to_str() else { return };
-    if let Some(i) = entries.iter().position(|item| key(item) == Some(path)) {
+    let id = if file.is_native() {
+        match path.to_str() {
+            Some(path) => path.to_owned(),
+            None => return,
+        }
+    } else {
+        file.uri().into()
+    };
+    if let Some(i) = entries.iter().position(|item| key(item) == Some(&id)) {
         if toggle {
             entries.remove(i);
         }
         return;
     }
-    if rover_lib::vaults::inside_locked(Path::new(path)) {
+    if rover_lib::vaults::inside_locked(&path) {
         return;
     }
-    let Ok(metadata) = std::fs::metadata(path) else {
+    let Ok(metadata) = std::fs::metadata(&path) else {
         return;
     };
     let name = Place::new(&file, "folder").name;
-    entries.push(
-        json!({"kind":"pinned","name":name,"path":path,"isDir":metadata.is_dir(),"icon":null}),
-    );
+    entries
+        .push(json!({"kind":"pinned","name":name,"path":id,"isDir":metadata.is_dir(),"icon":null}));
 }
 
 pub(super) fn update(

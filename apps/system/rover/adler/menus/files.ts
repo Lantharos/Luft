@@ -2,7 +2,7 @@ import { focusSearch, t, type MenuItem } from "@luft/kontur";
 import { post } from "@lantharos/adler";
 import { fileActions, openIn } from "../connections/apps.tsx";
 import { connectionItems, isCloudDocument } from "../connections/index.ts";
-import { parentOf, type Browser, type Entry } from "../model.ts";
+import { isPlace, parentOf, type Browser, type Entry } from "../model.ts";
 import { pins } from "../navigation/address.tsx";
 import { customize } from "../sidebar/look.tsx";
 import { openServer } from "../navigation/servers/state.tsx";
@@ -68,7 +68,6 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
   const [first, ...others] = entries;
   const only = others.length ? undefined : first!;
   const real = !app.virtual();
-  const local = !!app.location()?.startsWith("file:");
   const folders = entries.every((entry) => entry.directory && !entry.locked);
   const inside = only?.directory && !only.locked ? only : undefined;
   const place = !!only && !!app.places()?.some((place) => place.uri === only.uri);
@@ -82,18 +81,18 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
         run: app.copyPaths,
         hint: `${ctrl}+${shift}+C`,
       },
-      local &&
+      real &&
         !!only &&
         !only.locked &&
         !place &&
         item(pinned ? "rover-menu-remove-from-sidebar" : "rover-menu-add-to-sidebar", "bookmark", () =>
           post("rover.pin", only.uri),
         ),
-      local && folders && item("rover-menu-change-icon", "palette", () => customize(entries)),
+      real && folders && item("rover-menu-change-icon", "palette", () => customize(entries)),
     ],
     [
-      local && !!inside && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", inside.uri)),
-      local && !!inside && item("rover-menu-open-in-terminal", "terminal", () => post("rover.terminal", inside.uri)),
+      real && !!inside && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", inside.uri)),
+      real && !!inside && item("rover-menu-open-in-terminal", "terminal", () => post("rover.terminal", inside.uri)),
     ],
     ...connectionItems(app, entries),
   ]);
@@ -105,7 +104,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
       !!only &&
         app.searching() &&
         item("rover-menu-show-in-folder", "folder", () => app.revealIn(parentOf(only.uri), only.uri)),
-      !!only && !only.directory && !only.locked && only.uri.startsWith("file:") && openIn(only.uri),
+      !!only && !only.directory && !only.locked && isPlace(only.uri) && openIn(only.uri),
       !!only && !only.directory && !only.locked && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
     ],
     [
@@ -114,16 +113,14 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
       real && !!inside && app.canPasteFiles() && item("rover-paste-into", "clipboard", () => app.paste(inside.uri)),
     ],
     [
-      real &&
-        (!!only || local) &&
-        item(only ? "rover-menu-rename" : "rover-menu-rename-several", "pencil", app.rename, "F2"),
+      real && item(only ? "rover-menu-rename" : "rover-menu-rename-several", "pencil", app.rename, "F2"),
       real && !!app.besides() && item("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl}+${shift}+D`),
-      local &&
+      real &&
         entries.every((entry) => entry.archive) &&
         item("rover-menu-extract-here", "archive-restore", () =>
           app.execute({ action: "extract", uris: entries.map((entry) => entry.uri) }),
         ),
-      local && item("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries })),
+      real && item("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries })),
     ],
     [
       item("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`),
@@ -147,7 +144,6 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
 export function folderMenu(app: Browser): MenuItem[][] {
   const real = !app.virtual();
   const here = app.location()!;
-  const local = here.startsWith("file:");
   return given([
     [
       real && item("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`),
@@ -166,10 +162,10 @@ export function folderMenu(app: Browser): MenuItem[][] {
       refresh(app),
     ],
     [
-      local && item("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl}+F`),
-      local && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", here)),
-      local && item("rover-menu-terminal-here", "terminal", () => post("rover.terminal", here)),
-      local && here !== "file:///" && item("rover-menu-properties", "info", () => post("rover.placeInfo", here)),
+      real && item("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl}+F`),
+      real && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", here)),
+      real && item("rover-menu-terminal-here", "terminal", () => post("rover.terminal", here)),
+      real && here !== "file:///" && item("rover-menu-properties", "info", () => post("rover.placeInfo", here)),
     ],
     ...connectionItems(app, []),
   ]);

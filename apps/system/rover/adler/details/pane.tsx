@@ -2,7 +2,7 @@ import { createMemo } from "@lantharos/adler";
 import { Button, IconButton, Scroll, t } from "@luft/kontur";
 import { OpenWith } from "../connections/apps.tsx";
 import { Art } from "../listing/art.tsx";
-import { kind, label, when, type Browser, type Entry, type Place } from "../model.ts";
+import { isPlace, kind, label, when, type Browser, type Entry, type Place } from "../model.ts";
 import { Details, loadSnippet, Snippet } from "../preview/text/snippet.tsx";
 import { Attribute } from "./attribute.tsx";
 import { Contents, Cover, overview } from "./overview.tsx";
@@ -43,7 +43,7 @@ function One({ app, entry, folder }: { app: Browser | Model; entry: Entry; folde
         {entry.timestamp > 0 && <Attribute name={t("rover-sort-modified")} value={when(entry.timestamp)} />}
         <Attribute name={t("rover-details-where")} value={entry.original ?? label(folder)} />
       </view>
-      {browser && readable && !browser.inTrash() && entry.uri.startsWith("file:") && <OpenWith uri={entry.uri} />}
+      {browser && readable && !browser.inTrash() && isPlace(entry.uri) && <OpenWith uri={entry.uri} />}
     </>
   );
 }

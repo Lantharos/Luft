@@ -38,10 +38,6 @@ check-space-erase-drive = Za njega ima mjesta na disku { $drive }, nakon što se
 check-space-short = Nema dovoljno slobodnog prostora
 check-space-short-windows = Luftu treba oko { $needed } GB koje Windows može ustupiti. Oslobodite { $missing } GB u sustavu Windows, na primjer Čišćenjem diska, a zatim ponovno provjerite.
 check-space-short-linux = Luftu za pokretanje treba oko { $needed } GB. Oslobodite { $missing } GB, a zatim ponovno provjerite.
-check-system-replaceable = Luft može doći na njegovo mjesto i zadržati vaše datoteke, račun i postavke.
-check-system-single = Vaše datoteke dijele particiju sa sustavom, pa zamjena uz zadržavanje datoteka zasad nije podržana. Isprobavanje i instalacija Lufta rade.
-check-system-encrypted = Sustav je šifriran, pa zamjena uz zadržavanje datoteka zasad nije podržana.
-check-system-unknown = Disk sustava raspoređen je na način koji Luft zasad ne može zamijeniti uz zadržavanje vaših datoteka.
 check-encryption-off = Windows nije šifriran
 check-encryption-off-detail = Instaliraj Luft može pročitati njegove postavke i vaše Bluetooth uređaje.
 check-encryption-on = Windows je šifriran BitLockerom
@@ -198,9 +194,6 @@ drive-folder-not-startable = S mape { $folder } nije moguće pokretanje
 ## Errors while changing Luft once it's installed
 
 luft-gone = Lufta više nema na ovom računalu
-luft-not-resizable = Veličina Lufta trenutačno se ne može promijeniti iz sustava Windows
-luft-size-not-allowed = Luft ne može biti te veličine
-luft-space-promised = Taj je prostor odvojen za Luft. Najprije otkažite promjenu.
 luft-no-start-entry = Unos za pokretanje Lufta nije pronađen
 
 ## Errors while getting Luft

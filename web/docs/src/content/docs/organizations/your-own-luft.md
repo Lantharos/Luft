@@ -29,7 +29,7 @@ You keep three keys. They never leave your hands, and Luft never sees them:
 | Key | Signs |
 | --- | --- |
 | Secure Boot key | The startup image: kernel, initramfs and the command line that names your exact system |
-| TPM policy key | What lets the TPM unlock the disk for your startup images and no others |
+| TPM policy key | What [trusted startup](/system/security/#trusted-startup) accepts: your startup images and no others |
 | Signing key | The image in your registry, which computers check before they download an update |
 
 ## 1. Start your repository
@@ -63,7 +63,7 @@ On a computer you trust:
 org.sh keys ~/acme-luft ~/acme-keys
 ```
 
-It writes the public halves into `~/acme-luft/keys`, which you commit, and the private ones into `~/acme-keys`. Put each private file on the build server, or into your CI's secrets, under the name it prints: `LUFT_SECUREBOOT_KEY`, `LUFT_PCR_KEY_101`, `LUFT_ORG_SIGNING_KEY` and `LUFT_ORG_SIGNING_PASSPHRASE`. Then move `~/acme-keys` to an encrypted drive kept somewhere safe. Anyone with all three can make startup images your computers start and unlock their disks for, so treat them like the keys to your building.
+It writes the public halves into `~/acme-luft/keys`, which you commit, and the private ones into `~/acme-keys`. Put each private file on the build server, or into your CI's secrets, under the name it prints: `LUFT_SECUREBOOT_KEY`, `LUFT_PCR_KEY_101`, `LUFT_ORG_SIGNING_KEY` and `LUFT_ORG_SIGNING_PASSPHRASE`. Then move `~/acme-keys` to an encrypted drive kept somewhere safe. Anyone with all three can make startup images your computers start and trust, so treat them like the keys to your building.
 
 ## 3. Choose the Luft you build on
 
@@ -185,7 +185,7 @@ Hand it to each computer and run, as an administrator:
 sudo trustctl organization join acme.toml
 ```
 
-It downloads your image, checked with the signing key in `acme.toml`, and asks shim to trust your Secure Boot key at the next restart. It prints an eight-digit code: restart, choose **Enroll MOK** on the blue screen and type the code. When the disk is unlocked by the TPM without a PIN, it stays that way for your startup images. With a PIN, the computer asks for the recovery key once.
+It downloads your image, checked with the signing key in `acme.toml`, and asks shim to trust your Secure Boot key at the next restart. It prints an eight-digit code: restart, choose **Enroll MOK** on the blue screen and type the code. With [trusted startup](/system/security/#trusted-startup) on, it accepts your startup images from then on, and nobody has to enter a recovery key.
 
 If nobody confirms the key, the computer starts its current version again and stays on it; run the command again to try once more. On a computer that already runs your image, the command only changes which tag it follows, so it also moves a computer between `:1-pilot` and `:1`.
 

@@ -1,3 +1,4 @@
+mod emptying;
 mod erase;
 mod machine;
 mod renew;
@@ -32,7 +33,7 @@ pub fn leave_to_owner() -> Result<()> {
         WaitingFor::running() == Some(WaitingFor::Installer),
         Unsupported("This computer isn't being set up for someone else.".to_owned())
     );
-    let top = TopLevel::mount(&SystemDisk::find()?)?;
+    let top = TopLevel::mount(&SystemDisk::find()?.source)?;
     let marker = Marker::at(top.path());
     marker.keep_chosen(Path::new("/"))?;
     Ok(marker.wait_for(WaitingFor::Owner)?)

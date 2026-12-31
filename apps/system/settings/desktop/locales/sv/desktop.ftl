@@ -25,6 +25,7 @@ desktop-dictation-not-web-address = Det är ingen webbadress
 
 ## Keyboard shortcuts
 desktop-shortcut-toggle-message-tray = Visa notislistan
+desktop-shortcut-toggle-gust = Öppna Start
 desktop-shortcut-toggle-quick-settings = Öppna snabbinställningarna
 desktop-shortcut-focus-active-notification = Fokusera den aktiva notisen
 desktop-shortcut-clipboard-history = Visa urklippshistoriken
@@ -33,7 +34,11 @@ desktop-shortcut-dictate = Diktera
 desktop-shortcut-snap-layouts = Visa dockningslayouter för det aktiva fönstret
 desktop-shortcut-board-zoom-in = Zooma in på tavlan
 desktop-shortcut-board-zoom-out = Zooma ut från tavlan
+desktop-shortcut-board-fit = Anpassa hela tavlan till skärmen
 desktop-shortcut-board-enter-window = Gå in i det aktiva fönstret på tavlan
+desktop-shortcut-switch-input-source = Byt till nästa tangentbordslayout
+desktop-shortcut-switch-input-source-backward = Byt till föregående tangentbordslayout
+desktop-shortcut-switch-monitor = Byt skärm
 desktop-shortcut-system-monitor = Öppna systemövervakaren för att se vad som körs
 desktop-shortcut-relight-displays = Tänd skärmarna igen när någon inte visar någon bild
 desktop-shortcut-screen-brightness-up = Öka skärmens ljusstyrka
@@ -81,6 +86,7 @@ desktop-shortcut-email = Öppna e-postappen
 desktop-shortcut-calculator = Öppna kalkylatorn
 desktop-shortcut-media = Öppna musikspelaren
 desktop-shortcut-home = Öppna hemmappen
+desktop-shortcut-terminal = Öppna en terminal
 desktop-shortcut-search = Sök
 desktop-shortcut-control-center = Öppna Inställningar
 desktop-shortcut-volume-mute = Stäng av eller slå på ljudet
@@ -94,11 +100,12 @@ desktop-shortcut-previous = Föregående spår
 desktop-shortcut-next = Nästa spår
 desktop-shortcut-playback-rewind = Hoppa bakåt i spåret
 desktop-shortcut-playback-forward = Hoppa framåt i spåret
-desktop-shortcut-playback-repeat = Upprepa spellistan eller inte
-desktop-shortcut-playback-random = Blanda eller inte
+desktop-shortcut-playback-repeat = Slå på eller stäng av upprepning av spellistan
+desktop-shortcut-playback-random = Slå på eller stäng av slumpmässig ordning
 desktop-shortcut-eject = Mata ut skivan
 desktop-shortcut-switch-applications = Växla mellan appar
 desktop-shortcut-switch-windows = Växla mellan fönster
+desktop-shortcut-switcher-close-window = Stäng det markerade fönstret vid fönsterväxling
 desktop-shortcut-switch-group = Växla mellan en apps fönster
 desktop-shortcut-switch-panels = Växla mellan systemkontroller
 desktop-shortcut-cycle-windows = Växla direkt mellan fönster
@@ -128,12 +135,18 @@ desktop-shortcut-tiling-resize-left = Flytta fönsterkanten åt vänster
 desktop-shortcut-tiling-resize-right = Flytta fönsterkanten åt höger
 desktop-shortcut-tiling-resize-up = Flytta fönsterkanten uppåt
 desktop-shortcut-tiling-resize-down = Flytta fönsterkanten nedåt
-desktop-shortcut-tiling-toggle-floating = Låt fönstret flyta eller lägg det som platta
+desktop-shortcut-tiling-toggle-floating = Växla mellan fritt placerat fönster och fönster i layouten
 desktop-shortcut-tiling-cycle-width = Ändra kolumnbredd
 desktop-shortcut-tiling-center-column = Centrera kolumnen
-desktop-shortcut-tiling-overview = Visa hela remsan
-desktop-shortcut-tiling-stack-left = Stapla i kolumnen till vänster
-desktop-shortcut-tiling-stack-right = Stapla i kolumnen till höger
+desktop-shortcut-tiling-maximize-column = Gör kolumnen lika bred som skärmen
+desktop-shortcut-tiling-expand-column = Bredda kolumnen till det lediga utrymmet
+desktop-shortcut-tiling-focus-first = Fokusera den första kolumnen
+desktop-shortcut-tiling-focus-last = Fokusera den sista kolumnen
+desktop-shortcut-tiling-move-first = Flytta kolumnen först
+desktop-shortcut-tiling-move-last = Flytta kolumnen sist
+desktop-shortcut-tiling-overview = Visa hela fönsterfältet
+desktop-shortcut-tiling-stack-left = Lägg fönstret i stapeln i kolumnen till vänster
+desktop-shortcut-tiling-stack-right = Lägg fönstret i stapeln i kolumnen till höger
 
 ## Sound
 desktop-sound-meter-stream = Ingångsnivå
@@ -153,7 +166,7 @@ desktop-cursors-download-refused = GNOME-Look kunde inte skicka hämtningen. Fö
 desktop-cursors-download-too-large = Hämtningen är större än ett pekartema borde vara
 desktop-cursors-download-interrupted = Hämtningen avbröts innan den blev klar. Försök igen.
 desktop-cursors-unpacks-too-large = Hämtningen packas upp till mer än ett pekartema borde behöva
-desktop-cursors-archive-damaged = Hämtningen är skadad eller är inget arkiv som Inställningar kan öppna
+desktop-cursors-archive-damaged = Den hämtade filen är skadad eller så kan Inställningar inte öppna arkivformatet
 desktop-cursors-not-an-archive = Hämtningen är inget arkiv som Inställningar kan öppna
 desktop-cursors-no-linux-theme = Hämtningen innehåller inget pekartema för Linux
 desktop-cursors-theme-unnamed = Temat har inget namn
@@ -166,20 +179,29 @@ desktop-fonts-magpie-missing = Magpie är inte installerad
 desktop-wallpaper-video-no-picture = Videon har ingen bild
 
 ## Keyring
-desktop-keyring-not-running = Nyckelringen körs inte
+desktop-keyring-not-running = Dina sparade lösenord och nycklar är inte tillgängliga just nu
 desktop-keyring-denied = Bara den installerade appen Inställningar kan ändra det här
-desktop-keyring-unsupported = Nyckelringen kan inte göra det här än
-desktop-keyring-reseal-failed = Säkerhetschippet kunde inte skydda nyckelringen just nu
+desktop-keyring-unsupported = Lösenord och nycklar stöder inte detta ännu
+desktop-keyring-reseal-failed = Säkerhetschippet kunde inte skydda dina lösenord och nycklar just nu
 
 ## Device security
 desktop-security-recovery-file-name = Återställningsnyckel.txt
+desktop-security-recovery-title = Återställningsnyckel
+desktop-security-recovery-subject = För { $computer }
+desktop-security-recovery-explanation = Om datorn ber om en återställningsnyckel när den startar anger du den här nyckeln för att låsa upp disken. Förvara den någon annanstans än på datorn, till exempel på papper eller i en lösenordshanterare.
+desktop-security-recovery-save = Spara återställningsnyckel
+desktop-security-recovery-not-saved = Återställningsnyckeln kunde inte sparas
+desktop-security-recovery-not-printed = Återställningsnyckeln kunde inte skrivas ut
 desktop-security-usb-unavailable = USB-skydd är inte tillgängligt på den här datorn
+desktop-remote-login-choose-title = Välj en publik nyckel
+desktop-remote-login-filter = Publika SSH-nycklar
+desktop-remote-login-unreadable = Filen kan inte läsas som en publik SSH-nyckel
 
 ## Shared
 desktop-admin-required = Administratörsbehörighet krävs för att ändra det här
 
 ## About
-desktop-about-disks-missing = Diskar är inte installerad
+desktop-about-disks-missing = Appen Diskar är inte installerad
 
 ## Apps
 desktop-apps-uninstalled = Appen är inte längre installerad
@@ -188,6 +210,13 @@ desktop-apps-cannot-autostart = Appen kan inte starta automatiskt
 
 ## Login screen
 desktop-login-missing-property = Inloggningsskärmen utelämnade { $property }
+desktop-sound-choose-title = Välj ett ljud
+desktop-sound-filter = Ljudfiler
+desktop-sound-unopenable = Filen kan inte öppnas
+desktop-sound-unplayable = { $name } kan inte spelas upp. Försök med en annan ljudfil.
+desktop-sound-too-long = Ljudet { $name } är för långt. Ett systemljud får vara högst { $seconds } sekunder.
+desktop-sound-set-empty = Mappen saknar filer med namn som motsvarar systemljud.
+desktop-sound-set-unusable = Inget av ljuden i mappen kan användas.
 
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Välj en bild
@@ -204,3 +233,21 @@ desktop-updates-already-installing = Något installeras redan.
 desktop-updates-firmware-unnamed = Enhetens firmware
 desktop-updates-firmware-current = Enheten är redan uppdaterad.
 desktop-updates-firmware-no-download = Det går inte att hämta uppdateringen.
+desktop-erase-unavailable = Datorn kan inte raderas härifrån
+desktop-wallpaper-unopenable = Filen kan inte öppnas
+desktop-wallpaper-add-title = Lägg till bakgrundsbilder
+desktop-wallpaper-add-filter = Bilder och videor
+desktop-themes-unreadable = Filen är inte ett Luft-tema
+desktop-themes-not-yours = Endast teman du har skapat kan ändras
+desktop-themes-missing = Temat finns inte längre
+desktop-themes-invalid = Temats inställning { $key } kan inte användas
+desktop-themes-copy = { $name } kopia
+desktop-themes-export-title = Exportera tema
+desktop-themes-import-title = Importera tema
+desktop-themes-filter = Luft-teman
+desktop-wallpaper-pick-folder = Välj en mapp
+desktop-wallpaper-pick = Välj en bild
+desktop-wallpaper-empty-folder = Mappen innehåller inga bilder.
+desktop-themes-managed = Inställningen { $key } hanteras av din organisation.
+desktop-cursors-not-removable = Det här pekartemat kan inte tas bort.
+desktop-cursors-nothing-to-preview = Det finns inga markörer att förhandsvisa.

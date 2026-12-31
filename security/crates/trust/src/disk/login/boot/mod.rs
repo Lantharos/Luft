@@ -9,9 +9,7 @@ use std::io::ErrorKind;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use crate::disk::unlock::{account, luks};
 use anyhow::{Context, Result, ensure};
-use luft_meet::resize::STATE_TYPE;
 use luft_storage::unclaimed::{Marker, WaitingFor};
 use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, unmount};
 
@@ -41,17 +39,6 @@ const ROOT_HOME: &str = "roothome";
 const FLATPAKS: &str = "lib/flatpak";
 const LOCAL_PROGRAMS: &str = "usrlocal";
 
-fn holds_accounts(part: &str) -> bool {
-    blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
-        || match luks::read(&blocks::device(part), None, 0) {
-            Ok(header) => header.is_some_and(|header| header.has(account::TOKEN)),
-            Err(error) => {
-                eprintln!("Could not read the encryption of {part}: {error:#}");
-                false
-            }
-        }
-}
-
 fn split() -> Result<bool> {
     let Some(root) = blocks::mount_at(ROOT) else {
         return Ok(false);
@@ -63,31 +50,10 @@ fn split() -> Result<bool> {
         );
         return Ok(false);
     }
-    ensure!(
-        !Path::new(ROOT).join("luft-importing").try_exists()?,
-        "Finish importing all homes before starting Luft"
-    );
-    let marker = Path::new(ROOT).join(ACCOUNTS);
-    match marker.symlink_metadata() {
-        Ok(_) => {
-            private_dir(&marker)?;
-            adjacent(&root.source)?;
-            return Ok(true);
-        }
-        Err(error) if error.kind() == ErrorKind::NotFound => (),
-        Err(error) => return Err(error.into()),
-    }
-    if let Some(part_name) = blocks::kernel_name(&root.source)
-        && let Some(disk) = blocks::disk_of(&part_name)
-    {
-        for part in blocks::partitions_of(&disk) {
-            if part == part_name {
-                continue;
-            }
-            ensure!(!holds_accounts(&part), "Missing account storage marker");
-        }
-    }
-    Ok(false)
+    private_dir(&Path::new(ROOT).join(ACCOUNTS))
+        .context("Missing or unsafe account storage marker")?;
+    adjacent(&root.source)?;
+    Ok(true)
 }
 
 /// A real folder of the system that's about to start, made where it's missing.

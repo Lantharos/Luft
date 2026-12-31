@@ -36,10 +36,6 @@ check-space-erase-drive = Există loc pentru Luft pe { $drive }, după ce unitat
 check-space-short = Spațiu liber insuficient
 check-space-short-windows = Luft are nevoie de aproximativ { $needed } GB pe care Windows să îi poată ceda. Eliberați { $missing } GB în Windows, de exemplu cu Curățare disc, apoi verificați din nou.
 check-space-short-linux = Luft are nevoie de aproximativ { $needed } GB pentru a porni. Eliberați { $missing } GB, apoi verificați din nou.
-check-system-replaceable = Luft îi poate lua locul și păstrează fișierele, contul și setările.
-check-system-single = Fișierele se află pe aceeași partiție cu sistemul, așa că înlocuirea lui cu păstrarea fișierelor nu este încă posibilă. Încercarea și instalarea Luft funcționează.
-check-system-encrypted = Este criptat, așa că înlocuirea lui cu păstrarea fișierelor nu este încă posibilă.
-check-system-unknown = Unitatea lui este organizată într-un mod pe care Luft nu îl poate încă înlocui cu păstrarea fișierelor.
 check-encryption-off = Windows nu este criptat
 check-encryption-off-detail = Instalează Luft îi poate citi setările și dispozitivele Bluetooth.
 check-encryption-on = Windows este criptat cu BitLocker
@@ -180,9 +176,6 @@ drive-folder-not-startable = Nu se poate porni de pe { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft nu mai este pe acest PC
-luft-not-resizable = Dimensiunea sistemului Luft nu poate fi modificată acum din Windows
-luft-size-not-allowed = Luft nu poate avea această dimensiune
-luft-space-promised = Acel spațiu este rezervat pentru Luft. Anulați mai întâi modificarea.
 luft-no-start-entry = Intrarea de pornire Luft nu a fost găsită
 
 live-no-home-folder = Nu există un folder personal în care să fie păstrat Luft

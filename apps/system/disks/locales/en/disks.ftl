@@ -33,9 +33,6 @@ disks-drive-remove = Safely remove
 disks-drive-eject = Eject
 disks-partitions = Partitions
 disks-no-partitions = No partitions
-disks-free-luft-waiting = { $size }, Luft moves in at the next start
-# Cancels giving this free space to Luft at the next start.
-disks-free-keep = Keep it free
 disks-free-give-luft = Give to Luft…
 # A button that makes a new partition in free space.
 disks-new = New…
@@ -194,7 +191,6 @@ disks-action-delete = Delete partition
 disks-action-drive-details = Drive details
 disks-action-edit = Edit partitions…
 disks-action-format-drive = Format drive…
-disks-action-move-luft = Move Luft to another drive…
 
 ## Details
 
@@ -220,7 +216,6 @@ disks-details-format = Format
 disks-details-encrypted = { $filesystem }, encrypted
 disks-details-locked = Encrypted, locked
 disks-details-holds = Holds
-disks-details-holds-luft = Luft, your files and your apps
 disks-details-holds-system = Luft and your apps
 disks-details-holds-files = Everyone's files and settings
 disks-details-mounted-at = Mounted at
@@ -472,11 +467,4 @@ disks-passphrase-new = New passphrase
 disks-passphrase-new-confirm = Confirm new passphrase
 disks-passphrase-change-action = Change
 
-# Shown on the drive while Luft moves into new space.
-disks-luft-move = { $stage ->
-    [paused] Luft finishes moving at the next start
-    [finishing] Luft is almost done moving
-   *[moving] Luft is moving
-}
-disks-luft-move-meanwhile = You can keep using the computer meanwhile.
 disks-image-choose-folder = Choose a folder

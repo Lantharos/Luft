@@ -41,8 +41,6 @@ problem-sticks = Meet Luft ei voinut etsiä USB-asemia.
 problem-stick = Tikun tekeminen jäi kesken.
 problem-offer = Luftia ei voi ladata juuri nyt. Tarkista verkkoyhteys tai käytä omaa ISO-tiedostoa.
 problem-luft = Meet Luft ei voinut tarkistaa Luftin levyä.
-problem-resize = Luftin koon muuttaminen jäi kesken.
-problem-cancel = Meet Luft ei voinut perua muutosta.
 problem-give = Windows ei voinut ottaa tilaa takaisin.
 problem-declined = { $platform ->
     [linux] Meet Luft tarvitsee luvan muokata levyä. Kirjoita salasanasi, kun sitä kysytään.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Kokeile Luftia suoraan täältä, ilman USB-tikkua. Jos pidät siitä, Luft voi korvata tämän järjestelmän ja säilyttää tiedostosi.
+    [linux] Kokeile Luftia suoraan täältä, ilman USB-tikkua.
    *[windows] Luft voi asua Windowsin rinnalla. Kokeile sitä ensin asentamatta mitään ja tuo tavarasi mukaan, kun olet valmis.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Valitse, miten haluat tutustua siihen. Järjestelmä {
 linux-ready-this-system = tämä järjestelmä
 linux-ready-update-description = Uudempi käännös on saatavilla. Se korvaa Meet Luftin säilyttämän version ja säilyttää kokeilun lokit.
 linux-ready-try-description = Käynnistä Luftiin muuttamatta mitään. Järjestelmä { $system } käynnistyy seuraavalla kerralla tavalliseen tapaan.
-linux-ready-replace-title = Korvaa { $system }
-linux-ready-replace-description = Luft tulee sen tilalle ja säilyttää tiedostosi, tilisi, Wi-Fi-verkot ja muut levyt. Vanha järjestelmä säilyy, kunnes poistat sen.
 linux-ready-install-description = Käynnistä asennusohjelmaan, niin voit asentaa Luftin toiselle levylle tai vapaaseen tilaan.
 linux-ready-remove = Poista Luft tästä tietokoneesta
 linux-ready-restart-try = Tallenna ensin keskeneräiset työt. Luft avautuu noin minuutissa, ja seuraava uudelleenkäynnistys palauttaa sinut järjestelmään { $system }.
-linux-ready-restart-replace = Tallenna ensin keskeneräiset työt. Asennusohjelma avautuu valmiina korvaamaan järjestelmän { $system } ja näyttää, mikä säilyy, ennen kuin mikään muuttuu.
 linux-ready-remove-title = Poistetaanko Luft tästä tietokoneesta?
 linux-ready-remove-description = Meet Luft poistaa Luftin tiedostot, käynnistystiedostot ja käynnistysmerkinnän. Kaikki muu pysyy ennallaan.
 
@@ -175,50 +170,17 @@ luft-checking = Tarkistetaan Luftin levyä
 luft-description-beside = Luft on asennettu tähän PC:hen Windowsin rinnalle.
 luft-description-drive = Luft on asennettu levylle { $drive }.
 luft-bar-used = { $size }, { $used } käytössä
-luft-resize-title = Muuta Luftin kokoa
-luft-resize-description = Anna Luftille lisää Windowsin tilaa tai palauta osa Windowsille.
-luft-resize-passphrase = Luftin levy aukeaa vain tunnuslauseella, eikä Luft voi kirjoittaa sitä itse siirtyessään.
-luft-resize-start-first = Käynnistä Luft kerran, jotta se voi kertoa Meet Luftille, kuinka täynnä se on, ja palaa sitten tänne.
-luft-resize-apart = Windowsin ja Luftin välissä on toinen osio, joten ne eivät voi jakaa tilaansa.
-luft-pending-grow = Luft kasvaa seuraavalla käynnistyskerralla
-luft-pending-grow-description = Käynnistä Luftiin ja anna sen olla päällä muutama minuutti, kun se siirtyy uuteen tilaan. Voit käyttää sitä sillä välin.
-luft-pending-shrink = Luft tekee tilaa seuraavalla käynnistyskerralla
-luft-pending-shrink-description = Käynnistä Luftiin ja anna sen olla päällä muutama minuutti, kun se siirtää tiedostojaan. Avaa sitten Meet Luft uudelleen Windowsissa, niin Windows saa tilan.
-luft-pending-trim = Luft pienenee seuraavalla käynnistyskerralla
-luft-pending-trim-description = Käynnistä Luftiin, niin se pienentää itseään noin minuutissa.
 luft-windows-free-title = Anna vapaa tila Windowsille
 luft-windows-free-description = Heti Windowsin jälkeen on { $size } käyttämätöntä tilaa. Windows voi ottaa sen takaisin.
 luft-leftovers-title = Siivoa Luftin kokeilun jäljet
 luft-leftovers-description = Osiot, jotka Meet Luft teki Luftin käynnistämistä varten, ovat yhä tallella. Luft ei enää tarvitse niitä.
 luft-start = Käynnistä Luftiin
-luft-cancel = Peru muutos
 luft-restart = Tallenna ensin keskeneräiset työt. Luft käynnistyy noin minuutissa, ja seuraava uudelleenkäynnistys palauttaa sinut Windowsiin.
-luft-restart-pending = Tallenna ensin keskeneräiset työt. Luft käynnistyy noin minuutissa ja siirtää tiedostonsa itse, mikä kestää muutaman minuutin. Voit käyttää sitä sillä välin.
 luft-remove = Poista Luft tästä PC:stä
 luft-remove-title = Poistetaanko Luft tästä PC:stä?
 luft-remove-description = Luft ja kaikki sen sisältö poistetaan, yhteensä { $size }, ja Windows saa tilan takaisin. PC käynnistää Windowsin kuten ennenkin. Tätä ei voi kumota.
 luft-remove-drive-description = Luft ja kaikki sen sisältö poistetaan levyltä { $drive }, yhteensä { $size }. PC käynnistää Windowsin kuten ennenkin. Tätä ei voi kumota.
 luft-remove-confirm = Poista Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Kuinka paljon tilaa Luftille?
-resize-description = Jaa levy Windowsin ja Luftin kesken vetämällä. Luft tekee muutoksen itse seuraavalla käynnistyskerralla.
-resize-measuring = Windows selvittää, kuinka paljon tilaa se voi luovuttaa. Suurella levyllä tämä voi kestää muutaman minuutin.
-resize-full = Luft on liian täynnä siirrettäväksi, eikä Windows voi luovuttaa sille tarpeeksi tilaa. Vapauta ensin tilaa Luftissa tai Windowsissa.
-resize-drive-description = Valitse vetämällä, kuinka paljon levystä { $drive } Luft vie. Luft tekee muutoksen itse seuraavalla käynnistyskerralla.
-resize-drive-free = { $size } vapaana levyllä { $drive }
-resize-used = Luftin tiedostot vievät { $size }.
-resize-least = Muuta kokoa vähintään { $size }.
-resize-apply = Muuta
-resize-grow-title = Annetaanko Luftille { $size } lisää?
-resize-grow-description = Windows pienentää itseään heti. Luft siirtyy uuteen tilaan seuraavalla käynnistyskerralla, mikä kestää muutaman minuutin. Pidä PC kytkettynä verkkovirtaan.
-resize-grow-drive-description = Luft ottaa levyn { $drive } vapaan tilan käyttöönsä seuraavalla käynnistyskerralla, mikä kestää hetken.
-resize-trim-title = Pienennetäänkö Luftia { $size }?
-resize-trim-description = Luft pienentää itseään seuraavalla käynnistyskerralla, ja tila jää vapaaksi levylle { $drive }.
-resize-shrink-title = Palautetaanko Windowsille { $size }?
-resize-shrink-description = Luft siirtää tiedostonsa seuraavalla käynnistyskerralla, mikä kestää muutaman minuutin. Avaa sitten Meet Luft uudelleen, niin Windows ottaa tilan takaisin. Pidä PC kytkettynä verkkovirtaan.
 
 ## Packing things to take along to Luft (the moving box)
 

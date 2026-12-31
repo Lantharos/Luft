@@ -41,8 +41,6 @@ problem-sticks = Aplikácii Meet Luft sa nepodarilo vyhľadať USB kľúče.
 problem-stick = Vytvorenie USB kľúča sa nepodarilo dokončiť.
 problem-offer = Luft sa teraz nedá stiahnuť. Skontrolujte, či ste online, alebo použite ISO, ktoré už máte.
 problem-luft = Aplikácii Meet Luft sa nepodarilo skontrolovať disk systému Luft.
-problem-resize = Zmenu veľkosti systému Luft sa nepodarilo dokončiť.
-problem-cancel = Aplikácii Meet Luft sa nepodarilo zrušiť zmenu.
 problem-give = Windows si nedokázal vziať miesto späť.
 problem-declined = { $platform ->
     [linux] Meet Luft potrebuje vaše povolenie na prácu s diskom. Keď o to požiada, zadajte heslo.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Vyskúšajte Luft priamo odtiaľto, bez USB kľúča. Keď sa vám zapáči, Luft môže nahradiť tento systém a zachovať vaše súbory.
+    [linux] Vyskúšajte Luft priamo odtiaľto, bez USB kľúča.
    *[windows] Luft môže byť hneď vedľa Windows. Najprv ho vyskúšajte bez inštalácie, a keď budete pripravení, vezmite si so sebou svoje veci.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Vyberte, ako sa s ním chcete zoznámiť. Kým sa nero
 linux-ready-this-system = tento systém
 linux-ready-update-description = Vyšla novšia zostava. Nahradí tú, ktorú uchováva Meet Luft, a zachová denníky zo skúšania.
 linux-ready-try-description = Reštartovať do systému Luft bez akýchkoľvek zmien. Nabudúce sa ako zvyčajne spustí { $system }.
-linux-ready-replace-title = Nahradiť systém { $system }
-linux-ready-replace-description = Luft zaujme jeho miesto a zachová vaše súbory, účet, siete Wi-Fi a ďalšie disky. Starý systém zostane, kým ho neodstránite.
 linux-ready-install-description = Reštartovať do inštalátora a dať Luft na iný disk alebo do voľného miesta.
 linux-ready-remove = Odstrániť Luft z tohto počítača
 linux-ready-restart-try = Najprv uložte rozrobenú prácu. Luft sa otvorí asi o minútu a po ďalšom reštarte sa vráti { $system }.
-linux-ready-restart-replace = Najprv uložte rozrobenú prácu. Inštalátor sa otvorí s vybraným systémom { $system } na nahradenie a ukáže, čo zostane, skôr než sa čokoľvek zmení.
 linux-ready-remove-title = Odstrániť Luft z tohto počítača?
 linux-ready-remove-description = Meet Luft odstráni súbory systému Luft, jeho spúšťacie súbory a položku spúšťania. Všetko ostatné zostane, ako je.
 
@@ -175,50 +170,17 @@ luft-checking = Kontroluje sa disk systému Luft
 luft-description-beside = Luft je v tomto počítači nainštalovaný vedľa Windows.
 luft-description-drive = Luft je nainštalovaný na disku { $drive }.
 luft-bar-used = { $size }, využité { $used }
-luft-resize-title = Zmeniť veľkosť systému Luft
-luft-resize-description = Dajte systému Luft viac miesta z Windows alebo časť miesta vráťte systému Windows.
-luft-resize-passphrase = Disk systému Luft sa otvára iba prístupovou frázou a Luft ju počas presunu nemôže zadať sám.
-luft-resize-start-first = Raz spustite Luft, aby mohol aplikácii Meet Luft oznámiť, aký je zaplnený, a potom sa sem vráťte.
-luft-resize-apart = Medzi Windows a systémom Luft je ďalší oddiel, takže si nemôžu deliť miesto.
-luft-pending-grow = Luft sa zväčší pri ďalšom spustení
-luft-pending-grow-description = Reštartujte do systému Luft a nechajte ho niekoľko minút zapnutý, kým sa presunie do nového miesta. Medzitým ho môžete používať.
-luft-pending-shrink = Luft uvoľní miesto pri ďalšom spustení
-luft-pending-shrink-description = Reštartujte do systému Luft a nechajte ho niekoľko minút zapnutý, kým presunie svoje súbory. Potom vo Windows znova otvorte Meet Luft, aby Windows dostal toto miesto.
-luft-pending-trim = Luft sa zmenší pri ďalšom spustení
-luft-pending-trim-description = Reštartujte do systému Luft a zhruba do minúty sa zmenší.
 luft-windows-free-title = Dať voľné miesto systému Windows
 luft-windows-free-description = Miesto hneď za Windows ({ $size }) nič nepoužíva. Windows si ho môže vziať späť.
 luft-leftovers-title = Upratať po skúšaní systému Luft
 luft-leftovers-description = Oddiely, ktoré aplikácia Meet Luft vytvorila na spustenie systému Luft, tu stále sú. Luft ich už nepotrebuje.
 luft-start = Reštartovať do systému Luft
-luft-cancel = Zrušiť zmenu
 luft-restart = Najprv uložte rozrobenú prácu. Luft sa spustí asi o minútu a po ďalšom reštarte budete späť vo Windows.
-luft-restart-pending = Najprv uložte rozrobenú prácu. Luft sa spustí asi o minútu a sám presunie svoje súbory, čo potrvá niekoľko minút. Medzitým ho môžete používať.
 luft-remove = Odstrániť Luft z tohto počítača
 luft-remove-title = Odstrániť Luft z tohto počítača?
 luft-remove-description = Luft aj všetko v ňom sa vymaže, spolu { $size }, a Windows dostane miesto späť. Počítač bude spúšťať Windows ako predtým. Túto akciu nie je možné vrátiť.
 luft-remove-drive-description = Luft aj všetko v ňom sa vymaže z disku { $drive }, spolu { $size }. Počítač bude spúšťať Windows ako predtým. Túto akciu nie je možné vrátiť.
 luft-remove-confirm = Odstrániť Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Koľko miesta pre Luft?
-resize-description = Potiahnutím rozdeľte disk medzi Windows a Luft. Luft zmenu urobí sám pri ďalšom spustení.
-resize-measuring = Windows zisťuje, koľko miesta môže uvoľniť. Na veľkom disku to môže trvať niekoľko minút.
-resize-full = Luft je na presun príliš plný a Windows mu nemôže uvoľniť dosť miesta. Najprv uvoľnite miesto v systéme Luft alebo vo Windows.
-resize-drive-description = Potiahnutím vyberte, koľko z disku { $drive } Luft zaberie. Luft zmenu urobí sám pri ďalšom spustení.
-resize-drive-free = Voľné miesto na disku { $drive }: { $size }
-resize-used = Súbory systému Luft zaberajú { $size }.
-resize-least = Zmeňte veľkosť aspoň o { $size }.
-resize-apply = Zmeniť
-resize-grow-title = Dať systému Luft o { $size } viac?
-resize-grow-description = Windows sa hneď zmenší. Luft sa pri ďalšom spustení presunie do nového miesta, čo potrvá niekoľko minút. Nechajte počítač pripojený k napájaniu.
-resize-grow-drive-description = Luft pri ďalšom spustení zaberie voľné miesto na disku { $drive }, čo potrvá len chvíľu.
-resize-trim-title = Zmenšiť systém Luft o { $size }?
-resize-trim-description = Luft sa pri ďalšom spustení zmenší a uvoľnené miesto zostane voľné na disku { $drive }.
-resize-shrink-title = Vrátiť systému Windows { $size }?
-resize-shrink-description = Luft pri ďalšom spustení presunie svoje súbory, čo potrvá niekoľko minút. Potom znova otvorte Meet Luft a Windows si miesto vezme späť. Nechajte počítač pripojený k napájaniu.
 
 ## Packing things to take along to Luft (the moving box)
 

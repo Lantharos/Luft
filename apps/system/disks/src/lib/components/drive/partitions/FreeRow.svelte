@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { bytes, Spinner } from '@luft/ui';
-	import { commands } from '#lib/bindings.js';
+	import { bytes } from '@luft/ui';
 	import type { Drive } from '#lib/bindings.js';
-	import { WAIT } from '#lib/bridge/index.js';
 	import { dialogs } from '#lib/dialogs/dialogs.svelte.js';
-	import { luftMoving, luftRoom } from '#lib/luft.js';
+	import { luftRoom } from '#lib/luft.js';
 	import { disks } from '#lib/state/disks.svelte.js';
 
 	interface Props {
@@ -19,13 +17,7 @@
 	let key = $derived(`free:${offset}`);
 	let blank = $derived(!drive.table);
 	let room = $derived(luftRoom(drive, offset));
-	let waiting = $derived(disks.protection.systemResize === 'grow' && room?.reach.kind === 'before');
-	let changeable = $derived(!drive.readOnly && !(luftMoving(disks.protection) && room !== null));
-	let calling = $derived(disks.busy.has(key));
-
-	function callOff() {
-		void disks.run(key, () => commands.disksCancelSystemResize(WAIT));
-	}
+	let changeable = $derived(!drive.readOnly);
 </script>
 
 <div
@@ -36,12 +28,8 @@
 >
 	<span class="dashed" aria-hidden="true"></span>
 	<span class="name">{blank ? t('disks-no-partitions') : t('disks-free-space')}</span>
-	<span class="facts">{waiting ? t('disks-free-luft-waiting', { size: bytes(size) }) : bytes(size)}</span>
-	{#if waiting}
-		<button type="button" class="button ml-auto" disabled={calling} onclick={callOff}>
-			{#if calling}<Spinner />{/if}{t('disks-free-keep')}
-		</button>
-	{:else if room && changeable}
+	<span class="facts">{bytes(size)}</span>
+	{#if room && changeable}
 		<div class="ml-auto flex gap-2">
 			<button type="button" class="button" onclick={() => dialogs.open({ kind: 'give-luft', drive, offset, size })}>{t('disks-free-give-luft')}</button>
 			<button type="button" class="button" aria-label={t('disks-new-partition')} onclick={() => dialogs.open({ kind: 'create', drive, offset, size })}>{t('disks-new')}</button>

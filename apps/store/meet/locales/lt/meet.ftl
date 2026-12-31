@@ -41,8 +41,6 @@ problem-sticks = Meet Luft nepavyko ieškoti USB įrenginių.
 problem-stick = Atmintuko kūrimas nebaigtas.
 problem-offer = Luft šiuo metu negalima atsisiųsti. Patikrinkite interneto ryšį arba naudokite turimą ISO.
 problem-luft = Meet Luft nepavyko patikrinti Luft disko.
-problem-resize = Luft dydžio keitimas nebaigtas.
-problem-cancel = Meet Luft nepavyko atšaukti pakeitimo.
 problem-give = Windows nepavyko atsiimti vietos.
 problem-declined = { $platform ->
     [linux] Meet Luft reikia jūsų leidimo dirbti su disku. Kai paprašys, įveskite slaptažodį.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Išbandykite Luft tiesiai iš čia, be USB atmintuko. Jei patiks, Luft gali užimti šios sistemos vietą ir išsaugoti jūsų failus.
+    [linux] Išbandykite Luft tiesiai iš čia, be USB atmintuko.
    *[windows] Luft gali gyventi šalia Windows. Pirmiausia išbandykite ją nieko neįdiegę, o kai būsite pasiruošę, pasiimkite savo daiktus.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Pasirinkite, kaip norite su ja susipažinti. { $system
 linux-ready-this-system = ši sistema
 linux-ready-update-description = Išleista naujesnė versija. Ji pakeis Meet Luft laikomą versiją ir išsaugos išbandymo žurnalus.
 linux-ready-try-description = Paleisti iš naujo į Luft nieko nekeičiant. Kitą kartą { $system } pasileis kaip įprasta.
-linux-ready-replace-title = Pakeisti { $system }
-linux-ready-replace-description = Luft užims jos vietą ir išsaugos jūsų failus, paskyrą, Wi-Fi tinklus ir kitus diskus. Senoji sistema liks, kol ją pašalinsite.
 linux-ready-install-description = Paleisti iš naujo į diegimo programą ir įdiegti Luft kitame diske arba laisvoje vietoje.
 linux-ready-remove = Pašalinti Luft iš šio kompiuterio
 linux-ready-restart-try = Pirmiausia įrašykite tai, su kuo dirbate. Luft atsidarys maždaug po minutės, o kitas paleidimas iš naujo grąžins jus čia: { $system }.
-linux-ready-restart-replace = Pirmiausia įrašykite tai, su kuo dirbate. Diegimo programa atsidarys jau pasirinkusi pakeisti sistemą ({ $system }) ir prieš bet kokius pakeitimus parodys, kas liks.
 linux-ready-remove-title = Pašalinti Luft iš šio kompiuterio?
 linux-ready-remove-description = Meet Luft ištrina Luft failus, paleidimo failus ir paleidimo įrašą. Visa kita lieka kaip buvo.
 
@@ -175,50 +170,17 @@ luft-checking = Tikrinamas Luft diskas
 luft-description-beside = Luft įdiegta šiame kompiuteryje šalia Windows.
 luft-description-drive = Luft įdiegta diske { $drive }.
 luft-bar-used = { $size }, naudojama { $used }
-luft-resize-title = Keisti Luft skirtą vietą
-luft-resize-description = Skirkite sistemai Luft daugiau Windows vietos arba dalį grąžinkite sistemai Windows.
-luft-resize-passphrase = Luft diską galima atrakinti tik slaptafraze, o Luft pati jos įvesti negali, kol persikelia.
-luft-resize-start-first = Vieną kartą paleiskite Luft, kad ji galėtų pranešti programai Meet Luft, kiek yra užpildyta, tada grįžkite.
-luft-resize-apart = Tarp Windows ir Luft yra kitas skaidinys, todėl jos negali dalytis vieta.
-luft-pending-grow = Luft padidės kitą kartą pasileidusi
-luft-pending-grow-description = Paleiskite iš naujo į Luft ir palikite ją įjungtą kelias minutes, kol ji persikels į naują vietą. Tuo metu ja galite naudotis.
-luft-pending-shrink = Luft atlaisvins vietos kitą kartą pasileidusi
-luft-pending-shrink-description = Paleiskite iš naujo į Luft ir palikite ją įjungtą kelias minutes, kol ji perkels savo failus. Tada sistemoje Windows vėl atidarykite Meet Luft, kad Windows gautų vietą.
-luft-pending-trim = Luft sumažės kitą kartą pasileidusi
-luft-pending-trim-description = Paleiskite iš naujo į Luft, ir ji sumažės maždaug per minutę.
 luft-windows-free-title = Atiduoti laisvą vietą sistemai Windows
 luft-windows-free-description = { $size } iškart po Windows niekas nenaudoja. Windows gali šią vietą atsiimti.
 luft-leftovers-title = Sutvarkyti po Luft bandymo
 luft-leftovers-description = Skaidiniai, kuriuos Meet Luft sukūrė Luft paleisti, vis dar yra. Luft jų nebereikia.
 luft-start = Paleisti iš naujo į Luft
-luft-cancel = Atšaukti pakeitimą
 luft-restart = Pirmiausia įrašykite tai, su kuo dirbate. Luft pasileis maždaug po minutės, o kitas paleidimas iš naujo grąžins jus į Windows.
-luft-restart-pending = Pirmiausia įrašykite tai, su kuo dirbate. Luft pasileis maždaug po minutės ir pati perkels savo failus, o tai užtrunka kelias minutes. Tuo metu ja galite naudotis.
 luft-remove = Pašalinti Luft iš šio kompiuterio
 luft-remove-title = Pašalinti Luft iš šio kompiuterio?
 luft-remove-description = Luft ir viskas, kas joje yra, ištrinama, iš viso { $size }, o Windows atgauna vietą. Kompiuteris paleis Windows kaip anksčiau. Šio veiksmo anuliuoti negalima.
 luft-remove-drive-description = Luft ir viskas, kas joje yra, ištrinama iš disko { $drive }, iš viso { $size }. Kompiuteris paleis Windows kaip anksčiau. Šio veiksmo anuliuoti negalima.
 luft-remove-confirm = Pašalinti Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Kiek vietos skirti sistemai Luft?
-resize-description = Vilkite, kad padalytumėte diską tarp Windows ir Luft. Luft pati atliks pakeitimą kitą kartą pasileidusi.
-resize-measuring = Windows skaičiuoja, kiek vietos gali atiduoti. Dideliame diske tai gali užtrukti kelias minutes.
-resize-full = Luft per daug užpildyta, kad ją būtų galima perkelti, o Windows negali jai skirti pakankamai vietos. Pirmiausia atlaisvinkite vietos sistemoje Luft arba Windows.
-resize-drive-description = Vilkite, kad pasirinktumėte, kiek disko { $drive } užims Luft. Luft pati atliks pakeitimą kitą kartą pasileidusi.
-resize-drive-free = { $size } laisva diske { $drive }
-resize-used = Luft failai užima { $size }.
-resize-least = Pakeiskite bent { $size }.
-resize-apply = Pakeisti
-resize-grow-title = Skirti sistemai Luft dar { $size }?
-resize-grow-description = Windows iš karto susimažina. Luft persikels į naują vietą kitą kartą pasileidusi, o tai užtrunka kelias minutes. Laikykite kompiuterį prijungtą prie maitinimo.
-resize-grow-drive-description = Luft užims laisvą vietą diske { $drive } kitą kartą pasileidusi, o tai užtrunka tik akimirką.
-resize-trim-title = Sumažinti sistemą Luft { $size }?
-resize-trim-description = Luft sumažės kitą kartą pasileidusi, o vieta diske { $drive } liks laisva.
-resize-shrink-title = Grąžinti sistemai Windows { $size }?
-resize-shrink-description = Luft perkels savo failus kitą kartą pasileidusi, o tai užtrunka kelias minutes. Tada vėl atidarykite Meet Luft, ir Windows atsiims vietą. Laikykite kompiuterį prijungtą prie maitinimo.
 
 ## Packing things to take along to Luft (the moving box)
 

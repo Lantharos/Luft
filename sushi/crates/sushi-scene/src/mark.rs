@@ -2,8 +2,11 @@ use tiny_skia::{FillRule, Path, PathBuilder, PixmapMut, Transform};
 
 use crate::white;
 
-const WIDTH: f32 = 187.0;
-const HEIGHT: f32 = 197.0;
+/// How tall the mark is above a title, and how far its lower edge is from the title's baseline.
+pub const HEIGHT: f32 = 52.0;
+pub const GAP: f32 = 46.0;
+
+const DRAWN: (f32, f32) = (187.0, 197.0);
 
 type Curve = [(f32, f32); 3];
 
@@ -37,19 +40,18 @@ fn shape(((x, y), curves): ((f32, f32), [Curve; 4])) -> Option<Path> {
     path.finish()
 }
 
-pub fn width(height: f32) -> f32 {
-    height * WIDTH / HEIGHT
-}
-
+/// Draws the mark above a title, centered on `center`.
 pub fn draw(
     pixmap: &mut PixmapMut,
     view: Transform,
-    (left, top): (f32, f32),
-    height: f32,
+    (center, top): (f32, f32),
+    scale: f32,
     alpha: f32,
 ) {
-    let size = height / HEIGHT;
-    let placed = view.pre_translate(left, top).pre_scale(size, size);
+    let size = HEIGHT * scale / DRAWN.1;
+    let placed = view
+        .pre_translate(center - DRAWN.0 * size / 2.0, top)
+        .pre_scale(size, size);
     for (part, opacity) in [(LOWER, 0.5), (UPPER, 1.0)] {
         let Some(path) = shape(part) else { continue };
         let paint = white(alpha * opacity);

@@ -1,0 +1,9 @@
+[general]
+source_profile = false
+
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/libexec/sushi-rescue"
+user = "root"

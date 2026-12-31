@@ -52,3 +52,5 @@
 /extensions/how-extensions-run/ /build/extensions/how-extensions-run/ 301
 /extensions/manifest/ /build/extensions/manifest/ 301
 /desktop/gust/ /desktop/start/ 301
+/start/replace-linux/ /start/from-fedora/ 301
+/system/move-to-another-drive/ /apps/disks/ 301

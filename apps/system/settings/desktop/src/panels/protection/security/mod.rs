@@ -26,26 +26,8 @@ static WATCH_TRUST: Once = Once::new();
 static WATCH_USB: Once = Once::new();
 
 #[derive(Deserialize, Type)]
-struct Unlock {
-    unlock: String,
-}
-
-#[derive(Deserialize, Type)]
-struct TpmUnlock {
-    unlock: String,
-    pin: String,
-}
-
-#[derive(Deserialize, Type)]
 pub struct RecoveryKey {
     key: String,
-}
-
-#[derive(Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-struct DiskEncryption {
-    recovery_key: String,
-    passphrase: String,
 }
 
 #[derive(Deserialize, Type)]
@@ -91,10 +73,6 @@ async fn usb_protection(events: Events, Empty {}: Empty) -> Result<Option<UsbPro
     Ok(state)
 }
 
-async fn on_battery(Empty {}: Empty) -> Result<bool, String> {
-    Ok(power::on_battery(luft_app::dbus::system().await?).await)
-}
-
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
         .bridge_event(&TRUST_CHANGED)
@@ -109,43 +87,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         })
         .command_async("security_allow_usb", |UsbDeviceId { id }| usb::allow(id))
         .command_async("security_forget_usb", |UsbDeviceId { id }| usb::forget(id))
-        .command_async(
-            "security_set_up_tpm",
-            |TpmUnlock { unlock, pin }| async move {
-                luft_trust::unlocking::<_, String>(&TRUST, "SetUpTpmUnlock", &(unlock, pin)).await
-            },
-        )
-        .command_async("security_remove_tpm", |Unlock { unlock }| async move {
-            luft_trust::unlocking::<_, ()>(&TRUST, "RemoveTpmUnlock", &unlock).await
-        })
-        .command_async("security_on_battery", on_battery)
         .command_async("security_generate_key", |Empty {}| {
             luft_trust::call::<_, String>(&TRUST, "GenerateRecoveryKey", &())
-        })
-        .command_async(
-            "security_encrypt_disk",
-            |DiskEncryption {
-                 recovery_key,
-                 passphrase,
-             }| async move {
-                luft_trust::call::<_, ()>(&TRUST, "EncryptSystemDisk", &(recovery_key, passphrase))
-                    .await
-            },
-        )
-        .command_async("security_cancel_encryption", |Empty {}| {
-            luft_trust::call::<_, ()>(&TRUST, "CancelSystemDiskEncryption", &())
-        })
-        .command_async("security_show_key", |Empty {}| {
-            luft_trust::call::<_, String>(&TRUST, "ShowRecoveryKey", &())
-        })
-        .command_async("security_check_key", |RecoveryKey { key }| async move {
-            luft_trust::unlocking::<_, bool>(&TRUST, "CheckRecoveryKey", &key).await
-        })
-        .command_async("security_accept_secure_boot", |Empty {}| {
-            luft_trust::call::<_, ()>(&TRUST, "AcceptSecureBootChange", &())
-        })
-        .command_async("security_replace_key", |Unlock { unlock }| async move {
-            luft_trust::unlocking::<_, String>(&TRUST, "ReplaceRecoveryKey", &unlock).await
         })
         .command_async("security_enroll_key", |Empty {}| {
             luft_trust::call::<_, String>(&TRUST, "EnrollSigningKey", &())

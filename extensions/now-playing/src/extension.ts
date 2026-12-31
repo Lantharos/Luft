@@ -3,6 +3,7 @@ import type { ElementLayout, Enable, Popup } from '@luft/extension-api';
 import { compact, expanded, type Layout } from './element.js';
 import { Following } from './following.js';
 import { describePage } from './page.js';
+import { Pause } from './pause.js';
 import { nowPlaying } from './popup.js';
 import { widget } from './widget.js';
 
@@ -17,7 +18,7 @@ const enable: Enable<Granted> = extension => {
 
   const shown = () => {
     const player = following.player;
-    return !!player && (player.playing || !settings.get<boolean>('hide-paused'));
+    return !!player && !pause.hides(player);
   };
   const keepCoverRingMoving = () => {
     const wanted = settings.get<Layout>('layout') === 'cover' && !!following.player?.playing;
@@ -28,12 +29,15 @@ const enable: Enable<Granted> = extension => {
     }
   };
   const changed = () => {
+    pause.follow(following.player);
     keepCoverRingMoving();
     element.update({ shown: shown() });
     desk.refresh();
-    if (popup?.open) popup.update(nowPlaying(extension, following));
+    if (!following.player) popup?.dispose();
+    else if (popup?.open) popup.update(nowPlaying(extension, following));
   };
   const following = new Following(extension, () => changed());
+  const pause = new Pause(extension, () => changed());
   const hoverView = () => settings.get<boolean>('expand-on-hover') ? (layout: ElementLayout) => expanded(extension, following, layout) : undefined;
 
   const element = extension.taskbar.addElement({
@@ -92,6 +96,7 @@ const enable: Enable<Granted> = extension => {
     changed();
   });
   describePage(extension, following);
+  pause.follow(following.player);
   following.sync();
 };
 

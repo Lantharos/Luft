@@ -1,6 +1,8 @@
 [Unit]
 Description=Luft Keyring
 ConditionUser=!@system
+Wants=luft-keyring.socket
+After=luft-keyring.socket
 CollectMode=inactive-or-failed
 
 [Service]

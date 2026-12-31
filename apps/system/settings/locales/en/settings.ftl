@@ -51,7 +51,6 @@ settings-time-picker-hour = Hour
 # Screen-reader label of the list of minutes in a time picker
 settings-time-picker-minute = Minute
 
-
 ## Home, the first page of Settings, with cards that show how things are right now
 
 # Title of the displays card when several displays are connected
@@ -120,7 +119,6 @@ settings-pen-clear = Clear drawing
 settings-other-systems = Other operating systems
 settings-no-systems = No other systems found
 settings-protection-unavailable = Device security information is unavailable
-settings-cancel-encryption = Cancel device encryption?
 settings-passphrase-length = Use at least eight characters.
 settings-finish-key = Save, print or check the key first.
 settings-key-back = Show the key again

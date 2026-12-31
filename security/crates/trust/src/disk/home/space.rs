@@ -13,8 +13,8 @@ use rustix::ioctl::{Updater, ioctl, opcode};
 
 use super::{STATE, home};
 use crate::disk::layout;
-use crate::disk::layout::parts::btrfs;
 use crate::system::host::blocks;
+use crate::system::host::command::Tool;
 
 const MIB: u64 = 1 << 20;
 const LEAST: u64 = 512 * MIB;
@@ -46,6 +46,16 @@ fn shared() -> Result<Space> {
         size: machine.size - reserve,
         free: machine.free.saturating_sub(reserve),
     })
+}
+
+fn resize(volume: &str, size: &str) -> Result<()> {
+    Tool::new("btrfs")
+        .args(["filesystem", "resize", "--enqueue"])
+        .arg(format!("1:{size}"))
+        .arg(volume)
+        .unhurried()
+        .status()
+        .with_context(|| format!("The file system on {volume} couldn't change its size"))
 }
 
 /// What homes may still fill.
@@ -95,7 +105,7 @@ impl Home {
         } else {
             wanted
         };
-        btrfs::resize_at(&self.path, 1, Some(size))
+        resize(&self.path, &size.to_string())
     }
 }
 
@@ -192,7 +202,7 @@ fn settle() -> Result<Option<Duration>> {
 
 /// Lets the machine volume's file system use all of its partition.
 pub(in crate::disk) fn fill() -> Result<()> {
-    btrfs::resize_at(STATE, 1, None)
+    resize(STATE, "max")
 }
 
 /// Has the machine volume and every open home keep room for their metadata to grow.

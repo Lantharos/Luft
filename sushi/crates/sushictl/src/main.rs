@@ -31,7 +31,7 @@ enum Action {
     Quit,
     /// Move the splash into another root file system, such as the installed system when the initramfs hands over to it
     UpdateRoot { root: PathBuf },
-    /// Take the screen back and show the splash: boot-up, shutdown, reboot, system-upgrade or erasing
+    /// Take the screen back and show the splash: boot-up, shutdown, reboot or erasing
     Show { mode: Mode },
     /// Print whether the splash is showing, handing over, or holding the display between sessions
     Status,
@@ -42,14 +42,10 @@ enum Action {
         #[command(subcommand)]
         notice: Notice,
     },
-    /// Explain why the computer couldn't start and offer what can be done, in place of an emergency or rescue shell
+    /// Explain why the computer couldn't start and offer what can be done, in place of an emergency shell
     Failure,
     /// Fail when the kernel refused a system file because it doesn't match the version that started
     CheckFiles,
-    /// Take the screen back and say Luft is moving to the drive named
-    Moving { drive: Vec<String> },
-    /// Show how far the activity on screen is, in percent
-    Progress { percent: u8 },
     /// Answer password requests on the text console while the splash isn't showing, reading recovery keys however they're spaced
     AskOnConsole,
 }
@@ -106,7 +102,7 @@ fn wait_for_display() -> ExitCode {
 fn main() -> ExitCode {
     let command = match Cli::parse().command {
         Action::LoadDrivers => return load_drivers(),
-        Action::Failure => return failure::run(),
+        Action::Failure => failure::run(),
         Action::CheckFiles => return failure::check_files(),
         Action::AskOnConsole => return console::run(),
         Action::Wait => return wait_for_display(),
@@ -115,8 +111,6 @@ fn main() -> ExitCode {
         Action::UpdateRoot { root } => Command::UpdateRoot(root),
         Action::Show { mode } => Command::Show(mode),
         Action::Status => Command::Status,
-        Action::Moving { drive } => Command::Moving(drive.join(" ")),
-        Action::Progress { percent } => Command::Progress(Some(percent.min(100))),
         Action::Notice {
             notice: Notice::KeyEnrollment { code, again },
         } => Command::KeyEnrollmentNotice(Some(KeyEnrollment { code, again })),

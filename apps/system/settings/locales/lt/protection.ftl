@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Atšaukti
-settings-protection-continue = Tęsti
 settings-protection-close = Uždaryti
 settings-protection-restart = Paleisti iš naujo
 settings-protection-remove = Pašalinti
@@ -51,9 +50,6 @@ settings-security-protections = Apsaugos
 settings-security-protected = Jūsų įrenginys apsaugotas
 settings-security-could-be-safer = Jūsų įrenginys galėtų būti saugesnis
 settings-security-not-encrypted-description = Jo diskas nešifruotas, todėl bet kas, jį išėmęs, gali skaityti jūsų failus.
-settings-security-starts-differently-description = Jei pakeitėte šio kompiuterio Secure Boot nustatymus, patvirtinkite tai, kad diskas vėl būtų atrakinamas savaime.
-settings-security-needed-recovery-key = Diskui prireikė atkūrimo rakto
-settings-security-needed-recovery-key-description = Susiekite saugos lustą iš naujo, kad diskas būtų atrakinamas savaime.
 settings-security-firmware-ready-description = Skiltyje Naujinimai laukia jūsų aparatinės įrangos programinės aparatinės įrangos naujinimai.
 settings-security-encrypted-secure-boot = Jūsų diskas šifruotas, o Secure Boot tikrina, kaip jis paleidžiamas.
 settings-security-encrypted = Jūsų diskas šifruotas.
@@ -136,45 +132,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Šiame kompiuteryje šios apsaugos neprieinamos:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Įrenginio šifravimas
 settings-encryption-not-encrypted = Išjungta
-settings-encryption-not-encrypted-reinstall = Išjungta, o šį kompiuterį galima užšifruoti tik iš naujo įdiegus Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Įjungti
-settings-encryption-after-restart = Šifravimas prasidės iš naujo paleidus
-settings-encryption-encrypting = Šifruojama, atlikta { $percent }
-settings-encryption-encrypting-paused = Šifravimas pristabdytas ties { $percent }, kol kompiuteris bus prijungtas prie maitinimo
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nešifruoti
-settings-encryption-turn-on-title = Užšifruoti šį kompiuterį
-settings-encryption-turn-on-blocked = Šio kompiuterio dabar neįmanoma užšifruoti
-settings-encryption-turn-on-description = Jūsų failai lieka ten, kur yra.
-settings-encryption-check-in-place = Luft gali užšifruoti savo skaidinį ten, kur jis yra.
-settings-encryption-check-not-in-place = Luft skaidinio negalima užšifruoti ten, kur jis yra. Įdiekite Luft iš naujo, kad jį užšifruotumėte.
-settings-encryption-check-plugged-in = Kompiuteris prijungtas prie maitinimo.
-settings-encryption-check-on-battery = Prijunkite kompiuterį prie maitinimo. Šifravimas trunka kurį laiką, o viduryje energija neturėtų pasibaigti.
-settings-encryption-save-key-title = Išsaugokite atkūrimo raktą
-settings-encryption-save-key-description = Laikykite jį kitur, ne šiame kompiuteryje.
-settings-encryption-unlock-title = Kaip atrakinama
-settings-encryption-unlock-chip = Saugos lustas atrakina diską savaime, kai paleidžiamas kompiuteris, jei niekas nepakeičia jo paleidimo būdo.
-settings-encryption-unlock-passphrase = Pasirinkite slaptafrazę, kurią įvesite kaskart paleidžiant kompiuterį.
-settings-encryption-ready-title = Paruošta šifruoti
-settings-encryption-summary-room = Luft dabar atlaisvina vietos savo skaidinyje, o šifravimas prasidės iš naujo paleidus.
-settings-encryption-summary-background = Vėliau šifruoja fone, kol naudojatės kompiuteriu. Laikykite jį prijungtą prie maitinimo. Pertrauka šifravimą tik pristabdo.
-settings-encryption-summary-chip = Kol nebaigta, saugos lustas saugo atkūrimo raktą, todėl paleidžiant iš naujo nieko neprašoma.
-settings-encryption-summary-recovery-key = Kol nebaigta, paleidžiant prašoma atkūrimo rakto, o ne jūsų slaptafrazės.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Užšifruoti
-settings-encryption-making-room = Atlaisvinama vietos
-settings-encryption-unlocks-chip-pin = Atrakinamas saugos lustu ir jūsų PIN kodu
-settings-encryption-unlocks-chip = Atrakinamas savaime saugos lustu
-settings-encryption-unlocks-passphrase = Paleidžiant prašoma jūsų slaptafrazės
-settings-encryption-unlocks-security-key = Paleidžiant atrakinamas jūsų saugos raktu
-settings-encryption-unlocks-recovery-key = Paleidžiant prašoma jūsų atkūrimo rakto
+settings-encryption-starts-differently = Šis kompiuteris dabar paleidžiamas kitaip
 
 ## Device encryption: other drives
 
@@ -190,80 +152,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] { $count } šifruoto disko atrakinama kartu su šiuo kompiuteriu
    *[other] { $count } šifruotų diskų atrakinama kartu su šiuo kompiuteriu
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Šis kompiuteris dabar paleidžiamas kitaip
-settings-encryption-starts-differently-description = Pasikeitė jo Secure Boot nustatymai, todėl diskas paprašė atkūrimo rakto. Jei pakeitimą atlikote jūs, patvirtinkite jį, kad diskas vėl būtų atrakinamas savaime
-settings-encryption-confirm = Patvirtinti
-settings-encryption-asked-recovery-key = Diskas paprašė atkūrimo rakto
-settings-encryption-relink-description = Susiekite saugos lustą iš naujo, kad diskas būtų atrakinamas savaime
-settings-encryption-relink = Susieti iš naujo
-settings-encryption-chip-unlock = Atrakinti saugos lustu
-settings-encryption-chip-unlock-on = Kol niekas nepakeičia, kaip šis kompiuteris paleidžiamas
-settings-encryption-chip-unlock-off = Kad paleidžiant nereikėtų įvesti slaptafrazės
-settings-encryption-pin = PIN kodas paleidžiant
-settings-encryption-change = Keisti
-settings-encryption-add-pin-row = Pridėti PIN kodą paleidžiant
-settings-encryption-add-pin-row-description = Diskas lieka užrakintas, net jei kompiuteris paimamas
-settings-encryption-add-pin = Pridėti PIN kodą
-settings-encryption-new-key-description = Jūsų diskas dar neturėjo atkūrimo rakto. Laikykite šį ne šiame kompiuteryje.
-settings-encryption-stop-chip-title = Nebeatrakinti saugos lustu?
-settings-encryption-stop-chip-passphrase = Kompiuteris kaskart paleidžiant prašys jūsų slaptafrazės.
-settings-encryption-stop-chip-recovery-key = Kompiuteris kaskart paleidžiant prašys jūsų atkūrimo rakto, todėl laikykite jį po ranka.
-settings-encryption-stop-chip = Nebeatrakinti
-settings-encryption-remove-pin-title = Pašalinti PIN kodą?
-settings-encryption-remove-pin-description = Paleidžiant kompiuterį diskas vėl bus atrakinamas savaime.
-settings-encryption-remove-pin = Pašalinti PIN kodą
-settings-encryption-unlock-disk-title = Atrakinkite diską
-settings-encryption-unlock-disk-description = Šiam pakeitimui reikia atkūrimo rakto arba slaptafrazės, kurią įvedate paleisdami kompiuterį.
-settings-encryption-unlock-disk-field = Atkūrimo raktas arba slaptafrazė
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Taip pat prašyti PIN kodo
-settings-encryption-chip-setup-description = Jūsų kompiuterio saugos lustas paleidžiant atrakina diską savaime, todėl slaptafrazės įvesti nebereikės.
-settings-encryption-add-pin-title = Pridėti PIN kodą
-settings-encryption-add-pin-description = Jį įvesite kaskart paleisdami kompiuterį. Be jo diskas liks užrakintas, net jei kas nors paims visą kompiuterį.
-settings-encryption-change-pin-title = Keisti PIN kodą
-settings-encryption-change-pin-description = Naująjį PIN kodą įvesite kaskart paleisdami kompiuterį.
-settings-encryption-change-pin = Keisti PIN kodą
-settings-encryption-relink-title = Susieti saugos lustą iš naujo
-settings-encryption-relink-pin-description = Įveskite PIN kodą, kurį norite naudoti paleidžiant.
-settings-encryption-ask-pin-step = Paleidžiant atsiras vienas papildomas veiksmas.
-settings-encryption-pin-field = PIN kodas
-settings-encryption-new-pin-field = Naujas PIN kodas
-settings-encryption-pin-length = Nuo { $min } iki { $max } skaitmenų
-settings-encryption-pin-digits-only = Naudokite tik skaitmenis
-settings-encryption-pin-too-short = { $min ->
-    [one] Naudokite bent { $min } skaitmenį
-    [few] Naudokite bent { $min } skaitmenis
-    [many] Naudokite bent { $min } skaitmens
-   *[other] Naudokite bent { $min } skaitmenų
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Naudokite ne daugiau kaip { $max } skaitmenį
-    [few] Naudokite ne daugiau kaip { $max } skaitmenis
-    [many] Naudokite ne daugiau kaip { $max } skaitmens
-   *[other] Naudokite ne daugiau kaip { $max } skaitmenų
-}
-settings-encryption-pins-differ = PIN kodai nesutampa
-settings-encryption-confirm-field = Patvirtinti
-settings-encryption-type-again = Įveskite dar kartą
-
-## Recovery key
-
-settings-recovery-title = Atkūrimo raktas
-settings-recovery-description = Leidžia patekti į sistemą, jei diskas negali atsirakinti savaime
-settings-recovery-show = Rodyti
-settings-recovery-replace = Pakeisti
-settings-recovery-replace-title = Pakeisti atkūrimo raktą?
-settings-recovery-replace-description = Dabartinis raktas nustos veikti, o jūs gausite naują, kurį reikės įrašyti.
-settings-recovery-replace-key = Pakeisti raktą
-settings-recovery-shown-title = Jūsų atkūrimo raktas
-settings-recovery-shown-description = Įveskite jį, jei kompiuteris paleidžiant kada nors paprašys atkūrimo rakto. Kopiją laikykite ne šiame kompiuteryje.
-settings-recovery-fresh-title = Įrašykite naująjį atkūrimo raktą
-settings-recovery-fresh-description = Ankstesnis raktas nebeveikia. Šį laikykite popieriuje arba slaptažodžių tvarkytuvėje.
 
 ## Passwords and keys (the keyring)
 

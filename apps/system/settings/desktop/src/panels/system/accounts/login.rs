@@ -43,7 +43,6 @@ pub struct LoginScreen {
     show_users: bool,
     hidden_users: Vec<String>,
     default_session: String,
-    automatic_login: String,
     sessions: Vec<LoginSession>,
 }
 
@@ -60,11 +59,6 @@ struct HiddenUsers {
 #[derive(Deserialize, Type)]
 struct DefaultSession {
     session: String,
-}
-
-#[derive(Deserialize, Type)]
-struct AutomaticLogin {
-    user: String,
 }
 
 fn explain(error: zbus::Error) -> String {
@@ -110,7 +104,6 @@ pub async fn read() -> Result<Option<LoginScreen>, String> {
         show_users: take(&mut properties, "ShowUsers")?,
         hidden_users: take(&mut properties, "HiddenUsers")?,
         default_session: take(&mut properties, "DefaultSession")?,
-        automatic_login: take(&mut properties, "AutomaticLogin")?,
         sessions: sessions
             .into_iter()
             .map(|(id, name)| LoginSession { id, name })
@@ -200,9 +193,5 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async(
             "login_set_default_session",
             |DefaultSession { session }| async move { change("SetDefaultSession", &session).await },
-        )
-        .command_async(
-            "login_set_automatic_login",
-            |AutomaticLogin { user }| async move { change("SetAutomaticLogin", &user).await },
         )
 }

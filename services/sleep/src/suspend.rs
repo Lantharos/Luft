@@ -14,6 +14,8 @@ use crate::battery;
 use crate::plan::{Plan, Step, woken_by_alarm};
 
 const SYSTEMD_SLEEP: &str = "/usr/lib/systemd/systemd-sleep";
+const FREEZE_SESSIONS: &str = "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS";
+const SESSIONS: &str = "user.slice";
 const LIDS: &str = "/proc/acpi/button/lid";
 const POWER_OFF: &str = "luft-sleep-power-off.service";
 const DRAIN: &str = "/var/lib/luft-sleep/drain";
@@ -61,8 +63,25 @@ fn remember_drain(plan: &Plan) {
     }
 }
 
+/// Keeps everyone's session still between the checks too, until the unit thaws them as it stops.
+fn freeze_sessions() -> anyhow::Result<()> {
+    if std::env::var_os(FREEZE_SESSIONS).is_some() {
+        return Ok(());
+    }
+    let status = Command::new("/usr/bin/systemctl")
+        .args(["freeze", SESSIONS])
+        .status()?;
+    if !status.success() {
+        eprintln!("The sessions couldn't be frozen ({status})");
+    }
+    Ok(())
+}
+
 fn sleep() -> anyhow::Result<()> {
-    let status = Command::new(SYSTEMD_SLEEP).arg("suspend").status()?;
+    let status = Command::new(SYSTEMD_SLEEP)
+        .arg("suspend")
+        .env(FREEZE_SESSIONS, "0")
+        .status()?;
     if !status.success() {
         bail!("The computer couldn't sleep ({status})");
     }
@@ -86,6 +105,7 @@ pub fn run() -> anyhow::Result<()> {
     let alarm = Alarm::new().context("Couldn't set a wake-up alarm")?;
     let closed_lid = lid_closed() == Some(true);
     let (mut plan, mut wait) = Plan::start(boot_time(), reading, remembered_drain());
+    freeze_sessions()?;
     loop {
         let due = boot_time() + wait;
         alarm.ring_in(wait)?;

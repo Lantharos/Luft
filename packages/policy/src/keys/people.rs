@@ -12,7 +12,6 @@ pub struct OrganizationPolicy {
 pub struct AccountsPolicy {
     pub add: bool,
     pub administrators: bool,
-    pub automatic_sign_in: bool,
 }
 
 impl Default for AccountsPolicy {
@@ -20,7 +19,6 @@ impl Default for AccountsPolicy {
         Self {
             add: true,
             administrators: true,
-            automatic_sign_in: true,
         }
     }
 }

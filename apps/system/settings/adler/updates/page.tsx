@@ -15,6 +15,7 @@ import {
   Sections,
   t,
 } from "@luft/kontur";
+import type { Navigation } from "../pages";
 import type { Release } from "../shared/types";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
@@ -77,7 +78,7 @@ function GoBack({ version }: { version: string | null }) {
   );
 }
 
-function Overview({ data }: { data: Image }) {
+function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
   const { status, available, policy, channel, managed } = data;
   const release = status.returning ?? status.staged ?? available ?? status.current;
   const { os, preview } = computer();
@@ -102,7 +103,7 @@ function Overview({ data }: { data: Image }) {
           <view class="text-body text-muted text-center">
             {() => [installed, detail(data)].filter(Boolean).join(" · ")}
           </view>
-          <UpdateAction data={data} />
+          <UpdateAction data={data} open={open} />
         </view>
         {!!release.notes?.length && (
           <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
@@ -159,13 +160,13 @@ function FirmwareUpdates({ items }: { items: Firmware[] }) {
   );
 }
 
-export function Updates() {
+export function Updates({ open }: Navigation) {
   return (
     <Sections>
       {() => {
         const data = image();
         if (data === undefined) return <Loading label={t("settings-page-updates")} />;
-        return data ? <Overview data={data} /> : <Empty icon="download" title={t("settings-updates-unavailable")} />;
+        return data ? <Overview data={data} open={open} /> : <Empty icon="download" title={t("settings-updates-unavailable")} />;
       }}
       {() => !!devices()?.length && <FirmwareUpdates items={devices()!} />}
     </Sections>

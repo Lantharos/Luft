@@ -59,7 +59,7 @@ fn add(
                 user,
                 provision::Sponsor::Existing(&access),
                 phrase,
-                Some(password),
+                password,
             )
         });
     if result.is_err()

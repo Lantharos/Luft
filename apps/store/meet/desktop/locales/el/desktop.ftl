@@ -38,10 +38,6 @@ check-space-erase-drive = Υπάρχει χώρος γι’ αυτό στο { $d
 check-space-short = Δεν υπάρχει αρκετός ελεύθερος χώρος
 check-space-short-windows = Το Luft χρειάζεται περίπου { $needed } GB που μπορούν να διαθέσουν τα Windows. Ελευθερώστε { $missing } GB στα Windows, για παράδειγμα με την Εκκαθάριση δίσκου, και ελέγξτε ξανά.
 check-space-short-linux = Το Luft χρειάζεται περίπου { $needed } GB για να ξεκινήσει. Ελευθερώστε { $missing } GB και ελέγξτε ξανά.
-check-system-replaceable = Το Luft μπορεί να πάρει τη θέση του και να κρατήσει τα αρχεία, τον λογαριασμό και τις ρυθμίσεις σας.
-check-system-single = Τα αρχεία σας μοιράζονται ένα διαμέρισμα με το σύστημα, οπότε η αντικατάστασή του με διατήρηση των αρχείων δεν υποστηρίζεται ακόμη. Η δοκιμή και η εγκατάσταση του Luft λειτουργούν.
-check-system-encrypted = Είναι κρυπτογραφημένο, οπότε η αντικατάστασή του με διατήρηση των αρχείων σας δεν υποστηρίζεται ακόμη.
-check-system-unknown = Ο δίσκος του είναι οργανωμένος με τρόπο που το Luft δεν μπορεί ακόμη να αντικαταστήσει κρατώντας τα αρχεία σας.
 check-encryption-off = Τα Windows δεν είναι κρυπτογραφημένα
 check-encryption-off-detail = Η Εγκατάσταση Luft μπορεί να διαβάσει τις ρυθμίσεις τους και τις συσκευές Bluetooth σας.
 check-encryption-on = Τα Windows είναι κρυπτογραφημένα με BitLocker
@@ -196,9 +192,6 @@ drive-folder-not-startable = Δεν είναι δυνατή η εκκίνηση 
 ## Errors while changing Luft once it's installed
 
 luft-gone = Το Luft δεν υπάρχει πια σε αυτό το PC
-luft-not-resizable = Το μέγεθος του Luft δεν μπορεί να αλλάξει από τα Windows αυτήν τη στιγμή
-luft-size-not-allowed = Το Luft δεν μπορεί να έχει αυτό το μέγεθος
-luft-space-promised = Αυτός ο χώρος είναι δεσμευμένος για το Luft. Ακυρώστε πρώτα την αλλαγή.
 luft-no-start-entry = Η καταχώριση εκκίνησης του Luft δεν βρέθηκε
 
 ## Errors while getting Luft

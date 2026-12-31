@@ -77,7 +77,7 @@ When you [build your own Luft](/organizations/your-own-luft/), put `enrollment.t
 
 ## Changing the policy
 
-Edit `policy.toml`, run `luft org sign` again and put the new `enrollment.toml` at your address. Computers fetch it every three hours or so and whenever they connect to a network, and take it only when your key signed it and it's newer than theirs: every file has a serial, the time it was signed, and a computer never goes back to an older one. A file that isn't signed, was changed after signing or was signed by another key is refused, so whoever controls your web server, or the network in between, can't change your policy.
+Edit `policy.toml`, run `luft org sign` again and put the new `enrollment.toml` at your address. Computers fetch it every three hours or so and whenever they connect to a network, and take it only when your key signed it and it's newer than theirs: every file has a serial, the time it was signed, and a computer never goes back to an older one. A file that isn't signed, was changed after signing or was signed by another key is refused, so whoever controls your web server, or the network in between, can't change your policy. A file with a key the computer's Luft doesn't know is refused too, and the computer keeps the policy it has. When an update to Luft drops a key your policy uses, computers that joined leave that key out and follow the rest.
 
 ## Letting a computer go
 

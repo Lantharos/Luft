@@ -62,14 +62,7 @@ fn handle(context: &Context, call: Call) -> Result<Value, String> {
             replace,
         } => serde_json::to_value(stick::add_to_ventoy(context, &stick, &image, replace)?),
         Call::Luft => serde_json::to_value(None::<()>),
-        Call::Pack(_)
-        | Call::Tidy
-        | Call::LuftRange
-        | Call::ResizeLuft(_)
-        | Call::CancelResize
-        | Call::GiveWindows
-        | Call::StartLuft
-        | Call::RemoveLuft => {
+        Call::Pack(_) | Call::Tidy | Call::GiveWindows | Call::StartLuft | Call::RemoveLuft => {
             return Err("Meet Luft doesn't do that on Linux.".to_owned());
         }
     };

@@ -7,6 +7,7 @@
 	import { ago, bytes, Spinner } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Release } from '#lib/bindings.js';
+	import { app } from '#lib/state/app.svelte.js';
 	import { updates } from '#lib/state/updates.svelte.js';
 	import { building } from '../updates/activity';
 	import { headline, named, subline } from '../updates/headline';
@@ -21,6 +22,7 @@
 	let system = $derived(overview?.system ?? null);
 	let busy = $derived(activity.running !== null);
 	let next = $derived(system && !system.switching ? (system.available ?? system.staged) : null);
+	let needsKey = $derived(next !== null && next === system?.available && system.available.needsKey);
 	let ready = $derived(next !== null && next === system?.staged);
 	let moving = $derived(activity.running === 'download' || activity.running === 'switch' || activity.running === 'rollback' || activity.running === 'channel');
 	let Icon = $derived(system?.returning ? RotateCcw : ready || system?.switching ? RefreshCw : next ? Download : Check);
@@ -28,6 +30,7 @@
 	let detail = $derived.by(() => {
 		const status = subline(overview, activity, failure);
 		if (status || !next || ready) return status;
+		if (needsKey) return t('settings-updates-needs-key');
 		const released = next.released ? t('settings-updates-released', { when: ago(next.released) }) : null;
 		const size = system?.available?.size ? t('settings-updates-download-size', { size: bytes(system.available.size) }) : null;
 		return [size, released].filter(Boolean).join(' · ');
@@ -64,6 +67,8 @@
 			{#if !building(activity)}
 				<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
 			{/if}
+		{:else if needsKey}
+			<button type="button" class="button primary" onclick={() => app.open('security/secure-boot')}>{t('settings-updates-add-key')}</button>
 		{:else if next}
 			<button type="button" class="button primary" disabled={busy} onclick={() => attempt(commands.updatesDownload)}>{t('settings-updates-download')}</button>
 		{:else}

@@ -30,7 +30,7 @@ impl From<anyhow::Error> for Error {
         {
             return Self::not_authorized();
         }
-        Self::Failed(error.to_string())
+        Self::Failed(format!("{error:#}"))
     }
 }
 

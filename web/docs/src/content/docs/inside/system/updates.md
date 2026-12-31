@@ -46,9 +46,15 @@ Every image carries its version in its configuration, which the image's signatur
 
 ### Storage compatibility
 
-The image label `com.lantharos.storage-layouts` lists the layouts a version can boot. An image that supports both the original system partition and separate encrypted homes lists `system account-v2`. Older images without this label can boot the original layout only.
+Every image says in its `com.lantharos.storage-layouts` label how it expects the drive to be laid out, `account-v2` for the public system partition with [everyone's encrypted storage](/inside/security/encrypting/#account-volumes) after it. The updater refuses an image without it, whether it's offered, staged by bootc or kept from before.
 
-The updater checks the offered image, the signed deployment staged by bootc and the version kept for rollback. On a machine with encrypted homes it refuses to select a deployment without `account-v2`. Before switching to a kept deployment, it also compares local users, password records and group memberships. A rollback that restores a previous password could otherwise leave the encrypted home inaccessible. This check applies to updates through Luft. Direct bootc commands and firmware boot entries are outside the updater.
+`/etc/passwd`, `/etc/shadow` and `/etc/group` belong to each version, so before going back the updater also compares people, passwords and groups with the version it would start, and refuses when they differ. Otherwise an old password could come back that no longer opens someone's home. Direct bootc commands and the boot menu are outside the updater.
+
+### Secure Boot keys
+
+Every image names the certificates its files are signed with, by their SHA-256: SushiBoot's in the `com.lantharos.boot-menu-keys` label, which `os/image/build.sh` sets, and the startup image's in `com.lantharos.startup-keys`, which `os/image/seal.sh` sets as it signs it. An organization's own image keeps Luft's first label and gets its own second one.
+
+While Secure Boot is on, the updater asks `trustctl secure-boot starts` whether shim trusts at least one key from each label, and refuses an image it doesn't, whether it's offered, staged or kept from before. That's how a computer that never [added Luft's new key](/inside/system/boot/#moving-to-a-new-key) stays on a version it can start. Settings asks the same question about the version it offers, and opens its Secure Boot page instead of downloading.
 
 ### The schedule
 

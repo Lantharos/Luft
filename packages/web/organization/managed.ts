@@ -68,8 +68,7 @@ export function describe(t: Translate, longDuration: (seconds: number) => string
 			...(developer.tools == null ? [] : [t(developer.tools ? 'organization-managed-developer-on' : 'organization-managed-developer-off')]),
 			...when(!extensions.unreviewed, 'organization-managed-unreviewed-extensions'),
 			...when(encryption['trusted-startup-required'], 'organization-managed-trusted-startup'),
-			...when(encryption['recovery-key-required'] && !encryption['trusted-startup-required'], 'organization-managed-recovery-key'),
-			...when(encryption.required && !encryption['recovery-key-required'] && !encryption['trusted-startup-required'], 'organization-managed-encryption')
+			...when(encryption['recovery-key-required'] && !encryption['trusted-startup-required'], 'organization-managed-recovery-key')
 		];
 	}
 
@@ -79,7 +78,6 @@ export function describe(t: Translate, longDuration: (seconds: number) => string
 			...when(!firewall['public-access'], 'organization-managed-public-access'),
 			...when(!firewall['open-ports'], 'organization-managed-open-ports'),
 			...when(!accounts.add || !accounts.administrators, 'organization-managed-accounts'),
-			...when(!accounts['automatic-sign-in'], 'organization-managed-automatic-sign-in'),
 			...when(!remote.allowed, 'organization-managed-remote-login-off'),
 			...when(remote.allowed && !remote.passwords, 'organization-managed-remote-login-keys'),
 			...(nearby['visible-to'] ? [t(NEARBY[nearby['visible-to']])] : []),

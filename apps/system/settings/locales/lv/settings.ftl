@@ -23,4 +23,3 @@ settings-more-show = { $count ->
 settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Stunda
 settings-time-picker-minute = Minūte
-

@@ -1,10 +1,11 @@
 mod details;
 mod esp;
 mod found;
-mod luks;
 mod remove;
-mod request;
-mod resize;
+mod space;
+mod start;
 
+pub use details::details;
 pub use remove::remove;
-pub use resize::{cancel, details, give_windows, range, resize, start};
+pub use space::give_windows;
+pub use start::start;

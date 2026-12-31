@@ -101,9 +101,6 @@ settings-login-signing-in = Prijava
 settings-login-session = Privzeta seja
 settings-login-session-description = Uporabi se, razen če kdo izbere drugo
 settings-login-session-automatic = Samodejno
-settings-login-automatic = Samodejna prijava
-settings-login-automatic-description = Ob zagonu se prijavi brez gesla
-settings-login-automatic-off = Izklopljeno
 
 ## Updates
 
@@ -181,7 +178,6 @@ settings-about-memory = Pomnilnik
 settings-about-storage = Shramba
 settings-about-manage-drives = Upravljanje diskov
 settings-about-mount-internal = Priklopi notranje diske ob prijavi
-settings-about-old-system = Ohranjen, ko ga je zamenjal Luft · { $size }
 settings-about-other-system = Odstranite ga in njegov prostor ({ $size }) dodelite sistemu Luft
 settings-about-remove = Odstrani
 settings-about-software = Programska oprema

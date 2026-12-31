@@ -31,7 +31,6 @@ export const commands = {
 		target: Target,
 		variant: string,
 		windows?: WindowsChoices,
-		encryption?: Encryption | null,
 		forSomeoneElse?: boolean,
 		/**  An organization's enrollment file the new system joins. */
 		organization?: string | null,
@@ -213,7 +212,6 @@ export type Account = {
 export type AccountsPolicy = {
 	add: boolean,
 	administrators: boolean,
-	"automatic-sign-in": boolean,
 };
 
 export type Airplane = {
@@ -323,6 +321,8 @@ export type Drive = {
 	esp: Space | null,
 	startupSpace: number,
 	windows: WindowsVolume | null,
+	/**  The names of the Linux systems installed on it. */
+	linux: string[],
 	free: Space[],
 	meet: boolean,
 };
@@ -333,13 +333,7 @@ export type DriveKind = "nvme" | "ssd" | "hdd" | "usb" | "card" | "optical" | "i
 
 export type EapMethod = "peap" | "ttls" | "tls";
 
-export type Encryption = {
-	recoveryKey: string,
-	passphrase?: string,
-};
-
 export type EncryptionPolicy = {
-	required: boolean,
 	"recovery-key-required": boolean,
 	"trusted-startup-required": boolean,
 };
@@ -466,7 +460,7 @@ export type InstallerState = {
 	release: Release,
 };
 
-export type Intent = "try" | "install" | "replace";
+export type Intent = "try" | "install";
 
 export type Ip = {
 	method: string,
@@ -527,29 +521,9 @@ export type Known = {
 	managed: boolean,
 };
 
-export type Layout = "subvolumes" | "separateHome" | "single" | "encrypted" | "unknown";
-
 export type Lines = "none" | "lines" | "scanlines";
 
 export type Link = "connected" | "connecting" | "disconnected" | "unplugged";
-
-export type LinuxSystem = {
-	id: string,
-	name: string,
-	drive: string,
-	layout: Layout,
-	/**  How much space Luft gets by replacing it. */
-	room: number,
-	blocked: SystemBlock | null,
-	owner: Owner | null,
-	accounts: number,
-	hostname: string | null,
-	networks: number,
-	drives: string[],
-	packages: number,
-	keepsOld: boolean,
-	startup: StartupPartition | null,
-};
 
 export type Locale = {
 	languages: string[],
@@ -646,12 +620,6 @@ export type OpenPort = {
 
 export type OrganizationPolicy = {
 	name: string | null,
-};
-
-export type Owner = {
-	name: string,
-	fullName: string,
-	password: boolean,
 };
 
 export type Palette = {
@@ -840,8 +808,6 @@ export type Space = {
 
 export type Stage = "idle" | "preparing" | "copying" | "waiting" | "configuring" | "finished" | "failed";
 
-export type StartupPartition = "esp" | "boot";
-
 /**
  *  What a plugged-in stick holds: an organization's enrollment file, or one that can't be
  *  used, and why.
@@ -854,17 +820,8 @@ export type Survey = {
 	drives: Drive[],
 	hints: Hints,
 	smallestSystem: number,
-	/**  What replacing a Linux system needs, in bytes, to hold Luft and the version after it. */
-	smallestRoot: number,
 	meet: MeetSurvey | null,
-	systems: LinuxSystem[],
 };
-
-export type SystemBlock = "layout" | "read-only" | "startup" | "no-account" | 
-/**  Too little is free beside the system, which stays. */
-"full" | 
-/**  The system's partition, which Luft takes, is too small. */
-"too-small" | "running";
 
 export type SystemUpdatesPolicy = {
 	schedule: UpdateSchedule | null,
@@ -875,7 +832,7 @@ export type SystemUpdatesPolicy = {
 
 export type TakenOut = "lock" | "sign-out";
 
-export type Target = { kind: "whole"; drive: string } | { kind: "alongside"; drive: string; size: number } | { kind: "free"; drive: string; offset: number } | { kind: "replace"; system: string };
+export type Target = { kind: "whole"; drive: string } | { kind: "alongside"; drive: string; size: number } | { kind: "free"; drive: string; offset: number };
 
 /**  A time of day as `HH:MM` on the 24-hour clock. */
 export type TimeOfDay = string;
@@ -884,8 +841,6 @@ export type TrustState = {
 	secureBoot: SecureBoot,
 	key: SigningKey,
 	keyAvailable: boolean,
-	tpm: boolean,
-	sealed: boolean,
 };
 
 export type Typography = {

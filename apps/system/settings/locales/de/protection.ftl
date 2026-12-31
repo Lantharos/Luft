@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Abbrechen
-settings-protection-continue = Weiter
 settings-protection-close = Schließen
 settings-protection-restart = Neu starten
 settings-protection-remove = Entfernen
@@ -51,9 +50,6 @@ settings-security-protections = Schutzfunktionen
 settings-security-protected = Dein Gerät ist geschützt
 settings-security-could-be-safer = Dein Gerät könnte sicherer sein
 settings-security-not-encrypted-description = Sein Datenträger ist nicht verschlüsselt, daher kann jeder, der ihn ausbaut, deine Dateien lesen.
-settings-security-starts-differently-description = Wenn du die Secure-Boot-Einstellungen geändert hast, bestätige das, damit sich der Datenträger wieder von selbst entsperrt.
-settings-security-needed-recovery-key = Dein Datenträger brauchte seinen Wiederherstellungsschlüssel
-settings-security-needed-recovery-key-description = Verknüpf den Sicherheitschip erneut, damit er sich von selbst entsperrt.
 settings-security-firmware-ready-description = Firmware-Updates für deine Hardware liegen unter „Updates“ bereit.
 settings-security-encrypted-secure-boot = Dein Datenträger ist verschlüsselt und Secure Boot prüft, wie er startet.
 settings-security-encrypted = Dein Datenträger ist verschlüsselt.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Diese sind auf diesem Computer nicht verfügbar:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Geräteverschlüsselung
 settings-encryption-not-encrypted = Aus
-settings-encryption-not-encrypted-reinstall = Aus, und dieser Computer lässt sich nur durch eine erneute Installation von Luft verschlüsseln
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Einschalten
-settings-encryption-after-restart = Beginnt mit dem Verschlüsseln, wenn du neu startest
-settings-encryption-encrypting = Wird verschlüsselt, { $percent } erledigt
-settings-encryption-encrypting-paused = Wird verschlüsselt, bei { $percent } angehalten, bis der Computer angeschlossen ist
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nicht verschlüsseln
-settings-encryption-turn-on-title = Diesen Computer verschlüsseln
-settings-encryption-turn-on-blocked = Dieser Computer lässt sich gerade nicht verschlüsseln
-settings-encryption-turn-on-description = Deine Dateien bleiben, wo sie sind.
-settings-encryption-check-in-place = Luft kann seine Partition an Ort und Stelle verschlüsseln.
-settings-encryption-check-not-in-place = Die Partition von Luft lässt sich nicht an Ort und Stelle verschlüsseln. Installiere Luft erneut, um sie zu verschlüsseln.
-settings-encryption-check-plugged-in = Der Computer ist angeschlossen.
-settings-encryption-check-on-battery = Schließe den Computer an. Das Verschlüsseln dauert eine Weile, und der Strom sollte nicht mittendrin ausgehen.
-settings-encryption-save-key-title = Wiederherstellungsschlüssel speichern
-settings-encryption-save-key-description = Bewahre ihn an einem anderen Ort als diesem Computer auf.
-settings-encryption-unlock-title = So wird entsperrt
-settings-encryption-unlock-chip = Der Sicherheitschip entsperrt den Datenträger beim Start des Computers von selbst, solange sich nichts daran ändert, wie er startet.
-settings-encryption-unlock-passphrase = Wähle eine Passphrase, die du bei jedem Start des Computers eingibst.
-settings-encryption-ready-title = Bereit zum Verschlüsseln
-settings-encryption-summary-room = Luft schafft jetzt Platz auf seiner Partition und beginnt beim Neustart mit dem Verschlüsseln.
-settings-encryption-summary-background = Danach verschlüsselt es im Hintergrund, während du den Computer benutzt. Lass ihn angeschlossen. Eine Unterbrechung hält es nur an.
-settings-encryption-summary-chip = Bis es fertig ist, verwahrt der Sicherheitschip den Wiederherstellungsschlüssel, sodass beim Neustart nichts abgefragt wird.
-settings-encryption-summary-recovery-key = Bis es fertig ist, wird beim Start der Wiederherstellungsschlüssel statt deiner Passphrase abgefragt.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Verschlüsseln
-settings-encryption-making-room = Platz wird geschaffen
-settings-encryption-unlocks-chip-pin = Entsperrt mit dem Sicherheitschip und deiner PIN
-settings-encryption-unlocks-chip = Entsperrt von selbst mit dem Sicherheitschip
-settings-encryption-unlocks-passphrase = Fragt beim Start nach deiner Passphrase
-settings-encryption-unlocks-security-key = Entsperrt beim Start mit deinem Sicherheitsschlüssel
-settings-encryption-unlocks-recovery-key = Fragt beim Start nach deinem Wiederherstellungsschlüssel
+settings-encryption-starts-differently = Dieser Computer startet jetzt anders
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } verschlüsseltes Laufwerk entsperrt sich mit diesem Computer
    *[other] { $count } verschlüsselte Laufwerke entsperren sich mit diesem Computer
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Dieser Computer startet jetzt anders
-settings-encryption-starts-differently-description = Seine Secure-Boot-Einstellungen haben sich geändert, deshalb hat der Datenträger nach dem Wiederherstellungsschlüssel gefragt. Wenn du das geändert hast, bestätige es, damit er sich wieder von selbst entsperrt
-settings-encryption-confirm = Bestätigen
-settings-encryption-asked-recovery-key = Dein Datenträger hat nach seinem Wiederherstellungsschlüssel gefragt
-settings-encryption-relink-description = Verknüpf den Sicherheitschip erneut, damit er sich von selbst entsperrt
-settings-encryption-relink = Erneut verknüpfen
-settings-encryption-chip-unlock = Mit dem Sicherheitschip entsperren
-settings-encryption-chip-unlock-on = Solange sich nichts daran ändert, wie dieser Computer startet
-settings-encryption-chip-unlock-off = Damit du beim Start keine Passphrase eingeben musst
-settings-encryption-pin = PIN beim Start
-settings-encryption-change = Ändern
-settings-encryption-add-pin-row = PIN beim Start hinzufügen
-settings-encryption-add-pin-row-description = Hält den Datenträger gesperrt, selbst wenn der Computer mitgenommen wird
-settings-encryption-add-pin = PIN hinzufügen
-settings-encryption-new-key-description = Dein Datenträger hatte noch keinen Wiederherstellungsschlüssel. Bewahre diesen nicht auf diesem Computer auf.
-settings-encryption-stop-chip-title = Nicht mehr mit dem Sicherheitschip entsperren?
-settings-encryption-stop-chip-passphrase = Dein Computer fragt dann bei jedem Start nach deiner Passphrase.
-settings-encryption-stop-chip-recovery-key = Dein Computer fragt dann bei jedem Start nach deinem Wiederherstellungsschlüssel, halte ihn also griffbereit.
-settings-encryption-stop-chip = Nicht mehr entsperren
-settings-encryption-remove-pin-title = PIN entfernen?
-settings-encryption-remove-pin-description = Der Datenträger entsperrt sich beim Start des Computers wieder von selbst.
-settings-encryption-remove-pin = PIN entfernen
-settings-encryption-unlock-disk-title = Datenträger entsperren
-settings-encryption-unlock-disk-description = Für diese Änderung brauchst du deinen Wiederherstellungsschlüssel oder die Passphrase, die du beim Start des Computers eingibst.
-settings-encryption-unlock-disk-field = Wiederherstellungsschlüssel oder Passphrase
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Zusätzlich nach einer PIN fragen
-settings-encryption-chip-setup-description = Der Sicherheitschip in deinem Computer entsperrt den Datenträger beim Start von selbst, du musst also vorher keine Passphrase mehr eingeben.
-settings-encryption-add-pin-title = PIN hinzufügen
-settings-encryption-add-pin-description = Du gibst sie bei jedem Start des Computers ein. Ohne sie bleibt der Datenträger gesperrt, selbst wenn jemand den ganzen Computer mitnimmt.
-settings-encryption-change-pin-title = PIN ändern
-settings-encryption-change-pin-description = Du gibst die neue PIN bei jedem Start des Computers ein.
-settings-encryption-change-pin = PIN ändern
-settings-encryption-relink-title = Sicherheitschip erneut verknüpfen
-settings-encryption-relink-pin-description = Gib die PIN ein, die du beim Start verwenden möchtest.
-settings-encryption-ask-pin-step = Fügt beim Start einen Schritt hinzu.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Neue PIN
-settings-encryption-pin-length = { $min } bis { $max } Ziffern
-settings-encryption-pin-digits-only = Nur Ziffern verwenden
-settings-encryption-pin-too-short = { $min ->
-    [one] Mindestens { $min } Ziffer verwenden
-   *[other] Mindestens { $min } Ziffern verwenden
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Höchstens { $max } Ziffer verwenden
-   *[other] Höchstens { $max } Ziffern verwenden
-}
-settings-encryption-pins-differ = Die PINs stimmen nicht überein
-settings-encryption-confirm-field = Bestätigen
-settings-encryption-type-again = Erneut eingeben
-
-## Recovery key
-
-settings-recovery-title = Wiederherstellungsschlüssel
-settings-recovery-description = Bringt dich hinein, wenn sich der Datenträger nicht von selbst entsperren kann
-settings-recovery-show = Anzeigen
-settings-recovery-replace = Ersetzen
-settings-recovery-replace-title = Wiederherstellungsschlüssel ersetzen?
-settings-recovery-replace-description = Dein aktueller Schlüssel funktioniert dann nicht mehr und du bekommst einen neuen zum Speichern.
-settings-recovery-replace-key = Schlüssel ersetzen
-settings-recovery-shown-title = Dein Wiederherstellungsschlüssel
-settings-recovery-shown-description = Gib ihn ein, falls dein Computer beim Start einmal nach einem Wiederherstellungsschlüssel fragt. Bewahre eine Kopie nicht auf diesem Computer auf.
-settings-recovery-fresh-title = Speichere deinen neuen Wiederherstellungsschlüssel
-settings-recovery-fresh-description = Dein bisheriger Schlüssel funktioniert nicht mehr. Bewahre diesen auf Papier oder in einem Passwortmanager auf.
 
 ## Passwords and keys (the keyring)
 

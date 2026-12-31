@@ -1,6 +1,6 @@
 [Unit]
 Description=USB protection
-ConditionKernelCommandLine=!systemd.unit=rescue.target
+ConditionKernelCommandLine=!systemd.unit=sushi-rescue.target
 Before=display-manager.service systemd-user-sessions.service
 StartLimitIntervalSec=0
 

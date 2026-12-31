@@ -1,6 +1,5 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, closeDialogs, Dialog, KeepKey, type Keeping, Labelled, PasswordField, t } from "@luft/kontur";
-import { field } from "../shared/form";
 import { step, task } from "../system/action";
 
 const WORDS = 12;
@@ -45,7 +44,7 @@ function checkWritten(sheet: KeySheet) {
         actions={
           <>
             <Button label={t("settings-key-back")} onClick={back} />
-            <Button primary disabled={() => !ready()} label={t("settings-protection-continue")} onClick={next} />
+            <Button primary disabled={() => !ready()} label={t("ui-dialog-continue")} onClick={next} />
           </>
         }
       >
@@ -121,7 +120,7 @@ export function showKey(sheet: KeySheet) {
               <Button label={t("ui-recovery-key-written")} disabled={job.busy} onClick={() => checkWritten(sheet)} />
             )}
             <Button
-              label={t(sheet.next ? "settings-protection-continue" : "settings-about-done")}
+              label={t(sheet.next ? "ui-dialog-continue" : "settings-about-done")}
               disabled={() => !ready() || job.busy()}
               primary
               onClick={sheet.next ?? closeDialogs}
@@ -142,111 +141,6 @@ export function showKey(sheet: KeySheet) {
           onKeep={save}
           copyable={sheet.copyable !== false}
         />
-        {job.problem}
-      </Dialog>
-    );
-  });
-}
-
-type Outcome<T> = { done: T } | { wrongKey: string };
-
-interface Unlocking {
-  title: string;
-  detail: string;
-  action: string;
-}
-
-/** Changes how the disk unlocks, asking for its key when the change needs one. */
-export function unlock(
-  { title, detail, action }: Unlocking,
-  params: object,
-  done: (key: string | null) => void = closeDialogs,
-) {
-  step(() => {
-    const secret = field("settings-encryption-unlock-disk-field", "", { secret: true });
-    const [needsKey, ask] = createSignal(false);
-    const job = task();
-    const ready = () => !needsKey() || !!secret.raw();
-    const submit = () => {
-      if (!ready()) return;
-      job.run<Outcome<string | null>>({ ...params, unlock: secret.raw() }, (result) => {
-        if ("done" in result) return done(result.done);
-        if (needsKey()) job.fail(result.wrongKey);
-        ask(true);
-        secret.set("");
-      });
-    };
-    return (
-      <Dialog
-        title={t(title)}
-        onClose={job.finish}
-        actions={
-          <>
-            <Button label={t("ui-dialog-cancel")} disabled={job.busy} onClick={job.finish} />
-            <Button primary label={t(action)} busy={job.busy} disabled={() => !ready()} onClick={submit} />
-          </>
-        }
-      >
-        <view class="text-body text-muted">{t(detail)}</view>
-        {() =>
-          needsKey() && (
-            <>
-              <view class="text-body">{t("settings-encryption-unlock-disk-description")}</view>
-              {secret.render(submit, true)}
-            </>
-          )
-        }
-        {job.problem}
-      </Dialog>
-    );
-  });
-}
-
-function keyWorks(older: boolean) {
-  step(() => (
-    <Dialog
-      title={t("settings-recovery-check-title")}
-      onClose={closeDialogs}
-      actions={<Button primary label={t("settings-about-done")} onClick={closeDialogs} />}
-    >
-      <view class="text-body text-muted">
-        {t(older ? "settings-recovery-check-works-older" : "settings-recovery-check-works")}
-      </view>
-    </Dialog>
-  ));
-}
-
-export function checkKey(stored: boolean, older: boolean) {
-  step(() => {
-    const written = field("settings-recovery-check-field", "", { secret: true });
-    const job = task();
-    const ready = () => stored || !!written.get();
-    const submit = () => {
-      const key = written.get();
-      if (!ready()) return;
-      job.run<Outcome<boolean>>({ action: "check", key }, (result) => {
-        if ("wrongKey" in result || !result.done) job.fail(t("settings-recovery-check-fails"));
-        else keyWorks(key ? key.split(/\s+/).length !== WORDS : older);
-      });
-    };
-    return (
-      <Dialog
-        title={t("settings-recovery-check-title")}
-        onClose={job.finish}
-        actions={
-          <Button
-            primary
-            label={t("settings-recovery-check")}
-            disabled={() => !ready()}
-            busy={job.busy}
-            onClick={submit}
-          />
-        }
-      >
-        <view class="text-body text-muted">
-          {t(stored ? "settings-recovery-check-description-stored" : "settings-recovery-check-description")}
-        </view>
-        {written.render(submit, true)}
         {job.problem}
       </Dialog>
     );

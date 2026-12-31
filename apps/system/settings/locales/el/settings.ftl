@@ -22,4 +22,3 @@ settings-more-show = { $count ->
 settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Ώρα
 settings-time-picker-minute = Λεπτό
-

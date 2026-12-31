@@ -1,13 +1,11 @@
-pub(crate) mod actions;
 mod desktop;
 mod drives;
 mod error;
 mod interface;
+mod policy;
 mod properties;
-mod required;
 mod shown;
 pub(crate) mod status;
-mod system_disk;
 mod typed;
 
 use std::sync::Arc;
@@ -38,15 +36,13 @@ async fn serve() -> zbus::Result<()> {
         .build()
         .await?;
     drives::continue_work(&connection).await?;
-    system_disk::continue_work(&connection).await?;
     let trust = connection
         .object_server()
         .interface::<_, Trust>(PATH)
         .await?;
-    required::follow(&trust).await;
     tokio::select! {
         () = idle.wait(IDLE_TIMEOUT) => {}
-        followed = required::keep_following(trust) => {
+        followed = policy::follow(&trust) => {
             if let Err(error) = followed {
                 eprintln!("Stopped following the policy: {error:#}");
             }

@@ -1,4 +1,5 @@
 import { Button, Group, Loading, Meter, openDialog, ConfirmDialog, percent, Row, Spinner, t } from "@luft/kontur";
+import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { busy, detail, fraction, image, pending, run, stoppable, summary, work, type Image } from "./state";
 
@@ -35,16 +36,17 @@ const restart = () =>
     run: () => run("restart"),
   });
 
-const buttons = {
-  restart: { label: "settings-updates-restart", press: restart },
-  download: { label: "settings-updates-download", press: () => run("download") },
-  check: { label: "settings-updates-check", press: () => run("check") },
-};
-
 /** The next thing to do about updates. */
-export function UpdateAction({ data }: { data: Image }) {
+export function UpdateAction({ data, open }: { data: Image; open: Navigation["open"] }) {
   if (computer().preview) return null;
-  const next = pending(data) ? "restart" : data.available ? "download" : "check";
+  const buttons = {
+    restart: { label: "settings-updates-restart", press: restart },
+    download: { label: "settings-updates-download", press: () => run("download") },
+    check: { label: "settings-updates-check", press: () => run("check") },
+    key: { label: "settings-updates-add-key", press: () => open("encryption") },
+  };
+  const { available } = data;
+  const next = pending(data) ? "restart" : available?.needsKey ? "key" : available ? "download" : "check";
   const { label, press } = buttons[next];
   return () => {
     if (stoppable()) return <Button label={t("settings-updates-stop")} onClick={() => run("cancel")} />;
@@ -71,7 +73,7 @@ export function UpdateMeter() {
   return () => fraction() !== null && <Meter label={work() ?? ""} fraction={() => fraction() ?? 0} />;
 }
 
-export function UpdateStatus() {
+export function UpdateStatus({ open }: Pick<Navigation, "open">) {
   return (
     <Group>
       {() => {
@@ -82,7 +84,7 @@ export function UpdateStatus() {
           <>
             {() => (
               <Row icon={statusIcon(data)} label={work() ?? summary(data)} detail={detail(data)}>
-                <UpdateAction data={data} />
+                <UpdateAction data={data} open={open} />
               </Row>
             )}
             {() =>

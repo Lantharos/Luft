@@ -16,8 +16,6 @@ installer-write-failed = Nu s-a putut scrie { $path }
 
 installer-drive-gone = Unitatea nu mai este conectată.
 installer-drive-unusable = Luft nu poate fi instalat pe această unitate.
-installer-system-gone = Sistemul nu mai există.
-installer-system-unreplaceable = Luft nu poate înlocui încă { $system }.
 installer-drive-running = Luft pornește chiar acum de pe această unitate, așa că ea nu poate fi ștearsă.
 installer-windows-unshrinkable = Windows de pe această unitate nu poate fi micșorat.
 installer-size-wont-fit = Această dimensiune nu încape lângă Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Noul sistem nu cunoaște fusul orar { $zone }.
 installer-esp-partition-failed = Partiția de sistem EFI nu a putut fi creată
 installer-startup-partition-failed = Partiția pentru fișierele de pornire ale sistemului Luft nu a putut fi creată
 installer-root-partition-failed = Partiția pentru Luft nu a putut fi creată
-installer-encryption-failed = Partiția pentru Luft nu a putut fi criptată
 installer-shrink-failed = Windows nu a putut fi micșorat
 installer-no-esp = Unitatea nu are o partiție de sistem EFI
 installer-no-root = Nu a fost creată nicio partiție pentru Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Implementarea noului sistem nu are nume
 installer-deployment-unopened = Noul sistem nu a putut fi deschis
 installer-boot-menu-failed = Meniul de pornire Luft nu a putut fi pus pe partiția de sistem EFI
 installer-key-queue-failed = Cheia Secure Boot a sistemului Luft nu a putut fi programată pentru următoarea repornire
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft nu poate fi criptat când păstrează lângă el fișierele sistemului vechi.
-installer-leftovers-failed = Resturile unei încercări anterioare nu au putut fi șterse
-installer-default-failed = Luft nu a putut fi setat ca sistemul care pornește
-installer-relabel-failed = Fișierele nu au putut fi etichetate pentru Luft
-installer-set-aside-failed = Vechiul sistem nu a putut fi pus deoparte
 
 ## Things packed with Meet Luft
 

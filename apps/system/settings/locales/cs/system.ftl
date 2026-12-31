@@ -101,9 +101,6 @@ settings-login-signing-in = Přihlašování
 settings-login-session = Výchozí relace
 settings-login-session-description = Použije se, pokud někdo nezvolí jinou
 settings-login-session-automatic = Automaticky
-settings-login-automatic = Automatické přihlášení
-settings-login-automatic-description = Při spuštění přihlásí bez hesla
-settings-login-automatic-off = Vypnuto
 
 ## Updates
 
@@ -181,7 +178,6 @@ settings-about-memory = Paměť
 settings-about-storage = Úložiště
 settings-about-manage-drives = Spravovat jednotky
 settings-about-mount-internal = Připojit interní jednotky po přihlášení
-settings-about-old-system = Ponecháno při nahrazení Luftem · { $size }
 settings-about-other-system = Odebráním uvolníte { $size } pro Luft
 settings-about-remove = Odebrat
 settings-about-software = Software

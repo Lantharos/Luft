@@ -43,7 +43,7 @@ pub(crate) fn recovery_users(header: &luks::Header) -> Result<(Vec<String>, bool
     let count = people.len();
     let mut ready = Vec::new();
     for person in people {
-        if person.has_recovery()? && has_slot(header, &person.id) && !person.pending(PRIVATE)? {
+        if person.has_recovery()? && has_slot(header, &person.id) {
             ready.push(person.user);
         }
     }
@@ -102,7 +102,6 @@ fn eligible(header: &luks::Header, people: &[Account]) -> Result<()> {
         ensure!(
             person.has_recovery()?
                 && !person.changing().try_exists()?
-                && !person.pending(PRIVATE)?
                 && has_slot(header, &person.id),
             "{} needs a verified recovery key",
             person.user

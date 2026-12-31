@@ -71,7 +71,7 @@ mod tests {
     use super::*;
 
     const LUFT: &str = "\
-30 1 0:27 /luft/ostree/deploy/default/var /var rw,relatime - btrfs /dev/nvme0n1p3 rw,subvol=/luft
+30 1 0:27 /state/os/default/var /var rw,relatime - btrfs /dev/nvme0n1p3 rw,subvol=/
 41 30 0:51 /state/os/default/var/lib/bluetooth /var/lib/bluetooth rw,nosuid - btrfs /dev/mapper/luft-machine rw
 42 30 0:58 / /var/home/mara rw,nosuid - btrfs /dev/mapper/luft-home-5f3c rw
 43 30 8:17 / /var/mnt/photos\\040old rw,nosuid - ext4 /dev/sdb1 rw

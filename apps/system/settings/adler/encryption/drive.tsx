@@ -3,33 +3,25 @@ import { colors, materials } from "@luft/kontur";
 
 const { dark, shell } = materials;
 
-function Padlock({ locked }: { locked: () => boolean }) {
-  const metal = () => (locked() ? colors.accent : dark);
+function Padlock({ locked }: { locked: boolean }) {
+  const metal = locked ? colors.accent : dark;
   return (
     <view class="w-10 h-[52px] flex-col items-center justify-end">
       <view
         class="absolute overflow-hidden"
-        style={() => ({ inset: [0, null, null, 7], width: 26, height: 24, y: locked() ? 0 : -7, settle: "snappy" })}
+        style={{ inset: [0, null, null, 7], width: 26, height: 24, y: locked ? 0 : -7 }}
       >
         <view
-          style={() => ({
-            width: 26,
-            height: 40,
-            radius: 13,
-            round: true,
-            borderWidth: 5,
-            borderColor: metal(),
-            settle: "smooth",
-          })}
+          style={{ width: 26, height: 40, radius: 13, round: true, borderWidth: 5, borderColor: metal }}
         />
       </view>
       <view
         class="w-10 h-8 rounded-small items-center justify-center"
-        style={() => ({ background: metal(), settle: "smooth" })}
+        style={{ background: metal }}
       >
         <view
           class="w-1 h-2.5 rounded-full"
-          style={() => ({ background: locked() ? colors.accentText : colors.text })}
+          style={{ background: locked ? colors.accentText : colors.text }}
         />
       </view>
     </view>
@@ -37,14 +29,13 @@ function Padlock({ locked }: { locked: () => boolean }) {
 }
 
 interface DriveProps {
-  locked: () => boolean;
-  progress: () => number;
+  locked: boolean;
   /** What its label says. */
   children: Child;
 }
 
-/** The drive in this computer, its label filling up while it’s being encrypted. */
-export function Drive({ locked, progress, children }: DriveProps) {
+/** The drive in this computer, with a padlock on it. */
+export function Drive({ locked, children }: DriveProps) {
   return (
     <view class="items-stretch gap-3 rounded-row p-3" style={{ ...shell, minHeight: 124 }}>
       <view class="flex-col justify-between w-2.5">
@@ -56,10 +47,6 @@ export function Drive({ locked, progress, children }: DriveProps) {
         <Padlock locked={locked} />
       </view>
       <view class="grow w-0 rounded-small bg-recess overflow-hidden items-center">
-        <view
-          class="absolute left-0 top-0 bottom-0 bg-selected"
-          style={() => ({ width: `${progress() * 100}%`, settle: "smooth" })}
-        />
         {children}
       </view>
       <view class="w-3 flex-col justify-center">

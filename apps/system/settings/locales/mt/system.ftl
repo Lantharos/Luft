@@ -102,9 +102,6 @@ settings-login-signing-in = Dħul
 settings-login-session = Sessjoni default
 settings-login-session-description = Tintuża sakemm ħadd ma jagħżel oħra
 settings-login-session-automatic = Awtomatika
-settings-login-automatic = Dħul awtomatiku
-settings-login-automatic-description = Jidħol mingħajr password meta jistartja
-settings-login-automatic-off = Mitfi
 
 ## Updates
 
@@ -183,7 +180,6 @@ settings-about-memory = Memorja
 settings-about-storage = Ħażna
 settings-about-manage-drives = Immaniġġja d-drajvs
 settings-about-mount-internal = Immonta d-drajvs interni meta tidħol
-settings-about-old-system = Inżammet meta Luft ħa postha · { $size }
 settings-about-other-system = Neħħiha biex tagħti l-{ $size } tagħha lil Luft
 settings-about-remove = Neħħi
 settings-about-software = Softwer

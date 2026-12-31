@@ -1,7 +1,6 @@
 mod handle;
 mod locked;
 mod managed;
-mod migration;
 mod recovery;
 mod service;
 mod storage;
@@ -285,6 +284,21 @@ pub extern "C" fn pam_sm_authenticate(
         return PAM_SERVICE_ERR;
     };
     catch_unwind(AssertUnwindSafe(|| authenticate(&Handle(pamh), mode))).unwrap_or(PAM_SERVICE_ERR)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pam_sm_acct_mgmt(
+    pamh: *mut PamHandle,
+    _: c_int,
+    argc: c_int,
+    argv: *const *const c_char,
+) -> c_int {
+    let account = match mode(argc, argv) {
+        Some(Mode::Storage) => storage::open,
+        Some(Mode::Home) => locked::home,
+        _ => return PAM_SERVICE_ERR,
+    };
+    catch_unwind(AssertUnwindSafe(|| account(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)
 }
 
 #[unsafe(no_mangle)]

@@ -20,11 +20,6 @@ pub struct Protection {
     available: bool,
     auto_unlock: String,
     drives: HashMap<String, DriveEncryption>,
-    can_move: bool,
-    system_resize: String,
-    resize_progress: f64,
-    resize_drive: String,
-    resize_parts: Vec<u64>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -78,10 +73,6 @@ async fn system_disk() -> Result<Map, String> {
         .unwrap_or_default())
 }
 
-pub async fn resize_system(size: u64) -> Result<u64, String> {
-    luft_trust::call(&TRUST, "ResizeSystem", &(size, "")).await
-}
-
 pub async fn state() -> Result<Protection, String> {
     let Some(properties) = DRIVES.read().await? else {
         return Ok(Protection::default());
@@ -90,11 +81,6 @@ pub async fn state() -> Result<Protection, String> {
     let disk = system_disk().await?;
     Ok(Protection {
         available: true,
-        can_move: get(&disk, "CanMove").unwrap_or_default(),
-        system_resize: get(&disk, "Resize").unwrap_or_default(),
-        resize_progress: get(&disk, "ResizeProgress").unwrap_or_default(),
-        resize_drive: get(&disk, "ResizeDrive").unwrap_or_default(),
-        resize_parts: get(&disk, "ResizeParts").unwrap_or_default(),
         auto_unlock: if get::<bool>(&disk, "Encrypted").unwrap_or(false) {
             String::new()
         } else {

@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Скасувати
-settings-protection-continue = Продовжити
 settings-protection-close = Закрити
 settings-protection-restart = Перезавантажити
 settings-protection-remove = Вилучити
@@ -51,9 +50,6 @@ settings-security-protections = Засоби захисту
 settings-security-protected = Ваш пристрій захищено
 settings-security-could-be-safer = Ваш пристрій можна захистити краще
 settings-security-not-encrypted-description = Його диск не зашифровано, тож будь-хто, хто його вийме, зможе прочитати ваші файли.
-settings-security-starts-differently-description = Якщо ви змінили параметри Secure Boot, підтвердьте це, щоб диск знову розблоковувався сам.
-settings-security-needed-recovery-key = Для диска знадобився ключ відновлення
-settings-security-needed-recovery-key-description = Прив’яжіть процесор безпеки знову, щоб диск розблоковувався сам.
 settings-security-firmware-ready-description = Оновлення мікропрограми для вашого обладнання готові на сторінці «Оновлення».
 settings-security-encrypted-secure-boot = Ваш диск зашифровано, а Secure Boot перевіряє, як він запускається.
 settings-security-encrypted = Ваш диск зашифровано.
@@ -136,45 +132,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Вони недоступні на цьому комп’ютері:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Шифрування пристрою
 settings-encryption-not-encrypted = Вимкнено
-settings-encryption-not-encrypted-reinstall = Вимкнено, а цей комп’ютер можна зашифрувати лише перевстановленням Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Увімкнути
-settings-encryption-after-restart = Шифрування почнеться після перезавантаження
-settings-encryption-encrypting = Шифрування, виконано { $percent }
-settings-encryption-encrypting-paused = Шифрування призупинено на { $percent }, доки комп’ютер не під’єднано до живлення
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Не шифрувати
-settings-encryption-turn-on-title = Зашифрувати цей комп’ютер
-settings-encryption-turn-on-blocked = Зараз цей комп’ютер не можна зашифрувати
-settings-encryption-turn-on-description = Ваші файли залишаються там, де є.
-settings-encryption-check-in-place = Luft може зашифрувати свій розділ на місці.
-settings-encryption-check-not-in-place = Розділ Luft не можна зашифрувати на місці. Встановіть Luft заново, щоб зашифрувати його.
-settings-encryption-check-plugged-in = Комп’ютер під’єднано до живлення.
-settings-encryption-check-on-battery = Під’єднайте комп’ютер до живлення. Шифрування триває певний час, і живлення не повинно зникнути посередині.
-settings-encryption-save-key-title = Збережіть ключ відновлення
-settings-encryption-save-key-description = Зберігайте його деінде, а не на цьому комп’ютері.
-settings-encryption-unlock-title = Розблокування
-settings-encryption-unlock-chip = Процесор безпеки сам розблоковує диск під час запуску комп’ютера, доки ніщо не змінює спосіб запуску.
-settings-encryption-unlock-passphrase = Виберіть парольну фразу, яку ви вводитимете під час кожного запуску комп’ютера.
-settings-encryption-ready-title = Готово до шифрування
-settings-encryption-summary-room = Luft зараз звільняє місце на своєму розділі, а шифрування почнеться після перезавантаження.
-settings-encryption-summary-background = Потім шифрування триває у фоновому режимі, поки ви користуєтеся комп’ютером. Не відключайте його від живлення. Переривання лише призупиняє процес.
-settings-encryption-summary-chip = Доки шифрування не завершено, процесор безпеки зберігає ключ відновлення, тож перезавантаження нічого не запитує.
-settings-encryption-summary-recovery-key = Доки шифрування не завершено, під час запуску запитується ключ відновлення замість парольної фрази.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Зашифрувати
-settings-encryption-making-room = Звільнення місця
-settings-encryption-unlocks-chip-pin = Розблоковується процесором безпеки й вашим PIN-кодом
-settings-encryption-unlocks-chip = Розблоковується автоматично процесором безпеки
-settings-encryption-unlocks-passphrase = Під час запуску запитує парольну фразу
-settings-encryption-unlocks-security-key = Під час запуску розблоковується вашим ключем безпеки
-settings-encryption-unlocks-recovery-key = Під час запуску запитує ключ відновлення
+settings-encryption-starts-differently = Цей комп’ютер тепер запускається інакше
 
 ## Device encryption: other drives
 
@@ -190,80 +152,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] { $count } зашифрованих дисків розблоковуються разом із цим комп’ютером
    *[other] { $count } зашифрованого диска розблоковуються разом із цим комп’ютером
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Цей комп’ютер тепер запускається інакше
-settings-encryption-starts-differently-description = Параметри Secure Boot змінилися, тому диск запитав ключ відновлення. Якщо зміну внесли ви, підтвердьте її, щоб диск знову розблоковувався сам
-settings-encryption-confirm = Підтвердити
-settings-encryption-asked-recovery-key = Диск запитав ключ відновлення
-settings-encryption-relink-description = Прив’яжіть процесор безпеки знову, щоб диск розблоковувався сам
-settings-encryption-relink = Прив’язати знову
-settings-encryption-chip-unlock = Розблоковувати процесором безпеки
-settings-encryption-chip-unlock-on = Доки ніщо не змінює спосіб запуску цього комп’ютера
-settings-encryption-chip-unlock-off = Щоб не вводити парольну фразу під час запуску
-settings-encryption-pin = PIN-код під час запуску
-settings-encryption-change = Змінити
-settings-encryption-add-pin-row = Додати PIN-код під час запуску
-settings-encryption-add-pin-row-description = Диск залишається заблокованим, навіть якщо комп’ютер заберуть
-settings-encryption-add-pin = Додати PIN-код
-settings-encryption-new-key-description = Ваш диск ще не мав ключа відновлення. Зберігайте цей ключ будь-де, крім цього комп’ютера.
-settings-encryption-stop-chip-title = Припинити розблокування процесором безпеки?
-settings-encryption-stop-chip-passphrase = Комп’ютер запитуватиме парольну фразу під час кожного запуску.
-settings-encryption-stop-chip-recovery-key = Комп’ютер запитуватиме ключ відновлення під час кожного запуску, тож тримайте його під рукою.
-settings-encryption-stop-chip = Припинити
-settings-encryption-remove-pin-title = Вилучити PIN-код?
-settings-encryption-remove-pin-description = Диск знову розблоковуватиметься сам під час запуску комп’ютера.
-settings-encryption-remove-pin = Вилучити PIN-код
-settings-encryption-unlock-disk-title = Розблокуйте диск
-settings-encryption-unlock-disk-description = Для цієї зміни потрібен ключ відновлення або парольна фраза, яку ви вводите під час запуску комп’ютера.
-settings-encryption-unlock-disk-field = Ключ відновлення або парольна фраза
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Також запитувати PIN-код
-settings-encryption-chip-setup-description = Процесор безпеки у вашому комп’ютері сам розблоковує диск під час запуску, тож вам більше не потрібно спершу вводити парольну фразу.
-settings-encryption-add-pin-title = Додайте PIN-код
-settings-encryption-add-pin-description = Ви вводитимете його під час кожного запуску комп’ютера. Без нього диск залишиться заблокованим, навіть якщо хтось забере весь комп’ютер.
-settings-encryption-change-pin-title = Змініть PIN-код
-settings-encryption-change-pin-description = Ви вводитимете новий PIN-код під час кожного запуску комп’ютера.
-settings-encryption-change-pin = Змінити PIN-код
-settings-encryption-relink-title = Прив’язати процесор безпеки знову
-settings-encryption-relink-pin-description = Введіть PIN-код, який хочете використовувати під час запуску.
-settings-encryption-ask-pin-step = Додає крок під час запуску.
-settings-encryption-pin-field = PIN-код
-settings-encryption-new-pin-field = Новий PIN-код
-settings-encryption-pin-length = Від { $min } до { $max } цифр
-settings-encryption-pin-digits-only = Використовуйте лише цифри
-settings-encryption-pin-too-short = { $min ->
-    [one] Щонайменше { $min } цифра
-    [few] Щонайменше { $min } цифри
-    [many] Щонайменше { $min } цифр
-   *[other] Щонайменше { $min } цифри
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Не більше { $max } цифри
-    [few] Не більше { $max } цифр
-    [many] Не більше { $max } цифр
-   *[other] Не більше { $max } цифри
-}
-settings-encryption-pins-differ = PIN-коди не збігаються
-settings-encryption-confirm-field = Підтвердження
-settings-encryption-type-again = Введіть ще раз
-
-## Recovery key
-
-settings-recovery-title = Ключ відновлення
-settings-recovery-description = Повертає доступ, якщо диск не може розблокуватися сам
-settings-recovery-show = Показати
-settings-recovery-replace = Замінити
-settings-recovery-replace-title = Замінити ключ відновлення?
-settings-recovery-replace-description = Поточний ключ перестане діяти, а ви отримаєте новий, який треба буде зберегти.
-settings-recovery-replace-key = Замінити ключ
-settings-recovery-shown-title = Ваш ключ відновлення
-settings-recovery-shown-description = Введіть його, якщо комп’ютер колись запитає ключ відновлення під час запуску. Зберігайте копію будь-де, крім цього комп’ютера.
-settings-recovery-fresh-title = Збережіть новий ключ відновлення
-settings-recovery-fresh-description = Попередній ключ більше не діє. Зберігайте цей на папері або в менеджері паролів.
 
 ## Passwords and keys (the keyring)
 

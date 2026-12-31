@@ -42,8 +42,6 @@ problem-sticks = Meet Luft no ha pogut cercar unitats USB.
 problem-stick = No s’ha acabat de crear la memòria.
 problem-offer = Ara mateix no es pot baixar Luft. Comproveu que esteu en línia, o feu servir una ISO que ja tingueu.
 problem-luft = Meet Luft no ha pogut examinar el disc de Luft.
-problem-resize = No s’ha acabat de canviar la mida de Luft.
-problem-cancel = Meet Luft no ha pogut anul·lar el canvi.
 problem-give = Windows no ha pogut recuperar l’espai.
 problem-declined = { $platform ->
     [linux] Meet Luft necessita el vostre permís per treballar amb el disc. Escriviu la contrasenya quan us la demani.
@@ -53,7 +51,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Proveu Luft des d’aquí mateix, sense memòria USB. Si us agrada, Luft pot ocupar el lloc d’aquest sistema i conservar els vostres fitxers.
+    [linux] Proveu Luft des d’aquí mateix, sense memòria USB.
    *[windows] Luft pot conviure amb Windows. Proveu-lo primer sense instal·lar res, i porteu-hi les vostres coses quan estigueu a punt.
 }
 hello-check = { $platform ->
@@ -159,12 +157,9 @@ linux-ready-description = Trieu com el voleu conèixer. { $system } continua ini
 linux-ready-this-system = aquest sistema
 linux-ready-update-description = Hi ha una versió més nova. Substitueix la que guarda Meet Luft i conserva els registres de les proves.
 linux-ready-try-description = Reinicieu a Luft sense canviar res. La pròxima vegada { $system } s’inicia com sempre.
-linux-ready-replace-title = Substitueix { $system }
-linux-ready-replace-description = Luft n’ocupa el lloc i conserva els vostres fitxers, el compte, les xarxes Wi-Fi i els altres discs. El sistema antic es conserva fins que el suprimiu.
 linux-ready-install-description = Reinicieu a l’instal·lador per posar Luft en un altre disc o en espai lliure.
 linux-ready-remove = Treu Luft d’aquest ordinador
 linux-ready-restart-try = Primer deseu el que tingueu obert. Luft s’obre en un minut o així, i el reinici següent us torna a { $system }.
-linux-ready-restart-replace = Primer deseu el que tingueu obert. L’instal·lador s’obre amb { $system } triat per substituir-lo, i mostra què es conserva abans de canviar res.
 linux-ready-remove-title = Voleu treure Luft d’aquest ordinador?
 linux-ready-remove-description = Meet Luft suprimeix els fitxers de Luft, els seus fitxers d’arrencada i la seva entrada d’arrencada. Tota la resta es queda com està.
 
@@ -177,50 +172,17 @@ luft-checking = S’està examinant el disc de Luft
 luft-description-beside = Luft està instal·lat al costat de Windows en aquest ordinador.
 luft-description-drive = Luft està instal·lat a { $drive }.
 luft-bar-used = { $size }, { $used } en ús
-luft-resize-title = Canvia l’espai de Luft
-luft-resize-description = Doneu a Luft més espai de Windows, o retorneu-ne una part a Windows.
-luft-resize-passphrase = El disc de Luft només s’obre amb una frase de pas, i Luft no la pot escriure per si mateix mentre es trasllada.
-luft-resize-start-first = Inicieu Luft una vegada perquè pugui dir a Meet Luft fins a quin punt està ple, i després torneu aquí.
-luft-resize-apart = Hi ha una altra partició entre Windows i Luft, així que no poden compartir l’espai.
-luft-pending-grow = Luft creixerà la pròxima vegada que s’iniciï
-luft-pending-grow-description = Reinicieu a Luft i deixeu-lo engegat uns minuts mentre s’instal·la al nou espai. Mentrestant el podeu continuar fent servir.
-luft-pending-shrink = Luft farà espai la pròxima vegada que s’iniciï
-luft-pending-shrink-description = Reinicieu a Luft i deixeu-lo engegat uns minuts mentre mou els seus fitxers. Després torneu a obrir Meet Luft a Windows per donar l’espai a Windows.
-luft-pending-trim = Luft es farà més petit la pròxima vegada que s’iniciï
-luft-pending-trim-description = Reinicieu a Luft i es farà més petit en qüestió d’un minut.
 luft-windows-free-title = Dona l’espai lliure a Windows
 luft-windows-free-description = Just després de Windows hi ha { $size } que no fa servir res. Windows els pot recuperar.
 luft-leftovers-title = Neteja el que ha quedat de provar Luft
 luft-leftovers-description = Les particions que Meet Luft va crear per iniciar Luft encara hi són. Luft ja no les necessita.
 luft-start = Reinicia a Luft
-luft-cancel = Cancel·la el canvi
 luft-restart = Primer deseu el que tingueu obert. Luft s’inicia en un minut o així, i el reinici següent us torna a Windows.
-luft-restart-pending = Primer deseu el que tingueu obert. Luft s’inicia en un minut o així i mou els seus fitxers tot sol, cosa que triga uns minuts. Mentrestant el podeu fer servir.
 luft-remove = Treu Luft d’aquest ordinador
 luft-remove-title = Voleu treure Luft d’aquest ordinador?
 luft-remove-description = Se suprimeix Luft amb tot el que conté, { $size } en total, i Windows recupera l’espai. L’ordinador inicia Windows com abans. No es pot desfer.
 luft-remove-drive-description = Se suprimeix Luft de { $drive } amb tot el que conté, { $size } en total. L’ordinador inicia Windows com abans. No es pot desfer.
 luft-remove-confirm = Treu Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Quant espai voleu per a Luft?
-resize-description = Arrossegueu per repartir el disc entre Windows i Luft. Luft mateix fa el canvi la pròxima vegada que s’iniciï.
-resize-measuring = Windows està calculant quant espai pot cedir. En un disc gran pot trigar uns minuts.
-resize-full = Luft està massa ple per moure’l, i Windows no pot cedir prou espai. Primer feu espai a Luft o a Windows.
-resize-drive-description = Arrossegueu per triar quina part de { $drive } ocupa Luft. Luft mateix fa el canvi la pròxima vegada que s’iniciï.
-resize-drive-free = { $size } lliures a { $drive }
-resize-used = Els fitxers de Luft ocupen { $size }.
-resize-least = Canvieu la mida com a mínim { $size }.
-resize-apply = Canvia-la
-resize-grow-title = Voleu donar { $size } més a Luft?
-resize-grow-description = Windows es fa més petit de seguida. Luft s’instal·la al nou espai la pròxima vegada que s’iniciï, cosa que triga uns minuts. Manteniu l’ordinador endollat.
-resize-grow-drive-description = Luft ocuparà l’espai lliure de { $drive } la pròxima vegada que s’iniciï, cosa que triga un moment.
-resize-trim-title = Voleu fer Luft { $size } més petit?
-resize-trim-description = Luft es fa més petit la pròxima vegada que s’iniciï, i l’espai de { $drive } queda lliure.
-resize-shrink-title = Voleu retornar { $size } a Windows?
-resize-shrink-description = Luft mou els seus fitxers la pròxima vegada que s’iniciï, cosa que triga uns minuts. Després torneu a obrir Meet Luft, i Windows recupera l’espai. Manteniu l’ordinador endollat.
 
 ## Packing things to take along to Luft (the moving box)
 

@@ -81,4 +81,4 @@ A web kiosk's limits on the browser hold only for the kiosk. Everyone else who s
 
 The kiosk only starts by itself once the computer starts with the policy in place. A policy that adds or changes a kiosk on a running computer takes effect at the next start.
 
-On a computer with encrypted homes, `account` can't be someone's own account, and the kiosk only signs itself in with [trusted startup](/system/security/#device-encryption). Without it, the login screen shows instead.
+`account` can't be someone's own account, since only their password opens their files, and the kiosk only signs itself in with [trusted startup](/system/security/#trusted-startup). Without it, the login screen shows instead.

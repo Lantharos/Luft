@@ -39,5 +39,5 @@ download-needs-usb-value = Legalább 4 GB, ha használ ilyet
 
 download-usb-heading = Pendrive-val
 download-usb-write = Írja ki az ISO-t a Meet Lufttal, a Fedora Media Writerrel, a balenaEtcherrel vagy DD módban a Rufusszal. Ventoy-pendrive is megfelel: másolja rá az ISO-t.
-download-usb-start = Indítsa a számítógépet a pendrive-ról a rendszerindító menüvel, általában F12, F11 vagy Esc a logó megjelenésekor. Megnyílik a Luft telepítése, amely a Luftot a Windows mellé, egy teljes meghajtóra vagy egy másik Linux helyére teheti, vagy egyszerűen kipróbálhatja.
+download-usb-start = Indítsa a számítógépet a pendrive-ról a rendszerindító menüvel, általában F12, F11 vagy Esc a logó megjelenésekor. Megnyílik a Luft telepítése, amely a Luftot a Windows mellé vagy egy teljes meghajtóra teheti, vagy egyszerűen kipróbálhatja.
 download-usb-check = A letöltés ellenőrzéséhez tartsa mellette az ellenőrzőösszeg-fájlt, és Linuxon futtassa a <code>sha256sum -c</code> parancsot az ellenőrzőösszeg-fájllal, Windowson pedig vesse össze a <code>Get-FileHash</code> kimenetével.

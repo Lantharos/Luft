@@ -3,13 +3,11 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use luft_i18n::t;
-use luft_installer_contract::Encryption;
 use luft_meet::Handoff;
 use luft_trust::{TRUST, get, group};
 
 use super::deployment::Deployment;
 use crate::L10N;
-use crate::install::drive::encryption::{self, Opened};
 use crate::system::command::Tool;
 use crate::system::files::write;
 use crate::system::wait;
@@ -24,12 +22,6 @@ fn state(deployment: &Deployment) -> Result<PathBuf> {
         .mode(0o700)
         .create(&state)?;
     Ok(state)
-}
-
-pub fn seal(deployment: &Deployment, encryption: &Encryption, opened: &Opened) -> Result<()> {
-    let state = state(deployment)?;
-    encryption::seal(encryption, opened, &state)?;
-    deployment.relabel(&[state])
 }
 
 pub fn ask_shim_to_trust_luft(deployment: &Deployment) -> Result<String> {

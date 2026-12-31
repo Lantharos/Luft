@@ -16,8 +16,6 @@ installer-write-failed = Kan { $path } niet schrijven
 
 installer-drive-gone = Die schijf is niet meer aangesloten.
 installer-drive-unusable = Luft kan niet op die schijf worden geïnstalleerd.
-installer-system-gone = Dat systeem is er niet meer.
-installer-system-unreplaceable = Luft kan { $system } nog niet vervangen.
 installer-drive-running = Luft start op dit moment vanaf die schijf, dus die kan niet worden gewist.
 installer-windows-unshrinkable = Windows op die schijf kan niet worden verkleind.
 installer-size-wont-fit = Die grootte past niet naast Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Het nieuwe systeem kent de tijdzone { $zone } niet.
 installer-esp-partition-failed = Kan de EFI-systeempartitie niet maken
 installer-startup-partition-failed = Kan de partitie voor de opstartbestanden van Luft niet maken
 installer-root-partition-failed = Kan de partitie voor Luft niet maken
-installer-encryption-failed = Kan de partitie voor Luft niet versleutelen
 installer-shrink-failed = Windows kon niet worden verkleind
 installer-no-esp = De schijf heeft geen EFI-systeempartitie
 installer-no-root = Er is geen partitie voor Luft gemaakt
@@ -49,14 +46,6 @@ installer-deployment-unnamed = De deployment van het nieuwe systeem heeft geen n
 installer-deployment-unopened = Het nieuwe systeem kon niet worden geopend
 installer-boot-menu-failed = Het opstartmenu van Luft kon niet op de EFI-systeempartitie worden gezet
 installer-key-queue-failed = De Secure Boot-sleutel van Luft kon niet worden klaargezet voor de volgende herstart
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft kan niet worden versleuteld als het de bestanden van het oude systeem ernaast bewaart.
-installer-leftovers-failed = Wat een eerdere poging heeft achtergelaten, kon niet worden opgeruimd
-installer-default-failed = Luft kon niet het systeem worden dat start
-installer-relabel-failed = Je bestanden konden niet voor Luft worden gelabeld
-installer-set-aside-failed = Het oude systeem kon niet opzij worden gezet
 
 ## Things packed with Meet Luft
 

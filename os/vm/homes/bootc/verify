@@ -8,6 +8,7 @@ mokutil --sb-state | grep -F 'SecureBoot enabled'
 user=owner
 uid=$(id -u "$user")
 document=/var/home/$user/document
+written=/var/lib/check-document
 packages=/var/lib/luft/system-packages
 case $1 in
     before|updated)
@@ -44,10 +45,6 @@ EOF
         install -m700 "$fw/handoff/raw" /run/handoff
         systemd-run --unit=display-check --service-type=exec bash "$fw/display/raw"
         ;;
-    activation)
-        compgen -G '/var/lib/luft-accounts/*.activation'
-        [[ ! -e /dev/mapper/luft-machine ]]
-        ;;
     trace)
         pgrep -xu greetd kestrel
         [[ ! -e /dev/mapper/luft-machine ]]
@@ -59,17 +56,12 @@ EOF
         timeout 25 pidwait -x handoff || [[ $? == 1 ]]
         cat /run/handoff.log
         pgrep -xu "$user" kestrel
-        if compgen -G '/var/lib/luft-accounts/*.activation'; then exit 1; fi
         [[ $(findmnt -no SOURCE "/var/home/$user") == /dev/mapper/luft-home-* ]]
         [[ $(findmnt -no SOURCE "$packages") == /dev/mapper/luft-machine\[* ]]
         for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/lib/fprint \
             /var/lib/systemd/coredump /var/lib/crashd /var/log/journal; do
             [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
         done
-        if [[ -e /var/lib/crashd/report ]]; then
-            systemctl start crashd.service
-            [[ $(stat -c %U /var/lib/crashd/report) == luft-crash-reports ]]
-        fi
         systemctl is-active NetworkManager.service
         install -m600 /dev/null /etc/NetworkManager/system-connections/private.nmconnection
         systemctl is-active trustd-diagnostics.service
@@ -77,7 +69,11 @@ EOF
         [[ ! -e /run/systemd/coredump.conf.d/90-luft.conf ]]
         journalctl --directory="/var/log/journal/$(< /etc/machine-id)" -b -n 1 --no-pager -q | grep .
         systemctl --machine="$user@.host" --user is-active luft-keyring.service
-        runuser -u "$user" -- grep -Fx 'From the previous installation' "$document"
+        if [[ ! -e $written ]]; then
+            runuser -u "$user" -- cp /usr/lib/os-release "$document"
+            sha256sum "$document" >"$written"
+        fi
+        sha256sum --check "$written"
         matchpathcon -V "$document" "$packages" /var/cache/luft/system-packages
         ;;
     logout)

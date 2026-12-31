@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use crate::disk::unlock::startup;
 use anyhow::{Context, Result, ensure};
-use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
+use luft_partitions::{ROOT_TYPE, STATE_TYPE};
 
 use super::account::DIRECTORY;
 use super::credentials::fingerprint;

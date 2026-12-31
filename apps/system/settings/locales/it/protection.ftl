@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annulla
-settings-protection-continue = Continua
 settings-protection-close = Chiudi
 settings-protection-restart = Riavvia
 settings-protection-remove = Rimuovi
@@ -51,9 +50,6 @@ settings-security-protections = Protezioni
 settings-security-protected = Il dispositivo è protetto
 settings-security-could-be-safer = Il dispositivo potrebbe essere più sicuro
 settings-security-not-encrypted-description = Il suo disco non è crittografato, quindi chiunque lo estragga può leggerne i file.
-settings-security-starts-differently-description = Se hai cambiato le impostazioni di Secure Boot, conferma la modifica perché il disco si sblocchi di nuovo da solo.
-settings-security-needed-recovery-key = Il disco ha richiesto la chiave di ripristino
-settings-security-needed-recovery-key-description = Collega di nuovo il chip di sicurezza perché lo sblocchi da solo.
 settings-security-firmware-ready-description = Gli aggiornamenti del firmware per il tuo hardware sono pronti in Aggiornamenti.
 settings-security-encrypted-secure-boot = Il disco è crittografato e Secure Boot controlla come si avvia.
 settings-security-encrypted = Il disco è crittografato.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Queste protezioni non sono disponibili su questo computer:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Crittografia del dispositivo
 settings-encryption-not-encrypted = Disattivata
-settings-encryption-not-encrypted-reinstall = Disattivata, e questo computer si può crittografare solo reinstallando Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Attiva
-settings-encryption-after-restart = Inizia a crittografare al riavvio
-settings-encryption-encrypting = Crittografia in corso, { $percent } completato
-settings-encryption-encrypting-paused = Crittografia in pausa al { $percent } finché il computer non è collegato alla corrente
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Non crittografare
-settings-encryption-turn-on-title = Crittografa questo computer
-settings-encryption-turn-on-blocked = Al momento questo computer non si può crittografare
-settings-encryption-turn-on-description = I tuoi file restano dove sono.
-settings-encryption-check-in-place = Luft può crittografare la propria partizione dov’è.
-settings-encryption-check-not-in-place = La partizione di Luft non si può crittografare dov’è. Reinstalla Luft per crittografarla.
-settings-encryption-check-plugged-in = Il computer è collegato alla corrente.
-settings-encryption-check-on-battery = Collega il computer alla corrente. La crittografia richiede un po’ e non dovrebbe restare senza energia a metà.
-settings-encryption-save-key-title = Salva la chiave di ripristino
-settings-encryption-save-key-description = Conservala in un posto diverso da questo computer.
-settings-encryption-unlock-title = Come si sblocca
-settings-encryption-unlock-chip = Il chip di sicurezza sblocca il disco da solo all’avvio del computer, finché nulla cambia il modo in cui si avvia.
-settings-encryption-unlock-passphrase = Scegli una passphrase da digitare a ogni avvio del computer.
-settings-encryption-ready-title = Pronto per la crittografia
-settings-encryption-summary-room = Luft ora fa spazio sulla propria partizione e inizia a crittografare al riavvio.
-settings-encryption-summary-background = Poi crittografa in background mentre usi il computer. Tienilo collegato alla corrente. Un’interruzione lo mette solo in pausa.
-settings-encryption-summary-chip = Finché non ha finito, il chip di sicurezza conserva la chiave di ripristino, quindi il riavvio non chiede nulla.
-settings-encryption-summary-recovery-key = Finché non ha finito, all’avvio chiede la chiave di ripristino invece della tua passphrase.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Crittografa
-settings-encryption-making-room = Sto liberando spazio
-settings-encryption-unlocks-chip-pin = Si sblocca con il chip di sicurezza e il tuo PIN
-settings-encryption-unlocks-chip = Si sblocca da solo con il chip di sicurezza
-settings-encryption-unlocks-passphrase = Chiede la passphrase all’avvio
-settings-encryption-unlocks-security-key = Si sblocca con la tua chiave di sicurezza all’avvio
-settings-encryption-unlocks-recovery-key = Chiede la chiave di ripristino all’avvio
+settings-encryption-starts-differently = Questo computer ora si avvia in modo diverso
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } unità crittografata si sblocca con questo computer
    *[other] { $count } unità crittografate si sbloccano con questo computer
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Questo computer ora si avvia in modo diverso
-settings-encryption-starts-differently-description = Le impostazioni di Secure Boot sono cambiate, quindi il disco ha chiesto la chiave di ripristino. Se la modifica è tua, confermala perché si sblocchi di nuovo da solo
-settings-encryption-confirm = Conferma
-settings-encryption-asked-recovery-key = Il disco ha chiesto la chiave di ripristino
-settings-encryption-relink-description = Collega di nuovo il chip di sicurezza perché lo sblocchi da solo
-settings-encryption-relink = Collega di nuovo
-settings-encryption-chip-unlock = Sblocca con il chip di sicurezza
-settings-encryption-chip-unlock-on = Finché non cambia nulla nel modo in cui si avvia questo computer
-settings-encryption-chip-unlock-off = Così non devi digitare una passphrase all’avvio
-settings-encryption-pin = PIN all’avvio
-settings-encryption-change = Cambia
-settings-encryption-add-pin-row = Aggiungi un PIN all’avvio
-settings-encryption-add-pin-row-description = Tiene il disco bloccato anche se qualcuno prende il computer
-settings-encryption-add-pin = Aggiungi PIN
-settings-encryption-new-key-description = Il disco non aveva ancora una chiave di ripristino. Conserva questa in un posto diverso da questo computer.
-settings-encryption-stop-chip-title = Smettere di sbloccare con il chip di sicurezza?
-settings-encryption-stop-chip-passphrase = Il computer ti chiederà la passphrase a ogni avvio.
-settings-encryption-stop-chip-recovery-key = Il computer ti chiederà la chiave di ripristino a ogni avvio, quindi tienila a portata di mano.
-settings-encryption-stop-chip = Smetti di sbloccare
-settings-encryption-remove-pin-title = Rimuovere il PIN?
-settings-encryption-remove-pin-description = Il disco tornerà a sbloccarsi da solo all’avvio del computer.
-settings-encryption-remove-pin = Rimuovi PIN
-settings-encryption-unlock-disk-title = Sblocca il disco
-settings-encryption-unlock-disk-description = Questa modifica richiede la chiave di ripristino o la passphrase che digiti all’avvio del computer.
-settings-encryption-unlock-disk-field = Chiave di ripristino o passphrase
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Chiedi anche un PIN
-settings-encryption-chip-setup-description = Il chip di sicurezza del computer sblocca il disco da solo all’avvio, così non devi più digitare prima una passphrase.
-settings-encryption-add-pin-title = Aggiungi un PIN
-settings-encryption-add-pin-description = Lo digiterai a ogni avvio del computer. Senza PIN il disco resta bloccato, anche se qualcuno prende l’intero computer.
-settings-encryption-change-pin-title = Cambia il PIN
-settings-encryption-change-pin-description = Digiterai il nuovo PIN a ogni avvio del computer.
-settings-encryption-change-pin = Cambia PIN
-settings-encryption-relink-title = Collega di nuovo il chip di sicurezza
-settings-encryption-relink-pin-description = Digita il PIN che vuoi usare all’avvio.
-settings-encryption-ask-pin-step = Aggiunge un passaggio all’avvio.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Nuovo PIN
-settings-encryption-pin-length = Da { $min } a { $max } cifre
-settings-encryption-pin-digits-only = Usa solo cifre
-settings-encryption-pin-too-short = { $min ->
-    [one] Usa almeno { $min } cifra
-   *[other] Usa almeno { $min } cifre
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Usa al massimo { $max } cifra
-   *[other] Usa al massimo { $max } cifre
-}
-settings-encryption-pins-differ = I PIN non corrispondono
-settings-encryption-confirm-field = Conferma
-settings-encryption-type-again = Digitalo di nuovo
-
-## Recovery key
-
-settings-recovery-title = Chiave di ripristino
-settings-recovery-description = Ti permette di accedere se il disco non riesce a sbloccarsi da solo
-settings-recovery-show = Mostra
-settings-recovery-replace = Sostituisci
-settings-recovery-replace-title = Sostituire la chiave di ripristino?
-settings-recovery-replace-description = La chiave attuale smette di funzionare e ne riceverai una nuova da salvare.
-settings-recovery-replace-key = Sostituisci chiave
-settings-recovery-shown-title = La tua chiave di ripristino
-settings-recovery-shown-description = Digitala se un giorno il computer chiede una chiave di ripristino all’avvio. Conservane una copia in un posto diverso da questo computer.
-settings-recovery-fresh-title = Salva la nuova chiave di ripristino
-settings-recovery-fresh-description = La chiave precedente non funziona più. Conserva questa su carta o in un gestore di password.
 
 ## Passwords and keys (the keyring)
 

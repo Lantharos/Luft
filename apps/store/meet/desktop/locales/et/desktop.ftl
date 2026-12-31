@@ -38,10 +38,6 @@ check-space-erase-drive = Kettal { $drive } on selle jaoks ruumi, kui see ketas 
 check-space-short = Pole piisavalt vaba ruumi
 check-space-short-windows = Luft vajab umbes { $needed } GB, mille Windows saab loovutada. Vabasta Windowsis { $missing } GB, näiteks kettapuhastusega, ja kontrolli siis uuesti.
 check-space-short-linux = Luft vajab käivitumiseks umbes { $needed } GB. Vabasta { $missing } GB ja kontrolli siis uuesti.
-check-system-replaceable = Luft võib tulla selle asemele ja jätta alles sinu failid, konto ja seadistused.
-check-system-single = Sinu failid on süsteemiga samal partitsioonil, seega selle asendamist failide säilitamisega veel ei toetata. Lufti proovimine ja installimine töötavad.
-check-system-encrypted = See on krüptitud, seega selle asendamist failide säilitamisega veel ei toetata.
-check-system-unknown = Selle ketas on jaotatud viisil, mida Luft ei saa veel failide säilitamisega asendada.
 check-encryption-off = Windows pole krüptitud
 check-encryption-off-detail = Lufti paigaldamine saab lugeda selle seadistusi ja sinu Bluetooth-seadmeid.
 check-encryption-on = Windows on krüptitud BitLockeriga
@@ -198,9 +194,6 @@ drive-folder-not-startable = Kaustast { $folder } ei saa käivitada
 ## Errors while changing Luft once it's installed
 
 luft-gone = Lufti pole enam selles arvutis
-luft-not-resizable = Lufti suurust ei saa praegu Windowsist muuta
-luft-size-not-allowed = Luft ei saa sellise suurusega olla
-luft-space-promised = See ruum on Luftile reserveeritud. Tühista esmalt muudatus.
 luft-no-start-entry = Lufti käivituskirjet ei leitud
 
 ## Errors while getting Luft

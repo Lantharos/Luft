@@ -42,8 +42,6 @@ problem-sticks = O Meet Luft não conseguiu procurar unidades USB.
 problem-stick = Não foi possível terminar de criar o pen drive.
 problem-offer = Não é possível baixar o Luft agora. Confira se você está online ou use uma ISO que você já tem.
 problem-luft = O Meet Luft não conseguiu analisar o disco do Luft.
-problem-resize = Não foi possível terminar de alterar o tamanho do Luft.
-problem-cancel = O Meet Luft não conseguiu cancelar a alteração.
 problem-give = O Windows não conseguiu recuperar o espaço.
 problem-declined = { $platform ->
     [linux] O Meet Luft precisa da sua permissão para fazer alterações no disco. Digite sua senha quando for pedida.
@@ -53,7 +51,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Experimente o Luft daqui mesmo, sem pen drive. Se gostar, o Luft pode tomar o lugar deste sistema e manter seus arquivos.
+    [linux] Experimente o Luft daqui mesmo, sem pen drive.
    *[windows] O Luft pode ficar ao lado do Windows. Experimente primeiro sem instalar nada e traga suas coisas quando estiver pronto.
 }
 hello-check = { $platform ->
@@ -160,12 +158,9 @@ linux-ready-description = Escolha como quer conhecê-lo. O { $system } continua 
 linux-ready-this-system = sistema atual
 linux-ready-update-description = Saiu uma versão mais nova. Ela substitui a que o Meet Luft guarda e mantém os logs de quando você experimentou o Luft.
 linux-ready-try-description = Reinicie no Luft sem alterar nada. Na próxima vez, o { $system } inicia normalmente.
-linux-ready-replace-title = Substituir o { $system }
-linux-ready-replace-description = O Luft toma o lugar dele e mantém seus arquivos, sua conta, as redes Wi-Fi e os outros discos. O sistema antigo fica até você removê-lo.
 linux-ready-install-description = Reinicie no instalador para colocar o Luft em outro disco ou em espaço livre.
 linux-ready-remove = Remover o Luft deste computador
 linux-ready-restart-try = Salve primeiro o que estiver fazendo. O Luft abre em cerca de um minuto, e a próxima reinicialização traz você de volta ao { $system }.
-linux-ready-restart-replace = Salve primeiro o que estiver fazendo. O instalador abre com o { $system } escolhido para ser substituído e mostra o que fica antes de qualquer mudança.
 linux-ready-remove-title = Remover o Luft deste computador?
 linux-ready-remove-description = O Meet Luft exclui os arquivos do Luft, os arquivos de inicialização e a entrada de inicialização dele. Todo o resto continua como está.
 
@@ -178,50 +173,17 @@ luft-checking = Analisando o disco do Luft
 luft-description-beside = O Luft está instalado ao lado do Windows neste PC.
 luft-description-drive = O Luft está instalado em { $drive }.
 luft-bar-used = { $size }, { $used } em uso
-luft-resize-title = Alterar o espaço do Luft
-luft-resize-description = Dê ao Luft mais espaço do Windows ou devolva uma parte ao Windows.
-luft-resize-passphrase = O disco do Luft só abre com uma frase secreta, e o Luft não consegue digitá-la sozinho enquanto se move.
-luft-resize-start-first = Inicie o Luft uma vez para que ele informe ao Meet Luft quanto espaço está ocupado e depois volte aqui.
-luft-resize-apart = Há outra partição entre o Windows e o Luft, então eles não podem dividir o espaço.
-luft-pending-grow = O Luft cresce na próxima vez que iniciar
-luft-pending-grow-description = Reinicie no Luft e deixe-o ligado por alguns minutos enquanto ele passa para o novo espaço. Enquanto isso, você pode continuar usando o Luft.
-luft-pending-shrink = O Luft libera espaço na próxima vez que iniciar
-luft-pending-shrink-description = Reinicie no Luft e deixe-o ligado por alguns minutos enquanto ele move os arquivos. Depois abra o Meet Luft no Windows de novo para dar o espaço ao Windows.
-luft-pending-trim = O Luft fica menor na próxima vez que iniciar
-luft-pending-trim-description = Reinicie no Luft, e ele fica menor em cerca de um minuto.
 luft-windows-free-title = Dar o espaço livre ao Windows
 luft-windows-free-description = Logo depois do Windows há { $size } que nada usa. O Windows pode recuperar esse espaço.
 luft-leftovers-title = Limpar o que sobrou de experimentar o Luft
 luft-leftovers-description = As partições que o Meet Luft criou para iniciar o Luft ainda estão aqui. O Luft não precisa mais delas.
 luft-start = Reiniciar no Luft
-luft-cancel = Cancelar a alteração
 luft-restart = Salve primeiro o que estiver fazendo. O Luft inicia em cerca de um minuto, e a próxima reinicialização traz você de volta ao Windows.
-luft-restart-pending = Salve primeiro o que estiver fazendo. O Luft inicia em cerca de um minuto e move os arquivos sozinho, o que leva alguns minutos. Enquanto isso, você pode usá-lo.
 luft-remove = Remover o Luft deste PC
 luft-remove-title = Remover o Luft deste PC?
 luft-remove-description = O Luft e tudo o que há nele são excluídos, { $size } no total, e o Windows recupera o espaço. O PC inicia o Windows como antes. Isso não pode ser desfeito.
 luft-remove-drive-description = O Luft e tudo o que há nele são excluídos de { $drive }, { $size } no total. O PC inicia o Windows como antes. Isso não pode ser desfeito.
 luft-remove-confirm = Remover o Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Quanto espaço para o Luft?
-resize-description = Arraste para dividir o disco entre o Windows e o Luft. O próprio Luft faz a alteração na próxima vez que iniciar.
-resize-measuring = O Windows está calculando quanto espaço pode ceder. Em um disco grande, isso pode levar alguns minutos.
-resize-full = O Luft está cheio demais para ser movido, e o Windows não consegue ceder espaço suficiente. Libere primeiro algum espaço no Luft ou no Windows.
-resize-drive-description = Arraste para escolher quanto de { $drive } o Luft ocupa. O próprio Luft faz a alteração na próxima vez que iniciar.
-resize-drive-free = { $size } livres em { $drive }
-resize-used = Os arquivos do Luft ocupam { $size }.
-resize-least = Altere o tamanho em pelo menos { $size }.
-resize-apply = Alterar
-resize-grow-title = Dar mais { $size } ao Luft?
-resize-grow-description = O Windows fica menor na hora. O Luft passa para o novo espaço na próxima vez que iniciar, o que leva alguns minutos. Mantenha o PC ligado na tomada.
-resize-grow-drive-description = O Luft ocupa o espaço livre em { $drive } na próxima vez que iniciar, o que leva só um instante.
-resize-trim-title = Diminuir o Luft em { $size }?
-resize-trim-description = O Luft fica menor na próxima vez que iniciar, e o espaço continua livre em { $drive }.
-resize-shrink-title = Devolver { $size } ao Windows?
-resize-shrink-description = O Luft move os arquivos na próxima vez que iniciar, o que leva alguns minutos. Depois abra o Meet Luft de novo, e o Windows recupera o espaço. Mantenha o PC ligado na tomada.
 
 ## Packing things to take along to Luft (the moving box)
 

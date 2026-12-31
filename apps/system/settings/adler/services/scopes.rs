@@ -161,6 +161,7 @@ pub(super) const SCOPES: &[Scope] = &[
         schema: "com.lantharos.luft.glass",
         keys: &[
             "rina-frost",
+            "rina-window-frost",
             "material",
             "blurs",
             "wallpaper-on-power-saver",

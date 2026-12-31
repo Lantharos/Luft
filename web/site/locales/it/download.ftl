@@ -37,5 +37,5 @@ download-needs-usb-value = 4 GB o più, se ne usi una
 
 download-usb-heading = Con una chiavetta USB
 download-usb-write = Scrivi la ISO con Meet Luft, Fedora Media Writer, balenaEtcher o Rufus in modalità DD. Va bene anche una chiavetta Ventoy: basta copiarci la ISO.
-download-usb-start = Avvia il computer dalla chiavetta con il menu di avvio, di solito F12, F11 o Esc mentre compare il logo. Si apre Installa Luft, che può mettere Luft accanto a Windows, su un intero disco, al posto di un altro Linux, o semplicemente fartelo provare.
+download-usb-start = Avvia il computer dalla chiavetta con il menu di avvio, di solito F12, F11 o Esc mentre compare il logo. Si apre Installa Luft, che può mettere Luft accanto a Windows, su un intero disco, o semplicemente fartelo provare.
 download-usb-check = Per verificare un download, tieni accanto il suo file di checksum ed esegui <code>sha256sum -c</code> con il file di checksum su Linux, oppure confrontalo con <code>Get-FileHash</code> su Windows.

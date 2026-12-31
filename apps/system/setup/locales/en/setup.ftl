@@ -90,9 +90,6 @@ setup-destination-whole-title = Choose a drive
 setup-destination-whole-description = Luft takes over the whole drive. Everything on it is erased.
 setup-destination-custom-title = Choose the space for Luft
 setup-destination-custom-description = Use Disks to arrange your drives your way.
-# $system is the name of the Linux system being replaced, like "Fedora Linux 42"
-setup-destination-replace-title = Replace { $system }
-setup-destination-replace-description = Luft takes its place and keeps what’s yours.
 setup-destination-meet-title = Next to Windows
 setup-destination-meet-description = Meet Luft already made this room, so Windows stays just as it is.
 # $drive is a drive name, like "Samsung SSD 980"
@@ -110,11 +107,10 @@ setup-destination-meet-drive-choice-description = Use the { $size } Meet Luft ma
 # $windows is the Windows version, like "Windows 11"
 setup-destination-alongside-choice = Alongside { $windows }
 setup-destination-alongside-choice-description = Keep Windows and its files, and give Luft part of its drive.
-# $system is the name of a Linux system on this computer
-setup-destination-replace-choice = Replace { $system }
-setup-destination-replace-choice-description = Keep your files, account and settings, and let Luft take its place.
 setup-destination-whole-choice = Use a whole drive
 setup-destination-whole-choice-description = Erase a drive and give all of it to Luft.
+# Shown instead when Luft was started from a folder on the computer's only drive
+setup-destination-whole-choice-started-here = Luft is starting from this computer’s drive. Start it from a USB stick to install on that drive.
 # Button that leaves setup and starts the desktop from the USB stick, without installing anything
 setup-destination-try-choice = Just try Luft
 setup-destination-custom-choice = Custom
@@ -122,14 +118,10 @@ setup-destination-custom-choice-description = Arrange partitions yourself in Dis
 
 setup-destination-more-options = More options
 setup-destination-starting = Starting
-# Button, verb
-setup-destination-replace = Replace
 setup-destination-install = Install Luft
 
 ## Confirming where Luft goes
 
-# $system is the name of the Linux system being replaced
-setup-confirm-replace-title = Replace { $system }?
 # $drive is a drive name, like "Samsung SSD 980"
 setup-confirm-erase-title = Erase { $drive }?
 # $size is the size Windows keeps, like "200 GB"
@@ -137,8 +129,6 @@ setup-confirm-shrink-title = Shrink Windows to { $size }?
 setup-confirm-meet-title = Install Luft next to Windows?
 setup-confirm-meet-drive-title = Install Luft on { $drive }?
 setup-confirm-free-title = Install Luft in the free space?
-setup-confirm-replace-keep-old = Luft starts copying right away. The old system won’t start anymore, and its files stay until you remove them. Luft can’t be encrypted this way, so anyone with the drive could read your files.
-setup-confirm-replace-erase-old = Luft starts copying right away. The old system is erased for good, and your files stay where they are.
 setup-confirm-erase-description = Everything on this drive is erased for good, including other systems and files.
 # $drive is a drive name, like "Samsung SSD 980". The drive has nothing on it
 setup-confirm-empty-title = Install Luft on { $drive }?
@@ -154,14 +144,7 @@ setup-account-length = Use at least 8 characters and fewer than 512 bytes.
 setup-account-encrypted = Your password protects your account and encrypts your files.
 setup-account-recovery = Create a recovery key
 setup-account-recovery-warning = Without a key, forgetting your password can lock you out of your files. You can add one later in Settings.
-setup-protect-title = Protect your files
-setup-protect-tpm = Encrypt this computer so nobody can read your files without signing in, even if it’s lost. It unlocks by itself when it starts.
-setup-protect-passphrase = Encrypt this computer so nobody can read your files without your passphrase, even if it’s lost.
-setup-protect-passphrase-secure-boot-off = Encrypt this computer so nobody can read your files without your passphrase, even if it’s lost. Turn on Secure Boot in the computer’s startup settings and Luft can unlock by itself.
 setup-protect-keep-safe = Keep this recovery key somewhere safe, away from this computer.
-setup-protect-passphrase-label = Passphrase
-setup-protect-repeat = Type it again
-setup-protect-mismatch = They don’t match
 # Read out by screen readers; $key is the recovery key
 setup-protect-key-label = Recovery key { $key }
 setup-protect-save-usb = Save to a USB drive…
@@ -182,10 +165,6 @@ setup-protect-written = Written down and checked. Keep the paper somewhere safe.
 setup-protect-print-failed = The key couldn’t be printed
 # Button: closes the dialog saying printing failed
 setup-protect-close = Close
-# Button: installs Luft without encrypting it
-setup-protect-skip = Don’t encrypt
-# Button, verb: installs Luft encrypted
-setup-protect-encrypt = Encrypt
 # Button label while the computer becomes its owner's
 setup-protect-claiming = Getting ready
 
@@ -233,8 +212,8 @@ setup-windows-bluetooth-description = { $count ->
 # Screen-reader label of the list of drives
 setup-drives-label = Drives
 setup-drives-none = There’s no drive Luft can use. Connect one and look again.
-# $windows is the Windows version, like "Windows 11"
-setup-drive-has-windows = Has { $windows }
+# $systems is a list of systems installed on the drive, like "Windows 11 and Fedora Linux 45"
+setup-drive-has-systems = Has { $systems }
 # A drive with no partitions
 setup-drive-empty = Empty
 setup-drive-partitions = { $count ->
@@ -255,49 +234,6 @@ setup-custom-free-space = { $size } of free space
 setup-custom-on-drive = On { $drive }
 # $size is a size like "20 GB"
 setup-custom-none = Make at least { $size } of free space in Disks, then look again.
-
-## Replacing a Linux system
-
-setup-replace-stays = What stays
-setup-replace-changes = What changes
-# $account is a user name, like "ada"
-setup-replace-keeps-account = Your files, and your account { $account }
-# $account is a user name, like "ada"
-setup-replace-keeps-account-password = Your files, and your account { $account } with its password
-setup-replace-keeps-accounts = { $count ->
-    [one] The other account on it, with its files
-   *[other] The other { $count } accounts on it, with their files
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } network connection, with its Wi-Fi password
-   *[other] { $count } network connections, with Wi-Fi passwords
-}
-# $drives is a list of drive names
-setup-replace-keeps-drives = { $drives }, mounted at startup as before
-# $hostname is the computer's network name
-setup-replace-keeps-hostname = The computer’s name, { $hostname }, and its SSH keys
-# $system is the name of the Linux system being replaced. "old-system" is a folder name, keep it as it is
-setup-replace-keeps-old = { $system } stops starting. Its system files are kept as old-system until you remove them in Disks or Settings.
-# $system is the name of the Linux system being replaced
-setup-replace-erases-system = The system partition of { $system } is erased. Your files are on their own partition and stay as they are.
-setup-replace-clears-boot = Its /boot partition is cleared to hold Luft’s startup files.
-setup-replace-leaves-packages = { $count ->
-    [one] { $count } package you installed from Fedora doesn’t come along.
-   *[other] { $count } packages you installed from Fedora don’t come along.
-}
-setup-replace-apps = Apps installed in it don’t come along. Get them again from Schelf.
-
-setup-replace-blocked-encrypted = It’s encrypted, so replacing it while keeping your files isn’t supported yet.
-setup-replace-blocked-single = Your files share one partition with the system, so replacing it while keeping them isn’t supported yet.
-setup-replace-blocked-layout = Its drive is laid out in a way Luft can’t replace yet.
-setup-replace-blocked-startup = Its EFI system partition is too small for Luft, and there’s no /boot partition to use instead.
-setup-replace-blocked-no-account = It has no account to bring over.
-# $size is how much space to free, like "12 GB"
-setup-replace-blocked-full = Its drive is too full for Luft. Free up about { $size } in it, then start Luft again.
-# $size is how much space is needed, like "12 GB"
-setup-replace-blocked-too-small = Its system partition is too small. Luft needs at least { $size }.
-setup-replace-blocked-running = Luft is starting from it right now. Start Luft from a USB stick to replace it.
-setup-replace-blocked-read-only = Its drive is read-only.
 
 ## Connecting to the internet
 
@@ -324,8 +260,6 @@ setup-network-join = Join
 ## Account
 
 setup-account-title = Who’s using this computer?
-setup-account-password-title = Choose a password for { $name }
-setup-account-description = You can add more people later in Settings.
 setup-account-full-name = Your name
 # Example name shown in the empty name field. Use a well-known name that fits your language
 setup-account-full-name-example = Ada Lovelace
@@ -343,7 +277,7 @@ setup-account-mismatch = The passwords don’t match
 
 setup-finishing-failed-title = Luft couldn’t be installed
 setup-finishing-failed-stick = Your computer still starts the way it did before. Try again, or keep using Luft from the USB stick.
-# Shown when the drive or the system Luft replaces was already erased when installing stopped
+# Shown when the drive was already erased when installing stopped
 setup-finishing-failed-erased = What Luft replaces was already erased, so your computer may not start. Try again before you restart it.
 setup-finishing-failed-trying = Your computer still starts the way it did before. Try again, or keep using Luft as it is now.
 setup-finishing-try-again = Try again
@@ -433,7 +367,6 @@ setup-ready-start = Start using Luft
 setup-handed-over-title = Ready for its owner
 setup-handed-over-description = When they start it, they choose their language, account and password.
 setup-handed-over-secure-boot = Secure Boot is on
-setup-handed-over-sealed = The drive is sealed
 # Button, verb: turns the computer off
 setup-shut-down = Shut down
 

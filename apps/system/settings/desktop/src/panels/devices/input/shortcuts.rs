@@ -14,7 +14,7 @@ const SCHEMAS: [&str; 3] = [
     "com.lantharos.luft.media-keys",
 ];
 const KESTREL: &str = "com.lantharos.luft.keybindings";
-const DESCRIPTIONS: &str = "gnome-control-center/keybindings";
+const DESCRIPTIONS: &str = "luft/keybindings";
 
 #[derive(Serialize, Clone, Copy, Type)]
 #[serde(rename_all = "lowercase")]

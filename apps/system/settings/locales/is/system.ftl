@@ -99,9 +99,6 @@ settings-login-signing-in = Innskráning
 settings-login-session = Sjálfgefin seta
 settings-login-session-description = Notuð nema einhver velji aðra
 settings-login-session-automatic = Sjálfvirk
-settings-login-automatic = Sjálfvirk innskráning
-settings-login-automatic-description = Skráir inn án lykilorðs við ræsingu
-settings-login-automatic-off = Slökkt
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Vinnsluminni
 settings-about-storage = Geymslurými
 settings-about-manage-drives = Stjórna drifum
 settings-about-mount-internal = Tengja innri drif við innskráningu
-settings-about-old-system = Geymt þegar Luft kom í staðinn · { $size }
 settings-about-other-system = Fjarlægðu það til að gefa Luft plássið, { $size }
 settings-about-remove = Fjarlægja
 settings-about-software = Hugbúnaður

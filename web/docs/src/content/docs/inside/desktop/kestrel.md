@@ -13,7 +13,7 @@ greetd starts `luft-greeter` on a private bus. Kestrel takes the seat and starts
 
 At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `luft-session` as the signed-in user.
 
-The greeter and the desktop have separate Kestrel processes. On a successful greeter exit, Kestrel asks DRM to keep the final composited login frame on each active output with `CLOSEFB`. Kestrel composites Monument itself and keeps its last frame when the lock surfaces disappear. On the [split storage layout](/inside/security/encrypting/#account-volumes), the PAM session holds an independent render node open for each active graphics card that provides one. This prevents the kernel from restoring the console when the greeter closes the last display handle. The user session takes the seat independently.
+The greeter and the desktop have separate Kestrel processes. On a successful greeter exit, Kestrel asks DRM to keep the final composited login frame on each active output with `CLOSEFB`. Kestrel composites Monument itself and keeps its last frame when the lock surfaces disappear. The PAM session holds an independent render node open for each active graphics card that provides one. This prevents the kernel from restoring the console when the greeter closes the last display handle. The user session takes the seat independently.
 
 On a fresh desktop, each output waits for a background surface covering it. If the wallpaper process fails, Kestrel releases the wait after five seconds. Locking cancels the wait immediately. Restarts, kiosk sessions and setup don't wait for wallpaper. A desktop that exits cleans up its own frames normally, since another session must never inherit them.
 
@@ -76,14 +76,16 @@ tandem mark "$h" 24 124 100 41
 tandem clear "$h"
 tandem click "$h" 74 144
 tandem observe "$h"
-tandem stop "$h"
+tandem finish "$h"
 ```
 
 Open the PNG named by `observe` to check the result. Run `tandem inspect "$h"` for the accessible controls. Adler shares its AccessKit tree. For other apps, Tandem looks for a unique AT-SPI window with the same process and title. If no tree is available or the match is ambiguous, you get a PNG path and window details instead. `observe` always captures the window and includes available controls in `nodes`. Use `tandem activate "$h" ID` to click the current center of a clickable control.
 
 To point something out to the agent, hold **Ctrl+Shift** and drag with the right mouse button. Hold **Ctrl+Alt** and drag with the right button to draw freehand. The next observation includes the latest rectangle in `pointed` and the line’s x,y pairs in `sketch`. Both use window picture pixels.
 
-The screen edge glows while Tandem has access. It pulses during activity and settles after three seconds of inactivity. With reduced motion, animations disabled or power saver on, the glow stays still and messages disappear without fading.
+The screen edge glows on a workspace with a window the agent uses, on the display that shows it. It fades out when you switch to another workspace, or when the window is minimized. An agent that captures the whole screen lights up the workspace it saw. The glow pulses during activity and settles after three seconds of inactivity. With reduced motion, animations disabled or power saver on, the glow stays still and messages disappear without fading.
+
+`tandem finish` ends an agent’s work. The glow, its pointer and the privacy indicator go away and the windows it was handed return to their workspace. Name handles to close those programs too. Over MCP, the `finish` tool closes every program that agent started, and so does disconnecting. An agent that makes no calls for five minutes lets go the same way, but its programs stay open. Permission lasts as long as before, so the agent’s next call carries on without a prompt and gets its windows back. Agents in the same program share one permission, so `finish` waits three seconds and does nothing if another one is still at work.
 
 An agent can choose its own cursor, glow, drawing and message color with `tandem color 20C997`. Use six hexadecimal RGB digits or quote a value like `'#20C997'`. The choice lasts for the session. Run `tandem color default` to restore blue. The takeover strip keeps its system colors.
 
@@ -111,7 +113,7 @@ Within one control session, the agent can copy in one window and paste in anothe
 
 By default, `tandem run` opens apps on the native agent workspace. Workspace access covers the calling program’s own launches and windows you explicitly hand over. Apps share desktop profiles. Use `--nested` for a separate display and session bus. Apps that reuse a running process may open an existing window. Use `tandem handoff 42` to move an existing desktop window there and `tandem return 42` to send it back. The window keeps its ID. `workspace` is true while the window is assigned to the agent workspace.
 
-In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control, or click, scroll or type in that client. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
+In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
 
 Some apps only listen to one seat, and pick the agent's because it's announced last. Kestrel gives such an app your pointer, keyboard and clipboard there, and its window counts as sharing your input devices.
 

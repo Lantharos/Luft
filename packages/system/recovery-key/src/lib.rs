@@ -65,7 +65,7 @@ pub fn generate() -> Result<Vec<u8>, getrandom::Error> {
     Ok(key)
 }
 
-pub fn encode(entropy: &[u8; ENTROPY]) -> Vec<u8> {
+fn encode(entropy: &[u8; ENTROPY]) -> Vec<u8> {
     let bits = u128::from_be_bytes(*entropy);
     let last_bits = 128 - INDEX_BITS * (WORDS - 1);
     let mut indices = [0usize; WORDS];

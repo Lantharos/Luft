@@ -159,7 +159,7 @@ function protection(): CardInfo | undefined {
   if (!trust?.disk.device) return;
   const { disk, secureBoot, startup } = trust;
   const safe =
-    disk.encrypted && !disk.secureBootChanged && !disk.tpmRefused && secureBoot !== "off" && !startup.withoutKey;
+    disk.encrypted && !disk.secureBootChanged && secureBoot !== "off" && !startup.withoutKey;
   return {
     id: "privacy",
     plate: "protection",

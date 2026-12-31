@@ -4,7 +4,6 @@ import { invoke, listen, type CallOptions } from "@lantharos/sabine";
 
 export const commands = {
 	meetBelongings: (options?: CallOptions) => invoke<Outcome<Belongings>>("meet_belongings", {}, options),
-	meetCancelResize: (options?: CallOptions) => invoke<Outcome<Installed>>("meet_cancel_resize", {}, options),
 	meetCheck: (params: {
 		source: Source,
 	}, options?: CallOptions) => invoke<Outcome<Report>>("meet_check", params, options),
@@ -13,7 +12,6 @@ export const commands = {
 	meetInstalled: (options?: CallOptions) => invoke<Outcome<boolean>>("meet_installed", {}, options),
 	meetLocale: (options?: CallOptions) => invoke<Locale>("meet_locale", {}, options),
 	meetLuft: (options?: CallOptions) => invoke<Outcome<Installed | null>>("meet_luft", {}, options),
-	meetLuftRange: (options?: CallOptions) => invoke<Outcome<Range | null>>("meet_luft_range", {}, options),
 	meetMakeStick: (params: {
 		source: Source,
 		stick: string,
@@ -41,9 +39,6 @@ export const commands = {
 		source: Source,
 	}, options?: CallOptions) => invoke<Outcome<Prepared>>("meet_refresh", params, options),
 	meetRemoveLuft: (options?: CallOptions) => invoke<Outcome<null>>("meet_remove_luft", {}, options),
-	meetResizeLuft: (params: {
-		size: number,
-	}, options?: CallOptions) => invoke<Outcome<Installed>>("meet_resize_luft", params, options),
 	meetRestart: (params: {
 		intent: Intent,
 		windows: WindowsChoices,
@@ -82,10 +77,6 @@ export type Belongings = {
 	wallpaper: string | null,
 	account: ChosenAccount,
 };
-
-export type Blocked = "accounts" | "busy" | "passphrase" | "apart" | "unreadable";
-
-export type Change = { change: "grow" } | { change: "shrink"; bytes: number } | { change: "trim"; bytes: number };
 
 export type Channel = "latest" | "nightly";
 
@@ -170,31 +161,23 @@ export type Installed = {
 	drive: string,
 	besideWindows: boolean,
 	size: number,
-	allocated: number | null,
-	freeBefore: number,
-	freeAfter: number,
 	windowsSize: number,
 	windowsUsed: number,
-	blocked: Blocked | null,
-	pending: Change | null,
 	windowsFree: number,
 	leftovers: boolean,
 };
 
-export type Intent = "try" | "install" | "replace";
+export type Intent = "try" | "install";
 
 export type Keyboard = {
 	layout: string,
 	variant?: string,
 };
 
-export type Layout = "subvolumes" | "separateHome" | "single" | "encrypted" | "unknown";
-
 export type Level = "fine" | "note" | "blocks";
 
 export type LinuxFacts = {
 	system: string,
-	layout: Layout,
 	espFree: number | null,
 	place: LinuxPlace,
 } & Machine;
@@ -269,15 +252,6 @@ export type Progress = {
 	total: number,
 };
 
-export type Range = {
-	smallest: number,
-	most: number,
-	free: number,
-	freeAlone: boolean,
-	leastGrow: number,
-	leastShrink: number,
-};
-
 export type Readable = "yes" | "encrypted" | "combined" | "filesystem";
 
 export type Report = {
@@ -316,7 +290,7 @@ export type Sticks = {
 	sticks: Stick[],
 };
 
-export type Topic = "processor" | "startup" | "secureBoot" | "tpm" | "encryption" | "fastStartup" | "space" | "graphics" | "wifi" | "startEntries" | "download" | "folder" | "startFiles" | "system";
+export type Topic = "processor" | "startup" | "secureBoot" | "tpm" | "encryption" | "fastStartup" | "space" | "graphics" | "wifi" | "startEntries" | "download" | "folder" | "startFiles";
 
 export type Volume = {
 	label: string | null,

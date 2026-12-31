@@ -1,7 +1,7 @@
 import { Button, NavTile, Section, t, Tiles } from "@luft/kontur";
 import { confirm, perform, restart } from "../system/action";
 import { enroll, removeKeys } from "./secureBoot";
-import type { StartupState } from "./state";
+import type { Trust } from "../shared/types";
 
 const install = () =>
   confirm(
@@ -13,13 +13,8 @@ const install = () =>
     { action: "installSignedStartup" },
   );
 
-interface ProtectionsProps {
-  state: StartupState;
-  encrypted: boolean;
-}
-
-function SecureBoot({ state, encrypted }: ProtectionsProps) {
-  const { signingKey: key, secureBoot } = state;
+function SecureBoot(trust: Trust) {
+  const { signingKey: key, secureBoot } = trust;
   const next = key.state === "enrolled" && key.nextKey ? key.nextKey : key.state;
   const pending = next === "pending";
   const label = t("settings-security-secure-boot");
@@ -29,10 +24,10 @@ function SecureBoot({ state, encrypted }: ProtectionsProps) {
   if (secureBoot !== "on") return tile("settings-secure-boot-off");
   if (next === "enrolled") return tile("settings-secure-boot-ready");
   const standing = pending ? "settings-secure-boot-pending-title" : "settings-secure-boot-not-set-up";
-  return tile(standing, pending || key.available ? () => enroll(state, encrypted, pending) : undefined);
+  return tile(standing, pending || key.available ? () => enroll(trust, pending) : undefined);
 }
 
-function SignedStartup({ installed, measured }: StartupState["startup"]) {
+function SignedStartup({ installed, measured }: Trust["startup"]) {
   const label = t("settings-security-signed-startup");
   const detail = installed ? (measured ? "-on" : "-restart") : "-purpose";
   return (
@@ -51,7 +46,7 @@ function SignedStartup({ installed, measured }: StartupState["startup"]) {
   );
 }
 
-function AntiCheat({ antiCheat, signingKey }: StartupState) {
+function AntiCheat({ antiCheat, signingKey }: Trust) {
   const missing = antiCheat.requirements.find(({ met }) => !met)?.missing;
   const removing = signingKey.removingOtherKeys;
   const ready = antiCheat.usesLuftKey
@@ -82,8 +77,8 @@ function AntiCheat({ antiCheat, signingKey }: StartupState) {
 }
 
 /** What checks how this computer starts. */
-export function Protections({ state, encrypted }: ProtectionsProps) {
-  const { signingKey, secureBoot, startup, tpm, antiCheat } = state;
+export function Protections({ trust }: { trust: Trust }) {
+  const { signingKey, secureBoot, startup, tpm, antiCheat } = trust;
   const signed =
     startup.installed || (startup.available && !startup.withoutKey && signingKey.state === "enrolled");
   const games = antiCheat.requirements.length > 0;
@@ -91,10 +86,10 @@ export function Protections({ state, encrypted }: ProtectionsProps) {
   return (
     <Section title={t("settings-security-protections")}>
       <Tiles fill narrowest={300}>
-        {secureBoot !== "unsupported" && <SecureBoot state={state} encrypted={encrypted} />}
+        {secureBoot !== "unsupported" && <SecureBoot {...trust} />}
         {signed && <SignedStartup {...startup} />}
         {tpm.usable && <NavTile icon="microchip" label={t("settings-security-chip")} detail={t("settings-security-chip-description")} />}
-        {games && <AntiCheat {...state} />}
+        {games && <AntiCheat {...trust} />}
       </Tiles>
     </Section>
   );

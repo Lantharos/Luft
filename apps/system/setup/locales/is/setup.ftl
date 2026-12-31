@@ -44,8 +44,6 @@ setup-destination-whole-title = Velja disk
 setup-destination-whole-description = Luft tekur yfir allan diskinn. Öllu á honum er eytt.
 setup-destination-custom-title = Velja pláss fyrir Luft
 setup-destination-custom-description = Notaðu forritið Diskar til að raða diskunum eins og þú vilt.
-setup-destination-replace-title = Skipta út { $system }
-setup-destination-replace-description = Luft kemur í staðinn og heldur því sem er þitt.
 setup-destination-meet-title = Við hlið Windows
 setup-destination-meet-description = Meet Luft hefur þegar búið til þetta pláss, svo Windows helst óbreytt.
 setup-destination-meet-drive-title = Á { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Á { $drive }
 setup-destination-meet-drive-choice-description = Nota plássið ({ $size }) sem Meet Luft bjó til á { $drive }.
 setup-destination-alongside-choice = Við hlið { $windows }
 setup-destination-alongside-choice-description = Halda Windows og skránum þess og gefa Luft hluta af diskinum.
-setup-destination-replace-choice = Skipta út { $system }
-setup-destination-replace-choice-description = Halda skránum þínum, aðganginum og stillingunum og láta Luft koma í staðinn.
 setup-destination-whole-choice = Nota heilan disk
 setup-destination-whole-choice-description = Eyða öllu af diski og gefa Luft hann allan.
 setup-destination-try-choice = Bara prófa Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Raða disksneiðum handvirkt í fo
 
 setup-destination-more-options = Fleiri valkostir
 setup-destination-starting = Ræsir
-setup-destination-replace = Skipta út
 setup-destination-install = Setja upp Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Skipta út { $system }?
 setup-confirm-erase-title = Eyða öllu á { $drive }?
 setup-confirm-shrink-title = Minnka Windows í { $size }?
 setup-confirm-meet-title = Setja upp Luft við hlið Windows?
 setup-confirm-meet-drive-title = Setja upp Luft á { $drive }?
 setup-confirm-free-title = Setja upp Luft á lausa plássinu?
-setup-confirm-replace-keep-old = Luft byrjar strax að afrita. Gamla kerfið ræsist ekki lengur og skrár þess haldast þar til þú fjarlægir þær.
-setup-confirm-replace-erase-old = Luft byrjar strax að afrita. Gamla kerfinu er eytt fyrir fullt og allt en skrárnar þínar haldast þar sem þær eru.
 setup-confirm-erase-description = Öllu á þessum diski er eytt fyrir fullt og allt, þar á meðal öðrum kerfum og skrám.
 setup-confirm-install-description = Luft byrjar strax að afrita. Þú getur stillt aðganginn þinn á meðan.
 setup-confirm-erase = Eyða og setja upp
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskar
 setup-drives-none = Enginn diskur er til sem Luft getur notað. Tengdu disk og leitaðu aftur.
-setup-drive-has-windows = Með { $windows }
+setup-drive-has-systems = Með { $systems }
 setup-drive-empty = Tómur
 setup-drive-partitions = { $count ->
     [one] Með { $count } disksneið
@@ -130,35 +122,6 @@ setup-custom-free-label = Laust pláss
 setup-custom-free-space = { $size } laust pláss
 setup-custom-on-drive = Á { $drive }
 setup-custom-none = Búðu til að minnsta kosti { $size } af lausu plássi í forritinu Diskar og leitaðu svo aftur. Luft fer á plássið sem þú skilur eftir laust.
-
-## Replacing a Linux system
-
-setup-replace-stays = Það sem helst
-setup-replace-changes = Það sem breytist
-setup-replace-keeps-account = Skrárnar þínar og aðgangurinn { $account }
-setup-replace-keeps-account-password = Skrárnar þínar og aðgangurinn { $account } ásamt lykilorðinu
-setup-replace-keeps-accounts = { $count ->
-    [1] Hinn aðgangurinn á kerfinu, með skránum sínum
-   *[other] Hinir { $count } aðgangarnir á kerfinu, með skránum sínum
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } nettenging, ásamt Wi-Fi-lykilorði
-   *[other] { $count } nettengingar, ásamt Wi-Fi-lykilorðum
-}
-setup-replace-keeps-drives = { $drives }, sem tengjast við ræsingu eins og áður
-setup-replace-keeps-hostname = Heiti tölvunnar, { $hostname }, og SSH-lyklar hennar
-setup-replace-keeps-old = { $system } hættir að ræsast. Kerfisskrár þess eru geymdar sem old-system þar til þú fjarlægir þær í forritinu Diskar eða í Stillingum.
-setup-replace-erases-system = Kerfisdisksneiðinni fyrir { $system } er eytt. Skrárnar þínar eru á sérstakri disksneið og haldast óbreyttar.
-setup-replace-clears-boot = /boot-disksneið þess er hreinsuð til að rúma ræsiskrár Luft.
-setup-replace-apps = Forrit sem eru sett upp í því fylgja ekki með. Sæktu þau aftur í Schelf.
-
-setup-replace-blocked-encrypted = Það er dulritað, svo enn er ekki hægt að skipta því út og halda skránum þínum.
-setup-replace-blocked-single = Skrárnar þínar eru á sömu disksneið og kerfið, svo enn er ekki hægt að skipta því út og halda þeim.
-setup-replace-blocked-layout = Diskinum er skipt upp á hátt sem Luft getur ekki enn skipt út.
-setup-replace-blocked-startup = EFI-kerfisdisksneið þess er of lítil fyrir Luft og engin /boot-disksneið er til að nota í staðinn.
-setup-replace-blocked-no-account = Á því er enginn aðgangur til að flytja yfir.
-setup-replace-blocked-running = Luft er ræst af því núna. Ræstu Luft af USB-lykli til að skipta því út.
-setup-replace-blocked-read-only = Diskurinn er aðeins til lestrar.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Tengjast
 ## Account
 
 setup-account-title = Hver notar þessa tölvu?
-setup-account-description = Þetta er aðgangurinn sem þú skráir þig inn með. Þú getur bætt við fleira fólki seinna í Stillingum.
 setup-account-full-name = Nafnið þitt
 setup-account-full-name-example = Jón Jónsson
 setup-account-user-name = Notandanafn
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Sækir kóðann
 
 ## Encryption
 
-setup-protect-title = Verndaðu skrárnar þínar
-setup-protect-tpm = Dulritaðu tölvuna svo enginn geti lesið skrárnar þínar án þess að skrá sig inn, jafnvel þótt hún týnist. Hún tekur sig sjálf úr lás við ræsingu.
-setup-protect-passphrase = Dulritaðu tölvuna svo enginn geti lesið skrárnar þínar án lykilsetningarinnar, jafnvel þótt hún týnist.
 setup-protect-keep-safe = Geymdu þennan endurheimtarlykil á öruggum stað, fjarri tölvunni. Þú þarft hann ef tölvan getur einhvern tímann ekki tekið sig sjálf úr lás.
-setup-protect-passphrase-label = Lykilsetning
-setup-protect-repeat = Sláðu hana inn aftur
-setup-protect-mismatch = Lykilsetningarnar passa ekki saman
-setup-protect-skip = Ekki dulrita
-setup-protect-encrypt = Dulrita
 
 ## Fingerprint
 

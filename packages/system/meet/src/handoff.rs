@@ -1,6 +1,7 @@
 use std::path::{Component, Path};
 
-use serde::{Deserialize, Serialize};
+use luft_partitions::ESP_TYPE;
+use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 
 use crate::regional::Hints;
@@ -9,7 +10,6 @@ pub const FILE: &str = "meet.json";
 pub const START_LABEL: &str = "LUFT-START";
 pub const LIVE_LABEL: &str = "Luft";
 pub const BOX_LABEL: &str = "Moving box";
-const ESP_TYPE: &str = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
 const BASIC_TYPE: &str = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,7 +48,6 @@ impl Role {
 pub enum Intent {
     Try,
     Install,
-    Replace,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
@@ -90,12 +89,22 @@ pub enum Made {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Handoff {
+    #[serde(deserialize_with = "intent")]
     pub intent: Intent,
     pub boot_entry: u16,
     #[serde(flatten)]
     pub made: Made,
     #[serde(default, skip_serializing_if = "Hints::is_empty")]
     pub hints: Hints,
+}
+
+/// Meet Luft and the live system it starts update apart, so an intent this one doesn't have
+/// means installing.
+fn intent<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Intent, D::Error> {
+    Ok(match String::deserialize(deserializer)?.as_str() {
+        "try" => Intent::Try,
+        _ => Intent::Install,
+    })
 }
 
 impl Handoff {
@@ -227,12 +236,12 @@ mod tests {
     #[test]
     fn a_folder_on_linux_makes_no_partitions_of_its_own() {
         let handoff = Handoff::parse(
-            r#"{"intent":"replace","bootEntry":3,"esp":"{0A1B2C3D-0000-4000-8000-00000000CCCC}",
+            r#"{"intent":"install","bootEntry":3,"esp":"{0A1B2C3D-0000-4000-8000-00000000CCCC}",
                 "loader":"EFI/luft-meet","filesystem":"5d3c0b62-0a3e-4c1e-9a52-7d2f1f0e8a11",
                 "folder":"/home/.luft-meet"}"#,
         )
         .unwrap();
-        assert_eq!(handoff.intent, Intent::Replace);
+        assert_eq!(handoff.intent, Intent::Install);
         assert_eq!(handoff.partitions().count(), 0);
         assert_eq!(
             handoff.folder().unwrap().esp,
@@ -241,10 +250,24 @@ mod tests {
     }
 
     #[test]
+    fn an_intent_only_another_version_has_means_installing() {
+        let intent = |name: &str| {
+            Handoff::parse(&format!(
+                r#"{{"intent":"{name}","start":"0a1b2c3d-0000-4000-8000-00000000aaaa",
+                    "live":"0a1b2c3d-0000-4000-8000-00000000bbbb","bootEntry":7}}"#
+            ))
+            .unwrap()
+            .intent
+        };
+        assert_eq!(intent("try"), Intent::Try);
+        assert_eq!(intent("replace"), Intent::Install);
+    }
+
+    #[test]
     fn notes_that_point_outside_what_meet_luft_made_are_refused() {
         let folder = |loader: &str, filesystem: &str, folder: &str| {
             Handoff::parse(&format!(
-                r#"{{"intent":"replace","bootEntry":3,"esp":"0a1b2c3d-0000-4000-8000-00000000cccc",
+                r#"{{"intent":"install","bootEntry":3,"esp":"0a1b2c3d-0000-4000-8000-00000000cccc",
                     "loader":"{loader}","filesystem":"{filesystem}","folder":"{folder}"}}"#
             ))
         };

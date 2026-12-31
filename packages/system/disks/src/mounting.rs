@@ -97,7 +97,7 @@ fn resolved(path: &Path) -> PathBuf {
         .unwrap_or_else(|| path.to_owned())
 }
 
-fn mountable(directory: &str, encrypted_homes: bool) -> Result<(), String> {
+fn mountable(directory: &str) -> Result<(), String> {
     let typed = Path::new(directory);
     let plain = typed
         .components()
@@ -115,7 +115,7 @@ fn mountable(directory: &str, encrypted_homes: bool) -> Result<(), String> {
     if covers_system || inside_system {
         return Err(t!(L10N, "luft-disks-mount-system-folder"));
     }
-    if encrypted_homes && !luft_storage::holds_drives(typed) {
+    if !luft_storage::holds_drives(typed) {
         return Err(t!(L10N, "luft-disks-mount-drive-folder"));
     }
     Ok(())
@@ -127,7 +127,7 @@ pub async fn set_startup(
     read_only: bool,
 ) -> Result<(), String> {
     if let Some(directory) = directory {
-        mountable(directory, luft_storage::encrypted_homes())?;
+        mountable(directory)?;
     }
     let objects = udisks::objects().await?;
     let target = objects
@@ -187,23 +187,21 @@ mod tests {
 
     #[test]
     fn startup_folders_stay_clear_of_the_system() {
-        for allowed in ["/mnt/data", "/var/mnt/data", "/home/someone/drive"] {
-            assert!(mountable(allowed, false).is_ok(), "{allowed}");
+        for allowed in ["/mnt/data", "/var/mnt/data"] {
+            assert!(mountable(allowed).is_ok(), "{allowed}");
         }
         for refused in [
             "mnt/data",
             "/mnt/../etc",
             "/",
-            "/home",
+            "/home/someone/drive",
             "/var",
             "/boot",
             "/usr/share/data",
             "/etc/data",
             "/lib/data",
         ] {
-            assert!(mountable(refused, false).is_err(), "{refused}");
+            assert!(mountable(refused).is_err(), "{refused}");
         }
-        assert!(mountable("/var/mnt/data", true).is_ok());
-        assert!(mountable("/home/someone/drive", true).is_err());
     }
 }

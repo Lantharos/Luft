@@ -7,15 +7,7 @@ use toml_edit::{DocumentMut, value};
 use super::files::write;
 
 pub const INITIAL_SESSION: &str = "lib/luft-greeter/initial-session.toml";
-const SESSION: &str = "/usr/bin/luft-session";
 const SETUP_SESSION: &str = "/usr/bin/luft-session --setup-only";
-
-pub fn sign_in_at_start(initial_session: &Path, user: &str) -> Result<()> {
-    let mut document = DocumentMut::new();
-    document["user"] = value(user);
-    document["command"] = value(SESSION);
-    write(initial_session, &document.to_string())
-}
 
 pub fn start_setup_at_start(initial_session: &Path, user: &str) -> Result<()> {
     let mut document = DocumentMut::new();

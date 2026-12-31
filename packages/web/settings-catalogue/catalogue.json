@@ -104,6 +104,13 @@
 			"range": { "min": 0, "max": 1 }
 		},
 		{
+			"id": "appearance.glass-window-frost",
+			"page": "appearance",
+			"title": "settings-appearance-glass-window-frost",
+			"key": "com.lantharos.luft.glass rina-window-frost",
+			"range": { "min": 0, "max": 1 }
+		},
+		{
 			"id": "appearance.desktop-icons",
 			"page": "appearance",
 			"title": "settings-desktop-icons",
@@ -702,7 +709,7 @@
 	"settingsOnly": [
 		{ "id": "accounts.online", "page": "accounts/add", "title": "settings-page-add-account", "why": "Online accounts hold sign-ins that only Settings may reach." },
 		{ "id": "accounts.sign-in", "page": "accounts", "title": "settings-page-accounts", "why": "Security keys and smart cards are set up in Settings, with the key or card at hand." },
-		{ "id": "accounts.login", "page": "accounts/login", "title": "settings-page-login", "why": "Automatic login and the login screen are set where Settings can warn about what they mean." },
+		{ "id": "accounts.login", "page": "accounts/login", "title": "settings-page-login", "why": "The login screen's wallpaper, people and session are set in Settings." },
 		{ "id": "security.remote-login", "page": "security/remote-login", "title": "settings-page-remote-login", "why": "Letting others sign in over SSH is turned on where Settings can warn about it." },
 		{ "id": "security.encryption", "page": "security/encryption", "title": "settings-page-encryption", "why": "Encryption, the recovery key and the TPM are managed in Settings." },
 		{ "id": "security.keyring", "page": "security/keyring", "title": "settings-page-keyring", "why": "Luft Keyring is managed in Settings, after you confirm it's you." },

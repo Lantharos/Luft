@@ -8,7 +8,6 @@
 	import { session } from '#lib/state/meet.svelte.js';
 	import Working from '#lib/steps/Working.svelte';
 	import Removed from '#lib/steps/luft/Removed.svelte';
-	import Resize from '#lib/steps/luft/Resize.svelte';
 	import YourLuft from '#lib/steps/luft/YourLuft.svelte';
 	import BoxCode from '#lib/steps/prepare/BoxCode.svelte';
 	import LinuxReady from '#lib/steps/prepare/LinuxReady.svelte';
@@ -25,7 +24,6 @@
 		hello: Hello,
 		onLuft: OnLuft,
 		luft: YourLuft,
-		resize: Resize,
 		check: Check,
 		room: Room,
 		working: Working,

@@ -16,8 +16,6 @@ installer-write-failed = Nepavyko įrašyti { $path }
 
 installer-drive-gone = Šis diskas nebeprijungtas.
 installer-drive-unusable = Šiame diske sistemos Luft įdiegti negalima.
-installer-system-gone = Šios sistemos nebėra.
-installer-system-unreplaceable = Luft kol kas negali pakeisti sistemos { $system }.
 installer-drive-running = Sistema Luft šiuo metu paleista iš šio disko, todėl jo ištrinti negalima.
 installer-windows-unshrinkable = Šiame diske esančios sistemos Windows sumažinti negalima.
 installer-size-wont-fit = Toks dydis netelpa šalia Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Naujoji sistema nežino laiko juostos { $zone }.
 installer-esp-partition-failed = Nepavyko sukurti EFI sistemos skaidinio
 installer-startup-partition-failed = Nepavyko sukurti skaidinio sistemos Luft paleidimo failams
 installer-root-partition-failed = Nepavyko sukurti skaidinio sistemai Luft
-installer-encryption-failed = Nepavyko užšifruoti skaidinio sistemai Luft
 installer-shrink-failed = Nepavyko sumažinti Windows
 installer-no-esp = Diske nėra EFI sistemos skaidinio
 installer-no-root = Skaidinys sistemai Luft nesukurtas
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Naujosios sistemos diegimas neturi pavadinimo
 installer-deployment-unopened = Nepavyko atidaryti naujosios sistemos
 installer-boot-menu-failed = Nepavyko įrašyti sistemos Luft paleidimo meniu į EFI sistemos skaidinį
 installer-key-queue-failed = Nepavyko paruošti sistemos Luft Secure Boot rakto kitam paleidimui iš naujo
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft negalima užšifruoti, kai šalia jo paliekami senosios sistemos failai.
-installer-leftovers-failed = Nepavyko išvalyti to, kas liko po ankstesnio bandymo
-installer-default-failed = Nepavyko nustatyti, kad būtų paleidžiama sistema Luft
-installer-relabel-failed = Nepavyko paženklinti jūsų failų sistemai Luft
-installer-set-aside-failed = Nepavyko atidėti senosios sistemos
 
 ## Things packed with Meet Luft
 

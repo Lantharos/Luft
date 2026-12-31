@@ -1,0 +1,20 @@
+[package]
+name = "sushi-rescue"
+description = "Signs people in to Rescue on the splash and opens their terminal"
+version = "0.2.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+libc.workspace = true
+luft-policy.workspace = true
+rustix = { workspace = true, features = ["process"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sushi.workspace = true
+
+[lints]
+workspace = true

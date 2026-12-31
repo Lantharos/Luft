@@ -5,7 +5,7 @@ use luft_policy::{MANAGED, Policy};
 use luft_sign_in_wire::{Admission, Secret as Grant};
 
 use super::policy;
-use crate::disk::login::account::{Account, PRIVATE};
+use crate::disk::login::account::Account;
 use crate::disk::login::credentials::recovery;
 use crate::disk::login::partition::{device, device_fast};
 use crate::disk::unlock::{
@@ -50,7 +50,6 @@ fn create(owner: &Account, partition: &Path, password: &DiskKeys, phrase: &Secre
             keys: password,
         },
         false,
-        None,
         None,
         |_| recovery::install(owner, password, phrase),
     )?;
@@ -114,7 +113,7 @@ pub(in crate::disk::login) fn configure_with(
             return Ok(Admission::Ready);
         }
         for person in policy::accounts()? {
-            if !person.has_recovery()? || person.pending(PRIVATE)? {
+            if !person.has_recovery()? {
                 return Ok(Admission::OtherAccounts);
             }
         }

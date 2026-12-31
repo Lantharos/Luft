@@ -7,23 +7,18 @@ image=/var/tmp/luft.ociarchive
 dd if=/dev/vdb of="$image" bs=4M status=none
 home='letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
 mkdir -p /run/target /run/esp /run/system
-if grep -qw luft.stage-conversion /proc/cmdline; then
-    source /conversion
-    prepare_conversion
-else
-    printf 'label: gpt\nsize=1G,type=uefi\nsize=32G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=b23cae22-dcd5-4f2d-80ad-61e815236589\n' | sfdisk /dev/vdc
-    udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2 /dev/vdc3
-    mkfs.vfat -F32 -n EFI /dev/vdc1
-    mkfs.btrfs -q -L luft /dev/vdc2
-    mount -o compress=zstd:1,noatime /dev/vdc2 /run/target
-    uuid=$(blkid -s UUID -o value /dev/vdc2)
-    bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
-        --source-imgref="oci-archive:$image" --target-imgref=ghcr.io/lantharos/luft:1 \
-        --root-mount-spec="UUID=$uuid" /run/target
-    mount /dev/vdc1 /run/esp
-    trustctl startup install --esp /run/esp
-    umount /run/esp
-fi
+printf 'label: gpt\nsize=1G,type=uefi\nsize=32G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=b23cae22-dcd5-4f2d-80ad-61e815236589\n' | sfdisk /dev/vdc
+udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2 /dev/vdc3
+mkfs.vfat -F32 -n EFI /dev/vdc1
+mkfs.btrfs -q -L luft /dev/vdc2
+mount -o compress=zstd:1,noatime /dev/vdc2 /run/target
+uuid=$(blkid -s UUID -o value /dev/vdc2)
+bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
+    --source-imgref="oci-archive:$image" --target-imgref=ghcr.io/lantharos/luft:1 \
+    --root-mount-spec="UUID=$uuid" /run/target
+mount /dev/vdc1 /run/esp
+trustctl startup install --esp /run/esp
+umount /run/esp
 states=(/run/target/state/deploy/*)
 [[ ${#states[@]} == 1 ]]
 root=/run/system
@@ -34,31 +29,19 @@ mount --bind /run/target "$root/sysroot"
 for folder in dev sys proc; do mount --bind "/$folder" "$root/$folder"; done
 mount -t tmpfs tmpfs "$root/run"
 mkdir -p "$root/var/home" "$root/var/lib" "$root/var/spool/mail" "$root/run/cryptsetup" "$root/run/trustd"
-if ! grep -qw luft.stage-conversion /proc/cmdline; then
-    chroot "$root" useradd -p '*' -M -d /var/home/owner -u 1000 -G wheel owner
+chroot "$root" useradd -p '*' -M -d /var/home/owner -u 1000 -G wheel owner
+echo "$home" | chroot "$root" trustctl encryption initialize-machine /dev/vdc3
+if ! grep -qw luft.prepare-trusted /proc/cmdline; then
+    printf '%s\n%s\n' "$home" owner-password |
+        chroot "$root" trustctl encryption provision-home owner
 fi
-echo root:luft-vm | chroot "$root" chpasswd --crypt-method YESCRYPT
-labels=("$root/etc" "$root/var")
-if ! grep -qw luft.stage-conversion /proc/cmdline; then
-    echo "$home" | chroot "$root" trustctl encryption initialize-machine /dev/vdc3
-    if ! grep -qw luft.prepare-trusted /proc/cmdline; then
-        printf '%s\n%s\n' "$home" owner-password |
-            chroot "$root" trustctl encryption provision-home owner
-    fi
-    labels+=("$root/sysroot/luft-accounts")
-fi
-if grep -qw luft.stage-conversion /proc/cmdline; then
-    mkdir -p "$root/etc/systemd/system/greetd.service.d"
-    printf '[Service]\nExecStartPre=/usr/bin/false\n' >"$root/etc/systemd/system/greetd.service.d/unsigned.conf"
-    echo 'auth required pam_deny.so' >"$root/etc/pam.d/greetd"
-fi
-setfiles -F -r "$root" "$root/etc/selinux/targeted/contexts/files/file_contexts" "${labels[@]}"
+mkdir -p "$root/etc/systemd/system/greetd.service.d"
+printf '[Service]\nExecStartPre=/usr/bin/false\n' >"$root/etc/systemd/system/greetd.service.d/unsigned.conf"
+echo 'auth required pam_deny.so' >"$root/etc/pam.d/greetd"
+setfiles -F -r "$root" "$root/etc/selinux/targeted/contexts/files/file_contexts" \
+    "$root/etc" "$root/var" "$root/sysroot/luft-accounts"
 umount -R "$root"
 umount /run/target
-if grep -qw luft.stage-conversion /proc/cmdline; then
-    finish_conversion
-    exit 0
-fi
 queued=$(bash /queue-key.sh /dev/vdc1 luft-vm)
 [[ $queued == 1 || $queued == 2 ]]
 echo "Queued keys: $queued"

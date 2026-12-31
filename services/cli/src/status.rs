@@ -36,8 +36,7 @@ struct Tpm {
 #[serde(rename_all = "camelCase")]
 struct Encryption {
     encrypted: bool,
-    tpm_unlocks: bool,
-    encrypting: String,
+    trusted_startup: bool,
 }
 
 /// A version as Settings names it, such as Luft 1.2 Nightly 21.
@@ -66,8 +65,9 @@ async fn security(status: &mut Status) -> Outcome {
     });
     status.encryption = trust.disk().await.ok().map(|disk: Properties| Encryption {
         encrypted: get(&disk, "Encrypted").unwrap_or(false),
-        tpm_unlocks: get(&disk, "TpmUnlocks").unwrap_or(false),
-        encrypting: get(&disk, "Encrypting").unwrap_or_default(),
+        trusted_startup: get::<Vec<String>>(&disk, "Unlock")
+            .unwrap_or_default()
+            .contains(&"tpm".to_owned()),
     });
     Ok(())
 }
@@ -162,11 +162,10 @@ pub fn words(status: &Status) -> String {
     if let Some(disk) = &status.encryption {
         rows.push((
             "Encryption",
-            match (disk.encrypted, disk.tpm_unlocks, disk.encrypting.as_str()) {
-                (_, _, "encrypting" | "waiting" | "after-restart") => "being encrypted".to_owned(),
-                (false, _, _) => "off".to_owned(),
-                (true, true, _) => "on, the TPM unlocks the disk".to_owned(),
-                (true, false, _) => "on, unlocked with a passphrase".to_owned(),
+            match (disk.encrypted, disk.trusted_startup) {
+                (false, _) => "off".to_owned(),
+                (true, true) => "on, homes also need a startup the TPM trusts".to_owned(),
+                (true, false) => "on, homes unlock when people sign in".to_owned(),
             },
         ));
     }

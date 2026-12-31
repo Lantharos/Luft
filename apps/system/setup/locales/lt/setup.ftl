@@ -44,8 +44,6 @@ setup-destination-whole-title = Pasirinkite diską
 setup-destination-whole-description = Luft užims visą diską. Viskas, kas jame yra, bus ištrinta.
 setup-destination-custom-title = Pasirinkite vietą sistemai Luft
 setup-destination-custom-description = Diskus paruoškite patys programoje Diskai.
-setup-destination-replace-title = Pakeisti { $system }
-setup-destination-replace-description = Luft užims jos vietą ir išsaugos tai, kas jūsų.
 setup-destination-meet-title = Šalia Windows
 setup-destination-meet-description = Meet Luft jau paruošė vietos, todėl Windows lieka visiškai nepakeista.
 setup-destination-meet-drive-title = Diske { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Diske { $drive }
 setup-destination-meet-drive-choice-description = Naudoti { $size }, kuriuos Meet Luft paruošė diske { $drive }.
 setup-destination-alongside-choice = Šalia { $windows }
 setup-destination-alongside-choice-description = Palikti Windows ir jos failus, o dalį disko skirti sistemai Luft.
-setup-destination-replace-choice = Pakeisti { $system }
-setup-destination-replace-choice-description = Palikti jūsų failus, paskyrą ir nustatymus, o jos vietą užleisti sistemai Luft.
 setup-destination-whole-choice = Naudoti visą diską
 setup-destination-whole-choice-description = Ištrinti diską ir visą jį skirti sistemai Luft.
 setup-destination-try-choice = Tik išbandyti Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Patys sutvarkykite skaidinius prog
 
 setup-destination-more-options = Daugiau parinkčių
 setup-destination-starting = Paleidžiama
-setup-destination-replace = Pakeisti
 setup-destination-install = Įdiegti Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Pakeisti { $system }?
 setup-confirm-erase-title = Ištrinti diską { $drive }?
 setup-confirm-shrink-title = Sumažinti Windows iki { $size }?
 setup-confirm-meet-title = Įdiegti Luft šalia Windows?
 setup-confirm-meet-drive-title = Įdiegti Luft į diską { $drive }?
 setup-confirm-free-title = Įdiegti Luft laisvoje vietoje?
-setup-confirm-replace-keep-old = Luft iškart pradės kopijuoti. Senoji sistema nebebus paleidžiama, o jos failai liks, kol juos pašalinsite.
-setup-confirm-replace-erase-old = Luft iškart pradės kopijuoti. Senoji sistema bus ištrinta visam laikui, o jūsų failai liks savo vietoje.
 setup-confirm-erase-description = Viskas šiame diske bus ištrinta visam laikui, įskaitant kitas sistemas ir failus.
 setup-confirm-install-description = Luft iškart pradės kopijuoti. Kol tai vyksta, galite nustatyti savo paskyrą.
 setup-confirm-erase = Ištrinti ir įdiegti
@@ -116,7 +108,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskai
 setup-drives-none = Nėra disko, kurį Luft galėtų naudoti. Prijunkite diską ir patikrinkite dar kartą.
-setup-drive-has-windows = Yra { $windows }
+setup-drive-has-systems = Yra { $systems }
 setup-drive-empty = Tuščias
 setup-drive-partitions = { $count ->
     [one] { $count } skaidinys
@@ -134,40 +126,6 @@ setup-custom-free-label = Laisva vieta
 setup-custom-free-space = Laisva vieta: { $size }
 setup-custom-on-drive = Diske { $drive }
 setup-custom-none = Programoje Diskai atlaisvinkite bent { $size } vietos ir patikrinkite dar kartą. Sistema Luft bus įdiegta į laisvą vietą.
-
-## Replacing a Linux system
-
-setup-replace-stays = Kas lieka
-setup-replace-changes = Kas pasikeičia
-setup-replace-keeps-account = Jūsų failai ir paskyra { $account }
-setup-replace-keeps-account-password = Jūsų failai ir paskyra { $account } su slaptažodžiu
-setup-replace-keeps-accounts = { $count ->
-    [1] Kita joje esanti paskyra su savo failais
-    [one] Dar { $count } paskyra su savo failais
-    [few] Dar { $count } paskyros su savo failais
-    [many] Dar { $count } paskyros su savo failais
-   *[other] Dar { $count } paskyrų su savo failais
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } tinklo ryšys su Wi-Fi slaptažodžiu
-    [few] { $count } tinklo ryšiai su Wi-Fi slaptažodžiais
-    [many] { $count } tinklo ryšio su Wi-Fi slaptažodžiais
-   *[other] { $count } tinklo ryšių su Wi-Fi slaptažodžiais
-}
-setup-replace-keeps-drives = { $drives } – prijungiami paleidžiant, kaip ir anksčiau
-setup-replace-keeps-hostname = Kompiuterio vardas { $hostname } ir jo SSH raktai
-setup-replace-keeps-old = { $system } nebebus paleidžiama. Jos sistemos failai lieka aplanke old-system, kol jų nepašalinsite programoje Diskai arba Nustatymuose.
-setup-replace-erases-system = Ištrinamas sistemos { $system } skaidinys. Jūsų failai yra atskirame skaidinyje ir lieka nepakeisti.
-setup-replace-clears-boot = Jos /boot skaidinys išvalomas, kad jame tilptų Luft paleidimo failai.
-setup-replace-apps = Joje įdiegtos programos neperkeliamos. Jas vėl gausite iš Schelf.
-
-setup-replace-blocked-encrypted = Ji užšifruota, todėl jos pakeisti išsaugant jūsų failus kol kas negalima.
-setup-replace-blocked-single = Jūsų failai yra tame pačiame skaidinyje kaip ir sistema, todėl jos pakeisti išsaugant failus kol kas negalima.
-setup-replace-blocked-layout = Jos diskas suskaidytas taip, kad Luft kol kas negali jos pakeisti.
-setup-replace-blocked-startup = Jos EFI sistemos skaidinys per mažas sistemai Luft, o /boot skaidinio, kurį būtų galima naudoti vietoj jo, nėra.
-setup-replace-blocked-no-account = Joje nėra paskyros, kurią būtų galima perkelti.
-setup-replace-blocked-running = Sistema Luft šiuo metu paleista iš jos. Norėdami ją pakeisti, paleiskite Luft iš USB atmintuko.
-setup-replace-blocked-read-only = Jos diskas skirtas tik skaityti.
 
 ## Connecting to the internet
 
@@ -188,7 +146,6 @@ setup-network-join = Prisijungti
 ## Account
 
 setup-account-title = Kas naudosis šiuo kompiuteriu?
-setup-account-description = Tai paskyra, kuria prisijungsite. Daugiau žmonių galėsite pridėti vėliau Nustatymuose.
 setup-account-full-name = Jūsų vardas
 setup-account-full-name-example = Jonas Jonaitis
 setup-account-user-name = Naudotojo vardas
@@ -224,15 +181,7 @@ setup-secure-boot-getting = Gaunamas kodas
 
 ## Encryption
 
-setup-protect-title = Apsaugokite savo failus
-setup-protect-tpm = Užšifruokite šį kompiuterį, kad niekas negalėtų perskaityti jūsų failų neprisijungęs, net jei kompiuterį pamestumėte. Paleidžiamas jis atsirakina pats.
-setup-protect-passphrase = Užšifruokite šį kompiuterį, kad niekas negalėtų perskaityti jūsų failų be slaptafrazės, net jei kompiuterį pamestumėte.
 setup-protect-keep-safe = Laikykite šį atkūrimo raktą saugioje vietoje, ne šalia kompiuterio. Jo prireiks, jei kompiuteris kada nors negalės atsirakinti pats.
-setup-protect-passphrase-label = Slaptafrazė
-setup-protect-repeat = Pakartokite
-setup-protect-mismatch = Nesutampa
-setup-protect-skip = Nešifruoti
-setup-protect-encrypt = Šifruoti
 
 ## Fingerprint
 

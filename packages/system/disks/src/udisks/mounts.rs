@@ -52,9 +52,9 @@ mod tests {
     use super::*;
 
     const LUFT: &str = "\
-30 1 0:27 /luft /sysroot rw,relatime - btrfs /dev/mapper/luks-1 rw,subvol=/luft
-31 30 0:27 /luft/ostree/deploy/default/deploy/abc.0/etc /etc rw,relatime - btrfs /dev/mapper/luks-1 rw,subvol=/luft
-32 30 0:27 /luft/ostree/deploy/default/var /var rw,relatime - btrfs /dev/mapper/luks-1 rw,subvol=/luft
+30 1 0:27 / /sysroot ro,relatime - btrfs /dev/nvme0n1p3 rw,subvol=/
+31 30 0:27 /state/deploy/abc/etc /etc rw,relatime - btrfs /dev/nvme0n1p3 rw,subvol=/
+32 30 0:27 /state/os/default/var /var rw,relatime - btrfs /dev/nvme0n1p3 rw,subvol=/
 ";
 
     fn ordered(points: &[&str], table: &str, readable: impl Fn(&str) -> bool) -> Vec<String> {
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn the_mount_holding_the_others_comes_first() {
         let points = ordered(&["/etc", "/sysroot", "/var"], LUFT, |_| true);
-        assert_eq!(points, ["/sysroot", "/var", "/etc"]);
+        assert_eq!(points, ["/sysroot", "/etc", "/var"]);
     }
 
     #[test]

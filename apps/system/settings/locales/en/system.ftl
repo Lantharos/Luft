@@ -147,14 +147,6 @@ settings-login-signing-in = Signing in
 settings-login-session = Default session
 settings-login-session-description = Used unless someone picks another
 settings-login-session-automatic = Automatic
-settings-login-automatic = Automatic login
-settings-login-automatic-description = Signs in without a password at startup
-# Automatic login is turned off
-settings-login-automatic-off = Off
-# $name is the person who would be signed in
-settings-login-automatic-title = Sign { $name } in automatically?
-settings-login-automatic-warning = Anyone who switches this computer on reaches { $name }’s files. Saved passwords stay locked.
-settings-login-automatic-confirm = Sign in automatically
 
 ## Updates
 
@@ -203,6 +195,9 @@ settings-updates-firmware-update = Update
 settings-updates-firmware-failed = The firmware couldn’t be updated
 # Button, verb
 settings-updates-download = Download
+# Shown under an update that only starts once Luft's new Secure Boot key is added to the computer
+settings-updates-needs-key = Needs Luft’s new Secure Boot key
+settings-updates-add-key = Add the key
 # $when is a relative time, like 3 days ago
 settings-updates-released = Released { $when }
 # $size is a download size, like 1.2 GB
@@ -280,11 +275,6 @@ settings-about-storage = Storage
 settings-system-storage-of = free of { $total }
 settings-about-manage-drives = Manage drives
 settings-about-mount-internal = Mount internal drives when you sign in
-# $size is a size, like 120 GB
-settings-about-old-system = Kept when Luft replaced it · { $size }
-# While its size is still being added up
-settings-about-old-system-unmeasured = Kept when Luft replaced it
-settings-about-earlier-luft = Left on the drive Luft moved from · { $size }
 settings-about-other-system = Remove it to give its { $size } to Luft
 # Button, verb
 settings-about-remove = Remove

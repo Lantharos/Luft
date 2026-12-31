@@ -157,7 +157,8 @@ impl Updates {
                 "version":item.release.version,
                 "notes":item.release.notes,
                 "released":item.release.released,
-                "size":item.size
+                "size":item.size,
+                "needsKey":item.needs_key()
             })
         });
         let status = deployments.status();

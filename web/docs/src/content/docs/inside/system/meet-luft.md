@@ -52,7 +52,7 @@ On a drive without an EFI system partition, the installer makes one and the firm
 
 `meet.json` names Meet Luft's partitions by GUID, the room (with `otherDrive` when it isn't next to Windows), the start entry, and whether the restart is to try or to install. Before each restart it also notes the display language, formats, time zone and keyboard layouts, already turned into their Linux names. Time zones go through CLDR's mapping for the formats' country, so *Central Europe Standard Time* in Slovakia becomes `Europe/Bratislava`. The installer starts from these.
 
-The live system finds its partition through `root=luft-live:PARTUUID=…` on the kernel command line. At the first start after installing, `trustd-system-disk.service` removes the start entry and Meet Luft's partitions, as one [plan](/inside/system/resizing/). A Luft on a single partition also grows into their space. With encrypted homes, their partition comes right after Luft's, so the space stays free.
+The live system finds its partition through `root=luft-live:PARTUUID=…` on the kernel command line. At the first start after installing, `trustd-system-disk.service` removes the start entry and Meet Luft's partitions. The space they took comes right after the partition with people's homes, and stays free until someone gives it to Luft in [Disks](/apps/disks/).
 
 ## The moving box
 

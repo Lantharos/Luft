@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Loobu
-settings-protection-continue = Jätka
 settings-protection-close = Sulge
 settings-protection-restart = Taaskäivita
 settings-protection-remove = Eemalda
@@ -51,9 +50,6 @@ settings-security-protections = Kaitsed
 settings-security-protected = Sinu seade on kaitstud
 settings-security-could-be-safer = Sinu seade võiks olla turvalisem
 settings-security-not-encrypted-description = Selle ketas pole krüptitud, nii et igaüks, kes selle välja võtab, saab sinu faile lugeda.
-settings-security-starts-differently-description = Kui muutsid selle Secure Booti seadistusi, kinnita muudatus, et ketas avaneks taas iseenesest.
-settings-security-needed-recovery-key = Sinu ketas vajas taastevõtit
-settings-security-needed-recovery-key-description = Seo turvakiip uuesti, et ketas avaneks iseenesest.
 settings-security-firmware-ready-description = Sinu riistvara püsivaravärskendused on lehel Värskendused valmis.
 settings-security-encrypted-secure-boot = Sinu ketas on krüptitud ja Secure Boot kontrollib, kuidas see käivitub.
 settings-security-encrypted = Sinu ketas on krüptitud.
@@ -131,45 +127,11 @@ settings-security-hardware-fix-unknown =
        *[other] Need pole selles arvutis saadaval:
     }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Seadme krüptimine
 settings-encryption-not-encrypted = Väljas
-settings-encryption-not-encrypted-reinstall = Väljas, ja selle arvuti saab krüptida ainult Lufti uuesti paigaldades
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Lülita sisse
-settings-encryption-after-restart = Hakkab krüptima taaskäivitamisel
-settings-encryption-encrypting = Krüptimine, valmis { $percent }
-settings-encryption-encrypting-paused = Krüptimine, peatatud { $percent } juures, kuni arvuti ühendatakse vooluvõrku
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ära krüpti
-settings-encryption-turn-on-title = Krüpti see arvuti
-settings-encryption-turn-on-blocked = Seda arvutit ei saa praegu krüptida
-settings-encryption-turn-on-description = Sinu failid jäävad sinna, kus nad on.
-settings-encryption-check-in-place = Luft saab oma partitsiooni krüptida kohapeal.
-settings-encryption-check-not-in-place = Lufti partitsiooni ei saa kohapeal krüptida. Paigalda Luft uuesti, et seda krüptida.
-settings-encryption-check-plugged-in = Arvuti on vooluvõrku ühendatud.
-settings-encryption-check-on-battery = Ühenda arvuti vooluvõrku. Krüptimine võtab aega ega tohiks poole peal vooluta jääda.
-settings-encryption-save-key-title = Salvesta taastevõti
-settings-encryption-save-key-description = Hoia seda mujal kui selles arvutis.
-settings-encryption-unlock-title = Kuidas see avatakse
-settings-encryption-unlock-chip = Turvakiip avab ketta arvuti käivitamisel iseenesest, kui miski ei muuda käivitamise viisi.
-settings-encryption-unlock-passphrase = Vali paroolifraas, mille tipid iga kord arvuti käivitamisel.
-settings-encryption-ready-title = Valmis krüptimiseks
-settings-encryption-summary-room = Luft teeb oma partitsioonil nüüd ruumi ja hakkab taaskäivitamisel krüptima.
-settings-encryption-summary-background = Seejärel krüptitakse taustal, kui sa arvutit kasutad. Hoia arvuti vooluvõrgus. Katkestus peatab krüptimise vaid ajutiselt.
-settings-encryption-summary-chip = Kuni see valmis pole, hoiab turvakiip taastevõtit, nii et taaskäivitamisel ei küsita midagi.
-settings-encryption-summary-recovery-key = Kuni see valmis pole, küsitakse käivitamisel sinu paroolifraasi asemel taastevõtit.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Krüpti
-settings-encryption-making-room = Ruumi tegemine
-settings-encryption-unlocks-chip-pin = Avaneb turvakiibi ja PIN-koodiga
-settings-encryption-unlocks-chip = Avaneb turvakiibiga iseenesest
-settings-encryption-unlocks-passphrase = Küsib käivitamisel paroolifraasi
-settings-encryption-unlocks-security-key = Avaneb käivitamisel turvavõtmega
-settings-encryption-unlocks-recovery-key = Küsib käivitamisel taastevõtit
+settings-encryption-starts-differently = See arvuti käivitub nüüd teisiti
 
 ## Device encryption: other drives
 
@@ -184,78 +146,6 @@ settings-encryption-drives-auto-unlock =
         [one] { $count } krüptitud ketas avaneb koos selle arvutiga
        *[other] { $count } krüptitud ketast avaneb koos selle arvutiga
     }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = See arvuti käivitub nüüd teisiti
-settings-encryption-starts-differently-description = Selle Secure Booti seadistused muutusid, mistõttu küsis ketas taastevõtit. Kui tegid muudatuse ise, kinnita see, et ketas avaneks taas iseenesest
-settings-encryption-confirm = Kinnita
-settings-encryption-asked-recovery-key = Sinu ketas küsis taastevõtit
-settings-encryption-relink-description = Seo turvakiip uuesti, et ketas avaneks iseenesest
-settings-encryption-relink = Seo uuesti
-settings-encryption-chip-unlock = Ava turvakiibiga
-settings-encryption-chip-unlock-on = Kuni miski ei muuda seda, kuidas arvuti käivitub
-settings-encryption-chip-unlock-off = Et käivitamisel ei peaks paroolifraasi tippima
-settings-encryption-pin = PIN-kood käivitamisel
-settings-encryption-change = Muuda
-settings-encryption-add-pin-row = Lisa PIN-kood käivitamiseks
-settings-encryption-add-pin-row-description = Hoiab ketta lukus ka siis, kui arvuti ära viiakse
-settings-encryption-add-pin = Lisa PIN-kood
-settings-encryption-new-key-description = Sinu kettal polnud veel taastevõtit. Hoia seda kusagil mujal kui selles arvutis.
-settings-encryption-stop-chip-title = Kas lõpetada turvakiibiga avamine?
-settings-encryption-stop-chip-passphrase = Arvuti küsib igal käivitamisel sinu paroolifraasi.
-settings-encryption-stop-chip-recovery-key = Arvuti küsib igal käivitamisel sinu taastevõtit, seega hoia see käepärast.
-settings-encryption-stop-chip = Lõpeta avamine
-settings-encryption-remove-pin-title = Kas eemaldada PIN-kood?
-settings-encryption-remove-pin-description = Ketas avaneb arvuti käivitamisel taas iseenesest.
-settings-encryption-remove-pin = Eemalda PIN-kood
-settings-encryption-unlock-disk-title = Ketta avamine
-settings-encryption-unlock-disk-description = Selle muudatuse jaoks on vaja taastevõtit või paroolifraasi, mille arvuti käivitamisel tipid.
-settings-encryption-unlock-disk-field = Taastevõti või paroolifraas
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Küsi ka PIN-koodi
-settings-encryption-chip-setup-description = Arvuti turvakiip avab ketta käivitamisel iseenesest, nii et sa ei pea enam enne paroolifraasi tippima.
-settings-encryption-add-pin-title = PIN-koodi lisamine
-settings-encryption-add-pin-description = Tipid selle igal arvuti käivitamisel. Ilma selleta jääb ketas lukku, isegi kui keegi kogu arvuti ära viib.
-settings-encryption-change-pin-title = PIN-koodi muutmine
-settings-encryption-change-pin-description = Tipid uue PIN-koodi igal arvuti käivitamisel.
-settings-encryption-change-pin = Muuda PIN-koodi
-settings-encryption-relink-title = Turvakiibi uuesti sidumine
-settings-encryption-relink-pin-description = Tipi PIN-kood, mida soovid käivitamisel kasutada.
-settings-encryption-ask-pin-step = Lisab käivitamisele ühe sammu.
-settings-encryption-pin-field = PIN-kood
-settings-encryption-new-pin-field = Uus PIN-kood
-settings-encryption-pin-length = { $min }–{ $max } numbrit
-settings-encryption-pin-digits-only = Kasuta ainult numbreid
-settings-encryption-pin-too-short =
-    { $min ->
-        [one] Kasuta vähemalt { $min } numbrit
-       *[other] Kasuta vähemalt { $min } numbrit
-    }
-settings-encryption-pin-too-long =
-    { $max ->
-        [one] Kasuta kõige rohkem { $max } numbrit
-       *[other] Kasuta kõige rohkem { $max } numbrit
-    }
-settings-encryption-pins-differ = PIN-koodid ei ühti
-settings-encryption-confirm-field = Kinnita
-settings-encryption-type-again = Tipi uuesti
-
-## Recovery key
-
-settings-recovery-title = Taastevõti
-settings-recovery-description = Laseb sisse, kui ketas ei saa iseenesest avaneda
-settings-recovery-show = Kuva
-settings-recovery-replace = Asenda
-settings-recovery-replace-title = Kas asendada taastevõti?
-settings-recovery-replace-description = Praegune võti lakkab töötamast ja saad salvestamiseks uue.
-settings-recovery-replace-key = Asenda võti
-settings-recovery-shown-title = Sinu taastevõti
-settings-recovery-shown-description = Tipi see, kui arvuti küsib käivitamisel kunagi taastevõtit. Hoia koopiat kusagil mujal kui selles arvutis.
-settings-recovery-fresh-title = Salvesta uus taastevõti
-settings-recovery-fresh-description = Eelmine võti enam ei tööta. Hoia see uus turvaliselt kas vana kooli seifis või moodsas salasõnahalduris.
 
 ## Passwords and keys (the keyring)
 
@@ -352,7 +242,6 @@ settings-secure-boot-off-description = Saad ta sisse lülitada oma arvuti püsiv
 settings-secure-boot-ready = Seadista Lufti jaoks
 settings-secure-boot-pending-title = Lõpeta Secure Booti seadistamine
 settings-secure-boot-pending-description = Käivita arvuti uuesti ja sinise käivitusekraani kuvamisel järgi seal nimetatud samme
-settings-encryption-unlocks-without-secure-boot = Kuni Secure Boot pole seadistatud, siis võib ta küsida taastevõtit
 settings-secure-boot-missed-description = Sinine ekraan jäi viimati märkamata. Taaskäivita ja proovi sama koodiga uuesti
 settings-secure-boot-none-title = Seadista Luft Secure Boot'i jaoks
 settings-secure-boot-none-description = Vaja on üks taaskäivitus ja sisestad algkäivitusel sinises ekraanivaates ühe koodi

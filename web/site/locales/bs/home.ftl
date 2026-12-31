@@ -81,7 +81,7 @@ home-meet-download-text = Mala aplikacija za Windows i Linux. Najprije provjeri 
 home-meet-room = Pravi prostor
 home-meet-room-text = Na Windowsu smanjuje Windows njegovim vlastitim alatima, pa BitLocker nije problem. Na Linuxu Luft drži u folderu. Ništa drugo se ne mijenja.
 home-meet-restart = Ponovno pokretanje u Luft
-home-meet-restart-text = Isprobavajte ga koliko god želite, a zatim ga instalirajte pored Windowsa ili umjesto starog Linuxa, uz zadržane fajlove. Sljedeće ponovno pokretanje vraća vas na ono što ste imali.
+home-meet-restart-text = Isprobavajte ga koliko god želite, a zatim ga instalirajte pored Windowsa. Sljedeće ponovno pokretanje vraća vas na ono što ste imali.
 home-meet-usb = Više volite USB fleš? Meet Luft može napraviti i njega, ili <a href="{ $iso }">ISO zapišite sami</a>.
 home-meet-shot = Meet Luft, spreman za isprobavanje Lufta, prenos vaših stvari ili instalaciju
 

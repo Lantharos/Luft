@@ -45,18 +45,9 @@ part = "boot"
     "data/usb/dracut/portguard-early.service",
 ]
 "/usr/lib/dracut/modules.d/90trustd/" = [
-    "data/trust/dracut/90-luft-root-partition.rules",
-    "data/trust/dracut/99-trustd-root-unlocked.rules",
-    "data/trust/dracut/cryptsetup-after-pcrphase.conf",
-    "data/trust/dracut/cryptsetup-root-retries.conf",
     { from = "data/trust/dracut/module-setup.sh", mode = "755" },
-    "data/trust/dracut/root-waits-for-unlock.conf",
-    "data/trust/dracut/trustd-encrypt.service",
     "data/trust/dracut/trustd-machine.service",
-    "data/trust/dracut/luft-offline.service",
     "data/trust/dracut/trustd-protect.service",
-    "data/trust/dracut/trustd-move.service",
-    "data/trust/dracut/trustd-move-drive.service",
     "data/trust/dracut/trustd-unclaimed.service",
 ]
 

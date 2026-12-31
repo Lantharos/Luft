@@ -82,7 +82,7 @@ home-meet-download-text = Nedidelė programa, skirta Windows ir Linux. Pirmiausi
 home-meet-room = Ji atlaisvina vietos
 home-meet-room-text = Sistemoje Windows ji sumažina Windows pačios Windows įrankiais, todėl BitLocker netrukdo. Sistemoje Linux ji laiko Luft aplanke. Daugiau niekas nesikeičia.
 home-meet-restart = Paleidimas į Luft
-home-meet-restart-text = Išbandykite tiek, kiek norite, tada įdiekite šalia Windows arba vietoj senosios Linux, išsaugodami failus. Kitas paleidimas iš naujo grąžins tai, ką turėjote.
+home-meet-restart-text = Išbandykite tiek, kiek norite, tada įdiekite šalia Windows. Kitas paleidimas iš naujo grąžins tai, ką turėjote.
 home-meet-usb = Norite USB atmintuko? Meet Luft sukurs ir jį, arba <a href="{ $iso }">įrašykite ISO patys</a>.
 home-meet-shot = Meet Luft, pasiruošusi išbandyti Luft, perkelti jūsų daiktus arba ją įdiegti
 

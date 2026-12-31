@@ -10,7 +10,7 @@ use zbus::Connection;
 use zbus::object_server::InterfaceRef;
 
 use super::interface::{Change, Updater};
-use crate::bootc::Fetch;
+use crate::bootc::{Fetch, staged_version};
 use crate::schedule;
 
 const SYSTEM_PACKAGES: &str = "/var/lib/luft/system-packages/packages";
@@ -46,7 +46,7 @@ pub async fn follow(
         building(&updater, true).await;
         build_system_packages(emitter.connection()).await;
         building(&updater, false).await;
-        announce_staged();
+        announce_staged().await;
     }
     let inner = updater.get().await;
     *inner.downloading.lock().expect("download lock") = None;
@@ -102,22 +102,26 @@ async fn build_system_packages(connection: &Connection) {
     system_packages(connection, "Rebuild").await;
 }
 
-fn note(file: &str) {
-    if let Err(error) = std::fs::write(file, schedule::now().to_string()) {
+fn note(file: &str, text: &str) {
+    if let Err(error) = std::fs::write(file, text) {
         eprintln!("Writing {file}: {error}");
     }
 }
 
 /// Lets the people signed in have their apps' updates downloaded for the version just staged,
-/// by changing a file their sessions watch.
-fn announce_staged() {
-    note(STAGED);
+/// by writing its name to a file their sessions watch.
+async fn announce_staged() {
+    match tokio::task::spawn_blocking(staged_version).await {
+        Ok(Ok(version)) => note(STAGED, &version),
+        Ok(Err(error)) => eprintln!("Naming the downloaded version: {error:#}"),
+        Err(error) => eprintln!("Naming the downloaded version: {error}"),
+    }
     forget_found();
 }
 
 /// Keeps for sessions that start later that there's an update nobody downloaded yet.
 pub fn note_found() {
-    note(FOUND);
+    note(FOUND, &schedule::now().to_string());
 }
 
 pub fn forget_found() {

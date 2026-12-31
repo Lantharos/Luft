@@ -101,9 +101,6 @@ settings-login-signing-in = Вхід
 settings-login-session = Сеанс за замовчуванням
 settings-login-session-description = Використовується, якщо не вибрано інший
 settings-login-session-automatic = Автоматично
-settings-login-automatic = Автоматичний вхід
-settings-login-automatic-description = Вхід без пароля під час запуску
-settings-login-automatic-off = Вимкнено
 
 ## Updates
 
@@ -181,7 +178,6 @@ settings-about-memory = Пам’ять
 settings-about-storage = Сховище
 settings-about-manage-drives = Керувати дисками
 settings-about-mount-internal = Підключати внутрішні диски під час входу
-settings-about-old-system = Збережено під час встановлення Luft · { $size }
 settings-about-other-system = Вилучіть її, щоб віддати { $size } системі Luft
 settings-about-remove = Вилучити
 settings-about-software = Програмне забезпечення

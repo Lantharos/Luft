@@ -4,7 +4,6 @@ use luft_installer_contract::{Drive, Target};
 
 use super::layout::{self, Part, Startup};
 use crate::L10N;
-use crate::install::Destination;
 use crate::survey::{self, Survey};
 
 pub struct Shrink {
@@ -35,29 +34,7 @@ fn drive<'a>(survey: &'a Survey, block: &str) -> Result<&'a Drive> {
     Ok(drive)
 }
 
-pub fn resolve(survey: &Survey, target: &Target) -> Result<Destination> {
-    if let Target::Replace { system } = target {
-        let Some(found) = survey
-            .found
-            .systems
-            .iter()
-            .find(|found| found.id == *system)
-        else {
-            bail!(t!(L10N, "installer-system-gone"));
-        };
-        let Some(plan) = survey.plans.get(system) else {
-            bail!(t!(
-                L10N,
-                "installer-system-unreplaceable",
-                system = found.name.as_str()
-            ));
-        };
-        return Ok(Destination::Replace(Box::new(plan.clone())));
-    }
-    partitions(survey, target).map(Destination::Partitions)
-}
-
-fn partitions(survey: &Survey, target: &Target) -> Result<Plan> {
+pub fn resolve(survey: &Survey, target: &Target) -> Result<Plan> {
     match target {
         Target::Whole { drive: block } => {
             let drive = drive(survey, block)?;
@@ -120,6 +97,5 @@ fn partitions(survey: &Survey, target: &Target) -> Result<Plan> {
                 parts: layout::within(space.offset, space.size, startup),
             })
         }
-        Target::Replace { .. } => unreachable!("replacing has no partition plan"),
     }
 }

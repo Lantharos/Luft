@@ -18,7 +18,7 @@ use crate::options::Options;
 use crate::store::{
     self, Config, Focus, LockLook, LockParts, SignInMethod, Store, Style, StyleChoice,
 };
-use crate::system::greetd::{Greetd, InitialSession};
+use crate::system::greetd::Greetd;
 use crate::system::{accounts, consoles, users};
 use crate::wallpaper;
 
@@ -53,7 +53,7 @@ impl Greeter {
     fn shown_user(&self, config: &Config) -> Option<u32> {
         config
             .shown_user
-            .or_else(|| users::regular_uid(&self.greetd.automatic_login()))
+            .or_else(|| users::regular_uid(&self.greetd.signed_in_first()?))
     }
 
     async fn remember_user(&self, name: &str, sign_in_method: SignInMethod) -> Result<(), Error> {
@@ -79,25 +79,6 @@ impl Greeter {
         let mut config = self.store.config();
         change(&mut config);
         Ok(self.store.save_config(&config)?)
-    }
-
-    fn start_automatically(
-        &self,
-        user: &str,
-        sessions: &[Session],
-        default_session: &str,
-    ) -> Result<(), Error> {
-        if std::path::Path::new("/sysroot/luft-accounts")
-            .try_exists()
-            .unwrap_or(true)
-        {
-            return Err(Error::NotSupported("Sign in to unlock your home".into()));
-        }
-        let session = luft_sessions::preferred(sessions, default_session)
-            .ok_or_else(|| Error::NotSupported("No sessions are installed".into()))?;
-        Ok(self
-            .greetd
-            .set_initial_session(Some(InitialSession { user, session }))?)
     }
 }
 
@@ -151,11 +132,6 @@ impl Greeter {
     #[zbus(property)]
     fn default_session(&self) -> String {
         self.store.config().default_session
-    }
-
-    #[zbus(property)]
-    fn automatic_login(&self) -> String {
-        self.greetd.automatic_login()
     }
 
     #[zbus(property)]
@@ -403,47 +379,12 @@ impl Greeter {
         self.access
             .authorize(connection, &header, CONFIGURE)
             .await?;
-        let sessions = luft_sessions::discover();
         if !session.is_empty() {
-            session_named(&sessions, &session)?;
+            session_named(&luft_sessions::discover(), &session)?;
         }
-        {
-            let _writing = self.writing.lock().await;
-            let mut config = self.store.config();
-            config.default_session = session;
-            self.store.save_config(&config)?;
-            let user = self.greetd.automatic_login();
-            if !user.is_empty() {
-                self.start_automatically(&user, &sessions, &config.default_session)?;
-            }
-        }
-        Ok(self.default_session_changed(&emitter).await?)
-    }
-
-    async fn set_automatic_login(
-        &self,
-        #[zbus(connection)] connection: &Connection,
-        #[zbus(header)] header: Header<'_>,
-        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
-        user: String,
-    ) -> Result<(), Error> {
-        let _active = self.idle.hold();
-        self.access
-            .authorize(connection, &header, CONFIGURE)
+        self.change_config(|config| config.default_session = session)
             .await?;
-        {
-            let _writing = self.writing.lock().await;
-            if user.is_empty() {
-                self.greetd.set_initial_session(None)?;
-            } else if !luft_policy::Policy::load().accounts.automatic_sign_in {
-                return Err(Error::managed());
-            } else {
-                require_regular_user(&user)?;
-                let default_session = self.store.config().default_session;
-                self.start_automatically(&user, &luft_sessions::discover(), &default_session)?;
-            }
-        }
-        Ok(self.automatic_login_changed(&emitter).await?)
+        Ok(self.default_session_changed(&emitter).await?)
     }
 
     async fn remember_session(

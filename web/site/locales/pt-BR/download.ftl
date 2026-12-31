@@ -37,5 +37,5 @@ download-needs-usb-value = 4 GB ou mais, se você usar um
 
 download-usb-heading = Com um pen drive
 download-usb-write = Grave a ISO com o Meet Luft, o Fedora Media Writer, o balenaEtcher ou o Rufus no modo DD. Um pen drive com Ventoy também funciona: basta copiar a ISO para ele.
-download-usb-start = Inicie o computador pelo pen drive usando o menu de inicialização, geralmente F12, F11 ou Esc enquanto o logotipo aparece. Ele abre o Instalar o Luft, que pode colocar o Luft ao lado do Windows, num disco inteiro, no lugar de outro Linux, ou só deixar você experimentar.
+download-usb-start = Inicie o computador pelo pen drive usando o menu de inicialização, geralmente F12, F11 ou Esc enquanto o logotipo aparece. Ele abre o Instalar o Luft, que pode colocar o Luft ao lado do Windows, num disco inteiro, ou só deixar você experimentar.
 download-usb-check = Para verificar um download, deixe o arquivo de checksum ao lado dele e execute <code>sha256sum -c</code> com esse arquivo no Linux, ou compare com <code>Get-FileHash</code> no Windows.

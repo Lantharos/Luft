@@ -58,7 +58,7 @@ Two services act without asking because nothing could be gained from a prompt. t
 
 A program that traces luft or feeds it arguments can only change what the window lists, and a person still has to approve it. `changes` runs as root with only `CAP_SYS_PTRACE`, which it needs to read its caller's program through the pidfd, and stops after half a minute without calls.
 
-What needs the warnings and steps of Settings stays there: online accounts, remote login, automatic login, encryption, Luft Keyring, the firewall and running an unreviewed extension inside the desktop. luft names the Settings page instead.
+What needs the warnings and steps of Settings stays there: online accounts, remote login, encryption, Luft Keyring, the firewall and running an unreviewed extension inside the desktop. luft names the Settings page instead.
 
 Every set luft makes is kept in `~/.local/state/luft/history.json`, the newest hundred, with how to put each setting back. `luft undo` puts back the newest set, and a set with system settings goes through a new review. `luft mcp` serves the same commands over the Model Context Protocol; its `propose_changes` tool takes the whole set as one object, since the person reviews it as one.
 

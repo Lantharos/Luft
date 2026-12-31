@@ -34,6 +34,6 @@ download-needs-usb = USB-mälupulk
 download-needs-usb-value = 4 GB või rohkem, kui seda kasutad
 download-usb-heading = USB-mälupulgaga
 download-usb-write = Kirjuta ISO mälupulgale rakendusega Meet Luft, Fedora Media Writer, balenaEtcher või Rufus DD-režiimis. Sobib ka Ventoy mälupulk: kopeeri ISO sellele.
-download-usb-start = Käivita arvuti mälupulgalt alglaadimismenüü kaudu, tavaliselt F12, F11 või Esc logo kuvamise ajal. Avaneb Lufti installimine, mis saab panna Lufti Windowsi kõrvale, tervele kettale, teise Linuxi asemele või lasta sul seda lihtsalt proovida.
+download-usb-start = Käivita arvuti mälupulgalt alglaadimismenüü kaudu, tavaliselt F12, F11 või Esc logo kuvamise ajal. Avaneb Lufti installimine, mis saab panna Lufti Windowsi kõrvale, tervele kettale või lasta sul seda lihtsalt proovida.
 download-usb-check = Allalaadimise kontrollimiseks hoia kontrollsummafaili selle kõrval ja käivita Linuxis kontrollsummafailiga <code>sha256sum -c</code> või võrdle Windowsis käsuga <code>Get-FileHash</code>.
 download-meet-checksums = Kontrollsummad

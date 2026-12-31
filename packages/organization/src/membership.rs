@@ -128,7 +128,7 @@ impl Membership {
     /// The organization this computer belongs to, as its last enrollment file says.
     pub fn current(&self) -> Option<Enrollment> {
         let text = fs::read_to_string(self.joined()).ok()?;
-        Enrollment::read(&text)
+        Enrollment::open(&text)
             .inspect_err(|error| {
                 eprintln!("The organization this computer joined can't be read: {error}")
             })
@@ -162,7 +162,7 @@ impl Membership {
     fn signed_by_current(&self, text: &str) -> Result<(Enrollment, Document), Error> {
         let current = self.current().ok_or(Error::NotMember)?;
         let document = Document::read(text, &current.key).map_err(|error| match error {
-            Error::Tampered if Enrollment::read(text) != Err(Error::Tampered) => {
+            Error::Tampered if Enrollment::open(text) != Err(Error::Tampered) => {
                 Error::OtherKey(current.name.clone())
             }
             error => error,
@@ -219,6 +219,7 @@ impl Membership {
         if newer.serial <= current.serial {
             return Err(Error::Older);
         }
+        let newer = newer.without_mistakes()?;
         self.apply(&newer)?;
         Ok(if newer.key == current.key {
             Updated::Changed
@@ -311,6 +312,28 @@ mod tests {
         assert_eq!(
             membership.update(&Enrollment::sign(&stranger, ADDRESS, 50, POLICY), COMPUTER),
             Err(Error::OtherKey("Acme".to_owned()))
+        );
+    }
+
+    #[test]
+    fn mistakes_in_the_pinned_policy_dont_cut_a_computer_off() {
+        let folder = TempDir::new().unwrap();
+        let membership = membership(&folder);
+        let key = Key::generate();
+        let mistaken =
+            |serial| Enrollment::sign(&key, ADDRESS, serial, &format!("{POLICY}screen-of = 60\n"));
+        let pinned = mistaken(5);
+        membership.join(Enrollment::open(&pinned).unwrap()).unwrap();
+        let policy = Policy::from_folders(&[&folder.path().join("policy.d")]);
+        assert_eq!(policy.screen_lock.enabled, Some(true));
+        assert_eq!(membership.update(&pinned, COMPUTER), Ok(Updated::Unchanged));
+        assert!(matches!(
+            membership.update(&mistaken(6), COMPUTER),
+            Err(Error::Policy(_))
+        ));
+        assert_eq!(
+            membership.update(&Enrollment::sign(&key, ADDRESS, 7, POLICY), COMPUTER),
+            Ok(Updated::Changed)
         );
     }
 

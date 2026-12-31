@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use luft_disks::moving::layout::XBOOTLDR_TYPE;
+use luft_partitions::XBOOTLDR_TYPE;
 
 use super::esp::{self, Esp};
 use crate::paths;

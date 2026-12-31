@@ -44,8 +44,6 @@ setup-destination-whole-title = Zgjidh një disk
 setup-destination-whole-description = Luft merr gjithë diskun. Gjithçka në të fshihet.
 setup-destination-custom-title = Zgjidh hapësirën për Luft
 setup-destination-custom-description = Përdor Disqet për t’i rregulluar disqet si të duash.
-setup-destination-replace-title = Zëvendëso { $system }
-setup-destination-replace-description = Luft zë vendin e tij dhe ruan çfarë është jotja.
 setup-destination-meet-title = Pranë Windows
 setup-destination-meet-description = Meet Luft e ka bërë tashmë këtë vend, ndaj Windows mbetet ashtu siç është.
 setup-destination-meet-drive-title = Në { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Në { $drive }
 setup-destination-meet-drive-choice-description = Përdor { $size } që bëri Meet Luft në { $drive }.
 setup-destination-alongside-choice = Pranë { $windows }
 setup-destination-alongside-choice-description = Mbaj Windows dhe skedarët e tij dhe jepi Luft një pjesë të diskut.
-setup-destination-replace-choice = Zëvendëso { $system }
-setup-destination-replace-choice-description = Mbaj skedarët, llogarinë dhe cilësimet e tua dhe lëre Luft të zërë vendin e tij.
 setup-destination-whole-choice = Përdor një disk të tërë
 setup-destination-whole-choice-description = Fshi një disk dhe jepja të gjithin Luft.
 setup-destination-try-choice = Thjesht provo Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Rregullo vetë ndarjet te Disqet.
 
 setup-destination-more-options = Më shumë opsione
 setup-destination-starting = Po niset
-setup-destination-replace = Zëvendëso
 setup-destination-install = Instalo Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Të zëvendësohet { $system }?
 setup-confirm-erase-title = Të fshihet { $drive }?
 setup-confirm-shrink-title = Të zvogëlohet Windows në { $size }?
 setup-confirm-meet-title = Të instalohet Luft pranë Windows?
 setup-confirm-meet-drive-title = Të instalohet Luft në { $drive }?
 setup-confirm-free-title = Të instalohet Luft në hapësirën e lirë?
-setup-confirm-replace-keep-old = Luft nis kopjimin menjëherë. Sistemi i vjetër nuk do të niset më dhe skedarët e tij mbeten derisa t’i heqësh.
-setup-confirm-replace-erase-old = Luft nis kopjimin menjëherë. Sistemi i vjetër fshihet përgjithmonë, ndërsa skedarët e tu mbeten aty ku janë.
 setup-confirm-erase-description = Gjithçka në këtë disk fshihet përgjithmonë, përfshirë sisteme dhe skedarë të tjerë.
 setup-confirm-install-description = Luft nis kopjimin menjëherë. Mund ta konfigurosh llogarinë ndërkohë.
 setup-confirm-erase = Fshi dhe instalo
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Disqet
 setup-drives-none = Nuk ka asnjë disk që Luft mund të përdorë. Lidh një dhe shiko sërish.
-setup-drive-has-windows = Ka { $windows }
+setup-drive-has-systems = Ka { $systems }
 setup-drive-empty = Bosh
 setup-drive-partitions = { $count ->
     [one] Ka { $count } ndarje
@@ -130,35 +122,6 @@ setup-custom-free-label = Hapësira e lirë
 setup-custom-free-space = { $size } hapësirë e lirë
 setup-custom-on-drive = Në { $drive }
 setup-custom-none = Bëj të paktën { $size } hapësirë të lirë te Disqet, pastaj shiko sërish. Luft instalohet në hapësirën që lë të lirë.
-
-## Replacing a Linux system
-
-setup-replace-stays = Çfarë mbetet
-setup-replace-changes = Çfarë ndryshon
-setup-replace-keeps-account = Skedarët e tu dhe llogaria jote { $account }
-setup-replace-keeps-account-password = Skedarët e tu dhe llogaria jote { $account } me fjalëkalimin e saj
-setup-replace-keeps-accounts = { $count ->
-    [one] Llogaria tjetër në të, me skedarët e saj
-   *[other] { $count } llogaritë e tjera në të, me skedarët e tyre
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } lidhje rrjeti, me fjalëkalimin e saj Wi-Fi
-   *[other] { $count } lidhje rrjeti, me fjalëkalimet Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, të montuar në nisje si më parë
-setup-replace-keeps-hostname = Emri i kompjuterit, { $hostname }, dhe çelësat e tij SSH
-setup-replace-keeps-old = { $system } nuk niset më. Skedarët e tij të sistemit ruhen si old-system derisa t’i heqësh te Disqet ose Cilësimet.
-setup-replace-erases-system = Ndarja e sistemit të { $system } fshihet. Skedarët e tu janë në ndarjen e tyre dhe mbeten siç janë.
-setup-replace-clears-boot = Ndarja /boot e tij pastrohet për të mbajtur skedarët e nisjes së Luft.
-setup-replace-apps = Aplikacionet e instaluara në të nuk vijnë bashkë. Merri sërish nga Schelf.
-
-setup-replace-blocked-encrypted = Është i enkriptuar, ndaj zëvendësimi i tij duke ruajtur skedarët nuk mbështetet ende.
-setup-replace-blocked-single = Skedarët e tu ndajnë një ndarje me sistemin, ndaj zëvendësimi i tij duke i ruajtur ata nuk mbështetet ende.
-setup-replace-blocked-layout = Disku i tij është i organizuar në një mënyrë që Luft nuk mund ta zëvendësojë ende.
-setup-replace-blocked-startup = Ndarja e tij e sistemit EFI është shumë e vogël për Luft dhe nuk ka ndarje /boot për ta përdorur në vend të saj.
-setup-replace-blocked-no-account = Nuk ka asnjë llogari për ta sjellë.
-setup-replace-blocked-running = Luft po niset prej tij tani. Nis Luft nga një memorie USB për ta zëvendësuar.
-setup-replace-blocked-read-only = Disku i tij është vetëm për lexim.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Lidhu
 ## Account
 
 setup-account-title = Kush e përdor këtë kompjuter?
-setup-account-description = Kjo është llogaria me të cilën hyn. Mund të shtosh më shumë njerëz më vonë te Cilësimet.
 setup-account-full-name = Emri yt
 setup-account-full-name-example = Naim Frashëri
 setup-account-user-name = Emri i përdoruesit
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Po merret kodi yt
 
 ## Encryption
 
-setup-protect-title = Mbro skedarët e tu
-setup-protect-tpm = Enkripto këtë kompjuter që askush të mos lexojë skedarët e tu pa hyrë, edhe nëse humbet. Zhbllokohet vetë kur niset.
-setup-protect-passphrase = Enkripto këtë kompjuter që askush të mos lexojë skedarët e tu pa frazëkalimin tënd, edhe nëse humbet.
 setup-protect-keep-safe = Ruaje këtë çelës rikuperimi diku të sigurt, larg këtij kompjuteri. Të duhet nëse kompjuteri ndonjëherë nuk zhbllokohet dot vetë.
-setup-protect-passphrase-label = Frazëkalimi
-setup-protect-repeat = Shkruaje sërish
-setup-protect-mismatch = Nuk përputhen
-setup-protect-skip = Mos enkripto
-setup-protect-encrypt = Enkripto
 
 ## Fingerprint
 

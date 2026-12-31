@@ -4,9 +4,10 @@ use std::path::Path;
 use std::time::Duration;
 
 use rustix::net::sockopt::socket_peercred;
+use sushi::ask::notice::NoticeFile;
 use sushi::config::Config;
 use sushi::ipc::control::{Command, Mode};
-use sushi::notice_file::NoticeFile;
+use sushi::terminal::Terminal;
 
 use crate::notice::{self, Shown};
 
@@ -47,6 +48,14 @@ impl Daemon {
             Command::Show(mode) => {
                 self.activity.set_mode(mode, self.now());
                 self.settle_loader(self.now());
+                if mode == Mode::Shutdown
+                    && matches!(self.phase, Phase::Waiting(_) | Phase::Holding)
+                {
+                    match Terminal::switch_to_unused() {
+                        Ok(terminal) => self.terminal = Some(terminal),
+                        Err(error) => eprintln!("Couldn't leave the desktop's console: {error}"),
+                    }
+                }
                 self.reclaim();
                 match self
                     .key_enrollment
@@ -78,17 +87,8 @@ impl Daemon {
                 }
             }
             Command::ShowNotice(_) => reply(stream, "The splash isn't on screen"),
-            Command::ShowFailure(path) => self.show_failure(&path, stream),
-            Command::Moving(name) => {
-                self.activity.move_to(name, self.now());
-                self.settle_loader(self.now());
-                self.reclaim();
-                reply(stream, "ok");
-            }
-            Command::Progress(percent) => {
-                self.activity.set_progress(percent, self.now());
-                reply(stream, "ok");
-            }
+            Command::ShowMenu(path) => self.show_menu(&path, stream),
+            Command::ShowQuestion(path) => self.show_question(&path, stream),
         }
     }
 
@@ -99,6 +99,7 @@ impl Daemon {
             let _ = terminal.listen();
         }
         self.look.loader.fade_to(0.0, now);
+        self.look.logo.fade_to(0.0, now);
         self.look.notice.fade_to(1.0, now);
         self.notice = Some(shown);
     }
@@ -112,6 +113,7 @@ impl Daemon {
             terminal.stop_listening();
         }
         self.look.notice.fade_to(0.0, now);
+        self.look.logo.fade_to(1.0, now);
         self.settle_loader(now);
         self.fading_notice = Some(shown.notice.clone());
         if let Some(stream) = shown.dismiss() {

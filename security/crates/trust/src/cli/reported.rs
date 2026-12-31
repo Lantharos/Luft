@@ -26,8 +26,6 @@ pub struct Disk {
     pub device: String,
     pub encrypted: bool,
     pub unlock: Vec<String>,
-    pub recovery_key_stored: bool,
-    pub tpm_refused: bool,
 }
 
 pub fn disk() -> Result<Disk> {
@@ -39,8 +37,6 @@ pub fn disk() -> Result<Disk> {
             device: value(&disk, "Device")?,
             encrypted: value(&disk, "Encrypted")?,
             unlock: value(&disk, "Unlock")?,
-            recovery_key_stored: value(&disk, "RecoveryKeyStored")?,
-            tpm_refused: value(&disk, "TpmRefused")?,
         })
     })
 }

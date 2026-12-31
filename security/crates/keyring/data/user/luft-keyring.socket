@@ -1,5 +1,6 @@
 [Unit]
 Description=Luft Keyring SSH agent
+ConditionUser=!@system
 Before=kestrel.service
 
 [Socket]

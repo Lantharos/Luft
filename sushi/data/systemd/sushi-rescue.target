@@ -1,0 +1,7 @@
+[Unit]
+Description=Rescue
+Documentation=https://docs.luft.computer/inside/system/recovery/#rescue
+Requires=basic.target sushi-rescue.service
+Wants=systemd-logind.service systemd-user-sessions.service
+Wants=appguard.service shield.service
+After=basic.target sushi-rescue.service

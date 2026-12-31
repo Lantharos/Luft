@@ -11,29 +11,13 @@
 	import { builtOn, versionLabel } from '../version';
 	import { removeSystem, reportProblem } from './api';
 
-	const MEASURING_TIMEOUT = 30 * 60_000;
-
 	let { about }: { about: About } = $props();
 
 	const drives = useSettings<{ 'mount-internal': boolean }>('com.lantharos.luft.drives', ['mount-internal']);
 
 	let others = $state<OtherSystem[]>([]);
 
-	function describe(system: OtherSystem) {
-		if (system.size === null) return t('settings-about-old-system-unmeasured');
-		if (system.kind === 'old-system') return t('settings-about-old-system', { size: bytes(system.size) });
-		if (system.kind === 'earlier-luft') return t('settings-about-earlier-luft', { size: bytes(system.size) });
-		return t('settings-about-other-system', { size: bytes(system.size) });
-	}
-
-	async function look() {
-		others = await commands.aboutOtherSystems();
-		if (!others.some((system) => system.size === null)) return;
-		const size = await commands.aboutMeasureOldSystem({ timeoutMs: MEASURING_TIMEOUT });
-		others = others.map((system) => ({ ...system, size: system.size ?? size }));
-	}
-
-	look();
+	commands.aboutOtherSystems().then((found) => (others = found));
 </script>
 
 <MoreButton title={t('settings-system-more')}>
@@ -42,7 +26,7 @@
 			<Switch label={t('settings-about-mount-internal')} checked={drives.values['mount-internal'] ?? true} onchange={(on) => drives.set('mount-internal', on)} />
 		</Row>
 		{#each others as system (system.id)}
-			<Row title={system.name} description={describe(system)}>
+			<Row title={system.name} description={t('settings-about-other-system', { size: bytes(system.size) })}>
 				<button type="button" class="button" onclick={() => removeSystem(system.id)}>{t('settings-about-remove')}</button>
 			</Row>
 		{/each}

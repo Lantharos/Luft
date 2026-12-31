@@ -44,10 +44,7 @@
 	let more = $state(false);
 
 	function contentsHeld() {
-		if (disks.holdsLuft(volume)) {
-			const apart = drive.segments.some((segment) => segment.kind === 'volume' && segment.system && isLuftStorage(segment.partitionType));
-			return apart ? t('disks-details-holds-system') : t('disks-details-holds-luft');
-		}
+		if (disks.holdsLuft(volume)) return t('disks-details-holds-system');
 		return volume.system && isLuftStorage(volume.partitionType) ? t('disks-details-holds-files') : null;
 	}
 

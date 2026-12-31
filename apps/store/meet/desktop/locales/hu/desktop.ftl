@@ -38,10 +38,6 @@ check-space-erase-drive = Van hely a számára ezen a meghajtón, ha törlik: { 
 check-space-short = Nincs elég szabad hely
 check-space-short-windows = A Luftnak nagyjából { $needed } GB kell, amelyet a Windows át tud adni. Szabadítson fel { $missing } GB-ot a Windowsban, például a Lemezkarbantartóval, majd ellenőrizze újra.
 check-space-short-linux = A Luftnak nagyjából { $needed } GB kell az induláshoz. Szabadítson fel { $missing } GB-ot, majd ellenőrizze újra.
-check-system-replaceable = A Luft átveheti a helyét, és megtartja a fájljait, a fiókját és a beállításait.
-check-system-single = A fájljai a rendszerrel közös partíción vannak, így a lecserélése a fájlok megtartásával még nem támogatott. A Luft kipróbálása és telepítése működik.
-check-system-encrypted = Titkosítva van, így a lecserélése a fájlok megtartásával még nem támogatott.
-check-system-unknown = A meghajtója olyan felosztású, amelyet a Luft a fájlok megtartásával még nem tud lecserélni.
 check-encryption-off = A Windows nincs titkosítva
 check-encryption-off-detail = A Luft telepítése be tudja olvasni a beállításait és a Bluetooth-eszközeit.
 check-encryption-on = A Windows BitLockerrel van titkosítva
@@ -196,9 +192,6 @@ drive-folder-not-startable = Erről nem lehet indítani: { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = A Luft már nincs ezen a PC-n
-luft-not-resizable = A Luft mérete most nem módosítható a Windowsból
-luft-size-not-allowed = A Luft nem lehet ekkora
-luft-space-promised = Ez a hely a Luftnak van félretéve. Előbb vonja vissza a módosítást.
 luft-no-start-entry = A Luft indítási bejegyzése nem található
 
 ## Errors while getting Luft

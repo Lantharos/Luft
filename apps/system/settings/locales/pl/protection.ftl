@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Anuluj
-settings-protection-continue = Dalej
 settings-protection-close = Zamknij
 settings-protection-restart = Uruchom ponownie
 settings-protection-remove = Usuń
@@ -51,9 +50,6 @@ settings-security-protections = Zabezpieczenia
 settings-security-protected = Urządzenie jest chronione
 settings-security-could-be-safer = Urządzenie mogłoby być lepiej chronione
 settings-security-not-encrypted-description = Jego dysk nie jest zaszyfrowany, więc każdy, kto go wyjmie, może odczytać pliki.
-settings-security-starts-differently-description = Jeśli zmieniono ustawienia Secure Boot, potwierdź to, aby dysk znów odblokowywał się samodzielnie.
-settings-security-needed-recovery-key = Dysk wymagał klucza odzyskiwania
-settings-security-needed-recovery-key-description = Połącz ponownie procesor zabezpieczeń, aby dysk odblokowywał się samodzielnie.
 settings-security-firmware-ready-description = Aktualizacje oprogramowania układowego są gotowe na stronie Aktualizacje.
 settings-security-encrypted-secure-boot = Dysk jest zaszyfrowany, a Secure Boot sprawdza sposób uruchamiania.
 settings-security-encrypted = Dysk jest zaszyfrowany.
@@ -136,45 +132,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Te nie są dostępne na tym komputerze:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Szyfrowanie urządzenia
 settings-encryption-not-encrypted = Wyłączone
-settings-encryption-not-encrypted-reinstall = Wyłączone, a ten komputer można zaszyfrować tylko przez ponowną instalację systemu Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Włącz
-settings-encryption-after-restart = Szyfrowanie zacznie się po ponownym uruchomieniu
-settings-encryption-encrypting = Szyfrowanie, ukończono { $percent }
-settings-encryption-encrypting-paused = Szyfrowanie wstrzymane przy { $percent }, dopóki komputer nie zostanie podłączony do zasilania
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nie szyfruj
-settings-encryption-turn-on-title = Zaszyfruj ten komputer
-settings-encryption-turn-on-blocked = Tego komputera nie można teraz zaszyfrować
-settings-encryption-turn-on-description = Twoje pliki zostają tam, gdzie są.
-settings-encryption-check-in-place = Luft może zaszyfrować swoją partycję w miejscu.
-settings-encryption-check-not-in-place = Partycji systemu Luft nie można zaszyfrować w miejscu. Zainstaluj Luft ponownie, aby ją zaszyfrować.
-settings-encryption-check-plugged-in = Komputer jest podłączony do zasilania.
-settings-encryption-check-on-battery = Podłącz komputer do zasilania. Szyfrowanie trwa dłuższą chwilę i nie powinno się przerwać z powodu braku prądu.
-settings-encryption-save-key-title = Zapisz klucz odzyskiwania
-settings-encryption-save-key-description = Przechowuj go gdzie indziej niż na tym komputerze.
-settings-encryption-unlock-title = Jak się odblokowuje
-settings-encryption-unlock-chip = Procesor zabezpieczeń odblokowuje dysk sam przy uruchamianiu komputera, o ile nic nie zmienia sposobu jego uruchamiania.
-settings-encryption-unlock-passphrase = Wybierz frazę hasła, którą będziesz wpisywać przy każdym uruchomieniu komputera.
-settings-encryption-ready-title = Gotowe do szyfrowania
-settings-encryption-summary-room = Luft robi teraz miejsce na swojej partycji i zaczyna szyfrować po ponownym uruchomieniu.
-settings-encryption-summary-background = Potem szyfruje w tle, gdy korzystasz z komputera. Zostaw go podłączonego do zasilania. Przerwa tylko wstrzymuje szyfrowanie.
-settings-encryption-summary-chip = Do czasu zakończenia procesor zabezpieczeń przechowuje klucz odzyskiwania, więc ponowne uruchomienie o nic nie pyta.
-settings-encryption-summary-recovery-key = Do czasu zakończenia przy uruchamianiu pyta o klucz odzyskiwania zamiast o frazę hasła.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Zaszyfruj
-settings-encryption-making-room = Robienie miejsca
-settings-encryption-unlocks-chip-pin = Odblokowywany procesorem zabezpieczeń i kodem PIN
-settings-encryption-unlocks-chip = Odblokowywany samodzielnie przez procesor zabezpieczeń
-settings-encryption-unlocks-passphrase = Prosi o frazę hasła przy uruchamianiu
-settings-encryption-unlocks-security-key = Odblokowywany kluczem zabezpieczeń przy uruchamianiu
-settings-encryption-unlocks-recovery-key = Prosi o klucz odzyskiwania przy uruchamianiu
+settings-encryption-starts-differently = Ten komputer uruchamia się teraz inaczej
 
 ## Device encryption: other drives
 
@@ -190,80 +152,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] { $count } zaszyfrowanych dysków odblokowuje się razem z tym komputerem
    *[other] { $count } zaszyfrowanego dysku odblokowuje się razem z tym komputerem
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ten komputer uruchamia się teraz inaczej
-settings-encryption-starts-differently-description = Zmieniły się jego ustawienia Secure Boot, więc dysk poprosił o klucz odzyskiwania. Jeśli zmiana była zamierzona, potwierdź ją, aby dysk znów odblokowywał się samodzielnie
-settings-encryption-confirm = Potwierdź
-settings-encryption-asked-recovery-key = Dysk poprosił o klucz odzyskiwania
-settings-encryption-relink-description = Połącz ponownie procesor zabezpieczeń, aby dysk odblokowywał się samodzielnie
-settings-encryption-relink = Połącz ponownie
-settings-encryption-chip-unlock = Odblokowuj procesorem zabezpieczeń
-settings-encryption-chip-unlock-on = O ile nic nie zmieni sposobu uruchamiania tego komputera
-settings-encryption-chip-unlock-off = Aby nie wpisywać frazy hasła przy uruchamianiu
-settings-encryption-pin = PIN przy uruchamianiu
-settings-encryption-change = Zmień
-settings-encryption-add-pin-row = Dodaj kod PIN przy uruchamianiu
-settings-encryption-add-pin-row-description = Dysk pozostaje zablokowany, nawet jeśli ktoś zabierze komputer
-settings-encryption-add-pin = Dodaj PIN
-settings-encryption-new-key-description = Dysk nie miał jeszcze klucza odzyskiwania. Przechowuj ten klucz w innym miejscu niż ten komputer.
-settings-encryption-stop-chip-title = Przestać odblokowywać procesorem zabezpieczeń?
-settings-encryption-stop-chip-passphrase = Komputer będzie prosić o frazę hasła przy każdym uruchomieniu.
-settings-encryption-stop-chip-recovery-key = Komputer będzie prosić o klucz odzyskiwania przy każdym uruchomieniu, więc trzymaj go pod ręką.
-settings-encryption-stop-chip = Przestań odblokowywać
-settings-encryption-remove-pin-title = Usunąć kod PIN?
-settings-encryption-remove-pin-description = Dysk znów będzie odblokowywał się samodzielnie przy uruchamianiu komputera.
-settings-encryption-remove-pin = Usuń PIN
-settings-encryption-unlock-disk-title = Odblokuj dysk
-settings-encryption-unlock-disk-description = Ta zmiana wymaga klucza odzyskiwania lub frazy hasła wpisywanej przy uruchamianiu komputera.
-settings-encryption-unlock-disk-field = Klucz odzyskiwania lub fraza hasła
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Pytaj też o kod PIN
-settings-encryption-chip-setup-description = Procesor zabezpieczeń w komputerze sam odblokowuje dysk przy uruchamianiu, więc nie musisz już najpierw wpisywać frazy hasła.
-settings-encryption-add-pin-title = Dodaj kod PIN
-settings-encryption-add-pin-description = Będziesz go wpisywać przy każdym uruchomieniu komputera. Bez niego dysk pozostaje zablokowany, nawet jeśli ktoś zabierze cały komputer.
-settings-encryption-change-pin-title = Zmień kod PIN
-settings-encryption-change-pin-description = Nowy kod PIN będziesz wpisywać przy każdym uruchomieniu komputera.
-settings-encryption-change-pin = Zmień PIN
-settings-encryption-relink-title = Połącz ponownie procesor zabezpieczeń
-settings-encryption-relink-pin-description = Wpisz kod PIN, którego chcesz używać przy uruchamianiu.
-settings-encryption-ask-pin-step = Dodaje jeden krok przy uruchamianiu.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Nowy PIN
-settings-encryption-pin-length = Od { $min } do { $max } cyfr
-settings-encryption-pin-digits-only = Używaj tylko cyfr
-settings-encryption-pin-too-short = { $min ->
-    [one] Użyj co najmniej { $min } cyfry
-    [few] Użyj co najmniej { $min } cyfr
-    [many] Użyj co najmniej { $min } cyfr
-   *[other] Użyj co najmniej { $min } cyfry
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Użyj co najwyżej { $max } cyfry
-    [few] Użyj co najwyżej { $max } cyfr
-    [many] Użyj co najwyżej { $max } cyfr
-   *[other] Użyj co najwyżej { $max } cyfry
-}
-settings-encryption-pins-differ = Kody PIN nie są zgodne
-settings-encryption-confirm-field = Potwierdź
-settings-encryption-type-again = Wpisz ponownie
-
-## Recovery key
-
-settings-recovery-title = Klucz odzyskiwania
-settings-recovery-description = Pozwala dostać się do dysku, jeśli nie odblokuje się samodzielnie
-settings-recovery-show = Pokaż
-settings-recovery-replace = Zastąp
-settings-recovery-replace-title = Zastąpić klucz odzyskiwania?
-settings-recovery-replace-description = Obecny klucz przestanie działać, a otrzymasz nowy do zapisania.
-settings-recovery-replace-key = Zastąp klucz
-settings-recovery-shown-title = Twój klucz odzyskiwania
-settings-recovery-shown-description = Wpisz go, jeśli komputer kiedyś poprosi o klucz odzyskiwania przy uruchamianiu. Przechowuj kopię w innym miejscu niż ten komputer.
-settings-recovery-fresh-title = Zapisz nowy klucz odzyskiwania
-settings-recovery-fresh-description = Poprzedni klucz już nie działa. Przechowuj go na papierze lub w menedżerze haseł.
 
 ## Passwords and keys (the keyring)
 

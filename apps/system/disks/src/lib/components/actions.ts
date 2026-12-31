@@ -6,7 +6,6 @@ import { dialogs } from '#lib/dialogs/dialogs.svelte.js';
 import { editor } from '#lib/editor/editor.svelte.js';
 import { changing } from '#lib/encryption.svelte.js';
 import { inner, volumeName } from '#lib/format.js';
-import { luftVolume } from '#lib/luft.js';
 import { explorable, isLuftStorage } from '#lib/partitions/types.js';
 import { disks } from '#lib/state/disks.svelte.js';
 
@@ -17,8 +16,6 @@ export interface Action {
 	checked?: boolean;
 	leaves?: boolean;
 }
-
-const moveLuft = (): Action[] => (disks.protection.canMove ? [{ label: t('disks-action-move-luft'), run: () => dialogs.open({ kind: 'move-luft' }) }] : []);
 
 function act(volume: Volume, action: () => Promise<unknown>) {
 	void disks.run(volume.block, action);
@@ -77,7 +74,6 @@ export function volumeMenu(drive: Drive, volume: Volume, remembered: boolean): A
 	if (mounted && isProtected(volume) && !disks.holdsLuft(volume) && !isLuftStorage(volume.partitionType)) look.push({ label: t('disks-action-open'), run: () => void openFolder(contents.mountPoints[0]), leaves: true });
 	if (explorable(volume)) look.push({ label: t('disks-explore'), run: () => disks.exploreVolume(volume) });
 	look.push({ label: t('disks-action-details'), run: () => dialogs.open({ kind: 'details', drive, volume }) });
-	if (luftVolume(drive)?.block === volume.block) return [look, moveLuft()];
 	if (isProtected(volume) || drive.readOnly) return [look];
 
 	const state: Action[] = [];
@@ -114,7 +110,6 @@ export function volumeMenu(drive: Drive, volume: Volume, remembered: boolean): A
 export function driveMenu(drive: Drive): Action[][] {
 	const about: Action[] = [{ label: t('disks-action-drive-details'), run: () => dialogs.open({ kind: 'drive', drive }) }];
 	const edit: Action[] = drive.table && !drive.readOnly ? [{ label: t('disks-action-edit'), run: () => editor.open(drive.id) }] : [];
-	if (luftVolume(drive)) return [about, edit, moveLuft()];
 	if (drive.system || drive.readOnly) return [about, edit];
 	return [about, edit, imageActions(drive, drive.block, drive.name), [{ label: t('disks-action-format-drive'), run: () => dialogs.open({ kind: 'format-drive', drive }), danger: true }]];
 }

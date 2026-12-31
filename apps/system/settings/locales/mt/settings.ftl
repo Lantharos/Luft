@@ -25,4 +25,3 @@ settings-more-show = { $count ->
 settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Siegħa
 settings-time-picker-minute = Minuta
-

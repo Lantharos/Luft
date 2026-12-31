@@ -1,0 +1,23 @@
+[Unit]
+Description=Sign in to Rescue
+Documentation=https://docs.luft.computer/inside/system/recovery/#rescue
+Wants=systemd-vconsole-setup.service
+After=systemd-vconsole-setup.service systemd-logind.service systemd-user-sessions.service appguard.service
+Conflicts=greetd.service
+StartLimitIntervalSec=30
+StartLimitBurst=5
+OnFailure=emergency.target
+OnFailureJobMode=replace-irreversibly
+
+[Service]
+Type=exec
+ExecStartPre=-/usr/bin/udevadm settle --timeout=10
+ExecStartPre=-/usr/bin/dmesg --console-off
+ExecStartPre=-/usr/bin/kill -s RTMIN+21 1
+ExecStart=/usr/bin/greetd --config /usr/share/sushi/rescue/greetd.toml
+KeyringMode=shared
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30
+Restart=always
+RestartSec=1

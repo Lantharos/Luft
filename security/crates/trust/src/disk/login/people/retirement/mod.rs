@@ -130,7 +130,6 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
     ensure!(retired.is_file(), "Missing retired home");
     syncfs(File::open(&archive)?)?;
     devices::retire(&owner)?;
-    owner.complete_activation()?;
     fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
     File::open(DIRECTORY)?.sync_all()?;
     Ok(())

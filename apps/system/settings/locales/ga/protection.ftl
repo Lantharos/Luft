@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cealaigh
-settings-protection-continue = Lean ar aghaidh
 settings-protection-close = Dún
 settings-protection-restart = Atosaigh
 settings-protection-remove = Bain
@@ -51,9 +50,6 @@ settings-security-protections = Cosaintí
 settings-security-protected = Tá do ghléas cosanta
 settings-security-could-be-safer = D’fhéadfadh do ghléas a bheith níos sábháilte
 settings-security-not-encrypted-description = Níl a dhiosca criptithe, mar sin is féidir le duine ar bith a bhaineann amach é do chuid comhad a léamh.
-settings-security-starts-differently-description = Má d’athraigh tú socruithe Secure Boot an ríomhaire, deimhnigh an t-athrú ionas go ndíghlasálfar an diosca leis féin arís.
-settings-security-needed-recovery-key = Bhí an eochair athshlánaithe ag teastáil ó do dhiosca
-settings-security-needed-recovery-key-description = Nasc an tslis slándála arís ionas go ndíghlasálfar an diosca leis féin.
 settings-security-firmware-ready-description = Tá nuashonruithe dochtearraí do do chrua-earraí réidh ar an leathanach Nuashonruithe.
 settings-security-encrypted-secure-boot = Tá do dhiosca criptithe agus seiceálann Secure Boot conas a thosaíonn sé.
 settings-security-encrypted = Tá do dhiosca criptithe.
@@ -141,45 +137,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Níl siad seo ar fáil ar an ríomhaire seo:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Criptiú gléis
 settings-encryption-not-encrypted = As
-settings-encryption-not-encrypted-reinstall = As, agus ní féidir an ríomhaire seo a chriptiú ach trí Luft a shuiteáil arís
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Cas air
-settings-encryption-after-restart = Tosaíonn sé ag criptiú nuair a atosaíonn tú
-settings-encryption-encrypting = Á chriptiú, { $percent } déanta
-settings-encryption-encrypting-paused = Á chriptiú, ar sos ag { $percent } go dtí go bhfuil an ríomhaire plugáilte isteach
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ná criptigh
-settings-encryption-turn-on-title = Criptigh an ríomhaire seo
-settings-encryption-turn-on-blocked = Ní féidir an ríomhaire seo a chriptiú anois
-settings-encryption-turn-on-description = Fanann do chuid comhad mar atá.
-settings-encryption-check-in-place = Is féidir le Luft a dheighilt a chriptiú mar atá sí.
-settings-encryption-check-not-in-place = Ní féidir deighilt Luft a chriptiú mar atá sí. Suiteáil Luft arís chun í a chriptiú.
-settings-encryption-check-plugged-in = Tá an ríomhaire plugáilte isteach.
-settings-encryption-check-on-battery = Plugáil an ríomhaire isteach. Tógann an criptiú tamall agus níor chóir go rithfeadh sé as cumhacht i lár an phróisis.
-settings-encryption-save-key-title = Sábháil an eochair athshlánaithe
-settings-encryption-save-key-description = Coinnigh in áit éigin eile seachas an ríomhaire seo í.
-settings-encryption-unlock-title = Conas a dhíghlasálann sé
-settings-encryption-unlock-chip = Díghlasálann an tslis slándála an diosca léi féin nuair a thosaíonn an ríomhaire, fad is nach n-athraíonn aon rud an chaoi a dtosaíonn sé.
-settings-encryption-unlock-passphrase = Roghnaigh frása faire le clóscríobh gach uair a thosaíonn an ríomhaire.
-settings-encryption-ready-title = Réidh le criptiú
-settings-encryption-summary-room = Déanann Luft spás ar a dheighilt anois, agus tosaíonn sé ag criptiú nuair a atosaíonn tú.
-settings-encryption-summary-background = Ansin criptíonn sé sa chúlra agus tú ag úsáid an ríomhaire. Coinnigh plugáilte isteach é. Ní dhéanann briseadh ach é a chur ar sos.
-settings-encryption-summary-chip = Go dtí go mbeidh sé déanta, coinníonn an tslis slándála an eochair athshlánaithe, mar sin ní iarrann atosú aon rud.
-settings-encryption-summary-recovery-key = Go dtí go mbeidh sé déanta, iarrann sé an eochair athshlánaithe ag an tosú in ionad do fhrása faire.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Criptigh
-settings-encryption-making-room = Spás á dhéanamh
-settings-encryption-unlocks-chip-pin = Díghlasálann sé leis an tslis slándála agus le d’UAP
-settings-encryption-unlocks-chip = Díghlasálann sé leis féin leis an tslis slándála
-settings-encryption-unlocks-passphrase = Iarrann sé d’fhrása faire ag an tosú
-settings-encryption-unlocks-security-key = Díghlasálann sé le d’eochair slándála ag an tosú
-settings-encryption-unlocks-recovery-key = Iarrann sé d’eochair athshlánaithe ag an tosú
+settings-encryption-starts-differently = Tosaíonn an ríomhaire seo ar bhealach eile anois
 
 ## Device encryption: other drives
 
@@ -196,82 +158,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] Tiomántáin chriptithe a dhíghlasáiltear leis an ríomhaire seo: { $count }
    *[other] Tiomántáin chriptithe a dhíghlasáiltear leis an ríomhaire seo: { $count }
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Tosaíonn an ríomhaire seo ar bhealach eile anois
-settings-encryption-starts-differently-description = D’athraigh a shocruithe Secure Boot, mar sin d’iarr an diosca a eochair athshlánaithe. Má rinne tú féin an t-athrú, deimhnigh é ionas go ndíghlasálfar an diosca leis féin arís
-settings-encryption-confirm = Deimhnigh
-settings-encryption-asked-recovery-key = D’iarr do dhiosca a eochair athshlánaithe
-settings-encryption-relink-description = Nasc an tslis slándála arís ionas go ndíghlasálfar an diosca leis féin
-settings-encryption-relink = Nasc arís
-settings-encryption-chip-unlock = Díghlasáil leis an tslis slándála
-settings-encryption-chip-unlock-on = Fad is nach n-athraíonn aon rud conas a thosaíonn an ríomhaire seo
-settings-encryption-chip-unlock-off = Ionas nach gá duit frása faire a chlóscríobh ag an tosú
-settings-encryption-pin = UAP ag an tosú
-settings-encryption-change = Athraigh
-settings-encryption-add-pin-row = Cuir UAP leis ag an tosú
-settings-encryption-add-pin-row-description = Coinníonn sé an diosca faoi ghlas fiú má thógtar an ríomhaire
-settings-encryption-add-pin = Cuir UAP leis
-settings-encryption-new-key-description = Ní raibh eochair athshlánaithe ag do dhiosca fós. Coinnigh an ceann seo áit éigin seachas ar an ríomhaire seo.
-settings-encryption-stop-chip-title = Stop ag díghlasáil leis an tslis slándála?
-settings-encryption-stop-chip-passphrase = Iarrfaidh do ríomhaire d’fhrása faire gach uair a thosaíonn sé.
-settings-encryption-stop-chip-recovery-key = Iarrfaidh do ríomhaire d’eochair athshlánaithe gach uair a thosaíonn sé, mar sin coinnigh in aice láimhe í.
-settings-encryption-stop-chip = Stop an díghlasáil
-settings-encryption-remove-pin-title = Bain d’UAP?
-settings-encryption-remove-pin-description = Díghlasálfar an diosca leis féin arís nuair a thosaíonn an ríomhaire.
-settings-encryption-remove-pin = Bain an UAP
-settings-encryption-unlock-disk-title = Díghlasáil do dhiosca
-settings-encryption-unlock-disk-description = Tá d’eochair athshlánaithe ag teastáil don athrú seo, nó an frása faire a chlóscríobhann tú nuair a thosaíonn an ríomhaire.
-settings-encryption-unlock-disk-field = Eochair athshlánaithe nó frása faire
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Iarr UAP freisin
-settings-encryption-chip-setup-description = Díghlasálann an tslis slándála i do ríomhaire an diosca léi féin ag an tosú, mar sin ní gá duit frása faire a chlóscríobh roimh ré a thuilleadh.
-settings-encryption-add-pin-title = Cuir UAP leis
-settings-encryption-add-pin-description = Clóscríobhfaidh tú é gach uair a thosaíonn an ríomhaire. Gan é, fanann an diosca faoi ghlas, fiú má thógann duine an ríomhaire ar fad.
-settings-encryption-change-pin-title = Athraigh d’UAP
-settings-encryption-change-pin-description = Clóscríobhfaidh tú an UAP nua gach uair a thosaíonn an ríomhaire.
-settings-encryption-change-pin = Athraigh an UAP
-settings-encryption-relink-title = Nasc an tslis slándála arís
-settings-encryption-relink-pin-description = Clóscríobh an UAP is mian leat a úsáid ag an tosú.
-settings-encryption-ask-pin-step = Cuireann sé seo céim leis ag an tosú.
-settings-encryption-pin-field = UAP
-settings-encryption-new-pin-field = UAP nua
-settings-encryption-pin-length = Digití: { $min }–{ $max }
-settings-encryption-pin-digits-only = Úsáid digití amháin
-settings-encryption-pin-too-short = { $min ->
-    [one] Úsáid { $min } dhigit ar a laghad
-    [two] Úsáid { $min } dhigit ar a laghad
-    [few] Úsáid { $min } dhigit ar a laghad
-    [many] Úsáid { $min } ndigit ar a laghad
-   *[other] Úsáid { $min } digit ar a laghad
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Úsáid { $max } dhigit ar a mhéad
-    [two] Úsáid { $max } dhigit ar a mhéad
-    [few] Úsáid { $max } dhigit ar a mhéad
-    [many] Úsáid { $max } ndigit ar a mhéad
-   *[other] Úsáid { $max } digit ar a mhéad
-}
-settings-encryption-pins-differ = Níl na UAPanna mar a chéile
-settings-encryption-confirm-field = Deimhnigh
-settings-encryption-type-again = Clóscríobh arís é
-
-## Recovery key
-
-settings-recovery-title = Eochair athshlánaithe
-settings-recovery-description = Ligeann sí isteach thú mura féidir leis an diosca é féin a dhíghlasáil
-settings-recovery-show = Taispeáin
-settings-recovery-replace = Athsholáthair
-settings-recovery-replace-title = Athsholáthair d’eochair athshlánaithe?
-settings-recovery-replace-description = Stopfaidh d’eochair reatha ag obair, agus gheobhaidh tú ceann nua le sábháil.
-settings-recovery-replace-key = Athsholáthair an eochair
-settings-recovery-shown-title = D’eochair athshlánaithe
-settings-recovery-shown-description = Clóscríobh í má iarrann do ríomhaire eochair athshlánaithe ort ag an tosú. Coinnigh cóip áit éigin seachas ar an ríomhaire seo.
-settings-recovery-fresh-title = Sábháil d’eochair athshlánaithe nua
-settings-recovery-fresh-description = Ní oibríonn d’eochair roimhe seo a thuilleadh. Coinnigh an ceann seo ar pháipéar nó i mbainisteoir pasfhocal.
 
 ## Passwords and keys (the keyring)
 

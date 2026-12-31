@@ -17,12 +17,10 @@
 		stick: 'problem-stick',
 		offer: 'problem-offer',
 		luft: 'problem-luft',
-		resize: 'problem-resize',
-		cancel: 'problem-cancel',
 		give: 'problem-give',
 		open: 'problem-open'
 	};
-	const EXPLAINED: Task[] = ['luft', 'resize', 'cancel', 'give', 'open'];
+	const EXPLAINED: Task[] = ['luft', 'give', 'open'];
 
 	let { failure }: { failure: Failure } = $props();
 	let said = $derived(

@@ -100,9 +100,6 @@ settings-login-signing-in = Pierakstīšanās
 settings-login-session = Noklusējuma sesija
 settings-login-session-description = Tiek izmantota, ja vien kāds neizvēlas citu
 settings-login-session-automatic = Automātiski
-settings-login-automatic = Automātiskā pierakstīšanās
-settings-login-automatic-description = Startējot pierakstās bez paroles
-settings-login-automatic-off = Izslēgta
 
 ## Updates
 
@@ -179,7 +176,6 @@ settings-about-memory = Atmiņa
 settings-about-storage = Krātuve
 settings-about-manage-drives = Pārvaldīt diskus
 settings-about-mount-internal = Montēt iekšējos diskus, kad pierakstāties
-settings-about-old-system = Saglabāta, kad to aizstāja Luft · { $size }
 settings-about-other-system = Noņemiet to, lai tās { $size } atdotu sistēmai Luft
 settings-about-remove = Noņemt
 settings-about-software = Programmatūra

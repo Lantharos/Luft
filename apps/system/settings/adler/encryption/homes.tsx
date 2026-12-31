@@ -53,10 +53,9 @@ interface HomesProps {
 
 /** How this person’s own files unlock when the computer starts. */
 export function Homes({ disk, required, users: { me, others } }: HomesProps) {
-  const trusted = disk.unlock.includes("tpm");
+  const { trusted, secureBootChanged: needsTrust } = disk;
   const hasKey = ({ userName }: User) => disk.recoveryUsers.includes(userName);
   const missing = others.filter((person) => !hasKey(person)).map((person) => person.realName || person.userName);
-  const needsTrust = disk.secureBootChanged || disk.tpmRefused;
   const setup = me.administrator && !trusted && disk.tpmUnlocks;
   const option = (operation: Operation, detail?: string) => (
     <NavTile
@@ -100,7 +99,7 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
 /** What an administrator can do with other people’s encrypted accounts. */
 export function administration(disk: Disk, required: boolean) {
   const canAdd = feed<boolean>("settings.users.add")();
-  const protectedKey = required || disk.unlock.includes("tpm");
+  const protectedKey = required || disk.trusted;
   return {
     add: canAdd && (
       <Button

@@ -7,7 +7,7 @@ mod updater;
 use std::collections::{BTreeMap, HashSet};
 
 use luft_i18n::t;
-use luft_variant::{Channel, Variant, Version};
+use luft_variant::{Channel, Variant, Version, signing};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -43,6 +43,17 @@ pub struct Update {
     pub release: Release,
     pub size: u64,
     layers: Vec<String>,
+    signers: Vec<String>,
+}
+
+impl Update {
+    /// Whether this computer has to add Luft's new Secure Boot key before it can start this.
+    pub fn needs_key(&self) -> bool {
+        !signing::starts(&self.signers).unwrap_or_else(|error| {
+            eprintln!("Couldn't check whether Secure Boot starts the update: {error}");
+            true
+        })
+    }
 }
 
 /// Which graphics driver a version of Luft on the computer comes with: NVIDIA's, by the
@@ -226,6 +237,7 @@ impl Deployments {
             release,
             size: self.new_bytes(image),
             layers: image.config.layers().to_vec(),
+            signers: image.config.signers(),
         })
     }
 

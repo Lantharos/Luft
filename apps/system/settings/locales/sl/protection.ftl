@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Prekliči
-settings-protection-continue = Nadaljuj
 settings-protection-close = Zapri
 settings-protection-restart = Znova zaženi
 settings-protection-remove = Odstrani
@@ -51,9 +50,6 @@ settings-security-protections = Zaščite
 settings-security-protected = Vaša naprava je zaščitena
 settings-security-could-be-safer = Vaša naprava bi lahko bila varnejša
 settings-security-not-encrypted-description = Njen disk ni šifriran, zato lahko vsak, ki ga odstrani, bere vaše datoteke.
-settings-security-starts-differently-description = Če ste spremenili nastavitve Secure Boot, to potrdite, da se bo disk znova odklepal samodejno.
-settings-security-needed-recovery-key = Disk je potreboval obnovitveni ključ
-settings-security-needed-recovery-key-description = Znova povežite varnostni čip, da se bo disk odklepal samodejno.
 settings-security-firmware-ready-description = Posodobitve vdelane programske opreme za vašo strojno opremo so pripravljene na strani Posodobitve.
 settings-security-encrypted-secure-boot = Vaš disk je šifriran in Secure Boot preverja, kako se računalnik zažene.
 settings-security-encrypted = Vaš disk je šifriran.
@@ -136,45 +132,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Te v tem računalniku niso na voljo:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Šifriranje naprave
 settings-encryption-not-encrypted = Izklopljeno
-settings-encryption-not-encrypted-reinstall = Izklopljeno, ta računalnik pa je mogoče šifrirati samo z ponovno namestitvijo Lufta
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Vklopi
-settings-encryption-after-restart = Šifriranje se začne ob ponovnem zagonu
-settings-encryption-encrypting = Šifriranje, { $percent } končano
-settings-encryption-encrypting-paused = Šifriranje, ustavljeno pri { $percent }, dokler računalnik ni priključen na napajanje
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ne šifriraj
-settings-encryption-turn-on-title = Šifriraj ta računalnik
-settings-encryption-turn-on-blocked = Tega računalnika trenutno ni mogoče šifrirati
-settings-encryption-turn-on-description = Vaše datoteke ostanejo, kjer so.
-settings-encryption-check-in-place = Luft lahko svojo particijo šifrira na mestu.
-settings-encryption-check-not-in-place = Particije Lufta ni mogoče šifrirati na mestu. Znova namestite Luft, da jo šifrirate.
-settings-encryption-check-plugged-in = Računalnik je priključen na napajanje.
-settings-encryption-check-on-battery = Priključite računalnik na napajanje. Šifriranje traja nekaj časa in sredi postopka ne sme zmanjkati energije.
-settings-encryption-save-key-title = Shranite obnovitveni ključ
-settings-encryption-save-key-description = Hranite ga drugje kot v tem računalniku.
-settings-encryption-unlock-title = Kako se odklene
-settings-encryption-unlock-chip = Varnostni čip disk odklene samodejno ob zagonu računalnika, dokler nič ne spremeni načina zagona.
-settings-encryption-unlock-passphrase = Izberite šifrirno geslo, ki ga boste vnesli ob vsakem zagonu računalnika.
-settings-encryption-ready-title = Pripravljeno na šifriranje
-settings-encryption-summary-room = Luft zdaj naredi prostor na svoji particiji, šifriranje pa se začne ob ponovnem zagonu.
-settings-encryption-summary-background = Nato šifrira v ozadju, medtem ko računalnik uporabljate. Naj ostane priključen na napajanje. Prekinitev šifriranje le ustavi.
-settings-encryption-summary-chip = Dokler ni končano, varnostni čip hrani obnovitveni ključ, zato ponovni zagon ne zahteva ničesar.
-settings-encryption-summary-recovery-key = Dokler ni končano, ob zagonu zahteva obnovitveni ključ namesto šifrirnega gesla.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Šifriraj
-settings-encryption-making-room = Ustvarjanje prostora
-settings-encryption-unlocks-chip-pin = Odklene se z varnostnim čipom in vašo kodo PIN
-settings-encryption-unlocks-chip = Samodejno se odklene z varnostnim čipom
-settings-encryption-unlocks-passphrase = Ob zagonu zahteva šifrirno geslo
-settings-encryption-unlocks-security-key = Ob zagonu se odklene z vašim varnostnim ključem
-settings-encryption-unlocks-recovery-key = Ob zagonu zahteva obnovitveni ključ
+settings-encryption-starts-differently = Ta računalnik se zdaj zažene drugače
 
 ## Device encryption: other drives
 
@@ -190,80 +152,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [few] { $count } šifrirani diski se odklenejo skupaj s tem računalnikom
    *[other] { $count } šifriranih diskov se odklene skupaj s tem računalnikom
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ta računalnik se zdaj zažene drugače
-settings-encryption-starts-differently-description = Nastavitve Secure Boot so se spremenile, zato je disk zahteval obnovitveni ključ. Če ste spremembo naredili vi, jo potrdite, da se bo disk znova odklepal samodejno
-settings-encryption-confirm = Potrdi
-settings-encryption-asked-recovery-key = Disk je zahteval obnovitveni ključ
-settings-encryption-relink-description = Znova povežite varnostni čip, da se bo disk odklepal samodejno
-settings-encryption-relink = Znova poveži
-settings-encryption-chip-unlock = Odklepanje z varnostnim čipom
-settings-encryption-chip-unlock-on = Dokler se način zagona tega računalnika ne spremeni
-settings-encryption-chip-unlock-off = Da vam ob zagonu ni treba vnašati šifrirnega gesla
-settings-encryption-pin = PIN ob zagonu
-settings-encryption-change = Spremeni
-settings-encryption-add-pin-row = Dodaj PIN ob zagonu
-settings-encryption-add-pin-row-description = Disk ostane zaklenjen, tudi če nekdo vzame računalnik
-settings-encryption-add-pin = Dodaj PIN
-settings-encryption-new-key-description = Vaš disk še ni imel obnovitvenega ključa. Tega hranite drugje kot v tem računalniku.
-settings-encryption-stop-chip-title = Želite prenehati odklepati z varnostnim čipom?
-settings-encryption-stop-chip-passphrase = Računalnik bo ob vsakem zagonu zahteval šifrirno geslo.
-settings-encryption-stop-chip-recovery-key = Računalnik bo ob vsakem zagonu zahteval obnovitveni ključ, zato ga imejte pri roki.
-settings-encryption-stop-chip = Prenehaj odklepati
-settings-encryption-remove-pin-title = Želite odstraniti PIN?
-settings-encryption-remove-pin-description = Disk se bo ob zagonu računalnika znova odklenil samodejno.
-settings-encryption-remove-pin = Odstrani PIN
-settings-encryption-unlock-disk-title = Odklenite disk
-settings-encryption-unlock-disk-description = Za to spremembo potrebujete obnovitveni ključ ali šifrirno geslo, ki ga vnesete ob zagonu računalnika.
-settings-encryption-unlock-disk-field = Obnovitveni ključ ali šifrirno geslo
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Zahtevaj tudi PIN
-settings-encryption-chip-setup-description = Varnostni čip v računalniku ob zagonu samodejno odklene disk, zato vam šifrirnega gesla ni več treba vnašati.
-settings-encryption-add-pin-title = Dodajte PIN
-settings-encryption-add-pin-description = Vnesli ga boste ob vsakem zagonu računalnika. Brez njega disk ostane zaklenjen, tudi če nekdo vzame cel računalnik.
-settings-encryption-change-pin-title = Spremenite PIN
-settings-encryption-change-pin-description = Novi PIN boste vnesli ob vsakem zagonu računalnika.
-settings-encryption-change-pin = Spremeni PIN
-settings-encryption-relink-title = Znova povežite varnostni čip
-settings-encryption-relink-pin-description = Vnesite PIN, ki ga želite uporabljati ob zagonu.
-settings-encryption-ask-pin-step = Ob zagonu doda korak.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Novi PIN
-settings-encryption-pin-length = { $min } do { $max } števk
-settings-encryption-pin-digits-only = Uporabite samo števke
-settings-encryption-pin-too-short = { $min ->
-    [one] Uporabite vsaj { $min } števko
-    [two] Uporabite vsaj { $min } števki
-    [few] Uporabite vsaj { $min } števke
-   *[other] Uporabite vsaj { $min } števk
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Uporabite največ { $max } števko
-    [two] Uporabite največ { $max } števki
-    [few] Uporabite največ { $max } števke
-   *[other] Uporabite največ { $max } števk
-}
-settings-encryption-pins-differ = Kodi PIN se ne ujemata
-settings-encryption-confirm-field = Potrditev
-settings-encryption-type-again = Vnesite ga znova
-
-## Recovery key
-
-settings-recovery-title = Obnovitveni ključ
-settings-recovery-description = Omogoči dostop, če se disk ne more odkleniti sam
-settings-recovery-show = Pokaži
-settings-recovery-replace = Zamenjaj
-settings-recovery-replace-title = Želite zamenjati obnovitveni ključ?
-settings-recovery-replace-description = Trenutni ključ ne bo več deloval, dobili pa boste novega, ki ga morate shraniti.
-settings-recovery-replace-key = Zamenjaj ključ
-settings-recovery-shown-title = Vaš obnovitveni ključ
-settings-recovery-shown-description = Vnesite ga, če računalnik ob zagonu kdaj zahteva obnovitveni ključ. Kopijo hranite drugje kot v tem računalniku.
-settings-recovery-fresh-title = Shranite novi obnovitveni ključ
-settings-recovery-fresh-description = Prejšnji ključ ne deluje več. Tega hranite na papirju ali v upravitelju gesel.
 
 ## Passwords and keys (the keyring)
 

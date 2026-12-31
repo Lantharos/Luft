@@ -7,17 +7,14 @@ rules=/run/polkit-1/rules.d/00-luft-policy.rules
 published=/run/luft/policy/policy.json
 profile=/run/locksmith-check/profile
 watched=/run/locksmith-check/watched
-greeter_state=/var/lib/luft-greeter
 accounts=(org.freedesktop.Accounts /org/freedesktop/Accounts org.freedesktop.Accounts)
-greeter=(com.lantharos.Greeter1 /com/lantharos/Greeter1 com.lantharos.Greeter1)
-trust=(com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1)
 
 say() { echo "locksmith-check: $*" > /dev/console; }
 fail() {
   say "FAIL $*"
   cat "$watched" > /dev/console 2>&1
   journalctl -b -k --no-pager -o cat -g 'avc: +denied' > /dev/console
-  journalctl -b -u locksmith -u polkit -u trustd -u luft-greeter --no-pager -o short-monotonic | tail -n 60 > /dev/console
+  journalctl -b -u locksmith -u polkit -u trustd --no-pager -o short-monotonic | tail -n 60 > /dev/console
   systemctl poweroff
   exit 1
 }
@@ -33,11 +30,6 @@ decide() { install -D -m 644 /dev/stdin "$policy" <<< "$1"; }
 as_mara() { runuser -u mara -- env DCONF_PROFILE="$profile" "$@"; }
 reads() { [[ "$(as_mara dconf read "$1")" == "$2" ]]; }
 heard() { grep -q "^$1\$" "$watched"; }
-managed() {
-  local answer
-  answer="$("$@" 2>&1)"
-  grep -q 'organization manages' <<< "$answer" || { say "answered: $answer"; return 1; }
-}
 
 at_startup() {
   [[ -f "$database" && -f "$published" ]] || fail "locksmith didn't write $database and $published at startup"
@@ -88,29 +80,12 @@ account_changes() {
   say "ok: the policy keeps accounts from being added through AccountsService, and only while it says so"
 }
 
-greetd_config() { /usr/libexec/luft-greeter-service --state-dir "$greeter_state" --write-greetd-config /run/locksmith-check/greetd.toml; }
-
-automatic_sign_in() {
-  busctl call "${greeter[@]}" SetAutomaticLogin s mara || fail "SetAutomaticLogin before the policy"
-  greetd_config || fail "writing greetd's configuration"
-  grep -q 'user = "mara"' /run/locksmith-check/greetd.toml || fail "greetd doesn't sign mara in automatically before the policy"
-  decide $'[accounts]\nautomatic-sign-in = false'
-  greetd_config || fail "writing greetd's configuration under the policy"
-  ! grep -q 'initial_session' /run/locksmith-check/greetd.toml || fail "greetd still signs someone in automatically under the policy"
-  [[ "$(busctl get-property "${greeter[@]}" AutomaticLogin)" == 's ""' ]] || fail "AutomaticLogin is $(busctl get-property "${greeter[@]}" AutomaticLogin) under the policy"
-  managed busctl call "${greeter[@]}" SetAutomaticLogin s mara || fail "SetAutomaticLogin isn't refused as managed under the policy"
-  rm "$policy"
-  busctl call "${greeter[@]}" SetAutomaticLogin s "" || fail "SetAutomaticLogin off"
-  say "ok: automatic sign-in is refused and left out of greetd while the policy keeps it off"
-}
-
-required_encryption() {
+policy_starts_trustd() {
   systemctl stop trustd.service
-  decide $'[encryption]\nrequired = true'
+  decide $'[encryption]\nrecovery-key-required = true'
   eventually "the policy folder starts trustd" systemctl is-active --quiet trustd.service
-  managed busctl call "${trust[@]}" CancelSystemDiskEncryption || fail "calling off encryption isn't refused as managed while it's required"
   rm "$policy"
-  say "ok: the policy starts trustd when it changes, which refuses calling off required encryption"
+  say "ok: the policy starts trustd when it changes"
 }
 
 organization() {
@@ -144,7 +119,7 @@ no_denials() {
   local denied
   denied="$(journalctl -b -k --no-pager -o cat -g 'avc: +denied')"
   [[ -z "$denied" ]] || echo "$denied" > /dev/console
-  ! grep -qE 'comm="(locksmith|dconf|polkitd|luft-greeter|trustd|udevadm|systemctl|nmcli|update-ca-trust|p11-kit|timedatectl)"' <<< "$denied" || fail "SELinux denied the policy something"
+  ! grep -qE 'comm="(locksmith|dconf|polkitd|trustd|udevadm|systemctl|nmcli|update-ca-trust|p11-kit|timedatectl)"' <<< "$denied" || fail "SELinux denied the policy something"
   say "ok: SELinux enforcing, nothing of the policy's denied"
 }
 
@@ -152,8 +127,7 @@ no_denials() {
 at_startup
 session_settings
 account_changes
-automatic_sign_in
-required_encryption
+policy_starts_trustd
 organization
 no_denials
 say "PASS everything"

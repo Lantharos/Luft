@@ -53,6 +53,6 @@ download-needs-usb-value = 4 GB or more, if you use one
 
 download-usb-heading = With a USB stick
 download-usb-write = Write the ISO with Meet Luft, Fedora Media Writer, balenaEtcher or Rufus in DD mode. A Ventoy stick works too: copy the ISO onto it.
-download-usb-start = Start the computer from the stick with its boot menu, usually F12, F11 or Esc while the logo shows. It opens Install Luft, which can put Luft next to Windows, on a whole drive, in place of another Linux, or just let you try it.
+download-usb-start = Start the computer from the stick with its boot menu, usually F12, F11 or Esc while the logo shows. It opens Install Luft, which can put Luft next to Windows, on a whole drive, or just let you try it.
 # Keep both <code>…</code> parts as they are; they are commands.
 download-usb-check = To check a download, keep its checksum file next to it and run <code>sha256sum -c</code> with the checksum file on Linux, or compare it with <code>Get-FileHash</code> on Windows.

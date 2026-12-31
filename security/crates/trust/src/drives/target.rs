@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use luft_disks::moving::layout::{ESP_TYPE, XBOOTLDR_TYPE};
+use luft_partitions::{ESP_TYPE, XBOOTLDR_TYPE};
 
 use crate::disk::{SystemDisk, login};
 use crate::errors::Unsupported;

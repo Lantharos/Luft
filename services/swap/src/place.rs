@@ -1,32 +1,20 @@
-use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::io;
-use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, PermissionsExt};
+use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use rustix::fs::{StatFs, fstatfs, major, minor};
-use rustix::ioctl::{Setter, ioctl, opcode};
 
 use crate::plan::Drive;
 use crate::zram;
 
 pub const DIRECTORY: &str = "/var/swap";
 const BTRFS_MAGIC: i64 = 0x9123_683e;
-const BTRFS_IOCTL: u8 = 0x94;
-const BTRFS_SUBVOL_CREATE: u8 = 14;
-const BTRFS_NAME_LIMIT: usize = 4088;
 const SYSFS_BLOCK: &str = "/sys/dev/block";
 const RESTORECON: &str = "/usr/sbin/restorecon";
 const MODPROBE: &str = "/usr/sbin/modprobe";
-
-#[repr(C)]
-struct VolumeArguments {
-    fd: i64,
-    name: [u8; BTRFS_NAME_LIMIT],
-}
 
 pub fn is_btrfs(directory: &Path) -> io::Result<bool> {
     Ok(statfs(directory)?.f_type as i64 == BTRFS_MAGIC)
@@ -52,50 +40,9 @@ pub fn prepare(directory: &Path) -> Result<()> {
         }
         return zram::start(crate::system::memory()?.total);
     }
-    if !directory.exists() {
-        create(directory)?;
-    }
     let labelled = Command::new(RESTORECON).arg("-R").arg(directory).status()?;
     if !labelled.success() {
         bail!("restorecon couldn't label {}", directory.display());
-    }
-    Ok(())
-}
-
-fn create(directory: &Path) -> Result<()> {
-    let parent = directory
-        .parent()
-        .context("the swap folder has no parent")?;
-    let name = directory
-        .file_name()
-        .context("the swap folder has no name")?;
-    if is_btrfs(parent)? {
-        create_subvolume(parent, name)
-            .with_context(|| format!("couldn't make {} a subvolume", directory.display()))?;
-        fs::set_permissions(directory, fs::Permissions::from_mode(0o700))?;
-    } else {
-        fs::DirBuilder::new().mode(0o700).create(directory)?;
-    }
-    Ok(())
-}
-
-fn create_subvolume(parent: &Path, name: &OsStr) -> Result<()> {
-    let name = name.as_bytes();
-    if name.len() >= BTRFS_NAME_LIMIT {
-        bail!("the name is too long");
-    }
-    let mut arguments = VolumeArguments {
-        fd: 0,
-        name: [0; BTRFS_NAME_LIMIT],
-    };
-    arguments.name[..name.len()].copy_from_slice(name);
-    let parent = File::open(parent)?;
-    // SAFETY: BTRFS_IOC_SUBVOL_CREATE reads a btrfs_ioctl_vol_args, which VolumeArguments matches.
-    unsafe {
-        ioctl(
-            &parent,
-            Setter::<{ opcode::write::<VolumeArguments>(BTRFS_IOCTL, BTRFS_SUBVOL_CREATE) }, _>::new(arguments),
-        )?;
     }
     Ok(())
 }
@@ -173,11 +120,11 @@ mod tests {
     #[test]
     fn finds_the_mount_that_holds_a_path() {
         let mounts = "29 1 0:26 / / ro shared:1 - overlay composefs ro\n\
-                      45 29 0:35 /state/os/default/var /var rw shared:5 - btrfs /dev/mapper/root rw\n\
+                      45 29 0:35 /state/os/default/var /var rw shared:5 - btrfs /dev/nvme0n1p3 rw\n\
                       50 45 0:40 / /var/tmp rw shared:6 - tmpfs tmpfs rw\n";
         assert_eq!(
             mount_source(mounts, Path::new("/var/swap")),
-            Some("/dev/mapper/root")
+            Some("/dev/nvme0n1p3")
         );
         assert_eq!(
             mount_source(mounts, Path::new("/var/tmp/swap")),

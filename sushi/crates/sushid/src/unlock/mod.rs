@@ -1,21 +1,31 @@
 mod ask;
 mod words;
 
+use std::os::unix::net::UnixStream;
+
 use luft_recovery_key::{Reading, WORDS};
+use sushi::ask::question::{Kind, QuestionFile};
+use sushi::ipc::control::Answer;
 use sushi::ipc::password::{PasswordRequests, Request, Secret};
 use sushi::scene::Prompt;
 use sushi::terminal::{Key, Terminal};
 
+use crate::menu::hung_up;
 use ask::Ask;
 use words::Words;
 
 const MISTYPED: &str = "One of the words isn't right. Check them against your recovery key.";
+const GO_BACK: &str = "Press Esc to go back";
+
+enum Asker {
+    System(Request, Ask),
+    Question(QuestionFile, UnixStream),
+}
 
 pub struct Unlock {
-    request: Request,
-    ask: Ask,
+    asker: Asker,
     secret: Secret,
-    rejected: bool,
+    rejected: Option<String>,
     caps_lock: bool,
     incomplete: bool,
     pub prompt: Prompt,
@@ -24,14 +34,10 @@ pub struct Unlock {
 #[derive(Default)]
 pub struct Answered {
     last: Option<(String, Ask)>,
-    pins: Vec<String>,
 }
 
 impl Answered {
     fn record(&mut self, request: &Request, ask: &Ask) {
-        if matches!(ask, Ask::Pin { .. }) && !self.pins.contains(&request.id) {
-            self.pins.push(request.id.clone());
-        }
         self.last = Some((request.id.clone(), ask.clone()));
     }
 
@@ -42,25 +48,84 @@ impl Answered {
     }
 }
 
+impl Asker {
+    fn accepts_recovery_key(&self) -> bool {
+        match self {
+            Self::System(_, ask) => ask.accepts_recovery_key(),
+            Self::Question(question, _) => question.kind == Kind::RecoveryKey,
+        }
+    }
+
+    fn wants_only_a_recovery_key(&self) -> bool {
+        match self {
+            Self::System(_, ask) => ask.wants_only_a_recovery_key(),
+            Self::Question(question, _) => question.kind == Kind::RecoveryKey,
+        }
+    }
+
+    fn wants_a_name(&self) -> bool {
+        matches!(self, Self::Question(question, _) if question.kind == Kind::Name)
+    }
+
+    fn answer(&self, secret: Secret, answered: &mut Answered) {
+        match self {
+            Self::System(request, ask) => {
+                let _ = request.answer(&secret);
+                answered.record(request, ask);
+            }
+            Self::Question(_, waiting) => {
+                let _ = Answer::Typed(secret).send(waiting);
+            }
+        }
+    }
+}
+
 impl Unlock {
     pub fn next(requests: &PasswordRequests, answered: &Answered, now: f32) -> Option<Self> {
         let request = requests.pending().into_iter().next()?;
-        let ask = Ask::of(&request, answered.pins.contains(&request.id));
-        let rejected = answered.rejects(&request, &ask);
+        let ask = Ask::of(&request);
+        let copy = ask.copy();
+        let rejected = answered
+            .rejects(&request, &ask)
+            .then(|| copy.rejected.to_owned());
+        let prompt = Prompt {
+            title: copy.title,
+            placeholder: copy.placeholder.to_owned(),
+            ..Prompt::default()
+        };
+        Some(Self::new(
+            Asker::System(request, ask),
+            prompt,
+            rejected,
+            now,
+        ))
+    }
+
+    pub fn question(question: QuestionFile, waiting: UnixStream, now: f32) -> Self {
+        let prompt = Prompt {
+            title: question.title.clone(),
+            placeholder: question.placeholder.clone(),
+            marked: true,
+            ..Prompt::default()
+        };
+        let rejected = question.rejected.clone();
+        Self::new(Asker::Question(question, waiting), prompt, rejected, now)
+    }
+
+    fn new(asker: Asker, prompt: Prompt, rejected: Option<String>, now: f32) -> Self {
         let mut unlock = Self {
             prompt: Prompt {
-                shake_started: rejected.then_some(now),
-                ..Prompt::default()
+                shake_started: rejected.as_ref().map(|_| now),
+                ..prompt
             },
-            request,
-            ask,
+            asker,
             secret: Secret::default(),
             rejected,
             caps_lock: false,
             incomplete: false,
         };
         unlock.refresh();
-        Some(unlock)
+        unlock
     }
 
     fn words_note(&self, words: Words) -> (String, f32) {
@@ -94,36 +159,36 @@ impl Unlock {
     }
 
     fn reads_words(&self) -> bool {
-        self.ask.wants_only_a_recovery_key() && !words::is_passphrase(self.secret.bytes())
+        self.asker.wants_only_a_recovery_key() && !words::is_passphrase(self.secret.bytes())
     }
 
     fn refresh(&mut self) {
-        let copy = self.ask.copy();
         let reads_words = self.reads_words();
-        self.prompt.title = copy.title;
-        self.prompt.explanation = copy.explanation;
-        self.prompt.placeholder = copy.placeholder.to_owned();
         self.prompt.typed = self.secret.characters();
+        self.prompt.text = self
+            .asker
+            .wants_a_name()
+            .then(|| self.secret.text().to_owned());
         self.prompt.key = reads_words.then(|| words::shown(self.secret.bytes()));
-        self.prompt.note = if self.rejected {
-            Some((copy.rejected.to_owned(), 1.0))
+        self.prompt.note = if let Some(rejected) = &self.rejected {
+            Some((rejected.clone(), 1.0))
         } else if self.caps_lock && !reads_words {
             Some(("Caps Lock is on".to_owned(), 0.7))
         } else if reads_words {
             Some(self.words_note(words::read(self.secret.bytes())))
         } else {
-            self.ask
-                .can_go_back()
-                .then(|| ("Press Esc to go back".to_owned(), 0.5))
+            matches!(self.asker, Asker::Question(..)).then(|| (GO_BACK.to_owned(), 0.5))
         };
     }
 
     fn ready_to_answer(&self) -> bool {
-        !self.reads_words()
-            || matches!(
+        if self.reads_words() {
+            return matches!(
                 luft_recovery_key::read(self.secret.bytes()),
                 Reading::Key(_)
-            )
+            );
+        }
+        matches!(self.asker, Asker::System(..)) || self.secret.characters() > 0
     }
 
     fn next_word(&mut self) {
@@ -133,7 +198,10 @@ impl Unlock {
     }
 
     pub fn is_live(&self) -> bool {
-        self.request.is_live()
+        match &self.asker {
+            Asker::System(request, _) => request.is_live(),
+            Asker::Question(_, waiting) => !hung_up(waiting),
+        }
     }
 
     pub fn set_caps_lock(&mut self, on: bool) {
@@ -153,7 +221,7 @@ impl Unlock {
         if keys.is_empty() {
             return false;
         }
-        let only_a_key = self.ask.wants_only_a_recovery_key();
+        let only_a_key = self.asker.wants_only_a_recovery_key();
         for key in keys {
             match key {
                 Key::Text(' ') | Key::Tab if only_a_key => {
@@ -172,28 +240,30 @@ impl Unlock {
                     self.incomplete = false;
                     self.secret.clear();
                 }
-                Key::Escape if self.ask.can_go_back() => {
-                    let _ = self.request.cancel();
-                    self.secret.clear();
-                    return true;
-                }
                 Key::Enter if !self.ready_to_answer() => {
                     self.incomplete = true;
                     self.prompt.shake_started = Some(now);
                 }
                 Key::Enter => {
-                    if self.ask.accepts_recovery_key() {
+                    if self.asker.accepts_recovery_key() {
                         self.secret.tidy_recovery_key();
                     }
-                    let _ = self.request.answer(&self.secret);
-                    self.secret.clear();
-                    answered.record(&self.request, &self.ask);
+                    self.asker
+                        .answer(std::mem::take(&mut self.secret), answered);
                     return true;
+                }
+                Key::Escape => {
+                    if let Asker::Question(_, waiting) = &self.asker {
+                        let _ = Answer::Back.send(waiting);
+                        return true;
+                    }
                 }
                 _ => {}
             }
         }
-        self.rejected &= self.secret.characters() == 0;
+        if self.secret.characters() > 0 {
+            self.rejected = None;
+        }
         self.refresh();
         false
     }

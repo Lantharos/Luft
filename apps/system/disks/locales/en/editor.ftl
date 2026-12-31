@@ -56,8 +56,6 @@ disks-editor-settings-name-none = None
 
 ## Partition editor: why a partition can or can't change
 
-disks-editor-note-system-moves = The running system uses this partition. It grows or shrinks at its end right away, and moves into the free space in front of it the next time the computer starts.
-disks-editor-note-system-in-place = The running system uses this partition, so it can only grow or shrink in place.
 disks-editor-note-system-fixed = The running system uses this partition, so it can’t be changed while it runs.
 disks-editor-note-logical = It sits inside an extended partition, so it stays where it is.
 disks-editor-note-encrypted = Encrypted partitions keep their size. Moving one keeps it encrypted.
@@ -67,8 +65,6 @@ disks-editor-note-unmounts = It’s unmounted while it changes, if it has to be.
 
 ## Partition editor: the plan, one sentence per change
 
-disks-plan-move-system = Move “{ $name }” into the { $room } in front of it the next time the computer starts
-disks-plan-move-system-grow = Move “{ $name }” into the { $room } in front of it the next time the computer starts, then grow it over the { $rest } after it
 disks-plan-grow = Grow “{ $name }” by { $change }
 disks-plan-shrink = Shrink “{ $name }” by { $change }
 # $distance is how far the partition moves, $change how much it grows or shrinks.
@@ -117,3 +113,12 @@ disks-apply-title = { $count ->
 }
 disks-apply-final = This can’t be undone once it starts.
 disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t be undone once it starts.
+
+## Finishing an interrupted move
+
+disks-not-now = Not now
+disks-finish-move-title = Finish moving “{ $name }”?
+disks-finish-move-description = Moving it on { $drive } was interrupted. Nothing is lost, but it can’t be opened, and the drive can’t be changed, until the move is finished.
+disks-finish-move-description-unnamed = Moving it on the drive was interrupted. Nothing is lost, but it can’t be opened, and the drive can’t be changed, until the move is finished.
+disks-finish-move-moving = Moving
+disks-finish-move-action = Finish moving

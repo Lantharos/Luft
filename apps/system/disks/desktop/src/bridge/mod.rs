@@ -16,12 +16,12 @@ use crate::launch;
 use crate::space::Explorer;
 use crate::trust::{self, drives as encryption_drives};
 use crate::udisks::{self, snapshot};
-use luft_disks::{moving, partitions, systems};
+use luft_disks::{partitions, systems};
 use requests::{
     Block, ChangePassphrase, Clean, CreateImage, CreatePartition, Drive, Encrypt, Folder,
-    FormatDrive, FormatEncrypted, FormatVolume, GiveBack, Grow, Handoff, KeySheet, Label, MoveLuft,
-    NextStep, PendingMove, Place, Remove, RestoreImage, Resume, Room, Selftest, Shown, Startup,
-    SystemId, Unlock, Unlocked, Unlocking, Uuid,
+    FormatDrive, FormatEncrypted, FormatVolume, GiveBack, Grow, Handoff, KeySheet, Label, NextStep,
+    PendingMove, Place, Remove, RestoreImage, Resume, Room, Selftest, Shown, Startup, SystemId,
+    Unlock, Unlocked, Unlocking, Uuid,
 };
 
 mod requests;
@@ -185,9 +185,6 @@ fn register_plan(window: SabineWindow, state: &State) -> SabineWindow {
 fn register_systems(window: SabineWindow, state: &State) -> SabineWindow {
     window
         .command_async("disks_systems", |Empty {}| systems::find())
-        .command_async("disks_measure_old_system", |Empty {}| {
-            systems::measure_old_system()
-        })
         .with_async(
             "disks_remove_system",
             state,
@@ -218,18 +215,6 @@ fn register_systems(window: SabineWindow, state: &State) -> SabineWindow {
                 .await
             },
         )
-        .command_async("disks_cancel_system_resize", |Empty {}| {
-            systems::luft::cancel_resize()
-        })
-        .command_async("disks_restart", |Empty {}| luft_app::dbus::power::restart())
-        .command_async("disks_move_options", |Empty {}| moving::options())
-        .command_async("disks_move_luft", |MoveLuft { choice }| {
-            moving::apply(choice)
-        })
-        .command_async("disks_cancel_move", |Empty {}| moving::cancel())
-        .command_async("disks_forget_move_failure", |Empty {}| {
-            moving::forget_failure()
-        })
         .command_async("disks_give_back", |GiveBack { block, size }| async move {
             systems::give_back(&block, size).await
         })

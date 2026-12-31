@@ -27,6 +27,7 @@ How it works:
   tandem key $h ctrl+s
   tandem key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
   tandem stop $h                               close it, or it closes when the program quits
+  tandem finish                                let go of the desktop once your work is done
 
 tandem run opens apps on the agent workspace. Apps share your account and profiles.
 Use --nested for a separate display and runtime, or --here for the current desktop.
@@ -190,6 +191,11 @@ pub enum Action {
     },
     /// Close a program started with tandem run, and its private workspace
     Stop { handle: String },
+    /// Let go of the desktop when your work is done, and close the programs you name
+    ///
+    /// Ends the glow, the pointer and the privacy indicator and returns windows you were handed. You keep your permission, so
+    /// the next command carries on without asking again.
+    Finish { handles: Vec<String> },
     /// Click at a point of a window
     Click {
         #[command(flatten)]

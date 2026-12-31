@@ -24,4 +24,3 @@ settings-more-show = { $count ->
 settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Godzina
 settings-time-picker-minute = Minuta
-

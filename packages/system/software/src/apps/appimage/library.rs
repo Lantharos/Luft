@@ -4,7 +4,7 @@ use luft_i18n::t;
 use serde::Serialize;
 
 use super::elf;
-use super::integrate::{CHROMIUM, SANDBOX, VERSION};
+use super::integrate::{CHROMIUM, SANDBOX, VERSION, WINDOW_CLASS};
 use crate::apps::desktop::DesktopEntry;
 use crate::apps::menu::{self, applications};
 use crate::l10n::L10N;
@@ -64,6 +64,7 @@ pub struct AppImage {
     pub updatable: bool,
     pub chromium: bool,
     pub launcher: Option<PathBuf>,
+    pub window_class: Option<String>,
 }
 
 pub fn folder() -> PathBuf {
@@ -137,6 +138,7 @@ fn read(desktop: &Path) -> Option<AppImage> {
         updatable: elf::section(&path, ".upd_info").is_some(),
         chromium: entry.get(CHROMIUM) == Some("true"),
         launcher: entry.get("Exec").and_then(launcher),
+        window_class: entry.get(WINDOW_CLASS).map(str::to_owned),
         desktop: desktop.to_path_buf(),
         path,
     })

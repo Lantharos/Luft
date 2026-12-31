@@ -3,7 +3,7 @@ name: tandem
 description: Launch, visually inspect and interact with desktop apps on Luft. Use for UI development, screenshots and checking rendered changes.
 ---
 
-Use the harness browser integration for web tabs when available. For desktop apps, use Tandem's MCP tools or the CLI.
+Use the harness browser integration for web tabs when available. For desktop apps, use Tandem's MCP tools or the CLI. If `tandem` isn't found, you run inside an app installed from a .deb file: use `flatpak-spawn --host tandem` instead.
 
 Launch the build on the agent workspace. Apps share the desktop’s accounts and profiles. Use `--nested` if an app might reuse an existing process. Pass the executable and arguments separately. The program runs with your account's file access. Workspace access covers your own launches and explicitly shared windows.
 
@@ -26,4 +26,4 @@ Use `handoff ID` to request one specific window and `return ID` to send it back.
 
 Input can reach a covered window. Use `tandem focus` only when the user wants the window brought forward. If the user takes control or `paused` is true, stop issuing commands to that window. Wait for the user to resume it. Never send the takeover shortcut or target the outer workspace.
 
-Stop each program you started with `tandem stop "$h"` when finished. Use an existing window only when the task calls for it. Respect declined requests and leave authentication to the user.
+Run `tandem finish "$h"` as the last step of your work, naming each program you started. It closes them, returns windows you were handed and ends the glow, your pointer and the privacy indicator. Through MCP, call `finish`. Do this also when you stop early or hand the result back for review. You keep your permission for later. Use an existing window only when the task calls for it. Respect declined requests and leave authentication to the user.

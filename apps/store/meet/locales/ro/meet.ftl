@@ -37,8 +37,6 @@ problem-sticks = Meet Luft nu a putut căuta unitățile USB.
 problem-stick = Crearea stickului nu s-a finalizat.
 problem-offer = Luft nu poate fi descărcat acum. Verificați conexiunea la internet sau folosiți o imagine ISO pe care o aveți deja.
 problem-luft = Meet Luft nu a putut analiza unitatea sistemului Luft.
-problem-resize = Modificarea dimensiunii sistemului Luft nu s-a finalizat.
-problem-cancel = Meet Luft nu a putut anula modificarea.
 problem-give = Windows nu a putut prelua înapoi spațiul.
 problem-declined = { $platform ->
     [linux] Meet Luft are nevoie de permisiune pentru a lucra pe unitate. Introduceți parola când vi se cere.
@@ -46,7 +44,7 @@ problem-declined = { $platform ->
 }
 
 hello-intro = { $platform ->
-    [linux] Încercați Luft chiar de aici, fără stick USB. Dacă vă place, Luft poate lua locul acestui sistem și vă păstrează fișierele.
+    [linux] Încercați Luft chiar de aici, fără stick USB.
    *[windows] Luft poate sta chiar lângă Windows. Încercați-l mai întâi fără să instalați nimic și aduceți-vă lucrurile când sunteți gata.
 }
 hello-check = { $platform ->
@@ -143,12 +141,9 @@ linux-ready-description = Alegeți cum vreți să faceți cunoștință cu el. {
 linux-ready-this-system = acest sistem
 linux-ready-update-description = A apărut o versiune mai nouă. O înlocuiește pe cea păstrată de Meet Luft și păstrează jurnalele din sesiunile de încercare.
 linux-ready-try-description = Reporniți în Luft fără să schimbați nimic. Data viitoare { $system } pornește ca de obicei.
-linux-ready-replace-title = Înlocuiește { $system }
-linux-ready-replace-description = Luft îi ia locul și păstrează fișierele, contul, rețelele Wi-Fi și celelalte unități. Vechiul sistem rămâne până îl eliminați.
 linux-ready-install-description = Reporniți în programul de instalare pentru a pune Luft pe altă unitate sau în spațiul liber.
 linux-ready-remove = Elimină Luft de pe acest computer
 linux-ready-restart-try = Salvați mai întâi ce lucrați. Luft se deschide în aproximativ un minut, iar următoarea repornire vă aduce înapoi în { $system }.
-linux-ready-restart-replace = Salvați mai întâi ce lucrați. Programul de instalare se deschide cu { $system } ales pentru înlocuire și arată ce rămâne înainte de orice modificare.
 linux-ready-remove-title = Eliminați Luft de pe acest computer?
 linux-ready-remove-description = Meet Luft șterge fișierele sistemului Luft, fișierele lui de pornire și intrarea lui de pornire. Restul rămâne neschimbat.
 
@@ -161,25 +156,12 @@ luft-checking = Se analizează unitatea sistemului Luft
 luft-description-beside = Luft este instalat lângă Windows pe acest PC.
 luft-description-drive = Luft este instalat pe { $drive }.
 luft-bar-used = { $size }, { $used } ocupați
-luft-resize-title = Modifică spațiul sistemului Luft
-luft-resize-description = Oferiți sistemului Luft mai mult din spațiul Windows sau redați o parte sistemului Windows.
-luft-resize-passphrase = Unitatea sistemului Luft se deschide doar cu o frază de acces, iar Luft nu o poate introduce singur cât timp se mută.
-luft-resize-start-first = Porniți Luft o dată, ca să-i poată spune aplicației Meet Luft cât de plin este, apoi reveniți.
-luft-resize-apart = Între Windows și Luft se află altă partiție, așa că nu își pot împărți spațiul.
-luft-pending-grow = Luft se mărește la următoarea pornire
-luft-pending-grow-description = Reporniți în Luft și lăsați-l pornit câteva minute, cât se mută în spațiul nou. Între timp îl puteți folosi în continuare.
-luft-pending-shrink = Luft face loc la următoarea pornire
-luft-pending-shrink-description = Reporniți în Luft și lăsați-l pornit câteva minute, cât își mută fișierele. Apoi deschideți din nou Meet Luft în Windows pentru a-i da spațiul sistemului Windows.
-luft-pending-trim = Luft se micșorează la următoarea pornire
-luft-pending-trim-description = Reporniți în Luft și se micșorează în aproximativ un minut.
 luft-windows-free-title = Dă-i sistemului Windows spațiul liber
 luft-windows-free-description = Imediat după Windows sunt { $size } nefolosiți. Windows poate prelua înapoi acest spațiu.
 luft-leftovers-title = Curăță ce a rămas după încercarea sistemului Luft
 luft-leftovers-description = Partițiile create de Meet Luft pentru a porni Luft sunt încă aici. Luft nu mai are nevoie de ele.
 luft-start = Repornește în Luft
-luft-cancel = Anulează modificarea
 luft-restart = Salvați mai întâi ce lucrați. Luft pornește în aproximativ un minut, iar următoarea repornire vă aduce înapoi în Windows.
-luft-restart-pending = Salvați mai întâi ce lucrați. Luft pornește în aproximativ un minut și își mută singur fișierele, ceea ce durează câteva minute. Între timp îl puteți folosi.
 luft-remove = Elimină Luft de pe acest PC
 luft-remove-title = Eliminați Luft de pe acest PC?
 luft-remove-description = Luft și tot ce conține se șterg, { $size } în total, iar Windows primește înapoi spațiul. PC-ul pornește Windows ca înainte. Acțiunea nu poate fi anulată.
@@ -188,23 +170,6 @@ luft-remove-confirm = Elimină Luft
 
 ## Changing how much space Luft has
 ## $size is a size, like "20 GB"
-
-resize-title = Cât spațiu pentru Luft?
-resize-description = Trageți pentru a împărți unitatea între Windows și Luft. Luft face singur modificarea la următoarea pornire.
-resize-measuring = Windows calculează cât spațiu poate ceda. Pe o unitate mare, poate dura câteva minute.
-resize-full = Luft este prea plin pentru a fi mutat, iar Windows nu poate ceda destul spațiu. Faceți mai întâi loc în Luft sau în Windows.
-resize-drive-description = Trageți pentru a alege cât din { $drive } ocupă Luft. Luft face singur modificarea la următoarea pornire.
-resize-drive-free = { $size } liberi pe { $drive }
-resize-used = Fișierele sistemului Luft ocupă { $size }.
-resize-least = Modificați dimensiunea cu cel puțin { $size }.
-resize-apply = Modifică
-resize-grow-title = Oferiți încă { $size } pentru Luft?
-resize-grow-description = Windows se micșorează imediat. Luft se mută în spațiul nou la următoarea pornire, ceea ce durează câteva minute. Țineți PC-ul conectat la priză.
-resize-grow-drive-description = Luft ocupă spațiul liber de pe { $drive } la următoarea pornire, ceea ce durează doar o clipă.
-resize-trim-title = Micșorați sistemul Luft cu { $size }?
-resize-trim-description = Luft se micșorează la următoarea pornire, iar spațiul rămâne liber pe { $drive }.
-resize-shrink-title = Redați { $size } sistemului Windows?
-resize-shrink-description = Luft își mută fișierele la următoarea pornire, ceea ce durează câteva minute. Apoi deschideți din nou Meet Luft, iar Windows preia înapoi spațiul. Țineți PC-ul conectat la priză.
 
 box-title = Aduceți-vă lucrurile
 box-description = Alegeți ce să luați. Luft le despachetează în noul cont după instalare și nu se elimină nimic din Windows.

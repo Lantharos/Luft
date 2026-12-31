@@ -105,5 +105,7 @@
     <method name="Stop">
       <arg type="s" direction="in"/>
     </method>
+    <method name="Finish">
+    </method>
   </interface>
 </node>

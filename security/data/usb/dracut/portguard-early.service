@@ -1,7 +1,7 @@
 [Unit]
 Description=Hold back USB devices this computer doesn't know
 DefaultDependencies=no
-ConditionKernelCommandLine=!systemd.unit=rescue.target
+ConditionKernelCommandLine=!systemd.unit=sushi-rescue.target
 After=initrd-root-fs.target
 Before=initrd-fs.target initrd.target initrd-switch-root.target
 RequiresMountsFor=/sysroot

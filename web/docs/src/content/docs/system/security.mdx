@@ -1,6 +1,6 @@
 ---
 title: Security
-description: Secure Boot, the signed startup, TPM unlock, encryption, the keyring, USB protection, and games with anti-cheat.
+description: Secure Boot, the signed startup, encryption, trusted startup, the keyring, USB protection, and games with anti-cheat.
 sidebar:
   order: 4
 asks:
@@ -10,7 +10,8 @@ asks:
   - { ask: full disk encryption, to: device-encryption }
   - { ask: lost recovery key, to: device-encryption }
   - { ask: show recovery key, to: device-encryption }
-  - { ask: tpm pin, to: device-encryption }
+  - { ask: tpm, to: trusted-startup }
+  - { ask: trust this startup, to: trusted-startup }
   - { ask: encrypt usb drive, to: encrypting-other-drives }
   - { ask: yubikey, to: security-keys-and-smart-cards }
   - { ask: security key login, to: security-keys-and-smart-cards }
@@ -18,8 +19,6 @@ asks:
   - { ask: smart card login, to: security-keys-and-smart-cards }
   - { ask: company badge, to: security-keys-and-smart-cards }
   - { ask: lost security key, to: security-keys-and-smart-cards }
-  - { ask: auto login, to: signing-in-automatically }
-  - { ask: login without password, to: signing-in-automatically }
   - { ask: usb not working when locked, to: usb-protection }
   - { ask: badusb, to: usb-protection }
   - { ask: block usb drives, to: usb-protection }
@@ -62,7 +61,7 @@ Secure Boot stays optional. With it off, Luft still starts, and nothing is locke
 
 ## Device encryption
 
-On a fresh personal installation, sign in with your password to unlock your files and shared data such as installed system packages. Each person has a separate encrypted home.
+Your files are always encrypted. Signing in with your password unlocks them, along with what the computer shares, such as saved networks and installed system packages. Each person has a separate encrypted home, and while you're signed out, nobody else can open yours, not even an administrator.
 
 Choose **Create recovery key** during setup or later under **Settings › Accounts › Signing in › Encrypted accounts**. You can also reach these options from **Device encryption**. Save the 12 words somewhere other than this computer and check the words Luft asks for. Anyone with those words can open your files. Without a key, forgetting your password can permanently lock you out.
 
@@ -70,25 +69,17 @@ Enter your password to replace a lost key or remove a key. Administrators use th
 
 If your organization requires a recovery key, Luft asks you to save and check it the next time you sign in. You can replace it whenever you need to. If the organization also requires trusted startup, everyone needs to finish saving their key before an administrator can confirm theirs and open the desktop.
 
-**Trusted startup** applies to everyone. Each person needs a recovery key. An administrator can ask people who still need one to create it when they next sign in. Once everyone is ready, the administrator enters their password and recovery key to turn it on. New accounts must also save a key. You can replace your key after a trusted startup, but you can’t remove it.
+### Trusted startup
 
-If the TPM rejects a change, each person needs their own recovery key and password to sign in, even after someone else has signed in. Check what changed before choosing **Trust this startup**. When startup is already trusted, this action is under **More** beside **Trusted startup is on**.
+With **trusted startup**, the computer's TPM also checks how the computer started before your password opens anything. It applies to everyone, and it needs Secure Boot and a TPM. Each person needs a recovery key. An administrator can ask people who still need one to create it when they next sign in. Once everyone is ready, the administrator enters their password and recovery key to turn it on, and it stays on. New accounts must also save a key. You can replace your key after a trusted startup, but you can’t remove it.
+
+Updates to Luft and firmware updates you install in Settings don't get in the way. When the computer starts differently, such as with Secure Boot off or with other keys in the firmware, each person needs their own recovery key and password to sign in, even after someone else has signed in. If Secure Boot is off, turn it on again. If you changed its keys, an administrator chooses **Trust this startup** in **Device encryption**, or under **More** beside **Trusted startup is on**, and enters their recovery key. If you don't know what changed, leave it: someone may have changed how your computer starts. [Recovery](/system/recovery/#luft-asks-for-your-recovery-key) goes through it.
 
 With trusted startup on, choose **Fingerprint at startup** and enter your password to allow the fingerprints you’ve enrolled. After adding or removing fingerprints, allow them again. **Turn off** keeps fingerprint unlock available for the lock screen. If you haven’t entered your password in seven days, Luft asks for it before you can use your fingerprint again.
 
-### Computers with one encrypted system partition
-
-On these computers the disk has one recovery key. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again. Such a computer moves to encrypting each account on its own with an update, as [Moving to encrypted homes](/system/updates/#moving-to-encrypted-homes) describes.
-
-With a TPM, the disk unlocks by itself when the computer started the way it should. Install Luft links it before the first start; if the computer measures its startup differently than expected, the first start asks once for the recovery key you just saved, and unlocks by itself from then on. An optional PIN of 6 to 20 digits adds something only you know. Without a TPM, a passphrase is asked at every start.
-
-The TPM keeps unlocking through Luft's updates and ordinary firmware updates. If Secure Boot is turned off or its keys change, the computer asks for the recovery key and says why. When the keys changed, Settings then says the computer starts differently now: if you made the change, confirm it with your password and the disk unlocks by itself again, and until then every start asks for the recovery key. With Secure Boot off, the TPM doesn't unlock the disk, because nothing then checks what starts the computer: Settings says so, and every start asks for your passphrase or recovery key until Secure Boot is on again. Settings can show the recovery key again, after your password, and replace it.
-
-An organization can require encryption. With a TPM, Luft then turns it on by itself and is encrypted from the next restart, keeping the recovery key for an administrator to show in Settings; without one, someone has to turn it on with a passphrase. Either way, a requested encryption can't be called off.
-
 ### Encrypting other drives
 
-[Disks](/apps/disks/) can encrypt other drives in place, with a recovery key and an optional passphrase. **Unlock automatically on this computer** opens them without asking when Luft itself is encrypted, like BitLocker's automatic unlock.
+[Disks](/apps/disks/) can encrypt other drives in place, with a recovery key and an optional passphrase. **Unlock automatically on this computer** opens them for you once someone has signed in.
 
 ### After a wrong password
 
@@ -117,10 +108,6 @@ If your organization only takes security keys whose maker it can confirm, a key 
 
 While the computer is locked or at the login screen, [USB protection](#usb-protection) lets your key or reader connect, but only the part that signs you in, and only when it's the exact model you added.
 
-## Signing in automatically
-
-Settings, under Accounts → Login screen, can sign one person in at startup without a password. It's off unless you turn it on. When nothing asks for a password while the computer starts, because the disk isn't encrypted or the TPM unlocks it without a PIN, Settings asks you to confirm first: anyone who can switch the computer on then reaches that person's desktop and files without typing anything. Luft Keyring stays locked until the password is typed, and the lock screen still asks for it after the computer sleeps or locks, as long as **Lock the screen when it turns off** is on under Privacy and security. Restarting the computer gets past the lock screen, though. An organization can keep automatic sign-in off on its computers.
-
 ## USB protection
 
 Settings, under Privacy and security, **USB devices** chooses how new USB devices are treated:
@@ -132,7 +119,7 @@ Settings, under Privacy and security, **USB devices** chooses how new USB device
 
 Each choice except Allow all still holds devices back while locked, except the security keys and card readers someone signs in with, which connect the part that signs in. Their other parts connect when you unlock, without a notification, since the key already worked. Devices already connected keep working when you change it, and changing it needs an administrator.
 
-If your only keyboard isn't known any more, for example because you moved it to another port, put it back where it was, or start **Rescue** from the boot menu: it asks for the recovery key and holds no device back ([Rescue](/system/recovery/#rescue)).
+If your only keyboard isn't known any more, for example because you moved it to another port, put it back where it was, or start **Rescue** from the boot menu, which holds no device back ([Rescue](/system/recovery/#rescue)).
 
 ## Home and public networks
 
@@ -160,7 +147,7 @@ The first time a device connects, SSH shows a fingerprint and asks whether to tr
 
 Every time someone signs in over SSH, a notification says so, with the account and the other device's address, even during Do Not Disturb. **Signed in now** lists who's connected, and **Disconnect** ends a connection right away. Turning remote login off disconnects everyone.
 
-When [each person's home is encrypted](#device-encryption), the computer only goes online once someone has signed in on it after it started, and your keys are in your own home. So after every restart, sign in at the computer once before you connect. Signing out closes your home again, unless something of yours keeps running, while locking the screen doesn't.
+Because [each person's home is encrypted](#device-encryption), the computer only goes online once someone has signed in on it after it started, and your keys are in your own home. So after every restart, sign in at the computer once before you connect. Signing out closes your home again, unless something of yours keeps running, while locking the screen doesn't.
 
 The page also chooses which accounts can sign in. Each one adds its own keys while signed in to it. Two more switches are there for when they're really needed, each with a warning and an administrator's password:
 
@@ -173,9 +160,11 @@ Luft slows down anyone who keeps trying: after a few failed sign-ins from one ad
 
 In Settings, open **Privacy → Screen and input sharing**. Tandem is on by default. The first time a program asks for access, choose **Don’t allow**, **Allow this session** or **Always allow**. Choose **Details** to see where the program is installed. Only identified programs can keep access. A session lasts until the calling program’s process group exits.
 
-Private access lets an agent use apps in its own workspace. Viewing your desktop and controlling it require separate permission. You can share a single window for the session without granting control of your desktop. Returning the window ends that handoff. Apps keep their existing profiles. A faint blue glow shows workspace access and a stronger glow shows desktop access. Agents can show brief captions on the main screen. A blue pointer shows where the agent is working.
+Private access lets an agent use apps in its own workspace. Viewing your desktop and controlling it require separate permission. You can share a single window for the session without granting control of your desktop. Returning the window ends that handoff. Apps keep their existing profiles. A blue glow around the screen shows that an agent is using a window on the workspace you’re looking at. It’s faint for an agent that only has its own workspace and stronger for one that can see your desktop. When an agent finishes, or does nothing for five minutes, the glow and the privacy indicator go away and shared windows come back. It can carry on later in the same session without asking again. Agents can show brief captions on the main screen. A blue pointer shows where the agent is working.
 
-When the agent shares an app’s controls with you, a strip appears above its window. Press **F8** to take over, or click, scroll or type in that app. Press **F8** again to let the agent continue. The pause applies to input. The agent can still see windows you shared.
+When the agent shares an app’s controls with you, a strip appears above its window. Press **F8** to take over, and **F8** again to let the agent continue. Until you take over, that app ignores your clicks and keys. The pause applies to input. The agent can still see windows you shared.
+
+An agent’s own workspace keeps running while you minimize it, work in another workspace or turn the display off.
 
 When an app shares menu controls, clicks in that window are ignored while the agent’s menu is open. Other windows keep working. Press **F8** to close the menu and take control.
 

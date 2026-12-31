@@ -30,3 +30,18 @@ pub fn text(utf16: &[u8]) -> String {
         .map(|unit| unit.unwrap_or(char::REPLACEMENT_CHARACTER))
         .collect()
 }
+
+/// Every text in a list such as `LoaderEntries`, where each ends with a zero.
+pub fn texts(utf16: &[u8]) -> Vec<String> {
+    let units: Vec<u16> = utf16
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| u16::from_le_bytes(*pair))
+        .collect();
+    units
+        .split(|unit| *unit == 0)
+        .filter(|text| !text.is_empty())
+        .map(String::from_utf16_lossy)
+        .collect()
+}

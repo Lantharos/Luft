@@ -80,7 +80,7 @@ home-meet-download-text = Ein liten app for Windows og Linux. Han sjekkar datama
 home-meet-room = Han lagar plass
 home-meet-room-text = På Windows krympar han Windows med verktøya til Windows sjølv, så BitLocker er ikkje noko problem. På Linux legg han Luft i ei mappe. Ingenting anna blir endra.
 home-meet-restart = Start på nytt i Luft
-home-meet-restart-text = Prøv så lenge du vil, og installer det så ved sida av Windows, eller i staden for det gamle Linux-systemet ditt med filene dine i behald. Neste omstart tek deg tilbake til det du hadde.
+home-meet-restart-text = Prøv så lenge du vil, og installer det så ved sida av Windows. Neste omstart tek deg tilbake til det du hadde.
 home-meet-usb = Heller minnepinne? Meet Luft lagar ein òg, eller <a href="{ $iso }">skriv ISO-fila sjølv</a>.
 home-meet-shot = Meet Luft, klar til å prøve Luft, ta med tinga dine eller installere det
 

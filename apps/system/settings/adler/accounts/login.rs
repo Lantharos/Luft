@@ -10,10 +10,6 @@ pub(super) async fn people(out: &Sender) {
 }
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
-    out.send(
-        "settings.login.automatic",
-        &luft_policy::Policy::load().accounts.automatic_sign_in,
-    );
     tokio::join!(
         people(out),
         login::observe(|value| out.send("settings.login", &value)),
@@ -32,7 +28,6 @@ enum Command {
     ShowUsers(bool),
     HiddenUsers(Vec<String>),
     Session(String),
-    Automatic(String),
 }
 
 pub async fn run(command: Value) -> Result<Value, String> {
@@ -43,12 +38,6 @@ pub async fn run(command: Value) -> Result<Value, String> {
         ShowUsers(enabled) => login::change("SetShowUsers", &enabled).await?,
         HiddenUsers(users) => login::change("SetHiddenUsers", &users).await?,
         Session(session) => login::change("SetDefaultSession", &session).await?,
-        Automatic(user)
-            if user.is_empty() || luft_policy::Policy::load().accounts.automatic_sign_in =>
-        {
-            login::change("SetAutomaticLogin", &user).await?
-        }
-        Automatic(_) => return Err(String::new()),
     }
     Ok(Value::Null)
 }

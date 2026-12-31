@@ -1,4 +1,4 @@
-mod ask;
+mod piped;
 mod report;
 mod reported;
 
@@ -11,14 +11,13 @@ use crate::boot::{desktop, started, startup};
 use crate::disk;
 use crate::keys::{mok, others};
 use crate::organization;
-use crate::service::actions;
-use crate::system::secrets::secret::Secret;
+use piped::piped;
 
 #[derive(Parser)]
 #[command(
     name = "trustctl",
     version,
-    about = "Luft's Secure Boot key, signed startup, TPM disk unlock and device encryption"
+    about = "Luft's Secure Boot key, signed startup and encrypted storage"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -39,22 +38,17 @@ enum Command {
         #[command(subcommand)]
         action: StartupAction,
     },
-    /// Unlocking the disk with the TPM
+    /// The TPM's keys to the encrypted storage
     Tpm {
         #[command(subcommand)]
         action: TpmAction,
     },
-    /// The disk's recovery key
-    RecoveryKey {
-        #[command(subcommand)]
-        action: RecoveryAction,
-    },
-    /// Manage encrypted disks, account keyslots and home images
+    /// Manage encrypted storage, account keyslots and home images
     Encryption {
         #[command(subcommand)]
         action: EncryptionAction,
     },
-    /// Luft's own partition: its size and where it sits on the drive
+    /// Luft's own partition: what's kept on it, and whose computer it is
     SystemDisk {
         #[command(subcommand)]
         action: SystemDiskAction,
@@ -66,7 +60,7 @@ enum Command {
     },
     /// Check what games with anti-cheat look for in how the computer started
     AntiCheat,
-    /// Catch up once per start on Luft's key, the startup files and the TPM's disk key
+    /// Catch up once per start on Luft's key, the startup files and the TPM's keys
     FollowUp,
     /// Let a start without Luft's key use the version the next start uses
     FollowUpdate,
@@ -86,6 +80,8 @@ enum SecureBootAction {
     RemoveOthers,
     /// Withdraw the request to remove them
     KeepOthers,
+    /// Say "yes" or "no" to whether this computer can start files signed with SIGNERS, each the SHA-256 of the certificates that signed one file
+    Starts { signers: Vec<String> },
 }
 
 #[derive(Subcommand)]
@@ -112,24 +108,10 @@ enum StartupAction {
 
 #[derive(Subcommand)]
 enum TpmAction {
-    /// Let the TPM unlock the disk, optionally with a PIN
-    Enroll {
-        #[arg(long)]
-        pin: bool,
-    },
-    Remove,
-    /// Seal the disk key to the Secure Boot settings the next start measures
+    /// Seal the storage's key to the Secure Boot settings the next start measures
     BeforeRestart,
     /// Bring the TPM's keys in line with how this computer started, once someone signed in
     AfterSignIn,
-}
-
-#[derive(Subcommand)]
-enum RecoveryAction {
-    Show,
-    Replace,
-    /// Check that the recovery key still opens the disk, with the copy this computer keeps or one typed in
-    Check,
 }
 
 #[derive(Subcommand)]
@@ -138,43 +120,6 @@ enum EncryptionAction {
     PrepareStartup,
     #[command(hide = true)]
     ProtectStartup,
-    #[command(hide = true)]
-    VerifyRelocation {
-        partition: PathBuf,
-        uuid: String,
-    },
-    /// Keep the recovery keys on stdin for the start that upgrades this computer
-    #[command(hide = true)]
-    KeepUpgradeKeys {
-        #[arg(value_parser = clap::value_parser!(u8).range(1..=2))]
-        count: u8,
-    },
-    #[command(hide = true)]
-    UpgradeKeys,
-    #[command(hide = true)]
-    ForgetUpgradeKeys,
-    /// Shrink the verified offline system before relocating its encrypted blocks
-    PrepareRelocation {
-        partition: PathBuf,
-        uuid: String,
-        #[arg(long)]
-        space_mib: u64,
-        #[arg(long)]
-        deployment_sha256: Option<String>,
-        #[arg(long, requires = "deployment_sha256")]
-        encrypt: bool,
-    },
-    #[command(hide = true)]
-    ReleaseDeployment {
-        partition: PathBuf,
-        digest: String,
-    },
-    #[command(hide = true)]
-    ConvertMachine {
-        uuid: String,
-        #[arg(long)]
-        resume: bool,
-    },
     #[command(hide = true)]
     ChangeLogin,
     #[command(hide = true)]
@@ -188,11 +133,6 @@ enum EncryptionAction {
     /// Reset a signed-out account with personal recovery and the new password on stdin
     ResetLogin {
         user: String,
-    },
-    #[command(hide = true)]
-    ImportAccounts {
-        #[arg(required = true)]
-        users: Vec<String>,
     },
     ReplacePersonalKey {
         uid: u32,
@@ -209,15 +149,12 @@ enum EncryptionAction {
     },
     /// Read a recovery phrase (empty to omit) and password.
     ProvisionHome {
-        #[arg(long, conflicts_with_all = ["import", "authorize"])]
+        #[arg(long, conflicts_with = "authorize")]
         initialize: Option<PathBuf>,
         /// Leave the newly created home mounted for the installer to populate
         #[arg(long, requires = "initialize")]
         populate: bool,
         user: String,
-        /// Import offline without a password. The first import also needs the previous disk key first
-        #[arg(long)]
-        import: bool,
         #[arg(long)]
         authorize: Option<String>,
     },
@@ -253,28 +190,12 @@ enum EncryptionAction {
         account: String,
         mapping: String,
     },
-    /// Encrypt an empty partition with the recovery key and passphrase given on stdin, one per line, and open it
-    Format {
-        partition: PathBuf,
-    },
-    /// Let the TPM unlock the partition once Luft is installed, with the recovery key on stdin, keeping trustd's state in STATE
-    Seal {
-        partition: PathBuf,
-        #[arg(long)]
-        state: PathBuf,
-    },
 }
 
 #[derive(Subcommand)]
 enum SystemDiskAction {
-    /// Carry on changing Luft's partition, and take on what Meet Luft asked for
+    /// Remove what Meet Luft put on the drive to install Luft from
     Continue,
-    /// The step at startup that opens the other half of an encrypted system disk while Luft moves it
-    OpenHalves,
-    /// The step at startup that starts encrypting Luft's partition once Settings asked for it, and opens it while it's being encrypted
-    StartEncrypting,
-    /// The step at startup that copies Luft onto the drive Disks asked it to move to, before the system uses its files
-    Move,
     /// Erase everything people keep on this computer at the next restart, and leave it to its next owner
     Erase,
     /// The step at startup that starts a computer without an owner as if it had just been installed
@@ -285,7 +206,14 @@ enum SystemDiskAction {
 
 impl Command {
     fn changes_the_system(&self) -> bool {
-        !matches!(self, Command::Status | Command::AntiCheat)
+        !matches!(
+            self,
+            Command::Status
+                | Command::AntiCheat
+                | Command::SecureBoot {
+                    action: SecureBootAction::Starts { .. }
+                }
+        )
     }
 }
 
@@ -301,8 +229,7 @@ impl Cli {
             }
             Command::SecureBoot { action } => secure_boot(action),
             Command::Startup { action } => startup(action),
-            Command::Tpm { action } => tpm_unlock(action),
-            Command::RecoveryKey { action } => recovery_key(action),
+            Command::Tpm { action } => tpm(action),
             Command::Encryption { action } => encryption(action),
             Command::SystemDisk { action } => system_disk(action),
             Command::Organization { action } => organization(action),
@@ -334,8 +261,10 @@ fn organization(action: OrganizationAction) -> Result<()> {
     println!(
         "Restart, and on the blue screen choose Enroll MOK, Continue and Yes, type {code}, then Reboot."
     );
-    if !joined.tpm_linked {
-        println!("The disk asks for its recovery key or passphrase once on the first start.");
+    if joined.needs_recovery_keys {
+        println!(
+            "Signing in asks for recovery keys until an administrator chooses Trust this startup in Settings."
+        );
     }
     Ok(())
 }
@@ -347,12 +276,6 @@ fn follow_up() {
     if let Err(error) = startup::follow_up() {
         eprintln!("Couldn't follow up on Luft's startup: {error:#}");
     }
-    if let Err(error) = disk::unlock::keys::note_older_kind() {
-        eprintln!("Couldn't tell what kind of recovery key this computer keeps: {error:#}");
-    }
-    if let Err(error) = disk::unlock::luks::ensure_flags() {
-        eprintln!("Couldn't update the encrypted disk's flags: {error:#}");
-    }
     if let Err(error) = disk::unlock::seal::follow_up() {
         eprintln!("Couldn't seal the disk key to how this computer starts: {error:#}");
     }
@@ -360,9 +283,6 @@ fn follow_up() {
         eprintln!(
             "Couldn't bring the TPM's disk keys in line with the installed versions: {error:#}"
         );
-    }
-    if let Err(error) = disk::unlock::without_key::follow_up() {
-        eprintln!("Couldn't seal the disk key to the start without Luft's key: {error:#}");
     }
 }
 
@@ -384,6 +304,10 @@ fn secure_boot(action: SecureBootAction) -> Result<()> {
             Ok(())
         }
         SecureBootAction::KeepOthers => others::withdraw_removal(),
+        SecureBootAction::Starts { signers } => {
+            println!("{}", if mok::starts(&signers) { "yes" } else { "no" });
+            Ok(())
+        }
     }
 }
 
@@ -396,75 +320,15 @@ fn startup(action: StartupAction) -> Result<()> {
     }
 }
 
-fn tpm_unlock(action: TpmAction) -> Result<()> {
+fn tpm(action: TpmAction) -> Result<()> {
     match action {
-        TpmAction::Enroll { pin } => {
-            let unlock = ask::unlock_key()?;
-            let pin = if pin {
-                ask::new_pin()?
-            } else {
-                Secret::default()
-            };
-            if let Some(created) = actions::set_up_tpm_unlock(&unlock, &pin)? {
-                report::recovery_key(&created);
-            }
-            println!("The TPM now unlocks the disk at startup.");
-            Ok(())
-        }
-        TpmAction::Remove => actions::remove_tpm_unlock(&ask::unlock_key()?),
         TpmAction::BeforeRestart => disk::unlock::seal::before_restart(),
         TpmAction::AfterSignIn => disk::unlock::seal::follow_sign_in(),
     }
 }
 
-fn check_recovery_key() -> Result<()> {
-    if !actions::recovery_key_works(&ask::recovery_key()?)? {
-        bail!("That recovery key doesn't open the disk anymore. Make a new one.");
-    }
-    println!("The recovery key opens the disk.");
-    Ok(())
-}
-
-fn recovery_key(action: RecoveryAction) -> Result<()> {
-    let key = match action {
-        RecoveryAction::Show => actions::show_recovery_key()?,
-        RecoveryAction::Replace => actions::replace_recovery_key(&ask::unlock_key()?)?,
-        RecoveryAction::Check => return check_recovery_key(),
-    };
-    report::recovery_key(&key);
-    Ok(())
-}
-
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
-        EncryptionAction::VerifyRelocation { partition, uuid } => {
-            disk::login::upgrade::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
-        }
-        EncryptionAction::KeepUpgradeKeys { count } => {
-            disk::login::upgrade::keep_keys(&ask::piped(count.into())?)
-        }
-        EncryptionAction::UpgradeKeys => disk::login::upgrade::print_keys(),
-        EncryptionAction::ForgetUpgradeKeys => disk::login::upgrade::forget_keys(),
-        EncryptionAction::PrepareRelocation {
-            partition,
-            uuid,
-            space_mib,
-            deployment_sha256,
-            encrypt,
-        } => disk::login::upgrade::transition::prepare(
-            &partition,
-            &uuid,
-            space_mib,
-            deployment_sha256.as_deref(),
-            encrypt,
-            &ask::piped(1)?[0],
-        ),
-        EncryptionAction::ReleaseDeployment { partition, digest } => {
-            disk::login::upgrade::transition::release(&partition, &digest, &ask::piped(1)?[0])
-        }
-        EncryptionAction::ConvertMachine { uuid, resume } => {
-            disk::login::upgrade::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
-        }
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
@@ -472,43 +336,37 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::KeepAccounts => disk::login::people::keep_accounts(),
         EncryptionAction::ShareSpace => disk::home::share_space(),
         EncryptionAction::ChangeLogin => disk::login::credentials::password::serve(),
-        EncryptionAction::ImportAccounts { users } => {
-            let phrases = ask::piped(users.len() + 1)?;
-            disk::login::upgrade::import_accounts(&users, &phrases)
-        }
         EncryptionAction::ReplacePersonalKey { uid } => {
-            let keys = ask::piped(2)?;
+            let keys = piped(2)?;
             disk::login::credentials::recovery::replace(uid, &keys[0], &keys[1])
         }
         EncryptionAction::ResetLogin { user } => {
-            let keys = ask::piped(2)?;
+            let keys = piped(2)?;
             disk::login::credentials::password::reset(&user, &keys[0], &keys[1])
         }
         EncryptionAction::RequireTrustedStartup { device, authorize } => {
             disk::login::people::require_trusted_startup(
                 &device,
                 authorize.as_deref(),
-                &ask::piped(1)?[0],
+                &piped(1)?[0],
             )
         }
         EncryptionAction::InitializeMachine { partition } => {
-            disk::login::people::initialize_machine(&partition, &ask::piped(1)?[0])
+            disk::login::people::initialize_machine(&partition, &piped(1)?[0])
         }
         EncryptionAction::ProvisionHome {
             initialize,
             populate,
             user,
-            import,
             authorize,
         } => {
-            let prior = usize::from(import || authorize.is_some());
-            let keys = ask::piped(prior + 1 + usize::from(!import))?;
+            let prior = usize::from(authorize.is_some());
+            let keys = piped(prior + 2)?;
             let id = disk::login::people::provision(
                 &user,
                 authorize.as_deref().map(|name| (name, &keys[0])),
-                (import && authorize.is_none()).then_some(&keys[0]),
                 &keys[prior],
-                keys.get(prior + 1),
+                &keys[prior + 1],
                 initialize.as_deref(),
             )?;
             if populate {
@@ -521,33 +379,24 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             user,
             account,
             authorize,
-        } => disk::login::people::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
+        } => disk::login::people::retire(&user, &account, &authorize, &piped(1)?[0]),
         EncryptionAction::Login {
             user,
             authenticator,
         } => match authenticator {
             Some(id) => disk::login::credentials::devices::login(&user, &id),
-            None => disk::login::open(&user, &ask::piped(1)?[0]),
+            None => disk::login::open(&user, &piped(1)?[0]),
         },
         EncryptionAction::Logout { uid } => disk::login::close(uid),
         EncryptionAction::OpenSession { device, account } => {
-            disk::home::open_session(&device, &account, &ask::piped(1)?[0])
+            disk::home::open_session(&device, &account, &piped(1)?[0])
         }
         EncryptionAction::CloseSession { account } => disk::home::close_session(&account),
         EncryptionAction::OpenAccount {
             device,
             account,
             mapping,
-        } => disk::unlock::account::open(&device, &account, &mapping, &ask::piped(1)?[0]),
-        EncryptionAction::Format { partition } => {
-            let given = ask::piped(2)?;
-            let opened = disk::encryption::format(&partition, &given[0], &given[1])?;
-            println!("{}", opened.display());
-            Ok(())
-        }
-        EncryptionAction::Seal { partition, state } => {
-            disk::encryption::seal(&partition, &ask::piped(1)?[0], &state)
-        }
+        } => disk::unlock::account::open(&device, &account, &mapping, &piped(1)?[0]),
     }
 }
 
@@ -559,9 +408,6 @@ fn system_disk(action: SystemDiskAction) -> Result<()> {
             .block_on(async {
                 tokio::task::spawn_blocking(disk::layout::continue_at_start).await
             })?,
-        SystemDiskAction::OpenHalves => disk::layout::open_in_initrd(),
-        SystemDiskAction::StartEncrypting => disk::encrypting::open_in_initrd(),
-        SystemDiskAction::Move => disk::moving::copy_at_start(),
         SystemDiskAction::Erase => disk::unclaimed::erase(),
         SystemDiskAction::Renew => disk::unclaimed::renew(),
         SystemDiskAction::LeaveToOwner => disk::unclaimed::leave_to_owner(),

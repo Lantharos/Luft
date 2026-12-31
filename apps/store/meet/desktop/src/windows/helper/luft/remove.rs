@@ -1,8 +1,5 @@
-use luft_i18n::t;
-
-use super::details::{Measure, survey};
-use super::{esp, request};
-use crate::L10N;
+use super::details::installed;
+use super::{esp, space};
 use crate::boot::entries;
 use crate::boot::load_option;
 use crate::check::facts::StartEntry;
@@ -35,8 +32,7 @@ fn start_entries() -> Result<Vec<StartEntry>, String> {
 }
 
 pub fn remove(context: &Context) -> Result<(), String> {
-    let survey = survey(Measure::Quickly)?.ok_or_else(|| t!(L10N, "luft-gone"))?;
-    request::clear()?;
+    let survey = installed()?;
     start_entries::tidy(&start_entries()?)?;
     let cleaned = esp::clean_all(&survey.partitions, survey.layout.disk.Number)?;
     let partitions: Vec<_> = cleaned
@@ -52,8 +48,8 @@ pub fn remove(context: &Context) -> Result<(), String> {
             .delete(&survey.storage.refreshed(partition)?)?;
     }
     undo::undo(context)?;
-    if survey.gap().is_some() {
-        super::resize::extend_windows(&survey)?;
+    if survey.beside_windows() {
+        space::extend_windows(&survey)?;
     }
     Ok(())
 }

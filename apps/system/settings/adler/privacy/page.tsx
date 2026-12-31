@@ -1,6 +1,7 @@
 import { feed } from "@lantharos/adler";
-import { colors, Icon, NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { Button, colors, Icon, NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
 import { toggleTile } from "../shared/controls";
+import { withoutKey } from "../encryption/state";
 import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { tint } from "../shared/tints";
@@ -15,40 +16,47 @@ const security = feed<{ trust?: Trust }>("settings.trust");
 const keyring = feed<Keyring | null>("settings.keyring");
 const remote = feed<RemoteLogin | null>("settings.remote");
 
-function safety({ disk, startup, secureBoot }: Trust): { safe?: boolean; title: string; detail: string } | null {
+interface Safe {
+  safe?: boolean;
+  title: string;
+  detail: string;
+  /** Secure Boot still has to be set up. */
+  setup?: boolean;
+}
+
+function safety({ disk, startup, secureBoot }: Trust): Safe | null {
   if (startup.withoutKey)
     return {
       title: "settings-security-secure-boot-unfinished",
-      detail: disk.encrypted ? "settings-secure-boot-without-key" : "settings-secure-boot-without-key-unencrypted",
+      detail: t(withoutKey(disk)),
+      setup: true,
     };
   if (!disk.device) return null;
   if (!disk.encrypted)
-    return { title: "settings-security-could-be-safer", detail: "settings-security-not-encrypted-description" };
+    return { title: "settings-security-could-be-safer", detail: t("settings-security-not-encrypted-description") };
   if (disk.secureBootChanged)
     return {
       title: "settings-encryption-starts-differently",
-      detail: "settings-security-starts-differently-description",
-    };
-  if (disk.tpmRefused)
-    return {
-      title: "settings-security-needed-recovery-key",
-      detail: "settings-security-needed-recovery-key-description",
+      detail: t("settings-security-starts-differently-description", {
+        action: t("settings-homes-reseal"),
+        page: t("settings-users-sign-in"),
+      }),
     };
   if (secureBoot === "off")
-    return { title: "settings-security-could-be-safer", detail: "settings-security-secure-boot-off-description" };
+    return { title: "settings-security-could-be-safer", detail: t("settings-security-secure-boot-off-description") };
   return {
     safe: true,
     title: "settings-security-protected",
-    detail: secureBoot === "on" ? "settings-security-encrypted-secure-boot" : "settings-security-encrypted",
+    detail: t(secureBoot === "on" ? "settings-security-encrypted-secure-boot" : "settings-security-encrypted"),
   };
 }
 
-function Safety() {
+function Safety({ open }: Pick<Navigation, "open">) {
   return () => {
     const trust = security()?.trust;
     const summary = trust && safety(trust);
     if (!summary) return null;
-    const { safe, title, detail } = summary;
+    const { safe, title, detail, setup } = summary;
     return (
       <Header
         mirrored
@@ -62,7 +70,8 @@ function Safety() {
           </ComputerPicture>
         }
         title={t(title)}
-        detail={t(detail)}
+        detail={detail}
+        action={setup && <Button primary label={t("settings-protection-set-up")} onClick={() => open("encryption")} />}
       />
     );
   };
@@ -98,7 +107,7 @@ const places = [
 export function Privacy({ open, visible }: Navigation) {
   return (
     <Sections>
-      {visible("encryption") && <Safety />}
+      {visible("encryption") && <Safety open={open} />}
       <Tiles>
         {places
           .filter(({ id }) => visible(id))

@@ -99,9 +99,6 @@ settings-login-signing-in = Hyrja
 settings-login-session = Sesioni i parazgjedhur
 settings-login-session-description = Përdoret nëse dikush nuk zgjedh një tjetër
 settings-login-session-automatic = Automatik
-settings-login-automatic = Hyrja automatike
-settings-login-automatic-description = Hyn pa fjalëkalim në nisje
-settings-login-automatic-off = Joaktive
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Memoria
 settings-about-storage = Hapësira ruajtëse
 settings-about-manage-drives = Menaxho disqet
 settings-about-mount-internal = Monto disqet e brendshme kur hyn
-settings-about-old-system = Ruajtur kur Luft e zëvendësoi · { $size }
 settings-about-other-system = Hiqe për t’i dhënë Luft-it { $size } e tij
 settings-about-remove = Hiq
 settings-about-software = Softueri

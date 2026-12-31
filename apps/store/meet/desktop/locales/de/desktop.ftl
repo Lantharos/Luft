@@ -39,10 +39,6 @@ check-space-erase-drive = Auf { $drive } ist Platz dafür, sobald dieser Datentr
 check-space-short = Nicht genug freier Speicherplatz
 check-space-short-windows = Luft braucht etwa { $needed } GB, die Windows abgeben kann. Gib in Windows { $missing } GB frei, zum Beispiel mit der Datenträgerbereinigung, und prüf dann erneut.
 check-space-short-linux = Luft braucht etwa { $needed } GB zum Starten. Gib { $missing } GB frei und prüf dann erneut.
-check-system-replaceable = Luft kann an seine Stelle treten und deine Dateien, dein Konto und deine Einstellungen behalten.
-check-system-single = Deine Dateien liegen auf derselben Partition wie das System, daher wird das Ersetzen mit Beibehalten deiner Dateien noch nicht unterstützt. Ausprobieren und Installieren funktionieren.
-check-system-encrypted = Es ist verschlüsselt, daher wird das Ersetzen mit Beibehalten deiner Dateien noch nicht unterstützt.
-check-system-unknown = Sein Datenträger ist so aufgeteilt, dass Luft ihn noch nicht unter Beibehalten deiner Dateien ersetzen kann.
 check-encryption-off = Windows ist nicht verschlüsselt
 check-encryption-off-detail = „Luft installieren“ kann seine Einstellungen und deine Bluetooth-Geräte lesen.
 check-encryption-on = Windows ist mit BitLocker verschlüsselt
@@ -202,9 +198,6 @@ drive-folder-not-startable = Von { $folder } kann nicht gestartet werden
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft ist nicht mehr auf diesem PC
-luft-not-resizable = Die Größe von Luft lässt sich gerade nicht von Windows aus ändern
-luft-size-not-allowed = So groß oder klein kann Luft nicht sein
-luft-space-promised = Dieser Platz ist für Luft zurückgelegt. Brich zuerst die Änderung ab.
 luft-no-start-entry = Der Starteintrag von Luft wurde nicht gefunden
 
 ## Errors while getting Luft

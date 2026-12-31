@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::progress::Pull;
-use crate::storage;
+use crate::{startup, storage};
 
 const BOOTC: &str = "bootc";
 const REGISTRY: &str = "registry";
@@ -133,7 +133,16 @@ fn version(config: &Value) -> Option<Version> {
 
 /// The running version's own name for it, such as 1.2-nightly.27.
 pub fn running_version(host: &Value) -> Option<String> {
-    slot_config(host, "booted")?
+    version_name(host, "booted")
+}
+
+/// What the downloaded version that starts next is called.
+pub fn staged_version() -> Result<String> {
+    version_name(&host()?, "staged").context("The downloaded version has no name")
+}
+
+fn version_name(host: &Value, slot: &str) -> Option<String> {
+    slot_config(host, slot)?
         .pointer(VERSION)?
         .as_str()
         .map(str::to_owned)
@@ -153,14 +162,32 @@ fn older_than_running(host: &Value, config: Option<&Value>) -> bool {
         })
 }
 
+/// Why this computer can't run an image, going by its configuration.
+fn refusal(config: Option<&Value>) -> Result<Option<&'static str>> {
+    Ok(if !storage::supported(config) {
+        Some(storage::INCOMPATIBLE)
+    } else if !startup::supported(config)? {
+        Some(startup::NEW_KEY)
+    } else {
+        None
+    })
+}
+
+fn check(config: Option<&Value>) -> Result<()> {
+    match refusal(config)? {
+        Some(refusal) => bail!(refusal),
+        None => Ok(()),
+    }
+}
+
 fn check_staged() -> Result<()> {
     let host = host()?;
     let Some(staged) = verity(&host, "staged") else {
         return Ok(());
     };
     let config = slot_config(&host, "staged");
-    let problem = if !storage::supported(config.as_ref())? {
-        storage::INCOMPATIBLE
+    let problem = if let Some(refusal) = refusal(config.as_ref())? {
+        refusal
     } else if older_than_running(&host, config.as_ref()) {
         OLDER
     } else {
@@ -200,9 +227,7 @@ fn available(host: &Value) -> Result<bool> {
         return Ok(false);
     }
     let offered = offered(&image)?;
-    if !storage::supported(Some(&offered))? {
-        bail!(storage::INCOMPATIBLE);
-    }
+    check(Some(&offered))?;
     if older_than_running(host, Some(&offered)) {
         eprintln!("The update server offers a version older than the running one.");
         return Ok(false);
@@ -256,11 +281,13 @@ fn toward(host: &Value, target: Reference, keep_updating: bool) -> Result<Next> 
         Err(error) if not_published(&error) => None,
         Err(error) => return Err(error),
     };
-    if config.is_some() && !storage::supported(config.as_ref())? {
+    if let Some(config) = &config
+        && let Some(refusal) = refusal(Some(config))?
+    {
         return if keep_updating {
             update(host)
         } else {
-            Err(anyhow!(storage::INCOMPATIBLE))
+            Err(anyhow!(refusal))
         };
     }
     let reachable = config.filter(|config| {
@@ -300,7 +327,7 @@ pub fn next_image(image: &str) -> Result<Next> {
 pub fn published(channel: Channel) -> Option<bool> {
     let target = on_channel(&host().ok()?, channel).ok()?;
     match offered(&target.image) {
-        Ok(config) => Some(storage::supported(Some(&config)).unwrap_or(false)),
+        Ok(config) => Some(storage::supported(Some(&config))),
         Err(error) if not_published(&error) => Some(false),
         Err(error) => {
             eprintln!("Looking for the {} channel: {error:#}", channel.name());
@@ -310,9 +337,7 @@ pub fn published(channel: Channel) -> Option<bool> {
 }
 
 fn check_rollback(host: &Value) -> Result<()> {
-    if !storage::supported(slot_config(host, "rollback").as_ref())? {
-        bail!(storage::INCOMPATIBLE);
-    }
+    check(slot_config(host, "rollback").as_ref())?;
     storage::check_accounts(verity(host, "rollback"))
 }
 
@@ -383,10 +408,7 @@ pub fn switch_target(variant: Variant) -> Result<Reference> {
         .reference(&image)
         .ok_or_else(|| anyhow!("This system follows one fixed build of its image."))?;
     if transport == REGISTRY {
-        let config = offered(&image)?;
-        if !storage::supported(Some(&config))? {
-            bail!(storage::INCOMPATIBLE);
-        }
+        check(Some(&offered(&image)?))?;
     }
     Ok(Reference { image, transport })
 }

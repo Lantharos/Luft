@@ -4,8 +4,6 @@ import { invoke, listen, type CallOptions } from "@lantharos/sabine";
 
 export const commands = {
 	appState: (options?: CallOptions) => invoke<AppState>("app_state", {}, options),
-	disksCancelMove: (options?: CallOptions) => invoke<null>("disks_cancel_move", {}, options),
-	disksCancelSystemResize: (options?: CallOptions) => invoke<null>("disks_cancel_system_resize", {}, options),
 	disksChangePassphrase: (params: {
 		block: string,
 		current: string,
@@ -23,7 +21,6 @@ export const commands = {
 	disksFinishMove: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<null>("disks_finish_move", params, options),
-	disksForgetMoveFailure: (options?: CallOptions) => invoke<null>("disks_forget_move_failure", {}, options),
 	disksForgetPassphrase: (params: {
 		block: string,
 	}, options?: CallOptions) => invoke<null>("disks_forget_passphrase", params, options),
@@ -74,14 +71,9 @@ export const commands = {
 	disksLuftGift: (params: {
 		offset: number,
 	}, options?: CallOptions) => invoke<LuftGift>("disks_luft_gift", params, options),
-	disksMeasureOldSystem: (options?: CallOptions) => invoke<number>("disks_measure_old_system", {}, options),
 	disksMount: (params: {
 		block: string,
 	}, options?: CallOptions) => invoke<string>("disks_mount", params, options),
-	disksMoveLuft: (params: {
-		choice: MoveChoice,
-	}, options?: CallOptions) => invoke<null>("disks_move_luft", params, options),
-	disksMoveOptions: (options?: CallOptions) => invoke<LuftMove>("disks_move_options", {}, options),
 	disksOpenFolder: (params: {
 		path: string,
 		token?: string | null,
@@ -95,7 +87,6 @@ export const commands = {
 	disksRemoveSystem: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<Removed>("disks_remove_system", params, options),
-	disksRestart: (options?: CallOptions) => invoke<null>("disks_restart", {}, options),
 	disksSafelyRemove: (params: {
 		drive: string,
 		block: string,
@@ -365,11 +356,6 @@ export type Job = {
 	progress: number | null,
 };
 
-/**  The files of the system Luft replaced, with their size once they were measured. */
-export type KeptFiles = {
-	size: number | null,
-};
-
 export type LargeFile = {
 	path: string[],
 	size: number,
@@ -391,20 +377,11 @@ export type Locale = {
 	fixed: boolean,
 };
 
-export type LuftGift = { kind: "ready"; growth: LuftGrowth } | { kind: "move-first"; name: string; size: number; growth: LuftGrowth } | { kind: "refused"; reason: string };
+export type LuftGift = { kind: "ready" } | { kind: "move-first"; name: string; size: number } | { kind: "refused"; reason: string };
 
-export type LuftGiven = { kind: "grown"; bytes: number } | { kind: "at-start" } | { kind: "needs-key"; message: string };
+export type LuftGiven = { kind: "grown"; bytes: number } | { kind: "needs-key"; message: string };
 
-export type LuftGrowth = "now" | "at-start";
-
-export type LuftMove = {
-	needs: MoveNeeds,
-	refused: string | null,
-	state: MoveState,
-	destinations: MoveDestination[],
-};
-
-export type LuftReach = { kind: "after" } | { kind: "before" } | { kind: "apart"; between: string[] };
+export type LuftReach = { kind: "after" } | { kind: "apart"; between: string[] };
 
 export type LuftRoom = {
 	offset: number,
@@ -414,62 +391,9 @@ export type LuftRoom = {
 
 export type Motion = "full" | "reduced" | "off";
 
-export type MoveChoice = { kind: "free"; drive: string; offset: number; size: number } | { kind: "shrink"; drive: string; block: string; size: number; luft: number } | { kind: "erase"; drive: string };
-
-export type MoveDestination = {
-	drive: string,
-	name: string,
-	size: number,
-	kind: DriveKind,
-	refused: string | null,
-	free: MoveSpace | null,
-	shrink: MoveShrink[],
-	erase: MoveErase,
-};
-
-export type MoveErase = {
-	refused: string | null,
-	contents: MoveErased[],
-	luft: number,
-};
-
-export type MoveErased = {
-	name: string,
-	size: number,
-};
-
-export type MoveNeeds = {
-	luft: number,
-	copies: number,
-};
-
 export type MoveProgress = {
 	copied: number,
 	total: number,
-};
-
-export type MoveShrink = {
-	block: string,
-	name: string,
-	filesystem: string,
-	offset: number,
-	size: number,
-	smallest: number,
-	freeAfter: number,
-	startup: number,
-};
-
-export type MoveSpace = {
-	offset: number,
-	size: number,
-	startup: number,
-};
-
-export type MoveState = {
-	stage: string,
-	to: string,
-	failedTo: string,
-	failed: string,
 };
 
 export type OtherSystem = {
@@ -479,11 +403,9 @@ export type OtherSystem = {
 	drive: string,
 	size: number,
 	parts: SystemPart[],
-	kept: KeptFiles | null,
 	startups: SystemStartup[],
 	bitlocker: boolean,
 	files: string | null,
-	folder: string | null,
 };
 
 export type Outcome<T> = ({ done: T }) & { wrongKey?: never } | ({ wrongKey: string }) & { done?: never };
@@ -524,11 +446,6 @@ export type Protection = {
 	available: boolean,
 	autoUnlock: string,
 	drives: { [key in string]: DriveEncryption },
-	canMove: boolean,
-	systemResize: string,
-	resizeProgress: number,
-	resizeDrive: string,
-	resizeParts: number[],
 };
 
 export type Reclaim = {
@@ -611,7 +528,7 @@ export type Support = {
 	resize: number,
 };
 
-export type SystemKind = "windows" | "linux" | "old-system" | "earlier-luft";
+export type SystemKind = "windows" | "linux";
 
 export type SystemPart = {
 	block: string,
@@ -627,7 +544,7 @@ export type SystemStartup = {
 	entries: string[],
 };
 
-export type SystemStep = { kind: "startup" } | { kind: "partition"; block: string } | { kind: "old-system" } | { kind: "grow" };
+export type SystemStep = { kind: "startup" } | { kind: "partition"; block: string } | { kind: "grow" };
 
 export type Target = {
 	drive: string,

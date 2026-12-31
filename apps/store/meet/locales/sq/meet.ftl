@@ -41,8 +41,6 @@ problem-sticks = Meet Luft nuk mundi të kërkonte memorie USB.
 problem-stick = Krijimi i memories USB nuk përfundoi.
 problem-offer = Luft nuk mund të shkarkohet tani. Kontrollo që je në internet ose përdor një ISO që e ke tashmë.
 problem-luft = Meet Luft nuk mundi ta shikonte diskun e Luft.
-problem-resize = Ndryshimi i madhësisë së Luft nuk përfundoi.
-problem-cancel = Meet Luft nuk mundi ta anulonte ndryshimin.
 problem-give = Windows nuk mundi ta merrte hapësirën mbrapsht.
 problem-declined = { $platform ->
     [linux] Meet Luft ka nevojë për lejen tënde për të punuar në disk. Shkruaj fjalëkalimin kur ta kërkojë.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Provo Luft drejtpërdrejt nga këtu, pa memorie USB. Kur të pëlqen, Luft mund të zërë vendin e këtij sistemi dhe të mbajë skedarët e tu.
+    [linux] Provo Luft drejtpërdrejt nga këtu, pa memorie USB.
    *[windows] Luft mund të jetojë menjëherë pranë Windows. Provoje fillimisht pa instaluar asgjë dhe merr me vete gjërat e tua kur të jesh gati.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Zgjidh si do ta njohësh. { $system } vazhdon të nise
 linux-ready-this-system = ky sistem
 linux-ready-update-description = Ka dalë një version më i ri. Zëvendëson atë që mban Meet Luft dhe ruan regjistrat nga provat.
 linux-ready-try-description = Rinis në Luft pa ndryshuar asgjë. Herën tjetër { $system } niset si zakonisht.
-linux-ready-replace-title = Zëvendëso { $system }
-linux-ready-replace-description = Luft zë vendin e tij dhe mban skedarët, llogarinë, rrjetet Wi-Fi dhe disqet e tjera. Sistemi i vjetër mbetet derisa ta heqësh.
 linux-ready-install-description = Rinis te instaluesi për ta vendosur Luft në një disk tjetër ose në hapësirë të lirë.
 linux-ready-remove = Hiq Luft nga ky kompjuter
 linux-ready-restart-try = Ruaj fillimisht çfarëdo që po bën. Luft hapet për një minutë a më pak, dhe rinisja e ardhshme të kthen te { $system }.
-linux-ready-restart-replace = Ruaj fillimisht çfarëdo që po bën. Instaluesi hapet me { $system } të zgjedhur për t’u zëvendësuar dhe të tregon çfarë mbetet para se të ndryshojë diçka.
 linux-ready-remove-title = Të hiqet Luft nga ky kompjuter?
 linux-ready-remove-description = Meet Luft fshin skedarët e Luft, skedarët e tij të nisjes dhe hyrjen e tij të nisjes. Gjithçka tjetër mbetet siç është.
 
@@ -175,50 +170,17 @@ luft-checking = Po shikohet disku i Luft
 luft-description-beside = Luft është instaluar pranë Windows në këtë PC.
 luft-description-drive = Luft është instaluar në { $drive }.
 luft-bar-used = { $size }, { $used } të përdorura
-luft-resize-title = Ndrysho sa hapësirë ka Luft
-luft-resize-description = Jepi Luft më shumë nga hapësira e Windows, ose ktheji Windows një pjesë.
-luft-resize-passphrase = Disku i Luft hapet vetëm me frazëkalim, dhe Luft nuk mund ta shkruajë vetë ndërsa zhvendoset.
-luft-resize-start-first = Nise Luft një herë, që t’i tregojë Meet Luft sa i mbushur është, pastaj kthehu.
-luft-resize-apart = Mes Windows dhe Luft ndodhet një ndarje tjetër, ndaj ata nuk mund ta ndajnë hapësirën.
-luft-pending-grow = Luft zgjerohet herën tjetër që niset
-luft-pending-grow-description = Rinis në Luft dhe lëre ndezur për disa minuta, ndërsa zhvendoset në hapësirën e re. Ndërkohë mund ta përdorësh.
-luft-pending-shrink = Luft bën vend herën tjetër që niset
-luft-pending-shrink-description = Rinis në Luft dhe lëre ndezur për disa minuta, ndërsa zhvendos skedarët e vet. Pastaj hap sërish Meet Luft në Windows për t’ia dhënë hapësirën Windows.
-luft-pending-trim = Luft zvogëlohet herën tjetër që niset
-luft-pending-trim-description = Rinis në Luft, dhe ai zvogëlohet brenda rreth një minute.
 luft-windows-free-title = Jepi Windows hapësirën e lirë
 luft-windows-free-description = { $size } menjëherë pas Windows nuk përdoren nga asgjë. Windows mund t’i marrë mbrapsht.
 luft-leftovers-title = Pastro pas provës së Luft
 luft-leftovers-description = Ndarjet që krijoi Meet Luft për të nisur Luft janë ende këtu. Luft nuk ka më nevojë për to.
 luft-start = Rinis në Luft
-luft-cancel = Anulo ndryshimin
 luft-restart = Ruaj fillimisht çfarëdo që po bën. Luft niset për një minutë a më pak, dhe rinisja e ardhshme të kthen te Windows.
-luft-restart-pending = Ruaj fillimisht çfarëdo që po bën. Luft niset për një minutë a më pak dhe i zhvendos vetë skedarët e tij, gjë që zgjat disa minuta. Ndërkohë mund ta përdorësh.
 luft-remove = Hiq Luft nga ky PC
 luft-remove-title = Të hiqet Luft nga ky PC?
 luft-remove-description = Luft dhe gjithçka në të fshihen, { $size } gjithsej, dhe Windows e merr hapësirën mbrapsht. PC-ja nis Windows si më parë. Kjo nuk mund të zhbëhet.
 luft-remove-drive-description = Luft dhe gjithçka në të fshihen nga { $drive }, { $size } gjithsej. PC-ja nis Windows si më parë. Kjo nuk mund të zhbëhet.
 luft-remove-confirm = Hiq Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Sa hapësirë për Luft?
-resize-description = Tërhiq për ta ndarë diskun mes Windows dhe Luft. Luft e bën vetë ndryshimin herën tjetër që niset.
-resize-measuring = Windows po llogarit sa vend mund të lirojë. Në një disk të madh kjo mund të zgjasë disa minuta.
-resize-full = Luft është shumë i mbushur për t’u zhvendosur, dhe Windows nuk mund të lirojë vend të mjaftueshëm për të. Bëj fillimisht pak vend në Luft ose në Windows.
-resize-drive-description = Tërhiq për të zgjedhur sa nga { $drive } merr Luft. Luft e bën vetë ndryshimin herën tjetër që niset.
-resize-drive-free = { $size } të lira në { $drive }
-resize-used = Skedarët e Luft zënë { $size }.
-resize-least = Ndryshoje të paktën me { $size }.
-resize-apply = Ndryshoje
-resize-grow-title = T’i jepen Luft edhe { $size }?
-resize-grow-description = Windows zvogëlohet menjëherë. Luft zhvendoset në hapësirën e re herën tjetër që niset, gjë që zgjat disa minuta. Mbaje PC-në në prizë.
-resize-grow-drive-description = Luft e merr hapësirën e lirë në { $drive } herën tjetër që niset, gjë që zgjat pak.
-resize-trim-title = Të zvogëlohet Luft me { $size }?
-resize-trim-description = Luft zvogëlohet herën tjetër që niset, dhe hapësira mbetet e lirë në { $drive }.
-resize-shrink-title = T’i kthehen Windows { $size }?
-resize-shrink-description = Luft i zhvendos skedarët e tij herën tjetër që niset, gjë që zgjat disa minuta. Pastaj hap sërish Meet Luft, dhe Windows e merr hapësirën mbrapsht. Mbaje PC-në në prizë.
 
 ## Packing things to take along to Luft (the moving box)
 

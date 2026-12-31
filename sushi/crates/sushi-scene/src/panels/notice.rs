@@ -30,13 +30,9 @@ pub struct Notice {
 
 fn top(layout: &Layout) -> f32 {
     let scale = layout.scale;
-    let below_logo = match layout.logo {
-        Some(logo) => logo.bottom() as f32 + 64.0 * scale,
-        None => layout.height as f32 * 0.3,
-    };
     let room =
         layout.height as f32 - height(MOST_BODY_LINES, MOST_STEPS, true, scale) - 40.0 * scale;
-    below_logo.min(room.max(TITLE_SIZE * scale * 1.4))
+    (layout.height as f32 * 0.3).min(room.max(TITLE_SIZE * scale * 1.4))
 }
 
 fn height(body: usize, steps: usize, code: bool, scale: f32) -> f32 {

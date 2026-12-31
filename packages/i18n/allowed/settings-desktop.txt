@@ -1,5 +1,4 @@
 apps/system/settings/desktop/src/gsettings/value.rs	Settings of type {} cannot be changed here
-apps/system/settings/desktop/src/panels/devices/display/brightness/ddcutil.rs	Invalid display
 apps/system/settings/desktop/src/panels/devices/input/shortcuts.rs	Sound and Media
 apps/system/settings/desktop/src/panels/personalization/appearance/cursors/installed.rs	Icon Theme
 apps/system/settings/desktop/src/panels/personalization/appearance/cursors/themes.rs	Icon Theme

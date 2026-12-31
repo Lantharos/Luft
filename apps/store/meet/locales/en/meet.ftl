@@ -55,8 +55,6 @@ problem-sticks = Meet Luft couldn’t look for USB drives.
 problem-stick = Making the stick didn’t finish.
 problem-offer = Luft can’t be downloaded right now. Check that you’re online, or use an ISO you already have.
 problem-luft = Meet Luft couldn’t look at Luft’s drive.
-problem-resize = Changing Luft’s size didn’t finish.
-problem-cancel = Meet Luft couldn’t call off the change.
 problem-give = Windows couldn’t take the space back.
 problem-open = Meet Luft couldn’t open that.
 # Shown when the permission prompt was turned down
@@ -68,7 +66,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Try Luft right from here, without a USB stick. When you like it, Luft can take this system’s place and keep your files.
+    [linux] Try Luft right from here, without a USB stick. When you like it, install it on another drive, or on this one from a stick.
    *[windows] Luft can live right next to Windows. Try it first without installing anything, and bring your things along when you’re ready.
 }
 hello-check = { $platform ->
@@ -195,12 +193,10 @@ linux-ready-description = { $system } keeps starting as usual until you decide o
 linux-ready-this-system = this system
 linux-ready-update-description = A newer build is out. It replaces the one Meet Luft keeps and keeps the logs from trying it.
 linux-ready-try-description = Restart into Luft without changing anything. { $system } starts as usual next time.
-linux-ready-replace-title = Replace { $system }
-linux-ready-replace-description = Luft takes its place and keeps your files, your account, Wi-Fi networks and other drives. The old system stays until you remove it.
-linux-ready-install-description = Restart into the installer to put Luft on another drive or in free space.
+linux-ready-install-description = Restart into the installer to put Luft on another drive.
+linux-ready-stick-description = Put Luft on a stick to install it on the drive { $system } is on, or on another computer.
 linux-ready-remove = Remove Luft from this computer
 linux-ready-restart-try = Save anything you’re working on first. Luft opens in a minute or so, and the next restart brings you back to { $system }.
-linux-ready-restart-replace = Save anything you’re working on first. The installer opens with { $system } chosen to replace, and shows what stays before anything changes.
 linux-ready-remove-title = Remove Luft from this computer?
 linux-ready-remove-description = Meet Luft deletes Luft’s files, its start files and its start entry. Everything else stays as it is.
 
@@ -214,68 +210,18 @@ luft-description-beside = Luft is installed next to Windows on this PC.
 luft-description-drive = Luft is installed on { $drive }.
 # $size is a partition's size and $used how much of it is taken, like "120 GB, 38 GB used"
 luft-bar-used = { $size }, { $used } used
-luft-resize-title = Change how much space Luft has
-luft-resize-description = Give Luft more of Windows’ space, or give some back to Windows.
-# $drive is the name of a drive, like "Samsung SSD 990 PRO"
-luft-resize-drive-free-description = Give Luft the { $size } of free space next to it on { $drive }, or make it smaller.
-# $drive is the name of a drive, like "Samsung SSD 990 PRO"
-luft-resize-drive-trim-description = Make Luft smaller and leave the space free on { $drive }.
-luft-resize-free-description = { $size } of free space next to Luft can go to it, and Windows can give it more.
-luft-resize-accounts = Luft keeps its size, because everyone’s encrypted files come right after it.
-luft-resize-passphrase = Luft’s drive opens only with a passphrase, and Luft can’t type it for itself while it moves.
-luft-resize-start-first = Start Luft once, so it can tell Meet Luft how full it is, then come back.
-luft-resize-apart = Another partition sits between Windows and Luft, so they can’t share their space.
-luft-pending-grow = Luft grows the next time it starts
-luft-pending-grow-description = Restart into Luft and leave it on for a few minutes while it moves into the new space. You can keep using it meanwhile.
-luft-pending-shrink = Luft makes room the next time it starts
-luft-pending-shrink-description = Restart into Luft and leave it on for a few minutes while it moves its files. Then open Meet Luft in Windows again to give Windows the space.
-luft-pending-trim = Luft gets smaller the next time it starts
-luft-pending-trim-description = Restart into Luft, and it makes itself smaller within a minute or so.
 luft-windows-free-title = Give Windows the free space
 luft-windows-free-description = { $size } right after Windows isn’t used by anything. Windows can take it back.
 luft-leftovers-title = Clean up after trying Luft
 luft-leftovers-description = Luft no longer needs the partitions Meet Luft made to start it.
 # Button, verb: restarts into Luft
 luft-start = Restart into Luft
-# Button that calls off a change Luft hasn't made yet
-luft-cancel = Cancel the change
 luft-restart = Save anything you’re working on first. Luft starts in a minute or so, and the next restart brings you back to Windows.
-luft-restart-pending = Save anything you’re working on first. Luft starts in a minute or so and moves its files on its own, which takes a few minutes. You can use it meanwhile.
 luft-remove = Remove Luft from this PC
 luft-remove-title = Remove Luft from this PC?
 luft-remove-description = Luft and everything in it is deleted, { $size } in all, and Windows gets the space back. The PC starts Windows as before. This can’t be undone.
 luft-remove-drive-description = Luft and everything in it is deleted from { $drive }, { $size } in all. The PC starts Windows as before. This can’t be undone.
 luft-remove-confirm = Remove Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = How much space for Luft?
-resize-description = Drag to share the drive between Windows and Luft. Luft makes the change itself the next time it starts.
-resize-measuring = Windows is working out how much room it can spare, which can take a few minutes.
-resize-full = Luft is too full to move, and Windows can’t spare enough room for it. Make some room in Luft or in Windows first.
-# $drive is the name of a drive, like "Samsung SSD 990 PRO"
-resize-drive-description = Drag to choose how much of { $drive } Luft takes. Luft makes the change itself the next time it starts.
-# $size is a size, like "20 GB", and $drive the name of a drive
-resize-drive-free = { $size } free on { $drive }
-resize-used = Luft’s files take up { $size }.
-resize-least = Change it by at least { $size }.
-resize-free-first = The { $size } of free space next to Luft goes to it first.
-# Button, verb
-resize-apply = Change it
-resize-grow-title = Give Luft { $size } more?
-resize-grow-description = Windows makes itself smaller right away. Luft moves into the new space the next time it starts, which takes a few minutes. Keep the PC plugged in.
-resize-grow-free-description = Luft moves into the free space next to it the next time it starts, which takes a few minutes. Windows stays as it is. Keep the PC plugged in.
-resize-grow-in-place-description = Luft takes the free space right after it the next time it starts, which takes a moment. Windows stays as it is.
-# $drive is the name of a drive
-resize-grow-drive-description = Luft takes the free space on { $drive } the next time it starts, which takes a moment.
-# $drive is the name of a drive
-resize-grow-drive-move-description = Luft moves into the free space next to it on { $drive } the next time it starts, which takes a few minutes. Keep the PC plugged in.
-resize-trim-title = Make Luft { $size } smaller?
-# $drive is the name of a drive
-resize-trim-description = Luft makes itself smaller the next time it starts, and the space stays free on { $drive }.
-resize-shrink-title = Give Windows { $size } back?
-resize-shrink-description = Luft moves its files the next time it starts, which takes a few minutes. Then open Meet Luft again, and Windows takes the space back. Keep the PC plugged in.
 
 ## Packing things to take along to Luft (the moving box)
 

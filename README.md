@@ -13,7 +13,7 @@ Luft is an operating system for PCs, built on Fedora. It has its own desktop, it
 - **Its own apps.** Settings, Rover for files, Magpie for photos, videos, music and PDFs, Mailman for mail, Draft for text and code, Terminal for the command line, Schelf for everything else from Flathub and AppImages.
 - **Updates you don't think about.** The system updates as a whole at the next restart. If a new version doesn't start, Luft goes back to the one that did.
 - **A startup you can trust.** Secure Boot can stay on, every account's files are encrypted and open with that person's password, a keyring keeps your passwords and keys, and new USB devices wait while the screen is locked.
-- **Easy to try.** Meet Luft gets a Windows or Linux PC ready without a USB stick, and Luft installs next to Windows or in place of another Linux, keeping your files.
+- **Easy to try.** Meet Luft gets a Windows or Linux PC ready without a USB stick, and Luft installs on a drive of its own or next to Windows or another Linux.
 
 <p>
   <picture>
@@ -49,7 +49,7 @@ Luft is young. There's no stable release yet: the downloads are nightly builds o
 | [`packages`](packages) | Code and assets the apps and services share: the native app shell, D-Bus, translations, cursors, Mochi symbols, libraries for the system's parts in `system` and the UI kit in `web` |
 | [`services`](services) | Luft's own system and session services: settings, search, session manager, portal, post, watchdog, updates, sleep, online accounts, dictation, Windows next to Luft and app thumbnails |
 | [`sushi`](sushi/README.md) | The Sushi boot splash and the SushiBoot boot menu |
-| [`security`](security/README.md) | Secure Boot, TPM unlock, disk encryption, greeter, keyring and USB protection |
+| [`security`](security/README.md) | Secure Boot, trusted startup, encrypted homes, greeter, keyring and USB protection |
 | [`web`](web) | The [website](web/site/README.md), the [docs](web/docs/README.md) and what they [share](web/shared/README.md) |
 
 Each folder's README says what it is and how to build it.

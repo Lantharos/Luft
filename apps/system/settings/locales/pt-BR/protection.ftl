@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cancelar
-settings-protection-continue = Continuar
 settings-protection-close = Fechar
 settings-protection-restart = Reiniciar
 settings-protection-remove = Remover
@@ -51,9 +50,6 @@ settings-security-protections = Proteções
 settings-security-protected = Seu dispositivo está protegido
 settings-security-could-be-safer = Seu dispositivo poderia estar mais seguro
 settings-security-not-encrypted-description = O disco não está criptografado, então qualquer pessoa que o retirar pode ler seus arquivos.
-settings-security-starts-differently-description = Se você alterou as configurações de Secure Boot, confirme para que o disco volte a se desbloquear sozinho.
-settings-security-needed-recovery-key = O disco precisou da chave de recuperação
-settings-security-needed-recovery-key-description = Vincule o chip de segurança de novo para que ele se desbloqueie sozinho.
 settings-security-firmware-ready-description = Há atualizações de firmware para o seu hardware prontas em Atualizações.
 settings-security-encrypted-secure-boot = O disco está criptografado e o Secure Boot verifica como ele inicia.
 settings-security-encrypted = O disco está criptografado.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Estas não estão disponíveis neste computador:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Criptografia do dispositivo
 settings-encryption-not-encrypted = Desativada
-settings-encryption-not-encrypted-reinstall = Desativada, e este computador só pode ser criptografado instalando o Luft de novo
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Ativar
-settings-encryption-after-restart = Começa a criptografar quando você reiniciar
-settings-encryption-encrypting = Criptografando, { $percent } concluído
-settings-encryption-encrypting-paused = Criptografando, pausado em { $percent } até o computador ser conectado à tomada
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Não criptografar
-settings-encryption-turn-on-title = Criptografar este computador
-settings-encryption-turn-on-blocked = Este computador não pode ser criptografado agora
-settings-encryption-turn-on-description = Seus arquivos continuam onde estão.
-settings-encryption-check-in-place = O Luft pode criptografar a própria partição no lugar onde ela está.
-settings-encryption-check-not-in-place = A partição do Luft não pode ser criptografada onde está. Instale o Luft de novo para criptografá-la.
-settings-encryption-check-plugged-in = O computador está conectado à tomada.
-settings-encryption-check-on-battery = Conecte o computador à tomada. A criptografia leva um tempo e não deve ficar sem energia no meio.
-settings-encryption-save-key-title = Salve a chave de recuperação
-settings-encryption-save-key-description = Guarde-a em outro lugar que não seja este computador.
-settings-encryption-unlock-title = Como o disco é desbloqueado
-settings-encryption-unlock-chip = O chip de segurança desbloqueia o disco sozinho quando o computador inicia, desde que nada mude a forma como ele inicia.
-settings-encryption-unlock-passphrase = Escolha uma frase secreta para digitar toda vez que o computador iniciar.
-settings-encryption-ready-title = Pronto para criptografar
-settings-encryption-summary-room = O Luft abre espaço na própria partição agora e começa a criptografar quando você reiniciar.
-settings-encryption-summary-background = Depois, criptografa em segundo plano enquanto você usa o computador. Mantenha-o conectado à tomada. Uma interrupção apenas pausa o processo.
-settings-encryption-summary-chip = Até terminar, o chip de segurança guarda a chave de recuperação, então reiniciar não pede nada.
-settings-encryption-summary-recovery-key = Até terminar, pede a chave de recuperação na inicialização em vez da sua frase secreta.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Criptografar
-settings-encryption-making-room = Abrindo espaço
-settings-encryption-unlocks-chip-pin = Desbloqueia com o chip de segurança e o seu PIN
-settings-encryption-unlocks-chip = Desbloqueia sozinho com o chip de segurança
-settings-encryption-unlocks-passphrase = Pede a frase secreta na inicialização
-settings-encryption-unlocks-security-key = Desbloqueia com a chave de segurança na inicialização
-settings-encryption-unlocks-recovery-key = Pede a chave de recuperação na inicialização
+settings-encryption-starts-differently = Este computador agora inicia de outro jeito
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } unidade criptografada é desbloqueada com este computador
    *[other] { $count } unidades criptografadas são desbloqueadas com este computador
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Este computador agora inicia de outro jeito
-settings-encryption-starts-differently-description = As configurações de Secure Boot mudaram, então o disco pediu a chave de recuperação. Se foi você que fez a mudança, confirme para que ele volte a se desbloquear sozinho
-settings-encryption-confirm = Confirmar
-settings-encryption-asked-recovery-key = O disco pediu a chave de recuperação
-settings-encryption-relink-description = Vincule o chip de segurança de novo para que ele se desbloqueie sozinho
-settings-encryption-relink = Vincular de novo
-settings-encryption-chip-unlock = Desbloquear com o chip de segurança
-settings-encryption-chip-unlock-on = Desde que nada mude a forma como este computador inicia
-settings-encryption-chip-unlock-off = Para não precisar digitar uma frase secreta na inicialização
-settings-encryption-pin = PIN na inicialização
-settings-encryption-change = Alterar
-settings-encryption-add-pin-row = Adicionar um PIN na inicialização
-settings-encryption-add-pin-row-description = Mantém o disco bloqueado mesmo se alguém levar o computador
-settings-encryption-add-pin = Adicionar PIN
-settings-encryption-new-key-description = O disco ainda não tinha uma chave de recuperação. Guarde esta em outro lugar que não seja este computador.
-settings-encryption-stop-chip-title = Parar de desbloquear com o chip de segurança?
-settings-encryption-stop-chip-passphrase = O computador vai pedir a frase secreta toda vez que iniciar.
-settings-encryption-stop-chip-recovery-key = O computador vai pedir a chave de recuperação toda vez que iniciar, então mantenha-a por perto.
-settings-encryption-stop-chip = Parar de desbloquear
-settings-encryption-remove-pin-title = Remover o PIN?
-settings-encryption-remove-pin-description = O disco vai voltar a se desbloquear sozinho quando o computador iniciar.
-settings-encryption-remove-pin = Remover PIN
-settings-encryption-unlock-disk-title = Desbloquear o disco
-settings-encryption-unlock-disk-description = Esta alteração precisa da chave de recuperação ou da frase secreta que você digita quando o computador inicia.
-settings-encryption-unlock-disk-field = Chave de recuperação ou frase secreta
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Pedir também um PIN
-settings-encryption-chip-setup-description = O chip de segurança do computador desbloqueia o disco sozinho na inicialização, então você não precisa mais digitar uma frase secreta antes.
-settings-encryption-add-pin-title = Adicionar um PIN
-settings-encryption-add-pin-description = Você vai digitá-lo toda vez que o computador iniciar. Sem ele, o disco continua bloqueado, mesmo se alguém levar o computador inteiro.
-settings-encryption-change-pin-title = Alterar o PIN
-settings-encryption-change-pin-description = Você vai digitar o novo PIN toda vez que o computador iniciar.
-settings-encryption-change-pin = Alterar PIN
-settings-encryption-relink-title = Vincular o chip de segurança de novo
-settings-encryption-relink-pin-description = Digite o PIN que você quer usar na inicialização.
-settings-encryption-ask-pin-step = Adiciona uma etapa na inicialização.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Novo PIN
-settings-encryption-pin-length = De { $min } a { $max } dígitos
-settings-encryption-pin-digits-only = Use só dígitos
-settings-encryption-pin-too-short = { $min ->
-    [one] Use pelo menos { $min } dígito
-   *[other] Use pelo menos { $min } dígitos
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Use no máximo { $max } dígito
-   *[other] Use no máximo { $max } dígitos
-}
-settings-encryption-pins-differ = Os PINs não coincidem
-settings-encryption-confirm-field = Confirmar
-settings-encryption-type-again = Digite de novo
-
-## Recovery key
-
-settings-recovery-title = Chave de recuperação
-settings-recovery-description = Permite entrar se o disco não conseguir se desbloquear sozinho
-settings-recovery-show = Mostrar
-settings-recovery-replace = Substituir
-settings-recovery-replace-title = Substituir a chave de recuperação?
-settings-recovery-replace-description = A chave atual deixa de funcionar e você recebe uma nova para salvar.
-settings-recovery-replace-key = Substituir chave
-settings-recovery-shown-title = Sua chave de recuperação
-settings-recovery-shown-description = Digite-a se o computador pedir uma chave de recuperação na inicialização. Guarde uma cópia em outro lugar que não seja este computador.
-settings-recovery-fresh-title = Salve a nova chave de recuperação
-settings-recovery-fresh-description = A chave anterior não funciona mais. Guarde esta no papel ou em um gerenciador de senhas.
 
 ## Passwords and keys (the keyring)
 

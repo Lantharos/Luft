@@ -68,9 +68,8 @@ prepare_console() {
 }
 
 finish_setup() {
-  local state=/run/target/state/os/default/var
   mount_target
-  rm -f "$state/lib/installer/first-boot" "$state/lib/luft-greeter/initial-session.toml" "$state"/lib/luft-keyring/*.handoff
+  rm /run/target/state/os/default/var/lib/installer/first-boot
   umount /run/target
   report "setup is finished and root can sign in on the serial console"
 }

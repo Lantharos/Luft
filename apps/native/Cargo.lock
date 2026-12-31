@@ -4050,6 +4050,7 @@ dependencies = [
  "libc",
  "luft-dbus",
  "luft-i18n",
+ "luft-partitions",
  "luft-storage",
  "luft-trust",
  "serde",
@@ -4216,6 +4217,10 @@ dependencies = [
  "toml 1.2.3+spec-1.1.0",
  "ureq",
 ]
+
+[[package]]
+name = "luft-partitions"
+version = "0.1.0"
 
 [[package]]
 name = "luft-policy"

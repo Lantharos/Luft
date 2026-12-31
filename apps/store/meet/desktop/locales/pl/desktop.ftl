@@ -38,10 +38,6 @@ check-space-erase-drive = Po wymazaniu dysku { $drive } będzie na nim miejsce d
 check-space-short = Za mało wolnego miejsca
 check-space-short-windows = Luft potrzebuje około { $needed } GB, które Windows może oddać. Zwolnij { $missing } GB w systemie Windows, na przykład za pomocą Oczyszczania dysku, a potem sprawdź ponownie.
 check-space-short-linux = Luft potrzebuje około { $needed } GB, aby się uruchomić. Zwolnij { $missing } GB, a potem sprawdź ponownie.
-check-system-replaceable = Luft może zająć jego miejsce i zachować twoje pliki, konto i ustawienia.
-check-system-single = Twoje pliki znajdują się na jednej partycji z systemem, więc zastąpienie go z zachowaniem plików nie jest jeszcze obsługiwane. Wypróbowanie i instalacja systemu Luft działają.
-check-system-encrypted = System jest zaszyfrowany, więc zastąpienie go z zachowaniem plików nie jest jeszcze obsługiwane.
-check-system-unknown = Jego dysk ma układ, którego Luft nie potrafi jeszcze zastąpić z zachowaniem plików.
 check-encryption-off = Windows nie jest zaszyfrowany
 check-encryption-off-detail = Aplikacja Zainstaluj Luft może odczytać jego ustawienia i twoje urządzenia Bluetooth.
 check-encryption-on = Windows jest zaszyfrowany funkcją BitLocker
@@ -200,9 +196,6 @@ drive-folder-not-startable = Nie można uruchomić systemu z { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Systemu Luft nie ma już na tym komputerze
-luft-not-resizable = Nie można teraz zmienić rozmiaru systemu Luft z poziomu systemu Windows
-luft-size-not-allowed = Luft nie może mieć takiego rozmiaru
-luft-space-promised = To miejsce jest zarezerwowane dla systemu Luft. Najpierw anuluj zmianę.
 luft-no-start-entry = Nie znaleziono wpisu rozruchowego systemu Luft
 
 ## Errors while getting Luft

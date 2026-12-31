@@ -16,8 +16,6 @@ installer-write-failed = Tiedostoa ei voitu kirjoittaa: { $path }
 
 installer-drive-gone = Levy ei ole enää liitettynä.
 installer-drive-unusable = Luftia ei voi asentaa tälle levylle.
-installer-system-gone = Järjestelmää ei enää löydy.
-installer-system-unreplaceable = Luft ei vielä osaa korvata tätä järjestelmää: { $system }
 installer-drive-running = Luft on käynnistetty tältä levyltä juuri nyt, joten sitä ei voi tyhjentää.
 installer-windows-unshrinkable = Tämän levyn Windowsia ei voi pienentää.
 installer-size-wont-fit = Tämä koko ei mahdu Windowsin rinnalle.
@@ -39,7 +37,6 @@ installer-unknown-zone = Uusi järjestelmä ei tunne aikavyöhykettä { $zone }.
 installer-esp-partition-failed = EFI-järjestelmäosiota ei voitu luoda
 installer-startup-partition-failed = Luftin käynnistystiedostojen osiota ei voitu luoda
 installer-root-partition-failed = Luftin osiota ei voitu luoda
-installer-encryption-failed = Luftin osiota ei voitu salata
 installer-shrink-failed = Windowsia ei voitu pienentää
 installer-no-esp = Levyllä ei ole EFI-järjestelmäosiota
 installer-no-root = Luftille ei luotu osiota
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Uuden järjestelmän käyttöönotolla ei ole nim
 installer-deployment-unopened = Uutta järjestelmää ei voitu avata
 installer-boot-menu-failed = Luftin käynnistysvalikkoa ei voitu tallentaa EFI-järjestelmäosiolle
 installer-key-queue-failed = Luftin Secure Boot -avainta ei voitu asettaa odottamaan seuraavaa uudelleenkäynnistystä
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luftia ei voi salata, kun se säilyttää vanhan järjestelmän tiedostot vierellään.
-installer-leftovers-failed = Aiemman yrityksen jäänteitä ei voitu poistaa
-installer-default-failed = Luftia ei voitu asettaa käynnistyväksi järjestelmäksi
-installer-relabel-failed = Tiedostojasi ei voitu merkitä Luftia varten
-installer-set-aside-failed = Vanhaa järjestelmää ei voitu siirtää syrjään
 
 ## Things packed with Meet Luft
 

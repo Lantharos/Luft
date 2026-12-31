@@ -1,4 +1,3 @@
-import { createSignal } from "@lantharos/adler";
 import {
   Button,
   bytes,
@@ -15,7 +14,7 @@ import {
 } from "@luft/kontur";
 import type { OtherSystem } from "../shared/types";
 import { about, systemName } from "./about";
-import { confirm, perform, step, task } from "./action";
+import { confirm, perform, step } from "./action";
 
 interface Protection {
   name: string;
@@ -68,38 +67,24 @@ function showHardware(data: Hardware | null) {
 }
 
 function showSystems(items: OtherSystem[]) {
-  step(() => {
-    const [measured, setMeasured] = createSignal<number | undefined>(undefined);
-    const job = task();
-    if (items.some(({ size }) => size === null)) job.run<number>({ action: "measureSystem" }, setMeasured);
-    const describe = ({ size, kind }: OtherSystem) => {
-      const value = size ?? measured();
-      if (value === undefined) return t("settings-about-old-system-unmeasured");
-      const id = kind === "old-system" || kind === "earlier-luft" ? kind : "other-system";
-      return t("settings-about-" + id, { size: bytes(value) });
-    };
-    return (
-      <Dialog title={t("settings-other-systems")} size="medium" onClose={closeDialogs}>
-        {items.length ? (
-          <Group>
-            {items.map((item) => (
-              <Row label={item.name} detail={() => describe(item)}>
-                <Button
-                  label={t("settings-about-remove")}
-                  onClick={() =>
-                    perform("settings-about-manage-drives", { action: "removeSystem", id: item.id, token: null })
-                  }
-                />
-              </Row>
-            ))}
-          </Group>
-        ) : (
-          <view class="text-body text-muted">{t("settings-no-systems")}</view>
-        )}
-        {job.problem}
-      </Dialog>
-    );
-  });
+  step(() => (
+    <Dialog title={t("settings-other-systems")} size="medium" onClose={closeDialogs}>
+      {items.length ? (
+        <Group>
+          {items.map(({ id, name, size }) => (
+            <Row label={name} detail={t("settings-about-other-system", { size: bytes(size) })}>
+              <Button
+                label={t("settings-about-remove")}
+                onClick={() => perform("settings-about-manage-drives", { action: "removeSystem", id, token: null })}
+              />
+            </Row>
+          ))}
+        </Group>
+      ) : (
+        <view class="text-body text-muted">{t("settings-no-systems")}</view>
+      )}
+    </Dialog>
+  ));
 }
 
 const report = () =>
@@ -107,7 +92,7 @@ const report = () =>
     {
       title: "settings-about-report",
       detail: "settings-about-report-description",
-      action: "settings-protection-continue",
+      action: "ui-dialog-continue",
     },
     { action: "report" },
   );

@@ -99,9 +99,6 @@ settings-login-signing-in = Oturum açma
 settings-login-session = Varsayılan oturum
 settings-login-session-description = Başka biri seçilmedikçe kullanılır
 settings-login-session-automatic = Otomatik
-settings-login-automatic = Otomatik oturum açma
-settings-login-automatic-description = Başlangıçta parola olmadan oturum açar
-settings-login-automatic-off = Kapalı
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Bellek
 settings-about-storage = Depolama
 settings-about-manage-drives = Sürücüleri yönet
 settings-about-mount-internal = Oturum açınca dahili sürücüleri bağla
-settings-about-old-system = Luft yerine geçtiğinde saklandı · { $size }
 settings-about-other-system = Kapladığı { $size } alanı Luft’a vermek için kaldırın
 settings-about-remove = Kaldır
 settings-about-software = Yazılım

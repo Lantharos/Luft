@@ -7,7 +7,7 @@ mod load;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-pub use check::check;
+pub use check::{check, leave_out_mistakes};
 #[cfg(feature = "follow")]
 pub use follow::Follow;
 pub use keys::*;

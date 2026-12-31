@@ -55,8 +55,15 @@ export function Glass() {
         <Tiles fill>
           {toggleTile("glass.blurs", "settings-appearance-glass-blurs", "image", { on: "wallpaper", off: "everything" })}
           {toggleTile("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver", "leaf")}
-          {read("glass.material") === "rina" &&
-            slideTile("glass.rina-frost", "settings-appearance-glass-frost", { step: 0.05, format: percent })}
+          {read("glass.material") === "rina" && (
+            <>
+              {slideTile("glass.rina-frost", "settings-appearance-glass-frost", { step: 0.05, format: percent })}
+              {slideTile("glass.rina-window-frost", "settings-appearance-glass-window-frost", {
+                step: 0.05,
+                format: percent,
+              })}
+            </>
+          )}
         </Tiles>
       )}
     </Sections>

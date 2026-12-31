@@ -48,7 +48,7 @@ fn words(explained: &Explained) -> String {
         )
     };
     for (file, problems) in &explained.left_out {
-        text.push_str(&format!("\nLeft out {}:\n", file.display()));
+        text.push_str(&format!("\nLeft out of {}:\n", file.display()));
         for problem in problems {
             text.push_str(&format!("  {problem}\n"));
         }
@@ -77,20 +77,21 @@ fn shown(value: &Value) -> Value {
 fn check(file: &Path, output: Output) -> Outcome {
     let text = std::fs::read_to_string(file)
         .map_err(|error| Failure::failed(format!("Couldn't read {}: {error}", file.display())))?;
-    match luft_policy::check(&text) {
-        Ok(_) => output.show(&json!({ "file": file, "problems": [] }), || {
+    let problems = luft_policy::check(&text);
+    if problems.is_empty() {
+        return output.show(&json!({ "file": file, "problems": [] }), || {
             format!("{} reads as policy.", file.display())
-        }),
-        Err(problems) => Err(Failure::invalid(format!(
-            "{} would be left out:\n{}",
-            file.display(),
-            problems
-                .iter()
-                .map(|problem| format!("  {problem}"))
-                .collect::<Vec<_>>()
-                .join("\n")
-        ))),
+        });
     }
+    Err(Failure::invalid(format!(
+        "Luft would leave these out of {}:\n{}",
+        file.display(),
+        problems
+            .iter()
+            .map(|problem| format!("  {problem}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    )))
 }
 
 #[cfg(test)]

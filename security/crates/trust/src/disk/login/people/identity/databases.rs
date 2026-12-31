@@ -114,7 +114,7 @@ fn settled() -> Result<bool> {
 /// Undoes what happened to the accounts in `/etc` while storage was locked, once after each
 /// start. Says whether there was anything to undo.
 pub(in crate::disk::login) fn settle() -> Result<bool> {
-    if settled()? || crate::disk::in_initrd()? {
+    if settled()? {
         return Ok(false);
     }
     let _lock = lock()?;

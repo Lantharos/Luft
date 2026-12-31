@@ -4,7 +4,7 @@ use crate::Sender;
 use futures_util::StreamExt;
 use luft_app::{Empty, launch::Token};
 use luft_dbus::{power, runtime::spawn};
-use luft_trust::{DRIVES, TRUST, call, unlocking};
+use luft_trust::{DRIVES, TRUST, call};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::{
@@ -30,7 +30,7 @@ async fn publish(out: &Sender) {
     let policy = luft_policy::Policy::load().encryption;
     let data = match trust::read().await {
         Ok(trust) => {
-            json!({"trust":trust, "required":policy.needs_encryption(), "needsRecovery":policy.needs_recovery()})
+            json!({"trust":trust, "needsRecovery":policy.needs_recovery()})
         }
         Err(error) => json!({"error":error}),
     };
@@ -81,25 +81,16 @@ impl Maintenance {
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
 enum Action {
-    Show,
     Generate,
-    Check { key: String },
-    Replace { unlock: String },
-    Setup { unlock: String, pin: String },
-    Forget { unlock: String },
     EnrollSigningKey,
     CancelEnrollment,
     InstallSignedStartup,
     RemoveOtherKeys,
     KeepOtherKeys,
-    Accept,
-    Encrypt { key: String, passphrase: String },
-    Cancel,
     Home(homes::Change),
     VerifyHome(settings_lib::security::RecoveryKey),
     Save { key: String },
     Print { key: String },
-    OnBattery,
     Restart,
     Firmware,
     Report,
@@ -111,26 +102,12 @@ enum Action {
     Leave(settings_lib::joining::Leave),
     Erase,
     OtherSystems,
-    MeasureSystem,
     RemoveSystem(about::systems::Removal),
 }
 
 async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
     Ok(match action {
-        Action::Show => json!(call::<_, String>(&TRUST, "ShowRecoveryKey", &()).await?),
         Action::Generate => json!(call::<_, String>(&TRUST, "GenerateRecoveryKey", &()).await?),
-        Action::Check { key } => {
-            json!(unlocking::<_, bool>(&TRUST, "CheckRecoveryKey", &key).await?)
-        }
-        Action::Replace { unlock } => {
-            json!(unlocking::<_, String>(&TRUST, "ReplaceRecoveryKey", &unlock).await?)
-        }
-        Action::Setup { unlock, pin } => {
-            json!(unlocking::<_, String>(&TRUST, "SetUpTpmUnlock", &(unlock, pin)).await?)
-        }
-        Action::Forget { unlock } => {
-            json!(unlocking::<_, ()>(&TRUST, "RemoveTpmUnlock", &unlock).await?)
-        }
         Action::EnrollSigningKey => {
             json!(call::<_, String>(&TRUST, "EnrollSigningKey", &()).await?)
         }
@@ -142,11 +119,6 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         }
         Action::RemoveOtherKeys => json!(call::<_, String>(&TRUST, "RemoveOtherKeys", &()).await?),
         Action::KeepOtherKeys => json!(call::<_, ()>(&TRUST, "KeepOtherKeys", &()).await?),
-        Action::Accept => json!(call::<_, ()>(&TRUST, "AcceptSecureBootChange", &()).await?),
-        Action::Encrypt { key, passphrase } => {
-            json!(call::<_, ()>(&TRUST, "EncryptSystemDisk", &(key, passphrase)).await?)
-        }
-        Action::Cancel => json!(call::<_, ()>(&TRUST, "CancelSystemDiskEncryption", &()).await?),
         Action::VerifyHome(key) => json!(homes::check(key).await?),
         Action::Home(change) => {
             homes::change(change).await?;
@@ -155,7 +127,6 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         }
         Action::Save { key } => json!(recovery::save(&key).await?),
         Action::Print { key } => json!(recovery::print(&key).await?),
-        Action::OnBattery => json!(power::on_battery(luft_dbus::system().await?).await),
         Action::Restart => json!(power::restart().await?),
         Action::Firmware => json!(power::restart_to_firmware().await?),
         Action::Hardware => json!(settings_lib::security::hsi::read().await?),
@@ -170,7 +141,6 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         Action::Join(data) => json!(settings_lib::joining::join(data).await?),
         Action::Leave(data) => json!(settings_lib::joining::leave(data).await?),
         Action::Erase => json!(settings_lib::erase::erase(Empty {}).await?),
-        Action::MeasureSystem => json!(about::systems::measure_old_system().await?),
         Action::OtherSystems => json!(about::systems::list().await?),
         Action::RemoveSystem(removal) => json!(about::systems::remove(removal)?),
     })

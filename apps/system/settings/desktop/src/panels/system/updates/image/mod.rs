@@ -18,6 +18,7 @@ pub struct Available {
     #[serde(flatten)]
     release: Release,
     size: u64,
+    needs_key: bool,
 }
 
 #[derive(Serialize, Clone, Type)]
@@ -72,6 +73,7 @@ fn overview(deployments: Deployments, update: Option<Update>, refreshed: bool) -
     let available = update
         .filter(|update| deployments.lacks(update))
         .map(|update| Available {
+            needs_key: update.needs_key(),
             release: update.release,
             size: update.size,
         });

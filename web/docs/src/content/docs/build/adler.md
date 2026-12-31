@@ -25,7 +25,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | Node or option | What it does |
 | --- | --- |
 | `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Luft’s native Settings preview. |
-| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. |
+| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |
 | `truncate` | Keeps text on one line and ends it with an ellipsis. |
@@ -89,10 +89,10 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onScroll` | Scroll distance in logical pixels, down first and right second. A wheel step moves 120 pixels. High-resolution wheels send fractions of a step, and touchpads use their continuous distance. |
 | `smoothScroll` | With `onScroll`, spread wheel motion across frames. Touchpad input stays direct. Reduced motion applies the full distance immediately. |
 | `sideways` | With `onScroll`, take only sideways scrolling. Scrolling down goes to whatever holds the view, so a row of pictures doesn't trap the page. |
-| `onMenu` | Right-clicks |
+| `onMenu` | Right-clicks, and touching and holding |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |
-| `onLayout` | The size the node was laid out at |
+| `onLayout` | The size the node is laid out at, before it is drawn |
 | `onVisibility` | Receives a boolean when the view first renders and when it enters or leaves the visible area of its scroll container. Overlapping windows do not affect it. |
 | `onFiles` | Receive files with `drop(uris, x, y, internal)`. The last argument is true for a drag from this window. |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
@@ -100,11 +100,12 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `places()` | The `placed` views of the surface a key was pressed on, with each one's node, position and size, for moving focus with the arrow keys. Views that are faded out aren't in it |
 | `holds(ancestor, node)` | Whether a node is inside another |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
+| `refreshHover()` | Looks again at what is under a resting pointer once the next frame is drawn. Call it when something new appears where the pointer may be, since hover otherwise only follows movement and scrolling |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
 | `onKey` | Keys pressed while the app has the keyboard. Mouse Back and Forward buttons send `XF86Back` and `XF86Forward`. `repeat` is set on the ones a held key sends. Return `true` to keep Tab from moving the focus. |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
-A finger on a touchscreen clicks and drags like the pointer.
+A finger on a touchscreen clicks and drags like the pointer. Holding it still for half a second runs `onMenu` instead of `onClick`, unless a view with `onDrag`, such as a slider, is closer to the finger than the one with `onMenu`. Moving on from there closes the menu and drags.
 
 ### Keyboard focus
 
@@ -164,7 +165,7 @@ An app can be one of three things:
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it. `passive` lets clicks through along the top, right, bottom and left of a `<layer>`, by that many pixels, so it can draw past its own edge without covering what is behind.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.
-  - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked, and another when `revealSession()` starts showing it again.
+  - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked and its lock screen drawn, and another when `revealSession()` starts showing it again.
   - `revealSession()` shows the session behind it, so it can fade away first.
 
 `outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way. When the main display goes away, the app moves to another one and that display's cover closes. An app that starts without a display, or loses its last one, waits for the next.
@@ -235,7 +236,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 
 ## Apps and data
 
-- `apps()` reads desktop entries, `app(id)` one of them, and `appRunning(program)` the app whose entry runs a program file.
+- `apps()` reads desktop entries, `app(id)` one of them, both with the name and icon the person chose for the app and in their app icon style, and `appRunning(program)` the app whose entry runs a program file.
 - `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting. An app with `Terminal=true` opens in Luft's Terminal, or in another installed one when Luft's isn't there.
 - Programs started with `launch`, `open` and `run` get the person's environment from their systemd, not the shell's.
 - `open` opens a link or file in the app picked for it.

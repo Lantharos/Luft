@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cancel·la
-settings-protection-continue = Continua
 settings-protection-close = Tanca
 settings-protection-restart = Reinicia
 settings-protection-remove = Treu
@@ -51,9 +50,6 @@ settings-security-protections = Proteccions
 settings-security-protected = El dispositiu està protegit
 settings-security-could-be-safer = El dispositiu podria estar més protegit
 settings-security-not-encrypted-description = El disc no està xifrat, així que qualsevol que el tregui pot llegir els fitxers.
-settings-security-starts-differently-description = Si heu canviat la configuració de Secure Boot, confirmeu-ho perquè el disc es torni a desbloquejar sol.
-settings-security-needed-recovery-key = El disc ha necessitat la clau de recuperació
-settings-security-needed-recovery-key-description = Torneu a vincular el xip de seguretat perquè es desbloquegi sol.
 settings-security-firmware-ready-description = Hi ha actualitzacions del microprogramari del maquinari a punt a Actualitzacions.
 settings-security-encrypted-secure-boot = El disc està xifrat i Secure Boot comprova com s’inicia.
 settings-security-encrypted = El disc està xifrat.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Aquestes { $count } proteccions no estan disponibles en aquest ordinador:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Xifratge del dispositiu
 settings-encryption-not-encrypted = Desactivat
-settings-encryption-not-encrypted-reinstall = Desactivat, i aquest ordinador només es pot xifrar instal·lant Luft de nou
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Activa
-settings-encryption-after-restart = Comença a xifrar quan reinicieu
-settings-encryption-encrypting = S’està xifrant, { $percent } completat
-settings-encryption-encrypting-paused = S’està xifrant, en pausa al { $percent } fins que s’endolli l’ordinador
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = No xifris
-settings-encryption-turn-on-title = Xifra aquest ordinador
-settings-encryption-turn-on-blocked = Ara mateix aquest ordinador no es pot xifrar
-settings-encryption-turn-on-description = Els fitxers es queden on són.
-settings-encryption-check-in-place = Luft pot xifrar la seva partició on és.
-settings-encryption-check-not-in-place = La partició de Luft no es pot xifrar on és. Torneu a instal·lar Luft per xifrar-la.
-settings-encryption-check-plugged-in = L’ordinador està endollat.
-settings-encryption-check-on-battery = Endolleu l’ordinador. Xifrar triga una estona i no s’hauria de quedar sense corrent a mitges.
-settings-encryption-save-key-title = Deseu la clau de recuperació
-settings-encryption-save-key-description = Guardeu-la en un lloc que no sigui aquest ordinador.
-settings-encryption-unlock-title = Com es desbloqueja
-settings-encryption-unlock-chip = El xip de seguretat desbloqueja el disc sol quan l’ordinador s’inicia, sempre que res no canviï com s’inicia.
-settings-encryption-unlock-passphrase = Trieu una frase de pas que escriureu cada vegada que s’iniciï l’ordinador.
-settings-encryption-ready-title = A punt per xifrar
-settings-encryption-summary-room = Luft fa lloc a la seva partició ara i comença a xifrar quan reinicieu.
-settings-encryption-summary-background = Després xifra en segon pla mentre feu servir l’ordinador. Mantingueu-lo endollat. Una interrupció només el posa en pausa.
-settings-encryption-summary-chip = Fins que acabi, el xip de seguretat guarda la clau de recuperació, de manera que reiniciar no demana res.
-settings-encryption-summary-recovery-key = Fins que acabi, en arrencar demana la clau de recuperació en lloc de la frase de pas.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Xifra
-settings-encryption-making-room = Fent lloc
-settings-encryption-unlocks-chip-pin = Es desbloqueja amb el xip de seguretat i el PIN
-settings-encryption-unlocks-chip = Es desbloqueja sol amb el xip de seguretat
-settings-encryption-unlocks-passphrase = Demana la frase de pas en arrencar
-settings-encryption-unlocks-security-key = Es desbloqueja amb la clau de seguretat en arrencar
-settings-encryption-unlocks-recovery-key = Demana la clau de recuperació en arrencar
+settings-encryption-starts-differently = Ara aquest ordinador s’inicia d’una altra manera
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } unitat xifrada es desbloqueja amb aquest ordinador
    *[other] { $count } unitats xifrades es desbloquegen amb aquest ordinador
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ara aquest ordinador s’inicia d’una altra manera
-settings-encryption-starts-differently-description = La configuració de Secure Boot ha canviat i el disc ha demanat la clau de recuperació. Si heu fet el canvi vosaltres, confirmeu-lo perquè es torni a desbloquejar sol
-settings-encryption-confirm = Confirma
-settings-encryption-asked-recovery-key = El disc ha demanat la clau de recuperació
-settings-encryption-relink-description = Torneu a vincular el xip de seguretat perquè es desbloquegi sol
-settings-encryption-relink = Torna a vincular
-settings-encryption-chip-unlock = Desbloqueja amb el xip de seguretat
-settings-encryption-chip-unlock-on = Mentre no canviï res de com s’inicia aquest ordinador
-settings-encryption-chip-unlock-off = Perquè no hàgiu d’escriure una frase de pas en arrencar
-settings-encryption-pin = PIN en arrencar
-settings-encryption-change = Canvia
-settings-encryption-add-pin-row = Afegeix un PIN en arrencar
-settings-encryption-add-pin-row-description = Manté el disc bloquejat encara que algú s’endugui l’ordinador
-settings-encryption-add-pin = Afegeix un PIN
-settings-encryption-new-key-description = El disc encara no tenia clau de recuperació. Guardeu aquesta en algun lloc que no sigui aquest ordinador.
-settings-encryption-stop-chip-title = Voleu deixar de desbloquejar amb el xip de seguretat?
-settings-encryption-stop-chip-passphrase = L’ordinador us demanarà la frase de pas cada vegada que s’iniciï.
-settings-encryption-stop-chip-recovery-key = L’ordinador us demanarà la clau de recuperació cada vegada que s’iniciï, així que tingueu-la a mà.
-settings-encryption-stop-chip = Deixa de desbloquejar
-settings-encryption-remove-pin-title = Voleu treure el PIN?
-settings-encryption-remove-pin-description = El disc es tornarà a desbloquejar sol quan s’iniciï l’ordinador.
-settings-encryption-remove-pin = Treu el PIN
-settings-encryption-unlock-disk-title = Desbloquegeu el disc
-settings-encryption-unlock-disk-description = Aquest canvi necessita la clau de recuperació o la frase de pas que escriviu quan s’inicia l’ordinador.
-settings-encryption-unlock-disk-field = Clau de recuperació o frase de pas
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Demana també un PIN
-settings-encryption-chip-setup-description = El xip de seguretat de l’ordinador desbloqueja el disc sol en arrencar, així que ja no cal escriure primer una frase de pas.
-settings-encryption-add-pin-title = Afegiu un PIN
-settings-encryption-add-pin-description = L’haureu d’escriure cada vegada que s’iniciï l’ordinador. Sense el PIN, el disc es manté bloquejat, encara que algú s’endugui tot l’ordinador.
-settings-encryption-change-pin-title = Canvieu el PIN
-settings-encryption-change-pin-description = Haureu d’escriure el PIN nou cada vegada que s’iniciï l’ordinador.
-settings-encryption-change-pin = Canvia el PIN
-settings-encryption-relink-title = Torneu a vincular el xip de seguretat
-settings-encryption-relink-pin-description = Escriviu el PIN que voleu fer servir en arrencar.
-settings-encryption-ask-pin-step = Afegeix un pas a l’arrencada.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = PIN nou
-settings-encryption-pin-length = De { $min } a { $max } xifres
-settings-encryption-pin-digits-only = Feu servir només xifres
-settings-encryption-pin-too-short = { $min ->
-    [one] Feu servir com a mínim { $min } xifra
-   *[other] Feu servir com a mínim { $min } xifres
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Feu servir com a màxim { $max } xifra
-   *[other] Feu servir com a màxim { $max } xifres
-}
-settings-encryption-pins-differ = Els PIN no coincideixen
-settings-encryption-confirm-field = Confirmació
-settings-encryption-type-again = Torneu-lo a escriure
-
-## Recovery key
-
-settings-recovery-title = Clau de recuperació
-settings-recovery-description = Us permet entrar si el disc no es pot desbloquejar sol
-settings-recovery-show = Mostra
-settings-recovery-replace = Substitueix
-settings-recovery-replace-title = Voleu substituir la clau de recuperació?
-settings-recovery-replace-description = La clau actual deixarà de funcionar i en rebreu una de nova per desar.
-settings-recovery-replace-key = Substitueix la clau
-settings-recovery-shown-title = La vostra clau de recuperació
-settings-recovery-shown-description = Escriviu-la si mai l’ordinador us demana una clau de recuperació en arrencar. Guardeu-ne una còpia en algun lloc que no sigui aquest ordinador.
-settings-recovery-fresh-title = Deseu la clau de recuperació nova
-settings-recovery-fresh-description = La clau anterior ja no funciona. Guardeu aquesta en paper o en un gestor de contrasenyes.
 
 ## Passwords and keys (the keyring)
 

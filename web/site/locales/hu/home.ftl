@@ -80,7 +80,7 @@ home-meet-download-text = Kis alkalmazás Windowsra és Linuxra. Először átn�
 home-meet-room = Helyet csinál
 home-meet-room-text = Windowson a Windows saját eszközeivel zsugorítja a Windowst, így a BitLocker nem okoz gondot. Linuxon a Luftot egy mappában tartja. Más nem változik.
 home-meet-restart = Újraindítás a Luftba
-home-meet-restart-text = Próbálja ki, ameddig csak szeretné, aztán telepítse a Windows mellé, vagy a régi Linux helyére, a fájljai megtartásával. A következő újraindítás visszaviszi oda, ami korábban volt.
+home-meet-restart-text = Próbálja ki, ameddig csak szeretné, aztán telepítse a Windows mellé. A következő újraindítás visszaviszi oda, ami korábban volt.
 home-meet-usb = Inkább pendrive-ot használna? A Meet Luft azt is készít, vagy <a href="{ $iso }">írja ki saját maga az ISO-t</a>.
 home-meet-shot = A Meet Luft, készen a Luft kipróbálására, a dolgai átvitelére vagy a telepítésre
 

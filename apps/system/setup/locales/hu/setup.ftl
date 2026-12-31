@@ -44,8 +44,6 @@ setup-destination-whole-title = Lemez kiválasztása
 setup-destination-whole-description = A Luft a teljes lemezt használja. Minden törlődik róla.
 setup-destination-custom-title = Hely kiválasztása a Luft számára
 setup-destination-custom-description = A Lemezek alkalmazásban saját maga rendezheti el a lemezeit.
-setup-destination-replace-title = { $system } lecserélése
-setup-destination-replace-description = A Luft a helyére kerül, a saját adatai pedig megmaradnak.
 setup-destination-meet-title = A Windows mellett
 setup-destination-meet-description = A Meet Luft már elkészítette ezt a helyet, így a Windows teljesen változatlan marad.
 setup-destination-meet-drive-title = Lemez: { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Lemez: { $drive }
 setup-destination-meet-drive-choice-description = A Meet Luft által létrehozott hely használata ({ $size }) ezen a lemezen: { $drive }.
 setup-destination-alongside-choice = { $windows } mellett
 setup-destination-alongside-choice-description = A Windows és a fájljai megmaradnak, a Luft pedig megkapja a lemez egy részét.
-setup-destination-replace-choice = { $system } lecserélése
-setup-destination-replace-choice-description = A fájljai, a fiókja és a beállításai megmaradnak, a Luft pedig átveszi a rendszer helyét.
 setup-destination-whole-choice = Teljes lemez használata
 setup-destination-whole-choice-description = Egy lemez törlése és teljes átadása a Luftnak.
 setup-destination-try-choice = Luft kipróbálása
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Partíciók elrendezése saját ke
 
 setup-destination-more-options = További lehetőségek
 setup-destination-starting = Indítás
-setup-destination-replace = Lecserélés
 setup-destination-install = Luft telepítése
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Lecseréli ezt a rendszert: { $system }?
 setup-confirm-erase-title = Törli ezt a lemezt: { $drive }?
 setup-confirm-shrink-title = Zsugorítja a Windowst { $size } méretűre?
 setup-confirm-meet-title = Telepíti a Luftot a Windows mellé?
 setup-confirm-meet-drive-title = Telepíti a Luftot erre a lemezre: { $drive }?
 setup-confirm-free-title = Telepíti a Luftot a szabad helyre?
-setup-confirm-replace-keep-old = A Luft azonnal elkezdi a másolást. A régi rendszer többé nem indul el, a fájljai pedig megmaradnak, amíg el nem távolítja őket.
-setup-confirm-replace-erase-old = A Luft azonnal elkezdi a másolást. A régi rendszer véglegesen törlődik, a saját fájljai pedig a helyükön maradnak.
 setup-confirm-erase-description = A lemezen minden véglegesen törlődik, a többi rendszert és fájlt is beleértve.
 setup-confirm-install-description = A Luft azonnal elkezdi a másolást. Közben beállíthatja a fiókját.
 setup-confirm-erase = Törlés és telepítés
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Lemezek
 setup-drives-none = Nincs olyan lemez, amelyet a Luft használhatna. Csatlakoztasson egyet, és nézze meg újra.
-setup-drive-has-windows = Rajta van: { $windows }
+setup-drive-has-systems = Rajta van: { $systems }
 setup-drive-empty = Üres
 setup-drive-partitions = { $count ->
     [one] { $count } partíció van rajta
@@ -130,35 +122,6 @@ setup-custom-free-label = Szabad hely
 setup-custom-free-space = { $size } szabad hely
 setup-custom-on-drive = Lemez: { $drive }
 setup-custom-none = A Lemezek alkalmazásban hozzon létre legalább { $size } szabad helyet, majd nézze meg újra. A Luft a szabadon hagyott helyre kerül.
-
-## Replacing a Linux system
-
-setup-replace-stays = Ami megmarad
-setup-replace-changes = Ami változik
-setup-replace-keeps-account = A fájljai és a fiókja ({ $account })
-setup-replace-keeps-account-password = A fájljai és a fiókja ({ $account }) a jelszavával együtt
-setup-replace-keeps-accounts = { $count ->
-    [one] A rajta lévő másik fiók a fájljaival együtt
-   *[other] A rajta lévő további { $count } fiók a fájljaikkal együtt
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } hálózati kapcsolat a Wi-Fi-jelszavával együtt
-   *[other] { $count } hálózati kapcsolat a Wi-Fi-jelszavakkal együtt
-}
-setup-replace-keeps-drives = { $drives }, indításkor a korábbiak szerint csatolva
-setup-replace-keeps-hostname = A számítógép neve ({ $hostname }) és az SSH-kulcsai
-setup-replace-keeps-old = { $system } többé nem indul el. A rendszerfájljai old-system néven megmaradnak, amíg el nem távolítja őket a Lemezek vagy a Beállítások alkalmazásban.
-setup-replace-erases-system = { $system } rendszerpartíciója törlődik. A saját fájljai külön partíción vannak, és változatlanok maradnak.
-setup-replace-clears-boot = A /boot partíciója kiürül, hogy elférjenek rajta a Luft indítófájljai.
-setup-replace-apps = A benne telepített alkalmazások nem kerülnek át. Telepítse újra őket a Schelf alkalmazásból.
-
-setup-replace-blocked-encrypted = Titkosítva van, ezért a fájlok megtartásával még nem cserélhető le.
-setup-replace-blocked-single = A fájljai egy partíción vannak a rendszerrel, ezért a fájlok megtartásával még nem cserélhető le.
-setup-replace-blocked-layout = A lemeze olyan felosztású, amelyet a Luft még nem tud lecserélni.
-setup-replace-blocked-startup = Az EFI-rendszerpartíciója túl kicsi a Luft számára, és nincs helyette használható /boot partíció.
-setup-replace-blocked-no-account = Nincs benne átvehető fiók.
-setup-replace-blocked-running = A Luft éppen erről a rendszerről fut. A lecseréléshez indítsa a Luftot pendrive-ról.
-setup-replace-blocked-read-only = A lemeze csak olvasható.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Csatlakozás
 ## Account
 
 setup-account-title = Ki használja ezt a számítógépet?
-setup-account-description = Ezzel a fiókkal jelentkezik be. Később a Beállításokban további személyeket is hozzáadhat.
 setup-account-full-name = Teljes név
 setup-account-full-name-example = Neumann János
 setup-account-user-name = Felhasználónév
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Kód lekérése
 
 ## Encryption
 
-setup-protect-title = Fájlok védelme
-setup-protect-tpm = Titkosítsa a számítógépet, hogy bejelentkezés nélkül senki se olvashassa a fájljait, akkor sem, ha elveszíti. Indításkor magától feloldódik.
-setup-protect-passphrase = Titkosítsa a számítógépet, hogy a jelmondata nélkül senki se olvashassa a fájljait, akkor sem, ha elveszíti.
 setup-protect-keep-safe = Tartsa ezt a helyreállítási kulcsot biztonságos helyen, a számítógéptől távol. Akkor lesz rá szüksége, ha a számítógép egyszer nem tudja magától feloldani a titkosítást.
-setup-protect-passphrase-label = Jelmondat
-setup-protect-repeat = Jelmondat még egyszer
-setup-protect-mismatch = Nem egyeznek
-setup-protect-skip = Ne legyen titkosítva
-setup-protect-encrypt = Titkosítás
 
 ## Fingerprint
 

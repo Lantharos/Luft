@@ -2,7 +2,6 @@ pub mod moving;
 
 use crate::l10n::L10N;
 use luft_app::Events;
-use luft_disks::systems::luft;
 use luft_disks::{partitions, resize};
 use luft_i18n::t;
 use serde::Deserialize;
@@ -10,7 +9,6 @@ use serde::Deserialize;
 use super::formatting::{self, Format};
 use super::guard::Guard;
 use super::mounting;
-use crate::trust;
 use crate::udisks::{self, BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, TABLE, no_options};
 use specta::Type;
 
@@ -136,15 +134,8 @@ async fn place(
     size: u64,
 ) -> Result<Option<String>, String> {
     let guard = Guard::volume(block).await?;
+    guard.changeable()?;
     guard.fits(offset, size)?;
-    if guard.system {
-        return if offset < guard.offset {
-            luft::grow_at_start().await
-        } else {
-            trust::resize_system(size).await.map(drop)
-        }
-        .map(|()| None);
-    }
     if offset == guard.offset {
         guard.resizable()?;
         resize::resize(block, size, true).await?;

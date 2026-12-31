@@ -61,4 +61,4 @@ Windows updates sometimes turn Fast Startup back on. When Luft starts after Wind
 
 Windows' drive shows up in [Rover](/apps/rover/). While Windows is asleep it opens read-only, so nothing Windows still has open gets changed.
 
-When you no longer need Windows, [Removing Windows or the old system](/system/remove-other-systems/) gives its space to Luft.
+When you no longer need Windows, [remove it from Luft](/system/remove-other-systems/) and use its space for your files.

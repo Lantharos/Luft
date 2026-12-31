@@ -14,4 +14,5 @@ export type Glass = {
 	blurs: GlassBlurs;
 	'wallpaper-on-power-saver': boolean;
 	'rina-frost': number;
+	'rina-window-frost': number;
 };

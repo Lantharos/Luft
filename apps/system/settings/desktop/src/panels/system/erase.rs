@@ -17,10 +17,10 @@ const INSTALLED: &str = "installed";
 
 pub async fn erasable(Empty {}: Empty) -> Result<bool, String> {
     let (installer, trust) = join(INSTALLER.read(), TRUST.read()).await;
-    let private_homes = trust?
-        .and_then(|properties| get(&group(&properties, "Disk"), "PrivateHomes"))
+    let encrypted = trust?
+        .and_then(|properties| get(&group(&properties, "Disk"), "Encrypted"))
         .unwrap_or(false);
-    Ok(private_homes
+    Ok(encrypted
         && installer?
             .and_then(|properties| get::<String>(&properties, "Phase"))
             .is_some_and(|phase| phase == INSTALLED))

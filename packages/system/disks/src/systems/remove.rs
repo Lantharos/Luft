@@ -24,7 +24,6 @@ const WINDOWS_CHECKS_FIRST: &str = "scheduled for check";
 pub enum Step {
     Startup,
     Partition { block: String },
-    OldSystem,
     Grow,
 }
 
@@ -112,12 +111,6 @@ fn windows_before(
 }
 
 async fn remove_startups(system: &System) -> Result<(), String> {
-    if system.kind == Kind::EarlierLuft {
-        return luft_trust::call::<_, ()>(&TRUST, "RemoveEarlierCopy", &()).await;
-    }
-    if system.startups.is_empty() && system.parts.is_empty() {
-        return Ok(());
-    }
     let folders: Vec<(String, String)> = system
         .startups
         .iter()
@@ -148,17 +141,6 @@ pub async fn give_back(block: &str, size: u64) -> Result<(), String> {
     })
 }
 
-pub async fn remove_old_system_startups() -> Result<(), String> {
-    match find()
-        .await?
-        .into_iter()
-        .find(|system| system.kind == Kind::OldSystem)
-    {
-        Some(old) => remove_startups(&old).await,
-        None => Ok(()),
-    }
-}
-
 pub async fn remove(id: &str, step: impl Fn(Step)) -> Result<Removed, String> {
     let system = find()
         .await?
@@ -176,10 +158,6 @@ pub async fn remove(id: &str, step: impl Fn(Step)) -> Result<Removed, String> {
             block: part.block.clone(),
         });
         partitions::delete(&part.block).await?;
-    }
-    if system.kind == Kind::OldSystem {
-        step(Step::OldSystem);
-        luft_trust::call::<_, ()>(&TRUST, "RemoveOldSystem", &()).await?;
     }
     let mut removed = Removed {
         grown: 0,

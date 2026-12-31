@@ -29,11 +29,11 @@ settings-network-link-unplugged = Ingen kabel ansluten
 ## Network: Wi‑Fi security types
 
 settings-network-security-open = Ingen
-settings-network-security-owe = Förbättrat öppet
+settings-network-security-owe = Förbättrat öppet nätverk
 settings-network-security-wep = WEP
 settings-network-security-psk = WPA2-Personal
 settings-network-security-sae = WPA3-Personal
-settings-network-security-enterprise = Enterprise
+settings-network-security-enterprise = Företag (Enterprise)
 
 ## Network: signal and radio details
 
@@ -41,6 +41,8 @@ settings-network-signal-excellent = Utmärkt
 settings-network-signal-good = Bra
 settings-network-signal-fair = Godtagbar
 settings-network-signal-weak = Svag
+settings-network-band-channel = GHz · Kanal { $channel }
+settings-network-radio-band = { $band } GHz
 
 ## Network: details rows of a connection
 
@@ -51,16 +53,20 @@ settings-network-detail-access-point = Åtkomstpunkt
 settings-network-detail-ipv4 = IP-adress
 settings-network-detail-ipv6 = IPv6-adress
 settings-network-detail-router = Router
+settings-network-this-computer = Den här datorn
 settings-network-detail-dns = DNS
 settings-network-detail-mac = Maskinvaruadress
+settings-network-details = Detaljer
+settings-network-down = Ned
+settings-network-up = Upp
 
 ## Network panel
 
 settings-network-wifi = Wi-Fi
-settings-network-wifi-hardware-off = Avstängt med en maskinvaruknapp
+settings-network-wifi-hardware-off = Avstängt med en fysisk omkopplare
 settings-network-wifi-connected = Ansluten till { $network }
 settings-network-airplane = Flygplansläge
-settings-network-airplane-hardware = Påslaget med en maskinvaruknapp
+settings-network-airplane-hardware = Påslaget med en fysisk omkopplare
 settings-network-known = Kända nätverk
 settings-network-known-count = { $count ->
         [one] { $count } sparat nätverk
@@ -69,11 +75,14 @@ settings-network-known-count = { $count ->
 settings-network-known-in-range = Inom räckhåll
 settings-network-ethernet = Ethernet
 settings-network-ethernet-named = Ethernet ({ $name })
+settings-network-phone = Telefon
 settings-network-wired-connected = Ansluten · { $speed }
 settings-network-empty = Inga nätverksanslutningar
     .description = Anslut en nätverkskabel eller en Wi-Fi-adapter för att komma ut på internet
 settings-network-proxy = Proxy
     .description = Skicka webbtrafik via en annan server. Behövs ofta på jobb- och skolnätverk.
+settings-network-wifi-others = Andra nätverk
+settings-network-more = Fler nätverksinställningar
 
 ## Network: Wi‑Fi networks
 
@@ -84,6 +93,7 @@ settings-network-wifi-saved-password-failed = Det sparade lösenordet fungerade 
 settings-network-wifi-settings = Nätverksinställningar
 settings-network-wifi-searching = Söker efter nätverk
 settings-network-hidden = Anslut till ett dolt nätverk
+settings-network-hidden-open = Anslut till ett dolt nätverk…
 settings-network-hidden-name = Nätverksnamn
 
 ## Network: joining a Wi‑Fi network
@@ -101,6 +111,11 @@ settings-network-forget = Glöm det här nätverket
     .button = Glöm
 settings-network-remove-vpn = Ta bort den här VPN-anslutningen
 settings-network-remove-connection = Ta bort den här anslutningen
+settings-network-forget-title = Glöm { $network }?
+settings-network-forget-description = Du behöver nätverkets lösenord för att ansluta igen.
+settings-network-remove-title = Ta bort { $name }?
+settings-network-remove-description = Dess inställningar och nycklar raderas.
+settings-network-remove-action = Ta bort
 
 settings-network-general = Allmänt
 settings-network-autoconnect = Anslut automatiskt
@@ -119,6 +134,8 @@ settings-network-security = Säkerhet
 settings-network-security-type = Säkerhetstyp
 
 settings-network-advanced = Avancerat
+settings-network-edit = Redigera
+settings-network-ip-edit = Inställningar för { $family }
 settings-network-private-address = Privat adress
 settings-network-hardware-address = Maskinvaruadress
 settings-network-mac-random = Ny adress varje gång
@@ -155,14 +172,14 @@ settings-network-ip-dns-servers = DNS-servrar för { $family }
 settings-network-ip-search-domains = Sökdomäner
     .description = Används när ett namn saknar domän, till exempel ”skrivare”
     .label = Sökdomäner för { $family }
-settings-network-ip-automatic-routes = Automatiska vägar
-    .description = Använd de vägar som nätverket föreslår
-settings-network-ip-routes = Vägar
+settings-network-ip-automatic-routes = Automatiska rutter
+    .description = Använd de rutter som nätverket föreslår
+settings-network-ip-routes = Rutter
     .description = Skicka trafik till vissa nätverk via en annan router
-settings-network-ip-add-route = Lägg till väg
+settings-network-ip-add-route = Lägg till rutt
 settings-network-route-network = Nätverk
 settings-network-route-priority = Prioritet
-settings-network-route-remove = Ta bort väg
+settings-network-route-remove = Ta bort rutt
 
 ## Network: work or school (802.1X) sign-in
 
@@ -226,6 +243,80 @@ settings-network-proxy-error-url = Ange en webbadress, till exempel http://examp
 settings-network-proxy-error-host = Ange bara servernamnet, till exempel proxy.example.com
 settings-network-proxy-error-port = Ange en port från 1 till 65535
 settings-network-proxy-save-failed = Det gick inte att spara proxyinställningarna
+settings-network-firewall-summary-home = { $network } är ett hemnätverk
+settings-network-firewall-summary-public = { $network } är ett offentligt nätverk
+settings-network-firewall = Brandvägg
+    .description = Enheter i ett nätverk når bara det du tillåter.
+settings-network-firewall-how = Så fungerar det
+settings-network-firewall-how-done = Klar
+settings-network-firewall-how-networks = Hemnätverk och offentliga nätverk
+    .description = Alla nätverk räknas som offentliga tills du väljer något annat. I hemnätverk kan enheter hitta datorn och nå apparna du tillåtit där. I offentliga nätverk, till exempel på ett kafé eller hotell, når de bara apparna du tillåtit överallt och datorn förblir dold.
+settings-network-firewall-how-apps = Appar
+    .description = Första gången en app väntar på anslutningar från andra enheter frågar Luft om de ska släppas in. Glöm en apps svar för att få frågan igen.
+settings-network-firewall-how-post = Post
+    .description = Post släpps in i hemnätverk medan datorn går att hitta. Välj Ingen i Posts inställningar för att stänga åtkomsten.
+settings-network-firewall-how-extensions = Tillägg
+    .description = Tillägg som tar emot anslutningar från enheter i nätverket släpps in i hemnätverk medan de är på.
+settings-network-firewall-how-services = Tjänster
+    .description = För tjänster som körs utan en app, till exempel en webb- eller filserver, behöver du öppna en port här.
+settings-network-firewall-home = Hemma
+settings-network-firewall-public = Offentligt
+settings-network-firewall-unchosen = Räknas som offentligt tills du väljer
+settings-network-firewall-offline = Inte ansluten till ett nätverk
+settings-network-firewall-apps = Appar
+settings-network-firewall-post = Post
+settings-network-firewall-post-open = Öppet i hemnätverk
+settings-network-firewall-post-closed = Stängt eftersom ingen kan hitta datorn
+settings-network-firewall-forget = Glöm { $app }
+settings-network-firewall-apps-none = Ingen app har frågat ännu
+settings-network-firewall-access-home = Hemnätverk
+settings-network-firewall-access-anywhere = Alla nätverk
+settings-network-firewall-access-blocked = Inte tillåtet
+settings-network-firewall-access-label = Nätverk som kan ansluta till { $app }
+settings-network-firewall-program = Program på datorn
+settings-network-firewall-services = Tjänster
+settings-network-firewall-extensions = Tillägg
+settings-network-firewall-extension-ports = { $count ->
+    [one] Port { $ports }
+   *[other] Portar { $ports }
+}
+settings-network-firewall-tcp = TCP
+settings-network-firewall-udp = UDP
+settings-network-firewall-close-port = Stäng den här porten
+settings-network-firewall-open-port = Öppna en port
+    .description = För en tjänst på datorn, till exempel en webb- eller filserver
+settings-network-firewall-open-port-open = Öppna en port…
+settings-network-firewall-port-number = Port
+settings-network-firewall-protocol = Protokoll
+settings-network-firewall-open = Öppna
+settings-network-firewall-opening = Öppnar
+settings-network-firewall-error-port = Ange en port från 1 till 65535
+settings-post-visibility = Vem kan hitta den här datorn
+settings-post-visibility-no-one = Ingen
+settings-post-visibility-your-devices = Dina enheter
+settings-post-visibility-everyone = Alla
+settings-post-public = { $network } är ett offentligt nätverk
+    .description = Enheter i närheten kan inte hitta den här datorn här.
+settings-post-make-home = Gör det till ett hemnätverk
+settings-post-name = Namn
+    .description = Vad andra enheter kallar den här datorn
+settings-post-rename = Byt namn
+settings-post-folder = Spara mottagna filer i
+settings-post-folder-default = Hämtade filer
+settings-post-folder-change = Ändra
+settings-post-folder-downloads = Använd Hämtade filer
+settings-post-devices = Dina enheter
+settings-post-remove = Ta bort { $device }
+settings-post-add = Lägg till en enhet
+settings-post-pair = Lägg till en enhet
+    .description = Skicka något till { $name } med LocalSend på den andra enheten och ange den här PIN-koden när du blir ombedd.
+settings-post-pair-waiting = Väntar på enheten
+settings-post-copy-text = Lägg text från dina enheter i urklipp
+settings-post-copy-picture = Lägg även en enskild bild som någon skickar i urklipp
+settings-post-localsend = Telefoner och andra datorer behöver ha LocalSend på samma nätverk.
+settings-post-localsend-link = Hämta LocalSend
+settings-post-cancel = Avbryt
+settings-post-save = Spara
 
 ## Network: VPN
 
@@ -235,11 +326,13 @@ settings-network-vpn-none = Inte konfigurerat
 settings-network-vpn-import = Importera från en fil
     .description = WireGuard, OpenVPN och andra VPN-konfigurationsfiler
 settings-network-vpn-importing = Importerar
+settings-network-vpn-add = Lägg till ett VPN
 settings-network-wireguard = Konfigurera WireGuard
+    .description = Med nycklarna och servern från din leverantör
 settings-network-wireguard-dialog = Du får uppgifterna från din VPN-leverantör eller av den som äger servern.
 settings-network-wireguard-name-example = Hemma-VPN
 settings-network-wireguard-public-key = Offentlig nyckel { $key }
-settings-network-wireguard-public-key-pending = Den offentliga nyckeln att dela visas här
+settings-network-wireguard-public-key-pending = Den publika nyckeln visas här så att du kan dela den
 settings-network-wireguard-copy = Kopiera offentlig nyckel
 settings-network-wireguard-copied = Kopierad
 settings-network-wireguard-generate = Skapa en ny nyckel
@@ -249,8 +342,13 @@ settings-network-wireguard-endpoint = Serveradress
 settings-network-wireguard-allowed-ips = Tillåtna IP-adresser
     .description = Trafik till de här intervallen går genom VPN-nätverket
 settings-network-wireguard-preshared-key = I förväg delad nyckel
-settings-network-wireguard-keepalive = Keepalive
-    .description = Hjälper anslutningen att hållas uppe bakom en router
+    .description = Skyddar inspelad trafik mot framtida kvantdatorer
+settings-network-wireguard-no-preshared-key = Ingen i förväg delad nyckel
+    .description = Trafik som spelas in i dag kan dekrypteras av framtida kvantdatorer
+settings-network-wireguard-add-preshared-key = Lägg till nyckel
+settings-network-wireguard-preshared-key-dialog = Be serverns ägare om samma nyckel som ägaren angav för dig.
+settings-network-wireguard-keepalive = Intervall för att hålla anslutningen öppen
+    .description = Hjälper till att hålla anslutningen öppen bakom en router
     .placeholder = Valfritt, i sekunder
 settings-network-wireguard-add = Lägg till
 settings-network-wireguard-adding = Lägger till
@@ -260,10 +358,11 @@ settings-network-wireguard-error-server-key = Ange serverns offentliga nyckel
 settings-network-wireguard-error-endpoint = Ange serverns adress och port
 settings-network-wireguard-error-allowed-ips = Ange minst ett intervall
 settings-network-wireguard-error-keepalive = Ange ett antal sekunder
+settings-network-wireguard-error-preshared-key = Ange hela nyckeln, 44 tecken
 
 ## Bluetooth panel
 
-settings-bluetooth-hardware-off = Avstängt med en maskinvaruknapp
+settings-bluetooth-hardware-off = Avstängt med en fysisk omkopplare
 settings-bluetooth-power-on-failed = Det gick inte att slå på Bluetooth
 settings-bluetooth-power-off-failed = Det gick inte att stänga av Bluetooth
 settings-bluetooth-visible = Synlig för enheter i närheten
@@ -280,11 +379,11 @@ settings-bluetooth-paired = Mina enheter
 settings-bluetooth-nearby = Enheter i närheten
 settings-bluetooth-searching = Söker efter enheter
     .description = Försätt enheten du vill lägga till i parkopplingsläge
-settings-bluetooth-blocked = Bluetooth är avstängt med en maskinvaruknapp
-    .description = Slå på det med knappen eller tangenten på datorn
+settings-bluetooth-blocked = Bluetooth är avstängt med en fysisk omkopplare
+    .description = Slå på det med omkopplaren eller tangenten på datorn
 settings-bluetooth-details = Enhetsinformation
 settings-bluetooth-connected = Ansluten
-settings-bluetooth-connected-battery = Ansluten · batteri { $battery }
+settings-bluetooth-connected-battery = Ansluten · batterinivå { $battery }
 settings-bluetooth-connecting = Ansluter
 settings-bluetooth-disconnecting = Kopplar från
 settings-bluetooth-pairing = Parkopplar
@@ -303,6 +402,7 @@ settings-bluetooth-battery = Batteri
 settings-bluetooth-address = Adress
 settings-bluetooth-autoconnect = Anslut automatiskt
     .description = När den är i närheten
+settings-bluetooth-more = Fler Bluetooth-inställningar
 settings-bluetooth-kind-headphones = Hörlurar
 settings-bluetooth-kind-speaker = Högtalare
 settings-bluetooth-kind-mouse = Mus
@@ -325,7 +425,7 @@ settings-bluetooth-request-confirm = Vill du parkoppla med { $name }?
 settings-bluetooth-request-authorize = Vill du tillåta { $name } att parkoppla?
     .description = { $name } kommer att kunna ansluta till den här datorn.
 settings-bluetooth-request-pin = Ange PIN-koden för { $name }
-    .description = Den är ofta 0000 eller 1234. Om ingen av dem fungerar står den i enhetens handbok.
+    .description = Den är ofta 0000 eller 1234.
 settings-bluetooth-request-passkey = Ange koden som visas på { $name }
     .description = Skriv de sex siffrorna exakt som de visas.
 settings-bluetooth-request-display = Parkoppla med { $name }
@@ -344,3 +444,6 @@ settings-bluetooth-windows-more = { $count ->
         [one] { $count } till
        *[other] { $count } till
     }
+settings-network-wifi-off = Wi-Fi är avstängt
+settings-network-not-connected = Inte ansluten
+settings-post-choose-folder = Spara mottagna filer i

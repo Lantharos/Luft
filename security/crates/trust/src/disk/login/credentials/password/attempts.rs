@@ -151,9 +151,6 @@ pub(in crate::disk::login) fn authenticate(
             attempt(&current, remote, || verify(&current, password))
         });
     }
-    if owner.pending(DIRECTORY)? {
-        return Ok(Admission::Denied);
-    }
     if !mounted && owner.trusted_startup {
         ensure!(startup::verified(&partition)?, "Recovery required");
         home::mount_prepared()?;

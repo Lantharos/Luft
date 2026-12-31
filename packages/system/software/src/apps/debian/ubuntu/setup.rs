@@ -22,7 +22,14 @@ const BASICS: [&str; 5] = [
 ];
 const HANDED_OFF: [&str; 3] = ["xdg-open", "xdg-email", "flatpak-spawn"];
 const HANDLERS: &str = "/usr/libexec/flatpak-xdg-utils";
-const FROM_HOST: [&str; 4] = ["hosts", "localtime", "machine-id", "resolv.conf"];
+const LUFT: &str = "usr/share/luft";
+const FROM_HOST: [&str; 5] = [
+    "etc/hosts",
+    "etc/localtime",
+    "etc/machine-id",
+    "etc/resolv.conf",
+    "usr/share/luft/skills",
+];
 const NO_SERVICES: &str = "#!/bin/sh\nexit 101\n";
 
 fn failed(error: std::io::Error) -> String {
@@ -71,12 +78,12 @@ fn discard(path: &Path) -> Result<(), String> {
     })
 }
 
-/// Points the files Ubuntu shares with this computer, such as its time zone, at this computer's.
+/// Points what Ubuntu shares with this computer, such as its time zone and agent skills, at this computer's.
 pub fn share_host_files(tree: &Path) -> Result<(), String> {
-    let etc = tree.join("etc");
+    fs::create_dir_all(tree.join(LUFT)).map_err(failed)?;
     for name in FROM_HOST {
-        let file = etc.join(name);
-        let linked = Path::new(HOST).join("etc").join(name);
+        let file = tree.join(name);
+        let linked = Path::new(HOST).join(name);
         if fs::read_link(&file).is_ok_and(|target| target == linked) {
             continue;
         }

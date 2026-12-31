@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <KeyListEntries schema="com.lantharos.luft.media-keys"
                 group="launchers"
-                name="Launchers"
-                wm_name="GNOME Shell"
-                package="gnome-shell">
+                name="Launchers">
 
 	<KeyListEntry name="terminal"
                       description="Open the terminal"/>

@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Zrušit
-settings-protection-continue = Pokračovat
 settings-protection-close = Zavřít
 settings-protection-restart = Restartovat
 settings-protection-remove = Odebrat
@@ -51,9 +50,6 @@ settings-security-protections = Ochrany
 settings-security-protected = Vaše zařízení je chráněné
 settings-security-could-be-safer = Vaše zařízení by mohlo být lépe chráněné
 settings-security-not-encrypted-description = Jeho disk není šifrovaný, takže kdokoli, kdo ho vyjme, si může přečíst vaše soubory.
-settings-security-starts-differently-description = Pokud jste změnili jeho nastavení Secure Boot, potvrďte to, aby se disk znovu odemykal sám.
-settings-security-needed-recovery-key = Disk potřeboval obnovovací klíč
-settings-security-needed-recovery-key-description = Znovu propojte bezpečnostní čip, aby se disk odemykal sám.
 settings-security-firmware-ready-description = Aktualizace firmwaru pro váš hardware jsou připravené na stránce Aktualizace.
 settings-security-encrypted-secure-boot = Disk je šifrovaný a Secure Boot kontroluje, jak se počítač spouští.
 settings-security-encrypted = Disk je šifrovaný.
@@ -136,45 +132,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Tyto ochrany nejsou v tomto počítači k dispozici:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Šifrování zařízení
 settings-encryption-not-encrypted = Vypnuto
-settings-encryption-not-encrypted-reinstall = Vypnuto, počítač jde zašifrovat jen novou instalací Luftu
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Zapnout
-settings-encryption-after-restart = Šifrování začne po restartu
-settings-encryption-encrypting = Šifrování, hotovo { $percent }
-settings-encryption-encrypting-paused = Šifrování, pozastaveno na { $percent }, dokud se počítač nepřipojí k napájení
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nešifrovat
-settings-encryption-turn-on-title = Zašifrovat tento počítač
-settings-encryption-turn-on-blocked = Tento počítač teď nejde zašifrovat
-settings-encryption-turn-on-description = Vaše soubory zůstanou, kde jsou.
-settings-encryption-check-in-place = Luft může zašifrovat svůj oddíl tam, kde je.
-settings-encryption-check-not-in-place = Oddíl Luftu nejde zašifrovat tam, kde je. Nainstalujte Luft znovu, abyste ho zašifrovali.
-settings-encryption-check-plugged-in = Počítač je připojený k napájení.
-settings-encryption-check-on-battery = Připojte počítač k napájení. Šifrování chvíli trvá a v půlce by nemělo dojít napájení.
-settings-encryption-save-key-title = Uložte si obnovovací klíč
-settings-encryption-save-key-description = Uchovejte ho jinde než v tomto počítači.
-settings-encryption-unlock-title = Jak se odemyká
-settings-encryption-unlock-chip = Bezpečnostní čip odemkne disk sám při spuštění počítače, dokud nic nezmění způsob, jakým se spouští.
-settings-encryption-unlock-passphrase = Zvolte heslo k disku, které budete zadávat při každém spuštění počítače.
-settings-encryption-ready-title = Připraveno k šifrování
-settings-encryption-summary-room = Luft teď uvolní místo na svém oddílu a po restartu začne šifrovat.
-settings-encryption-summary-background = Poté šifruje na pozadí, zatímco počítač používáte. Nechte ho připojený k napájení. Přerušení šifrování jen pozastaví.
-settings-encryption-summary-chip = Dokud nebude hotovo, bezpečnostní čip uchovává obnovovací klíč, takže restart nic nevyžaduje.
-settings-encryption-summary-recovery-key = Dokud nebude hotovo, žádá se při spuštění místo hesla k disku obnovovací klíč.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Zašifrovat
-settings-encryption-making-room = Uvolňování místa
-settings-encryption-unlocks-chip-pin = Odemyká se bezpečnostním čipem a vaším PINem
-settings-encryption-unlocks-chip = Odemyká se sám pomocí bezpečnostního čipu
-settings-encryption-unlocks-passphrase = Při spuštění žádá heslo k disku
-settings-encryption-unlocks-security-key = Při spuštění se odemyká vaším bezpečnostním klíčem
-settings-encryption-unlocks-recovery-key = Při spuštění žádá obnovovací klíč
+settings-encryption-starts-differently = Tento počítač se teď spouští jinak
 
 ## Device encryption: other drives
 
@@ -190,80 +152,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] { $count } šifrované jednotky se odemyká spolu s tímto počítačem
    *[other] { $count } šifrovaných jednotek se odemyká spolu s tímto počítačem
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Tento počítač se teď spouští jinak
-settings-encryption-starts-differently-description = Změnilo se jeho nastavení Secure Boot, a proto si disk vyžádal obnovovací klíč. Pokud jste změnu provedli vy, potvrďte ji a disk se bude znovu odemykat sám
-settings-encryption-confirm = Potvrdit
-settings-encryption-asked-recovery-key = Disk si vyžádal obnovovací klíč
-settings-encryption-relink-description = Znovu propojte bezpečnostní čip, aby se disk odemykal sám
-settings-encryption-relink = Znovu propojit
-settings-encryption-chip-unlock = Odemykat bezpečnostním čipem
-settings-encryption-chip-unlock-on = Dokud se nic nezmění na tom, jak se počítač spouští
-settings-encryption-chip-unlock-off = Abyste při spuštění nemuseli zadávat heslo k disku
-settings-encryption-pin = PIN při spuštění
-settings-encryption-change = Změnit
-settings-encryption-add-pin-row = Přidat PIN při spuštění
-settings-encryption-add-pin-row-description = Disk zůstane zamčený, i když někdo počítač odnese
-settings-encryption-add-pin = Přidat PIN
-settings-encryption-new-key-description = Disk zatím neměl obnovovací klíč. Tento si uchovejte jinde než v tomto počítači.
-settings-encryption-stop-chip-title = Přestat odemykat bezpečnostním čipem?
-settings-encryption-stop-chip-passphrase = Počítač si při každém spuštění vyžádá heslo k disku.
-settings-encryption-stop-chip-recovery-key = Počítač si při každém spuštění vyžádá obnovovací klíč, mějte ho proto po ruce.
-settings-encryption-stop-chip = Přestat odemykat
-settings-encryption-remove-pin-title = Odebrat PIN?
-settings-encryption-remove-pin-description = Disk se při spuštění počítače bude znovu odemykat sám.
-settings-encryption-remove-pin = Odebrat PIN
-settings-encryption-unlock-disk-title = Odemkněte disk
-settings-encryption-unlock-disk-description = Tato změna vyžaduje obnovovací klíč nebo heslo k disku, které zadáváte při spuštění počítače.
-settings-encryption-unlock-disk-field = Obnovovací klíč nebo heslo k disku
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Žádat také PIN
-settings-encryption-chip-setup-description = Bezpečnostní čip ve vašem počítači při spuštění odemkne disk sám, takže už nebudete nejdřív zadávat heslo k disku.
-settings-encryption-add-pin-title = Přidat PIN
-settings-encryption-add-pin-description = Budete ho zadávat při každém spuštění počítače. Bez něj zůstane disk zamčený, i když někdo odnese celý počítač.
-settings-encryption-change-pin-title = Změnit PIN
-settings-encryption-change-pin-description = Nový PIN budete zadávat při každém spuštění počítače.
-settings-encryption-change-pin = Změnit PIN
-settings-encryption-relink-title = Znovu propojit bezpečnostní čip
-settings-encryption-relink-pin-description = Zadejte PIN, který chcete používat při spuštění.
-settings-encryption-ask-pin-step = Přidá jeden krok při spuštění.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Nový PIN
-settings-encryption-pin-length = { $min } až { $max } číslic
-settings-encryption-pin-digits-only = Používejte jen číslice
-settings-encryption-pin-too-short = { $min ->
-    [one] Použijte alespoň { $min } číslici
-    [few] Použijte alespoň { $min } číslice
-    [many] Použijte alespoň { $min } číslice
-   *[other] Použijte alespoň { $min } číslic
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Použijte nejvýše { $max } číslici
-    [few] Použijte nejvýše { $max } číslice
-    [many] Použijte nejvýše { $max } číslice
-   *[other] Použijte nejvýše { $max } číslic
-}
-settings-encryption-pins-differ = PINy se neshodují
-settings-encryption-confirm-field = Potvrzení
-settings-encryption-type-again = Zadejte ho znovu
-
-## Recovery key
-
-settings-recovery-title = Obnovovací klíč
-settings-recovery-description = Umožní přístup, pokud se disk nedokáže odemknout sám
-settings-recovery-show = Zobrazit
-settings-recovery-replace = Nahradit
-settings-recovery-replace-title = Nahradit obnovovací klíč?
-settings-recovery-replace-description = Současný klíč přestane fungovat a dostanete nový, který si uložíte.
-settings-recovery-replace-key = Nahradit klíč
-settings-recovery-shown-title = Váš obnovovací klíč
-settings-recovery-shown-description = Zadejte ho, pokud si o obnovovací klíč počítač při spuštění někdy řekne. Kopii uchovávejte jinde než v tomto počítači.
-settings-recovery-fresh-title = Uložte si nový obnovovací klíč
-settings-recovery-fresh-description = Předchozí klíč už nefunguje. Tento si uchovejte na papíře nebo ve správci hesel.
 
 ## Passwords and keys (the keyring)
 

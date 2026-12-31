@@ -8,7 +8,6 @@ pub enum Error {
     NotAuthorized(String),
     InvalidArgs(String),
     UnsupportedImage(String),
-    NotSupported(String),
     Managed(String),
     Failed(String),
 }

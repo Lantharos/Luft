@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB jew aktar, jekk tuża wieħed
 
 download-usb-heading = B’drajv USB
 download-usb-write = Ikteb l-ISO b’Meet Luft, Fedora Media Writer, balenaEtcher jew Rufus fil-modalità DD. Drajv Ventoy jaħdem ukoll: ikkopja l-ISO fuqu.
-download-usb-start = Ibda l-kompjuter mid-drajv permezz tal-menù tal-boot, normalment F12, F11 jew Esc waqt li jidher il-logo. Jinfetaħ Installa Luft, li jista’ jpoġġi lil Luft ħdejn Windows, fuq drajv sħiħ, minflok Linux ieħor, jew sempliċement iħallik tipprovah.
+download-usb-start = Ibda l-kompjuter mid-drajv permezz tal-menù tal-boot, normalment F12, F11 jew Esc waqt li jidher il-logo. Jinfetaħ Installa Luft, li jista’ jpoġġi lil Luft ħdejn Windows, fuq drajv sħiħ, jew sempliċement iħallik tipprovah.
 download-usb-check = Biex tiċċekkja download, żomm il-fajl tal-checksum ħdejh u ħaddem <code>sha256sum -c</code> bil-fajl tal-checksum fuq Linux, jew qabbel b’<code>Get-FileHash</code> fuq Windows.

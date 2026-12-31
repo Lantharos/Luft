@@ -16,8 +16,6 @@ installer-write-failed = No se ha podido escribir { $path }
 
 installer-drive-gone = Ese disco ya no está conectado.
 installer-drive-unusable = Luft no se puede instalar en ese disco.
-installer-system-gone = Ese sistema ya no está.
-installer-system-unreplaceable = Luft todavía no puede sustituir { $system }.
 installer-drive-running = Luft se está ejecutando desde ese disco ahora mismo, así que no se puede borrar.
 installer-windows-unshrinkable = No se puede reducir el Windows de ese disco.
 installer-size-wont-fit = Ese tamaño no cabe junto a Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = El sistema nuevo no conoce la zona horaria { $zone }.
 installer-esp-partition-failed = No se ha podido crear la partición del sistema EFI
 installer-startup-partition-failed = No se ha podido crear la partición para los archivos de arranque de Luft
 installer-root-partition-failed = No se ha podido crear la partición para Luft
-installer-encryption-failed = No se ha podido cifrar la partición para Luft
 installer-shrink-failed = No se ha podido reducir Windows
 installer-no-esp = El disco no tiene partición del sistema EFI
 installer-no-root = No se ha creado ninguna partición para Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = El despliegue del sistema nuevo no tiene nombre
 installer-deployment-unopened = No se ha podido abrir el sistema nuevo
 installer-boot-menu-failed = No se ha podido poner el menú de arranque de Luft en la partición del sistema EFI
 installer-key-queue-failed = No se ha podido preparar la clave de Secure Boot de Luft para el próximo reinicio
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft no se puede cifrar si conserva a su lado los archivos del sistema antiguo.
-installer-leftovers-failed = No se ha podido limpiar lo que dejó un intento anterior
-installer-default-failed = No se ha podido hacer que Luft sea el sistema que arranca
-installer-relabel-failed = No se han podido etiquetar tus archivos para Luft
-installer-set-aside-failed = No se ha podido apartar el sistema anterior
 
 ## Things packed with Meet Luft
 

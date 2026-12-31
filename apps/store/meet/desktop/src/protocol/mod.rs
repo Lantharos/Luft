@@ -28,9 +28,6 @@ pub enum Call {
     FirmwareSettings,
     Undo,
     Luft,
-    LuftRange,
-    ResizeLuft(Resizing),
-    CancelResize,
     GiveWindows,
     StartLuft,
     RemoveLuft,
@@ -66,11 +63,6 @@ pub struct Restarting {
     pub windows: WindowsChoices,
     #[serde(default)]
     pub hints: Hints,
-}
-
-#[derive(Serialize, Deserialize, Type)]
-pub struct Resizing {
-    pub size: u64,
 }
 
 #[derive(Serialize, Deserialize, Type)]

@@ -50,7 +50,6 @@ const FILES: [prefix: string, id: Destination | null, path?: string][] = [
   ["encryption/change", null],
   ["encryption/key", null],
   ["encryption/secureBoot", null],
-  ["encryption/turnOn", null],
   ["encryption/", "encryption"],
   ["home/", null],
   ["input/cursors/page", "pointer"],

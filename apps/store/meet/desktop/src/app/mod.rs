@@ -14,7 +14,7 @@ use crate::language;
 use crate::linux::app as platform;
 use crate::live::download::Channel;
 use crate::live::source::Source;
-use crate::protocol::answers::{Installed, Packed, Prepared, Range, Report};
+use crate::protocol::answers::{Installed, Packed, Prepared, Report};
 use crate::protocol::{Call, Progress, Restarting};
 use crate::stick::Sticks;
 use crate::stick::copy::Room;
@@ -87,9 +87,6 @@ fn window(window: SabineWindow, events: &Events) -> SabineWindow {
         .helped::<_, ()>("meet_firmware_settings", |Empty {}| Call::FirmwareSettings)
         .helped::<_, ()>("meet_undo", |Empty {}| Call::Undo)
         .helped::<_, Option<Installed>>("meet_luft", |Empty {}| Call::Luft)
-        .helped::<_, Option<Range>>("meet_luft_range", |Empty {}| Call::LuftRange)
-        .helped::<_, Installed>("meet_resize_luft", Call::ResizeLuft)
-        .helped::<_, Installed>("meet_cancel_resize", |Empty {}| Call::CancelResize)
         .helped::<_, Installed>("meet_give_windows", |Empty {}| Call::GiveWindows)
         .helped::<_, ()>("meet_start_luft", |Empty {}| Call::StartLuft)
         .helped::<_, ()>("meet_remove_luft", |Empty {}| Call::RemoveLuft)

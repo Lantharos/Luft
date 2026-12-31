@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Anulează
-settings-protection-continue = Continuă
 settings-protection-close = Închide
 settings-protection-restart = Repornește
 settings-protection-remove = Elimină
@@ -51,9 +50,6 @@ settings-security-protections = Protecții
 settings-security-protected = Dispozitivul este protejat
 settings-security-could-be-safer = Dispozitivul ar putea fi mai sigur
 settings-security-not-encrypted-description = Discul său nu este criptat, așa că oricine îl scoate poate citi fișierele.
-settings-security-starts-differently-description = Dacă ați modificat setările Secure Boot, confirmați schimbarea pentru ca discul să se deblocheze din nou singur.
-settings-security-needed-recovery-key = Discul a avut nevoie de cheia de recuperare
-settings-security-needed-recovery-key-description = Asociați din nou cipul de securitate pentru ca discul să se deblocheze singur.
 settings-security-firmware-ready-description = Actualizările de firmware pentru hardware sunt gata în Actualizări.
 settings-security-encrypted-secure-boot = Discul este criptat, iar Secure Boot verifică modul în care pornește computerul.
 settings-security-encrypted = Discul este criptat.
@@ -131,45 +127,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Acestea nu sunt disponibile pe acest computer:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Criptarea dispozitivului
 settings-encryption-not-encrypted = Dezactivată
-settings-encryption-not-encrypted-reinstall = Dezactivată, iar acest computer poate fi criptat doar prin reinstalarea Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Activează
-settings-encryption-after-restart = Începe criptarea când reporniți
-settings-encryption-encrypting = Se criptează, finalizat: { $percent }
-settings-encryption-encrypting-paused = Criptare întreruptă la { $percent } până când computerul este conectat la priză
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nu cripta
-settings-encryption-turn-on-title = Criptează acest computer
-settings-encryption-turn-on-blocked = Acest computer nu poate fi criptat acum
-settings-encryption-turn-on-description = Fișierele rămân unde sunt.
-settings-encryption-check-in-place = Luft își poate cripta partiția pe loc.
-settings-encryption-check-not-in-place = Partiția Luft nu poate fi criptată pe loc. Reinstalați Luft pentru a o cripta.
-settings-encryption-check-plugged-in = Computerul este conectat la priză.
-settings-encryption-check-on-battery = Conectați computerul la priză. Criptarea durează o vreme și nu trebuie să rămână fără energie pe parcurs.
-settings-encryption-save-key-title = Salvați cheia de recuperare
-settings-encryption-save-key-description = Păstrați-o altundeva decât pe acest computer.
-settings-encryption-unlock-title = Cum se deblochează
-settings-encryption-unlock-chip = Cipul de securitate deblochează singur discul la pornirea computerului, atât timp cât nimic nu schimbă modul în care pornește.
-settings-encryption-unlock-passphrase = Alegeți o frază de acces pe care o veți tasta la fiecare pornire a computerului.
-settings-encryption-ready-title = Gata de criptat
-settings-encryption-summary-room = Luft face acum loc pe partiția sa și începe criptarea când reporniți.
-settings-encryption-summary-background = Apoi criptează în fundal cât timp folosiți computerul. Țineți-l conectat la priză. O întrerupere doar o pune pe pauză.
-settings-encryption-summary-chip = Până se termină, cipul de securitate păstrează cheia de recuperare, așa că repornirea nu cere nimic.
-settings-encryption-summary-recovery-key = Până se termină, la pornire se cere cheia de recuperare în locul frazei de acces.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Criptează
-settings-encryption-making-room = Se face loc
-settings-encryption-unlocks-chip-pin = Se deblochează cu cipul de securitate și PIN-ul
-settings-encryption-unlocks-chip = Se deblochează singur cu cipul de securitate
-settings-encryption-unlocks-passphrase = Cere fraza de acces la pornire
-settings-encryption-unlocks-security-key = Se deblochează cu cheia de securitate la pornire
-settings-encryption-unlocks-recovery-key = Cere cheia de recuperare la pornire
+settings-encryption-starts-differently = Acest computer pornește acum altfel
 
 ## Device encryption: other drives
 
@@ -184,78 +146,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [few] { $count } unități criptate se deblochează odată cu acest computer
    *[other] { $count } de unități criptate se deblochează odată cu acest computer
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Acest computer pornește acum altfel
-settings-encryption-starts-differently-description = Setările Secure Boot s-au schimbat, așa că discul a cerut cheia de recuperare. Dacă schimbarea vă aparține, confirmați-o pentru ca discul să se deblocheze din nou singur
-settings-encryption-confirm = Confirmă
-settings-encryption-asked-recovery-key = Discul a cerut cheia de recuperare
-settings-encryption-relink-description = Asociați din nou cipul de securitate pentru ca discul să se deblocheze singur
-settings-encryption-relink = Asociază din nou
-settings-encryption-chip-unlock = Deblocare cu cipul de securitate
-settings-encryption-chip-unlock-on = Cât timp nimic nu schimbă modul în care pornește acest computer
-settings-encryption-chip-unlock-off = Ca să nu mai tastați o frază de acces la pornire
-settings-encryption-pin = PIN la pornire
-settings-encryption-change = Schimbă
-settings-encryption-add-pin-row = Adaugă un PIN la pornire
-settings-encryption-add-pin-row-description = Discul rămâne blocat chiar dacă cineva ia computerul
-settings-encryption-add-pin = Adaugă PIN
-settings-encryption-new-key-description = Discul nu avea încă o cheie de recuperare. Păstrați-o pe aceasta în alt loc decât pe acest computer.
-settings-encryption-stop-chip-title = Opriți deblocarea cu cipul de securitate?
-settings-encryption-stop-chip-passphrase = Computerul va cere fraza de acces la fiecare pornire.
-settings-encryption-stop-chip-recovery-key = Computerul va cere cheia de recuperare la fiecare pornire, așa că țineți-o la îndemână.
-settings-encryption-stop-chip = Oprește deblocarea
-settings-encryption-remove-pin-title = Eliminați PIN-ul?
-settings-encryption-remove-pin-description = Discul se va debloca din nou singur la pornirea computerului.
-settings-encryption-remove-pin = Elimină PIN-ul
-settings-encryption-unlock-disk-title = Deblocați discul
-settings-encryption-unlock-disk-description = Această modificare necesită cheia de recuperare sau fraza de acces pe care o tastați la pornirea computerului.
-settings-encryption-unlock-disk-field = Cheie de recuperare sau frază de acces
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Cere și un PIN
-settings-encryption-chip-setup-description = Cipul de securitate din computer deblochează singur discul la pornire, așa că nu mai trebuie să tastați întâi o frază de acces.
-settings-encryption-add-pin-title = Adăugați un PIN
-settings-encryption-add-pin-description = Îl veți tasta la fiecare pornire a computerului. Fără el, discul rămâne blocat, chiar dacă cineva ia tot computerul.
-settings-encryption-change-pin-title = Schimbați PIN-ul
-settings-encryption-change-pin-description = Veți tasta noul PIN la fiecare pornire a computerului.
-settings-encryption-change-pin = Schimbă PIN-ul
-settings-encryption-relink-title = Asociați din nou cipul de securitate
-settings-encryption-relink-pin-description = Tastați PIN-ul pe care vreți să-l folosiți la pornire.
-settings-encryption-ask-pin-step = Adaugă un pas la pornire.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = PIN nou
-settings-encryption-pin-length = Cifre: { $min }–{ $max }
-settings-encryption-pin-digits-only = Folosiți doar cifre
-settings-encryption-pin-too-short = { $min ->
-    [one] Folosiți cel puțin { $min } cifră
-    [few] Folosiți cel puțin { $min } cifre
-   *[other] Folosiți cel puțin { $min } de cifre
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Folosiți cel mult { $max } cifră
-    [few] Folosiți cel mult { $max } cifre
-   *[other] Folosiți cel mult { $max } de cifre
-}
-settings-encryption-pins-differ = Codurile PIN nu coincid
-settings-encryption-confirm-field = Confirmare
-settings-encryption-type-again = Tastați din nou
-
-## Recovery key
-
-settings-recovery-title = Cheie de recuperare
-settings-recovery-description = Vă redă accesul dacă discul nu se poate debloca singur
-settings-recovery-show = Afișează
-settings-recovery-replace = Înlocuiește
-settings-recovery-replace-title = Înlocuiți cheia de recuperare?
-settings-recovery-replace-description = Cheia actuală nu va mai funcționa și veți primi una nouă de salvat.
-settings-recovery-replace-key = Înlocuiește cheia
-settings-recovery-shown-title = Cheia de recuperare
-settings-recovery-shown-description = Tastați-o dacă la pornire computerul cere vreodată o cheie de recuperare. Păstrați o copie în alt loc decât pe acest computer.
-settings-recovery-fresh-title = Salvați noua cheie de recuperare
-settings-recovery-fresh-description = Cheia anterioară nu mai funcționează. Păstrați-o pe aceasta pe hârtie sau într-un manager de parole.
 
 ## Passwords and keys (the keyring)
 

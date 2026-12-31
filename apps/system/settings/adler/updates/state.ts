@@ -89,6 +89,7 @@ export function detail(data: Image) {
   const wrong = problem();
   if (wrong != null) return wrong || t("settings-updates-failed");
   if (work() || pending(data)) return undefined;
+  if (data.available?.needsKey) return t("settings-updates-needs-key");
   if (data.available?.size) return t("settings-updates-download-size", { size: bytes(data.available.size) });
   return data.checked && !data.available
     ? t("settings-updates-last-checked", { when: ago(data.checked) })

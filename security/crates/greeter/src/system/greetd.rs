@@ -3,22 +3,16 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_policy::{KIOSK_LEFT, Policy};
-use luft_sessions::Session;
 use luft_storage::unclaimed::WaitingFor;
 use luft_storage::{encrypted_homes, trusted_home};
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
 use super::users;
-use crate::files::{self, Readers, write_atomically};
+use crate::files::{Readers, write_atomically};
 
 const DEFAULTS: &str = "/usr/lib/luft-greeter/greetd.toml";
 const INITIAL_SESSION_FILE: &str = "initial-session.toml";
 const INITIAL_SESSION: &str = "initial_session";
-
-pub struct InitialSession<'a> {
-    pub user: &'a str,
-    pub session: &'a Session,
-}
 
 struct Login {
     session: Table,
@@ -36,28 +30,10 @@ impl Greetd {
         }
     }
 
-    pub fn automatic_login(&self) -> String {
-        self.initial_session()
-            .and_then(|login| login.session.get("user")?.as_str().map(str::to_owned))
-            .unwrap_or_default()
-    }
-
-    pub fn set_initial_session(&self, session: Option<InitialSession>) -> io::Result<()> {
-        let Some(InitialSession { user, session }) = session else {
-            return files::remove(&self.initial_session);
-        };
-        let mut document = DocumentMut::new();
-        document["user"] = value(user);
-        document["command"] = value(format!(
-            "env {} {}",
-            session.environment().join(" "),
-            session.command()
-        ));
-        write_atomically(
-            &self.initial_session,
-            document.to_string().as_bytes(),
-            Readers::Everyone,
-        )
+    /// Who's signed in without the login screen when the computer starts, if anyone is.
+    pub fn signed_in_first(&self) -> Option<String> {
+        let login = self.initial_session()?;
+        Some(login.session.get("user")?.as_str()?.to_owned())
     }
 
     pub fn write_config(&self, path: &Path) -> io::Result<()> {
@@ -68,30 +44,21 @@ impl Greetd {
     }
 
     fn initial_session(&self) -> Option<Login> {
-        if Path::new("/run/luft-sign-in/migration")
-            .try_exists()
-            .unwrap_or(true)
-        {
-            return None;
-        }
         if WaitingFor::running().is_some() {
             return self.kept_session();
         }
         let policy = Policy::load();
-        if let Some((account, _)) = policy.kiosk.running()
-            && !Path::new(KIOSK_LEFT).exists()
-            && !(encrypted_homes() && users::is_regular(account))
-            && users::home(account).is_some_and(|home| trusted_home(&home))
+        let (account, _) = policy.kiosk.running()?;
+        if Path::new(KIOSK_LEFT).exists()
+            || (encrypted_homes() && users::is_regular(account))
+            || !users::home(account).is_some_and(|home| trusted_home(&home))
         {
-            return kiosk(account).map(|session| Login {
-                session,
-                kiosk: true,
-            });
-        }
-        if encrypted_homes() || !policy.accounts.automatic_sign_in {
             return None;
         }
-        self.kept_session()
+        kiosk(account).map(|session| Login {
+            session,
+            kiosk: true,
+        })
     }
 
     fn kept_session(&self) -> Option<Login> {

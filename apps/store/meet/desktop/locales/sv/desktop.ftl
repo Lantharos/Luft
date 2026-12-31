@@ -18,7 +18,7 @@ check-startup-mbr = Disken använder en gammal partitionstabell
 check-startup-mbr-windows = Luft behöver en GPT-disk. Windows kan konvertera den med MBR2GPT utan att förlora några filer.
 check-startup-mbr-linux = Luft behöver en GPT-disk att starta från.
 check-startup-no-esp = Ingen EFI-systempartition
-check-startup-no-esp-detail = Luft lägger sina startfiler bredvid dem som redan finns på EFI-systempartitionen, och den här datorn har ingen.
+check-startup-no-esp-detail = Luft behöver en EFI-systempartition för sina startfiler.
 check-startup-esp-full = EFI-systempartitionen är full
 check-startup-esp-full-detail = Luft behöver { $size } MB där för sina startfiler. Det är oftast gamla kärnor eller startposter som tar upp utrymmet.
 check-folder-fine = Inget partitioneras om
@@ -39,18 +39,14 @@ check-space-erase-drive = Det finns plats för det på { $drive } när den diske
 check-space-short = Inte tillräckligt med ledigt utrymme
 check-space-short-windows = Luft behöver ungefär { $needed } GB som Windows kan avvara. Frigör { $missing } GB i Windows, till exempel med Diskrensning, och kontrollera sedan igen.
 check-space-short-linux = Luft behöver ungefär { $needed } GB att starta från. Frigör { $missing } GB och kontrollera sedan igen.
-check-system-replaceable = Luft kan ta dess plats och behålla dina filer, ditt konto och dina inställningar.
-check-system-single = Dina filer delar partition med systemet, så det går ännu inte att ersätta det och behålla dem. Det går bra att prova och installera Luft.
-check-system-encrypted = Det är krypterat, så det går ännu inte att ersätta det och behålla dina filer.
-check-system-unknown = Disken är indelad på ett sätt som gör att Luft ännu inte kan ersätta systemet och behålla dina filer.
 check-encryption-off = Windows är inte krypterat
-check-encryption-off-detail = Installera Luft kan läsa dess inställningar och dina Bluetooth-enheter.
+check-encryption-off-detail = Installera Luft kan läsa Windows inställningar och dina Bluetooth-enheter.
 check-encryption-on = Windows är krypterat med BitLocker
-check-encryption-on-detail = Det gör inget. Windows gör plats själv, och Meet Luft för över det som Luft inte kan läsa från en låst disk. Ha återställningsnyckeln nära till hands, för säkerhets skull.
+check-encryption-on-detail = Det är ingen fara. Ha återställningsnyckeln nära till hands för säkerhets skull.
 check-encryption-changing = BitLocker krypterar eller dekrypterar fortfarande
 check-encryption-changing-detail = Vänta tills Windows är klart och kom sedan tillbaka. Du ser hur långt det har kommit i Inställningar, under Enhetskryptering.
 check-fast-startup-on = Snabbstart är på
-check-fast-startup-on-detail = Windows går i viloläge i stället för att stängas av, och då förblir disken låst. Meet Luft erbjuder sig att stänga av Snabbstart före installationen.
+check-fast-startup-on-detail = Det kan göra att ljud och Wi-Fi inte fungerar i Luft. Meet Luft erbjuder sig att stänga av Snabbstart före omstarten.
 check-fast-startup-off = Snabbstart är av
 check-fast-startup-off-detail = Windows stängs av helt.
 check-secure-boot-on = Secure Boot är på
@@ -98,11 +94,11 @@ check-start-entries = { $count ->
    *[other] { $count } gamla startposter
 }
 check-start-entries-detail = { $count ->
-    [one] { $names } pekar på ett system som inte finns på den här datorn längre. Den kan städas bort.
-   *[other] { $names } pekar på system som inte finns på den här datorn längre. De kan städas bort.
+    [one] { $names } pekar på ett system som inte längre finns på den här datorn. Startposten kan tas bort.
+   *[other] { $names } pekar på system som inte längre finns på den här datorn. Startposterna kan tas bort.
 }
 check-download-unavailable = Luft kan inte hämtas just nu
-check-download-unavailable-detail = Meet Luft hämtar ungefär 3 GB. Se till att du är ansluten till internet och kontrollera igen, eller använd en ISO-fil för Luft som du redan har.
+check-download-unavailable-detail = Kontrollera att du är ansluten till internet eller använd en ISO-fil för Luft som du redan har.
 
 ## Choosing a Luft ISO file
 
@@ -174,7 +170,7 @@ drive-new-partition-missing = Den nya partitionen hittades inte
 drive-new-partition-no-volume = Den nya partitionen har ingen volym
 drive-start-no-guid = Startpartitionen saknar GUID
 drive-live-no-guid = Live-partitionen saknar GUID
-drive-box-no-guid = Flyttlådan saknar GUID
+drive-box-no-guid = Partitionen för flyttade filer saknar GUID
 drive-guid-unreadable = Partitionens GUID går inte att läsa
 drive-not-gpt = Diskens partitionstabell är inte GPT
 drive-start-no-volume = Startpartitionen har ingen volym
@@ -202,9 +198,6 @@ drive-folder-not-startable = Det går inte att starta från { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft finns inte längre på den här datorn
-luft-not-resizable = Lufts storlek kan inte ändras från Windows just nu
-luft-size-not-allowed = Luft kan inte ha den storleken
-luft-space-promised = Det utrymmet är reserverat för Luft. Avbryt ändringen först.
 luft-no-start-entry = Lufts startpost hittades inte
 
 ## Errors while getting Luft
@@ -213,12 +206,14 @@ live-no-home-folder = Det finns ingen hemmapp att spara Luft i
 live-no-app-data-folder = Det finns ingen lokal mapp för appdata att spara Luft i
 live-pointer-unreadable = Det går inte att läsa vilken version av Luft som är den senaste
 live-not-published = Luft är inte publicerat där
+live-pointer-not-signed = Listan över Luft-versioner är inte signerad av Lantharos, så inget hämtades
+live-pointer-older = Servern erbjöd Luft { $offered }, som är äldre än { $seen } som den erbjöd tidigare, så inget hämtades
 live-checksum-unreadable = Kontrollsummefilen går inte att läsa
 live-checksum-not-read = Det gick inte att läsa kontrollsumman för Luft: { $error }
 live-download-damaged = Hämtningen skadades på vägen. Försök igen.
-live-download-incomplete = { $file } saknas i det hämtade Luft
+live-download-incomplete = Den hämtade versionen av Luft saknar { $file }
 live-download-not-resumable = Servern kan inte fortsätta hämtningen
-live-not-signed = { $iso } är inte signerad
+live-not-signed = Signaturen saknas för { $iso }
 live-signature-unreadable = Signaturen för { $iso } går inte att läsa
 live-signature-wrong-key = { $iso } är inte signerad av Lantharos
 live-signature-other-iso = Signaturen gäller { $signed }, inte { $iso }
@@ -234,7 +229,7 @@ live-not-removed = Det gick inte att ta bort { $path }: { $error }
 stick-gone = USB-minnet finns inte längre. Anslut det igen och välj det på nytt.
 stick-too-small = Luft får inte plats på det här USB-minnet. Använd ett på 4 GB eller mer.
 stick-damaged = ISO-filen stämmer inte med sin kontrollsumma. Den kan ha skadats på vägen.
-stick-read-back-differs = USB-minnet gav inte tillbaka det som skrevs till det. Det kan vara utslitet, så prova ett annat.
+stick-read-back-differs = Det som lästes tillbaka från USB-minnet stämde inte med det som skrevs till det. Minnet kan vara utslitet. Prova ett annat.
 stick-download-unavailable = Luft kan inte hämtas just nu: { $error }
 stick-download-failed = Det gick inte att hämta Luft: { $error }
 stick-checksum-unreadable = Det går inte att läsa ISO-filens kontrollsumma: { $error }
@@ -248,7 +243,7 @@ stick-older-not-removed = Det gick inte att ta bort den äldre versionen av Luft
 stick-copy-stopped = Kopieringen av Luft till USB-minnet avbröts: { $error }
 stick-not-opened = Det gick inte att öppna USB-minnet: { $error }
 stick-write-stopped = Skrivningen till USB-minnet avbröts: { $error }
-stick-not-synced = USB-minnet tog inte emot allt: { $error }
+stick-not-synced = Det gick inte att skriva alla data till USB-minnet: { $error }
 stick-read-back-failed = Det gick inte att läsa tillbaka USB-minnet: { $error }
 stick-in-use = USB-minnet används fortfarande: { $error }
 stick-device-in-use = { $device } används fortfarande: { $error }

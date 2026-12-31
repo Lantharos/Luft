@@ -16,8 +16,6 @@ installer-write-failed = Níorbh fhéidir { $path } a scríobh
 
 installer-drive-gone = Níl an tiomántán sin ceangailte níos mó.
 installer-drive-unusable = Ní féidir Luft a shuiteáil ar an tiomántán sin.
-installer-system-gone = Níl an córas sin ann níos mó.
-installer-system-unreplaceable = Ní féidir le Luft { $system } a ionadú fós.
 installer-drive-running = Tá Luft ag tosú ón tiomántán sin faoi láthair, mar sin ní féidir é a ghlanadh.
 installer-windows-unshrinkable = Ní féidir Windows ar an tiomántán sin a dhéanamh níos lú.
 installer-size-wont-fit = Ní luíonn an méid sin taobh le Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Níl aithne ag an gcóras nua ar an gcrios ama { $zone 
 installer-esp-partition-failed = Níorbh fhéidir deighilt chóras EFI a dhéanamh
 installer-startup-partition-failed = Níorbh fhéidir an deighilt do chomhaid tosaithe Luft a dhéanamh
 installer-root-partition-failed = Níorbh fhéidir an deighilt do Luft a dhéanamh
-installer-encryption-failed = Níorbh fhéidir an deighilt do Luft a chriptiú
 installer-shrink-failed = Níorbh fhéidir Windows a dhéanamh níos lú
 installer-no-esp = Níl deighilt chóras EFI ar an tiomántán
 installer-no-root = Ní dhearnadh aon deighilt do Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Níl aon ainm ar imscaradh an chórais nua
 installer-deployment-unopened = Níorbh fhéidir an córas nua a oscailt
 installer-boot-menu-failed = Níorbh fhéidir roghchlár tosaithe Luft a chur ar dheighilt chóras EFI
 installer-key-queue-failed = Níorbh fhéidir eochair Secure Boot Luft a chur i scuaine don chéad atosú eile
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Ní féidir Luft a chriptiú nuair a choinníonn sé comhaid an tseanchórais in aice leis.
-installer-leftovers-failed = Níorbh fhéidir an méid a d’fhág iarracht roimhe seo a ghlanadh
-installer-default-failed = Níorbh fhéidir Luft a dhéanamh mar an córas a thosaíonn
-installer-relabel-failed = Níorbh fhéidir lipéid Luft a chur ar do chomhaid
-installer-set-aside-failed = Níorbh fhéidir an seanchóras a chur i leataobh
 
 ## Things packed with Meet Luft
 

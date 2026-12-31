@@ -1,9 +1,10 @@
 import { Button, closeDialogs, Dialog, t } from "@luft/kontur";
 import { restart, step, task } from "../system/action";
-import type { StartupState } from "./state";
+import type { Trust } from "../shared/types";
+import { withoutKey } from "./state";
 
 /** What the blue screen asks for, quoted as it says it. */
-function showSteps(code: string, removing: boolean) {
+function showSteps(code: string, missed: string, removing = false) {
   const steps = [
     t("settings-secure-boot-step-press", { screen: "Press any key to perform MOK management" }),
     t("settings-secure-boot-step-choose", { option: removing ? "Delete MOK" : "Enroll MOK" }),
@@ -11,7 +12,6 @@ function showSteps(code: string, removing: boolean) {
     t("settings-secure-boot-step-confirm", {
       question: removing ? "Delete the key(s)?" : "Enroll the key(s)?",
       yes: "Yes",
-      no: "No",
     }),
     t("settings-secure-boot-step-password", { prompt: "Password:", key: t("settings-security-key-enter") }),
     t("settings-secure-boot-step-choose", { option: "Reboot" }),
@@ -45,7 +45,7 @@ function showSteps(code: string, removing: boolean) {
         {t("settings-secure-boot-wrong-code", { error: "Password doesn't match", ok: "OK" })}
       </view>
       <view class="text-body text-muted">
-        {t(removing ? "settings-security-key-steps-remove-missed" : "settings-secure-boot-missed-note")}
+        {t(missed)}
       </view>
     </Dialog>
   ));
@@ -65,8 +65,9 @@ function enrollment(pending: boolean, state: string, missed: number) {
   };
 }
 
-export function enroll({ signingKey, startup }: StartupState, encrypted: boolean, pending: boolean) {
+export function enroll({ signingKey, startup, disk }: Trust, pending: boolean) {
   const { title, detail, action } = enrollment(pending, signingKey.state, signingKey.missed);
+  const missed = disk.trusted ? "settings-secure-boot-missed-note-trusted" : "settings-secure-boot-missed-note";
   step(() => {
     const job = task();
     return (
@@ -86,7 +87,7 @@ export function enroll({ signingKey, startup }: StartupState, encrypted: boolean
               primary
               busy={job.busy}
               label={t(action)}
-              onClick={() => job.run<string>({ action: "enrollSigningKey" }, (code) => showSteps(code, false))}
+              onClick={() => job.run<string>({ action: "enrollSigningKey" }, (code) => showSteps(code, missed))}
             />
           </>
         }
@@ -94,7 +95,7 @@ export function enroll({ signingKey, startup }: StartupState, encrypted: boolean
         <view class="text-body">{t(detail)}</view>
         {startup.withoutKey && (
           <view class="text-body text-muted">
-            {t(encrypted ? "settings-secure-boot-without-key" : "settings-secure-boot-without-key-unencrypted")}
+            {t(withoutKey(disk))}
           </view>
         )}
         {job.problem}
@@ -118,7 +119,7 @@ export function removeKeys(keys: string[]) {
               primary
               destructive
               busy={job.busy}
-              onClick={() => job.run<string>({ action: "removeOtherKeys" }, (code) => showSteps(code, true))}
+              onClick={() => job.run<string>({ action: "removeOtherKeys" }, (code) => showSteps(code, "settings-security-key-steps-remove-missed", true))}
             />
           </>
         }

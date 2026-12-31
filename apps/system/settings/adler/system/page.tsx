@@ -100,7 +100,7 @@ export function System({ open, visible }: Navigation) {
         }}
       </view>
       <view class="flex-col gap-2">
-        {updates && <UpdateStatus />}
+        {updates && <UpdateStatus open={open} />}
         {() => (
           <Tiles fill>
             {[

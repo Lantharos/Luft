@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <KeyListEntries schema="com.lantharos.luft.media-keys"
                 group="accessibility"
-                name="Accessibility"
-                wm_name="GNOME Shell"
-                package="gnome-shell">
+                name="Accessibility">
 
 	<KeyListEntry name="magnifier"
                       description="Turn the magnifier on or off"/>

@@ -3,7 +3,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 
-use super::{activation, devices, password};
+use super::{admission, devices, password};
 use crate::disk::login::account::{Account, PRIVATE};
 use crate::disk::login::partition::device;
 use crate::disk::login::requirements::policy;
@@ -37,7 +37,7 @@ impl Account {
         root: &Path,
         phrase: &Secret,
     ) -> Result<()> {
-        let key = activation::personal(self, phrase)?.machine;
+        let key = admission::personal(self, phrase)?.machine;
         account::Access::personal(&device()?, &self.id, &key)?;
         account::verify_recovery(&self.image(), phrase)?;
         paths::write_private(&root.join(".machine-access"), key.bytes())?;
@@ -174,7 +174,7 @@ pub(in crate::disk::login) fn resume(
         return Ok(());
     }
     let phrase = keys::recovery_key(&raw)?;
-    let next = activation::personal(owner, &phrase)?;
+    let next = admission::personal(owner, &phrase)?;
     let image = owner.image();
     recovery::replace_phrase(&image, &owner.id, &password.home, &phrase)?;
     if owner.trusted_startup {

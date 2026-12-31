@@ -7,8 +7,6 @@ use anyhow::{Result, ensure};
 use zeroize::Zeroizing;
 
 use super::{Account, PRIVATE, Secret, paths};
-use crate::disk::home;
-use luft_identity::accounts::database;
 
 #[link(name = "crypt")]
 unsafe extern "C" {
@@ -88,32 +86,7 @@ impl Account {
         Ok(())
     }
 
-    pub(in crate::disk::login) fn provision_password(
-        &self,
-        password: Option<&Secret>,
-    ) -> Result<()> {
-        let verifier = if let Some(password) = password {
-            generate(password)?
-        } else {
-            let shadow = database(
-                Path::new(home::STATE).join(".luft-import").as_path(),
-                "shadow",
-            )?;
-            let mut hashes = shadow.lines().filter_map(|line| {
-                let (name, rest) = line.split_once(':')?;
-                (name == self.user)
-                    .then(|| rest.split(':').next())
-                    .flatten()
-            });
-            let Some(hash) = hashes.next() else {
-                anyhow::bail!("Missing imported password")
-            };
-            ensure!(
-                hash.starts_with('$') && hashes.next().is_none(),
-                "Invalid imported password"
-            );
-            Secret::from(hash)
-        };
-        self.store_password(&verifier)
+    pub(in crate::disk::login) fn provision_password(&self, password: &Secret) -> Result<()> {
+        self.store_password(&generate(password)?)
     }
 }

@@ -90,13 +90,11 @@ fn loader(folder: &str, kind: &str, named: &[u32]) -> OtherStartup {
 fn facts(startups: Vec<OtherStartup>) -> Facts {
     Facts {
         luft_starts: true,
-        earlier: None,
         startups,
         windows: vec![WindowsInstall {
             device: "/dev/vda3".to_owned(),
             version: Some("Windows 11 Pro".to_owned()),
         }],
-        old_system: None,
     }
 }
 
@@ -225,43 +223,6 @@ fn the_linux_that_starts_this_system_isnt_offered() {
     let names: Vec<&str> = found.iter().map(|system| system.name.as_str()).collect();
     assert_eq!(names, ["Windows", "Ubuntu"]);
     assert_eq!(blocks(&found[1]), ["/dev/vda8"]);
-}
-
-#[test]
-fn the_old_system_luft_kept_comes_with_its_boot_loader() {
-    let snapshot = Snapshot {
-        drives: vec![drive(
-            "nvme0",
-            vec![
-                volume(1, ESP, "vfat", "", GIB),
-                running(volume(
-                    2,
-                    "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
-                    "btrfs",
-                    "",
-                    900 * GIB,
-                )),
-                volume(3, LINUX, "ext4", "", GIB),
-            ],
-        )],
-    };
-    let mut facts = facts(vec![loader("EFI/fedora", GRUB_STARTUP, &[3])]);
-    facts.old_system = Some(OldSystem {
-        name: "Fedora Linux 42".to_owned(),
-        size: Some(40 * GIB),
-        subvolume: Some("old-system".to_owned()),
-        partitions: vec![uuid_of(3)],
-        startups: vec!["EFI/fedora".to_owned()],
-        folder: None,
-    });
-    let found = systems(&snapshot, &facts);
-    let [old] = found.as_slice() else {
-        panic!("expected only the old system, found {}", found.len());
-    };
-    assert_eq!(old.kind, Kind::OldSystem);
-    assert_eq!(blocks(old), ["/dev/vda3"]);
-    assert_eq!(old.size, 41 * GIB);
-    assert_eq!(old.startups[0].folder, "EFI/fedora");
 }
 
 #[test]

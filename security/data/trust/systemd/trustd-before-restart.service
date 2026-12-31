@@ -1,8 +1,8 @@
 [Unit]
-Description=Keep the TPM unlocking the disk after the Secure Boot settings change
-Documentation=https://docs.luft.computer/developers/system/boot/
+Description=Keep the TPM unlocking encrypted storage after the Secure Boot settings change
+Documentation=https://docs.luft.computer/inside/system/boot/
 ConditionSecurity=measured-uki
-After=local-fs.target tpm2.target cryptsetup.target run-trustd-machine.mount
+After=local-fs.target tpm2.target run-trustd-machine.mount
 
 [Service]
 Type=oneshot

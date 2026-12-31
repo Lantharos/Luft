@@ -101,9 +101,6 @@ settings-login-signing-in = Prisijungimas
 settings-login-session = Numatytasis seansas
 settings-login-session-description = Naudojamas, jei niekas nepasirenka kito
 settings-login-session-automatic = Automatinis
-settings-login-automatic = Automatinis prisijungimas
-settings-login-automatic-description = Paleidžiant prisijungiama be slaptažodžio
-settings-login-automatic-off = Išjungtas
 
 ## Updates
 
@@ -181,7 +178,6 @@ settings-about-memory = Atmintis
 settings-about-storage = Saugykla
 settings-about-manage-drives = Tvarkyti diskus
 settings-about-mount-internal = Prisijungus prijungti vidinius diskus
-settings-about-old-system = Palikta, kai ją pakeitė sistema Luft · { $size }
 settings-about-other-system = Pašalinkite ją, kad jos { $size } atitektų sistemai Luft
 settings-about-remove = Pašalinti
 settings-about-software = Programinė įranga

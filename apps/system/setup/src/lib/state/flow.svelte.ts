@@ -12,12 +12,11 @@ export type Step =
 	| 'finishing'
 	| 'network-type'
 	| 'secure-boot'
-	| 'protect'
 	| 'fingerprint'
 	| 'ready'
 	| 'handed-over';
 
-const LIVE: Step[] = ['region', 'early', 'network', 'owner', 'organization', 'destination', 'protect', 'account', 'finishing'];
+const LIVE: Step[] = ['region', 'early', 'network', 'owner', 'organization', 'destination', 'account', 'finishing'];
 const STEPS: Record<Phase, Step[]> = {
 	live: LIVE,
 	installed: LIVE,

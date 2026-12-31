@@ -181,29 +181,6 @@ pub fn guid_bytes(text: &str) -> Option<[u8; 16]> {
     Some(bytes)
 }
 
-#[cfg(any(windows, test))]
-pub fn guid_text(bytes: &[u8; 16]) -> String {
-    format!(
-        "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        bytes[3],
-        bytes[2],
-        bytes[1],
-        bytes[0],
-        bytes[5],
-        bytes[4],
-        bytes[7],
-        bytes[6],
-        bytes[8],
-        bytes[9],
-        bytes[10],
-        bytes[11],
-        bytes[12],
-        bytes[13],
-        bytes[14],
-        bytes[15]
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -234,8 +211,6 @@ mod tests {
             ]
         );
         assert_eq!(guid_bytes("not a guid"), None);
-        let esp = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
-        assert_eq!(guid_text(&guid_bytes(esp).unwrap()), esp);
     }
 
     #[test]

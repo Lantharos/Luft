@@ -39,10 +39,6 @@ check-space-erase-drive = Há espaço para o Luft em { $drive }, depois de esse 
 check-space-short = Não há espaço livre suficiente
 check-space-short-windows = O Luft precisa de cerca de { $needed } GB que o Windows possa dispensar. Liberte { $missing } GB no Windows, por exemplo com a Limpeza do Disco, e verifique novamente.
 check-space-short-linux = O Luft precisa de cerca de { $needed } GB para arrancar. Liberte { $missing } GB e verifique novamente.
-check-system-replaceable = O Luft pode ocupar o seu lugar e manter os seus ficheiros, a conta e as definições.
-check-system-single = Os seus ficheiros estão na mesma partição que o sistema, por isso ainda não é possível substituí-lo mantendo-os. É possível experimentar e instalar o Luft.
-check-system-encrypted = Está encriptado, por isso ainda não é possível substituí-lo mantendo os seus ficheiros.
-check-system-unknown = O disco está organizado de uma forma que o Luft ainda não consegue substituir mantendo os seus ficheiros.
 check-encryption-off = O Windows não está encriptado
 check-encryption-off-detail = O Instalar o Luft consegue ler as definições e os seus dispositivos Bluetooth.
 check-encryption-on = O Windows está encriptado com o BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = Não é possível arrancar a partir de { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = O Luft já não está neste PC
-luft-not-resizable = Neste momento não é possível alterar o tamanho do Luft a partir do Windows
-luft-size-not-allowed = O Luft não pode ter esse tamanho
-luft-space-promised = Esse espaço está reservado para o Luft. Cancele primeiro a alteração.
 luft-no-start-entry = A entrada de arranque do Luft não foi encontrada
 
 ## Errors while getting Luft

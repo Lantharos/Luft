@@ -44,7 +44,7 @@ refused() {
 
 mode() { stat -c %a "$1"; }
 serve() { install -D -m 644 "$files/$1.toml" "$served"; }
-fetched() { systemctl start luft-organization-update.service; }
+fetched() { systemctl reset-failed luft-organization-update.service && systemctl start luft-organization-update.service; }
 said() { journalctl -b -u luft-organization-update -o cat | grep -q "$1"; }
 updates() { journalctl -b -u luft-organization-update.service -o cat -g "policy is up to date" | wc -l; }
 fetched_since() { [[ "$(updates)" != "$1" ]]; }
@@ -55,7 +55,8 @@ last_said() { journalctl -b _SYSTEMD_UNIT=luft-organization-update.service -o ca
 
 from_the_stick() {
   install -d -m 755 "$work"
-  eventually "the USB stick shows up" stick_plugged
+  install -D -m 644 /dev/stdin /etc/luft/policy.d/10-organization-check.toml <<< $'[usb]\nprotection = "off"'
+  eventually "USB protection lets the stick in once the policy turns it off" stick_plugged
   /usr/libexec/organization-check-sticks > "$work/found.toml" || fail "looking at the plugged-in sticks failed"
   cmp -s "$work/found.toml" "$files/first.toml" || fail "the enrollment file on the stick wasn't found"
   ! findmnt -n -S LABEL=ACME > /dev/null || fail "the stick stayed mounted after it was read"
@@ -114,6 +115,7 @@ network_connects() {
   serve newer
   local before
   before="$(updates)"
+  systemctl reset-failed luft-organization-update.service
   nmcli networking off && nmcli networking on || fail "NetworkManager didn't turn networking off and on"
   eventually "connecting to the network fetches the policy" fetched_since "$before"
   say "ok: connecting to a network fetches the policy"

@@ -1,5 +1,4 @@
 use luft_i18n::t;
-use luft_meet::Layout;
 
 use super::common::{
     Finding, LIVE_ESTIMATE, Level, Topic, download, finding, gib, graphics, processor, secure_boot,
@@ -118,43 +117,12 @@ fn space(facts: &LinuxFacts, live: u64) -> Finding {
     }
 }
 
-fn system(facts: &LinuxFacts) -> Finding {
-    let name = facts.system.as_str();
-    match facts.layout {
-        Layout::Subvolumes | Layout::SeparateHome => finding(
-            Topic::System,
-            Level::Fine,
-            name,
-            t!(L10N, "check-system-replaceable"),
-        ),
-        Layout::Single => finding(
-            Topic::System,
-            Level::Note,
-            name,
-            t!(L10N, "check-system-single"),
-        ),
-        Layout::Encrypted => finding(
-            Topic::System,
-            Level::Note,
-            name,
-            t!(L10N, "check-system-encrypted"),
-        ),
-        Layout::Unknown => finding(
-            Topic::System,
-            Level::Note,
-            name,
-            t!(L10N, "check-system-unknown"),
-        ),
-    }
-}
-
 pub fn evaluate(facts: &LinuxFacts, live: Option<u64>) -> Vec<Finding> {
     let mut findings = vec![
         processor(&facts.machine, Platform::Linux),
         startup(facts),
         folder(facts),
         space(facts, live.unwrap_or(LIVE_ESTIMATE)),
-        system(facts),
         secure_boot(&facts.machine),
         tpm(&facts.machine),
         graphics(&facts.machine),
@@ -188,7 +156,6 @@ mod tests {
                 wifi: Vec::new(),
             },
             system: "Fedora Linux 45 (Workstation Edition)".into(),
-            layout: Layout::Subvolumes,
             esp_free: Some(560 * MIB),
             place: LinuxPlace {
                 filesystem: "btrfs".into(),
@@ -207,7 +174,7 @@ mod tests {
     }
 
     #[test]
-    fn fedora_as_it_installs_is_ready_to_try_and_replace() {
+    fn fedora_as_it_installs_is_ready() {
         let findings = evaluate(&fedora(), Some(3 * GIB));
         assert!(findings.iter().all(|finding| finding.level == Level::Fine));
     }
@@ -219,19 +186,6 @@ mod tests {
         assert_eq!(
             level(&evaluate(&facts, Some(3 * GIB)), Topic::Folder),
             Level::Blocks
-        );
-    }
-
-    #[test]
-    fn everything_on_one_partition_can_be_tried_but_not_replaced() {
-        let mut facts = fedora();
-        facts.layout = Layout::Single;
-        let findings = evaluate(&facts, Some(3 * GIB));
-        assert_eq!(level(&findings, Topic::System), Level::Note);
-        assert!(
-            findings
-                .iter()
-                .all(|finding| finding.level != Level::Blocks)
         );
     }
 

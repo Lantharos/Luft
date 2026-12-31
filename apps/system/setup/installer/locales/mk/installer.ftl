@@ -16,8 +16,6 @@ installer-write-failed = { $path } не можеше да се запише
 
 installer-drive-gone = Тој диск повеќе не е поврзан.
 installer-drive-unusable = Luft не може да се инсталира на тој диск.
-installer-system-gone = Тој систем повеќе не постои.
-installer-system-unreplaceable = Luft сè уште не може да го замени системот { $system }.
 installer-drive-running = Luft моментално се стартува од тој диск, па не може да се избрише.
 installer-windows-unshrinkable = Windows на тој диск не може да се намали.
 installer-size-wont-fit = Таа големина не собира покрај Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Новиот систем не ја познава вр
 installer-esp-partition-failed = EFI-системската партиција не можеше да се создаде
 installer-startup-partition-failed = Партицијата за датотеките за стартување на Luft не можеше да се создаде
 installer-root-partition-failed = Партицијата за Luft не можеше да се создаде
-installer-encryption-failed = Партицијата за Luft не можеше да се шифрира
 installer-shrink-failed = Windows не можеше да се намали
 installer-no-esp = Дискот нема EFI-системска партиција
 installer-no-root = Не е создадена партиција за Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Распоредувањето на новиот 
 installer-deployment-unopened = Новиот систем не можеше да се отвори
 installer-boot-menu-failed = Менито за подигање на Luft не можеше да се стави на EFI-системската партиција
 installer-key-queue-failed = Клучот за Secure Boot на Luft не можеше да се закаже за следното рестартирање
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft не може да се шифрира кога ги задржува датотеките од стариот систем покрај себе.
-installer-leftovers-failed = Остатоците од претходниот обид не можеа да се исчистат
-installer-default-failed = Luft не можеше да се постави како систем што се стартува
-installer-relabel-failed = Вашите датотеки не можеа да се означат за Luft
-installer-set-aside-failed = Стариот систем не можеше да се тргне настрана
 
 ## Things packed with Meet Luft
 

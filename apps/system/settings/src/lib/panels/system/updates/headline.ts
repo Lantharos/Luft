@@ -29,6 +29,6 @@ export function subline(overview: UpdatesOverview | null, activity: Activity, fa
 	if (error) return error;
 	if (!overview) return '';
 	const { returning, switching, staged, available } = overview.system;
-	if (returning || switching || (staged && !available)) return '';
+	if (returning || switching || staged || available) return '';
 	return overview.checked ? t('settings-updates-last-checked', { when: ago(overview.checked) }) : '';
 }

@@ -37,5 +37,5 @@ download-needs-usb-value = 4 Go ou plus, si vous en utilisez une
 
 download-usb-heading = Avec une clé USB
 download-usb-write = Écrivez l’ISO avec Meet Luft, Fedora Media Writer, balenaEtcher ou Rufus en mode DD. Une clé Ventoy fonctionne aussi : copiez-y simplement l’ISO.
-download-usb-start = Démarrez l’ordinateur depuis la clé avec son menu de démarrage, en général F12, F11 ou Échap pendant l’affichage du logo. Il ouvre Installer Luft, qui peut placer Luft à côté de Windows, sur un disque entier, à la place d’un autre Linux, ou simplement vous le faire essayer.
+download-usb-start = Démarrez l’ordinateur depuis la clé avec son menu de démarrage, en général F12, F11 ou Échap pendant l’affichage du logo. Il ouvre Installer Luft, qui peut placer Luft à côté de Windows, sur un disque entier, ou simplement vous le faire essayer.
 download-usb-check = Pour vérifier un téléchargement, gardez son fichier de somme de contrôle à côté et exécutez <code>sha256sum -c</code> avec ce fichier sous Linux, ou comparez-le avec <code>Get-FileHash</code> sous Windows.

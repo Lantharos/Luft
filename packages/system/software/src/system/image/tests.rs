@@ -114,6 +114,7 @@ fn an_update_is_new_until_it_is_downloaded() {
         release: second(),
         size: 0,
         layers: staged.0.staged.as_ref().unwrap().layers().to_vec(),
+        signers: Vec::new(),
     };
     assert!(deployments(include_str!("fixtures/installed.json")).lacks(&update));
     assert!(!staged.lacks(&update));
@@ -126,6 +127,7 @@ fn the_version_luft_went_back_from_is_not_offered_again() {
         release: first(),
         size: 0,
         layers: returned.0.rollback.as_ref().unwrap().layers().to_vec(),
+        signers: Vec::new(),
     };
     assert!(!returned.lacks(&update));
 }

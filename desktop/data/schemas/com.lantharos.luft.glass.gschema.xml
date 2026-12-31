@@ -29,7 +29,13 @@
       <range min="0" max="1"/>
       <default>0</default>
       <summary>How frosted Rina glass is</summary>
-      <description>0 is clear glass that shows what is behind it sharp, 1 shows Luca’s blur through it. Its edges bend the same at every value.</description>
+      <description>0 is clear glass that shows what is behind it sharp. What is behind blurs more with every step up to 1, which is Luca’s blur. Its edges bend the same at every value.</description>
+    </key>
+    <key name="rina-window-frost" type="d">
+      <range min="0" max="1"/>
+      <default>0.6</default>
+      <summary>How frosted Rina glass is in the windows of apps</summary>
+      <description>The same scale as rina-frost, which is for the desktop’s own glass, such as the taskbar and its panels.</description>
     </key>
   </schema>
 </schemalist>

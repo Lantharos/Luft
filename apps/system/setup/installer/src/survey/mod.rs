@@ -1,5 +1,5 @@
 mod drives;
-pub mod linux;
+mod linux;
 pub mod room;
 pub mod windows;
 
@@ -18,7 +18,6 @@ pub use drives::WindowsDetails;
 pub struct Survey {
     pub found: luft_installer_contract::Survey,
     pub windows: HashMap<String, WindowsDetails>,
-    pub plans: HashMap<String, linux::Plan>,
 }
 
 fn meet_survey(drives: &[Drive], handoff: &Handoff, scratch: &Path) -> Option<MeetSurvey> {
@@ -45,13 +44,19 @@ fn meet_survey(drives: &[Drive], handoff: &Handoff, scratch: &Path) -> Option<Me
 
 pub fn take(config: &Config, handoff: Option<&Handoff>, scratch: &Path) -> Result<Survey, String> {
     let smallest_system = config.smallest_system;
-    let smallest_root = config.smallest_root();
     let objects = wait(udisks::objects())?;
     let snapshot = snapshot::build(&objects);
     let (drives, details): (Vec<Drive>, Vec<Option<WindowsDetails>>) = snapshot
         .drives
         .iter()
-        .map(|drive| drives::describe(drive, smallest_system, handoff))
+        .map(|drive| {
+            drives::describe(
+                drive,
+                smallest_system,
+                handoff,
+                &scratch.with_extension("linux"),
+            )
+        })
         .unzip();
     let hints = handoff
         .map(|handoff| handoff.hints.clone())
@@ -68,31 +73,14 @@ pub fn take(config: &Config, handoff: Option<&Handoff>, scratch: &Path) -> Resul
         .zip(details)
         .filter_map(|(drive, details)| Some((drive.block.clone(), details?)))
         .collect();
-    let mut plans = HashMap::new();
-    let systems = linux::find(
-        &snapshot.drives,
-        smallest_root,
-        &scratch.with_extension("old"),
-    )
-    .into_iter()
-    .map(|(system, plan)| {
-        if let Some(plan) = plan {
-            plans.insert(system.id.clone(), plan);
-        }
-        system
-    })
-    .collect();
     let meet = handoff.and_then(|handoff| meet_survey(&drives, handoff, scratch));
     Ok(Survey {
         found: luft_installer_contract::Survey {
             drives,
             hints,
             smallest_system,
-            smallest_root,
             meet,
-            systems,
         },
         windows,
-        plans,
     })
 }

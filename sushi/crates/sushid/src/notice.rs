@@ -1,8 +1,8 @@
 use std::os::unix::net::UnixStream;
 use std::time::{Duration, Instant};
 
+use sushi::ask::notice::{NoticeFile, SECONDS};
 use sushi::ipc::control::KeyEnrollment;
-use sushi::notice_file::{NoticeFile, SECONDS};
 use sushi::scene::Notice;
 use sushi::terminal::Key;
 

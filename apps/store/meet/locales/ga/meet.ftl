@@ -37,8 +37,6 @@ problem-sticks = Níorbh fhéidir le Meet Luft tiomántáin USB a chuardach.
 problem-stick = Níor críochnaíodh an cipín a dhéanamh.
 problem-offer = Ní féidir Luft a íoslódáil faoi láthair. Seiceáil go bhfuil tú ar líne, nó úsáid ISO atá agat cheana.
 problem-luft = Níorbh fhéidir le Meet Luft tiomántán Luft a scrúdú.
-problem-resize = Níor críochnaíodh méid Luft a athrú.
-problem-cancel = Níorbh fhéidir le Meet Luft an t-athrú a chealú.
 problem-give = Níorbh fhéidir le Windows an spás a thógáil ar ais.
 problem-declined = { $platform ->
     [linux] Teastaíonn do chead ó Meet Luft chun obair ar an tiomántán. Cuir isteach do phasfhocal nuair a iarrtar é.
@@ -46,7 +44,7 @@ problem-declined = { $platform ->
 }
 
 hello-intro = { $platform ->
-    [linux] Bain triail as Luft díreach as seo, gan chipín USB. Má thaitníonn sé leat, is féidir le Luft áit an chórais seo a ghlacadh agus do chomhaid a choinneáil.
+    [linux] Bain triail as Luft díreach as seo, gan chipín USB.
    *[windows] Is féidir le Luft a bheith díreach taobh le Windows. Bain triail as ar dtús gan aon rud a shuiteáil, agus tabhair do chuid rudaí leat nuair atá tú réidh.
 }
 hello-check = { $platform ->
@@ -140,12 +138,9 @@ linux-ready-description = Roghnaigh conas ba mhaith leat bualadh leis. Leanfaidh
 linux-ready-this-system = an córas seo
 linux-ready-update-description = Tá leagan níos nuaí amuigh. Glacann sé áit an leagain a choinníonn Meet Luft agus coinníonn sé na logaí ó na trialacha.
 linux-ready-try-description = Atosaigh isteach i Luft gan aon rud a athrú. Tosóidh { $system } mar is gnách an chéad uair eile.
-linux-ready-replace-title = Ionadaigh { $system }
-linux-ready-replace-description = Glacann Luft a áit agus coinníonn sé do chomhaid, do chuntas, líonraí Wi-Fi agus tiomántáin eile. Fanann an seanchóras go dtí go mbainfidh tú é.
 linux-ready-install-description = Atosaigh isteach sa suiteálaí chun Luft a chur ar thiomántán eile nó i spás saor.
 linux-ready-remove = Bain Luft den ríomhaire seo
 linux-ready-restart-try = Sábháil aon rud a bhfuil tú ag obair air ar dtús. Osclóidh Luft i gceann nóiméid nó mar sin, agus tabharfaidh an chéad atosú eile ar ais chuig { $system } thú.
-linux-ready-restart-replace = Sábháil aon rud a bhfuil tú ag obair air ar dtús. Osclóidh an suiteálaí agus { $system } roghnaithe le hionadú, agus taispeánfaidh sé a bhfanfaidh sula n-athrófar aon rud.
 linux-ready-remove-title = Bain Luft den ríomhaire seo?
 linux-ready-remove-description = Scriosann Meet Luft comhaid Luft, a chomhaid tosaithe agus a iontráil tosaithe. Fanann gach rud eile mar atá.
 
@@ -155,47 +150,17 @@ luft-checking = Ag scrúdú tiomántán Luft
 luft-description-beside = Tá Luft suiteáilte taobh le Windows ar an ríomhaire seo.
 luft-description-drive = Tá Luft suiteáilte ar { $drive }.
 luft-bar-used = { $size }, { $used } in úsáid
-luft-resize-title = Athraigh an méid spáis atá ag Luft
-luft-resize-description = Tabhair níos mó de spás Windows do Luft, nó tabhair cuid de ar ais do Windows.
-luft-resize-passphrase = Ní osclaítear tiomántán Luft ach le frása faire, agus ní féidir le Luft é a chlóscríobh dó féin agus é ag bogadh.
-luft-resize-start-first = Tosaigh Luft uair amháin, ionas gur féidir leis a insint do Meet Luft cé chomh lán atá sé, agus ansin fill ar ais.
-luft-resize-apart = Tá deighilt eile idir Windows agus Luft, mar sin ní féidir leo a spás a roinnt.
-luft-pending-grow = Fásfaidh Luft an chéad uair eile a thosóidh sé
-luft-pending-grow-description = Atosaigh isteach i Luft agus fág ar siúl é ar feadh cúpla nóiméad fad a bhogann sé isteach sa spás nua. Is féidir leat é a úsáid idir an dá linn.
-luft-pending-shrink = Déanfaidh Luft spás an chéad uair eile a thosóidh sé
-luft-pending-shrink-description = Atosaigh isteach i Luft agus fág ar siúl é ar feadh cúpla nóiméad fad a bhogann sé a chomhaid. Ansin oscail Meet Luft i Windows arís chun an spás a thabhairt do Windows.
-luft-pending-trim = Laghdóidh Luft an chéad uair eile a thosóidh sé
-luft-pending-trim-description = Atosaigh isteach i Luft, agus déanfaidh sé é féin níos lú taobh istigh de nóiméad nó mar sin.
 luft-windows-free-title = Tabhair an spás saor do Windows
 luft-windows-free-description = Níl aon rud ag úsáid { $size } díreach i ndiaidh Windows. Is féidir le Windows é a thógáil ar ais.
 luft-leftovers-title = Glan suas i ndiaidh triail a bhaint as Luft
 luft-leftovers-description = Tá na deighiltí a rinne Meet Luft chun Luft a thosú anseo fós. Níl siad ag teastáil ó Luft níos mó.
 luft-start = Atosaigh isteach i Luft
-luft-cancel = Cealaigh an t-athrú
 luft-restart = Sábháil aon rud a bhfuil tú ag obair air ar dtús. Tosóidh Luft i gceann nóiméid nó mar sin, agus tabharfaidh an chéad atosú eile ar ais chuig Windows thú.
-luft-restart-pending = Sábháil aon rud a bhfuil tú ag obair air ar dtús. Tosóidh Luft i gceann nóiméid nó mar sin agus bogfaidh sé a chomhaid as a stuaim féin, rud a thógann cúpla nóiméad. Is féidir leat é a úsáid idir an dá linn.
 luft-remove = Bain Luft den ríomhaire seo
 luft-remove-title = Bain Luft den ríomhaire seo?
 luft-remove-description = Scriosfar Luft agus gach rud atá ann, { $size } ar fad, agus gheobhaidh Windows an spás ar ais. Tosóidh an ríomhaire Windows mar a rinne sé roimhe. Ní féidir é seo a chealú.
 luft-remove-drive-description = Scriosfar Luft agus gach rud atá ann ó { $drive }, { $size } ar fad. Tosóidh an ríomhaire Windows mar a rinne sé roimhe. Ní féidir é seo a chealú.
 luft-remove-confirm = Bain Luft
-
-resize-title = Cé mhéad spáis do Luft?
-resize-description = Tarraing chun an tiomántán a roinnt idir Windows agus Luft. Déanfaidh Luft an t-athrú é féin an chéad uair eile a thosóidh sé.
-resize-measuring = Tá Windows ag oibriú amach cé mhéad spáis is féidir leis a thabhairt uaidh. Ar thiomántán mór, d’fhéadfadh sé seo cúpla nóiméad a thógáil.
-resize-full = Tá Luft rólán le bogadh, agus ní féidir le Windows go leor spáis a thabhairt dó. Déan spás i Luft nó i Windows ar dtús.
-resize-drive-description = Tarraing chun a roghnú cé mhéad de { $drive } a thógfaidh Luft. Déanfaidh Luft an t-athrú é féin an chéad uair eile a thosóidh sé.
-resize-drive-free = { $size } saor ar { $drive }
-resize-used = Tógann comhaid Luft { $size }.
-resize-least = Athraigh é { $size } ar a laghad.
-resize-apply = Athraigh é
-resize-grow-title = Tabhair { $size } eile do Luft?
-resize-grow-description = Déanann Windows é féin níos lú láithreach. Bogfaidh Luft isteach sa spás nua an chéad uair eile a thosóidh sé, rud a thógann cúpla nóiméad. Coinnigh an ríomhaire ceangailte leis an bpríomhlíonra.
-resize-grow-drive-description = Tógfaidh Luft an spás saor ar { $drive } an chéad uair eile a thosóidh sé, rud nach dtógann ach nóiméad.
-resize-trim-title = Déan Luft { $size } níos lú?
-resize-trim-description = Déanfaidh Luft é féin níos lú an chéad uair eile a thosóidh sé, agus fanfaidh an spás saor ar { $drive }.
-resize-shrink-title = Tabhair { $size } ar ais do Windows?
-resize-shrink-description = Bogfaidh Luft a chomhaid an chéad uair eile a thosóidh sé, rud a thógann cúpla nóiméad. Ansin oscail Meet Luft arís, agus tógfaidh Windows an spás ar ais. Coinnigh an ríomhaire ceangailte leis an bpríomhlíonra.
 
 box-title = Tabhair do chuid rudaí leat
 box-description = Roghnaigh cad a thabharfaidh tú leat. Díphacálann Luft é i do chuntas nua nuair a bheidh sé suiteáilte, agus ní bhaintear aon rud as Windows.

@@ -1,8 +1,8 @@
 use crate::L10N;
-use luft_disks::moving::layout::{self, ROOT_TYPE, Span};
 use luft_i18n::t;
+use luft_partitions::{Planned, ROOT_NAME, ROOT_TYPE, STATE_TYPE, Span};
 
-pub use luft_disks::moving::layout::{ESP_TYPE, Startup, XBOOTLDR_TYPE};
+pub use luft_partitions::{ESP_TYPE, Startup, XBOOTLDR_TYPE};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Role {
@@ -25,7 +25,7 @@ impl Role {
             Self::Esp => ESP_TYPE,
             Self::Xbootldr => XBOOTLDR_TYPE,
             Self::Root => ROOT_TYPE,
-            Self::State => luft_meet::resize::STATE_TYPE,
+            Self::State => STATE_TYPE,
         }
     }
 
@@ -50,13 +50,13 @@ impl Role {
         match self {
             Self::Esp => "EFI system partition",
             Self::Xbootldr => "Luft startup",
-            Self::Root => "Luft",
+            Self::Root => ROOT_NAME,
             Self::State => "Luft data",
         }
     }
 }
 
-fn parts(planned: layout::Planned) -> Vec<Part> {
+fn parts(planned: Planned) -> Vec<Part> {
     [
         (Role::Esp, planned.esp),
         (Role::Xbootldr, planned.startup),
@@ -74,11 +74,14 @@ fn parts(planned: layout::Planned) -> Vec<Part> {
 }
 
 pub fn whole_drive(size: u64) -> Vec<Part> {
-    parts(layout::within(layout::whole_drive(size), Startup::NewEsp))
+    parts(luft_partitions::within(
+        luft_partitions::whole_drive(size),
+        Startup::NewEsp,
+    ))
 }
 
 pub fn within(offset: u64, size: u64, startup: Startup) -> Vec<Part> {
-    parts(layout::within(Span { offset, size }, startup))
+    parts(luft_partitions::within(Span { offset, size }, startup))
 }
 
 pub fn separate(parts: &[Part]) -> anyhow::Result<Vec<Part>> {

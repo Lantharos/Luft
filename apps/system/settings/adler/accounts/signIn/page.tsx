@@ -39,8 +39,7 @@ export function SignIn({ visible }: Navigation) {
           return (
             state &&
             people &&
-            disk?.encrypted &&
-            disk.privateHomes && <Homes disk={disk} required={state.needsRecovery} users={people} />
+            disk?.encrypted && <Homes disk={disk} required={state.needsRecovery} users={people} />
           );
         })}
     </Sections>

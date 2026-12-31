@@ -73,7 +73,7 @@ Run it on Luft itself, from a clone of this repository; Luft already has the Git
 
 The build stays across restarts. It's kept on the encrypted storage, so it goes over `/usr` at the first sign-in after a start: the login screen and the services that run before it are the signed image's until then. When Luft updates, the next sign-in takes it off and says so, since a build made for the previous version would hide the update's own files; run `apply` again to put it back on the new version. It goes over [system packages](/system/system-packages/) the same way, and both stay merged.
 
-Some things only change with a new image: SELinux policy, Fedora packages the build needs that the image doesn't have, files in `/etc`, and whatever runs before the disk is unlocked, such as Sushi and SushiBoot. `apply` refuses builds that need libraries or typelibs the installed image lacks, and names the files in `/etc` that differ.
+Some things only change with a new image: SELinux policy, Fedora packages the build needs that the image doesn't have, files in `/etc`, and whatever runs before someone signs in, such as Sushi and SushiBoot. `apply` refuses builds that need libraries or typelibs the installed image lacks, and names the files in `/etc` that differ.
 
 ## The image
 

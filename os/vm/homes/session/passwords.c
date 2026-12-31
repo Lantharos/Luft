@@ -70,6 +70,8 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "resume")) {
         check("sudo", false, false);
         check("luft-unlock-screen", true, true);
+        sleep(30);
+        check("luft-unlock-screen", true, false);
         puts("Password failures survived restart");
         return 0;
     }

@@ -44,7 +44,7 @@ Most settings, like the style or the taskbar, are yours to change, so luft chang
 
 When a set of changes includes one of those, Luft shows the whole set on the screen in one window: every setting, what it is now and what it becomes, the warning Settings would show, and the program that asked. Nothing changes until you choose **Change**, and an administrator's password follows. **Don't change** leaves everything as it was. The window only appears while the screen is unlocked, one at a time, and only for the real `luft` that comes with Luft, so no other program can show it, fake it or change what it lists after you've seen it.
 
-Some things stay in Settings, where it can explain them properly: online accounts, the login screen and automatic login, remote login, encryption and the recovery key, Luft Keyring, the firewall and running an extension from its folder. luft says where to find them.
+Some things stay in Settings, where it can explain them properly: online accounts, the login screen, remote login, encryption and recovery keys, Luft Keyring, the firewall and running an extension from its folder. luft says where to find them.
 
 ### Putting changes back
 
@@ -63,7 +63,7 @@ Some things stay in Settings, where it can explain them properly: online account
 
 ## Agent skills
 
-`luft skills list` shows the skills installed in `/usr/share/luft/skills`. Use `luft skills enable tandem` to link the visual testing guide into `~/.agents/skills` for agents that read that folder. `luft skills disable tandem` removes the link. These commands only change which instructions the agent can discover.
+`luft skills list` shows the skills installed in `/usr/share/luft/skills`. `luft skills enable tandem` makes the visual testing guide available to your agents, and `luft skills disable tandem` takes it away again. It links the guide into `~/.agents/skills`, which Codex, Antigravity and many others read, `~/.claude/skills` for Claude and `~/.gemini/config/skills` for the Antigravity IDE. An agent's own skill with the same name is never replaced. These commands only change which instructions an agent can discover.
 
 The other guides are `luft` for system settings and diagnostics, `luft-development` for working on the OS and `luft-design` for desktop interfaces. To give an agent visual tools, configure [Tandem](/inside/desktop/kestrel/#tandem) as a separate MCP server.
 

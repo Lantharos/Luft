@@ -297,7 +297,6 @@ export type AccountState = {
 export type AccountsPolicy = {
 	add: boolean,
 	administrators: boolean,
-	"automatic-sign-in": boolean,
 };
 
 export type Action = "install" | "remove" | "update";
@@ -518,7 +517,6 @@ export type Download = {
 };
 
 export type EncryptionPolicy = {
-	required: boolean,
 	"recovery-key-required": boolean,
 	"trusted-startup-required": boolean,
 };

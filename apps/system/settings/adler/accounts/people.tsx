@@ -86,7 +86,7 @@ export function Others({ manage }: { manage: boolean }) {
     const { me, others } = people;
     const state = manage && me.administrator ? security() : undefined;
     const disk = state?.trust?.disk;
-    const admin = state && disk?.privateHomes && disk.encrypted ? administration(disk, state.needsRecovery) : undefined;
+    const admin = state && disk?.encrypted ? administration(disk, state.needsRecovery) : undefined;
     const listed = others.length > 0 || !!admin?.kept.length;
     if (!listed && !admin?.add) return null;
     return (

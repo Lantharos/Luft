@@ -1,5 +1,5 @@
 [Unit]
-Description=Install Luft next to a Windows-like drive with a kept old system
+Description=Install Luft on a drive with Windows and Fedora on it
 After=dbus.service local-fs.target
 ConditionPathExists=/dev/disk/by-label/luft-source
 

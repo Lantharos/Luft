@@ -39,10 +39,6 @@ check-space-erase-drive = Hi ha espai per a Luft a { $drive }, un cop esborrat a
 check-space-short = No hi ha prou espai lliure
 check-space-short-windows = Luft necessita uns { $needed } GB que Windows pugui cedir. Allibereu { $missing } GB a Windows, per exemple amb la Neteja de disc, i torneu a comprovar.
 check-space-short-linux = Luft necessita uns { $needed } GB per iniciar-se. Allibereu { $missing } GB i torneu a comprovar.
-check-system-replaceable = Luft en pot ocupar el lloc i conservar els vostres fitxers, el compte i la configuració.
-check-system-single = Els vostres fitxers comparteixen partició amb el sistema, així que encara no es pot substituir conservant-los. Sí que es pot provar i instal·lar Luft.
-check-system-encrypted = Està xifrat, així que encara no es pot substituir conservant els vostres fitxers.
-check-system-unknown = El seu disc està organitzat d’una manera que Luft encara no pot substituir conservant els vostres fitxers.
 check-encryption-off = Windows no està xifrat
 check-encryption-off-detail = Instal·la Luft pot llegir-ne la configuració i els vostres dispositius Bluetooth.
 check-encryption-on = Windows està xifrat amb BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = No es pot iniciar des de { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft ja no és en aquest ordinador
-luft-not-resizable = Ara mateix no es pot canviar la mida de Luft des de Windows
-luft-size-not-allowed = Luft no pot tenir aquesta mida
-luft-space-promised = Aquest espai està reservat per a Luft. Primer cancel·leu el canvi.
 luft-no-start-entry = No s’ha trobat l’entrada d’arrencada de Luft
 
 ## Errors while getting Luft

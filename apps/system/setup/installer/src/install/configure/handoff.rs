@@ -10,17 +10,6 @@ use crate::system::greetd;
 
 const MARKER: &str = "lib/installer/first-boot";
 
-pub fn prepare(deployment: &Deployment, user: &str) -> Result<()> {
-    sign_in(deployment, user)?;
-    first_boot(deployment, user)
-}
-
-pub fn sign_in(deployment: &Deployment, user: &str) -> Result<()> {
-    let initial_session = deployment.var(greetd::INITIAL_SESSION);
-    greetd::sign_in_at_start(&initial_session, user)?;
-    deployment.relabel(&[folder_of(initial_session)])
-}
-
 pub fn first_boot(deployment: &Deployment, user: &str) -> Result<()> {
     let marker = deployment.var(MARKER);
     write(&marker, &format!("{user}\n"))?;

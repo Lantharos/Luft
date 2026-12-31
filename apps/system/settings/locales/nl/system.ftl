@@ -99,9 +99,6 @@ settings-login-signing-in = Aanmelden
 settings-login-session = Standaardsessie
 settings-login-session-description = Gebruikt tenzij iemand een andere kiest
 settings-login-session-automatic = Automatisch
-settings-login-automatic = Automatisch aanmelden
-settings-login-automatic-description = Meldt bij het opstarten aan zonder wachtwoord
-settings-login-automatic-off = Uit
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Geheugen
 settings-about-storage = Opslag
 settings-about-manage-drives = Schijven beheren
 settings-about-mount-internal = Interne schijven koppelen als je je aanmeldt
-settings-about-old-system = Bewaard toen Luft het verving · { $size }
 settings-about-other-system = Verwijder het om de { $size } aan Luft te geven
 settings-about-remove = Verwijderen
 settings-about-software = Software

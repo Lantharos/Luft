@@ -12,7 +12,7 @@ next_certificate="$8"
 shipped="$system/usr/lib/luft/pcr-keys"
 kernel="$(ls "$system/usr/lib/modules")"
 work="$(mktemp -d)"
-rescue_drops=(quiet rhgb loglevel systemd.show_status sushi)
+rescue_drops=(quiet rhgb loglevel systemd.show_status sushi vt.global_cursor_default)
 unused_modules=(qemu lunmask i18n)
 unused_drivers=(
   nouveau nova_core
@@ -79,7 +79,7 @@ dracut --quiet --force --no-hostonly --include "$work/accounts" /etc \
   --kver "$kernel" "$work/$kernel/initramfs.img"
 startup_image --output="$work/unsigned.efi"
 main="$(command_line "$work/unsigned.efi")"
-rescue="$(without "$main") systemd.unit=rescue.target systemd.setenv=SYSTEMD_SULOGIN_FORCE=1"
+rescue="$(without "$main") systemd.unit=sushi-rescue.target"
 ukify build --profile=$'ID=rescue\nTITLE=Rescue' --cmdline="$rescue" --output="$work/rescue.efi"
 mkdir -p "$out"
 signers="$(policy_signers)"

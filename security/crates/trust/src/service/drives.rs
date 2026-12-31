@@ -197,7 +197,7 @@ async fn announce(drives: &InterfaceRef<Drives>) {
         .await;
 }
 
-pub(super) async fn follow_battery(
+async fn follow_battery(
     connection: Connection,
     on_battery: Arc<AtomicBool>,
     plugged_in: Arc<Notify>,
@@ -205,18 +205,12 @@ pub(super) async fn follow_battery(
     luft_dbus::power::watch_on_battery(&connection, on_battery, plugged_in).await;
 }
 
-pub(super) async fn wait_for_power(
-    on_battery: &AtomicBool,
-    plugged_in: &Notify,
-    stop: Option<&AtomicBool>,
-) {
+async fn wait_for_power(on_battery: &AtomicBool, plugged_in: &Notify, stop: &AtomicBool) {
     loop {
         let notified = plugged_in.notified();
         tokio::pin!(notified);
         notified.as_mut().enable();
-        if !on_battery.load(Ordering::Relaxed)
-            || stop.is_some_and(|flag| flag.load(Ordering::Relaxed))
-        {
+        if !on_battery.load(Ordering::Relaxed) || stop.load(Ordering::Relaxed) {
             return;
         }
         notified.await;
@@ -265,7 +259,7 @@ fn start_worker(drives: InterfaceRef<Drives>, record: Record) {
                 Ok(Ok((false, record)))
                     if !stop.load(Ordering::Relaxed) && on_battery.load(Ordering::Relaxed) =>
                 {
-                    wait_for_power(&on_battery, &wake, Some(&stop)).await;
+                    wait_for_power(&on_battery, &wake, &stop).await;
                     if !stop.load(Ordering::Relaxed) {
                         next = Some(record);
                     }

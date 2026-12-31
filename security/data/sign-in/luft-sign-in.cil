@@ -18,14 +18,12 @@
 
 (filecon "/run/luft-sign-in" dir (system_u object_r luft_sign_in_runtime_t ((s0) (s0))))
 (filecon "/run/luft-sign-in/verify" socket (system_u object_r luft_sign_in_runtime_t ((s0) (s0))))
-(filecon "/run/luft-sign-in/migration" dir (system_u object_r luft_sign_in_storage_t ((s0) (s0))))
-(filecon "/run/luft-sign-in/(storage|migration/prepare)" socket (system_u object_r luft_sign_in_storage_t ((s0) (s0))))
+(filecon "/run/luft-sign-in/storage" socket (system_u object_r luft_sign_in_storage_t ((s0) (s0))))
 (filecon "/run/trustd/leases" dir (system_u object_r luft_sign_in_lease_t ((s0) (s0))))
 (filecon "/run/trustd/leases/.*" file (system_u object_r luft_sign_in_lease_t ((s0) (s0))))
 
 (allow xdm_t luft_sign_in_runtime_t (dir (getattr search)))
 (allow xdm_t luft_sign_in_runtime_t (sock_file (getattr write)))
-(allow xdm_t luft_sign_in_storage_t (dir (getattr search)))
 (allow xdm_t luft_sign_in_storage_t (sock_file (getattr write)))
 (allow xdm_t luft_sign_in_lease_t (dir (getattr setattr search open read write add_name remove_name create)))
 (allow xdm_t luft_sign_in_lease_t (file (getattr setattr open read write create lock unlink)))
@@ -44,7 +42,6 @@
 (allow policykit_auth_t var_run_t (file (getattr)))
 (allow init_t luft_sign_in_runtime_t (dir (getattr setattr search open read write add_name remove_name create rmdir relabelfrom relabelto)))
 (allow init_t luft_sign_in_runtime_t (sock_file (getattr setattr create unlink write relabelfrom relabelto)))
-(allow init_t luft_sign_in_storage_t (dir (getattr setattr search open read write add_name remove_name create rmdir relabelfrom relabelto)))
 (allow init_t luft_sign_in_storage_t (sock_file (getattr setattr create unlink write relabelfrom relabelto)))
 (allow init_t luft_sign_in_lease_t (dir (getattr setattr search open read write add_name remove_name create rmdir relabelfrom relabelto)))
 (allow init_t luft_sign_in_lease_t (file (getattr setattr open read write create unlink relabelfrom relabelto)))

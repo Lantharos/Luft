@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use luft_i18n::t;
 
-use super::encryption::Opened;
 use super::layout::Role;
 use super::partition::Created;
 use crate::L10N;
@@ -13,8 +12,7 @@ pub struct Mounted {
     root: PathBuf,
     pub root_uuid: String,
     pub esp: String,
-    encrypted: Option<Opened>,
-    pub state: Option<String>,
+    pub state: String,
 }
 
 fn find(parts: &[Created], role: Role) -> Option<&Created> {
@@ -23,14 +21,10 @@ fn find(parts: &[Created], role: Role) -> Option<&Created> {
 
 const ROOT_OPTIONS: &str = "compress=zstd:1,noatime";
 
-fn mount_root(device: &str, options: &str, at: &Path) -> Result<()> {
+fn mount_root(device: &str, at: &Path) -> Result<()> {
     std::fs::create_dir_all(at)?;
-    let options = match options {
-        "" => ROOT_OPTIONS.to_owned(),
-        options => format!("{options},{ROOT_OPTIONS}"),
-    };
     Tool::new("mount")
-        .args(["-o", &options])
+        .args(["-o", ROOT_OPTIONS])
         .arg(device)
         .arg(at)
         .run()
@@ -72,46 +66,19 @@ impl Mounted {
         skipped_esps: &[&str],
     ) -> Result<Self> {
         let system = find(parts, Role::Root).with_context(|| t!(L10N, "installer-no-root"))?;
+        let state = find(parts, Role::State).with_context(|| t!(L10N, "installer-no-data"))?;
         let esp = first_esp(drive_device, skipped_esps)?;
-        let mut mounted = Self::open(&system.device, "", root, &system.uuid, esp)?;
-        mounted.state = find(parts, Role::State).map(|part| part.device.clone());
-        Ok(mounted)
-    }
-
-    pub fn open_encrypted(opened: Opened, root: &Path, esp: String) -> Result<Self> {
-        mount_root(&opened.device, "", root)?;
+        mount_root(&system.device, root)?;
         Ok(Self {
             root: root.to_owned(),
-            root_uuid: opened.uuid.clone(),
+            root_uuid: system.uuid.clone(),
             esp,
-            state: None,
-            encrypted: Some(opened),
-        })
-    }
-
-    pub fn open(
-        device: &str,
-        options: &str,
-        root: &Path,
-        root_uuid: &str,
-        esp: String,
-    ) -> Result<Self> {
-        mount_root(device, options, root)?;
-        Ok(Self {
-            root: root.to_owned(),
-            root_uuid: root_uuid.to_owned(),
-            esp,
-            state: None,
-            encrypted: None,
+            state: state.device.clone(),
         })
     }
 
     pub fn root(&self) -> &Path {
         &self.root
-    }
-
-    pub fn encrypted(&self) -> Option<&Opened> {
-        self.encrypted.as_ref()
     }
 
     pub fn finish(self) {

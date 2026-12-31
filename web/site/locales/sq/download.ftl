@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB ose më shumë, nëse përdor një të tillë
 
 download-usb-heading = Me një memorie USB
 download-usb-write = Shkruaje ISO-n me Meet Luft, Fedora Media Writer, balenaEtcher ose Rufus në modalitetin DD. Funksionon edhe një memorie Ventoy: thjesht kopjo ISO-n në të.
-download-usb-start = Nise kompjuterin nga memoria përmes menysë së nisjes, zakonisht F12, F11 ose Esc ndërsa shfaqet logoja. Hapet Instalo Luft, që mund ta vendosë Luft pranë Windows, në një disk të tërë, në vend të një Linux-i tjetër, ose thjesht të ta lërë ta provosh.
+download-usb-start = Nise kompjuterin nga memoria përmes menysë së nisjes, zakonisht F12, F11 ose Esc ndërsa shfaqet logoja. Hapet Instalo Luft, që mund ta vendosë Luft pranë Windows, në një disk të tërë, ose thjesht të ta lërë ta provosh.
 download-usb-check = Për të kontrolluar një shkarkim, mbaje skedarin e shumës së kontrollit pranë tij dhe ekzekuto <code>sha256sum -c</code> me skedarin e shumës në Linux, ose krahasoje me <code>Get-FileHash</code> në Windows.

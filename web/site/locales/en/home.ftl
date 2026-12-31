@@ -91,7 +91,7 @@ home-meet-download-text = A small app for Windows and Linux. It checks your comp
 home-meet-room = It makes room
 home-meet-room-text = On Windows it shrinks Windows with Windows’ own tools, so BitLocker is fine. On Linux it keeps Luft in a folder. Nothing else changes.
 home-meet-restart = Restart into Luft
-home-meet-restart-text = Try it for as long as you like, then install it next to Windows, or in place of your old Linux with your files kept. The next restart goes back to what you had.
+home-meet-restart-text = Try it for as long as you like, then install it next to Windows. The next restart goes back to what you had.
 # Keep the <a href="{ $iso }"> and </a> around the words that link to the ISO download.
 home-meet-usb = Prefer a USB stick? Meet Luft makes one too, or <a href="{ $iso }">write the ISO yourself</a>.
 home-meet-shot = Meet Luft, ready to try Luft, bring your things along or install it

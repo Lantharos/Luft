@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <KeyListEntries schema="org.gnome.desktop.wm.keybindings"
                 group="windows"
-                name="Windows"
-                wm_name="GNOME Shell"
-                package="gnome-shell">
+                name="Windows">
 
 	<KeyListEntry name="switch-applications"
                       description="Switch applications"/>

@@ -14,7 +14,6 @@
 	import Network from '#lib/steps/live/network/Network.svelte';
 	import Organization from '#lib/steps/live/Organization.svelte';
 	import Owner from '#lib/steps/live/Owner.svelte';
-	import Protect from '#lib/steps/live/Protect.svelte';
 	import Region from '#lib/steps/live/Region.svelte';
 	import Welcome from '#lib/steps/owner/Welcome.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';
@@ -34,7 +33,6 @@
 		finishing: Finishing,
 		'network-type': NetworkType,
 		'secure-boot': SecureBoot,
-		protect: Protect,
 		fingerprint: Fingerprint,
 		ready: Ready,
 		'handed-over': HandedOver

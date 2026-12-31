@@ -37,5 +37,5 @@ download-needs-usb-value = Cel puțin 4 GB, dacă folosiți unul
 
 download-usb-heading = Cu un stick USB
 download-usb-write = Scrieți imaginea ISO cu Meet Luft, Fedora Media Writer, balenaEtcher sau Rufus în modul DD. Merge și un stick Ventoy: copiați imaginea ISO pe el.
-download-usb-start = Porniți computerul de pe stick din meniul de pornire, de obicei cu F12, F11 sau Esc cât timp apare logoul. Se deschide Instalează Luft, care poate pune Luft lângă Windows, pe o unitate întreagă, în locul altui Linux sau vă lasă doar să îl încercați.
+download-usb-start = Porniți computerul de pe stick din meniul de pornire, de obicei cu F12, F11 sau Esc cât timp apare logoul. Se deschide Instalează Luft, care poate pune Luft lângă Windows, pe o unitate întreagă sau vă lasă doar să îl încercați.
 download-usb-check = Pentru a verifica o descărcare, păstrați fișierul cu suma de control lângă ea și rulați <code>sha256sum -c</code> cu acel fișier în Linux sau comparați-o cu <code>Get-FileHash</code> în Windows.

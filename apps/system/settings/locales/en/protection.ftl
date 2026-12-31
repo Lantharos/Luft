@@ -5,14 +5,12 @@
 # phrase for it rather than "TPM", unless "TPM" is what people in your language commonly say.
 # "Secure Boot" is the firmware feature's product name and normally stays untranslated.
 # "recovery key" is the long code that unlocks an encrypted drive when nothing else can. Use one consistent term.
-# "PIN" is a numeric code typed at startup, before the drive unlocks. Keep it as short as the usual term for a bank card PIN.
-# "passphrase" is a typed password that unlocks the drive at startup; keep it distinct from the account "password".
+# "PIN" is a short code asked for after a fingerprint, to unlock saved passwords and keys. Use the usual term for a bank card PIN.
 # "keyring" is where saved passwords and keys are kept.
 
 ## Shared buttons
 
 settings-protection-cancel = Cancel
-settings-protection-continue = Continue
 settings-protection-close = Close
 # Button that restarts the computer
 settings-protection-restart = Restart
@@ -98,9 +96,8 @@ settings-security-protections = Protections
 settings-security-protected = Your device is protected
 settings-security-could-be-safer = Your device could be safer
 settings-security-not-encrypted-description = Anyone who takes the drive out can read your files.
-settings-security-starts-differently-description = If you changed how it starts, confirm it.
-settings-security-needed-recovery-key = Your drive needed its recovery key
-settings-security-needed-recovery-key-description = Link the security chip again so it unlocks by itself.
+# $action is the button “Trust this startup”, $page the page it’s on, “Device encryption”
+settings-security-starts-differently-description = If you changed its Secure Boot settings, an administrator can choose “{ $action }” in { $page }.
 # "Updates" is the name of another Settings page
 settings-security-firmware-ready-description = Firmware updates for your hardware are ready in Updates.
 settings-security-encrypted-secure-boot = Encrypted, with Secure Boot on
@@ -158,7 +155,7 @@ settings-secure-boot-none-title = Set up Secure Boot for Luft
 settings-secure-boot-next-title = Add Luft’s new Secure Boot key
 settings-secure-boot-none-description = Takes one restart and a code
 settings-secure-boot-gave-up-description = It wasn’t finished. Try again whenever you’re ready
-settings-secure-boot-without-key = Until it’s set up, updates may ask for the drive’s recovery key.
+settings-secure-boot-without-key = Until it’s set up, Luft starts without its boot menu, and signing in needs your recovery key.
 settings-secure-boot-without-key-unencrypted = Until it’s set up, Luft starts without its boot menu.
 settings-secure-boot-steps = On the blue screen
 settings-secure-boot-steps-description = Use the arrow keys and Enter there.
@@ -166,7 +163,9 @@ settings-secure-boot-code-hidden = You need the code on the blue screen.
 # Button that shows the eight-digit code for the blue screen
 settings-secure-boot-show-code = Show code
 settings-secure-boot-code-hint = Type all eight digits, without a space.
-settings-secure-boot-missed-note = If you miss it, the drive may ask for its recovery key once. You can try again.
+settings-secure-boot-missed-note = If you miss it, Luft still starts. The code stays the same, so you can try again.
+# Shown instead when trusted startup is on
+settings-secure-boot-missed-note-trusted = If you miss it, Luft still starts, but signing in may ask for your recovery key once. The code stays the same, so you can try again.
 
 ## Security: steps on the blue startup screen
 # The blue screen (MokManager) is always in English. Its words are passed in as $screen, $option, $question, $yes,
@@ -259,41 +258,7 @@ settings-usb-forget-device = Forget { $device }
 settings-encryption-pending = Policy requirements unmet
 settings-encryption = Device encryption
 settings-encryption-not-encrypted = Off
-settings-encryption-not-encrypted-reinstall = Off. Only installing Luft again can turn it on
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Turn on
-settings-encryption-after-restart = Starts encrypting when you restart
-settings-encryption-encrypting = Encrypting, { $percent } done
-settings-encryption-encrypting-paused = Paused at { $percent } until it’s plugged in
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Don’t encrypt
-settings-encryption-turn-on-title = Encrypt this computer
-settings-encryption-turn-on-blocked = This computer can’t be encrypted right now
-settings-encryption-turn-on-description = Your files stay where they are.
-settings-encryption-check-in-place = Luft can encrypt its partition where it is.
-settings-encryption-check-not-in-place = Luft’s partition can’t be encrypted where it is. Install Luft again to encrypt it.
-settings-encryption-check-plugged-in = The computer is plugged in.
-settings-encryption-check-on-battery = Plug the computer in first.
-settings-encryption-save-key-title = Save the recovery key
-settings-encryption-save-key-description = Keep it somewhere other than this computer.
-settings-encryption-unlock-title = How it unlocks
-settings-encryption-unlock-chip = Unlocks by itself when the computer starts.
-settings-encryption-unlock-passphrase = Typed each time the computer starts.
-settings-encryption-ready-title = Ready to encrypt
-settings-encryption-summary-room = Starts when you restart.
-settings-encryption-summary-background = Keeps going while you use the computer. Leave it plugged in.
-settings-encryption-summary-chip = Restarting in the meantime doesn’t ask for anything.
-settings-encryption-summary-recovery-key = Restarting in the meantime asks for the recovery key.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Encrypt
-settings-encryption-making-room = Making room
-settings-encryption-unlocks-chip-pin = Unlocks with the security chip and your PIN
-settings-encryption-unlocks-chip = Unlocks by itself with the security chip
-settings-encryption-unlocks-without-secure-boot = May ask for its recovery key until Secure Boot is on
-settings-encryption-unlocks-passphrase = Asks for your passphrase at startup
-# A security key is a USB or NFC hardware key, such as a YubiKey
-settings-encryption-unlocks-security-key = Unlocks with your security key at startup
-settings-encryption-unlocks-recovery-key = Asks for your recovery key at startup
+settings-encryption-starts-differently = This computer starts differently now
 
 ## Device encryption: other drives
 # "Disks" is the name of an app
@@ -309,83 +274,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } encrypted drive unlocks with this computer
    *[other] { $count } encrypted drives unlock with this computer
 }
-
-## Device encryption: unlocking the drive
-
-settings-encryption-starts-differently = This computer starts differently now
-settings-encryption-starts-differently-description = Its Secure Boot settings changed. If that was you, confirm it
-# Button, verb
-settings-encryption-confirm = Confirm
-settings-encryption-asked-recovery-key = Your drive asked for its recovery key
-settings-encryption-relink-description = Link the security chip again so it unlocks by itself
-settings-encryption-relink = Link again
-settings-encryption-chip-unlock = Unlock with the security chip
-settings-encryption-chip-unlock-on = As long as nothing changes how this computer starts
-settings-encryption-chip-unlock-off = So you don’t type a passphrase at startup
-settings-encryption-pin = PIN at startup
-# Button, verb
-settings-encryption-change = Change
-settings-encryption-add-pin-row = Add a PIN at startup
-settings-encryption-add-pin-row-description = Keeps the drive locked even if the computer is taken
-settings-encryption-add-pin = Add PIN
-settings-encryption-new-key-description = Keep it somewhere other than this computer.
-settings-encryption-stop-chip-title = Stop unlocking with the security chip?
-settings-encryption-stop-chip-passphrase = Your computer will ask for your passphrase every time it starts.
-settings-encryption-stop-chip-recovery-key = Your computer will ask for your recovery key every time it starts, so keep it close.
-settings-encryption-stop-chip = Stop unlocking
-settings-encryption-remove-pin-title = Remove your PIN?
-settings-encryption-remove-pin-description = The drive will unlock by itself at startup.
-settings-encryption-remove-pin = Remove PIN
-settings-encryption-unlock-disk-title = Unlock your drive
-settings-encryption-unlock-disk-description = Type your recovery key or startup passphrase.
-settings-encryption-unlock-disk-field = Recovery key or passphrase
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Also ask for a PIN
-settings-encryption-chip-setup-description = You’ll no longer type a passphrase at startup.
-settings-encryption-add-pin-title = Add a PIN
-settings-encryption-add-pin-description = You’ll type it each time the computer starts.
-settings-encryption-change-pin-title = Change your PIN
-settings-encryption-change-pin-description = You’ll type the new PIN each time the computer starts.
-settings-encryption-change-pin = Change PIN
-settings-encryption-relink-title = Link the security chip again
-settings-encryption-relink-pin-description = Type the PIN you’d like to use at startup.
-settings-encryption-ask-pin-step = Adds a step at startup.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = New PIN
-# Placeholder of the PIN field
-settings-encryption-pin-length = { $min } to { $max } digits
-settings-encryption-pin-digits-only = Use digits only
-settings-encryption-pin-too-short = { $min ->
-    [one] Use at least { $min } digit
-   *[other] Use at least { $min } digits
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Use at most { $max } digit
-   *[other] Use at most { $max } digits
-}
-settings-encryption-pins-differ = The PINs don’t match
-# Label of the field where the PIN or passphrase is typed a second time
-settings-encryption-confirm-field = Confirm
-settings-encryption-type-again = Type it again
-
-## Recovery key
-
-settings-recovery-title = Recovery key
-settings-recovery-description = Gets you in if the drive can’t unlock by itself
-# Button, verb
-settings-recovery-show = Show
-# Button, verb
-settings-recovery-replace = Replace
-settings-recovery-older-description = Replace it with 12 words that are easier to type
-settings-recovery-replace-title = Replace your recovery key?
-settings-recovery-replace-description = Your current key stops working.
-settings-recovery-replace-key = Replace key
-settings-recovery-shown-title = Your recovery key
-settings-recovery-shown-description = Keep a copy somewhere other than this computer.
-settings-recovery-fresh-title = Save your new recovery key
-settings-recovery-fresh-description = Your previous key no longer works. Keep this one somewhere safe.
 
 ## Passwords and keys (the keyring)
 
@@ -572,28 +460,12 @@ settings-developer-tools-description = Opens text consoles and allows testing ex
 settings-developer-tools-title = Turn on developer tools?
 settings-developer-tools-warning = Anyone at the computer can reach a console on Ctrl+Alt+F3 and sign in with an account’s password.
 
-## Checking the recovery key
-
-# Button, verb
-settings-recovery-check = Check
-settings-recovery-check-title = Check your recovery key
-settings-recovery-check-description = Type the key from the copy you kept.
-settings-recovery-check-description-stored = Type the key from your copy, or leave it empty to check the one kept here.
-settings-recovery-check-field = Recovery key
-settings-recovery-check-works = This key unlocks your drive.
-settings-recovery-check-works-older = This key works, but 12 words are easier to type. You can replace it.
-settings-recovery-check-fails = This key doesn’t unlock your drive. Check for typing mistakes, or replace it.
-
 ## Turning protections off
 
 settings-usb-turn-off-title = Stop holding back USB devices?
 settings-usb-turn-off-warning = Anything plugged in while the computer is locked then works right away.
 settings-usb-turn-off = Stop holding back
 settings-security-secure-boot-off-description = Turn Secure Boot on in your computer’s firmware settings.
-
-## Unlocking by itself while Secure Boot is off
-
-settings-encryption-chip-needs-secure-boot = Needs Secure Boot, from your computer’s firmware settings
 
 ## Privacy and security page
 

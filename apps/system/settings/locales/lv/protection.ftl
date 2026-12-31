@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Atcelt
-settings-protection-continue = Turpināt
 settings-protection-close = Aizvērt
 settings-protection-restart = Restartēt
 settings-protection-remove = Noņemt
@@ -51,9 +50,6 @@ settings-security-protections = Aizsardzības
 settings-security-protected = Ierīce ir aizsargāta
 settings-security-could-be-safer = Ierīce varētu būt drošāka
 settings-security-not-encrypted-description = Tās disks nav šifrēts, tāpēc ikviens, kas to izņem, var lasīt jūsu failus.
-settings-security-starts-differently-description = Ja mainījāt datora Secure Boot iestatījumus, apstipriniet to, lai disks atkal atbloķētos pats.
-settings-security-needed-recovery-key = Diskam bija nepieciešama atkopšanas atslēga
-settings-security-needed-recovery-key-description = Sasaistiet drošības mikroshēmu vēlreiz, lai disks atbloķētos pats.
 settings-security-firmware-ready-description = Sadaļā Atjauninājumi ir gatavi aparatūras aparātprogrammatūras atjauninājumi.
 settings-security-encrypted-secure-boot = Disks ir šifrēts, un Secure Boot pārbauda, kā dators startē.
 settings-security-encrypted = Disks ir šifrēts.
@@ -131,45 +127,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Tie šajā datorā nav pieejami:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Ierīces šifrēšana
 settings-encryption-not-encrypted = Izslēgta
-settings-encryption-not-encrypted-reinstall = Izslēgta, un šo datoru var šifrēt tikai, no jauna instalējot Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Ieslēgt
-settings-encryption-after-restart = Šifrēšana sāksies pēc restartēšanas
-settings-encryption-encrypting = Notiek šifrēšana, { $percent } pabeigti
-settings-encryption-encrypting-paused = Šifrēšana pauzēta pie { $percent }, līdz dators tiek pievienots barošanai
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Nešifrēt
-settings-encryption-turn-on-title = Šifrēt šo datoru
-settings-encryption-turn-on-blocked = Šo datoru pašlaik nevar šifrēt
-settings-encryption-turn-on-description = Jūsu faili paliek tur, kur ir.
-settings-encryption-check-in-place = Luft var šifrēt savu nodalījumu tur, kur tas atrodas.
-settings-encryption-check-not-in-place = Luft nodalījumu nevar šifrēt tur, kur tas atrodas. Instalējiet Luft no jauna, lai to šifrētu.
-settings-encryption-check-plugged-in = Dators ir pievienots barošanai.
-settings-encryption-check-on-battery = Pievienojiet datoru barošanai. Šifrēšana ilgst kādu laiku, un tai nevajadzētu pārtrūkt, ja pietrūkst strāvas.
-settings-encryption-save-key-title = Saglabājiet atkopšanas atslēgu
-settings-encryption-save-key-description = Glabājiet to citur, nevis šajā datorā.
-settings-encryption-unlock-title = Kā notiek atbloķēšana
-settings-encryption-unlock-chip = Drošības mikroshēma disku atbloķē pati, kad dators startē, ja vien nekas nemaina tā startēšanas veidu.
-settings-encryption-unlock-passphrase = Izvēlieties paroles frāzi, ko ievadīsiet katru reizi, kad dators startē.
-settings-encryption-ready-title = Gatavs šifrēšanai
-settings-encryption-summary-room = Luft tagad atbrīvo vietu savā nodalījumā, un šifrēšana sāksies pēc restartēšanas.
-settings-encryption-summary-background = Pēc tam šifrēšana notiek fonā, kamēr lietojat datoru. Turiet to pievienotu barošanai. Pārtraukums šifrēšanu tikai pauzē.
-settings-encryption-summary-chip = Līdz tas ir pabeigts, drošības mikroshēma glabā atkopšanas atslēgu, tāpēc restartēšana neko neprasa.
-settings-encryption-summary-recovery-key = Līdz tas ir pabeigts, startējot tiek prasīta atkopšanas atslēga paroles frāzes vietā.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Šifrēt
-settings-encryption-making-room = Tiek atbrīvota vieta
-settings-encryption-unlocks-chip-pin = Atbloķē ar drošības mikroshēmu un jūsu PIN
-settings-encryption-unlocks-chip = Atbloķējas automātiski ar drošības mikroshēmu
-settings-encryption-unlocks-passphrase = Startējot prasa jūsu paroles frāzi
-settings-encryption-unlocks-security-key = Startējot atbloķē ar jūsu drošības atslēgu
-settings-encryption-unlocks-recovery-key = Startējot prasa jūsu atkopšanas atslēgu
+settings-encryption-starts-differently = Šis dators tagad startē citādi
 
 ## Device encryption: other drives
 
@@ -184,78 +146,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } šifrēts disks atbloķējas kopā ar šo datoru
    *[other] { $count } šifrēti diski atbloķējas kopā ar šo datoru
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Šis dators tagad startē citādi
-settings-encryption-starts-differently-description = Tā Secure Boot iestatījumi mainījās, tāpēc disks pieprasīja atkopšanas atslēgu. Ja izmaiņas veicāt jūs, apstipriniet tās, lai disks atkal atbloķētos pats
-settings-encryption-confirm = Apstiprināt
-settings-encryption-asked-recovery-key = Disks pieprasīja atkopšanas atslēgu
-settings-encryption-relink-description = Sasaistiet drošības mikroshēmu vēlreiz, lai disks atbloķētos pats
-settings-encryption-relink = Sasaistīt vēlreiz
-settings-encryption-chip-unlock = Atbloķēt ar drošības mikroshēmu
-settings-encryption-chip-unlock-on = Ja vien nekas nemaina to, kā šis dators startē
-settings-encryption-chip-unlock-off = Lai startējot nebūtu jāievada paroles frāze
-settings-encryption-pin = PIN startējot
-settings-encryption-change = Mainīt
-settings-encryption-add-pin-row = Pievienot PIN startēšanai
-settings-encryption-add-pin-row-description = Disks paliek bloķēts, pat ja dators tiek paņemts
-settings-encryption-add-pin = Pievienot PIN
-settings-encryption-new-key-description = Jūsu diskam vēl nebija atkopšanas atslēgas. Glabājiet šo kaut kur citur, ne šajā datorā.
-settings-encryption-stop-chip-title = Pārtraukt atbloķēšanu ar drošības mikroshēmu?
-settings-encryption-stop-chip-passphrase = Dators prasīs jūsu paroles frāzi katru reizi, kad startēs.
-settings-encryption-stop-chip-recovery-key = Dators prasīs atkopšanas atslēgu katru reizi, kad startēs, tāpēc turiet to pa rokai.
-settings-encryption-stop-chip = Pārtraukt atbloķēšanu
-settings-encryption-remove-pin-title = Noņemt PIN?
-settings-encryption-remove-pin-description = Startējot dators atkal pats atbloķēs disku.
-settings-encryption-remove-pin = Noņemt PIN
-settings-encryption-unlock-disk-title = Atbloķējiet disku
-settings-encryption-unlock-disk-description = Šīm izmaiņām nepieciešama atkopšanas atslēga vai paroles frāze, ko ievadāt, startējot datoru.
-settings-encryption-unlock-disk-field = Atkopšanas atslēga vai paroles frāze
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Prasīt arī PIN
-settings-encryption-chip-setup-description = Datora drošības mikroshēma startēšanas laikā pati atbloķē disku, tāpēc paroles frāze vairs nav jāievada.
-settings-encryption-add-pin-title = Pievienot PIN
-settings-encryption-add-pin-description = To ievadīsiet katru reizi, kad dators startē. Bez tā disks paliek bloķēts, pat ja kāds paņem visu datoru.
-settings-encryption-change-pin-title = Mainīt PIN
-settings-encryption-change-pin-description = Jauno PIN ievadīsiet katru reizi, kad dators startē.
-settings-encryption-change-pin = Mainīt PIN
-settings-encryption-relink-title = Sasaistīt drošības mikroshēmu vēlreiz
-settings-encryption-relink-pin-description = Ievadiet PIN, ko vēlaties izmantot startēšanas laikā.
-settings-encryption-ask-pin-step = Startēšanai tiek pievienots vēl viens solis.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Jaunais PIN
-settings-encryption-pin-length = No { $min } līdz { $max } cipariem
-settings-encryption-pin-digits-only = Izmantojiet tikai ciparus
-settings-encryption-pin-too-short = { $min ->
-    [zero] Izmantojiet vismaz { $min } ciparus
-    [one] Izmantojiet vismaz { $min } ciparu
-   *[other] Izmantojiet vismaz { $min } ciparus
-}
-settings-encryption-pin-too-long = { $max ->
-    [zero] Izmantojiet ne vairāk kā { $max } ciparus
-    [one] Izmantojiet ne vairāk kā { $max } ciparu
-   *[other] Izmantojiet ne vairāk kā { $max } ciparus
-}
-settings-encryption-pins-differ = PIN kodi nesakrīt
-settings-encryption-confirm-field = Apstiprināt
-settings-encryption-type-again = Ievadiet vēlreiz
-
-## Recovery key
-
-settings-recovery-title = Atkopšanas atslēga
-settings-recovery-description = Ļauj piekļūt, ja disks nevar atbloķēties pats
-settings-recovery-show = Rādīt
-settings-recovery-replace = Aizstāt
-settings-recovery-replace-title = Aizstāt atkopšanas atslēgu?
-settings-recovery-replace-description = Pašreizējā atslēga vairs nedarbosies, un jūs saņemsiet jaunu, ko saglabāt.
-settings-recovery-replace-key = Aizstāt atslēgu
-settings-recovery-shown-title = Jūsu atkopšanas atslēga
-settings-recovery-shown-description = Ievadiet to, ja dators startēšanas laikā kādreiz prasa atkopšanas atslēgu. Glabājiet kopiju kaut kur citur, ne šajā datorā.
-settings-recovery-fresh-title = Saglabājiet jauno atkopšanas atslēgu
-settings-recovery-fresh-description = Iepriekšējā atslēga vairs nedarbojas. Glabājiet šo uz papīra vai paroļu pārvaldniekā.
 
 ## Passwords and keys (the keyring)
 

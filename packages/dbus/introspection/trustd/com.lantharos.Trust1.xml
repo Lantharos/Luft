@@ -8,33 +8,6 @@
       <arg name="user" type="s" direction="in"/>
       <arg name="credentials" type="(sss)" direction="in"/>
     </method>
-    <method name="EncryptSystemDisk">
-      <arg name="recovery_key" type="s" direction="in"/>
-      <arg name="passphrase" type="s" direction="in"/>
-    </method>
-    <method name="CancelSystemDiskEncryption">
-    </method>
-    <method name="SetUpTpmUnlock">
-      <arg name="unlock" type="s" direction="in"/>
-      <arg name="pin" type="s" direction="in"/>
-      <arg type="s" direction="out"/>
-    </method>
-    <method name="RemoveTpmUnlock">
-      <arg name="unlock" type="s" direction="in"/>
-    </method>
-    <method name="AcceptSecureBootChange">
-    </method>
-    <method name="ShowRecoveryKey">
-      <arg type="s" direction="out"/>
-    </method>
-    <method name="CheckRecoveryKey">
-      <arg name="recovery_key" type="s" direction="in"/>
-      <arg type="b" direction="out"/>
-    </method>
-    <method name="ReplaceRecoveryKey">
-      <arg name="unlock" type="s" direction="in"/>
-      <arg type="s" direction="out"/>
-    </method>
     <method name="EnrollSigningKey">
       <arg type="s" direction="out"/>
     </method>
@@ -60,37 +33,9 @@
       <arg name="folders" type="a(ss)" direction="in"/>
       <arg name="partitions" type="as" direction="in"/>
     </method>
-    <method name="OldSystemSize">
-      <arg type="t" direction="out"/>
-    </method>
-    <method name="RemoveOldSystem">
-    </method>
     <method name="GrowSystem">
       <arg name="unlock" type="s" direction="in"/>
       <arg type="t" direction="out"/>
-    </method>
-    <method name="GrowSystemAtStart">
-    </method>
-    <method name="CancelSystemResize">
-    </method>
-    <method name="ResizeSystem">
-      <arg name="size" type="t" direction="in"/>
-      <arg name="unlock" type="s" direction="in"/>
-      <arg type="t" direction="out"/>
-    </method>
-    <method name="MoveSystem">
-      <arg name="drive" type="s" direction="in"/>
-      <arg name="offset" type="t" direction="in"/>
-      <arg name="size" type="t" direction="in"/>
-    </method>
-    <method name="EraseAndMoveSystem">
-      <arg name="drive" type="s" direction="in"/>
-    </method>
-    <method name="CancelSystemMove">
-    </method>
-    <method name="ForgetSystemMoveFailure">
-    </method>
-    <method name="RemoveEarlierCopy">
     </method>
     <property name="AntiCheat" type="a{sv}" access="read"/>
     <property name="Disk" type="a{sv}" access="read"/>

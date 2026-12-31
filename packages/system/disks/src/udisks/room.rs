@@ -1,11 +1,10 @@
+use luft_partitions::STATE_TYPE;
 use serde::Serialize;
 use specta::Type;
 
 use super::volumes::{Segment, Volume};
 
 const ROOTS: [&str; 2] = ["/sysroot", "/"];
-const STARTUP_TYPE: &str = "bc13c2ff-59e6-4262-a352-b275fd6f7172";
-const STORAGE_TYPE: &str = "b23cae22-dcd5-4f2d-80ad-61e815236589";
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(
@@ -16,7 +15,6 @@ const STORAGE_TYPE: &str = "b23cae22-dcd5-4f2d-80ad-61e815236589";
 )]
 pub enum Reach {
     After,
-    Before,
     Apart { between: Vec<String> },
 }
 
@@ -29,12 +27,7 @@ pub struct Room {
 }
 
 fn is_root(volume: &Volume) -> bool {
-    let contents = volume
-        .encryption
-        .as_ref()
-        .and_then(|encryption| encryption.cleartext.as_deref())
-        .unwrap_or(volume);
-    contents
+    volume
         .mount_points
         .iter()
         .any(|point| ROOTS.contains(&point.as_str()))
@@ -47,18 +40,20 @@ fn typed(segment: &Segment, kind: &str) -> bool {
         .is_some_and(|own| own.eq_ignore_ascii_case(kind)))
 }
 
-fn root(segments: &[Segment]) -> Option<usize> {
-    segments
+/// Luft keeps everyone's files in the partition right after its own.
+fn storage(segments: &[Segment]) -> Option<usize> {
+    let root = segments
         .iter()
-        .position(|segment| matches!(segment, Segment::Volume(volume) if is_root(volume)))
+        .position(|segment| matches!(segment, Segment::Volume(volume) if is_root(volume)))?;
+    segments
+        .get(root + 1)
+        .is_some_and(|next| typed(next, STATE_TYPE))
+        .then_some(root + 1)
 }
 
-/// Luft keeps everyone's files in the partition right after its own.
 pub fn claim_storage(segments: &mut [Segment]) {
-    if let Some(root) = root(segments)
-        && let Some(next) = segments.get_mut(root + 1)
-        && typed(next, STORAGE_TYPE)
-        && let Segment::Volume(storage) = next
+    if let Some(index) = storage(segments)
+        && let Segment::Volume(storage) = &mut segments[index]
     {
         storage.system = true;
     }
@@ -75,36 +70,23 @@ fn blocks(segments: &[Segment]) -> Vec<String> {
 }
 
 pub fn rooms(segments: &[Segment]) -> Vec<Room> {
-    let Some(root) = root(segments) else {
+    let Some(storage) = storage(segments) else {
         return Vec::new();
     };
-    let front = if root > 0 && typed(&segments[root - 1], STARTUP_TYPE) {
-        root - 1
-    } else {
-        root
-    };
-    let storage = segments
-        .get(root + 1)
-        .is_some_and(|next| typed(next, STORAGE_TYPE));
-    let back = root + usize::from(storage);
     segments
         .iter()
         .enumerate()
-        .filter(|(index, _)| !storage || *index > back)
+        .skip(storage + 1)
         .filter_map(|(index, segment)| {
             let Segment::Free { offset, size } = segment else {
                 return None;
             };
-            let (between, reach) = if index > root {
-                (blocks(&segments[back + 1..index]), Reach::After)
-            } else {
-                (blocks(&segments[index + 1..front]), Reach::Before)
-            };
+            let between = blocks(&segments[storage + 1..index]);
             Some(Room {
                 offset: *offset,
                 size: *size,
                 reach: if between.is_empty() {
-                    reach
+                    Reach::After
                 } else {
                     Reach::Apart { between }
                 },
@@ -158,42 +140,12 @@ mod tests {
     }
 
     #[test]
-    fn free_space_is_told_apart_by_what_lies_between_it_and_luft() {
-        let segments = [
-            volume("windows", "", ""),
-            free(1),
-            volume("startup", STARTUP_TYPE, "/boot"),
-            volume("luft", "", "/sysroot"),
-            free(2),
-            volume("recovery", "", ""),
-            free(3),
-        ];
-        assert_eq!(
-            reaches(&segments),
-            [
-                Reach::Before,
-                Reach::After,
-                Reach::Apart {
-                    between: vec!["recovery".to_owned()]
-                },
-            ]
-        );
-        assert_eq!(
-            reaches(&[free(0), volume("data", "", ""), volume("luft", "", "/")]),
-            [Reach::Apart {
-                between: vec!["data".to_owned()]
-            }]
-        );
-        assert!(rooms(&[free(0), volume("data", "", "")]).is_empty());
-    }
-
-    #[test]
     fn the_storage_right_after_luft_is_its_own() {
         let mut segments = [
             volume("other-luft", "", ""),
-            volume("other-storage", STORAGE_TYPE, ""),
+            volume("other-storage", STATE_TYPE, ""),
             volume("luft", "", "/sysroot"),
-            volume("storage", STORAGE_TYPE, "/var/lib/bluetooth"),
+            volume("storage", STATE_TYPE, "/var/lib/bluetooth"),
             volume("data", "", "/var/mnt/data"),
         ];
         claim_storage(&mut segments);
@@ -202,12 +154,12 @@ mod tests {
     }
 
     #[test]
-    fn encrypted_storage_only_grows_into_the_space_after_it() {
+    fn luft_only_grows_into_the_space_after_its_storage() {
         assert_eq!(
             reaches(&[
                 free(0),
                 volume("luft", "", "/sysroot"),
-                volume("storage", STORAGE_TYPE, ""),
+                volume("storage", STATE_TYPE, ""),
                 free(1),
                 volume("data", "", ""),
                 free(2),

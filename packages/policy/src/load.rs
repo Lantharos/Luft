@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 
 use toml::{Table, Value};
 
-use crate::{Policy, check};
+use crate::Policy;
+use crate::check::read;
 
 /// Policy baked into an image built from Luft's, signed and read-only with it.
 pub const IMAGE: &str = "/usr/share/luft/policy.d";
@@ -22,7 +23,7 @@ pub struct Decided {
     pub file: PathBuf,
 }
 
-/// Every value the policy decides, by key, and the files left out with what is wrong in them.
+/// Every value the policy decides, by key, and what was left out of which file.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Explained {
     pub decided: Vec<Decided>,
@@ -37,19 +38,24 @@ impl Policy {
     }
 
     /// Merges the `.toml` files of each folder in name order, the folders in the order given,
-    /// each value replacing the one an earlier file set. A file that doesn't read as policy is
-    /// left out whole and named on standard error; one only root may read, such as a file of
-    /// network passwords, counts only for programs running as root.
+    /// each value replacing the one an earlier file set. A key that doesn't read as policy is
+    /// left out and named on standard error; a file only root may read, such as one of network
+    /// passwords, counts only for programs running as root.
     pub fn from_folders(folders: &[&Path]) -> Self {
         let mut merged = Table::new();
-        for (file, read) in layers(folders) {
-            match read {
-                Ok(table) => merge(&mut merged, table),
-                Err(problems) => eprintln!(
-                    "Leaving out the policy in {}: {}",
+        for Layer {
+            file,
+            policy,
+            problems,
+        } in layers(folders)
+        {
+            merge(&mut merged, policy);
+            if !problems.is_empty() {
+                eprintln!(
+                    "Leaving out part of the policy in {}: {}",
                     file.display(),
                     problems.join("; ")
-                ),
+                );
             }
         }
         Value::Table(merged)
@@ -65,12 +71,17 @@ impl Policy {
     pub fn explain_folders(folders: &[&Path]) -> Explained {
         let mut decided = BTreeMap::new();
         let mut left_out = Vec::new();
-        for (file, read) in layers(folders) {
-            match read {
-                Ok(table) => flatten(&table, "", &mut |key, value| {
-                    decided.insert(key, (hidden(value.clone()), file.clone()));
-                }),
-                Err(problems) => left_out.push((file, problems)),
+        for Layer {
+            file,
+            policy,
+            problems,
+        } in layers(folders)
+        {
+            flatten(&policy, "", &mut |key, value| {
+                decided.insert(key, (hidden(value.clone()), file.clone()));
+            });
+            if !problems.is_empty() {
+                left_out.push((file, problems));
             }
         }
         Explained {
@@ -83,20 +94,27 @@ impl Policy {
     }
 }
 
-type Layer = (PathBuf, Result<Table, Vec<String>>);
+struct Layer {
+    file: PathBuf,
+    policy: Table,
+    problems: Vec<String>,
+}
 
 fn layers(folders: &[&Path]) -> Vec<Layer> {
     folders
         .iter()
         .flat_map(|folder| files(folder))
         .filter_map(|file| {
-            let read = match fs::read_to_string(&file) {
+            let (policy, problems) = match fs::read_to_string(&file) {
+                Ok(text) => read(&text),
                 Err(error) if error.kind() == ErrorKind::PermissionDenied => return None,
-                read => read
-                    .map_err(|error| vec![error.to_string()])
-                    .and_then(|text| check(&text)),
+                Err(error) => (Table::new(), vec![error.to_string()]),
             };
-            Some((file, read))
+            Some(Layer {
+                file,
+                policy,
+                problems,
+            })
         })
         .collect()
 }
@@ -215,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn a_broken_file_is_left_out_whole() {
+    fn only_mistakes_are_left_out() {
         let local = folder(&[
             (
                 "10-good.toml",
@@ -223,13 +241,13 @@ mod tests {
             ),
             (
                 "20-typo.toml",
-                "[screen-lock]\nlock-after = 600\nscreen-of = 60\n",
+                "[screen-lock]\nlock-after = 600\nscreen-of = 60\nscreen-off = \"soon\"\n",
             ),
             ("30-bad.toml", "[software\n"),
         ]);
         let policy = Policy::from_folders(&[local.path()]);
         assert_eq!(policy.screen_lock.enabled, Some(true));
-        assert_eq!(policy.screen_lock.lock_after, Some(0));
+        assert_eq!(policy.screen_lock.lock_after, Some(600));
         assert_eq!(policy.screen_lock.screen_off, None);
     }
 

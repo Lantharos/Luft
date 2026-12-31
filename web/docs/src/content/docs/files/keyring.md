@@ -23,7 +23,7 @@ Luft Keyring keeps your passwords, sign-in tokens and keys. Apps use it the stan
 
 ## Unlocking
 
-Signing in unlocks the keyring, with your password or a fingerprint. With a TPM, the keyring's key is also sealed to the chip, so a fingerprint can unlock it too, and an optional PIN can be asked after the fingerprint. Automatic login never unlocks it.
+Signing in unlocks the keyring, with your password or a fingerprint. With a TPM, the keyring's key is also sealed to the chip, so a fingerprint can unlock it too, and an optional PIN can be asked after the fingerprint.
 
 Settings, under Privacy and security, **Passwords and keys**, can lock it with the screen and lock or unlock it by hand.
 

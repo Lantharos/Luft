@@ -41,8 +41,6 @@ problem-sticks = Meet Luft nevarēja meklēt USB diskus.
 problem-stick = Zibatmiņas izveide netika pabeigta.
 problem-offer = Luft pašlaik nevar lejupielādēt. Pārbaudiet interneta savienojumu vai izmantojiet esošu ISO.
 problem-luft = Meet Luft nevarēja pārbaudīt Luft disku.
-problem-resize = Luft lieluma maiņa netika pabeigta.
-problem-cancel = Meet Luft nevarēja atcelt izmaiņu.
 problem-give = Windows nevarēja paņemt vietu atpakaļ.
 problem-declined = { $platform ->
     [linux] Meet Luft vajadzīga jūsu atļauja darbam ar disku. Ievadiet paroli, kad tā tiek prasīta.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Izmēģiniet Luft tieši no šejienes, bez USB zibatmiņas. Ja tā jums patīk, Luft var aizstāt šo sistēmu un saglabāt jūsu failus.
+    [linux] Izmēģiniet Luft tieši no šejienes, bez USB zibatmiņas.
    *[windows] Luft var dzīvot blakus Windows. Vispirms izmēģiniet to, neko neinstalējot, un paņemiet līdzi savas lietas, kad būsiet gatavi.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Izvēlieties, kā vēlaties ar to iepazīties. { $syst
 linux-ready-this-system = šī sistēma
 linux-ready-update-description = Ir pieejams jaunāks būvējums. Tas aizstāj to, ko glabā Meet Luft, un patur izmēģinājuma žurnālus.
 linux-ready-try-description = Restartēt sistēmā Luft, neko nemainot. Nākamreiz { $system } startēs kā parasti.
-linux-ready-replace-title = Aizstāt { $system }
-linux-ready-replace-description = Luft stājas tās vietā un patur jūsu failus, kontu, Wi-Fi tīklus un citus diskus. Vecā sistēma paliek, līdz to noņemsiet.
 linux-ready-install-description = Restartēt instalētājā, lai novietotu Luft citā diskā vai brīvajā vietā.
 linux-ready-remove = Noņemt Luft no šī datora
 linux-ready-restart-try = Vispirms saglabājiet iesākto darbu. Luft atvērsies aptuveni pēc minūtes, un nākamā restartēšana jūs atgriezīs šeit: { $system }.
-linux-ready-restart-replace = Vispirms saglabājiet iesākto darbu. Instalētājs atvērsies ar aizstāšanai izvēlētu sistēmu ({ $system }) un pirms jebkādām izmaiņām parādīs, kas paliek.
 linux-ready-remove-title = Vai noņemt Luft no šī datora?
 linux-ready-remove-description = Meet Luft izdzēš Luft failus, startēšanas failus un startēšanas ierakstu. Viss pārējais paliek kā bijis.
 
@@ -175,50 +170,17 @@ luft-checking = Notiek Luft diska pārbaude
 luft-description-beside = Luft ir instalēta šajā datorā blakus Windows.
 luft-description-drive = Luft ir instalēta diskā { $drive }.
 luft-bar-used = { $size }, izmantoti { $used }
-luft-resize-title = Mainīt Luft vietas apjomu
-luft-resize-description = Atvēliet sistēmai Luft vairāk Windows vietas vai atdodiet daļu atpakaļ sistēmai Windows.
-luft-resize-passphrase = Luft disks atveras tikai ar paroles frāzi, un Luft nevar to pati ievadīt, kamēr pārvietojas.
-luft-resize-start-first = Vienreiz startējiet sistēmu Luft, lai tā varētu paziņot programmai Meet Luft, cik pilna tā ir, un tad atgriezieties.
-luft-resize-apart = Starp Windows un Luft atrodas cits nodalījums, tāpēc tās nevar dalīt savu vietu.
-luft-pending-grow = Luft palielināsies nākamajā startēšanas reizē
-luft-pending-grow-description = Restartējiet sistēmā Luft un atstājiet to ieslēgtu dažas minūtes, kamēr tā pārceļas uz jauno vietu. Tikmēr to var turpināt lietot.
-luft-pending-shrink = Luft atbrīvos vietu nākamajā startēšanas reizē
-luft-pending-shrink-description = Restartējiet sistēmā Luft un atstājiet to ieslēgtu dažas minūtes, kamēr tā pārvieto savus failus. Pēc tam sistēmā Windows atkal atveriet Meet Luft, lai Windows saņemtu vietu.
-luft-pending-trim = Luft samazināsies nākamajā startēšanas reizē
-luft-pending-trim-description = Restartējiet sistēmā Luft, un tā samazināsies aptuveni minūtes laikā.
 luft-windows-free-title = Atdot brīvo vietu sistēmai Windows
 luft-windows-free-description = { $size } tieši aiz Windows netiek izmantoti. Windows var to paņemt atpakaļ.
 luft-leftovers-title = Sakārtot pēc Luft izmēģināšanas
 luft-leftovers-description = Nodalījumi, ko Meet Luft izveidoja Luft startēšanai, joprojām ir šeit. Luft tie vairs nav vajadzīgi.
 luft-start = Restartēt sistēmā Luft
-luft-cancel = Atcelt izmaiņu
 luft-restart = Vispirms saglabājiet iesākto darbu. Luft startēs aptuveni pēc minūtes, un nākamā restartēšana jūs atgriezīs sistēmā Windows.
-luft-restart-pending = Vispirms saglabājiet iesākto darbu. Luft startēs aptuveni pēc minūtes un pati pārvietos savus failus, kas aizņem dažas minūtes. Tikmēr to var lietot.
 luft-remove = Noņemt Luft no šī datora
 luft-remove-title = Vai noņemt Luft no šī datora?
 luft-remove-description = Luft un viss tajā tiek izdzēsts, kopā { $size }, un Windows saņem vietu atpakaļ. Dators startē Windows tāpat kā iepriekš. To nevar atsaukt.
 luft-remove-drive-description = Luft un viss tajā tiek izdzēsts no diska { $drive }, kopā { $size }. Dators startē Windows tāpat kā iepriekš. To nevar atsaukt.
 luft-remove-confirm = Noņemt Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Cik vietas atvēlēt sistēmai Luft?
-resize-description = Velciet, lai sadalītu disku starp Windows un Luft. Luft pati veiks izmaiņu nākamajā startēšanas reizē.
-resize-measuring = Windows aprēķina, cik daudz vietas tā var atvēlēt. Lielā diskā tas var aizņemt dažas minūtes.
-resize-full = Luft ir pārāk pilna, lai to pārvietotu, un Windows nevar tai atvēlēt pietiekami daudz vietas. Vispirms atbrīvojiet vietu sistēmā Luft vai Windows.
-resize-drive-description = Velciet, lai izvēlētos, cik daudz no diska { $drive } aizņems Luft. Luft pati veiks izmaiņu nākamajā startēšanas reizē.
-resize-drive-free = { $size } brīvi diskā { $drive }
-resize-used = Luft faili aizņem { $size }.
-resize-least = Mainiet vismaz par { $size }.
-resize-apply = Mainīt
-resize-grow-title = Vai atvēlēt sistēmai Luft vēl { $size }?
-resize-grow-description = Windows uzreiz samazina sevi. Luft pārcelsies uz jauno vietu nākamajā startēšanas reizē, kas aizņem dažas minūtes. Turiet datoru pievienotu strāvai.
-resize-grow-drive-description = Luft paņems brīvo vietu diskā { $drive } nākamajā startēšanas reizē, kas aizņem tikai mirkli.
-resize-trim-title = Vai samazināt sistēmu Luft par { $size }?
-resize-trim-description = Luft samazināsies nākamajā startēšanas reizē, un vieta diskā { $drive } paliks brīva.
-resize-shrink-title = Vai atdot sistēmai Windows { $size }?
-resize-shrink-description = Luft pārvietos savus failus nākamajā startēšanas reizē, kas aizņem dažas minūtes. Pēc tam vēlreiz atveriet Meet Luft, un Windows paņems vietu atpakaļ. Turiet datoru pievienotu strāvai.
 
 ## Packing things to take along to Luft (the moving box)
 

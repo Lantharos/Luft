@@ -28,14 +28,14 @@ Policy lives in TOML files in two folders:
 
 Only files ending in `.toml` count. Within each folder they're read in name order, so name them with a number in front, such as `10-updates.toml`. The files in `/etc` are read first and those in `/usr/share` after them, and a value set by a later file replaces the same value from an earlier one, key by key. The image therefore has the last word: a local administrator can decide what the image leaves open, but not undo what it decided.
 
-A file with a mistake, such as a key Luft doesn't know or a value of the wrong kind, is left out as a whole. Check a file before adding it, and see what the computer's policy decides now, with the `luft` command:
+A key Luft doesn't know and a value of the wrong kind are left out, and the rest of the file still counts. A file that isn't valid TOML is left out as a whole. Check a file before adding it, and see what the computer's policy decides now, with the `luft` command:
 
 ```sh
 luft policy check 10-updates.toml   # every unknown key and wrong value, by its full key
 luft policy                         # each decided value and the file that decides it
 ```
 
-`luft policy check` exits with 3 when the file would be left out. `luft policy` also lists the files it leaves out and why, and `--json` prints both for scripts. The services name left-out files in the system journal too (`journalctl -b | grep 'Leaving out the policy'`).
+`luft policy check` exits with 3 when something would be left out. `luft policy` also lists what it leaves out of which file and why, and `--json` prints both for scripts. The services name it in the system journal too (`journalctl -b | grep 'Leaving out part of the policy'`).
 
 Changes count at once. Every service that applies the policy follows both folders while it runs, and the services that only start when needed are started when a policy folder changes, so a new file takes effect within a moment, in running sessions too.
 
@@ -79,14 +79,12 @@ tools = false          # Developer tools stays off, or on with true
 unreviewed = false     # extensions nobody reviewed don't run, approved ones included
 
 [encryption]
-required = true                 # require disk encryption
 recovery-key-required = true     # require a personal recovery key for each account
 trusted-startup-required = true  # also require the TPM to approve startup
 
 [accounts]
 add = false            # nobody adds accounts
 administrators = false # nobody is made an administrator
-automatic-sign-in = false
 
 [remote-login]
 allowed = false        # remote login stays off
@@ -203,10 +201,9 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `software` | Adding system packages or software sources is refused, and apps only install from the sources listed. What was added earlier stays. |
 | `developer` | Developer tools is on or off, and stays that way |
 | `extensions` | Only extensions from the store run |
-| `encryption.required` | Turning encryption off is refused. A computer whose TPM unlocks the disk encrypts itself, with a recovery key an administrator can show in Settings; one without such a TPM needs someone to turn encryption on in Settings. |
-| `encryption.recovery-key-required` | Requires encryption and a personal recovery key for every account. People can replace their key but cannot remove it. |
-| `encryption.trusted-startup-required` | Requires encryption, personal recovery keys and [trusted startup](#requiring-trusted-startup). |
-| `accounts` | Nobody adds accounts or makes administrators, and the login screen doesn't sign anyone in by itself |
+| `encryption.recovery-key-required` | Every account needs a personal recovery key. People can replace their key but not remove it. |
+| `encryption.trusted-startup-required` | Every account needs a personal recovery key, and the computer needs [trusted startup](#requiring-trusted-startup). |
+| `accounts` | Nobody adds accounts or makes administrators |
 | `remote-login` | Remote login, or signing in to it with a password, is off and stays off |
 | `nearby-sharing` | Who can find the computer in Post |
 | `crash-reports` | Reports are always or never sent, and nobody is asked |
@@ -233,7 +230,7 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 
 ## Requiring trusted startup
 
-Set just `trusted-startup-required = true` under `[encryption]` to require all three protections. For computers without a TPM, use `recovery-key-required = true` alone. Both rules need individually encrypted homes. Install Luft asks the owner to save and check their key automatically. Choose a fresh personal installation. Replacing an existing system in place cannot meet these rules.
+Set just `trusted-startup-required = true` under `[encryption]` to require both recovery keys and trusted startup. For computers without a TPM, use `recovery-key-required = true` alone. Install Luft asks the owner to save and check their key.
 
 Before rolling out trusted startup, check Secure Boot and the TPM, start the signed Luft image and make sure every account has a recovery key. Retire unused accounts first. **An account without a key can hold up sign-in for everyone.** Each person who still needs a key creates one at their next sign-in. Once everyone is ready, an administrator signs in and confirms their personal key. Until then, new desktop sessions wait. Removing the requirement later leaves trusted startup and existing recovery keys in place.
 

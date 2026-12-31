@@ -14,7 +14,6 @@ class Systems {
 	#layout = '';
 	#loading: Promise<void> | null = null;
 	#stale = false;
-	#measuring = false;
 
 	on(drive: Drive) {
 		return this.list.filter((system) => system.drive === drive.id);
@@ -38,16 +37,8 @@ class Systems {
 		}
 		this.#loading = this.#fetch().finally(() => {
 			this.#loading = null;
-			void this.#measure();
 		});
 		return this.#loading;
-	}
-
-	async #measure() {
-		if (this.#measuring || !this.list.some((system) => system.kept?.size === null)) return;
-		this.#measuring = true;
-		await commands.disksMeasureOldSystem(WAIT);
-		await this.load();
 	}
 
 	async #fetch() {

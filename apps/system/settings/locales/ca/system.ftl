@@ -99,9 +99,6 @@ settings-login-signing-in = Inici de sessió
 settings-login-session = Sessió predeterminada
 settings-login-session-description = S’utilitza tret que algú en triï una altra
 settings-login-session-automatic = Automàtica
-settings-login-automatic = Inici de sessió automàtic
-settings-login-automatic-description = Inicia la sessió sense contrasenya en arrencar
-settings-login-automatic-off = Desactivat
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Memòria
 settings-about-storage = Emmagatzematge
 settings-about-manage-drives = Gestiona les unitats
 settings-about-mount-internal = Munta les unitats internes en iniciar la sessió
-settings-about-old-system = Conservat quan Luft el va substituir · { $size }
 settings-about-other-system = Suprimiu-lo per donar-ne els { $size } a Luft
 settings-about-remove = Suprimeix
 settings-about-software = Programari

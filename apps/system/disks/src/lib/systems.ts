@@ -17,7 +17,6 @@ export function partName(system: OtherSystem, part: SystemPart) {
 	if (part.role === 'recovery') return t('disks-system-part-recovery');
 	if (part.role === 'meet') return part.label in MEET_PARTS ? t(MEET_PARTS[part.label]) : part.label;
 	if (system.kind === 'windows') return part.label && part.label !== 'Windows' ? t('disks-system-part-labelled', { system: 'Windows', label: part.label }) : 'Windows';
-	if (system.kind === 'earlier-luft') return part.filesystem === 'vfat' ? t('disks-system-part-earlier-startup') : t('disks-system-part-earlier-luft');
 	return part.label ? t('disks-system-part-labelled', { system: system.name, label: part.label }) : system.name;
 }
 
@@ -34,10 +33,7 @@ export function startupName(system: OtherSystem) {
 }
 
 export function summary(system: OtherSystem) {
-	if (system.kept?.size === null) return t('disks-system-summary-old-unmeasured');
 	const size = bytes(system.size);
-	if (system.kind === 'old-system') return t('disks-system-summary-old', { size });
-	if (system.kind === 'earlier-luft') return t('disks-system-summary-earlier-luft', { size });
 	if (system.size === 0) return t('disks-system-summary-startup-only');
 	if (system.bitlocker) return t('disks-system-summary-bitlocker', { size });
 	if (!system.parts.some((part) => part.role === 'system')) return t('disks-system-summary-leftovers', { size });
@@ -58,7 +54,6 @@ export function plannedSteps(system: OtherSystem): PlannedStep[] {
 	const steps: PlannedStep[] = [];
 	if (system.startups.length || system.parts.length) steps.push({ key: 'startup', label: t('disks-system-step-startup') });
 	for (const part of orderedParts(system)) steps.push({ key: part.block, label: deleting(system, part) });
-	if (system.kind === 'old-system') steps.push({ key: 'old-system', label: t('disks-system-step-delete-files', { name: system.name }) });
 	return steps;
 }
 

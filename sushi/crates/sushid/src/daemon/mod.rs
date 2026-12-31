@@ -1,6 +1,6 @@
 mod cards;
 mod drivers;
-mod failure;
+mod menu;
 mod requests;
 
 use std::fs::Permissions;
@@ -18,7 +18,7 @@ use sushi::display::{Card, ModeHints};
 use sushi::ipc::control::{self, KeyEnrollment};
 use sushi::ipc::password::PasswordRequests;
 use sushi::render::Logo;
-use sushi::scene::{Failure, Prompt, Scene};
+use sushi::scene::{Menu, Prompt, Scene};
 use sushi::started;
 use sushi::terminal::Terminal;
 
@@ -35,6 +35,8 @@ const FRAME: Duration = Duration::from_micros(16_667);
 const WATCH_INTERVAL: Duration = Duration::from_millis(16);
 const CAPS_LOCK_INTERVAL: Duration = Duration::from_millis(250);
 const WAIT_LIMIT: Duration = Duration::from_secs(30);
+/// How long the logo and spinner stay away after an answer, since another menu or question may follow.
+const UNTIL_NEXT: f32 = 0.4;
 
 enum Phase {
     Splash,
@@ -69,8 +71,8 @@ pub struct Daemon {
     key_enrollment: Option<KeyEnrollment>,
     notice: Option<Shown>,
     fading_notice: Option<sushi::scene::Notice>,
-    failure: Option<crate::failure::Shown>,
-    fading_failure: Option<Failure>,
+    menu: Option<crate::menu::Shown>,
+    fading_menu: Option<Menu>,
     root: Option<PathBuf>,
     takeover: Takeover,
     on_firmware: bool,
@@ -116,7 +118,7 @@ impl Daemon {
                 loader: Fader::at(0.0),
                 prompt: Fader::at(0.0),
                 notice: Fader::at(0.0),
-                failure: Fader::at(0.0),
+                menu: Fader::at(0.0),
             },
             activity: Activity::new(),
             unlock: None,
@@ -125,8 +127,8 @@ impl Daemon {
             key_enrollment: None,
             notice: None,
             fading_notice: None,
-            failure: None,
-            fading_failure: None,
+            menu: None,
+            fading_menu: None,
             root: None,
             takeover: Takeover::new(),
             on_firmware: false,
@@ -221,12 +223,8 @@ impl Daemon {
         if let Some(terminal) = self.terminal.as_ref().filter(|_| typing) {
             fds.push(PollFd::from_borrowed_fd(terminal.as_fd(), PollFlags::IN));
         }
-        if let Some(waiting) = self
-            .failure
-            .as_ref()
-            .and_then(crate::failure::Shown::waiting)
-        {
-            fds.push(PollFd::from_borrowed_fd(waiting, PollFlags::IN));
+        if let Some(shown) = &self.menu {
+            fds.push(PollFd::new(shown, PollFlags::IN));
         }
         let _ = poll(&mut fds, timeout.as_ref());
         typing
@@ -304,12 +302,19 @@ impl Daemon {
             if let Some(terminal) = &self.terminal {
                 let _ = terminal.listen();
             }
-            let now = self.now();
-            self.look.loader.fade_to(0.0, now);
-            self.look.prompt.fade_to(1.0, now);
-            self.fading_prompt = None;
-            self.unlock = Some(unlock);
+            self.open_prompt(unlock);
         }
+    }
+
+    fn open_prompt(&mut self, unlock: Unlock) {
+        let now = self.now();
+        self.look.loader.fade_to(0.0, now);
+        self.look.prompt.fade_to(1.0, now);
+        if unlock.prompt.marked {
+            self.look.logo.fade_to(0.0, now);
+        }
+        self.fading_prompt = None;
+        self.unlock = Some(unlock);
     }
 
     fn close_prompt(&mut self) {
@@ -320,7 +325,13 @@ impl Daemon {
         self.fading_prompt = self.unlock.take().map(|unlock| unlock.prompt);
         self.requests_unread = true;
         self.look.prompt.fade_to(0.0, now);
-        self.settle_loader(now);
+        let marked = self
+            .fading_prompt
+            .as_ref()
+            .is_some_and(|prompt| prompt.marked);
+        let next = if marked { now + UNTIL_NEXT } else { now };
+        self.look.logo.fade_to(1.0, next);
+        self.settle_loader(next);
     }
 
     fn settle_loader(&mut self, now: f32) {
@@ -332,12 +343,12 @@ impl Daemon {
     }
 
     fn waits_for_an_answer(&self) -> bool {
-        self.notice.is_some() || self.failure.is_some()
+        self.notice.is_some() || self.menu.is_some()
     }
 
     fn handle_keys(&mut self) {
-        if self.failure.is_some() {
-            self.answer_failure();
+        if self.menu.is_some() {
+            self.answer_menu();
             return;
         }
         if let Some(shown) = &mut self.notice {
@@ -369,8 +380,8 @@ impl Daemon {
         if self.fading_notice.is_some() && self.look.notice.settled(now) {
             self.fading_notice = None;
         }
-        if self.fading_failure.is_some() && self.look.failure.settled(now) {
-            self.fading_failure = None;
+        if self.fading_menu.is_some() && self.look.menu.settled(now) {
+            self.fading_menu = None;
         }
         self.advance_takeover(now);
         if let Some(screen) = &mut self.screen {
@@ -439,11 +450,11 @@ impl Daemon {
                 .as_ref()
                 .map(|shown| &shown.notice)
                 .or(self.fading_notice.as_ref()),
-            failure: self
-                .failure
+            menu: self
+                .menu
                 .as_ref()
-                .map(|shown| &shown.failure)
-                .or(self.fading_failure.as_ref()),
+                .map(|shown| &shown.menu)
+                .or(self.fading_menu.as_ref()),
         };
         if let Some(screen) = &mut self.screen
             && let Err(error) = screen.draw(&self.look, revealed, now, content)

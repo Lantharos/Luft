@@ -24,4 +24,3 @@ settings-more-show = { $count ->
 settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Часы
 settings-time-picker-minute = Минуты
-

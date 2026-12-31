@@ -4,7 +4,7 @@ DefaultDependencies=no
 Conflicts=shutdown.target
 After=tpm2.target
 Before=sysinit.target shutdown.target
-ConditionKernelCommandLine=systemd.unit=rescue.target
+ConditionKernelCommandLine=systemd.unit=sushi-rescue.target
 ConditionPathExists=/dev/tpmrm0
 FailureAction=reboot-force
 

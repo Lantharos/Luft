@@ -36,10 +36,6 @@ check-space-erase-drive = Það er pláss fyrir það á { $drive } þegar öllu
 check-space-short = Ekki nóg laust pláss
 check-space-short-windows = Luft þarf um { $needed } GB sem Windows getur látið af hendi. Losaðu um { $missing } GB í Windows, til dæmis með Diskhreinsun, og athugaðu svo aftur.
 check-space-short-linux = Luft þarf um { $needed } GB til að ræsa af. Losaðu um { $missing } GB og athugaðu svo aftur.
-check-system-replaceable = Luft getur komið í staðinn og haldið skránum þínum, aðganginum og stillingunum.
-check-system-single = Skrárnar þínar eru á sömu disksneið og kerfið, svo enn er ekki hægt að skipta því út og halda þeim. Það virkar að prófa og setja upp Luft.
-check-system-encrypted = Það er dulritað, svo enn er ekki hægt að skipta því út og halda skránum þínum.
-check-system-unknown = Diskinum er skipt upp á hátt sem Luft getur ekki enn skipt út og haldið skránum þínum.
 check-encryption-off = Windows er ekki dulritað
 check-encryption-off-detail = Setja upp Luft getur lesið stillingar þess og Bluetooth-tækin þín.
 check-encryption-on = Windows er dulritað með BitLocker
@@ -176,9 +172,6 @@ drive-folder-unreadable = Luft getur ekki ræst af drifinu sem skrárnar þínar
 drive-folder-not-startable = Ekki er hægt að ræsa af { $folder }
 
 luft-gone = Luft er ekki lengur á þessari tölvu
-luft-not-resizable = Ekki er hægt að breyta stærð Luft úr Windows eins og er
-luft-size-not-allowed = Luft getur ekki verið af þessari stærð
-luft-space-promised = Þetta pláss er frátekið fyrir Luft. Hættu fyrst við breytinguna.
 luft-no-start-entry = Ræsifærsla Luft fannst ekki
 
 live-no-home-folder = Engin heimamappa er til að geyma Luft í

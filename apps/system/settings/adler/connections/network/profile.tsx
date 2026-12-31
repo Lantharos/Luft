@@ -4,11 +4,13 @@ import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import type { Ip, Profile } from "../../shared/types";
 import { choice, field, list } from "../../shared/form";
+import { EXAMPLES, isAddress, isDomain, isNetwork, type Family } from "./addresses";
 import { configurable } from "./mac";
 import { routes } from "./routes";
 import { linkSettings, wifiSettings } from "./security";
 
 const METHODS = ["auto", "manual", "link-local", "disabled"];
+const FAMILY_NAMES = { ipv4: "IPv4", ipv6: "IPv6" };
 const NAMED = ["manual", "link-local", "disabled", "dhcp", "shared", "ignore"];
 
 function methodName(method: string) {
@@ -16,20 +18,45 @@ function methodName(method: string) {
   return NAMED.includes(method) ? t("settings-network-ip-" + method) : method;
 }
 
-function ipForm(family: string, ip: Ip) {
+function ipForm(family: Family, ip: Ip) {
+  const example = EXAMPLES[family];
+  const bad = (text: string, fine: (entry: string) => boolean) => list(text).find((entry) => !fine(entry));
   const methods = METHODS.includes(ip.method) ? METHODS : [...METHODS, ip.method];
   const [method, setMethod] = createSignal(ip.method);
-  const custom = routes(ip.routes);
-  const addresses = field("settings-network-ip-addresses", ip.addresses.join(", "));
-  const gateway = field("settings-network-router", ip.gateway);
-  const dns = field("settings-network-dns-servers", ip.dns.join(", "));
-  const domains = field("settings-network-ip-search-domains", ip.search.join(", "));
+  const custom = routes(family, ip.routes);
+  const addresses = field("settings-network-ip-addresses", ip.addresses.join(", "), {
+    check: (text) =>
+      !!bad(text, (entry) => isNetwork(family, entry, true)) && [
+        "settings-network-error-address",
+        { example: example.address },
+      ],
+    placeholder: example.address,
+  });
+  const gateway = field("settings-network-router", ip.gateway, {
+    check: (text) => !isAddress(family, text) && ["settings-network-error-router", { example: example.router }],
+    placeholder: example.router,
+  });
+  const dns = field("settings-network-dns-servers", ip.dns.join(", "), {
+    check: (text) => {
+      const address = bad(text, (entry) => isAddress(family, entry));
+      return !!address && ["settings-network-error-dns", { address }];
+    },
+  });
+  const domains = field("settings-network-ip-search-domains", ip.search.join(", "), {
+    check: (text) => {
+      const domain = bad(text, isDomain);
+      return !!domain && ["settings-network-error-search-domain", { domain }];
+    },
+  });
   const automaticDns = choice("settings-network-ip-automatic-dns", ip.automaticDns);
   const automaticRoutes = choice("settings-network-ip-automatic-routes", ip.automaticRoutes);
   const configured = () => configurable(method());
   const entries = (text: string) => (configured() ? list(text) : []);
   return {
-    valid: () => (!configured() || custom.valid()) && (method() !== "manual" || list(addresses.get()).length > 0),
+    valid: () =>
+      !configured() ||
+      ([addresses, gateway, dns, domains, custom].every((entry) => entry.valid()) &&
+        (method() !== "manual" || !!addresses.get())),
     value: () => ({
       method: method(),
       addresses: entries(addresses.get()),
@@ -41,7 +68,7 @@ function ipForm(family: string, ip: Ip) {
       routes: configured() ? custom.value() : [],
     }),
     render: () => (
-      <Section title={family}>
+      <Section title={FAMILY_NAMES[family]}>
         <Group>
           <SelectRow
             label={t("settings-network-ip-method")}
@@ -71,8 +98,8 @@ function Editor({ path, profile, back }: { path: string; profile: Profile; back:
   const autoconnect = choice("settings-network-autoconnect", profile.autoconnect);
   const allUsers = choice("settings-network-all-users", profile.allUsers);
   const [metered, setMetered] = createSignal(profile.metered);
-  const ipv4 = ipForm("IPv4", profile.ipv4);
-  const ipv6 = ipForm("IPv6", profile.ipv6);
+  const ipv4 = ipForm("ipv4", profile.ipv4);
+  const ipv6 = ipForm("ipv6", profile.ipv6);
   const link = ["wifi", "wired"].includes(profile.kind) ? linkSettings(profile) : null;
   const wifi = profile.wireless ? wifiSettings(path, profile.wireless) : null;
   const ready = () =>

@@ -17,18 +17,26 @@ import { createTask, run } from "../../shared/bridge";
 import { Action, confirm } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
 import type { Network, WireGuardKeys } from "../../shared/types";
-import { field, list } from "../../shared/form";
+import { field, list, type Wrong } from "../../shared/form";
+import { EXAMPLES, familyOf, isAddress, isNetwork } from "./addresses";
 
 const KEY = 44;
 const isKey = (text: string) => text.length === KEY;
 const number = (text: string) => !/^\d+$/.test(text) && "settings-network-wireguard-error-keepalive";
+/** Sends everything through the VPN. */
+const EVERYWHERE = "0.0.0.0/0, ::/0";
+const ranges = (text: string): Wrong =>
+  !list(text).every((entry) => isNetwork(familyOf(entry), entry, false)) && [
+    "settings-network-error-route",
+    { example: EXAMPLES[familyOf(text)].network },
+  ];
 const sharedKey = () =>
   field("settings-network-wireguard-preshared-key", "", {
     secret: true,
     check: (text) => !isKey(text) && "settings-network-wireguard-error-preshared-key",
   });
 
-export function removeConnection(connection: string, name: string) {
+function removeConnection(connection: string, name: string) {
   confirm({
     title: t("settings-network-remove-title", { name }),
     detail: t("settings-network-remove-description"),
@@ -125,13 +133,21 @@ function privateKey() {
 function WireGuard({ close }: { close: () => void }) {
   const name = field("settings-network-name");
   const key = privateKey();
-  const addresses = field("settings-network-wireguard-addresses");
-  const dns = field("settings-network-dns-servers");
+  const addresses = field("settings-network-wireguard-addresses", "", { check: ranges, placeholder: "10.0.0.2/32" });
+  const dns = field("settings-network-dns-servers", "", {
+    check: (text) => {
+      const address = list(text).find((entry) => !isAddress(familyOf(entry), entry));
+      return !!address && ["settings-network-error-dns", { address }];
+    },
+  });
   const server = field("settings-network-wireguard-server-key", "", {
     check: (text) => !isKey(text) && "settings-network-wireguard-error-server-key",
   });
-  const endpoint = field("settings-network-wireguard-endpoint");
-  const allowed = field("settings-network-wireguard-allowed-ips");
+  const endpoint = field("settings-network-wireguard-endpoint", "", {
+    check: (text) => !/^\S+:\d+$/.test(text) && "settings-network-wireguard-error-endpoint",
+    placeholder: "vpn.example.com:51820",
+  });
+  const allowed = field("settings-network-wireguard-allowed-ips", EVERYWHERE, { check: ranges });
   const shared = sharedKey();
   const alive = field("settings-network-wireguard-keepalive", "", { check: number });
   const mtu = field("settings-network-mtu", "", { check: number });
@@ -139,8 +155,9 @@ function WireGuard({ close }: { close: () => void }) {
     check: (text) => !(/^\d+$/.test(text) && Number(text) <= 65535) && "settings-network-firewall-error-port",
   });
   const required = [name, server, endpoint, allowed, addresses];
-  const checked = [server, shared, alive, mtu, port];
-  const ready = () => !!key.publicKey() && required.every((entry) => entry.get()) && checked.every((entry) => entry.valid());
+  const checked = [server, shared, alive, mtu, port, endpoint, allowed, addresses, dns];
+  const ready = () =>
+    !!key.publicKey() && required.every((entry) => entry.get()) && checked.every((entry) => entry.valid());
   const { busy, start } = createTask();
   const add = () =>
     start(

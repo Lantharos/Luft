@@ -179,6 +179,13 @@ export type Known = {
 	managed: boolean,
 };
 
+export type KnownWired = {
+	connection: string,
+	name: string,
+	networkType: NetworkType | null,
+	managed: boolean,
+};
+
 export type Link = "connected" | "connecting" | "disconnected" | "unplugged";
 
 export type Medium = "wifi" | "wired";
@@ -188,6 +195,7 @@ export type Metered = "automatic" | "yes" | "no";
 export type Network = {
 	wifi: Wifi | null,
 	known: Known[],
+	knownWired: KnownWired[],
 	wired: Wired[],
 	vpns: Vpn[],
 	airplane: Airplane | null,

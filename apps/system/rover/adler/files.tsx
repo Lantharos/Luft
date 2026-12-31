@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Key } from "@lantharos/adler";
-import { List, t } from "@luft/kontur";
+import { List, Loading, t } from "@luft/kontur";
 import { Home } from "./home/index.tsx";
 import { EmptyFolder } from "./listing/empty.tsx";
 import { fields, Head } from "./listing/fields.tsx";
@@ -70,6 +70,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
       {() => app.trashRoots().length > 1 && <TrashDrives app={app} />}
       {() => showHead() && <Head app={app} fields={layout} />}
       {() => {
+        if (!app.loaded()) return <Loading label={t("rover-pane-label")} />;
         if (list())
           return (
             <List {...shared} rowHeight={40}>

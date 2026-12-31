@@ -1,4 +1,5 @@
 import { group } from "./listing/grouping.ts";
+import { createListings } from "./folder/listings.ts";
 import { fileKind } from "./files/classify.ts";
 import {
   batch,
@@ -6,7 +7,6 @@ import {
   createMemo,
   createSignal,
   feed,
-  forgetImage,
   onKey,
   open,
   post,
@@ -77,8 +77,12 @@ interface Folder {
   address: string;
   path: Place[];
   parent: string | null;
-  entries: Entry[];
-  error: { kind: "denied" | "missing" } | { kind: "other"; message: string } | null;
+  /** The file it was opened for. */
+  reveal: string | null;
+}
+
+interface Survey {
+  uri: string;
   free: string | null;
   /** Whether what’s deleted here is gone for good. */
   trashless: boolean;
@@ -170,10 +174,14 @@ export function fileOrder(special = () => false) {
 export function browser() {
   const folder = feed<Folder>("folder");
   const places = feed<Place[]>("places");
-  const invalidated = feed<string[]>("invalidated");
-  createEffect(() => invalidated()?.forEach(forgetImage));
+  const listings = createListings();
   const current = createMemo(() => folder()?.path.at(-1));
   const location = createMemo(() => current()?.uri);
+  const listing = createMemo(() => listings.of(location()));
+  const loaded = createMemo(() => !!listing());
+  const entries = createMemo(() => listing()?.entries ?? []);
+  const surveyed = feed<Survey>("folder.survey");
+  const survey = createMemo(() => (surveyed()?.uri === location() ? surveyed() : undefined));
   const home = createMemo(() => !!location() && places()?.find(({ icon }) => icon === "user-home")?.uri === location());
   const [query, search] = createSignal("");
   const [hidden, showHidden] = createSignal(false);
@@ -187,18 +195,17 @@ export function browser() {
   const [previous, setPrevious] = createSignal<Spot[]>([]);
   const [next, setNext] = createSignal<Spot[]>([]);
 
-  const { trashRoot, trashRoots, trashItems, chooseTrash } = trashes(trash, () =>
-    folder()?.address === "trash:///" ? folder()!.entries : undefined,
-  );
+  const { trashRoot, trashRoots, trashItems, chooseTrash } = trashes(trash, () => listing()?.entries);
   function emptyTrash() {
     if (trashItems().length) {
       chosen.ask({ type: "empty", uris: trashItems().map((entry) => entry.uri), all: true });
     }
   }
 
-  const ordered = createMemo(() =>
-    ordering.order(trash() ? trashItems() : cloudListing(folder()?.entries ?? [], location())),
-  );
+  const ordered = createMemo(() => ordering.order(trash() ? trashItems() : cloudListing(entries(), location())));
+  /** What another folder shows, in the same order. */
+  const arrange = (entries: Entry[], folder: string) =>
+    ordering.order(cloudListing(entries, folder)).filter((entry) => hidden() || !entry.hidden);
   const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase();
     const all = trash() || hidden();
@@ -215,7 +222,7 @@ export function browser() {
   const [found, showFound] = createSignal<Found | null>(null);
   const files = createMemo(() => found()?.entries() ?? matches());
   const sections = createMemo(() => (found() ? null : grouped().sections));
-  const chosen = selection(files, location, () => !!folder()?.trashless);
+  const chosen = selection(files, location, () => !!survey()?.trashless);
   let reveal: { parent: string; uri: string } | undefined;
   let scroll = 0;
   /** Where to go in the folder that is on its way, and the one it was opened from. */
@@ -236,7 +243,8 @@ export function browser() {
     const { to, from } = arrival?.to.uri === here ? arrival! : {};
     arrival = undefined;
     setLanding({ scroll: to?.scroll ?? 0 });
-    if (reveal?.parent === here) chosen.select(reveal!.uri);
+    const wanted = reveal?.parent === here ? reveal!.uri : folder()?.reveal;
+    if (wanted) chosen.select(wanted);
     else if (to?.marked.length) chosen.choose(to.marked);
     else chosen.select((from && towards(here!, from)) || null);
     reveal = undefined;
@@ -252,6 +260,10 @@ export function browser() {
     if (parent === location()) search("");
     else visit(parent);
   }
+  createEffect(() => {
+    const path = folder()?.path;
+    if (path) untrack(() => listings.keep(path.map(({ uri }) => uri)));
+  });
   let shown: string | undefined;
   let cleared = false;
   createEffect(() => {
@@ -313,6 +325,8 @@ export function browser() {
     if (parent) visit(parent);
   }
 
+  const reload = () => post("folder.refresh", null);
+
   function activate(entry: Entry) {
     if (trash()) return;
     if (openLocked(app, entry)) return;
@@ -337,7 +351,13 @@ export function browser() {
     setGroup,
     sections,
     folder,
-    reload: () => post("refresh", null),
+    listings,
+    arrange,
+    entries,
+    loaded,
+    error: () => listing()?.error,
+    survey,
+    reload,
     places,
     current,
     location,
@@ -415,7 +435,7 @@ export function browser() {
       if (key.key === "h") app.showHidden(!app.hidden());
       return;
     }
-    if (key.key === "F5") post("refresh", null);
+    if (key.key === "F5") reload();
     if (!key.repeat && key.key === "F2") return app.rename();
     if (!key.repeat && key.key === "Delete") return app.remove();
   });

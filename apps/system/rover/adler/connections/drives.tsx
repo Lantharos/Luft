@@ -1,6 +1,7 @@
 import { createSignal, createEffect, feed, open, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, IconButton, NavTile, openDialog, SidebarItem, Spinner, Tiles, bytes, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
+import type { Tabs } from "../navigation/tabs.tsx";
 import { cloudAction, path, task, uri } from "./state.tsx";
 
 type Usage = { used: number; total: number };
@@ -204,7 +205,7 @@ const showDrive = (app: Browser, drive: Drive) =>
     );
   });
 
-export function CloudDrives({ app }: { app: Browser }) {
+export function CloudDrives({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const current = () => path({ uri: app.location() ?? "" });
   const refresh = () => {
     const folder = current();
@@ -212,7 +213,7 @@ export function CloudDrives({ app }: { app: Browser }) {
     if (drive) post("rover.cloudList", [folder, drive.provider === "google"]);
   };
   createEffect(() => {
-    app.folder();
+    app.entries();
     refresh();
   });
   createEffect(() => {
@@ -231,7 +232,11 @@ export function CloudDrives({ app }: { app: Browser }) {
   return () =>
     drives()?.map((d) => (
       <view class="items-center shrink-0">
-        <view class="grow min-w-0 flex-col" onFiles={app.dropTarget(uri(d.path), () => app.visit(uri(d.path)))}>
+        <view
+          class="grow min-w-0 flex-col"
+          onFiles={app.dropTarget(uri(d.path), () => app.visit(uri(d.path)))}
+          onMiddleClick={() => tabs.add({ uri: uri(d.path), name: d.name, icon: "cloud" })}
+        >
           <SidebarItem
             icon={d.state === "offline" ? "cloud-off" : "cloud"}
             label={d.name}

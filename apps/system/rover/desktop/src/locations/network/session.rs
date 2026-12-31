@@ -217,10 +217,16 @@ pub fn mount(
     );
 }
 
+/// Keeps GIO from turning a question down before someone has seen it.
+fn answer_later(operation: &gio::MountOperation, question: &str) {
+    operation.stop_signal_emission_by_name(question);
+}
+
 fn operation(id: u32, events: impl Fn(NetworkAsk) + Clone + 'static) -> gio::MountOperation {
     let operation = gio::MountOperation::new();
     let asking = events.clone();
-    operation.connect_ask_password(move |_, message, user, domain, flags| {
+    operation.connect_ask_password(move |operation, message, user, domain, flags| {
+        answer_later(operation, "ask-password");
         asking(NetworkAsk::Password {
             id,
             message: message.to_owned(),
@@ -234,6 +240,9 @@ fn operation(id: u32, events: impl Fn(NetworkAsk) + Clone + 'static) -> gio::Mou
         });
     });
     operation.connect_local("ask-question", false, move |values| {
+        if let Ok(operation) = values[0].get::<gio::MountOperation>() {
+            answer_later(&operation, "ask-question");
+        }
         let message = values
             .get(1)
             .and_then(|value| value.get::<String>().ok())

@@ -15,7 +15,7 @@ use crate::l10n::L10N;
 const ATTRIBUTE: &CStr = c"user.luft.look";
 const LONGEST: usize = 64;
 
-#[derive(Serialize, Deserialize, Type)]
+#[derive(PartialEq, Serialize, Deserialize, Type)]
 pub struct FolderLook {
     pub icon: Option<String>,
     pub color: Option<String>,

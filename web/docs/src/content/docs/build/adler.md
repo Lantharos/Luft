@@ -88,7 +88,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Scroll distance in logical pixels, down first and right second. A wheel step moves 120 pixels. High-resolution wheels send fractions of a step, and touchpads use their continuous distance. |
 | `smoothScroll` | With `onScroll`, spread wheel motion across frames. Touchpad input stays direct. Reduced motion applies the full distance immediately. |
-| `sideways` | With `onScroll`, take only sideways scrolling. Scrolling down goes to whatever holds the view, so a row of pictures doesn't trap the page. |
+| `sideways` | With `onScroll`, take only sideways scrolling. Scrolling down goes to whatever holds the view, so a row of pictures doesn't trap the page. A list inside it scrolls down as usual, and still moves the view around it sideways. |
 | `onMenu` | Right-clicks, and touching and holding |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |

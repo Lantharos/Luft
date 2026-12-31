@@ -132,7 +132,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
     [
       real && {
         ...item(
-          app.folder()?.trashless ? "rover-menu-delete-permanently" : "rover-menu-move-to-trash",
+          app.survey()?.trashless ? "rover-menu-delete-permanently" : "rover-menu-move-to-trash",
           "trash",
           app.remove,
           t("rover-key-delete"),

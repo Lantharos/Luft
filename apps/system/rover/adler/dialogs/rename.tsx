@@ -44,8 +44,8 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
     () =>
       new Set(
         app
-          .folder()
-          ?.entries.filter((entry) => !selected.has(entry.uri) && folders.has(parentOf(entry.uri)))
+          .entries()
+          .filter((entry) => !selected.has(entry.uri) && folders.has(parentOf(entry.uri)))
           .map((entry) => entry.name),
       ),
   );

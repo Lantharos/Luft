@@ -1,3 +1,7 @@
+#[path = "sidebar/devices.rs"]
+mod devices;
+use devices::{Window, block_device, volumes};
+pub(super) use devices::{server, system_space};
 #[path = "sidebar/places.rs"]
 mod places;
 #[path = "connections/servers.rs"]
@@ -5,163 +9,8 @@ mod servers;
 use crate::Sender;
 use gio::{Cancellable, File, VolumeMonitor, glib, prelude::*};
 use luft_dbus::runtime;
-use serde::Serialize;
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
-
-#[derive(Serialize)]
-struct Device {
-    uri: String,
-    name: String,
-    icon: &'static str,
-    action: Option<&'static str>,
-    foreign: bool,
-    disk: bool,
-    space: Option<Space>,
-}
-
-#[derive(Serialize)]
-struct Space {
-    fraction: f64,
-    free: String,
-    total: String,
-}
-
-impl Space {
-    fn new(used: u64, free: u64, total: u64) -> Self {
-        Self {
-            fraction: used as f64 / total as f64,
-            free: glib::format_size(free).into(),
-            total: glib::format_size(total).into(),
-        }
-    }
-}
-
-pub(super) fn system_space(out: &Sender) -> Option<String> {
-    let space =
-        rover_lib::drive_usage("/").map(|[used, free, total]| Space::new(used, free, total));
-    out.send("rover.systemSpace", &space);
-    space.map(|s| s.free)
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Window {
-    Browser,
-    Preview,
-    Picker,
-}
-
-fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
-    if window != Window::Picker {
-        super::connections::folders(out);
-    }
-    system_space(out);
-    let unlocked = rover_lib::vaults::open_folders();
-    let mut devices = Vec::new();
-    for mount in monitor.mounts() {
-        let file = mount.root();
-        if mount.is_shadowed() || file.path().is_some_and(|path| path == Path::new("/")) {
-            continue;
-        }
-        let local = file.is_native();
-        let uri = if window == Window::Picker {
-            let Some(path) = file.path() else { continue };
-            File::for_path(path).uri()
-        } else {
-            file.uri()
-        };
-        let cloud = file
-            .path()
-            .is_some_and(|path| path.to_str().is_some_and(rover_lib::is_cloud));
-        let folder = file
-            .path()
-            .is_some_and(|path| unlocked.iter().any(|open| Path::new(open) == path));
-        let stats = (local && !cloud && !folder)
-            .then(|| {
-                file.query_filesystem_info(
-                    "filesystem::size,filesystem::free,filesystem::readonly",
-                    Cancellable::NONE,
-                )
-                .ok()
-            })
-            .flatten();
-        let bytes = |key| {
-            stats
-                .as_ref()
-                .filter(|s| s.has_attribute(key))
-                .map(|s| s.attribute_uint64(key))
-        };
-        let total = bytes("filesystem::size").filter(|n| *n > 0);
-        let free = bytes("filesystem::free");
-        let disk = local && !cloud && block_device(&mount);
-        let foreign = disk
-            && window == Window::Browser
-            && stats
-                .as_ref()
-                .is_some_and(|info| !info.boolean("filesystem::readonly"))
-            && file.path().is_some_and(|path| {
-                path.to_str()
-                    .is_some_and(rover_lib::belongs_to_someone_else)
-            });
-        devices.push(Device {
-            uri: uri.into(),
-            name: mount.name().into(),
-            icon: if cloud {
-                "cloud"
-            } else if folder {
-                "lock-open"
-            } else if mount.can_eject()
-                || mount
-                    .drive()
-                    .is_some_and(|drive| drive.is_removable() || drive.is_media_removable())
-            {
-                "media-removable"
-            } else if local {
-                "drive-harddisk"
-            } else {
-                "folder-remote"
-            },
-            action: (window == Window::Browser && !cloud && !folder)
-                .then(|| removal(&mount))
-                .flatten(),
-            foreign,
-            disk,
-            space: free
-                .zip(total)
-                .map(|(f, t)| Space::new(t.saturating_sub(f), f, t)),
-        });
-    }
-    devices.sort_by(|a, b| {
-        let order = |device: &Device| device.icon == "lock-open";
-        order(a).cmp(&order(b)).then_with(|| a.name.cmp(&b.name))
-    });
-    out.send("rover.devices", &devices);
-}
-
-fn block_device(mount: &gio::Mount) -> bool {
-    mount
-        .volume()
-        .and_then(|volume| volume.identifier(gio::VOLUME_IDENTIFIER_KIND_UNIX_DEVICE))
-        .is_some()
-}
-
-fn removal(mount: &gio::Mount) -> Option<&'static str> {
-    if mount.can_eject()
-        || mount
-            .drive()
-            .is_some_and(|drive| drive.is_removable() && drive.can_stop())
-    {
-        Some("eject")
-    } else if mount.can_unmount() {
-        Some(if mount.root().is_native() {
-            "unmount"
-        } else {
-            "disconnect"
-        })
-    } else {
-        None
-    }
-}
+use std::path::PathBuf;
 
 fn detach(monitor: &VolumeMonitor, uri: String, out: Sender) {
     let mount = monitor.mounts().into_iter().find(|m| m.root().uri() == uri);
@@ -355,6 +204,31 @@ pub(super) fn complete(out: Sender, request: &str) {
     });
 }
 
+/// Connects to the server a folder is on, asking for whatever it wants to know.
+pub(super) async fn connect(
+    out: &Sender,
+    folder: &File,
+    cancel: &Cancellable,
+) -> Result<(), String> {
+    let prompts = out.clone();
+    let (done, result) = async_channel::bounded(1);
+    rover_lib::servers::mount(
+        folder.uri().into(),
+        Some(cancel),
+        move |ask| prompts.send("rover.prompt", &ask),
+        move |mounted| {
+            let _ = done.try_send(mounted.map(|_| ()).map_err(|error| {
+                if error == "cancelled" {
+                    String::new()
+                } else {
+                    error
+                }
+            }));
+        },
+    );
+    result.recv().await.unwrap_or(Ok(()))
+}
+
 fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
     let address = address.trim();
     let file = location(base, address);
@@ -376,6 +250,10 @@ fn watch_mounts(monitor: &VolumeMonitor, out: &Sender, window: Window) {
     monitor.connect_mount_added(move |m, _| volumes(m, &added, window));
     monitor.connect_mount_changed(move |m, _| volumes(m, &changed, window));
     monitor.connect_mount_removed(move |m, _| volumes(m, &removed, window));
+    let plugged = out.clone();
+    let unplugged = out.clone();
+    monitor.connect_volume_added(move |m, _| volumes(m, &plugged, window));
+    monitor.connect_volume_removed(move |m, _| volumes(m, &unplugged, window));
     volumes(monitor, out, window);
 }
 
@@ -480,12 +358,6 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
             | "rover.layout" => {
                 if let Err(err) = update(topic, json, &out, &mut preview) {
                     out.send("rover.locationError", &[err.to_string()]);
-                }
-            }
-            "rover.parent" => {
-                if let Ok(uri) = serde_json::from_str::<String>(json) {
-                    let entries = super::entries(&File::for_uri(&uri)).unwrap_or_default();
-                    out.send("rover.parent", &json!({"uri":uri,"entries":entries}));
                 }
             }
             "rover.openWindows" => open(json),

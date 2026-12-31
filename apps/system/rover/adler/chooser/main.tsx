@@ -18,6 +18,7 @@ import {
   type MenuItem,
 } from "@luft/kontur";
 import { completeName, filterMatcher } from "./filter.ts";
+import { createListings } from "../folder/listings.ts";
 import type { Place, Entry } from "../model.ts";
 import { DetailsPane } from "../details/pane.tsx";
 import { QuickLook } from "../details/quicklook.tsx";
@@ -27,7 +28,6 @@ import { ChooserBar } from "./bar.tsx";
 import { locationBar } from "./location.tsx";
 import { Listing, layout } from "./listing.tsx";
 
-type Item = Entry & { mimeType: string | null };
 export interface Config {
   files: string[];
   mode: "open" | "save" | "save_files";
@@ -41,7 +41,6 @@ export interface Config {
 }
 export interface Folder {
   trail: Place[];
-  entries: Item[];
   path: string;
   uri: string;
   parent: Place | null;
@@ -62,6 +61,7 @@ export function Main() {
 
 function picker(config: Config, places: Place[]) {
   const folder = feed<Folder>("chooser.folder");
+  const listings = createListings();
   const finished = feed<boolean>("chooser.finished");
   const collision = feed<string[]>("chooser.replace");
   const error = feed<string>("chooser.error");
@@ -69,25 +69,25 @@ function picker(config: Config, places: Place[]) {
   const [name, rename] = createSignal(config.currentName ?? "");
   const [hidden, toggle] = createSignal(false);
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
-  const { view, sizing, controls, order } = layout(folder, places);
+  const location = createMemo(() => folder()?.uri);
+  const listing = createMemo(() => listings.of(location()));
+  const entries = () => listing()?.entries;
+  const { view, sizing, controls, order } = layout(folder, entries, places);
   const [details, setDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
   const toggleDetails = () => setDetails((value) => !value);
   const [preview, inspect] = createSignal<number | null>(null);
-  const location = () => folder()?.uri;
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
   const matchers = config.filters.map(filterMatcher);
+  function shows({ name, hidden: tucked, directory, mimeType }: Entry) {
+    const index = filter();
+    if (tucked && !hidden()) return false;
+    return index === null || matchers[index]!({ name, isDir: directory, mimeType: mimeType ?? null });
+  }
   const filtered = createMemo(() => {
-    const needle = query().trim().toLowerCase(),
-      index = filter(),
-      all = hidden();
-    return (folder()?.entries ?? []).filter(
-      (e) =>
-        (all || !e.hidden) &&
-        (!needle || e.name.toLowerCase().includes(needle)) &&
-        (index === null || matchers[index]!({ name: e.name, isDir: e.directory, mimeType: e.mimeType })),
-    );
+    const needle = query().trim().toLowerCase();
+    return (entries() ?? []).filter((entry) => shows(entry) && (!needle || entry.name.toLowerCase().includes(needle)));
   });
   const ordered = createMemo(() => order.order(filtered()));
   const grouped = createMemo(() => order.grouped(ordered(), view() !== "columns"));
@@ -109,6 +109,11 @@ function picker(config: Config, places: Place[]) {
   function visit(uri: string) {
     focusSearch(false);
     command("visit", { uri });
+  }
+  let wanted: string | undefined;
+  function reveal(folder: string, uri: string) {
+    wanted = uri;
+    visit(folder);
   }
   function up() {
     const parent = folder()?.parent;
@@ -166,12 +171,23 @@ function picker(config: Config, places: Place[]) {
     showMessage(title, message);
   });
   createEffect(() => {
-    folder();
-    search("");
+    const trail = folder()?.trail;
+    if (!trail) return;
+    untrack(() => {
+      search("");
+      listings.keep(trail.map(({ uri }) => uri));
+    });
   });
   createEffect(() => {
-    filtered();
-    untrack(selection.clear);
+    location();
+    query();
+    filter();
+    hidden();
+    const loaded = !!listing();
+    untrack(() => {
+      selection.select(wanted ?? null);
+      if (loaded) wanted = undefined;
+    });
   });
   createEffect(() => {
     const [entry] = chosen();
@@ -187,12 +203,13 @@ function picker(config: Config, places: Place[]) {
     if (!save && chosen().length <= 1) selection.select(entry.uri);
     inspect(index);
   }
+  const refresh = () => post("folder.refresh", null);
   const quickLook = () => previewAt(Math.max(0, selection.index()));
   onKey((key) => {
     if (dialogOpen() || sidebarOpen()) return;
     const primary = key.ctrl || key.logo;
     if (primary && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) return create();
-    if (key.key === "F5" && folder()) return visit(folder()!.uri);
+    if (key.key === "F5") return refresh();
     if (textFocused()) return;
     if (key.key === "Escape") return quit();
     if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat && selection.index() === -1) return accept();
@@ -222,7 +239,7 @@ function picker(config: Config, places: Place[]) {
         run: () => bar.start(),
         hint: t("rover-key-ctrl") + "+L",
       },
-      { label: t("rover-more-refresh"), icon: "refresh-cw", run: () => visit(location()!), hint: "F5" },
+      { label: t("rover-more-refresh"), icon: "refresh-cw", run: refresh, hint: "F5" },
     ],
   ];
   const overlay = () => {
@@ -285,6 +302,10 @@ function picker(config: Config, places: Place[]) {
         <PageTransition location={location} view={view} depth={bar.depth}>
           <Listing
             folder={folder}
+            listings={listings}
+            loaded={() => !!listing()}
+            arrange={(entries) => order.order(entries.filter(shows))}
+            reveal={reveal}
             rows={rows}
             order={order}
             sections={() => grouped().sections}

@@ -13,7 +13,7 @@ import {
   TextField,
   Tiles,
 } from "@luft/kontur";
-import { connect, connecting, forget, nearby, problem, servers, type Server } from "./state.tsx";
+import { connect, connecting, forget, name, nearby, problem, servers, type Server } from "./state.tsx";
 
 /** The kinds of server there are, with an address that shows what each one looks like. */
 const kinds = [
@@ -43,12 +43,6 @@ const kinds = [
 ] as const;
 type Kind = (typeof kinds)[number]["kind"];
 const kindOf = (scheme: string) => kinds.find(({ schemes }) => (schemes as readonly string[]).includes(scheme))?.kind;
-
-function name(uri: string) {
-  const [, host, folders] = /^[^:]+:\/\/(?:[^@/]*@)?([^/]+)(.*)$/.exec(uri)!;
-  const folder = folders!.split("/").filter(Boolean).at(-1);
-  return folder ? t("rover-address-name", { folder: decodeURIComponent(folder), host: host! }) : host!;
-}
 
 export function ConnectDialog({ close }: { close: () => void }) {
   const [scheme, setScheme] = createSignal("smb");

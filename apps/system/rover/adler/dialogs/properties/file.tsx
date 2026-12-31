@@ -78,8 +78,7 @@ function placeOf(app: Browser, entry: Entry) {
 function Facts({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata }) {
   const local = entry.uri.startsWith("file:") && !app.virtual() && !entry.locked;
   const own =
-    !app.virtual() &&
-    (app.selected()?.uri === entry.uri || app.folder()?.entries.some((item) => item.uri === entry.uri));
+    !app.virtual() && (app.selected()?.uri === entry.uri || app.entries().some((item) => item.uri === entry.uri));
   const identity = own ? info.identity : null;
   const place = placeOf(app, entry);
   const opensWith = local && !entry.directory ? defaultAppTile(entry.uri) : undefined;

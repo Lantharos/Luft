@@ -28,7 +28,17 @@ fn server(address: &str) -> Option<Url> {
     let url = Url::parse(&address).ok()?;
     (matches!(
         url.scheme(),
-        "sftp" | "smb" | "ftp" | "dav" | "davs" | "nfs" | "afp" | "ftps"
+        "sftp"
+            | "smb"
+            | "ftp"
+            | "dav"
+            | "davs"
+            | "nfs"
+            | "afp"
+            | "ftps"
+            | "mtp"
+            | "gphoto2"
+            | "afc"
     ) && url.has_host()
         && url.password().is_none()
         && url.query().is_none()

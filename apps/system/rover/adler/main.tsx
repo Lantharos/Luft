@@ -20,6 +20,7 @@ function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
       {() => app.found()?.busy() && <Spinner />}
       <view class="text-caption text-muted grow min-w-0 truncate">
         {() => {
+          if (!app.loaded() || app.error()) return;
           const count = app.files().length;
           const entries = app.selectedEntries();
           const found = app.found();
@@ -35,7 +36,7 @@ function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
       </view>
       <view class="text-caption text-muted">
         {() => {
-          const size = app.folder()?.free;
+          const size = app.survey()?.free;
           return size && t("rover-status-free", { size });
         }}
       </view>

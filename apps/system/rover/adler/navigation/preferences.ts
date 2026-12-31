@@ -49,14 +49,16 @@ export function preferences(app: Browser) {
   });
   createEffect(() => {
     const uri = app.location(),
-      layout = initial();
+      layout = initial(),
+      loaded = app.loaded();
     if (!uri || !layout) return;
     const places = app.places();
     if (!places || app.special()) return;
     untrack(() => {
       if (app.mode() === "columns") return;
-      const { address, entries } = app.folder()!;
-      app.show(modes.get(address) ?? layout.folderViewModes?.[address] ?? defaultView(uri, entries, places));
+      const { address } = app.folder()!;
+      const known = modes.get(address) ?? layout.folderViewModes?.[address];
+      if (known || loaded) app.show(known ?? defaultView(uri, app.entries(), places));
     });
   });
   let last = "";

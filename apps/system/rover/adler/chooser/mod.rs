@@ -1,25 +1,18 @@
 use gio::{File, glib, prelude::*};
 use luft_i18n::t;
 use rover_lib::{ChooserConfig, ChooserMode, ChooserResponse, chooser_confinement, vaults};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::{
-    collections::HashSet,
     fs,
     path::{Path, PathBuf},
 };
 
-use super::{Entry, Place, breadcrumbs, entries, inspect, locations, places, preview};
-use crate::{Sender, l10n::L10N};
+mod folder;
+use folder::{Beside, Open, Recent};
 
-#[derive(Serialize)]
-struct Listing {
-    uri: String,
-    path: String,
-    parent: Option<Place>,
-    trail: Vec<Place>,
-    writable: bool,
-    entries: Vec<Entry>,
-}
+use super::folder::{Live, Neighbours};
+use super::{Place, inspect, locations, places, preview};
+use crate::{Sender, l10n::L10N};
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
@@ -34,7 +27,6 @@ enum Command {
         uri: String,
         filter: Option<u32>,
     },
-    Parent,
     Create {
         name: String,
     },
@@ -70,7 +62,9 @@ fn child(path: &Path, name: &str) -> Result<PathBuf, String> {
 struct Picker {
     config: ChooserConfig,
     folder: PathBuf,
-    recent: Option<HashSet<PathBuf>>,
+    recent: Option<Recent>,
+    open: Option<Live>,
+    beside: Neighbours,
     pending: Option<ChooserResponse>,
     out: Sender,
     finished: bool,
@@ -82,27 +76,13 @@ impl Picker {
         if !allowed(&path) {
             return Err(invalid());
         }
+        fs::read_dir(&path).map_err(|e| e.to_string())?;
         let folder = File::for_path(&path);
-        let entries = self.contents(&folder)?;
-        let parent = path
-            .parent()
-            .filter(|p| allowed(p))
-            .map(|p| Place::new(&File::for_path(p), "folder"));
-        self.out.send(
-            "chooser.folder",
-            &Listing {
-                uri: folder.uri().into(),
-                trail: breadcrumbs(
-                    &folder,
-                    chooser_confinement().root().map(File::for_path).as_ref(),
-                ),
-                path: folder.parse_name().into(),
-                parent,
-                writable: writable(&path),
-                entries,
-            },
-        );
         self.recent = None;
+        self.open = Some(Live::open(
+            folder.clone(),
+            Open::folder(self.out.clone(), &folder, &path),
+        ));
         self.folder = path;
         Ok(())
     }
@@ -112,31 +92,18 @@ impl Picker {
             return Err(invalid());
         }
         let folder = File::for_uri("recent:///");
-        let mut entries = self.contents(&folder)?;
-        let mut recent = HashSet::new();
-        entries.retain(|entry| {
-            File::for_uri(&entry.uri)
-                .path()
-                .is_some_and(|path| allowed(&path) && recent.insert(path))
-        });
+        let recent = Recent::default();
+        self.open = Some(Live::open(
+            folder.clone(),
+            Open::recent(self.out.clone(), &folder, recent.clone()),
+        ));
         self.recent = Some(recent);
-        self.out.send(
-            "chooser.folder",
-            &Listing {
-                uri: folder.uri().into(),
-                path: String::new(),
-                parent: None,
-                trail: breadcrumbs(&folder, None),
-                writable: false,
-                entries,
-            },
-        );
         Ok(())
     }
 
     fn listed(&self, path: &Path) -> bool {
         match &self.recent {
-            Some(entries) => entries.contains(path),
+            Some(recent) => recent.borrow().contains(path),
             None => path.parent() == Some(&self.folder),
         }
     }
@@ -167,18 +134,6 @@ impl Picker {
             },
             false,
         )
-    }
-
-    fn contents(&self, folder: &File) -> Result<Vec<Entry>, String> {
-        let mut items = entries(folder).map_err(|e| e.to_string())?;
-        items.retain(|e| {
-            !e.locked
-                && (self.config.root.is_none()
-                    || File::for_uri(&e.uri)
-                        .path()
-                        .is_some_and(|p| chooser_confinement().allows(&p)))
-        });
-        Ok(items)
     }
 
     fn submit(&mut self, response: ChooserResponse, replace: bool) -> Result<(), String> {
@@ -232,7 +187,7 @@ impl Picker {
         match cmd {
             Command::Visit { uri } if uri == "recent:///" => self.visit_recent(),
             Command::Pin { uri, filter } => self.pin(local(&uri)?, filter),
-            Command::Create { .. } | Command::Parent if self.recent.is_some() => Err(invalid()),
+            Command::Create { .. } if self.recent.is_some() => Err(invalid()),
             Command::Visit { uri } => self.visit(local(&uri)?),
             Command::Address { path } => {
                 let base = File::for_path(&self.folder);
@@ -240,19 +195,6 @@ impl Picker {
                     .path()
                     .ok_or_else(invalid)?;
                 self.visit(destination)
-            }
-            Command::Parent => {
-                let path = self
-                    .folder
-                    .parent()
-                    .filter(|p| allowed(p))
-                    .ok_or_else(invalid)?;
-                let folder = File::for_path(path);
-                let mut items = self.contents(&folder)?;
-                items.retain(|entry| entry.directory);
-                self.out
-                    .send("chooser.parent", &(folder.uri().as_str(), items));
-                Ok(())
             }
             Command::Create { name } => {
                 let path = child(&self.folder, &name)?;
@@ -359,6 +301,8 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
         config,
         folder: home,
         recent: None,
+        open: None,
+        beside: Neighbours::default(),
         pending: None,
         out,
         finished: false,
@@ -381,6 +325,19 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
             "rover.openWindows" => {
                 if let Some(open) = &mounts {
                     open(json);
+                }
+            }
+            "folder.refresh" => {
+                if let Some(open) = &picker.open {
+                    open.refresh();
+                }
+                picker.beside.refresh();
+            }
+            "folder.beside" => {
+                if let Ok(mut uris) = serde_json::from_str::<Vec<String>>(json) {
+                    uris.retain(|uri| File::for_uri(uri).path().is_some_and(|path| allowed(&path)));
+                    let out = &picker.out;
+                    picker.beside.keep(uris, || Beside(out.clone()));
                 }
             }
             "rover.complete" => locations::complete(picker.out.clone(), json),

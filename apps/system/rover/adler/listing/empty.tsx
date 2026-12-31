@@ -2,7 +2,16 @@ import { Button, Empty, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
 
 export function FolderFailure({ app }: { app: Browser }) {
-  const error = app.folder()!.error!;
+  const error = app.error()!;
+  if (error.kind === "disconnected")
+    return (
+      <Empty
+        icon="server"
+        title={t("rover-empty-disconnected-title")}
+        detail={error.message || undefined}
+        action={<Button primary label={t("rover-connect")} onClick={app.reload} />}
+      />
+    );
   if (error.kind === "other")
     return (
       <Empty
@@ -31,9 +40,7 @@ export function FolderFailure({ app }: { app: Browser }) {
 
 export function EmptyFolder({ app }: { app: Browser }) {
   return () => {
-    const folder = app.folder();
-    if (!folder) return;
-    if (folder.error) return <FolderFailure app={app} />;
+    if (app.error()) return <FolderFailure app={app} />;
     if (app.trash()) return <Empty icon="user-trash" title={t("rover-trash-empty")} />;
     if (app.location() === "recent:///")
       return <Empty icon="document-open-recent" title={t("rover-empty-recent-title")} />;

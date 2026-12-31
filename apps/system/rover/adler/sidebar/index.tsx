@@ -1,4 +1,4 @@
-import { SavedServers } from "../navigation/servers/saved.tsx";
+import { forget, keep, keptAt, name as addressName, servers } from "../navigation/servers/state.tsx";
 import { CloudDrives } from "../connections/index.ts";
 import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
@@ -156,6 +156,14 @@ export function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): Menu
     about.push({ label: t("rover-menu-properties"), icon: "info", run: () => app.ask({ type: "drive", drive }) });
     groups.push(about);
   }
+  if (drive.icon === "server") {
+    const kept = keptAt(drive.uri);
+    groups.push([
+      kept
+        ? { label: t("rover-menu-remove-from-sidebar"), icon: "minus", run: () => forget(kept.uri, true) }
+        : { label: t("rover-connect-keep"), icon: "bookmark", run: () => keep(drive.uri) },
+    ]);
+  }
   if ("action" in drive && drive.action)
     groups.push([{ label: t(actionKey(drive)), icon: "media-eject", run: () => detach(drive) }]);
   return groups;
@@ -215,6 +223,55 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
     ));
 }
 
+function Mounted({ app, tabs, mount }: { app: Browser; tabs: Tabs; mount: Place | Device }) {
+  const { onMenu, menu } = createContextMenu(() => driveMenu(app, tabs, mount));
+  const busy = () => removing().has(mount.uri);
+  const device = "action" in mount ? mount : undefined;
+  return (
+    <view class="relative flex-col" onMenu={onMenu}>
+      <view class="items-center">
+        <view
+          class="grow min-w-0 flex-col"
+          onFiles={app.dropTarget(mount.uri, () => app.visit(mount.uri))}
+          onMiddleClick={() => !busy() && tabs.add(mount)}
+        >
+          <SidebarItem
+            icon={isUnlocked(mount) ? "folder" : mount.icon}
+            label={mount.name}
+            meter={device && capacity(device)}
+            selected={() => app.location() === mount.uri}
+            onClick={() => !busy() && app.visit(mount.uri)}
+          />
+        </view>
+        {device?.icon === "media-removable" && device.action && <Remove mount={device} />}
+        {isUnlocked(mount) && (
+          <IconButton
+            icon="lock"
+            label={t("rover-vault-lock-now", { name: mount.name })}
+            onClick={() => lockFolder(app, path(mount))}
+          />
+        )}
+      </view>
+      {menu}
+    </view>
+  );
+}
+
+/** The servers that were kept, then any others that are connected. */
+function Servers({ app, tabs }: { app: Browser; tabs: Tabs }) {
+  return () => {
+    const connected = devices()?.filter(({ icon }) => icon === "server") ?? [];
+    const kept = (servers()?.[1] ?? []).map(({ uri }) => {
+      const place = { uri, name: addressName(uri), icon: "server" };
+      const device = connected.find((device) => keptAt(device.uri)?.uri === uri);
+      return device ? { ...device, name: place.name } : place;
+    });
+    return [...kept, ...connected.filter(({ uri }) => !keptAt(uri))].map((mount) => (
+      <Mounted app={app} tabs={tabs} mount={mount} />
+    ));
+  };
+}
+
 export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
   createEffect(() => {
     const response = detached();
@@ -224,10 +281,18 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
       const active = new Set(removing());
       if (!active.delete(root)) return;
       update(active);
-      if (error) return app.fail(error);
-      const home = app.places()?.find((place) => place.icon === "user-home");
-      if (home && contains(root, app.location())) app.visit(home.uri);
+      if (error) app.fail(error);
     });
+  });
+  let around: Device | undefined;
+  createEffect(() => {
+    const here = app.location();
+    const mounts = devices();
+    if (!mounts) return;
+    const gone = around && contains(around.uri, here) && !mounts.some(({ uri }) => uri === around!.uri);
+    around = mounts.find(({ uri }) => contains(uri, here));
+    const home = gone && app.places()?.find((place) => place.icon === "user-home");
+    if (home) untrack(() => app.visit(home.uri));
   });
   return (
     <Navigation value={app.query} onChange={app.search} label={t("rover-filter-folder")}>
@@ -257,41 +322,12 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
         }}
         <MountedDrives visit={app.visit}>
           {(mount) => {
-            if (mount.icon === "cloud" && holding(path(mount))) return;
-            const menu = createContextMenu(() => driveMenu(app, tabs, mount));
-            const busy = () => removing().has(mount.uri);
-            return (
-              <view class="relative flex-col" onMenu={menu.onMenu}>
-                <view class="items-center">
-                  <view
-                    class="grow min-w-0 flex-col"
-                    onFiles={app.dropTarget(mount.uri, () => app.visit(mount.uri))}
-                    onMiddleClick={() => !busy() && tabs.add(mount)}
-                  >
-                    <SidebarItem
-                      icon={isUnlocked(mount) ? "folder" : mount.icon}
-                      label={mount.name}
-                      meter={capacity(mount)}
-                      selected={() => app.location() === mount.uri}
-                      onClick={() => !busy() && app.visit(mount.uri)}
-                    />
-                  </view>
-                  {mount.icon === "media-removable" && mount.action && <Remove mount={mount} />}
-                  {isUnlocked(mount) && (
-                    <IconButton
-                      icon="lock"
-                      label={t("rover-vault-lock-now", { name: mount.name })}
-                      onClick={() => lockFolder(app, path(mount))}
-                    />
-                  )}
-                </view>
-                {menu.menu}
-              </view>
-            );
+            if (mount.icon === "server" || (mount.icon === "cloud" && holding(path(mount)))) return;
+            return <Mounted app={app} tabs={tabs} mount={mount} />;
           }}
         </MountedDrives>
-        <SavedServers active={app.location} />
-        <CloudDrives app={app} />
+        <Servers app={app} tabs={tabs} />
+        <CloudDrives app={app} tabs={tabs} />
       </view>
     </Navigation>
   );

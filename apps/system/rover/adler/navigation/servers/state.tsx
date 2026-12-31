@@ -13,6 +13,13 @@ export interface Server {
 export const servers = feed<[string[] | null, Server[] | null]>("rover.servers");
 export const nearby = feed<Server[]>("rover.nearby");
 
+/** A server by its address: the folder it leads to, and the computer that’s on. */
+export function name(uri: string) {
+  const [, host, folders] = /^[^:]+:\/\/(?:[^@/]*@)?([^/]+)(.*)$/.exec(uri)!;
+  const folder = folders!.split("/").filter(Boolean).at(-1);
+  return folder ? t("rover-address-name", { folder: decodeURIComponent(folder), host: host! }) : host!;
+}
+
 const [connecting, wait] = createSignal<string | null>(null);
 const [problem, report] = createSignal("");
 export { connecting, problem };
@@ -34,6 +41,12 @@ export function stopConnecting() {
   wait(null);
 }
 
+/** Whether two addresses lead to the same place. */
+const same = (a: string, b: string) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
+/** The server kept in the sidebar that has this address. */
+export const keptAt = (uri: string) => servers()?.[1]?.find((server) => same(server.uri, uri));
+
+export const keep = (uri: string) => post("rover.remember", [uri, true]);
 export const forget = (uri: string, kept: boolean) => post("rover.forget", [uri, kept]);
 
 export function openServer() {

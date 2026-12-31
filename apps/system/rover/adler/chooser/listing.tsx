@@ -4,24 +4,35 @@ import {
   createSignal,
   feed,
   onKey,
-  post,
   untrack,
   type Accessor,
   type Key,
 } from "@lantharos/adler";
-import { Button, dialogOpen, Empty, List, Segmented, sidebarOpen, t, textFocused, type Selection } from "@luft/kontur";
+import {
+  Button,
+  dialogOpen,
+  Empty,
+  List,
+  Loading,
+  Segmented,
+  sidebarOpen,
+  t,
+  textFocused,
+  type Selection,
+} from "@luft/kontur";
+import type { Listings } from "../folder/listings.ts";
 import { fields, Head } from "../listing/fields.tsx";
 import { Grid } from "../listing/grid.tsx";
 import { Row } from "../listing/items.tsx";
 import { fileOrder, type Browser, type Entry, type Place, type View } from "../model.ts";
-import { Column, columnRow, Siblings } from "../navigation/columns.tsx";
+import { ColumnStrip, columnRow } from "../navigation/columns.tsx";
 import { defaults, defaultView, gridSize } from "../navigation/preferences.ts";
 import type { Folder } from "./main.tsx";
 
 const MARGIN = 20;
 const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
 
-export function layout(folder: Accessor<Folder | undefined>, places: Place[]) {
+export function layout(folder: Accessor<Folder | undefined>, entries: Accessor<Entry[] | undefined>, places: Place[]) {
   const saved = feed<Record<string, View>>("chooser.modes");
   const overrides = new Map<string, View>();
   const location = createMemo(() => folder()?.uri);
@@ -31,11 +42,13 @@ export function layout(folder: Accessor<Folder | undefined>, places: Place[]) {
   createEffect(() => {
     const uri = location();
     const modes = saved();
+    const loaded = !!entries();
     if (!uri || recent()) return;
     untrack(() => {
       if (mode() === "columns") return;
-      const { entries, path } = folder()!;
-      apply(overrides.get(path) ?? modes?.[path] ?? defaultView(uri, entries, places));
+      const { path } = folder()!;
+      const known = overrides.get(path) ?? modes?.[path];
+      if (known || loaded) apply(known ?? defaultView(uri, entries()!, places));
     });
   });
   function setView(mode: View) {
@@ -68,6 +81,10 @@ export function layout(folder: Accessor<Folder | undefined>, places: Place[]) {
 
 interface ListingProps {
   folder: Accessor<Folder | undefined>;
+  listings: Listings;
+  loaded: Accessor<boolean>;
+  arrange: (entries: Entry[]) => Entry[];
+  reveal: (folder: string, uri: string) => void;
   rows: Accessor<Entry[]>;
   location: Accessor<string | undefined>;
   places: Accessor<Place[]>;
@@ -130,53 +147,44 @@ export function Listing(props: ListingProps) {
     name: ({ name }: Entry) => name,
     onOpen: open,
     main: true,
-    location: rows,
+    location,
     faded: (entry: Entry) => !allows(entry),
     onKey: keys,
     empty,
   };
-  function Columns() {
-    const siblings = feed<[string, Entry[]]>("chooser.parent");
-    const parent = createMemo(() => folder()?.parent);
-    createEffect(() => {
-      if (parent()) post("chooser", { action: "parent" });
-    });
-    const adjacent = createMemo(() => {
-      const result = siblings();
-      return result && result[0] === parent()?.uri ? result[1].filter((entry) => hidden() || !entry.hidden) : [];
-    });
-    return (
-      <view class="grow min-h-0">
-        {() =>
-          parent() && (
-            <>
-              <Column folder={() => parent()!} count={() => adjacent().length}>
-                <Siblings app={app} items={adjacent} location={location} open={({ uri }) => visit(uri)} />
-              </Column>
-              <view class="w-px my-2 bg-line" />
-            </>
-          )
-        }
-        {() => {
-          const here = folder()?.trail.at(-1);
-          return (
-            here && (
-              <Column folder={() => here} count={() => rows().length}>
-                <List {...shared} rowHeight={36} margin={10} openOnClick={(entry) => entry.directory && !allows(entry)}>
-                  {columnRow(app)}
-                </List>
-              </Column>
-            )
-          );
-        }}
-      </view>
-    );
-  }
+  const waiting = () => <Loading label={t("rover-pane-label")} />;
+  const ahead = () => {
+    const [entry, ...others] = selection.items();
+    if (entry?.directory && !others.length) return entry;
+  };
 
   return (
     <view class="flex-col grow min-h-0 min-w-0" onLayout={resize}>
       {() => {
-        if (view() === "columns") return <Columns />;
+        if (view() === "columns")
+          return (
+            <ColumnStrip
+              app={app}
+              listings={props.listings}
+              path={() => folder()?.trail ?? []}
+              ahead={ahead}
+              arrange={props.arrange}
+              open={visit}
+              reveal={props.reveal}
+              count={() => rows().length}
+            >
+              {() =>
+                props.loaded() ? (
+                  <List {...shared} rowHeight={36} margin={10}>
+                    {columnRow(app)}
+                  </List>
+                ) : (
+                  waiting()
+                )
+              }
+            </ColumnStrip>
+          );
+        if (!props.loaded()) return waiting();
         if (view() === "grid") return <Grid {...shared} app={app} sizing={props.sizing} sections={sections} />;
         return (
           <>

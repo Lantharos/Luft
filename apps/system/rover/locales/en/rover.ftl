@@ -146,6 +146,7 @@ rover-empty-denied-title = You can’t open this folder
 rover-empty-denied-message = You don’t have permission to see what’s inside.
 rover-empty-missing-title = This folder isn’t here anymore
 rover-empty-missing-message = It may have been moved, renamed or deleted.
+rover-empty-disconnected-title = Not connected to this server
 rover-empty-failed-title = This folder couldn’t be opened
 rover-empty-no-matches-title = No matches
 # The variable is what was typed into the search field.

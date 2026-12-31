@@ -88,17 +88,18 @@ export function tabs(app: Browser) {
   createEffect(() => {
     const place = app.current();
     const tab = items()[current()];
-    if (!place || !tab || (pending && pending !== place.uri)) return;
+    const loaded = app.loaded();
+    if (!place || !tab || (pending && pending !== place.uri && pending !== app.folder()!.reveal)) return;
     untrack(() => {
-      if (pending === place.uri) {
+      if (pending) {
         pending = null;
         app.search(tab.query);
       }
-      if (!tab.reveal || tab.place.uri !== place.uri) return;
+      if (!loaded || !tab.reveal || tab.place.uri !== place.uri) return;
       const { uris, mode } = tab.reveal;
       delete tab.reveal;
       const selected = new Set(uris);
-      const entries = app.folder()!.entries.filter((entry) => selected.has(entry.uri));
+      const entries = app.entries().filter((entry) => selected.has(entry.uri));
       if (entries.some((entry) => entry.hidden)) app.showHidden(true);
       app.choose(uris);
       if (mode === "properties") app.inspect(false, entries);

@@ -143,7 +143,7 @@ export function selection(
             copyFiles(made, false);
         });
       }
-      if (origin === location()) post("refresh", null);
+      if (origin === location()) post("folder.settled", null);
     });
   }
   function create(type: "file" | "folder") {

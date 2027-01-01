@@ -48,7 +48,7 @@ terrarium-turn-off = Turn off
 # Switches a sleeping machine off after asking, which loses what was running.
 terrarium-turn-off-asleep = Turn off…
 terrarium-rename = Rename…
-terrarium-fork = Copy as a new machine…
+terrarium-fork = Duplicate…
 terrarium-settings = Settings…
 terrarium-delete = Delete…
 
@@ -129,7 +129,7 @@ terrarium-fork-action = Copy
 # The suggested name of a copy of a machine.
 terrarium-fork-name = { $name } copy
 terrarium-settings-title = { $name } settings
-terrarium-settings-off = Turn the machine off to change its memory or whether it starts fresh.
+terrarium-settings-off = Shut the machine down to change this
 terrarium-turn-off-title = Turn off { $name }?
 terrarium-turn-off-detail = What was running when it went to sleep is lost.
 terrarium-delete-title = Delete { $name }?
@@ -141,3 +141,21 @@ terrarium-restore-action = Go back
 terrarium-delete-snapshot-title = Delete { $name }?
 terrarium-delete-snapshot-detail = The machine stays as it is.
 terrarium-delete-snapshot-action = Delete snapshot
+
+## On Adler
+
+terrarium-snapshots-open = Snapshots…
+terrarium-power = Power
+# Types the machine's password into the machine.
+terrarium-type-password = Type password
+# Follows the keys Ctrl and Alt, drawn as keys.
+terrarium-release = to leave
+# The last picture after the snapshots: the machine as it is.
+terrarium-now = Now
+terrarium-snapshot-name = Snapshot
+# How much of the processors or memory a machine is using, such as "12% in use".
+terrarium-using = { $amount } in use
+# Switches the machine off at once, without asking its system.
+terrarium-force-off = Force off
+# Makes another machine that starts from a snapshot.
+terrarium-snapshot-fork = New machine from this…

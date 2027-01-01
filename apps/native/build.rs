@@ -30,10 +30,11 @@ fn main() {
         "barometer",
         "disks",
         "keyboards",
+        "terrarium",
         "chooser",
         "kontur",
     ];
-    for app in &apps[..7] {
+    for app in &apps[..8] {
         println!("cargo::rerun-if-changed=../system/{app}/adler");
     }
     let status = Command::new("bun")

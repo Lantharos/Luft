@@ -12,6 +12,7 @@ export { Button } from "./controls/button.tsx";
 export { Checkbox } from "./controls/checkbox.tsx";
 export { Icon } from "./controls/icon.tsx";
 export { IconButton, ToolbarButton } from "./controls/iconButton.tsx";
+export { Keys } from "./controls/keys.tsx";
 export { Meter } from "./controls/meter.tsx";
 export { Ring } from "./controls/ring.tsx";
 export { Segmented } from "./controls/segmented.tsx";

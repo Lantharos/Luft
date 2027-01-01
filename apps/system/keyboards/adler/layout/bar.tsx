@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, colors, MenuButton, t, ToolbarButton, type MenuItem } from "@luft/kontur";
+import { Button, Keys, MenuButton, t, ToolbarButton, type MenuItem } from "@luft/kontur";
 import { openAccents } from "../dialogs/accents.tsx";
 import { openDeadDetails } from "../dialogs/deadKey.tsx";
 import { openResults } from "../dialogs/results.tsx";
@@ -39,15 +39,6 @@ function OpenActions({ editor, dead }: { editor: LayoutEditor; dead: DeadKey }) 
   );
 }
 
-const Key = ({ children }: { children: string }) => (
-  <view
-    class="items-center justify-center px-2 rounded-small text-caption font-medium text-muted"
-    style={{ height: 24, minWidth: 24, background: colors.control }}
-  >
-    {children}
-  </view>
-);
-
 /** Which accent is open, and the keys that type it. */
 function OpenTitle({ editor, dead }: { editor: LayoutEditor; dead: DeadKey }) {
   const pressed = createMemo(() => {
@@ -62,8 +53,8 @@ function OpenTitle({ editor, dead }: { editor: LayoutEditor; dead: DeadKey }) {
         {examplesOf(dead, editor.letters())}
       </view>
       <view class="min-w-0 text-body text-muted truncate pl-1">{dead.name}</view>
-      <view class="items-center gap-1 shrink-0 pl-2" accessibility={() => ({ role: "group", label: pressed().join(" + ") })}>
-        {() => pressed().map((key) => <Key>{key}</Key>)}
+      <view class="shrink-0 pl-2">
+        {() => pressed().length > 0 && <Keys keys={pressed()} />}
       </view>
     </view>
   );

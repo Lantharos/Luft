@@ -17,8 +17,8 @@ async function iconFiles(id: string, icon: string, colour: string): Promise<[str
 	const [app, entry] = id.split('.');
 	const folder = appFolder(app);
 	if (entry) return [[join(folder, 'data', `com.lantharos.${id}.svg`), icon]];
-	const native = join(folder, 'adler');
-	const files: [string, string][] = [[existsSync(native) ? join(folder, 'data', `com.lantharos.${id}.svg`) : join(folder, 'public/favicon.svg'), icon]];
+	const web = join(folder, 'index.html');
+	const files: [string, string][] = [[existsSync(web) ? join(folder, 'public/favicon.svg') : join(folder, 'data', `com.lantharos.${id}.svg`), icon]];
 	const listing = join(folder, 'store/listing.toml');
 	if (existsSync(listing)) {
 		files.push([join(folder, 'store/icon.svg'), icon]);

@@ -9,7 +9,7 @@ import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
 import { TryLayout } from "../try/layout.tsx";
 import { EMPTY, type Levels, type Sign } from "../types.ts";
-import { Accents } from "./accents.tsx";
+import { Bar } from "./bar.tsx";
 import type { LayoutEditor } from "./editor.ts";
 import { altGrPlaces, canChange, jobOf, jobsOf, type Job } from "./jobs.ts";
 import { JobPanel, jobPanelWidth, KeyPanel, keyPanelWidth, slotsOf } from "./panel.tsx";
@@ -139,7 +139,7 @@ export function LayoutPage({ editor }: { editor: LayoutEditor }) {
   return (
     <view class="grow flex-col gap-4">
       <view class="absolute inset-0" focusable={false} onClick={() => editor.select(null)} />
-      <Accents editor={editor} />
+      <Bar editor={editor} />
       <Board
         geometry={editor.shape}
         levels={shown}

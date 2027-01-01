@@ -47,18 +47,16 @@ keyboards-new-layout-default-name = { $name } (custom)
 
 ## Layout editor
 
-keyboards-layout-tab-keys = Keys
-keyboards-layout-tab-dead = Dead keys
 keyboards-layout-export-symbols = Export layout file…
 keyboards-layout-export-keymap = Export as a complete keymap…
-keyboards-layout-export-compose = Export dead keys as a Compose file…
+keyboards-layout-export-compose = Export accents as a Compose file…
 keyboards-layout-export-klc = Export for Windows…
 # A keyboard shape; the variable is ANSI, ISO or JIS.
 keyboards-shape = { $shape } keyboard
 keyboards-keyboard = Keyboard
 keyboards-issues = Worth a look
 keyboards-inspector-label = What the key types
-keyboards-inspector-edit-dead = Edit dead key
+keyboards-inspector-edit-dead = Show what it makes
 # The variable is the dead key's name.
 keyboards-placing = Pick a key for { $name }
 keyboards-try-layout-placeholder = Type to try the layout
@@ -115,9 +113,9 @@ keyboards-character-digit = { $digit ->
    *[9] Digit nine
 }
 # The variable is the name given to the dead key in this layout.
-keyboards-symbol-dead-own = { $name } dead key
+keyboards-symbol-dead-own = { $name } accent
 # The variable is a standard dead key's name, such as Acute.
-keyboards-symbol-dead-standard = Dead key, { $name }
+keyboards-symbol-dead-standard = Accent, { $name }
 keyboards-symbol-compose = Starts a compose sequence
 keyboards-symbol-nothing = Nothing
 
@@ -130,7 +128,7 @@ keyboards-picker-named = The { $keysym } key
 
 ## Dead keys
 
-keyboards-dead-new = New dead key
+keyboards-dead-new = New accent…
 keyboards-results-empty = No results yet
 # The character the dead key shows on its key.
 keyboards-dead-symbol = On the key
@@ -139,9 +137,9 @@ keyboards-dead-spacing = With Space
 keyboards-dead-place = Put on a key
 keyboards-dead-place-again = Put on another key
 keyboards-dead-add-capitals = Add capitals
-keyboards-dead-remove = Remove dead key
+keyboards-dead-remove = Remove accent
 # The name a new dead key gets.
-keyboards-dead-default-name = Dead key { $number }
+keyboards-dead-default-name = Accent { $number }
 keyboards-dead-capitals-added = { $count ->
     [one] Added { $count } capital letter
    *[other] Added { $count } capital letters
@@ -197,8 +195,8 @@ keyboards-pair-add = Add a result
 keyboards-pair-leads-into = Leads into { $name }
 keyboards-pair-lead-into = Lead into { $name }
 keyboards-pair-make-text = Make text instead
-keyboards-pair-no-key = Type the key that comes after the dead key
-keyboards-pair-one-key = Only one key can follow a dead key
+keyboards-pair-no-key = Type the key that comes after the accent
+keyboards-pair-one-key = Only one key can follow an accent
 keyboards-pair-repeated = { $key } already has a result
 keyboards-pair-no-result = Type what it makes
 keyboards-pair-untypeable = No key types { $key }
@@ -293,7 +291,12 @@ keyboards-details = Details…
 keyboards-details-title = Details
 keyboards-export = Export
 keyboards-remove-from-sources = Remove from input sources
-# A dead key and the keys that type it, such as "Grave, AltGr + `".
-keyboards-dead-typed = { $name }, { $keys }
 keyboards-dead-all = All results
+keyboards-accents = Accents
+# A button that opens the list of accents to look at one.
+keyboards-accents-open = Accents…
+# A button that opens the same list to put one on a key.
+keyboards-accent-pick = Accent…
+# The keys are shown as they are after this accent was pressed; the variable is its name, such as Grave.
+keyboards-after = After { $name }
 keyboards-sequences-after = Start with

@@ -1,13 +1,13 @@
 import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
-import { Button, colors, createSelection, createTooltip, Dialog, Icon, List, openDialog, SearchField, t } from "@luft/kontur";
-import { onLetter } from "../layout/letters.ts";
+import { Button, createSelection, createTooltip, Dialog, List, openDialog, SearchField, t } from "@luft/kontur";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { standardTables } from "../layout/standard.ts";
 import { signOf } from "../layout/table.ts";
 import { findCharacters, type Character } from "../state/characters.ts";
 import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
-import { EMPTY, type DeadKey, type Sign } from "../types.ts";
+import { EMPTY, type Sign } from "../types.ts";
+import { openAccents } from "./accents.tsx";
 
 const COLUMNS = 11;
 const HEIGHT = 420;
@@ -24,60 +24,31 @@ function Cell({ character }: { character: () => Character }) {
   );
 }
 
-function Accent({ label, sign, onClick }: { label: string; sign?: string; onClick: () => void }) {
-  const { hover, tooltip } = createTooltip(label);
-  return (
-    <view
-      class="h-9 items-center justify-center rounded-full"
-      style={{ width: 38, hover: { background: colors.hover }, pressed: { background: colors.selected } }}
-      accessibility={{ role: "button", label }}
-      onHover={hover}
-      onClick={() => {
-        hover(false);
-        onClick();
-      }}
-    >
-      {sign ? (
-        <view style={{ fontSize: 18, fontWeight: 500, color: colors.secondary }}>{sign}</view>
-      ) : (
-        <Icon name="plus" size={17} color={colors.muted} />
-      )}
-      {tooltip}
-    </view>
-  );
-}
-
 interface PickerProps {
   editor: LayoutEditor;
   pick: (sign: Sign) => void;
   close: () => void;
 }
 
-/** The dead keys a key can be, or the ones another dead key can lead into. */
-function Accents({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
+/** What a key can do besides typing a character. After an accent, only another one of the layout’s own can follow. */
+function Others({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
   const open = editor.openDead();
-  const own = editor.layout().dead.filter(({ keysym }) => keysym !== open?.keysym);
-  const letters = editor.letters();
-  const choice = (dead: DeadKey) => (
-    <Accent label={dead.name} sign={onLetter(dead, letters)} onClick={() => pick(signOf(dead))} />
-  );
+  const own = () => editor.layout().dead.filter(({ keysym }) => keysym !== open?.keysym);
+  const accents = () => (open ? own() : [...own(), ...standardTables().values()]);
+  const choose = () =>
+    openAccents({
+      editor,
+      title: t("keyboards-accents"),
+      accents,
+      choose: (accent) => pick(signOf(accent)),
+      add: open ? undefined : () => void editor.addDead().then((dead) => pick(signOf(dead)), complain),
+    });
   return (
-    <>
-      <view class="flex-wrap shrink-0" focusGroup accessibility={{ role: "group", label: t("keyboards-layout-tab-dead") }}>
-        {own.map(choice)}
-        {() => !open && [...standardTables().values()].map(choice)}
-        {!open && (
-          <Accent
-            label={t("keyboards-dead-new")}
-            onClick={() => void editor.addDead().then((dead) => pick(signOf(dead)), complain)}
-          />
-        )}
-      </view>
-      <view class="gap-2 shrink-0">
-        {!open && <Button label={t("keyboards-key-compose")} onClick={() => pick(COMPOSE)} />}
-        <Button label={t("keyboards-symbol-nothing")} onClick={() => pick(EMPTY)} />
-      </view>
-    </>
+    <view class="gap-2 shrink-0">
+      {() => accents().length > 0 && <Button label={t("keyboards-accent-pick")} onClick={choose} />}
+      {!open && <Button label={t("keyboards-key-compose")} onClick={() => pick(COMPOSE)} />}
+      <Button label={t("keyboards-symbol-nothing")} onClick={() => pick(EMPTY)} />
+    </view>
   );
 }
 
@@ -128,7 +99,7 @@ function Characters({ editor, pick, close }: PickerProps) {
         }}
       />
       <view class="flex-col gap-4" style={{ height: HEIGHT }}>
-        {() => !term().trim() && <Accents editor={editor} pick={choose} />}
+        {() => !term().trim() && <Others editor={editor} pick={choose} />}
         {() => {
           const named = key();
           return (

@@ -1,21 +1,23 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, bytes, MenuButton, PageBody, PageTitle, PageTransition, Scroll, Shell, SidebarItem, t, ToolbarButton } from "@luft/kontur";
 import { openFormat } from "./dialogs/format.tsx";
-import { driveMenu } from "./drive/menus.ts";
+import { driveMenu } from "./map/menus.ts";
 import { DrivePage } from "./drive/page.tsx";
-import { EditorActions, EditorPage } from "./editor/page.tsx";
+import { EditorActions } from "./editor/actions.tsx";
+import { forget } from "./editor/plan.ts";
 import { freeOnDrive, volumeName } from "./format.ts";
-import { SpacePage } from "./space/page.tsx";
+import { SpaceActions, SpacePage } from "./space/page.tsx";
 import { drive, drives, edit, editing, openDrive, showSpace, space } from "./state/drives.ts";
 import type { Drive } from "./state/types.ts";
 
 const icons: Partial<Record<Drive["kind"], string>> = { usb: "usb", card: "memory-stick", optical: "disc-3", image: "file-box" };
 
-const view = createMemo(() => (space() ? "space" : editing() ? "editor" : "drive"));
+const view = createMemo(() => (space() ? "space" : "drive"));
 
 function back() {
   showSpace(null);
   edit(false);
+  forget();
 }
 
 function Drives() {
@@ -74,14 +76,13 @@ function DriveActions() {
 export function Main() {
   const title = () => {
     const looking = space();
-    if (looking) return volumeName(looking);
-    return editing() ? t("disks-editor-title", { drive: drive()!.name }) : drive()!.name;
+    return looking ? volumeName(looking) : drive()!.name;
   };
   return (
     <Shell
       leading={() => view() !== "drive" && <ToolbarButton icon="chevron-left" size={24} label={t("disks-back")} onClick={back} />}
       title={<PageTitle text={title} />}
-      actions={() => (view() === "drive" ? <DriveActions /> : view() === "editor" ? <EditorActions /> : undefined)}
+      actions={() => (view() === "space" ? <SpaceActions /> : editing() ? <EditorActions /> : <DriveActions />)}
       sidebar={<Drives />}
     >
       <view class="grow min-h-0">
@@ -92,7 +93,7 @@ export function Main() {
         >
           {() => (
             <Scroll fill>
-              <PageBody>{view() === "space" ? <SpacePage /> : view() === "editor" ? <EditorPage /> : <DrivePage />}</PageBody>
+              <PageBody>{view() === "space" ? <SpacePage /> : <DrivePage />}</PageBody>
             </Scroll>
           )}
         </PageTransition>

@@ -154,7 +154,7 @@ const pictures: Record<DriveKind, () => unknown> = {
 export function DrivePicture({ kind }: { kind: DriveKind }) {
   const Picture = pictures[kind] as typeof Nvme;
   return (
-    <view class="shrink-0 items-center justify-center" style={{ width: 184, height: 112 }}>
+    <view class="shrink-0 items-center justify-center" style={{ width: 184, height: 108 }}>
       <Picture />
     </view>
   );

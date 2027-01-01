@@ -13,7 +13,7 @@ pub fn main() -> Result<(), adler::Error> {
             title: "Disks".into(),
             catalogs: CATALOGS,
         },
-        (1080, 740),
+        (980, 640),
         adler::interface!("disks"),
         backend::arguments(),
         backend::start,

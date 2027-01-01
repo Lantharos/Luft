@@ -60,6 +60,10 @@ disks-reclaim = Free up space
 disks-reclaim-trash = Trash
     .description = Things you deleted, kept until the trash is emptied
 disks-reclaim-trash-action = Empty
+# How what fills a folder is shown.
+disks-space-view = View
+disks-space-view-map = Map
+disks-space-view-list = List
 disks-reclaim-old-downloads = Old downloads
 disks-reclaim-downloads = Downloads older than 30 days
     .description = { $count ->

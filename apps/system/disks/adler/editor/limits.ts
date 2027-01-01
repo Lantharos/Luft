@@ -1,6 +1,9 @@
+import { createMemo } from "@lantharos/adler";
 import { t } from "@luft/kontur";
+import { segment } from "../state/drives.ts";
 import type { Support } from "../state/types.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
+import { layout } from "./plan.ts";
 import { alignUp, end, MiB, type Layout, type Part } from "./model.ts";
 
 const OFFLINE_SHRINK = 2;
@@ -55,7 +58,7 @@ function resizing(part: Part, support: (filesystem: string) => Support | undefin
 	return { grow: (flags & GROWS) !== 0, shrink: known && (flags & SHRINKS) !== 0, smallest: Math.min(part.size, smallest) };
 }
 
-export function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined): Limits {
+function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined): Limits {
 	const { before, after } = neighbours(layout, part);
 	const notes: string[] = [];
 	const size = part.system ? { grow: false, shrink: false, smallest: part.size } : resizing(part, support);
@@ -79,3 +82,17 @@ export function limitsOf(layout: Layout, part: Part, support: (filesystem: strin
 		notes
 	};
 }
+
+const support = (filesystem: string): Support => ({
+  filesystem: filesystem as Support["filesystem"],
+  available: true,
+  missing: "",
+  resize: 31,
+});
+
+/** How far the partition that’s picked can go. */
+export const limits = createMemo(() => {
+  const plan = layout();
+  const part = plan?.parts.find(({ key }) => key === segment());
+  return part ? limitsOf(plan!, part, support) : null;
+});

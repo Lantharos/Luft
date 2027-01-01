@@ -24,10 +24,8 @@ disks-name-limit = { $limit ->
 disks-explore = See what’s using space
 # The same, on a small button under a drawing of folders.
 disks-space-using = What’s using space
-# Opens the page where partitions are created, resized and moved.
+# Lets partitions be created, resized and moved.
 disks-editor-open = Edit partitions
-# Opens that page at one partition.
-disks-resize = Resize
 # The window's title while editing a drive's partitions.
 disks-editor-title = Partitions on { $drive }
 
@@ -46,6 +44,8 @@ disks-new-partition = New partition
 disks-systems = Other systems
 # Removes another operating system from this drive.
 disks-systems-remove = Remove…
+# Removes the other operating system this partition belongs to, such as Windows 11.
+disks-remove-system = Remove { $name }…
 
 # What kind of drive this is, shown in its details.
 disks-drive-kind = { $kind ->
@@ -68,6 +68,8 @@ disks-drive-summary = { $kind ->
    *[image] { $size } disk image
 }
 disks-free-space = Free space
+# The same, on a narrow part of a drive’s bar.
+disks-free-short = Free
 # A partition with no name or label of its own.
 disks-partition-numbered = Partition { $number }
 disks-filesystem-unknown = Unknown

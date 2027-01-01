@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, Icon } from "@luft/kontur";
+import { colors, createTooltip, Icon } from "@luft/kontur";
 import { squarify, type Rect } from "./squarify.ts";
 import type { Tile } from "./tiles.ts";
 
@@ -39,13 +39,11 @@ function Inner({ tile, w, h }: { tile: Tile; w: number; h: number }) {
 interface TreemapProps {
   tiles: Tile[];
   height: number;
-  lit: () => string | null;
-  light: (key: string | null) => void;
   onOpen: (tile: Tile) => void;
 }
 
 /** What fills a folder, each thing as large as the room it takes. */
-export function Treemap({ tiles, height, lit, light, onOpen }: TreemapProps) {
+export function Treemap({ tiles, height, onOpen }: TreemapProps) {
   const [width, resize] = createSignal(0);
   const rects = createMemo(() =>
     squarify(
@@ -61,17 +59,22 @@ export function Treemap({ tiles, height, lit, light, onOpen }: TreemapProps) {
           if (!rect) return null;
           const { x, y, w, h } = shrunk(rect, GAP);
           const tone = toneOf(tile);
+          const { hover, tooltip } = createTooltip(`${tile.label} · ${tile.detail}`);
           return (
             <view
-              class="absolute overflow-hidden rounded-row"
+              class="absolute overflow-hidden rounded-row group"
               style={{ inset: [y, null, null, x], width: w, height: h, radius: Math.min(12, w / 3, h / 3) }}
               accessibility={{ role: tile.kind === "dir" ? "button" : "image", label: tile.label, value: tile.detail }}
-              onHover={(over) => light(over ? tile.key : null)}
+              onHover={w > 84 && h > 44 ? undefined : hover}
               onClick={tile.kind === "dir" ? () => onOpen(tile) : undefined}
             >
               <view
                 class="absolute inset-0"
-                style={() => ({ background: tone, opacity: lit() === tile.key ? 0.38 : tile.kind === "dir" || tile.kind === "part" ? 0.28 : 0.14 })}
+                style={{
+                  background: tone,
+                  opacity: tile.kind === "file" || tile.kind === "other" ? 0.14 : 0.28,
+                  groupHover: { opacity: tile.kind === "dir" ? 0.36 : undefined },
+                }}
               />
               <Inner tile={tile} w={w} h={h} />
               {w > 84 && h > 44 && (
@@ -83,6 +86,7 @@ export function Treemap({ tiles, height, lit, light, onOpen }: TreemapProps) {
                   <view class="text-caption text-muted truncate">{tile.detail}</view>
                 </view>
               )}
+              {tooltip}
             </view>
           );
         })

@@ -111,8 +111,8 @@ disks-apply-title = { $count ->
     [one] Apply this change to { $name }?
    *[other] Apply { $count } changes to { $name }?
 }
-disks-apply-final = This can’t be undone once it starts.
-disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t be undone once it starts.
+disks-apply-final = This can’t be undone.
+disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t be undone.
 
 ## Finishing an interrupted move
 

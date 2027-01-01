@@ -65,7 +65,9 @@ export const drives: Drive[] = [
 ];
 
 export const systems: OtherSystem[] = [
-  { id: "windows", kind: "windows", name: "Windows 11", drive: "nvme1n1", size: 781 * GB, parts: [], startups: [], bitlocker: false, files: null },
+  { id: "windows", kind: "windows", name: "Windows 11", drive: "nvme1n1", size: 781 * GB,
+    parts: drives[1]!.segments.slice(0, 3).flatMap((each) =>
+      each.kind === "volume" ? [{ block: each.block, device: each.device, size: each.size, role: "system" as const, label: "", filesystem: each.fsType }] : []), startups: [], bitlocker: false, files: null },
 ];
 
 const dir = (name: string, size: number, items: number, inner: number[]): SpaceItem => ({ kind: "dir", name, size, items, done: true, inner });

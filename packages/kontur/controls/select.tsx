@@ -58,15 +58,15 @@ export function createChoice<T extends string | number | boolean>(props: SelectP
   };
 }
 
-/** One of several choices, by name. */
-export function Select<T extends string | number | boolean>(props: SelectProps<T>) {
+/** One of several choices, by name. A wide one fills the room it’s given, such as in a form. */
+export function Select<T extends string | number | boolean>(props: SelectProps<T> & { wide?: boolean }) {
   const { open, shown, press, menu } = createChoice(props);
   const disabled = () => active(props.disabled);
   return (
     <view
       class="shrink-0 h-9 items-center rounded-full gap-2 pl-4 pr-3"
       style={() => ({
-        maxWidth: 280,
+        ...(props.wide ? { grow: 1 } : { maxWidth: 280 }),
         background: open() ? colors.controlHover : colors.control,
         opacity: disabled() ? 0.48 : 1,
         hover: disabled() ? undefined : { background: colors.controlHover },
@@ -75,7 +75,9 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
       onClick={() => !disabled() && press()}
     >
       {() => props.leading?.(props.current(), 18)}
-      <view class="min-w-0 text-body font-medium truncate">{shown}</view>
+      <view class="min-w-0 text-body font-medium truncate" style={{ grow: props.wide ? 1 : 0 }}>
+        {shown}
+      </view>
       <Icon name="chevrons-up-down" size={13} color={colors.muted} />
       {menu}
     </view>

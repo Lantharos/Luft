@@ -14,10 +14,7 @@ export function create(gap: Span, filesystem: string) {
 	select(key);
 }
 
-export function remove(part: Part) {
-	push({ kind: 'delete', key: part.key });
-	select(null);
-}
+export const remove = (part: Part) => push({ kind: 'delete', key: part.key });
 
 export function format(part: Part, filesystem: string) {
 	push({ kind: 'format', key: part.key, filesystem, label: part.label });

@@ -1,76 +1,45 @@
-import { Button, bytes, colors, Icon, NavTile, t, Tiles } from "@luft/kontur";
-import { DrivePicture } from "../drawings/drive.tsx";
-import { driveSummary, freeOnDrive, healthSummary } from "../format.ts";
-import { openFormat } from "../dialogs/format.tsx";
+import { colors, Icon, t } from "@luft/kontur";
 import { openHealth } from "../dialogs/health.tsx";
-import { drive, segment, systems } from "../state/drives.ts";
+import { DrivePicture } from "../drawings/drive.tsx";
+import { driveSummary } from "../format.ts";
+import { DriveMap } from "../map/map.tsx";
+import { drive } from "../state/drives.ts";
 import type { Drive } from "../state/types.ts";
-import { FreeStage } from "./free.tsx";
-import { DriveMap } from "./map.tsx";
-import { VolumeStage } from "./volume.tsx";
-
-function Header({ drive }: { drive: Drive }) {
-  return (
-    <view class="items-center gap-6">
-      <DrivePicture kind={drive.kind} />
-      <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-page font-semibold truncate">{t("disks-free", { size: bytes(freeOnDrive(drive)) })}</view>
-        <view class="text-body text-muted truncate">{driveSummary(drive)}</view>
-      </view>
-      {drive.health && (
-        <view class="shrink-0 flex-col" style={{ width: 272 }}>
-          <Health drive={drive} />
-        </view>
-      )}
-    </view>
-  );
-}
 
 function Health({ drive }: { drive: Drive }) {
-  const health = drive.health!;
-  const good = health.state === "good";
-  const color = good ? colors.accent : health.state === "failing" ? colors.danger : colors.warning;
+  const { state } = drive.health!;
+  const color = { good: colors.accent, warning: colors.warning, failing: colors.danger }[state];
+  const title = t("disks-health-title", { state });
   return (
-    <NavTile
-      label={t("disks-health-title", { state: health.state })}
-      value={healthSummary(health)}
-      leading={<Icon name={good ? "circle-check" : "triangle-alert"} size={26} color={color} />}
+    <view
+      class="h-8 items-center gap-2 px-2.5 rounded-full"
+      style={{ margin: [0, 0, 0, -10], hover: { background: colors.hover }, pressed: { background: colors.selected } }}
+      accessibility={{ role: "button", label: title }}
       onClick={() => openHealth(drive)}
-    />
+    >
+      <Icon name={state === "good" ? "circle-check" : "triangle-alert"} size={17} color={color} />
+      <view class="text-body font-medium">{title}</view>
+      <Icon name="chevron-right" size={12} color={colors.muted} />
+    </view>
   );
 }
 
 export function DrivePage() {
   return () => {
     const shown = drive();
-    if (!shown) return;
-    const others = systems().filter((system) => system.drive === shown.id);
-    const format = () => openFormat(shown);
     return (
-      <view class="flex-col gap-4">
-        <Header drive={shown} />
-        <view class="flex-col">
+      shown && (
+        <view class="flex-col gap-7">
+          <view class="items-center gap-6">
+            <DrivePicture kind={shown.kind} />
+            <view class="grow min-w-0 flex-col items-start gap-1">
+              <view class="text-title font-semibold truncate">{driveSummary(shown)}</view>
+              {shown.health && <Health drive={shown} />}
+            </view>
+          </view>
           <DriveMap />
-          {() => {
-            const part = segment();
-            return part.kind === "volume" ? (
-              <VolumeStage drive={shown} volume={part} />
-            ) : (
-              <FreeStage drive={shown} size={part.size} format={format} />
-            );
-          }}
         </view>
-        <Tiles fill>
-          {others.map((system) => (
-            <NavTile
-              icon={system.kind === "windows" ? "windows" : "monitor"}
-              label={system.name}
-              value={bytes(system.size)}
-              trailing={<Button label={t("disks-systems-remove")} onClick={() => {}} />}
-            />
-          ))}
-        </Tiles>
-      </view>
+      )
     );
   };
 }

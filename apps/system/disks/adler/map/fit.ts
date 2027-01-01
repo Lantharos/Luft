@@ -22,7 +22,8 @@ export function fit(sizes: number[], width: number, gap: number, smallest: numbe
 	let left = 0;
 	const placed = sizes.map((size, index) => {
 		const span = pinned.has(index) ? smallest : size * pixelsPerByte;
-		const box = { left, width: span };
+		const start = Math.round(left);
+		const box = { left: start, width: Math.round(left + span) - start };
 		left += span + gap;
 		return box;
 	});

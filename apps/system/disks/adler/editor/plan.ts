@@ -1,5 +1,5 @@
 import { batch, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { drive } from "../state/drives.ts";
+import { drive, openSegment } from "../state/drives.ts";
 import { describePlan } from "./describe.ts";
 import { apply, layoutOf, type Layout, type Span, type Step } from "./model.ts";
 
@@ -9,7 +9,7 @@ interface Draft extends Span {
 
 export const [steps, setSteps] = createSignal<Step[]>([]);
 const [history, setHistory] = createSignal<Step[][]>([]);
-export const [selected, select] = createSignal<string | null>(null);
+export const select = openSegment;
 /** Where a partition is being dragged to. */
 export const [draft, setDraft] = createSignal<Draft | null>(null);
 
@@ -26,7 +26,8 @@ export const newKey = () => `new:${++created}`;
 
 function merge(last: Step, next: Step): Step | null {
   if (last.key !== next.key) return null;
-  if (last.kind === "create" && next.kind !== "create" && next.kind !== "delete") {
+  if (next.kind === "delete") return next;
+  if (last.kind === "create" && next.kind !== "create") {
     const { kind, ...fields } = next;
     return { ...last, ...fields };
   }
@@ -75,7 +76,6 @@ export function undo() {
   batch(() => {
     setSteps(previous);
     setHistory((past) => past.slice(0, -1));
-    if (!untrack(layout)?.parts.some(({ key }) => key === untrack(selected))) select(null);
   });
 }
 
@@ -84,6 +84,5 @@ export function forget() {
     setSteps([]);
     setHistory([]);
     setDraft(null);
-    select(null);
   });
 }

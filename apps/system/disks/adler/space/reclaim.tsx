@@ -36,13 +36,17 @@ export function Reclaiming({ reclaim }: { reclaim: Reclaim }) {
         <Section title={t("disks-reclaim-largest")}>
           <Tiles>
             {reclaim.largest.map(({ path, size }) => (
-              <view class="grow items-center gap-3 rounded-group bg-raised pl-4 pr-2.5 py-2.5">
+              <view
+                class="grow items-center gap-3 rounded-group bg-raised pl-4 pr-2.5 py-2.5"
+                style={{ hover: { background: colors.hover } }}
+                accessibility={{ role: "button", label: t("disks-space-show"), value: path.at(-1) }}
+                onClick={() => {}}
+              >
                 <Icon name="file" size={22} color={colors.muted} />
                 <view class="grow min-w-0 flex-col gap-0.5">
                   <view class="text-body font-medium truncate">{path.at(-1)}</view>
                   <view class="text-caption text-muted truncate">{bytes(size)}</view>
                 </view>
-                <IconButton icon="folder-open" label={t("disks-space-show")} onClick={() => {}} />
                 <IconButton icon="trash-2" label={t("disks-space-trash")} onClick={() => {}} />
               </view>
             ))}

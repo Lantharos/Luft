@@ -23,7 +23,8 @@ fn field<'a>(fields: &mut impl Iterator<Item = &'a [u8]>) -> Result<u32> {
         .context("The screen dump's size couldn't be read")
 }
 
-/// Reads a binary PPM, the format QEMU dumps screens in.
+/// Reads a binary PPM, the format QEMU dumps screens in. QEMU fills each of its rows up to a
+/// multiple of four bytes.
 pub fn read_ppm(data: &[u8]) -> Result<Screen> {
     let mut start = 0;
     let mut fields = Vec::with_capacity(4);
@@ -49,11 +50,14 @@ pub fn read_ppm(data: &[u8]) -> Result<Screen> {
     if field(&mut values)? != 255 {
         bail!("The screen dump's colours aren't 8 bits");
     }
-    let length = width as usize * height as usize * 3;
+    let row = width as usize * 3;
     let rgb = data
-        .get(pixels..pixels + length)
+        .get(pixels..pixels + row.next_multiple_of(4) * height as usize)
         .context("The screen dump ended early")?
-        .to_vec();
+        .chunks_exact(row.next_multiple_of(4))
+        .flat_map(|padded| &padded[..row])
+        .copied()
+        .collect();
     Ok(Screen { width, height, rgb })
 }
 
@@ -114,12 +118,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_ppm_header_with_a_comment_free_layout_reads_into_pixels() {
-        let mut data = b"P6\n2 1\n255\n".to_vec();
-        data.extend([255, 0, 0, 0, 0, 255]);
+    fn rows_lose_what_fills_them_up_to_four_bytes() {
+        let mut data = b"P6\n2 2\n255\n".to_vec();
+        data.extend([255, 0, 0, 0, 0, 255, 9, 9]);
+        data.extend([0, 255, 0, 1, 2, 3, 9, 9]);
         let screen = read_ppm(&data).unwrap();
-        assert_eq!((screen.width, screen.height), (2, 1));
-        assert_eq!(screen.rgb, [255, 0, 0, 0, 0, 255]);
+        assert_eq!((screen.width, screen.height), (2, 2));
+        assert_eq!(screen.rgb, [255, 0, 0, 0, 0, 255, 0, 255, 0, 1, 2, 3]);
     }
 
     #[test]

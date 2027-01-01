@@ -1,4 +1,4 @@
-import { createSignal, type Accessor, type Child } from "@lantharos/adler";
+import { createSignal, untrack, type Accessor, type Child } from "@lantharos/adler";
 import { openDialog } from "../overlay/dialogs.tsx";
 import { Menu, type MenuItem } from "../overlay/menu.tsx";
 import { PickerDialog } from "../overlay/picker.tsx";
@@ -105,7 +105,7 @@ export function MenuButton(props: {
           onClick={() => show(!open())}
         />
       )}
-      {() => open() && <Menu groups={props.groups()} side="bottom" align="end" gap={6} onClose={() => show(false)} />}
+      {() => open() && <Menu groups={untrack(props.groups)} side="bottom" align="end" gap={6} onClose={() => show(false)} />}
     </view>
   );
 }

@@ -180,15 +180,15 @@ fn balloon(launch: &Launch, args: &mut Vec<String>) {
 
 fn display(launch: &Launch, args: &mut Vec<String>) {
     let size = format!("xres={SCREEN_WIDTH},yres={SCREEN_HEIGHT}");
-    let gpu = match launch.setup.graphics {
-        Graphics::Accelerated => {
-            format!("virtio-vga-gl,blob=on,hostmem={VENUS_MEMORY},venus=on,edid=on,{size}")
-        }
-        Graphics::Standard => format!("virtio-vga,edid=on,{size}"),
-    };
-    let backend = match &launch.host.render_node {
-        Some(node) => format!("dbus,p2p=yes,gl=on,rendernode={}", path(node)),
-        None => "dbus,p2p=yes,gl=off".to_owned(),
+    let (gpu, backend) = match (launch.setup.graphics, &launch.host.render_node) {
+        (Graphics::Accelerated, Some(node)) => (
+            format!("virtio-vga-gl,blob=on,hostmem={VENUS_MEMORY},venus=on,edid=on,{size}"),
+            format!("dbus,p2p=yes,gl=on,rendernode={}", path(node)),
+        ),
+        _ => (
+            format!("virtio-vga,edid=on,{size}"),
+            "dbus,p2p=yes,gl=off".to_owned(),
+        ),
     };
     args.extend(["-device".to_owned(), gpu, "-display".to_owned(), backend]);
 }

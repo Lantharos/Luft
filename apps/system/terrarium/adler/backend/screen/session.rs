@@ -9,7 +9,8 @@ use tokio::time::{Instant, sleep_until};
 use super::{Room, Session, View, Wake, change};
 
 const SETTLES_IN: Duration = Duration::from_millis(250);
-const SMALLEST: (u32, u32) = (1024, 640);
+/// Systems are hard to use on a smaller screen, so a smaller window shows one this size shrunk.
+const SMALLEST: (f32, f32) = (1024.0, 640.0);
 const MILLIMETRES_PER_INCH: f32 = 25.4;
 const DPI: f32 = 96.0;
 
@@ -99,7 +100,7 @@ impl Session {
         }
     }
 
-    /// Asks the machine's system for a screen that fills the room it has.
+    /// Asks the machine's system for a screen in the shape of the room it has.
     async fn fit(
         &self,
         Room {
@@ -108,8 +109,11 @@ impl Session {
             scale,
         }: Room,
     ) {
-        let even = |pixels: u32, least: u32| (pixels & !1).max(least);
-        let (width, height) = (even(width, SMALLEST.0), even(height, SMALLEST.1));
+        let grown = (SMALLEST.0 / width as f32)
+            .max(SMALLEST.1 / height as f32)
+            .max(1.0);
+        let even = |pixels: u32| (pixels as f32 * grown).round() as u32 & !1;
+        let (width, height) = (even(width), even(height));
         let millimetres = |pixels: u32| (pixels as f32 / scale / DPI * MILLIMETRES_PER_INCH) as u16;
         let asked = self
             .display

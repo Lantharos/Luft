@@ -40,13 +40,13 @@ function Veil() {
 /** What the machine shows, which takes the keyboard and pointer when it’s pressed. */
 function Live() {
   const on = createMemo(() => isOn(open()?.state ?? "off"));
-  const arrived = createMemo(() => !!screen());
+  const waiting = createMemo(() => (screen() ? undefined : open()?.id));
   return (
     <>
-      {() => !arrived() && open() && <ScreenPicture id={open()!.id} />}
+      {() => waiting() && <ScreenPicture id={waiting()!} />}
       {() =>
         on() && (
-          <view class="absolute inset-0" style={() => ({ background: arrived() ? "#000000" : undefined })}>
+          <view class="absolute inset-0" style={() => ({ background: screen() ? "#000000" : undefined })}>
             <screen class="size-full" source={0} fits={() => !showsSnapshots()} onHold={setInside} />
             <Pointer />
           </view>
@@ -71,6 +71,7 @@ export function MachinePage() {
   createEffect(() => post("terrarium.look", looked() ?? null));
   /** The last one while the page leaves, so its picture finds the way back to its tile. */
   const id = createMemo<string | undefined>((last?: string) => open()?.id ?? last);
+  const strip = createMemo(() => showsSnapshots() && !!open());
   const [room, resize] = createSignal({ width: 0, height: 0 });
   let shape = 1.9;
   /** As wide as the window, and smaller all around while the snapshots are open, so the machine keeps its size. */
@@ -100,7 +101,7 @@ export function MachinePage() {
           }
         </view>
       </view>
-      {() => showsSnapshots() && open() && <Snapshots picked={picked} pick={pick} />}
+      {() => strip() && <Snapshots picked={picked} pick={pick} />}
     </view>
   );
 }

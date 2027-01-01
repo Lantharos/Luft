@@ -34,7 +34,7 @@ interface PickerProps {
 function Others({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
   const open = editor.openDead();
   const own = () => editor.layout().dead.filter(({ keysym }) => keysym !== open?.keysym);
-  const accents = () => (open ? own() : [...own(), ...standardTables().values()]);
+  const accents = createMemo(() => editor.inOrder(open ? own() : [...own(), ...standardTables().values()]));
   const choose = () =>
     openAccents({
       editor,

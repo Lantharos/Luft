@@ -1,6 +1,6 @@
 # Keyboards
 
-Keyboards makes your own keyboard layouts, dead keys and input methods for Luft, and imports and exports them in the usual formats. Using it is described in [the docs](https://docs.luft.computer/apps/keyboards/).
+Keyboards makes your own keyboard layouts, accents and input methods for Luft, and imports and exports them in the usual formats. Using it is described in [the docs](https://docs.luft.computer/apps/keyboards/).
 
 ## Build and run
 
@@ -18,10 +18,10 @@ What you make there is saved with your own layouts.
 | --- | --- |
 | `board` | The drawn keyboard |
 | `layout`, `method` | Editing a layout, and an input method |
-| `entries` | The tiles for replacements, words and dead key results |
+| `entries` | The tiles for replacements, words and accent results |
 | `try` | The fields to try what you made |
 | `view` | Looking at a layout without changing it |
-| `dialogs` | New layouts and input methods, characters, dead keys and details |
+| `dialogs` | New layouts and input methods, characters, accents and details |
 | `state` | What's open, what there is, and requests to the library |
 
 Keyboards opens the `luft-keyboards:` links that Settings and the desktop [use to show a layout](https://docs.luft.computer/build/links/#keyboards). Opening a layout or input method file with it imports the file.

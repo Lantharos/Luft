@@ -1,11 +1,11 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, MenuButton, Select, t, ToolbarButton, type MenuItem } from "@luft/kontur";
+import { Button, colors, MenuButton, t, ToolbarButton, type MenuItem } from "@luft/kontur";
 import { openAccents } from "../dialogs/accents.tsx";
 import { openDeadDetails } from "../dialogs/deadKey.tsx";
 import { openResults } from "../dialogs/results.tsx";
-import type { ComposeKey, DeadKey } from "../types.ts";
+import type { DeadKey } from "../types.ts";
 import type { LayoutEditor } from "./editor.ts";
-import { composePlaces } from "./jobs.ts";
+import { examplesOf } from "./letters.ts";
 import { chord, placesOf } from "./table.ts";
 
 const deadMenu = (editor: LayoutEditor, dead: DeadKey, placed: boolean): MenuItem[][] => [
@@ -39,42 +39,32 @@ function OpenActions({ editor, dead }: { editor: LayoutEditor; dead: DeadKey }) 
   );
 }
 
-const composeName = (place: ComposeKey) =>
-  place === "none"
-    ? t("keyboards-settings-none")
-    : place === "sclk" || place === "prsc"
-      ? t("keyboards-own-" + place)
-      : t("keyboards-place-" + place);
+const Key = ({ children }: { children: string }) => (
+  <view
+    class="items-center justify-center px-2 rounded-small text-caption font-medium text-muted"
+    style={{ height: 24, minWidth: 24, background: colors.control }}
+  >
+    {children}
+  </view>
+);
 
-function Compose({ editor }: { editor: LayoutEditor }) {
-  const options = () => editor.layout().options;
-  return (
-    <view class="items-center gap-2.5 shrink-0">
-      <view class="text-body text-muted">{t("keyboards-key-compose")}</view>
-      <Select<ComposeKey>
-        label={t("keyboards-key-compose")}
-        current={() => options().compose}
-        options={composePlaces.map((place) => [place, composeName(place)] as const)}
-        choose={(compose) => editor.setOptions({ ...options(), compose })}
-      />
-    </view>
-  );
-}
-
-/** Which dead key is open, and the keys that type it. */
-function OpenTitle({ editor }: { editor: LayoutEditor }) {
-  const typed = createMemo(() => {
+/** Which accent is open, and the keys that type it. */
+function OpenTitle({ editor, dead }: { editor: LayoutEditor; dead: DeadKey }) {
+  const pressed = createMemo(() => {
     const { keys } = editor.layout();
-    const [place] = placesOf(keys, editor.deadKey()!);
-    return place ? chord(keys, place) : "";
+    const [place] = placesOf(keys, dead.keysym);
+    return place ? chord(keys, place) : [];
   });
   return (
     <view class="items-center gap-2 grow min-w-0">
       <ToolbarButton icon="arrow-left" label={t("ui-dialog-back")} onClick={() => editor.showDead(null)} />
-      <view class="text-label font-medium truncate">
-        {() => t("keyboards-after", { name: editor.openDead()?.name ?? "" })}
+      <view class="shrink-0" style={{ fontSize: 19, fontWeight: 500 }}>
+        {examplesOf(dead, editor.letters())}
       </view>
-      <view class="text-body text-muted shrink-0">{typed}</view>
+      <view class="min-w-0 text-body text-muted truncate pl-1">{dead.name}</view>
+      <view class="items-center gap-1 shrink-0 pl-2" accessibility={() => ({ role: "group", label: pressed().join(" + ") })}>
+        {() => pressed().map((key) => <Key>{key}</Key>)}
+      </view>
     </view>
   );
 }
@@ -111,17 +101,11 @@ export function Bar({ editor }: { editor: LayoutEditor }) {
         if (open)
           return (
             <>
-              <OpenTitle editor={editor} />
+              <OpenTitle editor={editor} dead={open} />
               <OpenActions editor={editor} dead={open} />
             </>
           );
-        return (
-          <>
-            <Button label={t("keyboards-accents-open")} onClick={choose} />
-            <view class="grow" />
-            <Compose editor={editor} />
-          </>
-        );
+        return <Button label={t("keyboards-accents-open")} onClick={choose} />;
       }}
     </view>
   );

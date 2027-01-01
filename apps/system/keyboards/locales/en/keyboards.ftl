@@ -297,6 +297,6 @@ keyboards-accents = Accents
 keyboards-accents-open = Accents…
 # A button that opens the same list to put one on a key.
 keyboards-accent-pick = Accent…
-# The keys are shown as they are after this accent was pressed; the variable is its name, such as Grave.
-keyboards-after = After { $name }
+# A layout's setting: which key is Compose.
+keyboards-compose-key = Compose key
 keyboards-sequences-after = Start with

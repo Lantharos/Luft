@@ -88,11 +88,11 @@ export function keyLabel(keys: Keys, key: string) {
   return key === "SPCE" ? t("keyboards-key-space") : (US_LABELS[key] ?? key);
 }
 
-/** The keys to press for a place, such as “AltGr + E”. */
+/** The keys to press together for a place, such as AltGr and E. */
 export function chord(keys: Keys, { key, level }: Place) {
   return [
     ...(level & SHIFT ? [t("keyboards-key-shift")] : []),
     ...(level & ALTGR ? [t("keyboards-key-altgr")] : []),
     keyLabel(keys, key),
-  ].join(" + ");
+  ];
 }

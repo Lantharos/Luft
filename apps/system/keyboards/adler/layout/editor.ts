@@ -39,18 +39,22 @@ export function createLayoutEditor(opened: Layout) {
   const own = (keysym: string | null) => layout().dead.find((each) => each.keysym === keysym);
   const letters = createMemo(() => lettersOf(layout().language));
 
-  /** The dead keys of this layout, the ones its language needs first. */
+  /** The ones the layout’s language needs first, then the usual ones. */
+  function inOrder(accents: DeadKey[]) {
+    const order = [...standardTables().keys()];
+    const rank = (each: DeadKey) => wantedAt(each, letters()) ?? 100 + order.indexOf(each.keysym);
+    return accents.toSorted((one, other) => rank(one) - rank(other));
+  }
+  /** The dead keys of this layout. */
   const deadKeys = createMemo<DeadKey[]>(() => {
     const { keys, dead } = layout();
     const found = new Map(dead.map((each) => [each.keysym, each]));
     const standard = standardTables();
-    const order = [...standard.keys()];
     for (const { kind, keysym } of Object.values(keys).flat()) {
       const table = kind === "dead" && !found.has(keysym) && standard.get(keysym);
       if (table) found.set(keysym, table);
     }
-    const rank = (each: DeadKey) => wantedAt(each, letters()) ?? 100 + order.indexOf(each.keysym);
-    return [...found.values()].sort((one, other) => rank(one) - rank(other));
+    return inOrder([...found.values()]);
   });
   const openDead = createMemo(() => deadKeys().find(({ keysym }) => keysym === deadKey()));
   const characters = createMemo(() => typeable(layout()));
@@ -144,6 +148,7 @@ export function createLayoutEditor(opened: Layout) {
     own,
     letters,
     deadKeys,
+    inOrder,
     openDead,
     problems,
     issues,

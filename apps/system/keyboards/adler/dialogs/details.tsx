@@ -1,10 +1,11 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Dialog, Labelled, openDialog, Segmented, Switch, t, TextField } from "@luft/kontur";
+import { Dialog, Labelled, openDialog, Segmented, Select, Switch, t, TextField } from "@luft/kontur";
 import type { Detail, LayoutEditor } from "../layout/editor.ts";
+import { composePlaces } from "../layout/jobs.ts";
 import type { MethodEditor } from "../method/editor.ts";
 import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
-import type { LayoutEntry } from "../types.ts";
+import type { ComposeKey, LayoutEntry } from "../types.ts";
 
 const SHORT_LENGTH = 3;
 const PAGE_SIZES = [5, 7, 9].map((size) => [size, String(size)] as const);
@@ -65,8 +66,15 @@ const Names = ({ name, short, language, set, close }: NamesProps) => (
   </>
 );
 
+const composeName = (place: ComposeKey) =>
+  place === "none"
+    ? t("keyboards-settings-none")
+    : place === "sclk" || place === "prsc"
+      ? t("keyboards-own-" + place)
+      : t("keyboards-place-" + place);
+
 export function openLayoutDetails(editor: LayoutEditor) {
-  const { layout, setDetail } = editor;
+  const { layout, setDetail, setOptions } = editor;
   const [base, setBase] = createSignal("");
   const from = layout().base?.replace(/\((.*)\)$/, "+$1");
   if (from)
@@ -83,6 +91,15 @@ export function openLayoutDetails(editor: LayoutEditor) {
         set={setDetail}
         close={close}
       />
+      <view class="items-center gap-3 pl-4">
+        <view class="grow text-body font-medium">{t("keyboards-compose-key")}</view>
+        <Select<ComposeKey>
+          label={t("keyboards-compose-key")}
+          current={() => layout().options.compose}
+          options={composePlaces.map((place) => [place, composeName(place)] as const)}
+          choose={(compose) => setOptions({ ...layout().options, compose })}
+        />
+      </view>
       {() =>
         base() && (
           <view class="items-center gap-3 px-4">

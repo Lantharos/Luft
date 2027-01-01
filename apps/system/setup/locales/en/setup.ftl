@@ -377,3 +377,35 @@ setup-welcome-line = A few questions, and it’s yours.
 # $organization is the organization's name, such as "Acme"
 setup-welcome-organization = This computer belongs to { $organization } and follows its policy.
 setup-welcome-start = Get started
+
+## Installing on Adler
+
+setup-window-title = Install Luft
+setup-done = Done
+setup-network-more = More networks…
+setup-owner-later = They set it up when they first start it
+setup-destination-share = How much Luft gets
+setup-destination-room = What Luft gets
+setup-destination-beside = Next to Windows
+setup-destination-whole = Whole drive
+setup-destination-erases = Everything on it is erased
+setup-destination-windows = Windows options…
+setup-windows-title = Windows
+setup-windows-fast-startup-why = Frees its drive when it shuts down
+setup-confirm-erase-short = Everything on it is erased for good.
+setup-confirm-early = Luft is still early, so expect things to change or break.
+setup-early-report-short = Something looks off in Luft? Tell us at github.com/Lantharos/Luft/issues
+setup-account-names = User and computer name
+setup-account-recovery-why = For when you forget your password
+setup-enroll-photo = After the restart, a blue screen asks for this code. Take a photo of it.
+setup-enroll-any-key = Press any key
+setup-enroll-pick = Choose { $option }
+setup-enroll-code = Type this code. Nothing shows
+setup-network-type-ask = What kind of network is { $network }?
+setup-network-type-home-short = Your devices find each other
+setup-network-type-public-short = Nobody else can reach you
+setup-sign-in-title = Sign in without typing
+setup-sign-in-finger = Add a fingerprint
+setup-sign-in-key = Add a security key
+setup-ready-super = Everything starts here
+setup-handed-over-detail = They pick their language, account and password when they start it.

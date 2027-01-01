@@ -4,5 +4,6 @@ pub mod keyboards;
 pub mod rover;
 pub mod schelf;
 pub mod settings;
+pub mod setup;
 pub mod terminal;
 pub mod terrarium;

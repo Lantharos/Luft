@@ -47,9 +47,46 @@ function Pulse() {
   );
 }
 
+type Plugged = Accessor<"out" | "in" | "touch">;
+
+/** A security key beside its port, plugged in, or waiting to be touched. */
+export function SecurityKeyPicture({ state }: { state: Plugged }) {
+  return (
+    <view class="grow w-full" style={{ minHeight: HEIGHT }}>
+      <view class="grow items-center justify-end">
+        <view
+          class="items-center shrink-0"
+          style={() => ({ margin: [0, -PLUG, 0, 0], x: state() === "out" ? -OUT : 0, settle: "smooth" })}
+        >
+          <view
+            class="w-[92px] h-[42px] items-center gap-3 pl-3.5"
+            style={{ radius: 14, background: materials.edge, boxShadow: materials.shadow }}
+          >
+            <view class="size-2 rounded-full" style={{ round: true, background: materials.dark }} />
+            <view class="size-6">
+              <view
+                class="absolute inset-0 rounded-full"
+                style={() => ({
+                  round: true,
+                  background: state() === "touch" ? materials.paper : materials.metal,
+                  settle: "smooth",
+                })}
+              />
+              {() => state() === "touch" && <Pulse />}
+            </view>
+          </view>
+          <view class="h-5" style={{ width: PLUG, background: materials.metal }} />
+        </view>
+      </view>
+      <view class="items-center" style={{ ...materials.shell, width: "36%" }}>
+        <view class="w-1.5 h-[26px]" style={{ background: materials.hole, radius: 2 }} />
+      </view>
+    </view>
+  );
+}
+
 interface SecurityKeyTileProps {
-  /** Beside its port, plugged in, or waiting to be touched. */
-  state: Accessor<"out" | "in" | "touch">;
+  state: Plugged;
   /** What to do with it, or its name. */
   children: Child;
 }
@@ -58,40 +95,7 @@ interface SecurityKeyTileProps {
 export function SecurityKeyTile({ state, children }: SecurityKeyTileProps) {
   return (
     <view class="rounded-group bg-raised">
-      <Pictured
-        picture={
-          <view class="w-full" style={{ height: HEIGHT }}>
-            <view class="grow items-center justify-end">
-              <view
-                class="items-center shrink-0"
-                style={() => ({ margin: [0, -PLUG, 0, 0], x: state() === "out" ? -OUT : 0, settle: "smooth" })}
-              >
-                <view
-                  class="w-[92px] h-[42px] items-center gap-3 pl-3.5"
-                  style={{ radius: 14, background: materials.edge, boxShadow: materials.shadow }}
-                >
-                  <view class="size-2 rounded-full" style={{ round: true, background: materials.dark }} />
-                  <view class="size-6">
-                    <view
-                      class="absolute inset-0 rounded-full"
-                      style={() => ({
-                        round: true,
-                        background: state() === "touch" ? materials.paper : materials.metal,
-                        settle: "smooth",
-                      })}
-                    />
-                    {() => state() === "touch" && <Pulse />}
-                  </view>
-                </view>
-                <view class="h-5" style={{ width: PLUG, background: materials.metal }} />
-              </view>
-            </view>
-            <view class="items-center" style={{ ...materials.shell, width: "36%" }}>
-              <view class="w-1.5 h-[26px]" style={{ background: materials.hole, radius: 2 }} />
-            </view>
-          </view>
-        }
-      >
+      <Pictured picture={<SecurityKeyPicture state={state} />}>
         <view class="text-body font-medium text-center justify-center px-4 py-3">{children}</view>
       </Pictured>
     </view>

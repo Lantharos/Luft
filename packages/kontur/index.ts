@@ -58,7 +58,7 @@ export { createSelection, type Selection } from "./list/selection.ts";
 
 export { AppIcon } from "./media/appIcon.tsx";
 export { Avatar } from "./media/avatar.tsx";
-export { SecurityKeyTile } from "./media/securityKey.tsx";
+export { SecurityKeyPicture, SecurityKeyTile } from "./media/securityKey.tsx";
 
 export { ConfirmDialog, PromptDialog } from "./overlay/ask.tsx";
 export { Dialog, DialogLayer, DialogSurface } from "./overlay/dialog.tsx";

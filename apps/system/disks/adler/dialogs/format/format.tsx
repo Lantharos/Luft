@@ -59,10 +59,11 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
       title={t(volume ? "disks-format-partition-title" : "disks-format-drive-title")}
       action={t("disks-format-action")}
       exists={() => !!(volume ? volumeOf(volume.block) : driveOf(drive.id))}
+      last={typed.field}
       {...{ job, ready, submit, close }}
     >
       <view class="items-center gap-4">
-        <DrivePicture kind={drive.kind} />
+        <DrivePicture small kind={drive.kind} />
         <view class="grow w-0 text-body text-muted">
           {volume
             ? t("disks-format-partition-loss", { name: volumeName(volume), drive: drive.name })
@@ -107,7 +108,6 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
           </>
         )
       }
-      {typed.field}
     </Form>
   );
 }

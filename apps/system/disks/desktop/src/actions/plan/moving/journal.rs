@@ -51,6 +51,8 @@ pub struct Edges {
     pub tail: Vec<u8>,
 }
 
+/// What a move needs to finish after it was cut short. It stays locked while
+/// the move runs, which tells it from one that nobody is carrying out.
 pub struct Journal {
     path: PathBuf,
     file: File,
@@ -111,6 +113,7 @@ impl Journal {
             .write(true)
             .create_new(true)
             .open(&draft)?;
+        file.lock()?;
         file.write_all(&[0; RECORD_BYTES])?;
         file.write_all(&(header.len() as u32).to_le_bytes())?;
         file.write_all(&header)?;
@@ -134,6 +137,7 @@ impl Journal {
     pub fn open(folder: &Path, id: &str) -> io::Result<Self> {
         let path = folder.join(id).with_extension(KEPT);
         let mut file = File::options().read(true).write(true).open(&path)?;
+        file.lock()?;
         let Header {
             plan,
             copied,
@@ -189,6 +193,7 @@ pub struct Kept {
     pub id: String,
     pub plan: Move,
     pub copied: u64,
+    pub running: bool,
 }
 
 pub fn kept() -> Vec<Kept> {
@@ -203,15 +208,20 @@ pub fn kept_in(folder: &Path) -> Vec<Kept> {
         .flatten()
         .filter_map(|entry| {
             let path = entry.path();
+            let mut file = File::open(&path).ok()?;
+            let running = file.try_lock_shared().is_err();
             if path.extension().is_some_and(|extension| extension == DRAFT) {
-                let _ = fs::remove_file(&path);
+                if !running {
+                    let _ = fs::remove_file(&path);
+                }
                 return None;
             }
-            let header = read_header(&mut File::open(&path).ok()?).ok()?;
+            let header = read_header(&mut file).ok()?;
             Some(Kept {
                 id: path.file_stem()?.to_str()?.to_owned(),
                 plan: header.plan,
                 copied: header.copied,
+                running,
             })
         })
         .collect()

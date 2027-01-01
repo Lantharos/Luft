@@ -275,7 +275,7 @@ disks-passphrase = Passphrase
 disks-passphrase-confirm = Confirm passphrase
 disks-passphrase-mismatch = The passphrases don’t match
 disks-remember = Remember in my keyring
-disks-typed-name = This drive is built into the computer. To erase it, type its name: { $name }
+disks-typed-name = To erase this drive, type { $name }
 disks-typed-name-label = Name of the drive
 
 ## Deleting, discarding and closing

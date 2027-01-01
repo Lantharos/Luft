@@ -58,7 +58,11 @@ function ApplyDialog({ close }: { close: () => void }) {
       ? t("disks-editor-outcome", { state: "failed" })
       : t("disks-apply-changes", { count: changes.length });
   };
-  const unmounts = changes.some(({ unmounts }) => unmounts);
+  const last = () => {
+    if (job.working()) return t("disks-keep-on");
+    if (changes.some(({ moves }) => moves)) return t("disks-apply-final-moves");
+    return t(changes.some(({ unmounts }) => unmounts) ? "disks-apply-final-unmounts" : "disks-apply-final");
+  };
   return (
     <Form
       size="medium"
@@ -70,9 +74,7 @@ function ApplyDialog({ close }: { close: () => void }) {
       <Steps steps={lines} state={state} progress={progress} />
       {() =>
         !failed() && (
-          <view class="text-body text-muted">
-            {t(job.working() ? "disks-keep-on" : unmounts ? "disks-apply-final-unmounts" : "disks-apply-final")}
-          </view>
+          <view class="text-body text-muted">{last()}</view>
         )
       }
     </Form>

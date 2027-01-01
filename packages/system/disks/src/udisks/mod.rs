@@ -9,8 +9,11 @@ use std::collections::HashMap;
 
 use luft_dbus::objects::Objects;
 use luft_dbus::{error_name, failed};
+use luft_i18n::t;
 use zbus::wire::DynamicDeserialize;
 use zbus::{DynamicType, OwnedObjectPath, Variant};
+
+use crate::L10N;
 
 pub const SERVICE: &str = "org.freedesktop.UDisks2";
 pub const ROOT: &str = "/org/freedesktop/UDisks2";
@@ -30,6 +33,7 @@ pub const JOB: &str = "org.freedesktop.UDisks2.Job";
 const MANAGER_INTERFACE: &str = "org.freedesktop.UDisks2.Manager";
 
 pub const CANCELLED: &str = "cancelled";
+const BUSY: &str = "org.freedesktop.UDisks2.Error.DeviceBusy";
 const DISMISSED: &str = "org.freedesktop.UDisks2.Error.NotAuthorizedDismissed";
 
 pub type Options<'a> = HashMap<&'static str, Variant<'a>>;
@@ -90,10 +94,11 @@ pub fn no_options() -> Options<'static> {
 }
 
 fn explain(error: &zbus::Error) -> String {
-    if error_name(error).as_deref() == Some(DISMISSED) {
-        return CANCELLED.to_owned();
+    match error_name(error).as_deref() {
+        Some(DISMISSED) => CANCELLED.to_owned(),
+        Some(BUSY) => t!(L10N, "luft-disks-in-use"),
+        _ => luft_dbus::explain(error),
     }
-    luft_dbus::explain(error)
 }
 
 pub fn bytes_text(bytes: Vec<u8>) -> String {

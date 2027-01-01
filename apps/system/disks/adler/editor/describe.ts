@@ -7,6 +7,7 @@ export interface Described {
 	sentence: string;
 	loss: string | null;
 	unmounts: boolean;
+	moves: boolean;
 }
 
 const list = new Intl.ListFormat(language, { type: "unit", style: "short" });
@@ -51,33 +52,34 @@ function erased(part: Part) {
 
 function describe(layout: Layout, step: Step): Described {
 	const part = layout.parts.find((candidate) => candidate.key === step.key);
-	if (step.kind === 'create' || !part) return { sentence: step.kind === 'create' ? created(step) : '', loss: null, unmounts: false };
+	if (step.kind === 'create' || !part) return { sentence: step.kind === 'create' ? created(step) : '', loss: null, unmounts: false, moves: false };
 	const holds = !part.pending && !part.replaced;
 	switch (step.kind) {
 		case 'delete':
 			return {
 				sentence: t('disks-plan-delete', { name: part.title, size: bytes(part.size) }),
 				loss: holds ? erased(part) : null,
-				unmounts: part.mounted
+				unmounts: part.mounted,
+				moves: false
 			};
 		case 'format': {
 			const filesystem = step.filesystem ? filesystemLabel(step.filesystem) : '';
 			return {
 				sentence: step.label ? t('disks-plan-format-named', { name: part.title, filesystem, label: step.label }) : t('disks-plan-format', { name: part.title, filesystem }),
 				loss: holds ? erased(part) : null,
-				unmounts: part.mounted
+				unmounts: part.mounted,
+				moves: false
 			};
 		}
-		case 'place': {
-			const moves = step.offset !== part.offset;
+		case 'place':
 			return {
 				sentence: placement(part, step.offset, step.size),
-				loss: moves && holds ? t('disks-plan-loss-moving', { name: part.title, size: bytes(Math.min(part.size, step.size)) }) : null,
-				unmounts: part.mounted
+				loss: null,
+				unmounts: part.mounted,
+				moves: holds && step.offset !== part.offset
 			};
-		}
 		case 'change':
-			return { sentence: changed(part, step), loss: null, unmounts: false };
+			return { sentence: changed(part, step), loss: null, unmounts: false, moves: false };
 	}
 }
 

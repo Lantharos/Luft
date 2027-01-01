@@ -151,11 +151,14 @@ const pictures: Record<DriveKind, () => unknown> = {
 };
 
 /** What a drive looks like when you hold it. */
-export function DrivePicture({ kind }: { kind: DriveKind }) {
+export function DrivePicture({ kind, small }: { kind: DriveKind; small?: boolean }) {
   const Picture = pictures[kind] as typeof Nvme;
+  const scale = small ? 0.7 : 1;
   return (
-    <view class="shrink-0 items-center justify-center" style={{ width: 184, height: 108 }}>
-      <Picture />
+    <view class="shrink-0 items-center justify-center" style={{ width: 184 * scale, height: 108 * scale }}>
+      <view class="shrink-0" style={{ scale }}>
+        <Picture />
+      </view>
     </view>
   );
 }

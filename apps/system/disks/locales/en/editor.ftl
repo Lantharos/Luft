@@ -81,7 +81,6 @@ disks-plan-change-name-clear = clear its partition name
 disks-plan-change-type = set its type to { $type }
 disks-plan-change-flags = change its flags
 disks-plan-loss-erased = Everything on “{ $name }” ({ $size }) is erased.
-disks-plan-loss-moving = Moving “{ $name }” copies all of its { $size }. Keep the computer on and the drive connected until it’s done, or what’s on it can be lost.
 
 ## Partition editor: applying the plan
 
@@ -95,6 +94,7 @@ disks-apply-changes = { $count ->
     [one] Apply this change?
    *[other] Apply { $count } changes?
 }
+disks-apply-final-moves = Keep the computer on and the drive connected until it’s done. This can’t be undone.
 disks-apply-final = This can’t be undone.
 disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t be undone.
 

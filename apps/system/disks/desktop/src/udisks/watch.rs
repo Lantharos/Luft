@@ -34,6 +34,13 @@ async fn follow(events: &Events, layout: watch::Sender<Layout>) -> Result<(), St
     }
 }
 
+/// Tells how full each drive is now, which UDisks doesn't notice changing.
+pub async fn measure(events: &Events) {
+    if let Ok(objects) = super::objects().await {
+        events.emit(Event::Drives(snapshot::build(&objects)));
+    }
+}
+
 fn report(events: &Events, layout: &watch::Sender<Layout>, objects: &Objects) {
     let snapshot = snapshot::build(objects);
     let now = layout_of(&snapshot);

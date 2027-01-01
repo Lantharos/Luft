@@ -42,7 +42,7 @@ async fn blocking<T: Send + 'static>(
 impl Disks {
     pub async fn carry_out(&self, request: Request) -> Answer {
         match request {
-            Request::Drives(request) => drives::carry_out(request).await,
+            Request::Drives(request) => drives::carry_out(self, request).await,
             Request::Encryption(request) => encryption::carry_out(request).await,
             Request::Images(request) => images::carry_out(self, request).await,
             Request::Partitions(request) => partitions::carry_out(self, request).await,

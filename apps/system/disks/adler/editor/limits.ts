@@ -1,6 +1,7 @@
 import { createMemo } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import { segment, support } from "../state/drives.ts";
+import { current } from "../map/pieces.ts";
+import { support } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
 import { layout } from "./plan.ts";
 import { alignUp, end, MiB, type Layout, type Part } from "./model.ts";
@@ -84,7 +85,6 @@ function limitsOf(layout: Layout, part: Part): Limits {
 
 /** How far the partition that’s picked can go. */
 export const limits = createMemo(() => {
-  const plan = layout();
-  const part = plan?.parts.find(({ key }) => key === segment());
-  return part ? limitsOf(plan!, part) : null;
+  const part = current()?.part;
+  return part ? limitsOf(layout()!, part) : null;
 });

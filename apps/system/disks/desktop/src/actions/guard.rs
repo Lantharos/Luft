@@ -87,6 +87,9 @@ fn writable(objects: &Objects, drive: &Drive) -> Result<(), String> {
             drive = drive.name.as_str()
         ));
     }
+    if moving::running(objects, &drive.block) {
+        return Err(t!(L10N, "disks-guard-moving", drive = drive.name.as_str()));
+    }
     let interrupted = moving::interrupted(objects)
         .iter()
         .any(|pending| pending.drive == drive.block);

@@ -87,6 +87,8 @@ interface DialogProps {
   title: Title;
   size?: keyof typeof widths;
   onClose: () => void;
+  /** What has to stay in view above the actions while the rest scrolls. */
+  pinned?: Child;
   actions?: Child;
   children?: Child;
 }
@@ -109,6 +111,7 @@ export function Dialog(props: DialogProps) {
           </Scroll>
         </view>
       )}
+      {props.pinned}
       {props.actions && <view class="items-center justify-end gap-2 pt-1">{props.actions}</view>}
     </Surface>
   );

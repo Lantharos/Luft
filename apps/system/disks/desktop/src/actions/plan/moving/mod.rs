@@ -96,9 +96,11 @@ pub async fn shift(
     carry_out(events, disk, journal).await
 }
 
+/// The moves that were cut short and can still be finished.
 pub fn interrupted(objects: &Objects) -> Vec<InterruptedMove> {
     journal::kept()
         .into_iter()
+        .filter(|kept| !kept.running)
         .filter_map(|kept| {
             let found = layout::find(objects, &kept.plan)?;
             if !found.fits(&kept.plan, kept.copied) {
@@ -112,6 +114,15 @@ pub fn interrupted(objects: &Objects) -> Vec<InterruptedMove> {
             })
         })
         .collect()
+}
+
+/// Whether a partition of `drive` is being moved.
+pub fn running(objects: &Objects, drive: &str) -> bool {
+    journal::kept()
+        .iter()
+        .filter(|kept| kept.running)
+        .filter_map(|kept| layout::find(objects, &kept.plan))
+        .any(|found| found.table == drive)
 }
 
 pub async fn finish(events: &Events, id: &str) -> Result<(), String> {
@@ -187,6 +198,16 @@ mod tests {
             disk.read(3 * MIB, 6 * MIB).unwrap(),
             before[4 * MIB as usize..10 * MIB as usize]
         );
+    }
+
+    #[test]
+    fn a_running_move_isnt_taken_for_an_interrupted_one() {
+        let scratch = tempfile::tempdir().unwrap();
+        let (disk, _) = drive(scratch.path());
+        let journal = begin_in(scratch.path(), &disk, plan(3 * MIB)).unwrap();
+        assert!(journal::kept_in(scratch.path())[0].running);
+        drop(journal);
+        assert!(!journal::kept_in(scratch.path())[0].running);
     }
 
     #[test]

@@ -65,7 +65,6 @@ disks-plan-change-name-clear = rensa dess partitionsnamn
 disks-plan-change-type = ändra dess typ till { $type }
 disks-plan-change-flags = ändra dess flaggor
 disks-plan-loss-erased = Allt på ”{ $name }” ({ $size }) raderas.
-disks-plan-loss-moving = När ”{ $name }” flyttas kopieras hela dess innehåll på { $size }. Låt datorn vara på och enheten vara ansluten tills det är klart, annars kan innehållet gå förlorat.
 disks-editor-outcome = { $state ->
     [running] Verkställer ändringar
     [failed] Vissa ändringar kunde inte genomföras

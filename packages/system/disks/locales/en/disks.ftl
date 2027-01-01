@@ -6,6 +6,8 @@ luft-disks-drive-image = Disk image
 luft-disks-volume-label = “{ $label }”
 luft-disks-volume-gone = This volume is gone
 luft-disks-partition-gone = This partition is gone
+# A drive or partition can't be unmounted, because files on it are open
+luft-disks-in-use = An app is using it. Close what you have open from it, then try again.
 
 ## Mounting at startup
 

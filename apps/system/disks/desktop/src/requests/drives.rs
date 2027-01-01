@@ -2,14 +2,17 @@ use luft_i18n::t;
 use serde::Deserialize;
 
 use super::{Answer, answer};
+use crate::Disks;
 use crate::actions::formatting::{self, Format};
 use crate::actions::guard::Guard;
 use crate::actions::{drive, hold};
 use crate::l10n::L10N;
+use crate::udisks::watch;
 
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Request {
+    Measure,
     Format {
         block: String,
         size: u64,
@@ -29,8 +32,9 @@ pub enum Request {
     },
 }
 
-pub async fn carry_out(request: Request) -> Answer {
+pub async fn carry_out(disks: &Disks, request: Request) -> Answer {
     match request {
+        Request::Measure => watch::measure(&disks.events).await,
         Request::Format {
             block,
             size,

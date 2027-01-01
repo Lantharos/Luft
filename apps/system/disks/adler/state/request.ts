@@ -3,7 +3,7 @@ import { createEffect, feed, post } from "@lantharos/adler";
 type About = "drives" | "volumes" | "encryption" | "images" | "partitions" | "systems" | "space";
 
 interface Answer {
-  id: number;
+  ticket: number;
   value: unknown;
   error: string | null;
 }
@@ -18,18 +18,18 @@ const answer = feed<Answer>("disks.answer");
 createEffect(() => {
   const arrived = answer();
   if (!arrived) return;
-  const { id, value, error } = arrived;
-  const asked = waiting.get(id);
-  waiting.delete(id);
+  const { ticket, value, error } = arrived;
+  const asked = waiting.get(ticket);
+  waiting.delete(ticket);
   if (error === null) asked?.done(value as never);
   else asked?.fail(new Error(error));
 });
 
 function send<T>(topic: string, about: About, kind: string, given: object) {
-  const id = ++last;
+  const ticket = ++last;
   return new Promise<T>((done, fail) => {
-    waiting.set(id, { done, fail });
-    post(topic, { id, about, kind, ...given });
+    waiting.set(ticket, { done, fail });
+    post(topic, { ticket, about, kind, ...given });
   });
 }
 

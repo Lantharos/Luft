@@ -20,9 +20,8 @@ function Confirm({ about, title, detail, action, typed, work, close }: Question 
   };
   const name = createTypedName(typed, submit);
   return (
-    <Form destructive {...{ title, action, job, submit, close }} ready={name.matches}>
+    <Form destructive {...{ title, action, job, submit, close }} ready={name.matches} last={name.field}>
       <view class="text-body text-muted">{detail}</view>
-      {name.field}
     </Form>
   );
 }

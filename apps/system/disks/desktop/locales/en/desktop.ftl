@@ -26,6 +26,8 @@ disks-guard-space-taken = The drive has changed since this was planned, so that 
 # $drive is the drive's name, such as its maker and model
 disks-guard-read-only = { $drive } can only be read
 # $drive is the drive's name, such as its maker and model
+disks-guard-moving = A partition on { $drive } is being moved, so wait for that to finish
+# $drive is the drive's name, such as its maker and model
 disks-guard-move-interrupted = A move on { $drive } was interrupted and has to finish first
 # $drive is the drive's name, such as its maker and model
 disks-guard-system-drive = The running system uses “{ $drive }”, so it can't be erased while it runs

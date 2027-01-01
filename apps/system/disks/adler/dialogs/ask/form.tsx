@@ -16,6 +16,8 @@ interface FormProps {
   over?: Accessor<boolean>;
   /** Whether a field says what went wrong already. */
   told?: boolean;
+  /** What has to be filled in last, next to the actions. */
+  last?: Child;
   /** Something else to do instead. */
   aside?: Child;
   submit: () => void;
@@ -25,7 +27,7 @@ interface FormProps {
 
 /** Does one thing, and stays open until that’s done. */
 export function Form(props: FormProps) {
-  const { title, size, action, destructive, job, ready = () => true, exists = () => true, over, told, aside } = props;
+  const { title, size, action, destructive, job, ready = () => true, exists = () => true, over, told, last, aside } = props;
   const { working, problem } = job;
   const leave = () => !working() && props.close();
   createEffect(() => {
@@ -36,6 +38,12 @@ export function Form(props: FormProps) {
       title={title}
       size={size}
       onClose={leave}
+      pinned={
+        <>
+          {last}
+          {!told && <Problem text={problem} />}
+        </>
+      }
       actions={() =>
         over?.() ? (
           <Button primary label={t("disks-close")} onClick={props.close} />
@@ -56,7 +64,6 @@ export function Form(props: FormProps) {
       }
     >
       {props.children}
-      {!told && <Problem text={problem} />}
     </Dialog>
   );
 }

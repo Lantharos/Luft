@@ -13,14 +13,14 @@ pub static DISKS: Localizer = localizer!(
 
 #[derive(Deserialize)]
 struct Asked {
-    id: u32,
+    ticket: u32,
     #[serde(flatten)]
     request: Request,
 }
 
 #[derive(Serialize)]
 struct Answer {
-    id: u32,
+    ticket: u32,
     value: Option<Value>,
     error: Option<String>,
 }
@@ -46,13 +46,20 @@ pub fn activate(out: &Sender, arguments: Vec<String>) {
     });
 }
 
-fn answer(out: Sender, disks: Disks, Asked { id, request }: Asked) {
+fn answer(out: Sender, disks: Disks, Asked { ticket, request }: Asked) {
     spawn(async move {
         let (value, error) = match disks.carry_out(request).await {
             Ok(value) => (Some(value), None),
             Err(error) => (None, Some(error)),
         };
-        out.send("disks.answer", &Answer { id, value, error });
+        out.send(
+            "disks.answer",
+            &Answer {
+                ticket,
+                value,
+                error,
+            },
+        );
     });
 }
 

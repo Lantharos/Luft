@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, onCloseRequest, onKey, quit, shortcutKey, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, For, onCloseRequest, onKey, quit, shortcutKey, untrack, windowFocused } from "@lantharos/adler";
 import {
   Button,
   bytes,
@@ -107,6 +107,13 @@ function DriveActions() {
   };
 }
 
+/** Measures how full the drives are again when someone comes back from filling or emptying them. */
+function followUse() {
+  createEffect(() => {
+    if (windowFocused()) void ask("drives", "measure");
+  });
+}
+
 /** Keeps the window open while closing it would leave a drive half done. */
 function followClosing() {
   let stay: (() => void) | undefined;
@@ -174,6 +181,7 @@ function Content() {
 export function Main() {
   followLaunch();
   followClosing();
+  followUse();
   shortcuts();
   return (
     <Shell

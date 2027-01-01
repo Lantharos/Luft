@@ -31,6 +31,7 @@ Luft's apps are written with web tools but behave like desktop apps. `@luft/ui` 
 - Everything you can do with the pointer you can do with the keyboard.
 - The focus ring shows only when you move with the keyboard.
 - Enter does a dialog's default action and Escape cancels it or closes a popover.
+- An app's preferences open from the gear, `settings` in Mochi, in every app.
 - Every icon-only button has a tooltip that names it, along with its shortcut when it has one.
 - Ctrl+F searches, Ctrl+W closes the window, Ctrl+, opens the app's settings and F2 renames, where the app has these things.
 - Shortcuts work whichever keyboard layout is active. Match them against `latinKey(event)` from `@luft/ui` rather than `event.key`, which is a Greek or Cyrillic letter on those layouts.

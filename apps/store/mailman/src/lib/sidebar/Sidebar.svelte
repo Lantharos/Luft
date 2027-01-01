@@ -4,7 +4,7 @@
 	import { SearchField, selectionPill, tooltip } from '@luft/ui';
 	import PenLine from '@luft/symbols/icons/pen-line';
 	import Search from '@luft/symbols/icons/search';
-	import Settings from '@luft/symbols/icons/settings-2';
+	import Settings from '@luft/symbols/icons/settings';
 	import type { Account } from '#lib/bindings.js';
 	import { composer } from '#lib/compose/composer.svelte.js';
 	import { list } from '#lib/mail/list.svelte.js';

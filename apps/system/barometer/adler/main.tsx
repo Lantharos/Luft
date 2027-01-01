@@ -1,6 +1,7 @@
-import { createEffect, createMemo, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, onKey, shortcutKey, untrack } from "@lantharos/adler";
 import {
   Button,
+  dialogOpen,
   Loading,
   PageBody,
   PageTitle,
@@ -63,6 +64,11 @@ function Window() {
   createEffect(() => {
     if (devices() && page() !== TASKS && !resource()) open(TASKS);
   });
+  onKey((key) => {
+    if (!key.ctrl || shortcutKey(key) !== "comma" || dialogOpen()) return;
+    openPreferences();
+    return true;
+  });
   return (
     <Shell
       overlay={<Toast current={notice} dismiss={() => notify(null)} />}
@@ -83,7 +89,7 @@ function Window() {
               icons={(flat) => (flat ? "list" : "list-tree")}
               choose={(flat) => change({ flat })}
             />
-            <ToolbarButton icon="sliders-horizontal" label={t("barometer-preferences")} onClick={openPreferences} />
+            <ToolbarButton icon="settings" label={t("barometer-preferences")} onClick={openPreferences} />
           </view>
         );
       }}

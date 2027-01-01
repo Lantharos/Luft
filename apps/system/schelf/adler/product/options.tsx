@@ -26,7 +26,7 @@ export function Options({ product, configure }: { product: Product; configure: (
       ...(id
         ? [
             <ExtensionTile id={id} />,
-            <NavTile icon="sliders-horizontal" label={t("store-extension-settings")} onClick={() => configure(id)} />,
+            <NavTile icon="settings" label={t("store-extension-settings")} onClick={() => configure(id)} />,
           ]
         : []),
       ...(launcher

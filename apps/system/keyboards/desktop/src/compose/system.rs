@@ -21,6 +21,14 @@ unsafe extern "C" {
         locale: *const c_char,
         flags: u32,
     ) -> *mut ComposeTable;
+    fn xkb_compose_table_new_from_buffer(
+        context: *mut c_void,
+        buffer: *const c_char,
+        length: usize,
+        locale: *const c_char,
+        format: u32,
+        flags: u32,
+    ) -> *mut ComposeTable;
     fn xkb_compose_table_unref(table: *mut ComposeTable);
     fn xkb_compose_table_iterator_new(table: *mut ComposeTable) -> *mut ComposeIterator;
     fn xkb_compose_table_iterator_next(iterator: *mut ComposeIterator) -> *mut ComposeEntry;
@@ -36,6 +44,18 @@ pub struct SystemTable {
     pub pairs: Vec<dead::Pair>,
 }
 
+/// Whose sequences to read.
+#[derive(Clone, Copy)]
+pub enum Sequences {
+    /// The ones that come with the language.
+    System,
+    /// What apps use, with the person's own `.XCompose`.
+    Personal,
+}
+
+const SYSTEM_FILE: &str = "include \"%L\"\n";
+const TEXT_V1: u32 = 1;
+
 static TABLES: OnceLock<HashMap<u32, SystemTable>> = OnceLock::new();
 
 pub fn locale() -> CString {
@@ -50,12 +70,22 @@ pub fn locale() -> CString {
     CString::new(locale).unwrap_or_default()
 }
 
-pub fn entries(mut visit: impl FnMut(&[u32], &str)) {
+pub fn entries(of: Sequences, mut visit: impl FnMut(&[u32], &str)) {
     let context = xkb::Context::new(xkb::CONTEXT_NO_FLAGS);
+    let raw = context.get_raw_ptr().cast();
     let locale = locale();
     unsafe {
-        let table =
-            xkb_compose_table_new_from_locale(context.get_raw_ptr().cast(), locale.as_ptr(), 0);
+        let table = match of {
+            Sequences::System => xkb_compose_table_new_from_buffer(
+                raw,
+                SYSTEM_FILE.as_ptr().cast(),
+                SYSTEM_FILE.len(),
+                locale.as_ptr(),
+                TEXT_V1,
+                0,
+            ),
+            Sequences::Personal => xkb_compose_table_new_from_locale(raw, locale.as_ptr(), 0),
+        };
         if table.is_null() {
             return;
         }
@@ -78,7 +108,7 @@ pub fn entries(mut visit: impl FnMut(&[u32], &str)) {
 fn collect() -> HashMap<u32, SystemTable> {
     let space = xkb::Keysym::space.raw();
     let mut tables: HashMap<u32, SystemTable> = HashMap::new();
-    entries(|sequence, text| {
+    entries(Sequences::System, |sequence, text| {
         let &[first, second] = sequence else {
             return;
         };

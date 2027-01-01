@@ -19,7 +19,7 @@ pub struct Composer {
 
 fn load() -> HashMap<Vec<u32>, Option<String>> {
     let mut sequences = HashMap::new();
-    system::entries(|sequence, text| {
+    system::entries(system::Sequences::Personal, |sequence, text| {
         for length in 1..sequence.len() {
             sequences.entry(sequence[..length].to_vec()).or_insert(None);
         }

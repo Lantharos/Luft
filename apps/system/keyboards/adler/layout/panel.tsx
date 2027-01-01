@@ -94,10 +94,10 @@ export function KeyPanel({ editor, name, press }: Omit<SlotProps, "level">) {
 
 export const altGrName = (place: AltGr) => t("keyboards-place-" + place);
 
-/** What a key that types nothing does. The key that is AltGr says where else it could be. */
 /** Room for a few choices on one line, or for more of them on two. */
 export const jobPanelWidth = ({ length }: readonly unknown[]) => (length > 4 ? 452 : length * 84);
 
+/** What a key that types nothing does. The key that is AltGr says where else it could be. */
 export function JobPanel({ editor, name }: { editor: LayoutEditor; name: string }) {
   const own = t("keyboards-own-" + name.toLowerCase());
   const options = () => editor.layout().options;

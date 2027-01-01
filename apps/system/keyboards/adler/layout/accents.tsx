@@ -103,7 +103,7 @@ const composeName = (place: ComposeKey) =>
   place === "none"
     ? t("keyboards-settings-none")
     : place === "sclk" || place === "prsc"
-      ? t("keyboards-own-" + place.toUpperCase())
+      ? t("keyboards-own-" + place)
       : t("keyboards-place-" + place);
 
 function Compose({ editor }: { editor: LayoutEditor }) {

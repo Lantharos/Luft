@@ -13,16 +13,14 @@ const speed = ({ cpu: { frequencies } }: Tick) =>
 
 function Core({ index }: { index: number }) {
   return (
-    <view class="grow flex-col rounded-small bg-surface overflow-hidden" style={{ height: 58 }}>
-      <view class="absolute inset-0 flex-col">
-        <History
-          small
-          label={t("barometer-cpu-core", { number: index + 1 })}
-          lines={[{ value: ({ cpu }) => cpu.cores[index] }]}
-          most={100}
-        />
-      </view>
-      <view class="px-2 pt-1 text-caption text-muted tabular-nums">{() => percent(cpu()?.cores[index])}</view>
+    <view class="grow flex-col rounded-small bg-surface overflow-hidden" style={{ height: 64 }}>
+      <view class="shrink-0 px-2 pt-1 text-caption text-muted tabular-nums">{() => percent(cpu()?.cores[index])}</view>
+      <History
+        small
+        label={t("barometer-cpu-core", { number: index + 1 })}
+        lines={[{ value: ({ cpu }) => cpu.cores[index] }]}
+        most={100}
+      />
     </view>
   );
 }

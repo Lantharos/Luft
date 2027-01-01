@@ -12,7 +12,7 @@ use crate::error::Error;
 use crate::hub::Hub;
 
 const GUARD: &str = "/usr/libexec/roof/guard";
-const TERRARIUM: &str = "/usr/lib/sabine/com.lantharos.terrarium/terrarium";
+const TERRARIUM: &str = "/usr/lib/luft/apps/com.lantharos.terrarium/terrarium";
 const SEAMLESS: &str = "/usr/libexec/luft-seamless";
 
 pub enum Caller {

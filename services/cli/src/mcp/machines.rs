@@ -13,7 +13,7 @@ use serde_json::{Map, Value as Json, json};
 
 use super::tools::{Tool, text, to_json};
 use crate::failure::{Failure, Outcome};
-use crate::machines::{copy_out, failure, resolve, reviewed};
+use crate::machines::{copy_out, failure, fork, resolve, resolve_snapshot, reviewed};
 
 const OUTPUT_KEPT: u64 = 256 * 1024;
 
@@ -125,8 +125,13 @@ pub const TOOLS: [Tool; 17] = [
     },
     Tool {
         name: "fork_machine",
-        description: "Copies a machine into a new one of yours, in a second or two, even while it runs.",
-        schema: || with(json!({ "name": { "type": "string" } }), &[]),
+        description: "Copies a machine into a new one of yours, in a second or two, even while it runs. With a snapshot, by id or name, the new machine is as the old one was then.",
+        schema: || {
+            with(
+                json!({ "name": { "type": "string" }, "snapshot": { "type": "string" } }),
+                &[],
+            )
+        },
         writes: true,
     },
     Tool {
@@ -381,24 +386,14 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
             json!({ "snapshot": reviewed(id, Action::Change, "", || client::snapshot(id, &name)).await? })
         }
         "restore_machine" => {
-            let wanted = text(arguments, "snapshot")?;
-            let machine = client::machine(id).await.map_err(failure)?;
-            let snapshot = machine
-                .snapshots
-                .iter()
-                .find(|kept| kept.id == wanted || kept.name == wanted)
-                .ok_or_else(|| {
-                    Failure::invalid(format!("{} has no snapshot called {wanted}.", machine.name))
-                })?
-                .id
-                .clone();
+            let snapshot = resolve_snapshot(id, text(arguments, "snapshot")?).await?;
             reviewed(id, Action::Restore, "", || client::restore(id, &snapshot)).await?;
             done("restored", id)
         }
         "fork_machine" => {
             let name = optional(arguments, "name").unwrap_or_default();
-            let copy = reviewed(id, Action::Copy, "", || client::fork(id, &name)).await?;
-            to_json(&client::machine(&copy).await.map_err(failure)?)?
+            let snapshot = optional(arguments, "snapshot");
+            to_json(&fork(id, snapshot.as_deref(), &name).await?)?
         }
         "delete_machine" => {
             reviewed(id, Action::Delete, "", || client::delete(id)).await?;

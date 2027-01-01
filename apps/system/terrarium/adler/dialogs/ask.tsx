@@ -1,18 +1,30 @@
 import { ConfirmDialog, openDialog, PromptDialog, t } from "@luft/kontur";
-import { change, goHome, machines, open, remove, setMachines } from "../state.ts";
+import { ask } from "../state/request.ts";
 import type { Machine, Snapshot } from "../types.ts";
 
-export function askName(machine: Machine, what: "rename" | "fork") {
-  const { id, name } = machine;
+export function askRename({ id, name }: Machine) {
   openDialog((close) => (
     <PromptDialog
-      title={t(`terrarium-${what}-title`)}
-      value={what === "fork" ? t("terrarium-fork-name", { name }) : name}
-      action={t(`terrarium-${what}-action`)}
+      title={t("terrarium-rename-title")}
+      value={name}
+      action={t("terrarium-rename-action")}
+      onSubmit={(next) => ask("change", { id, change: { name: next } })}
+      onClose={close}
+    />
+  ));
+}
+
+/** Makes another machine from this one, as it is or as it was in a snapshot. */
+export function askFork({ id, name }: Machine, snapshot?: Snapshot) {
+  openDialog((close) => (
+    <PromptDialog
+      title={t("terrarium-fork-title")}
+      value={t("terrarium-fork-name", { name })}
+      action={t("terrarium-fork-action")}
       onSubmit={(next) =>
-        what === "rename"
-          ? change(id, { name: next })
-          : setMachines([...machines(), { ...machine, id: String(Date.now()), name: next, snapshots: [] }])
+        snapshot
+          ? ask("forkSnapshot", { id, snapshot: snapshot.id, name: next })
+          : ask("fork", { id, name: next })
       }
       onClose={close}
     />
@@ -25,11 +37,19 @@ export function askDelete({ id, name }: Machine) {
       title={t("terrarium-delete-title", { name })}
       detail={t("terrarium-delete-detail")}
       action={t("terrarium-delete-action")}
-      onConfirm={() => {
-        if (open()?.id === id) goHome();
-        remove(id);
-        close();
-      }}
+      onConfirm={() => ask("delete", { id })}
+      onClose={close}
+    />
+  ));
+}
+
+export function askTurnOff({ id, name }: Machine) {
+  openDialog((close) => (
+    <ConfirmDialog
+      title={t("terrarium-turn-off-title", { name })}
+      detail={t("terrarium-turn-off-detail")}
+      action={t("terrarium-turn-off")}
+      onConfirm={() => ask("stop", { id, force: true })}
       onClose={close}
     />
   ));
@@ -42,11 +62,19 @@ export function askRestore({ id, name }: Machine, snapshot: Snapshot, done: () =
       detail={t("terrarium-restore-detail", { name })}
       action={t("terrarium-restore-action")}
       destructive={false}
-      onConfirm={() => {
-        change(id, { picture: snapshot.picture });
-        done();
-        close();
-      }}
+      onConfirm={() => ask("restore", { id, snapshot: snapshot.id }).then(done)}
+      onClose={close}
+    />
+  ));
+}
+
+export function askDeleteSnapshot({ id }: Machine, snapshot: Snapshot, done: () => void) {
+  openDialog((close) => (
+    <ConfirmDialog
+      title={t("terrarium-delete-snapshot-title", { name: snapshot.name })}
+      detail={t("terrarium-delete-snapshot-detail")}
+      action={t("terrarium-delete-snapshot-action")}
+      onConfirm={() => ask("deleteSnapshot", { id, snapshot: snapshot.id }).then(done)}
       onClose={close}
     />
   ));

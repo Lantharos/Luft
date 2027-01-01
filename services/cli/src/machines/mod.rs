@@ -15,7 +15,7 @@ use luft_machines::types::{
 };
 use luft_machines::{client, input};
 
-pub use calls::{copy_out, failure, resolve, reviewed};
+pub use calls::{copy_out, failure, fork, resolve, resolve_snapshot, reviewed};
 
 use crate::bus::block_on;
 use crate::cli::{MachineKind, MachinesAction, MouseButton, Switch};
@@ -242,23 +242,16 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
         })?,
         MachinesAction::Restore { machine, snapshot } => block_on(async {
             let id = resolve(&machine).await?;
-            let found = client::machine(&id).await.map_err(failure)?;
-            let snapshot = found
-                .snapshots
-                .iter()
-                .find(|kept| kept.id == snapshot || kept.name == snapshot)
-                .ok_or_else(|| {
-                    Failure::invalid(format!("{} has no snapshot called {snapshot}.", found.name))
-                })?
-                .id
-                .clone();
+            let snapshot = resolve_snapshot(&id, &snapshot).await?;
             reviewed(&id, Action::Restore, "", || client::restore(&id, &snapshot)).await
         })?,
-        MachinesAction::Fork { machine, name } => block_on(async {
+        MachinesAction::Fork {
+            machine,
+            name,
+            snapshot,
+        } => block_on(async {
             let id = resolve(&machine).await?;
-            let name = name.unwrap_or_default();
-            let copy = reviewed(&id, Action::Copy, "", || client::fork(&id, &name)).await?;
-            let machine = client::machine(&copy).await.map_err(failure)?;
+            let machine = fork(&id, snapshot.as_deref(), &name.unwrap_or_default()).await?;
             output.show(&machine, || described(&machine))
         })?,
         MachinesAction::Exec {

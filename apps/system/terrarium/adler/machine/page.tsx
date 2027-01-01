@@ -1,18 +1,72 @@
-import { frameRadius, panelInset } from "@luft/kontur";
 import { createMemo, createSignal } from "@lantharos/adler";
+import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@luft/kontur";
 import { screenId } from "../home/tile.tsx";
 import { ScreenPicture } from "../home/picture.tsx";
-import { inside, open, setInside, showsSnapshots } from "../state.ts";
-import { Snapshots } from "./snapshots.tsx";
+import { isOn, isResting } from "../state/machines.ts";
+import { isWaking, open, screen, setInside, showsSnapshots, start } from "../state/open.ts";
+import { Pointer } from "./pointer.tsx";
+import { Snapshots, snapshotPicture } from "./snapshots.tsx";
+
+/** Over a machine that isn’t going: what it’s doing, or the button that starts it. */
+function Veil() {
+  const state = createMemo(() => open()?.state);
+  const busy = createMemo(() => {
+    const machine = open();
+    return !!machine && (isWaking(machine) || machine.state === "saving");
+  });
+  const still = () => state() === "paused" || isResting(state() ?? "running");
+  return () => {
+    if (!busy() && !still()) return;
+    const label = t(state() === "off" ? "terrarium-start" : state() === "paused" ? "terrarium-resume" : "terrarium-wake");
+    return (
+      <view
+        class="absolute inset-0 items-center justify-center"
+        style={{ background: isOn(state()!) ? "#000000a0" : undefined }}
+        onClick={() => {}}
+      >
+        <view
+          class="size-16 items-center justify-center rounded-full bg-popup"
+          style={() => ({ pressed: busy() ? undefined : squeeze() })}
+          accessibility={() => ({ role: "button", label, disabled: busy() })}
+          onClick={() => !busy() && start(open()!)}
+        >
+          {busy() ? <Spinner size={22} color={colors.text} /> : <Icon name="play" size={24} />}
+        </view>
+      </view>
+    );
+  };
+}
+
+/** What the machine shows, which takes the keyboard and pointer when it’s pressed. */
+function Live() {
+  const on = createMemo(() => isOn(open()?.state ?? "off"));
+  const arrived = createMemo(() => !!screen());
+  return (
+    <>
+      {() => !arrived() && open() && <ScreenPicture id={open()!.id} />}
+      {() =>
+        on() && (
+          <view class="absolute inset-0" style={() => ({ background: arrived() ? "#000000" : undefined })}>
+            <screen class="size-full" source={0} fits={() => !showsSnapshots()} onHold={setInside} />
+            <Pointer />
+          </view>
+        )
+      }
+      <Veil />
+    </>
+  );
+}
 
 /** A machine’s screen, filling the window. */
 export function MachinePage() {
   const [picked, pick] = createSignal<string | null>(null);
-  const shown = createMemo(() => {
-    const machine = open();
-    const snapshot = showsSnapshots() && machine?.snapshots.find(({ id }) => id === picked());
-    return machine && (snapshot ? { ...machine, state: "running" as const, picture: snapshot.picture } : machine);
+  const looked = createMemo(() => {
+    const machine = showsSnapshots() ? open() : null;
+    const snapshot = machine?.snapshots.find(({ id }) => id === picked());
+    return snapshot && snapshotPicture(machine!.id, snapshot.id);
   });
+  /** The last one while the page leaves, so its picture finds the way back to its tile. */
+  const id = createMemo<string | undefined>((last?: string) => open()?.id ?? last);
   const [room, resize] = createSignal({ width: 0, height: 0 });
   let shape = 1.9;
   /** As wide as the window, and smaller all around while the snapshots are open, so the machine keeps its size. */
@@ -26,13 +80,19 @@ export function MachinePage() {
       <view class="grow min-h-0 justify-center" onLayout={(width, height) => resize({ width, height })}>
         <view
           class="h-full overflow-hidden"
-          style={() => ({ width: width(), radius: frameRadius, layoutId: screenId(open()!.id) })}
-          onClick={() => setInside(!inside() && !showsSnapshots())}
+          style={() => ({ width: width(), radius: frameRadius, layoutId: id() && screenId(id()!) })}
         >
-          {() => shown() && <ScreenPicture machine={shown()!} />}
+          <Live />
+          {() =>
+            looked() && (
+              <view class="absolute inset-0" style={{ background: "#000000" }} onClick={() => {}}>
+                <image class="size-full" src={looked()!} fit="contain" />
+              </view>
+            )
+          }
         </view>
       </view>
-      {() => showsSnapshots() && <Snapshots picked={picked} pick={pick} />}
+      {() => showsSnapshots() && open() && <Snapshots picked={picked} pick={pick} />}
     </view>
   );
 }

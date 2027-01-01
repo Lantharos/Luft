@@ -1,97 +1,112 @@
-import { createSignal } from "@lantharos/adler";
-import {
-  Button,
-  Dialog,
-  Icon,
-  NavTile,
-  openDialog,
-  OptionTile,
-  SelectTile,
-  t,
-  Tiles,
-  ToggleTile,
-} from "@luft/kontur";
-import { sample } from "../sample.ts";
-import { machines, setMachines } from "../state.ts";
-import type { Kind } from "../types.ts";
+import { createSignal, untrack } from "@lantharos/adler";
+import { Button, ConfirmDialog, Dialog, NavTile, openDialog, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
+import { host, refreshHost } from "../state/machines.ts";
+import { open, leave } from "../state/open.ts";
+import { ask } from "../state/request.ts";
+import type { Kind, NewMachine } from "../types.ts";
+import { kinds, KindTile } from "./kind.tsx";
 
-const PICTURE = 104;
+const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-const Screen = ({ kind }: { kind: Kind }) => (
-  <view class="grow rounded-row overflow-hidden items-center justify-center" style={{ height: PICTURE }}>
-    {kind === "luft" ? (
-      <image class="size-full" src={sample[0]!.picture} fit="cover" />
-    ) : kind === "windows" ? (
-      <view class="absolute inset-0 items-center justify-center" style={{ background: "#0a63c9" }}>
-        <Icon name="windows" size={44} color="#ffffff" />
-      </view>
-    ) : (
-      <view class="absolute inset-0 items-center justify-center bg-control">
-        <Icon name="disc-3" size={52} />
-      </view>
-    )}
-  </view>
-);
+/** The Luft images built on this computer, by their tag when there are more. */
+function builds(): [string, string][] {
+  const { images } = host();
+  const only = images.length === 1;
+  return images.map((image) => [image, only ? t("terrarium-this-build") : image.slice(image.indexOf(":") + 1)]);
+}
 
-const names: Record<Kind, string> = {
-  luft: "terrarium-kind-luft",
-  windows: "terrarium-kind-windows",
-  disc: "terrarium-kind-disc",
-};
+/** 3D graphics come with a price, which is told before they’re turned on. */
+function askGraphics(turnOn: () => void) {
+  openDialog((close) => (
+    <ConfirmDialog
+      title={t("terrarium-graphics-title")}
+      detail={t("terrarium-graphics-detail")}
+      action={t("terrarium-graphics-action")}
+      destructive={false}
+      onConfirm={() => {
+        turnOn();
+        close();
+      }}
+      onClose={close}
+    />
+  ));
+}
 
 /** Asks what to run. Everything else has an answer already. */
-export function openNewMachine() {
-  const [kind, setKind] = createSignal<Kind>("luft");
-  const [version, setVersion] = createSignal("nightly");
-  const [disc, setDisc] = createSignal("");
+export function openNewMachine(wanted: Kind = "luft") {
+  const [kind, setKind] = createSignal(wanted);
+  const [image, setImage] = createSignal("nightly");
+  const [disc, setDisc] = createSignal<string | null>(null);
   const [graphics, setGraphics] = createSignal(false);
   const [fresh, setFresh] = createSignal(false);
-  const fits = () => kind() !== "disc" || !!disc();
+  const [busy, work] = createSignal(false);
+  const [problem, say] = createSignal("");
+  const fail = (error: Error) => {
+    work(false);
+    say(error.message);
+  };
+  const choose = () =>
+    ask<string | null>("chooseDisc").then((chosen) => {
+      if (chosen) setDisc(chosen);
+    }, fail);
   const own = () =>
     kind() === "luft" ? (
       <SelectTile
         icon="monitor"
         label={t("terrarium-version")}
-        current={version}
-        options={[
-          ["nightly", t("terrarium-nightly")],
-          ["stable", t("terrarium-stable")],
-          ["local", t("terrarium-this-build")],
-        ]}
-        choose={setVersion}
+        current={image}
+        options={[["nightly", t("terrarium-nightly")], ["stable", t("terrarium-stable")], ...builds()]}
+        choose={setImage}
       />
-    ) : kind() === "windows" ? (
-      <ToggleTile icon="gamepad-2" label={t("terrarium-graphics")} checked={graphics} onChange={setGraphics} />
+    ) : kind() === "disc" ? (
+      <NavTile icon="disc-3" label={disc() ? fileName(disc()!) : t("terrarium-choose-disc")} onClick={choose} />
     ) : (
-      <NavTile
-        icon="disc-3"
-        label={disc() || t("terrarium-choose-disc")}
-        onClick={() => setDisc("debian-13-netinst.iso")}
-      />
+      host().graphics && (
+        <ToggleTile
+          icon="gamepad-2"
+          label={t("terrarium-graphics")}
+          checked={graphics}
+          onChange={(on) => (on ? askGraphics(() => setGraphics(true)) : setGraphics(false))}
+        />
+      )
     );
+  void refreshHost();
   openDialog((close) => {
     const create = () => {
-      const name = kind() === "disc" ? "Debian 13" : t(names[kind()]);
-      setMachines([
-        ...machines(),
-        { ...sample[5]!, id: String(Date.now()), name, kind: kind(), agent: undefined, fresh: fresh(), preparing: 0.04 },
-      ]);
-      close();
+      const machine: NewMachine = {
+        kind: kind(),
+        image: kind() === "luft" ? image() : null,
+        disc: kind() === "disc" ? disc() : null,
+        graphics: kind() === "windows" && graphics() ? "accelerated" : "standard",
+        fresh: fresh(),
+      };
+      say("");
+      work(true);
+      ask("create", { machine }).then(() => {
+        close();
+        if (untrack(open)) leave();
+      }, fail);
     };
     return (
       <Dialog
         title={t("terrarium-new")}
         size="large"
         onClose={close}
-        actions={<Button primary label={t("terrarium-create")} disabled={() => !fits()} onClick={create} />}
+        actions={
+          <Button
+            primary
+            label={t("terrarium-create")}
+            busy={busy}
+            disabled={() => kind() === "disc" && !disc()}
+            onClick={create}
+          />
+        }
       >
         <view class="flex-col gap-2">
           <view focusGroup class="flex-col" accessibility={{ role: "group", label: t("terrarium-kind") }}>
             <Tiles columns={3} narrowest={150}>
-              {(["luft", "windows", "disc"] as const).map((each) => (
-                <OptionTile framed label={t(names[each])} selected={() => kind() === each} onClick={() => setKind(each)}>
-                  <Screen kind={each} />
-                </OptionTile>
+              {kinds.map((each) => (
+                <KindTile kind={each} selected={() => kind() === each} onClick={() => setKind(each)} />
               ))}
             </Tiles>
           </view>
@@ -100,9 +115,10 @@ export function openNewMachine() {
               {[
                 own(),
                 <ToggleTile icon="leaf" label={t("terrarium-fresh")} checked={fresh} onChange={setFresh} />,
-              ]}
+              ].filter(Boolean)}
             </Tiles>
           )}
+          {() => problem() && <view class="text-body text-danger">{problem()}</view>}
         </view>
       </Dialog>
     );

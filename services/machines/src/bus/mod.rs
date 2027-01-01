@@ -129,7 +129,18 @@ impl Machines {
         id: String,
         name: String,
     ) -> Result<String, Error> {
-        managing::fork(self, connection, &header, id, name).await
+        managing::fork(self, connection, &header, id, None, name).await
+    }
+
+    async fn fork_snapshot(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+        snapshot: String,
+        name: String,
+    ) -> Result<String, Error> {
+        managing::fork(self, connection, &header, id, Some(snapshot), name).await
     }
 
     async fn take_over(

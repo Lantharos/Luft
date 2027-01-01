@@ -1,13 +1,11 @@
-//! The keyboard and pointer, from the surface to the machine: keys as QEMU
-//! key numbers, the pointer where the machine's screen is under it, or as
-//! movement while it is locked. Ctrl+Alt on its own gives them back.
+//! The keyboard and pointer, from the window to the machine: keys as QEMU key numbers, and the
+//! pointer as where it is on the machine's screen or as how it moves. Ctrl+Alt on its own gives
+//! them back.
 
 use std::collections::HashSet;
 
-use sabine::ScrollDelta;
-
 use super::keymap;
-use super::qemu::{KeyboardProxy, MouseProxy};
+use super::qemu::{Display, KeyboardProxy, MouseProxy};
 
 const LEFT_CTRL: u32 = 29;
 const RIGHT_CTRL: u32 = 97;
@@ -17,7 +15,6 @@ const WHEEL_UP: u32 = 3;
 const WHEEL_DOWN: u32 = 4;
 const WHEEL_LEFT: u32 = 7;
 const WHEEL_RIGHT: u32 = 8;
-const PIXELS_PER_NOTCH: f64 = 48.0;
 
 fn is_ctrl(code: u32) -> bool {
     matches!(code, LEFT_CTRL | RIGHT_CTRL)
@@ -38,40 +35,26 @@ fn button(evdev: u32) -> Option<u32> {
     }
 }
 
-#[derive(Clone, Copy, Default)]
-pub struct Size {
-    pub width: u32,
-    pub height: u32,
-}
-
 pub struct Input {
     keyboard: KeyboardProxy<'static>,
     mouse: MouseProxy<'static>,
-    held: HashSet<u32>,
+    keys: HashSet<u32>,
+    buttons: HashSet<u32>,
     chord: bool,
-    pub absolute: bool,
-    pub guest: Size,
-    pub surface: Size,
-    moved: (f64, f64),
-    scrolled: (f64, f64),
+    moved: [f32; 2],
+    scrolled: [f32; 2],
 }
 
 impl Input {
-    pub fn new(
-        keyboard: KeyboardProxy<'static>,
-        mouse: MouseProxy<'static>,
-        absolute: bool,
-    ) -> Self {
+    pub fn new(display: &Display) -> Self {
         Self {
-            keyboard,
-            mouse,
-            held: HashSet::new(),
+            keyboard: display.keyboard.clone(),
+            mouse: display.mouse.clone(),
+            keys: HashSet::new(),
+            buttons: HashSet::new(),
             chord: false,
-            absolute,
-            guest: Size::default(),
-            surface: Size::default(),
-            moved: (0.0, 0.0),
-            scrolled: (0.0, 0.0),
+            moved: [0.0; 2],
+            scrolled: [0.0; 2],
         }
     }
 
@@ -80,9 +63,9 @@ impl Input {
     pub async fn key(&mut self, code: u32, pressed: bool) -> zbus::Result<bool> {
         let released = self.follow_chord(code, pressed);
         if pressed {
-            self.held.insert(code);
+            self.keys.insert(code);
         } else {
-            self.held.remove(&code);
+            self.keys.remove(&code);
         }
         if let Some(qnum) = keymap::qnum(code) {
             if pressed {
@@ -99,50 +82,37 @@ impl Input {
         if !pressed {
             return modifier && std::mem::take(&mut self.chord);
         }
-        let held: Vec<u32> = self.held.iter().copied().chain([code]).collect();
+        let held: Vec<u32> = self.keys.iter().copied().chain([code]).collect();
         self.chord = held.iter().all(|&key| is_ctrl(key) || is_alt(key))
             && held.iter().copied().any(is_ctrl)
             && held.iter().copied().any(is_alt);
         false
     }
 
-    /// Lets go of every key the machine still thinks is down.
+    /// Lets go of every key and button the machine still thinks is down.
     pub async fn release_all(&mut self) -> zbus::Result<()> {
         self.chord = false;
-        for code in std::mem::take(&mut self.held) {
+        for code in std::mem::take(&mut self.keys) {
             if let Some(qnum) = keymap::qnum(code) {
                 self.keyboard.release(qnum).await?;
             }
         }
+        for button in std::mem::take(&mut self.buttons) {
+            self.mouse.release(button).await?;
+        }
         Ok(())
     }
 
-    pub async fn moved_to(&mut self, x: f64, y: f64) -> zbus::Result<()> {
-        if !self.absolute || self.surface.width == 0 || self.surface.height == 0 {
-            return Ok(());
-        }
-        let scale = |at: f64, from: u32, to: u32| {
-            ((at * f64::from(to) / f64::from(from)).floor() as i64)
-                .clamp(0, i64::from(to.max(1)) - 1) as u32
-        };
-        self.mouse
-            .set_abs_position(
-                scale(x, self.surface.width, self.guest.width),
-                scale(y, self.surface.height, self.guest.height),
-            )
-            .await
+    /// Puts the pointer at a place on the machine's screen, in its pixels.
+    pub async fn moved_to(&self, [x, y]: [f32; 2]) -> zbus::Result<()> {
+        self.mouse.set_abs_position(x as u32, y as u32).await
     }
 
-    pub async fn moved_by(&mut self, dx: f64, dy: f64) -> zbus::Result<()> {
-        self.moved.0 += dx;
-        self.moved.1 += dy;
-        let (x, y) = (self.moved.0.trunc(), self.moved.1.trunc());
-        if x == 0.0 && y == 0.0 {
-            return Ok(());
+    pub async fn moved_by(&mut self, by: [f32; 2]) -> zbus::Result<()> {
+        match whole(&mut self.moved, by) {
+            [0, 0] => Ok(()),
+            [x, y] => self.mouse.rel_motion(x, y).await,
         }
-        self.moved.0 -= x;
-        self.moved.1 -= y;
-        self.mouse.rel_motion(x as i32, y as i32).await
     }
 
     pub async fn button(&mut self, code: u32, pressed: bool) -> zbus::Result<()> {
@@ -150,33 +120,35 @@ impl Input {
             return Ok(());
         };
         if pressed {
+            self.buttons.insert(button);
             self.mouse.press(button).await
-        } else {
+        } else if self.buttons.remove(&button) {
             self.mouse.release(button).await
+        } else {
+            Ok(())
         }
     }
 
-    pub async fn scroll(&mut self, delta: ScrollDelta) -> zbus::Result<()> {
-        let (x, y) = match delta {
-            ScrollDelta::Lines { x, y } => (x, y),
-            ScrollDelta::Pixels { x, y } => (x / PIXELS_PER_NOTCH, y / PIXELS_PER_NOTCH),
-        };
-        self.scrolled.0 += x;
-        self.scrolled.1 += y;
-        let notches = |total: &mut f64| {
-            let whole = total.trunc();
-            *total -= whole;
-            whole as i32
-        };
-        let (across, down) = (notches(&mut self.scrolled.0), notches(&mut self.scrolled.1));
-        let vertical = if down > 0 { WHEEL_UP } else { WHEEL_DOWN };
-        let horizontal = if across > 0 { WHEEL_LEFT } else { WHEEL_RIGHT };
-        for (wheel, count) in [(vertical, down.abs()), (horizontal, across.abs())] {
-            for _ in 0..count {
+    /// Turns the wheel by notches to the right and down.
+    pub async fn scroll(&mut self, by: [f32; 2]) -> zbus::Result<()> {
+        let [right, down] = whole(&mut self.scrolled, by);
+        let sideways = if right > 0 { WHEEL_RIGHT } else { WHEEL_LEFT };
+        let upright = if down > 0 { WHEEL_DOWN } else { WHEEL_UP };
+        for (wheel, notches) in [(upright, down), (sideways, right)] {
+            for _ in 0..notches.abs() {
                 self.mouse.press(wheel).await?;
                 self.mouse.release(wheel).await?;
             }
         }
         Ok(())
     }
+}
+
+/// Adds to what's left over from before, and takes out the whole steps.
+fn whole(left: &mut [f32; 2], by: [f32; 2]) -> [i32; 2] {
+    std::array::from_fn(|axis| {
+        let total = left[axis] + by[axis];
+        left[axis] = total.fract();
+        total.trunc() as i32
+    })
 }

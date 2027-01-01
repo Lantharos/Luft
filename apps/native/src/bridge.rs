@@ -1,8 +1,12 @@
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use adler::{Activation, Feed, Frame, GridCursor, GridPicture, GridRow, GridUpdate, Image, Update};
+use adler::{
+    Activation, Feed, Frame, GridCursor, GridPicture, GridRow, GridUpdate, Image, ScreenEvent,
+    ScreenUpdate, Update,
+};
 use gio::glib;
 use rustix::event::{EventfdFlags, eventfd};
 use rustix::io::{read, write};
@@ -22,6 +26,7 @@ struct Pending {
     updates: Vec<Update>,
     frames: Vec<Frame>,
     grids: BTreeMap<u32, Grid>,
+    screens: Vec<ScreenUpdate>,
 }
 
 impl Pending {
@@ -29,6 +34,7 @@ impl Pending {
         self.updates.is_empty()
             && self.frames.is_empty()
             && self.grids.is_empty()
+            && self.screens.is_empty()
             && self.activation.is_none()
     }
 }
@@ -38,6 +44,7 @@ struct Mailbox {
     restored: Option<serde_json::Value>,
     signal: OwnedFd,
     pending: Mutex<Pending>,
+    screen_events: async_channel::Receiver<(u32, ScreenEvent)>,
 }
 
 #[derive(Clone)]
@@ -63,7 +70,8 @@ impl Sender {
         self.queue(|pending| pending.updates.push(Update { topic, json }));
     }
 
-    pub fn frame(&self, name: &'static str, image: Option<Image>) {
+    pub fn frame(&self, name: impl Into<Cow<'static, str>>, image: Option<Image>) {
+        let name = name.into();
         self.queue(|pending| {
             if let Some(old) = pending.frames.iter_mut().find(|frame| frame.name == name) {
                 old.image = image;
@@ -85,6 +93,15 @@ impl Sender {
         });
     }
 
+    pub fn screen(&self, update: ScreenUpdate) {
+        self.queue(|pending| pending.screens.push(update));
+    }
+
+    /// What happens to the window's screens, by the number each one goes by.
+    pub fn screen_events(&self) -> async_channel::Receiver<(u32, ScreenEvent)> {
+        self.0.screen_events.clone()
+    }
+
     fn queue(&self, add: impl FnOnce(&mut Pending)) {
         let mut pending = self.0.pending.lock().unwrap();
         let wake = pending.is_empty();
@@ -101,6 +118,8 @@ pub struct Bridge {
     pub sender: Sender,
     frames: Vec<Frame>,
     grids: BTreeMap<u32, Grid>,
+    screens: Vec<ScreenUpdate>,
+    screen_events: async_channel::Sender<(u32, ScreenEvent)>,
     commands: async_channel::Sender<(String, String)>,
 }
 
@@ -110,11 +129,13 @@ impl Bridge {
         session: Option<&crate::session::Session>,
         context: glib::MainContext,
     ) -> Result<Self, adler::Error> {
+        let (screen_events, seen) = async_channel::unbounded();
         let sender = Sender(Arc::new(Mailbox {
             parent: OnceLock::new(),
             restored: session.and_then(|s| s.restored.clone()),
             signal: eventfd(0, EventfdFlags::CLOEXEC)?,
             pending: Mutex::default(),
+            screen_events: seen,
         }));
         let (commands, queue) = async_channel::unbounded::<(String, String)>();
         let out = sender.clone();
@@ -137,6 +158,8 @@ impl Bridge {
             commands,
             frames: Vec::new(),
             grids: BTreeMap::new(),
+            screens: Vec::new(),
+            screen_events,
         })
     }
 }
@@ -167,6 +190,7 @@ impl Feed for Bridge {
         self.activation = pending.activation.take();
         std::mem::swap(&mut self.frames, &mut pending.frames);
         std::mem::swap(&mut self.grids, &mut pending.grids);
+        std::mem::swap(&mut self.screens, &mut pending.screens);
         std::mem::take(&mut pending.updates)
     }
 
@@ -195,6 +219,14 @@ impl Feed for Bridge {
                 },
             )
             .collect()
+    }
+
+    fn screens(&mut self) -> Vec<ScreenUpdate> {
+        std::mem::take(&mut self.screens)
+    }
+
+    fn on_screen(&mut self, screen: u32, event: ScreenEvent) {
+        let _ = self.screen_events.try_send((screen, event));
     }
 
     /// A topic that starts with `activate:` gets an activation token in its value, for opening

@@ -3,11 +3,10 @@
 
 use std::fs::File;
 use std::io;
-use std::os::fd::AsFd;
+use std::os::fd::OwnedFd;
 
 use memmap2::MmapMut;
 use rustix::fs::{MemfdFlags, ftruncate, memfd_create};
-use sabine::{NativeSurface, SurfaceBuffer, SurfaceShm};
 
 use super::qemu::Rect;
 
@@ -66,15 +65,13 @@ impl Canvas {
         self.width == width && self.height == height
     }
 
-    pub fn import(&self, surface: &NativeSurface, format: u32) -> io::Result<SurfaceBuffer> {
-        surface.import_shm(SurfaceShm {
-            fd: self.file.as_fd(),
-            offset: 0,
-            width: self.width,
-            height: self.height,
-            stride: self.stride as u32,
-            format,
-        })
+    /// The memory it's drawn in, whose rows are `stride` bytes apart.
+    pub fn memory(&self) -> io::Result<OwnedFd> {
+        Ok(self.file.try_clone()?.into())
+    }
+
+    pub fn stride(&self) -> u32 {
+        self.stride as u32
     }
 
     /// Copies `rect` from rows `stride` bytes apart, clipped to the canvas.
@@ -93,4 +90,27 @@ impl Canvas {
             self.map[to..to + row].copy_from_slice(source);
         }
     }
+}
+
+/// A pointer's pixels as QEMU sends them, native-endian ARGB words, turned into premultiplied RGBA.
+/// Systems disagree on whether they're premultiplied already, which shows where a colour is
+/// stronger than its alpha.
+pub fn premultiplied_rgba(argb: &[u8]) -> Vec<u8> {
+    let pixels = argb.as_chunks::<4>().0;
+    let straight = pixels
+        .iter()
+        .any(|&[blue, green, red, alpha]| blue.max(green).max(red) > alpha);
+    pixels
+        .iter()
+        .flat_map(|&[blue, green, red, alpha]| {
+            let channel = |value: u8| {
+                if straight {
+                    ((u16::from(value) * u16::from(alpha) + 127) / 255) as u8
+                } else {
+                    value
+                }
+            };
+            [channel(red), channel(green), channel(blue), alpha]
+        })
+        .collect()
 }

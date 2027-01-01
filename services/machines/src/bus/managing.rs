@@ -156,6 +156,7 @@ pub(super) async fn fork(
     connection: &Connection,
     header: &Header<'_>,
     id: String,
+    snapshot: Option<String>,
     name: String,
 ) -> Result<String, Error> {
     let _held = service.idle.hold();
@@ -167,7 +168,7 @@ pub(super) async fn fork(
         (false, agent @ Origin::Agent { .. }) => agent,
         (false, Origin::You) => caller.origin(None),
     };
-    Ok(saving::fork(&service.hub, &id, &name, origin).await?)
+    Ok(saving::fork(&service.hub, &id, snapshot.as_deref(), &name, origin).await?)
 }
 
 pub(super) async fn take_over(

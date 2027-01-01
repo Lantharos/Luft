@@ -123,8 +123,20 @@ async fn keep_stopped(hub: &Hub, id: &str, to: &Path) -> Result<()> {
     let folder = hub.paths.machine(id);
     drives::copy(&folder, &drives::current(hub, id)?, to, &hub.host).await?;
     copy_sleep(&folder, to, Keep::unless(hub.config(id)?.fresh))?;
-    if folder.join(THUMBNAIL).exists() {
-        files::clone(&folder.join(THUMBNAIL), &to.join(THUMBNAIL))?;
+    copy_picture(&folder, to)
+}
+
+/// Copies what a snapshot kept into the folder of a machine.
+async fn copy_snapshot(hub: &Hub, id: &str, snapshot: &str, to: &Path, fresh: bool) -> Result<()> {
+    let from = hub.paths.snapshot(id, snapshot);
+    drives::copy(&from, &from.join(DISK), to, &hub.host).await?;
+    copy_sleep(&from, to, Keep::unless(fresh))?;
+    copy_picture(&from, to)
+}
+
+fn copy_picture(from: &Path, to: &Path) -> Result<()> {
+    if from.join(THUMBNAIL).exists() {
+        files::clone(&from.join(THUMBNAIL), &to.join(THUMBNAIL))?;
     }
     Ok(())
 }
@@ -258,21 +270,32 @@ pub fn snapshot_picture(hub: &Hub, id: &str, snapshot: &str) -> Result<Vec<u8>> 
     std::fs::read(hub.paths.snapshot(id, snapshot).join(THUMBNAIL)).map_err(|_| gone())
 }
 
-/// Copies a machine into a new one. A running machine's copy starts where
-/// the machine was, while the machine itself goes on.
-pub async fn fork(hub: &Arc<Hub>, id: &str, name: &str, origin: Origin) -> Result<String> {
+/// Copies a machine into a new one, as it is now or as it was in one of its snapshots. A running
+/// machine's copy starts where the machine was, while the machine itself goes on.
+pub async fn fork(
+    hub: &Arc<Hub>,
+    id: &str,
+    snapshot: Option<&str>,
+    name: &str,
+    origin: Origin,
+) -> Result<String> {
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
     let config = hub.config(id)?;
-    refuse_installing(&config)?;
+    if let Some(snapshot) = snapshot {
+        valid_snapshot(&config, snapshot)?;
+    } else {
+        refuse_installing(&config)?;
+    }
     let copy = new_id();
     let to = hub.paths.machine(&copy);
     let same_drive = drives::current(hub, id)? == hub.paths.machine(id).join(DISK);
     let made = async {
         files::drive_folder(&to)?;
-        match hub.run(id)? {
-            Some(run) => keep_running(hub, id, &run, &to).await,
-            None => keep_stopped(hub, id, &to).await,
+        match (snapshot, hub.run(id)?) {
+            (Some(snapshot), _) => copy_snapshot(hub, id, snapshot, &to, config.fresh).await,
+            (None, Some(run)) => keep_running(hub, id, &run, &to).await,
+            (None, None) => keep_stopped(hub, id, &to).await,
         }
     }
     .await;
@@ -287,7 +310,7 @@ pub async fn fork(hub: &Arc<Hub>, id: &str, name: &str, origin: Origin) -> Resul
         name,
         origin,
         created: now(),
-        pristine: config.pristine && same_drive,
+        pristine: config.pristine && same_drive && snapshot.is_none(),
         snapshots: Vec::new(),
         ..config
     };

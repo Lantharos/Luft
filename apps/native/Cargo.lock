@@ -3993,6 +3993,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-machines"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "luft-dbus",
+ "serde",
+ "serde_json",
+ "specta",
+ "zbus 6.9.0",
+]
+
+[[package]]
 name = "luft-native"
 version = "0.1.0"
 dependencies = [
@@ -4023,6 +4035,7 @@ dependencies = [
  "luft-app",
  "luft-dbus",
  "luft-i18n",
+ "luft-machines",
  "luft-network",
  "luft-policy",
  "luft-software",
@@ -4046,6 +4059,7 @@ dependencies = [
  "syntect",
  "tar",
  "tempfile",
+ "terrarium",
  "tokio",
  "url",
  "uzers",
@@ -6830,6 +6844,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "terrarium"
+version = "0.1.0"
+dependencies = [
+ "luft-dbus-macros",
+ "luft-machines",
+ "memmap2",
+ "rustix 1.1.7",
+ "serde",
+ "tokio",
+ "zbus 6.9.0",
+]
+
+[[package]]
 name = "thermal-apps"
 version = "0.127.0"
 source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
@@ -7335,6 +7362,7 @@ version = "1.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b"
 dependencies = [
+ "getrandom 0.4.4",
  "js-sys",
  "serde_core",
  "wasm-bindgen",

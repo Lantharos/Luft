@@ -18,6 +18,7 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | `Start`, `Stop(id, force)`, `Restart`, `Pause`, `Resume`, `Sleep` | Run a machine; `Start` wakes one that sleeps, and stopping a sleeping one with `force` drops what it had running |
 | `Snapshot(id, name)`, `Restore(id, snapshot)`, `DeleteSnapshot`, `SnapshotPicture` | Keep a machine as it is, with what's running, and go back to it |
 | `Fork(id, name)` | Copy a machine, even while it runs |
+| `ForkSnapshot(id, snapshot, name)` | Make another machine from a snapshot |
 | `OpenDisplay(id)` | A peer D-Bus connection to the machine's `org.qemu.Display1` |
 | `Watch()`, `Unwatch()`, `Thumbnail(id)` | Small pictures of running machines, kept fresh while someone watches |
 | `Screenshot`, `Type`, `Press`, `Click`, `Move` | The machine's screen, keyboard and pointer |

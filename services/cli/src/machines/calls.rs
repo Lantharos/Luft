@@ -4,7 +4,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use luft_machines::client::{self, Refused};
-use luft_machines::types::Action;
+use luft_machines::types::{Action, Machine};
 
 use crate::changes::review;
 use crate::failure::{Exit, Failure, Outcome};
@@ -39,6 +39,37 @@ pub async fn resolve(machine: &str) -> Outcome<String> {
             "More than one machine is called {machine}; use its id from luft machines list."
         ))),
     }
+}
+
+/// The id of a machine's snapshot named by its id or its name.
+pub async fn resolve_snapshot(id: &str, snapshot: &str) -> Outcome<String> {
+    let machine = client::machine(id).await.map_err(failure)?;
+    machine
+        .snapshots
+        .iter()
+        .find(|kept| kept.id == snapshot || kept.name == snapshot)
+        .map(|kept| kept.id.clone())
+        .ok_or_else(|| {
+            Failure::invalid(format!(
+                "{} has no snapshot called {snapshot}.",
+                machine.name
+            ))
+        })
+}
+
+/// Copies a machine into a new one, as it is now or as it was in a snapshot.
+pub async fn fork(id: &str, snapshot: Option<&str>, name: &str) -> Outcome<Machine> {
+    let copy = match snapshot {
+        Some(snapshot) => {
+            let snapshot = resolve_snapshot(id, snapshot).await?;
+            reviewed(id, Action::Copy, "", || {
+                client::fork_snapshot(id, &snapshot, name)
+            })
+            .await?
+        }
+        None => reviewed(id, Action::Copy, "", || client::fork(id, name)).await?,
+    };
+    client::machine(&copy).await.map_err(failure)
 }
 
 /// Makes a call, and when it touches one of your machines, asks you on the

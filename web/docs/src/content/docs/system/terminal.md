@@ -106,7 +106,7 @@ luft machines sleep "Luft Build"
 | `luft machines list` | Shows every machine, who it belongs to and what it's running |
 | `luft machines create` | Makes a machine: Luft from `nightly`, `stable` or a local image, `--kind windows`, which downloads and installs Windows 11 by itself, or `--kind disc` with `--disc` |
 | `luft machines start`, `stop`, `sleep`, `pause`, `resume`, `restart` | Run a machine; a sleeping one wakes where it was |
-| `luft machines snapshot`, `restore`, `fork`, `delete` | Keep, go back to, copy and delete machines |
+| `luft machines snapshot`, `restore`, `fork`, `delete` | Keep, go back to, copy and delete machines; `fork --snapshot` copies one as it was in a snapshot |
 | `luft machines exec`, `cp` | Run commands in a Luft or Windows machine and copy files in and out, as `MACHINE:/path` |
 | `luft machines apps`, `launch` | List the apps in a Windows machine and open one |
 | `luft machines seamless` | Opens a Windows machine's apps as windows of the desktop with `on`, and stops with `off` |

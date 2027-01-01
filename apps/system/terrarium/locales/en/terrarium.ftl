@@ -107,6 +107,9 @@ terrarium-this-build = This build
 terrarium-image = Image
 terrarium-disc = Disc image
 terrarium-choose-disc = Choose…
+terrarium-pick-disc = Choose a disc image
+terrarium-disc-images = Disc images
+terrarium-disc-not-local = Pick a disc image on this computer.
 terrarium-memory = Memory
 terrarium-processors = Processors
 # Shown as a machine's memory limit when it shares the computer's memory like an app.

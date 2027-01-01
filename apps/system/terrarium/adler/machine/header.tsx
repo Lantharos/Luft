@@ -1,16 +1,21 @@
+import { createMemo } from "@lantharos/adler";
 import { Button, IconButton, Keys, MenuButton, t } from "@luft/kontur";
 import { machineMenu, powerMenu } from "../actions.ts";
-import { change, goHome, inside, open, showsSnapshots, showSnapshots } from "../state.ts";
+import { agentOf, isOn, isResting } from "../state/machines.ts";
+import { alone, inside, leave, open, showsSnapshots, showSnapshots } from "../state/open.ts";
+import { attempt } from "../state/request.ts";
 
 /** Which machine is open, and how to get out of it while it has the keyboard. */
 export function MachineTitle() {
+  const name = createMemo(() => open()?.name);
+  const activity = createMemo(() => open()?.activity);
   return (
     <>
-      <IconButton icon="arrow-left" label={t("terrarium-machines")} onClick={goHome} />
+      {() => !alone() && <IconButton icon="arrow-left" label={t("terrarium-machines")} onClick={leave} />}
       <view class="shrink-0 text-label font-semibold pl-1" accessibility={{ role: "heading" }}>
-        {() => open()?.name}
+        {name}
       </view>
-      {() => open()?.activity && <view class="min-w-0 text-caption font-mono text-muted truncate">{open()!.activity}</view>}
+      {() => activity() && <view class="min-w-0 text-caption font-mono text-muted truncate">{activity()}</view>}
       {() =>
         inside() && (
           <view class="items-center gap-2 pl-2">
@@ -24,26 +29,38 @@ export function MachineTitle() {
 }
 
 export function MachineActions() {
-  return () => {
+  const id = () => open()!.id;
+  const agent = createMemo(() => !!open() && agentOf(open()!) !== null);
+  const locked = createMemo(() => !agent() && !!open()?.account && open()!.state === "running");
+  const keeps = createMemo(() => {
     const machine = open();
-    if (!machine) return;
-    const { id, agent, account, accelerated, state } = machine;
-    return (
-      <>
-        {agent && <Button label={t("terrarium-take-over")} onClick={() => change(id, { agent: undefined, activity: undefined })} />}
-        {!agent && account && state === "running" && <Button label={t("terrarium-type-password")} onClick={() => {}} />}
-        <view class="w-1" />
-        {!accelerated && (
+    return !!machine && machine.graphics !== "accelerated" && (isOn(machine.state) || isResting(machine.state));
+  });
+  const powers = createMemo(() => !!open() && powerMenu(open()!).length > 0);
+  return (
+    <>
+      {() => agent() && <Button label={t("terrarium-take-over")} onClick={() => attempt("takeOver", { id: id() })} />}
+      {() =>
+        locked() && (
+          <Button
+            label={t("terrarium-type-password")}
+            onClick={() => attempt("typePassword", { id: id() })}
+          />
+        )
+      }
+      <view class="w-1" />
+      {() =>
+        keeps() && (
           <IconButton
             icon="camera"
             label={t("terrarium-snapshots-title")}
             selected={showsSnapshots}
             onClick={() => showSnapshots(!showsSnapshots())}
           />
-        )}
-        <MenuButton icon="power" label={t("terrarium-power")} groups={() => powerMenu(machine)} />
-        <MenuButton icon="ellipsis" label={t("terrarium-more")} groups={() => machineMenu(machine)} />
-      </>
-    );
-  };
+        )
+      }
+      {() => powers() && <MenuButton icon="power" label={t("terrarium-power")} groups={() => powerMenu(open()!)} />}
+      <MenuButton icon="ellipsis" label={t("terrarium-more")} groups={() => machineMenu(open()!)} />
+    </>
+  );
 }

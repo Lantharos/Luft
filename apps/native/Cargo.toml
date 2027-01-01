@@ -34,6 +34,7 @@ luft-accounts = { path = "../../packages/system/accounts" }
 luft-app = { path = "../../packages/app", features = ["apps", "launch", "settings", "watch"] }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
+luft-machines = { path = "../../packages/system/machines" }
 luft-network = { path = "../../packages/system/network" }
 luft-policy = { path = "../../packages/policy" }
 luft-software = { path = "../../packages/system/software", default-features = false, features = ["system"] }
@@ -56,6 +57,7 @@ settings_lib = { package = "settings", path = "../system/settings/desktop" }
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
+terrarium_lib = { package = "terrarium", path = "../system/terrarium/desktop" }
 tokio = { version = "1.55.0", features = ["sync", "time", "rt", "macros"] }
 url = "2.5.9"
 uzers = "0.12.2"

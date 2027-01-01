@@ -142,6 +142,11 @@ pub async fn fork(id: &str, name: &str) -> Answer<String> {
     call("Fork", &(id, name)).await
 }
 
+/// Copies a machine into a new one as it was in one of its snapshots.
+pub async fn fork_snapshot(id: &str, snapshot: &str, name: &str) -> Answer<String> {
+    call("ForkSnapshot", &(id, snapshot, name)).await
+}
+
 /// Makes a machine an agent made your own.
 pub async fn take_over(id: &str) -> Answer {
     call("TakeOver", &(id,)).await

@@ -361,6 +361,9 @@ pub enum MachinesAction {
     Fork {
         machine: String,
         name: Option<String>,
+        /// Copy it as it was in this snapshot rather than as it is now
+        #[arg(long)]
+        snapshot: Option<String>,
     },
     Delete {
         machine: String,

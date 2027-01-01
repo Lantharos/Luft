@@ -382,7 +382,15 @@ mod tests {
     fn answer(mut stream: TcpStream, waiting: &mpsc::Sender<()>, deleted: &(Mutex<bool>, Condvar)) {
         let mut request = Vec::new();
         let mut chunk = [0; 4096];
-        while !request.ends_with(b"\r\n\r\n") && !request.ends_with(b"</scan:ScanSettings>") {
+        let complete = |request: &[u8]| {
+            let end: &[u8] = if request.starts_with(b"POST") {
+                b"</scan:ScanSettings>"
+            } else {
+                b"\r\n\r\n"
+            };
+            request.ends_with(end)
+        };
+        while !complete(&request) {
             match stream.read(&mut chunk) {
                 Ok(read) if read > 0 => request.extend_from_slice(&chunk[..read]),
                 _ => return,

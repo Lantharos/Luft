@@ -70,8 +70,13 @@ disks-editor-outcome = { $state ->
     [failed] Vissa ändringar kunde inte genomföras
    *[done] Alla ändringar har genomförts
 }
-disks-apply-final = Detta kan inte ångras när det väl har påbörjats.
-disks-apply-final-unmounts = Partitionerna som används avmonteras först. Detta kan inte ångras när det väl har påbörjats.
+disks-apply-changes = { $count ->
+    [one] Tillämpa den här ändringen?
+   *[other] Tillämpa { $count } ändringar?
+}
+disks-apply-final-moves = Låt datorn vara på och disken vara ansluten tills arbetet är klart. Det här går inte att ångra.
+disks-apply-final = Det här går inte att ångra.
+disks-apply-final-unmounts = Partitioner som används avmonteras först. Det här går inte att ångra.
 disks-finish-move-title = Slutför flytten av ”{ $name }”?
 disks-finish-move-description = Flytten på { $drive } avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.
 disks-finish-move-description-unnamed = Flytten på disken avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.

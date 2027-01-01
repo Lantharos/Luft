@@ -45,6 +45,9 @@ settings-display-night-light-custom = Anpassat
 settings-display-night-light-from = Slås på
 settings-display-night-light-to = Stängs av
 settings-display-night-light-warmth = Värme
+settings-sound-output = Utdata
+settings-sound-input = Indata
+settings-sound-kinds = Spela upp ljud för
 
 ## Sound
 
@@ -101,7 +104,7 @@ settings-sound-custom-count = { $count ->
 settings-sound-kind-feedback = Vardagsljud
 settings-sound-kind-alerts = Varningsljud
 settings-sound-set-folder = Använd en mapp med ljud
-settings-sound-set-folder-description = En fil med samma namn som ett ljud ersätter ljudet, till exempel message-new-instant.ogg. Övriga ljud använder Lufts standardljud.
+settings-sound-set-folder-description = Filer med samma namn som ett ljud ersätter det, till exempel message-new-instant.ogg.
 settings-sound-set-choose = Välj mapp
 settings-sound-set-used = { $count ->
     [one] Använder { $count } ljud från mappen.
@@ -174,6 +177,7 @@ settings-power-duration-hours-minutes = { $hours ->
    *[other] { $minutes } minuter
 }
 settings-power-never = Aldrig
+settings-power-inactive = Vid inaktivitet
 
 ## Charge limit
 
@@ -231,7 +235,7 @@ settings-power-backlight-high = Hög
 ## Screen and sleep
 
 settings-power-screen-off = Stäng av skärmen efter
-settings-power-dim = Dämpa vid inaktivitet
+settings-power-dim = Dämpa skärmen först
 settings-power-suspend-plugged-in = Vila när laddaren är ansluten
 settings-power-suspend-inactive = Vila vid inaktivitet
 settings-power-suspend-battery = Vila vid batteridrift
@@ -250,7 +254,7 @@ settings-keyboard-source-remove = Ta bort
 settings-keyboard-add-source-button = Lägg till inmatningskälla…
 settings-keyboard-own = Egna layouter och inmatningsmetoder
 settings-keyboard-own-layout = Skapa en layout
-settings-keyboard-own-layout-description = Utgå från en layout och ändra vad tangenterna skriver
+settings-keyboard-own-layout-description = Utgå från en layout och ändra vad som skrivs när du trycker på tangenterna
 settings-keyboard-own-method = Skapa en inmatningsmetod
 settings-keyboard-own-method-description = Gör om det du skriver till accenter, andra skriftsystem eller ord att välja mellan
 settings-keyboard-own-open = Öppna Keyboards
@@ -258,7 +262,7 @@ settings-keyboard-own-open-description = Redigera layouterna och inmatningsmetod
 settings-keyboard-switch-source = Växla inmatningskälla
 settings-keyboard-add-source = Lägg till en inmatningskälla
 settings-keyboard-typing = Skrivning
-settings-keyboard-repeat = Tangentupprepning
+settings-keyboard-repeat = Upprepa tangenttryckningar
 settings-keyboard-repeat-delay = Fördröjning före upprepning
 settings-keyboard-repeat-speed = Upprepningshastighet
 settings-keyboard-caps-lock = Caps Lock-tangenten
@@ -340,9 +344,9 @@ settings-shortcuts-no-match = Inga kortkommandon matchar ”{ $query }”
 settings-shortcuts-or = eller
 settings-shortcuts-not-set = Inte angivet
 settings-shortcuts-press-keys = Tryck på tangenterna du vill använda
-settings-shortcuts-needs-modifier = Lägg till Ctrl, Alt eller Super så att kortkommandot inte stör när du skriver.
-settings-shortcuts-record-description = Tryck på tangenterna för det nya kortkommandot. Backsteg stänger av det och Esc avbryter.
-settings-shortcuts-record-taken = Kortkommandot används redan för ”{ $name }”. Om du ersätter det stängs det av där.
+settings-shortcuts-needs-modifier = Lägg till Ctrl, Alt eller Super.
+settings-shortcuts-record-description = Backsteg stänger av det, Escape avbryter.
+settings-shortcuts-record-taken = Används för ”{ $name }”, som då förlorar det.
 settings-shortcuts-replace = Ersätt
 settings-shortcuts-cancel = Avbryt
 settings-shortcuts-custom = Egna kortkommandon
@@ -353,7 +357,7 @@ settings-shortcuts-edit = Redigera kortkommando
 settings-shortcuts-custom-name = Namn
 settings-shortcuts-custom-command = Kommando
 settings-shortcuts-custom-shortcut = Kortkommando
-settings-shortcuts-custom-taken = Används redan för ”{ $name }”. Om du sparar stängs det av där.
+settings-shortcuts-custom-taken = Används redan för ”{ $name }”, som då förlorar det.
 settings-shortcuts-remove = Ta bort
 settings-shortcuts-save = Spara
 settings-shortcuts-add-button = Lägg till
@@ -400,6 +404,7 @@ settings-mouse-faster = Snabbare
 settings-mouse-acceleration = Musacceleration
 settings-mouse-natural-scrolling = Naturlig rullning
 settings-mouse-touchpad = Styrplatta
+settings-mouse-touchpad-use = Använd pekplattan
 settings-mouse-touchpad-scroll-speed = Rullningshastighet
 settings-mouse-touchpad-tap = Tryck för att klicka
 settings-mouse-touchpad-scroll-with = Rulla med
@@ -431,13 +436,14 @@ settings-pen-action-switch-monitor = Byt skärm
 settings-pen-action-keys = Tryck på tangenter
 settings-pen-action-nothing = Ingenting
 settings-pen-action-keys-unset = Inga tangenter valda
-settings-pen-keys-description = Tryck på tangenterna som knappen ska skicka. Esc tar dig tillbaka.
+settings-pen-keys-description = Tryck på tangenterna. Escape tar dig tillbaka.
 settings-pen-cancel = Avbryt
 settings-pen-battery = Batteri
 settings-pen-battery-charging = Laddar
+settings-pen-tablet-display = Ritar på
 settings-pen-tablet-all-displays = Alla skärmar
 settings-pen-tablet-proportions = Behåll proportionerna
-settings-pen-tablet-proportions-description = Lämnar en del av ritplattan oanvänd så att cirklar förblir runda på skärmen
+settings-pen-tablet-proportions-description = Cirklar förblir runda, men en del av ritplattan används inte
 settings-printers-add = Lägg till en skrivare
 settings-printers-add-open = Lägg till en skrivare…
 settings-printers-default = Standard
@@ -475,11 +481,11 @@ settings-printers-test-page = Skriv ut en testsida
 settings-printers-test-page-sent = Testsidan har skickats
 settings-printers-remove = Ta bort skrivare
 settings-printers-remove-confirm = Ta bort { $name }?
-settings-printers-remove-confirm-description = Utskrifter som väntar på skrivaren avbryts. Du kan lägga till den igen senare.
+settings-printers-remove-confirm-description = Utskriftsjobben som väntar på skrivaren avbryts.
 settings-printers-searching = Söker efter skrivare…
-settings-printers-none-found = Inga andra skrivare hittades. Kontrollera att skrivaren är på och ansluten eller skriv dess adress.
+settings-printers-none-found = Inga andra skrivare hittades
 settings-printers-address = Adress
 settings-printers-add-button = Lägg till
 settings-printers-driver-title = Välj en drivrutin för { $name }
-settings-printers-no-drivers = Ingen drivrutin för skrivaren är installerad. Drivrutiner kan läggas till som systempaket.
+settings-printers-no-drivers = Ingen drivrutin för skrivaren är installerad.
 settings-sound-set-choose-title = Välj en mapp med ljud

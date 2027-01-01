@@ -8,6 +8,9 @@ rover-free-up-space = Frigör utrymme
 rover-empty-trash = Töm papperskorgen
 rover-history-undo = Ångra
 rover-history-redo = Gör om
+rover-history-undone = Ändringen ångrades
+rover-history-redone = Ändringen gjordes om
+rover-history-permissions = Behörigheterna ändrades
 rover-cloud-mark-online = Endast online, hämtas när filen öppnas
 rover-cloud-mark-local = På den här enheten
 rover-cloud-mark-syncing = Synkroniserar
@@ -56,8 +59,9 @@ rover-cloud-syncing-changes = { $count ->
     [one] Synkroniserar { $count } ändring
    *[other] Synkroniserar { $count } ändringar
 }
-rover-cloud-conflict = { $file } ändrades samtidigt på den här datorn och i { $provider }. Båda versionerna behålls. Den andra heter { $copy }.
+rover-cloud-conflict = { $file } ändrades både här och i { $provider }. Båda behålls. Den andra heter { $copy }.
 rover-cloud-conflict-show = Visa
+rover-drive-owner-notice = Ett annat konto äger { $drive }. Ändringar kanske inte fungerar.
 rover-drive-foreign = Filerna på { $drive } tillhör ett annat konto, kanske från ett tidigare system. Du kan öppna dem men inte ändra dem. Kör { $command } i Terminal för att bli ägare till filerna.
 rover-drive-foreign-copy = Kopiera kommando
 rover-details = Detaljer
@@ -68,6 +72,9 @@ rover-details-items = { $count ->
 rover-details-size = Storlek
 rover-details-where = Plats
 rover-open-with = Öppna med
+rover-open-in-default = Standard
+rover-open-in-other = Andra appar
+rover-open-in-none = Inga andra appar hittades.
 rover-pane-label = Filbläddrare
 rover-empty-go-back = Gå tillbaka
 rover-empty-go-home = Gå till Hem
@@ -75,6 +82,8 @@ rover-empty-denied-title = Du kan inte öppna den här mappen
 rover-empty-denied-message = Du har inte behörighet att se innehållet.
 rover-empty-missing-title = Mappen finns inte längre här
 rover-empty-missing-message = Den kan ha flyttats, bytt namn eller raderats.
+rover-empty-locked-title = Den här mappen är krypterad
+rover-empty-disconnected-title = Inte ansluten till den här servern
 rover-empty-failed-title = Det gick inte att öppna mappen
 rover-empty-no-matches-title = Inga träffar
 rover-empty-clear-search = Rensa sökning
@@ -86,6 +95,7 @@ rover-trash-restore = Återställ
 rover-quicklook-label = Förhandsvisning av { $name }
 rover-quicklook-folder-subtitle = { $kind } · { $position } av { $count }
 rover-quicklook-file-subtitle = { $kind } · { $size } · { $position } av { $count }
+rover-preview-source = Visa källa
 rover-chooser-save-as = Spara som
 rover-chooser-files = { $count ->
     [one] { $count } fil
@@ -112,8 +122,10 @@ rover-chooser-replace-description = { $count ->
    *[other] { $names } finns redan här.
 }
 rover-chooser-replace = Ersätt
+rover-menu-show-in-folder = Visa i mapp
 rover-menu-more = Mer
 rover-menu-quick-look = Snabbvisning
+rover-menu-open-in = Öppna i
 rover-menu-open-in-tab = Öppna i flik
 rover-menu-remove-from-sidebar = Ta bort från sidofältet
 rover-menu-add-to-sidebar = Lägg till i sidofältet
@@ -210,7 +222,7 @@ rover-cloud-add-account = Lägg till ett molnkonto
 rover-cloud-add-google = Google Drive
 rover-cloud-add-other = Andra tjänster…
 rover-google-working-title = Ansluter till Google Drive
-rover-google-browser-description = Logga in på Google där. Google Drive öppnas här när du är klar.
+rover-google-browser-description = Din Drive öppnas här när du är klar.
 rover-google-browser-again = Öppna webbläsaren igen
 rover-drive-summary = { $free } ledigt av { $total }
 rover-drive-eject = Mata ut
@@ -221,7 +233,7 @@ rover-drive-manage = Hantera disk…
 rover-network-disconnect = Koppla från
 rover-network-disconnect-named = Koppla från { $name }
 rover-windows-asleep-title = Windows sover fortfarande
-rover-windows-asleep-description = Windows försattes i dvala eller stängdes av med Snabbstart, så disken öppnas skrivskyddad. Om du vill ändra filer på den startar du Windows och håller ned Skift när du väljer Stäng av.
+rover-windows-asleep-description = Disken är skrivskyddad. Håll ned Skift när du väljer Stäng av i Windows.
 rover-windows-open-read-only = Öppna skrivskyddat
 rover-windows-failed = Det gick inte att öppna { $name }
 rover-toolbar-back = Tillbaka
@@ -257,6 +269,7 @@ rover-more-refresh = Uppdatera
 rover-key-ctrl = Ctrl
 rover-key-alt = Alt
 rover-key-shift = Skift
+rover-key-delete = Delete
 rover-view-files = Filer
 rover-view-folder-columns = Mappkolumner
 rover-name-field-folder = Mappnamn
@@ -270,7 +283,7 @@ rover-list-reset-columns = Återställ kolumner
 rover-list-resize = Ändra storlek på { $column }
 rover-list-location = Plats
 rover-list-deleted = Raderad
-rover-cloud-unreachable = Anslut till internet för att öppna filer som inte finns på den här enheten
+rover-cloud-unreachable = Anslut till internet för att öppna den här filen
 rover-details-contains = Innehåller
 rover-details-duration = Längd
 rover-details-dimensions = { $width } × { $height }
@@ -291,3 +304,31 @@ rover-group-no-date = Inget datum
 rover-kind-folder = Mapp
 rover-address-name = { $folder } på { $host }
 rover-connect-invalid-address = Det ser inte ut som en serveradress
+rover-create = Skapa
+rover-original-changed = Originalet ändrades medan det kopierades, så båda kopiorna behölls.
+rover-apply-mode = Tillämpa
+rover-archive-zip = ZIP
+rover-archive-tar = Tar + Zstandard
+rover-search-more = { $count ->
+    [one] Första träffen
+   *[other] De första { $count } träffarna
+}
+rover-paste-into = Klistra in i mapp
+rover-filter-folder = Sök i mappen
+rover-history-changed = Objektet ändrades eller flyttades. Det lämnades orört.
+rover-history-incomplete = Vissa namn kunde inte återställas. Visa dolda filer för att hitta objekt som börjar med .rover-rename-.
+rover-vault-settings = Kryptering…
+rover-vault-actions = Kryptering
+rover-vault-lock-now = Lås { $name }
+rover-vault-recovery-safe = Jag har sparat min återställningsnyckel
+rover-cloud-online-document = Onlinedokument
+rover-cloud-remove-question = Flytta { $name } till Drives papperskorg?
+rover-cloud-try-again = Försök igen
+rover-vault-confirm-recovery = Förvara nyckeln på ett säkert ställe innan du stänger.
+rover-cloud-remove-several = { $count ->
+    [one] Flytta { $count } objekt till Drives papperskorg?
+   *[other] Flytta { $count } objekt till Drives papperskorg?
+}
+rover-preview-unavailable = Ingen förhandsvisning tillgänglig
+rover-preview-previous-page = Föregående sida
+rover-preview-next-page = Nästa sida

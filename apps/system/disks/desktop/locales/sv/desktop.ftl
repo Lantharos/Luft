@@ -13,6 +13,7 @@ disks-plan-no-file-system = Det finns inget filsystem att namnge
 disks-move-start-mismatch = Det som lästes tillbaka från den flyttade partitionens början stämde inte
 disks-guard-space-taken = Enheten har ändrats sedan detta planerades, så utrymmet är inte längre ledigt
 disks-guard-read-only = { $drive } kan bara läsas
+disks-guard-moving = En partition på { $drive } håller på att flyttas. Vänta tills flytten är klar.
 disks-guard-move-interrupted = En flytt på { $drive } avbröts och måste slutföras först
 disks-guard-system-drive = Det körande systemet använder ”{ $drive }”, så enheten kan inte raderas medan systemet körs
 disks-guard-no-longer-fits = Enheten har ändrats sedan detta planerades, så ”{ $volume }” får inte längre plats där

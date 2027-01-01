@@ -1,5 +1,5 @@
 rover-closing-title = Rover arbetar fortfarande
-rover-closing-description = Filer kopieras, flyttas eller raderas fortfarande. Om du stänger nu avbryts arbetet mitt i.
+rover-closing-description = Filer bearbetas fortfarande. Om du stänger nu avbryts arbetet mitt i.
 rover-closing-close = Stäng ändå
 rover-closing-keep = Håll öppet
 rover-compress-title = { $count ->
@@ -8,13 +8,13 @@ rover-compress-title = { $count ->
 }
 rover-compress-name = Arkivnamn
 rover-compress-zip-hint = Öppnas på alla datorer.
-rover-compress-tar-hint = Mindre och snabbare, för Linux och andra Unix-system.
+rover-compress-tar-hint = Mindre och snabbare, för Linux och Unix
 rover-compress-confirm = Komprimera
 rover-conflict-title = { $kind ->
     [folder] En mapp med namnet ”{ $name }” finns redan här
    *[other] Ett objekt med namnet ”{ $name }” finns redan här
 }
-rover-conflict-merge-description = Om du slår ihop behålls båda och du får en ny fråga om filer med samma namn.
+rover-conflict-merge-description = Du får en ny fråga om filer med samma namn.
 rover-conflict-replace-description = Om du ersätter flyttas det befintliga objektet till papperskorgen.
 rover-conflict-existing = Finns redan här
 rover-conflict-moving = Flyttas
@@ -45,6 +45,11 @@ rover-ask-password = Lösenord
 rover-ask-remember = Kom ihåg lösenordet
 rover-connect-title = Anslut till server
 rover-connect-address = Serveradress
+rover-connect-kind-smb = Windows
+rover-connect-kind-ssh = SSH
+rover-connect-kind-web = WebDAV
+rover-connect-kind-ftp = FTP
+rover-connect-kind-nfs = NFS
 rover-connect-keep = Behåll i sidofältet
 rover-connect-recent = Senaste
 rover-connect-nearby = På det här nätverket
@@ -88,6 +93,24 @@ rover-properties-file-size =
         [one] { $bytes } byte
        *[other] { $bytes } byte
     })
+rover-properties-bytes = { $bytes ->
+    [one] { $bytes } byte
+   *[other] { $bytes } byte
+}
+rover-properties-inside =
+    { $files ->
+            [one] { $files } fil
+           *[other] { $files } filer
+        } och { $folders ->
+            [one] { $folders } mapp
+           *[other] { $folders } mappar
+        }
+rover-properties-used = Använt
+rover-properties-access = { $access ->
+    [change] Andra kan ändra den
+    [open] Andra kan öppna den
+   *[private] Privat för ägaren
+}
 rover-properties-measuring = Mäter
 rover-properties-contents =
     { $size } · { $files ->
@@ -190,7 +213,7 @@ rover-search-results = { $count ->
    *[other] { $count } träffar
 }
 rover-search-truncated = { $count ->
-    [one] Visar de första { $shown } av { $count } träffar. Begränsa sökningen för att se färre.
+    [one] Visar den första träffen ({ $shown } av { $count }). Begränsa sökningen för att se färre.
    *[other] Visar de första { $shown } av { $count } träffar. Begränsa sökningen för att se färre.
 }
 rover-search-results-label = Resultat
@@ -284,8 +307,8 @@ rover-encrypt-mismatch = Lösenorden stämmer inte överens
 rover-encrypt-add-key = Lägg till säkerhetsnyckel
 rover-encrypt = Kryptera
 rover-recovery-title = Din återställningsnyckel
-rover-recovery-description = Om alla lösenord och nycklar går förlorade kan den här nyckeln fortfarande låsa upp det.
-rover-recovery-beside = Förvara inte nyckeln bredvid det den låser upp. Då kan den inte skydda innehållet.
+rover-recovery-description = Den låser upp det här om alla lösenord och nycklar går förlorade.
+rover-recovery-beside = Förvara den inte bredvid det den låser upp.
 rover-key-add-title = Lägg till en säkerhetsnyckel
 rover-key-add = Lägg till
 rover-key-plug-in = Anslut säkerhetsnyckeln
@@ -330,6 +353,6 @@ rover-share-person-field = Deras age-nyckel
 rover-share-my-key = Din nyckel
 rover-share-save = Spara kopia
 rover-my-key-title = Din krypteringsnyckel
-rover-my-key-description = Andra krypterar filer med den här nyckeln för att dela dem med dig.
+rover-my-key-description = Andra använder den för att kryptera filer åt dig.
 rover-my-key-copy = Kopiera
 rover-my-key-copied = Kopierad

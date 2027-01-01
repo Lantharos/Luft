@@ -50,7 +50,7 @@ developer-approval-done = Godkänt och klart.
 developer-approval-failed = Godkänt, men vissa åtgärder slutfördes inte.
 developer-approval-cancelled = Begäran avbröts.
 developer-approval-expired = Begäran hann löpa ut innan den godkändes.
-developer-approval-passkey = Godkänn i webbläsaren med din inloggningsnyckel.
+developer-approval-passkey = Godkänn det med din inloggningsnyckel i webbläsaren.
 developer-approval-browser = Godkänn i webbläsaren.
 developer-approval-open-again = Öppna sidan igen
 developer-page-tools = Kommandoradsverktyg
@@ -123,7 +123,7 @@ developer-releases-facts = { $promoted ->
     [yes] { $channel } · { $date } · uppflyttad från en annan kanal
    *[no] { $channel } · { $date }
 }
-developer-releases-empty = Utgåvor visas här när publiceringsflödet har skickat in en utgåva.
+developer-releases-empty = Utgåvor visas här när du har publicerat en.
 developer-stats-days = { $count ->
     [one] { $count } dag
    *[other] { $count } dagar
@@ -187,7 +187,7 @@ developer-people-revoke-description = Allt som använder den slutar få den här
 developer-people-remove-title = Ta bort { $name }?
 developer-people-remove-description = Personen behåller det som installerats och återgår till offentliga utgåvor.
 developer-people-invite-title = Bjud in till { $channel }
-developer-people-invite-description = schelf.store skickar ett mejl till personen efter att du godkänt det i webbläsaren.
+developer-people-invite-description = Du godkänner det först i webbläsaren.
 developer-people-email = E-postadress
 developer-people-email-placeholder = name@example.com
 developer-people-invite-approval = Bjud in { $email }
@@ -285,19 +285,19 @@ developer-checks-more-passed = { $count ->
    *[other] Ytterligare { $count } kontroller godkända
 }
 developer-checks-all-passed = { $count ->
-    [one] Kontrollen godkändes ({ $count })
+    [one] { $count } kontroll godkändes
    *[other] Alla { $count } kontroller godkändes
 }
 developer-checks-of = Kontroller av { $version }
-developer-fix-namespace = Styrk att du äger namnrymden som appens ID tillhör och publicera sedan igen.
-developer-fix-version = Publicera en utgåva med högre versionsnummer än den senaste.
-developer-fix-platforms = Ge varje fil ett namn som anger systemet, till exempel …-linux-x86_64.AppImage.
+developer-fix-namespace = Styrk att du äger namnrymden för appens ID och publicera sedan igen.
+developer-fix-version = Publicera en version med högre versionsnummer än den förra.
+developer-fix-platforms = Ge varje fil ett namn i stil med …-linux-x86_64.AppImage.
 developer-fix-files = Publicera igen från samma arbetsflöde.
-developer-fix-attestation = Ge publiceringsjobbet behörigheten attestations: write och publicera från arbetsflödet du anslöt.
-developer-fix-listing = Fyll i det som saknas i presentationen och publicera sedan igen.
-developer-fix-permissions = Om appen verkligen behöver mer åtkomst, förklara varför i versionsinformationen. Användarna får frågan innan de uppdaterar.
-developer-fix-impersonation = En person kontrollerar detta under granskningen. Om namnet är ditt behöver du inte göra något.
-developer-fix-licence = Lägg till en LICENSE-fil med en öppen licens eller ange licensen i presentationen.
+developer-fix-attestation = Ge publiceringsjobbet behörigheten attestations: write.
+developer-fix-listing = Fyll i presentationen och publicera sedan igen.
+developer-fix-permissions = Förklara i versionsinformationen varför appen behöver mer åtkomst.
+developer-fix-impersonation = Om namnet är ditt behöver du inte göra något.
+developer-fix-licence = Lägg till en öppen licens i en LICENSE-fil.
 developer-rollout-resume = Återuppta
 developer-rollout-pause = Pausa
 developer-rollout-set = Ange procentandel…
@@ -307,7 +307,7 @@ developer-rollout-roll-back-to = Återgå till { $version }
 developer-rollout-stops = Stoppar { $version } för alla
 developer-rollout-roll-back = Återgå
 developer-rollout-everyone-title = Släppa { $version } till alla?
-developer-rollout-everyone-description = Alla får den nästa gång deras system söker efter uppdateringar.
+developer-rollout-everyone-description = Alla får den nästa gång de söker efter uppdateringar.
 developer-rollout-dialog-title = Ange stegvis utrullning
-developer-rollout-dialog-description = Andelen fortsätter sedan att öka ett steg per dag om du inte pausar utrullningen.
+developer-rollout-dialog-description = Andelen ökar ett steg per dag tills du pausar den.
 developer-rollout-percentage = Andel användare

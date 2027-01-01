@@ -42,6 +42,10 @@ disks-reclaim = Frigör utrymme
 disks-reclaim-trash = Papperskorg
     .description = Det du raderat sparas tills papperskorgen töms
 disks-reclaim-trash-action = Töm
+disks-space-view = Vy
+disks-space-view-map = Karta
+disks-space-view-list = Lista
+disks-reclaim-old-downloads = Gamla hämtade filer
 disks-reclaim-downloads = Objekt i Hämtade filer som är äldre än 30 dagar
     .description = { $count ->
         [one] { $count } objekt som inte ändrats på en månad

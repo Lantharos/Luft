@@ -15,12 +15,15 @@ disks-name-limit = { $limit ->
     [one] Högst { $limit } tecken för det här formatet
    *[other] Högst { $limit } tecken för det här formatet
 }
+disks-space-using = Vad tar upp utrymme?
+disks-editor-open = Redigera partitioner
 disks-drive-remove = Ta bort säkert
 disks-drive-eject = Mata ut
 disks-partitions = Partitioner
 disks-no-partitions = Inga partitioner
 disks-free-give-luft = Ge till Luft…
 disks-new-partition = Ny partition
+disks-remove-system = Ta bort { $name } …
 disks-drive-kind = { $kind ->
     [nvme] NVMe-disk
     [ssd] SSD
@@ -40,6 +43,7 @@ disks-drive-summary = { $kind ->
    *[image] Diskavbildning på { $size }
 }
 disks-free-space = Ledigt utrymme
+disks-free-short = Ledigt
 disks-partition-numbered = Partition { $number }
 disks-filesystem-unknown = Okänt
 disks-filesystem-none = Inget filsystem
@@ -184,6 +188,7 @@ disks-details-partition = Partition
 disks-details-partition-number = { $number } på { $device }
 disks-health-temperature = Temperatur
 disks-health-powered-on = Påslagen i
+disks-health-sectors = Defekta sektorer
 disks-health-selftest = Självtest
 disks-health-selftest-running = Körs
 disks-health-selftest-running-progress = Körs, { $progress } klart
@@ -220,7 +225,7 @@ disks-passphrase = Lösenfras
 disks-passphrase-confirm = Bekräfta lösenfrasen
 disks-passphrase-mismatch = Lösenfraserna stämmer inte överens
 disks-remember = Spara i min nyckelring
-disks-typed-name = Disken är inbyggd i datorn. Skriv dess namn för att radera den: { $name }
+disks-typed-name = Skriv { $name } för att radera den här disken
 disks-typed-name-label = Diskens namn
 disks-delete-title = Radera ”{ $name }”?
 disks-delete-description = Partitionen och allt innehåll på den ({ $size }) tas bort från { $drive }. Detta kan inte ångras.

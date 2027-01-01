@@ -4,6 +4,7 @@ ui-window-minimize = Minimera
 ui-window-maximize = Maximera
 ui-window-restore = Återställ
 ui-window-close = Stäng
+ui-window-sidebar = Visa sidofältet
 ui-edit-undo = Ångra
 ui-edit-redo = Gör om
 
@@ -11,9 +12,12 @@ ui-edit-redo = Gör om
 
 ui-edit-cut = Klipp ut
 ui-edit-copy = Kopiera
+ui-edit-copy-link = Kopiera länk
 ui-edit-paste = Klistra in
 ui-edit-select-all = Markera all text
 ui-edit-add-to-dictionary = Lägg till i ordlistan
+ui-key-ctrl = Ctrl
+ui-key-shift = Skift
 ui-row-managed = Hanteras av din organisation
 
 ## Form controls
@@ -21,8 +25,17 @@ ui-row-managed = Hanteras av din organisation
 ui-select-placeholder = Välj
 ui-password-show = Visa lösenord
 ui-password-hide = Dölj lösenord
+ui-search-clear = Rensa sökning
+ui-picker-search = Sök
+ui-picker-empty = Inga träffar
 ui-toast-dismiss = Stäng
 ui-toast-details = Detaljer
+ui-stepper-less = Mindre
+ui-stepper-more = Mer
+ui-retry = Försök igen
+ui-details = Detaljer
+ui-strip-previous = Föregående
+ui-strip-next = Nästa
 
 ## Media playback controls
 
@@ -169,6 +182,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Svagt. Längre lösenord med en blandning av ord är svårare att gissa.
 ui-password-strength-fair = Godtagbart. Några tecken till gör det starkare.
 ui-password-strength-strong = Starkt
+ui-color-hue = Nyans
 
 ## Color picker
 

@@ -6,6 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
+use super::buffer::Buffer;
 use super::layout::Entry;
 
 const FOLDER: &str = "disks/moves";
@@ -47,8 +48,8 @@ impl Move {
 }
 
 pub struct Edges {
-    pub head: Vec<u8>,
-    pub tail: Vec<u8>,
+    pub head: Buffer,
+    pub tail: Buffer,
 }
 
 /// What a move needs to finish after it was cut short. It stays locked while
@@ -144,9 +145,9 @@ impl Journal {
             stashed,
             length,
         } = read_header(&mut file)?;
-        let mut head = vec![0; plan.head() as usize];
+        let mut head = Buffer::zeroed(plan.head() as usize);
         file.read_exact(&mut head)?;
-        let mut tail = vec![0; (plan.entry.size - plan.tail_start()) as usize];
+        let mut tail = Buffer::zeroed((plan.entry.size - plan.tail_start()) as usize);
         file.read_exact(&mut tail)?;
         Ok(Self {
             path,

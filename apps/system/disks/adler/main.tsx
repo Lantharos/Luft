@@ -21,12 +21,14 @@ import {
 import { leaveEditor } from "./dialogs/editor/discard.tsx";
 import { DrivePage } from "./drive/page.tsx";
 import { EditorActions } from "./editor/actions.tsx";
+import { copyPicked, pasteHere } from "./editor/clipboard.ts";
 import { undo } from "./editor/plan.ts";
+import { startEditing } from "./editor/start.ts";
 import { freeOnDrive } from "./format.ts";
 import { driveMenu } from "./map/menus.ts";
 import { SpaceActions, SpacePage } from "./space/page.tsx";
 import { close, open, path, title as spaceTitle, up } from "./space/state.ts";
-import { drive, drives, edit, editing, loaded, openDrive } from "./state/drives.ts";
+import { drive, drives, editing, loaded, openDrive } from "./state/drives.ts";
 import { followLaunch } from "./state/launch.ts";
 import { ask } from "./state/request.ts";
 import type { Drive } from "./state/types.ts";
@@ -99,7 +101,7 @@ function DriveActions() {
           </view>
         )}
         {shown.table && !shown.readOnly && (
-          <ToolbarButton icon="pencil" label={t("disks-editor-open")} onClick={() => edit(true)} />
+          <ToolbarButton icon="pencil" label={t("disks-editor-open")} onClick={() => startEditing(shown)} />
         )}
         <MenuButton toolbar icon="ellipsis" label={t("disks-more", { name })} groups={() => driveMenu(shown)} />
       </view>
@@ -150,9 +152,13 @@ function followClosing() {
 
 function shortcuts() {
   onKey((key) => {
-    if (dialogOpen() || textFocused() || !editing()) return;
-    if (key.key === "Escape") leaveEditor();
-    else if (key.ctrl && shortcutKey(key) === "z") undo();
+    if (dialogOpen() || textFocused() || view() !== "drive") return;
+    const pressed = key.ctrl ? shortcutKey(key) : "";
+    if (pressed === "c") copyPicked();
+    else if (pressed === "v") pasteHere();
+    else if (!editing()) return;
+    else if (key.key === "Escape") leaveEditor();
+    else if (pressed === "z") undo();
     else return;
     return true;
   });

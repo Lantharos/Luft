@@ -8,6 +8,12 @@ luft-disks-volume-gone = This volume is gone
 luft-disks-partition-gone = This partition is gone
 # A drive or partition can't be unmounted, because files on it are open
 luft-disks-in-use = An app is using it. Close what you have open from it, then try again.
+# A partition inside an extended one can't be moved or deleted while a later one is in use. $name is the later one.
+luft-disks-later-in-use = “{ $name }” comes after it and is in use. Close what you have open from it, then try again.
+# A partition inside an extended one can't be moved or deleted
+luft-disks-before-system = It comes before a partition the system is using, so it has to stay where it is
+# The drive was changed, but the system still uses the partitions it had before
+luft-disks-not-renumbered = The drive is still in use the way it was. Restart the computer before changing it again.
 
 ## Mounting at startup
 
@@ -24,6 +30,7 @@ luft-disks-resize-cannot-grow = { $kind } file systems can't grow here
 # $kind is the file system's type, such as ext4 or NTFS
 luft-disks-resize-cannot-shrink = { $kind } file systems can't shrink here
 luft-disks-resize-unrepaired = Its file system has problems that couldn't be repaired
+luft-disks-resize-locked = Unlock it before resizing it
 luft-disks-resize-in-use = It has to be unmounted to resize, and the system is using it
 
 ## Giving Luft more space

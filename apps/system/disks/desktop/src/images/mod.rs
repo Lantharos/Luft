@@ -9,13 +9,14 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::events::Events;
-use luft_app::dbus::objects::Objects;
 use luft_app::portal::{self, FileChooser, Filter};
+use luft_trust::drives::Leave;
 use parking_lot::Mutex;
 use serde::Serialize;
 
 use crate::actions::hold::Hold;
-use crate::actions::mounting;
+use crate::actions::{mounting, permission};
+use crate::copying::open_for_backup;
 use crate::udisks::{self, BLOCK, no_options};
 use copy::Direction;
 
@@ -98,17 +99,6 @@ pub async fn choose_folder(current: &Path) -> Result<Option<String>, String> {
         .map(|path| path.to_string_lossy().into_owned()))
 }
 
-async fn open_for_backup(objects: &Objects, block: &str) -> Result<(Vec<String>, File), String> {
-    let mounted = mounting::release_all(objects, block).await?;
-    match udisks::call::<zbus::OwnedFd>(block, BLOCK, "OpenForBackup", &(no_options(),)).await {
-        Ok(source) => Ok((mounted, File::from(OwnedFd::from(source)))),
-        Err(error) => {
-            mounting::mount_again(&mounted).await;
-            Err(error)
-        }
-    }
-}
-
 /// The one copy that may run at a time, held until it ends.
 struct Job {
     running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
@@ -116,12 +106,13 @@ struct Job {
 }
 
 impl Job {
-    fn start(self, events: &Events, block: &str, direction: Direction) {
+    fn start(self, events: &Events, block: &str, direction: Direction, leave: Leave) {
         let events = events.clone();
         let block = block.to_owned();
         std::thread::spawn(move || {
             let _hold = luft_app::block_on(Hold::take(&direction.reason()));
             copy::run(&events, &block, direction, &self.cancelled);
+            drop(leave);
         });
     }
 }
@@ -147,7 +138,8 @@ impl Imaging {
         let size = objects
             .get(block, BLOCK)
             .and_then(|target| target.get::<u64>("Size"))
-            .unwrap_or(0);
+            .ok_or_else(|| t!(L10N, "disks-drive-gone"))?;
+        let leave = permission::ask().await?;
         let output = File::create_new(destination).map_err(|error| error.to_string())?;
         let (mounted, source) = match open_for_backup(&objects, block).await {
             Ok(opened) => opened,
@@ -166,6 +158,7 @@ impl Imaging {
                 size,
                 mounted,
             },
+            leave,
         );
         Ok(())
     }
@@ -182,6 +175,7 @@ impl Imaging {
         if size > capacity {
             return Err(t!(L10N, "disks-image-too-big"));
         }
+        let leave = permission::ask().await?;
         mounting::release_all(&objects, block).await?;
         let target: zbus::OwnedFd =
             udisks::call(block, BLOCK, "OpenForRestore", &(no_options(),)).await?;
@@ -193,6 +187,7 @@ impl Imaging {
                 target: File::from(OwnedFd::from(target)),
                 size,
             },
+            leave,
         );
         Ok(())
     }

@@ -12,6 +12,7 @@ type PartitionType = {
 const EFI_SYSTEM = 'c12a7328-f81f-11d2-ba4b-00a0c93ec93b';
 const LINUX_DATA = '0fc63daf-8483-4772-8e79-3d69d8477de4';
 const BASIC_DATA = 'ebd0a0a2-b9e5-4433-87c0-68b6b72699c7';
+const LINUX_SWAP = '0657fd6d-a4ab-43c4-84e5-0933c84b4f4f';
 const LUFT_STORAGE = 'b23cae22-dcd5-4f2d-80ad-61e815236589';
 
 const GPT: PartitionType[] = [
@@ -21,7 +22,7 @@ const GPT: PartitionType[] = [
 	{ value: 'ca7d7ccb-63ed-4c53-861c-1742536059cc', label: 'disks-partition-type-linux-encrypted', role: 'data', offered: true },
 	{ value: LUFT_STORAGE, label: 'disks-partition-type-luft-state', role: 'reserved' },
 	{ value: 'e6d6d379-f507-44c2-a23c-238f2a3df928', label: 'disks-partition-type-linux-lvm', role: 'data', offered: true },
-	{ value: '0657fd6d-a4ab-43c4-84e5-0933c84b4f4f', label: 'disks-partition-type-linux-swap', role: 'swap', offered: true },
+	{ value: LINUX_SWAP, label: 'disks-partition-type-linux-swap', role: 'swap', offered: true },
 	{ value: 'bc13c2ff-59e6-4262-a352-b275fd6f7172', label: 'disks-partition-type-linux-boot', role: 'boot', offered: true },
 	{ value: EFI_SYSTEM, label: 'disks-partition-type-efi', role: 'firmware', offered: true },
 	{ value: '21686148-6449-6e6f-744e-656564454649', label: 'disks-partition-type-bios-boot', role: 'firmware', offered: true },
@@ -68,8 +69,8 @@ export function typeOptions(table: PartitionTable, current: string) {
 }
 
 const FILESYSTEM_TYPES: Record<PartitionTable, Record<string, string>> = {
-	gpt: { exfat: BASIC_DATA, ntfs: BASIC_DATA, vfat: BASIC_DATA },
-	dos: { exfat: '0x07', ntfs: '0x07', vfat: '0x0c' }
+	gpt: { exfat: BASIC_DATA, ntfs: BASIC_DATA, vfat: BASIC_DATA, swap: LINUX_SWAP },
+	dos: { exfat: '0x07', ntfs: '0x07', vfat: '0x0c', swap: '0x82' }
 };
 
 export function typeFor(table: PartitionTable, filesystem: string) {

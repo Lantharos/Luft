@@ -1,5 +1,6 @@
 import { bytes, language, t } from "@luft/kontur";
 import { filesystemLabel } from "../format.ts";
+import type { Copied } from "../state/copied.ts";
 import { typeName } from "../state/partitionTypes.ts";
 import { apply, type Layout, type Part, type Step } from "./model.ts";
 
@@ -29,7 +30,13 @@ function placement(part: Part, offset: number, size: number) {
 	});
 }
 
-function created(step: Extract<Step, { kind: 'create' }>) {
+function copied({ block, title, drive }: Copied, parts: Part[]) {
+	const here = parts.some(({ key }) => key === block);
+	return here ? t('disks-plan-copy-here', { name: title }) : t('disks-plan-copy', { name: title, drive });
+}
+
+function created(step: Extract<Step, { kind: 'create' }>, parts: Part[]) {
+	if (step.source) return copied(step.source, parts);
 	const size = bytes(step.size);
 	const named = step.label || step.name;
 	if (!step.filesystem) return named ? t('disks-plan-create-empty-named', { size, name: named }) : t('disks-plan-create-empty', { size });
@@ -52,7 +59,7 @@ function erased(part: Part) {
 
 function describe(layout: Layout, step: Step): Described {
 	const part = layout.parts.find((candidate) => candidate.key === step.key);
-	if (step.kind === 'create' || !part) return { sentence: step.kind === 'create' ? created(step) : '', loss: null, unmounts: false, moves: false };
+	if (step.kind === 'create' || !part) return { sentence: step.kind === 'create' ? created(step, layout.parts) : '', loss: null, unmounts: false, moves: false };
 	const holds = !part.pending && !part.replaced;
 	switch (step.kind) {
 		case 'delete':

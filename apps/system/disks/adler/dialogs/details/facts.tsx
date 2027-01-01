@@ -1,9 +1,10 @@
+import type { Child } from "@lantharos/adler";
 import { Button, Dialog, openDialog, Selectable, t } from "@luft/kontur";
 
 export type Fact = [label: string, value: string] | false | "" | null;
 
 /** What there is to know about a drive or partition, to read or copy. */
-export const openFacts = (title: string, facts: Fact[]) =>
+export const openFacts = (title: string, facts: Fact[], more?: (close: () => void) => Child) =>
   openDialog((close) => (
     <Dialog
       size="medium"
@@ -24,5 +25,6 @@ export const openFacts = (title: string, facts: Fact[]) =>
             ),
         )}
       </Selectable>
+      {more?.(close)}
     </Dialog>
   ));

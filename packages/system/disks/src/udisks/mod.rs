@@ -6,10 +6,12 @@ pub(crate) mod system;
 pub mod volumes;
 
 use std::collections::HashMap;
+use std::time::Duration;
 
-use luft_dbus::objects::{Object, Objects};
+use luft_dbus::objects::{self, Object, Objects};
 use luft_dbus::{error_name, failed};
 use luft_i18n::t;
+use tokio::time::timeout;
 use zbus::wire::DynamicDeserialize;
 use zbus::{DynamicType, OwnedObjectPath, Variant};
 
@@ -33,6 +35,8 @@ pub const JOB: &str = "org.freedesktop.UDisks2.Job";
 const MANAGER_INTERFACE: &str = "org.freedesktop.UDisks2.Manager";
 
 pub const CANCELLED: &str = "cancelled";
+/// How long UDisks may take to notice a change.
+const NOTICING: Duration = Duration::from_secs(5);
 const BUSY: &str = "org.freedesktop.UDisks2.Error.DeviceBusy";
 const DISMISSED: &str = "org.freedesktop.UDisks2.Error.NotAuthorizedDismissed";
 
@@ -40,6 +44,30 @@ pub type Options<'a> = HashMap<&'static str, Variant<'a>>;
 
 pub async fn objects() -> Result<Objects, String> {
     Objects::fetch(luft_dbus::system().await?, SERVICE, ROOT).await
+}
+
+/// Waits until UDisks knows about a change that was just made. None when it never does.
+pub async fn noticed<T>(ready: impl Fn(&Objects) -> Option<T>) -> Result<Option<T>, String> {
+    let mut changes = objects::signals(luft_dbus::system().await?, SERVICE, ROOT).await?;
+    let wait = async {
+        loop {
+            let found = ready(&objects().await?);
+            if found.is_some() || !objects::settle(&mut changes).await {
+                return Ok(found);
+            }
+        }
+    };
+    timeout(NOTICING, wait).await.unwrap_or(Ok(None))
+}
+
+/// Waits until UDisks sees that a partition holds what has this identifier.
+pub async fn holds(block: &str, uuid: &str) -> Result<(), String> {
+    noticed(|objects| {
+        let found = objects.get(block, BLOCK)?.get::<String>("IdUUID")?;
+        (found == uuid).then_some(())
+    })
+    .await
+    .map(drop)
 }
 
 /// What an unlocked partition holds. While its encryption changes, cryptsetup

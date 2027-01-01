@@ -45,7 +45,7 @@ export type EncryptionChange = "encrypt" | "decrypt";
 
 export type EncryptionState = "encrypting" | "decrypting" | "paused" | "waiting" | "on" | "off";
 
-export type Filesystem = "ext4" | "btrfs" | "exfat" | "ntfs" | "vfat";
+export type Filesystem = "ext4" | "btrfs" | "exfat" | "ntfs" | "vfat" | "xfs" | "f2fs" | "swap";
 
 export type Health = {
 	state: HealthState,

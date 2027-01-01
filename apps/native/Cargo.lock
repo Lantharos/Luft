@@ -3900,6 +3900,7 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
+ "tokio",
  "zbus 6.9.0",
 ]
 

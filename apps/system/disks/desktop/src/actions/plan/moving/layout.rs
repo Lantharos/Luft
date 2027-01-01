@@ -1,5 +1,6 @@
 use crate::l10n::L10N;
 use luft_app::dbus::objects::Objects;
+use luft_disks::partitions;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use zbus::Variant;
@@ -16,18 +17,25 @@ pub struct Entry {
     pub(super) uuid: String,
     pub(super) flags: u64,
     pub(super) gpt: bool,
+    /// Whether it's inside an extended partition, where it can leave others without their place.
+    #[serde(default)]
+    pub(super) logical: bool,
 }
 
 pub struct Found {
     pub table: String,
-    pub old: Option<String>,
-    pub new: Option<String>,
-    free: bool,
+    old: Option<String>,
+    new: Option<String>,
+    /// Whether no other partition is where it was, and where it's going.
+    clear: (bool, bool),
 }
 
 impl Found {
     pub fn fits(&self, plan: &Move, copied: u64) -> bool {
-        self.old.is_some() || (copied == plan.body() && (self.new.is_some() || self.free))
+        let (old, new) = self.clear;
+        self.old.is_some()
+            || (copied == plan.body() && (self.new.is_some() || new))
+            || (plan.entry.logical && old && new)
     }
 }
 
@@ -58,6 +66,7 @@ pub async fn plan(block: &str, to: u64, label: &str) -> Result<(String, Move), S
             uuid: partition.get("UUID").unwrap_or_default(),
             flags: partition.get("Flags").unwrap_or(0),
             gpt,
+            logical: partition.flag("IsContained"),
         },
         to,
     };
@@ -90,13 +99,16 @@ pub fn find(objects: &Objects, plan: &Move) -> Option<Found> {
             .find(|span| span.1 == offset && span.2 == size)
             .map(|span| span.0.to_owned())
     };
+    let clear = |offset: u64| {
+        spans
+            .iter()
+            .all(|span| span.1 + span.2 <= offset || offset + size <= span.1)
+    };
     Some(Found {
         table: table.path.to_owned(),
         old: at(plan.entry.offset),
         new: at(plan.to),
-        free: spans
-            .iter()
-            .all(|span| span.1 + span.2 <= plan.to || plan.to + size <= span.1),
+        clear: (clear(plan.entry.offset), clear(plan.to)),
     })
 }
 
@@ -125,14 +137,32 @@ async fn create(table: &str, entry: &Entry, offset: u64) -> Result<String, Strin
     Ok(created)
 }
 
-pub async fn settle(plan: &Move) -> Result<String, String> {
-    let found =
-        find(&udisks::objects().await?, plan).ok_or_else(|| t!(L10N, "disks-drive-gone"))?;
-    if let Some(old) = &found.old {
-        udisks::run(old, PARTITION, "Delete", &(no_options(),)).await?;
+async fn found(plan: &Move) -> Result<Found, String> {
+    find(&udisks::objects().await?, plan).ok_or_else(|| t!(L10N, "disks-drive-gone"))
+}
+
+/// Takes a partition that's inside an extended one out of the table, which is kept right before
+/// each of them and would be overwritten.
+pub async fn lift(plan: &Move) -> Result<(), String> {
+    if let (true, Some(old)) = (plan.entry.logical, found(plan).await?.old) {
+        partitions::take_out(&old, no_options()).await?;
     }
-    match found.new {
-        Some(moved) => Ok(moved),
-        None => create(&found.table, &plan.entry, plan.to).await,
+    Ok(())
+}
+
+/// Leaves the partition in the table at `offset` only, which is where it was or where it's going.
+pub async fn settle(plan: &Move, offset: u64) -> Result<String, String> {
+    let found = found(plan).await?;
+    let (here, elsewhere) = if offset == plan.to {
+        (found.new, found.old)
+    } else {
+        (found.old, found.new)
+    };
+    if let Some(elsewhere) = elsewhere {
+        partitions::take_out(&elsewhere, no_options()).await?;
+    }
+    match here {
+        Some(here) => Ok(here),
+        None => create(&found.table, &plan.entry, offset).await,
     }
 }

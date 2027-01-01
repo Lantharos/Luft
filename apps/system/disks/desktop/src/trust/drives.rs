@@ -1,17 +1,13 @@
 use crate::l10n::L10N;
 use luft_i18n::t;
-use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 use crate::actions::formatting::{self, Format};
 use crate::actions::mounting;
-use crate::udisks::{self, BLOCK, FILESYSTEM, ROOT, SERVICE, bytes_text};
-use luft_app::dbus::{self, objects};
+use crate::udisks::{self, BLOCK, FILESYSTEM, bytes_text};
 use luft_app::recovery::Sheet;
 use luft_trust::{self as client, DRIVES, Outcome, TRUST};
-
-const MOUNT_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -52,24 +48,20 @@ pub async fn recovery_key() -> Result<String, String> {
     client::call(&TRUST, "GenerateRecoveryKey", &()).await
 }
 
-async fn unlocked(block: &str) -> Result<Option<String>, String> {
-    let mut changes = objects::signals(dbus::system().await?, SERVICE, ROOT).await?;
-    loop {
-        let objects = udisks::objects().await?;
-        let cleartext = udisks::cleartext(&objects, block)
+/// What a partition that was just unlocked holds, once UDisks knows.
+pub async fn opened(block: &str) -> Result<Option<String>, String> {
+    udisks::noticed(|objects| {
+        udisks::cleartext(objects, block)
             .filter(|cleartext| objects.get(cleartext.path, FILESYSTEM).is_some())
-            .map(|cleartext| cleartext.path.to_owned());
-        if cleartext.is_some() || !objects::settle(&mut changes).await {
-            return Ok(cleartext);
-        }
-    }
+            .map(|cleartext| cleartext.path.to_owned())
+    })
+    .await
 }
 
 async fn remount(block: &str) -> Result<(), String> {
-    match tokio::time::timeout(MOUNT_WAIT, unlocked(block)).await {
-        Ok(Ok(Some(cleartext))) => mounting::mount(&cleartext).await.map(drop),
-        Ok(Err(error)) => Err(error),
-        Ok(Ok(None)) | Err(_) => Ok(()),
+    match opened(block).await? {
+        Some(cleartext) => mounting::mount(&cleartext).await.map(drop),
+        None => Ok(()),
     }
 }
 

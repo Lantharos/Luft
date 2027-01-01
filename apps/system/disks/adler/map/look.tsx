@@ -6,6 +6,7 @@ import { openUnlock } from "../dialogs/encryption/unlock.tsx";
 import { openFormat } from "../dialogs/format/format.tsx";
 import { openGive, roomKey } from "../dialogs/systems/give.tsx";
 import { openRemove } from "../dialogs/systems/remove.tsx";
+import { tooBig } from "../editor/clipboard.ts";
 import { createAt } from "../editor/edits.ts";
 import { freeOn, inner, isLocked, isProtected, jobText, volumeName } from "../format.ts";
 import { openVolume } from "../space/state.ts";
@@ -16,6 +17,7 @@ import type { Volume } from "../state/types.ts";
 import { busy, run } from "../state/work.ts";
 import { Bar } from "./bar.tsx";
 import { volumeMenu } from "./menus.ts";
+import { Paste, pasteable } from "./paste.tsx";
 import { current } from "./pieces.ts";
 
 export const openIn = (volume: Volume) =>
@@ -31,6 +33,7 @@ function primary(volume: Volume): [action: string, run: () => void] | null {
   const encryption = encryptionOf(volume);
   if (encryption && changing(encryption) && !advancing(encryption))
     return ["resume", () => run(volume.block, () => resume(volume))];
+  if (!usage) return ["format", () => openFormat(drive()!, volume)];
   if (usage !== "filesystem") return null;
   return mountPoints.length ? ["open", () => openIn(volume)] : ["mount", () => mount(volume)];
 }
@@ -77,10 +80,11 @@ function OfFree({ named }: { named: boolean }) {
   const gap = current()!;
   const room = shown.luft.find(({ offset }) => offset === gap.offset);
   return (
-    <Bar text={named ? undefined : t("disks-free", { size: bytes(gap.size) })}>
+    <Bar text={tooBig(gap) ?? (named ? undefined : t("disks-free", { size: bytes(gap.size) }))}>
+      {shown.table && !shown.readOnly && <Paste room={gap} />}
       {!shown.readOnly &&
         (shown.table ? (
-          <Button primary label={t("disks-new-partition")} onClick={() => createAt(shown, gap)} />
+          <Button primary={!pasteable(gap)} label={t("disks-new-partition")} onClick={() => createAt(shown, gap)} />
         ) : (
           <Button primary label={t("disks-action-format-drive")} onClick={() => openFormat(shown)} />
         ))}

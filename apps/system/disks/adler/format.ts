@@ -18,9 +18,9 @@ const filesystems: Record<string, string> = {
   squashfs: "SquashFS",
 };
 
-export const FILESYSTEMS: Filesystem[] = ["ext4", "btrfs", "exfat", "ntfs", "vfat"];
+export const FILESYSTEMS: Filesystem[] = ["ext4", "btrfs", "exfat", "ntfs", "vfat", "xfs", "f2fs", "swap"];
 
-const labelLimits: Record<Filesystem, number> = { ext4: 16, btrfs: 255, exfat: 15, ntfs: 32, vfat: 11 };
+const labelLimits: Record<Filesystem, number> = { ext4: 16, btrfs: 255, exfat: 15, ntfs: 32, vfat: 11, xfs: 12, f2fs: 512, swap: 16 };
 /** How long a name can be on a filesystem. */
 export const labelLimit = (filesystem: string) => labelLimits[filesystem as Filesystem] ?? 255;
 export const tooLong = (label: string, filesystem: string) => {
@@ -50,6 +50,8 @@ export function filesystemName(volume: Volume) {
 
 export const folderName = (path: string) => path.replace(/^\/var\/(mnt|home|srv|opt)(?=\/|$)/, "/$1");
 
+const MOUNTED_BY_ITSELF = "/run/media/";
+
 export function volumeName(volume: Volume) {
   if (isLuftStorage(volume.partitionType)) return t("disks-partition-type-luft-state");
   const contents = inner(volume);
@@ -58,7 +60,8 @@ export function volumeName(volume: Volume) {
   if (label) return label;
   if (volume.partitionName) return volume.partitionName;
   if (isEfiSystem(volume)) return t("disks-partition-type-efi");
-  if (contents.mountPoints[0]) return folderName(contents.mountPoints[0]);
+  const folder = contents.mountPoints.find((path) => !path.startsWith(MOUNTED_BY_ITSELF));
+  if (folder) return folderName(folder);
   const type = partitionType(volume.partitionType);
   if (type && type.role !== "data") return typeLabel(type);
   return volume.number

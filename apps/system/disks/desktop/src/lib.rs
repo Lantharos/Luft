@@ -1,4 +1,5 @@
 mod actions;
+mod copying;
 mod events;
 mod images;
 mod l10n;
@@ -14,6 +15,8 @@ pub use launch::launch;
 pub use requests::Request;
 pub use space::sysroot;
 
+use actions::plan::underway::Underway;
+use copying::partition::Stop;
 use events::Events;
 use images::Imaging;
 use space::Explorer;
@@ -22,6 +25,8 @@ use space::Explorer;
 #[derive(Clone)]
 pub struct Disks {
     events: Events,
+    stop: Stop,
+    underway: Underway,
     imaging: Imaging,
     explorer: Explorer,
 }
@@ -34,6 +39,8 @@ impl Disks {
         trust::watch(events.clone());
         Self {
             events,
+            stop: Stop::default(),
+            underway: Underway::default(),
             imaging: Imaging::default(),
             explorer: Explorer::default(),
         }

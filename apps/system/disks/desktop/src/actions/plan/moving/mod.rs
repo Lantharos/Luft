@@ -1,3 +1,4 @@
+mod buffer;
 mod disk;
 mod journal;
 mod layout;
@@ -11,13 +12,14 @@ use luft_app::dbus::objects::Objects;
 use serde::Serialize;
 
 use crate::udisks::{self, BLOCK, no_options};
+use buffer::Buffer;
 use disk::Disk;
 use journal::{Edges, Journal, Move};
 
 #[derive(Serialize)]
 pub struct MoveProgress {
-    copied: u64,
-    total: u64,
+    pub copied: u64,
+    pub total: u64,
 }
 
 #[derive(Serialize)]
@@ -49,35 +51,41 @@ fn begin_in(folder: &Path, disk: &Disk, plan: Move) -> Result<Journal, String> {
         )?,
     };
     let journal = Journal::create(folder, plan, edges).map_err(|error| error.to_string())?;
-    disk.write(from, &vec![0; journal.edges.head.len()])?;
+    disk.write(from, &Buffer::zeroed(journal.edges.head.len()))?;
     disk.sync()?;
     Ok(journal)
 }
 
-fn copy(events: &Events, disk: &Disk, mut journal: Journal) -> Result<Journal, String> {
-    let Err(error) = disk.copy_body(events, &mut journal) else {
-        return Ok(journal);
-    };
-    if !journal.plan.overlaps() {
-        disk.write(journal.plan.entry.offset, &journal.edges.head)?;
-        disk.sync()?;
-        journal.finish().map_err(|error| error.to_string())?;
-    }
-    Err(error)
-}
-
-async fn carry_out(events: &Events, disk: Disk, journal: Journal) -> Result<String, String> {
-    let events = events.clone();
-    let journal = blocking(move || copy(&events, &disk, journal)).await?;
-    let moved = layout::settle(&journal.plan).await?;
-    let partition = Disk::open(&moved).await?;
+/// Puts the partition in the table at `offset`, together with the ends that were kept apart.
+async fn land(journal: Journal, offset: u64) -> Result<String, String> {
+    let block = layout::settle(&journal.plan, offset).await?;
+    let partition = Disk::open(&block).await?;
     blocking(move || {
         partition.restore(&journal.edges, journal.plan.tail_start())?;
         journal.finish().map_err(|error| error.to_string())
     })
     .await?;
-    udisks::run(&moved, BLOCK, "Rescan", &(no_options(),)).await?;
-    Ok(moved)
+    udisks::run(&block, BLOCK, "Rescan", &(no_options(),)).await?;
+    Ok(block)
+}
+
+async fn carry_out(events: &Events, disk: Disk, mut journal: Journal) -> Result<String, String> {
+    layout::lift(&journal.plan).await?;
+    let events = events.clone();
+    let (journal, copied) = blocking(move || {
+        let copied = disk.copy_body(&events, &mut journal);
+        Ok((journal, copied))
+    })
+    .await?;
+    let Err(error) = copied else {
+        let to = journal.plan.to;
+        return land(journal, to).await;
+    };
+    if !journal.plan.overlaps() {
+        let from = journal.plan.entry.offset;
+        land(journal, from).await?;
+    }
+    Err(error)
 }
 
 pub async fn shift(
@@ -87,13 +95,20 @@ pub async fn shift(
     label: &str,
 ) -> Result<String, String> {
     let (table, plan) = layout::plan(block, offset, label).await?;
+    let uuid = udisks::objects()
+        .await?
+        .get(block, BLOCK)
+        .and_then(|partition| partition.get::<String>("IdUUID"))
+        .unwrap_or_default();
     let disk = Disk::open(&table).await?;
     let (disk, journal) = blocking(move || {
         let journal = begin(&disk, plan)?;
         Ok((disk, journal))
     })
     .await?;
-    carry_out(events, disk, journal).await
+    let moved = carry_out(events, disk, journal).await?;
+    udisks::holds(&moved, &uuid).await?;
+    Ok(moved)
 }
 
 /// The moves that were cut short and can still be finished.
@@ -157,6 +172,7 @@ mod tests {
                 uuid: String::new(),
                 flags: 0,
                 gpt: true,
+                logical: false,
             },
             to,
         }
@@ -195,7 +211,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(
-            disk.read(3 * MIB, 6 * MIB).unwrap(),
+            *disk.read(3 * MIB, 6 * MIB).unwrap(),
             before[4 * MIB as usize..10 * MIB as usize]
         );
     }
@@ -221,7 +237,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(
-            disk.read(10 * MIB, 6 * MIB).unwrap(),
+            *disk.read(10 * MIB, 6 * MIB).unwrap(),
             before[4 * MIB as usize..10 * MIB as usize]
         );
     }

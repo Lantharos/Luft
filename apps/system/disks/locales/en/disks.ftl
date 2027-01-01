@@ -2,6 +2,7 @@
 
 disks-cancel = Cancel
 disks-done = Done
+disks-stop = Stop
 disks-back = Back
 disks-continue = Continue
 disks-save = Save
@@ -34,6 +35,10 @@ disks-partitions = Partitions
 disks-no-partitions = No partitions
 disks-free-give-luft = Give to Luft…
 disks-new-partition = New partition
+disks-copied = Copied “{ $name }”. Paste it into free space on any drive.
+disks-paste = Paste “{ $name }”
+# What was copied is bigger than the free space.
+disks-paste-needs = “{ $name }” needs { $size }
 # Removes the other operating system this partition belongs to, such as Windows 11.
 disks-remove-system = Remove { $name }…
 
@@ -176,12 +181,14 @@ disks-action-pause = Pause
 disks-action-resume = Resume
 disks-action-details = Details
 disks-action-rename = Rename…
-disks-action-startup = Mount at startup…
 disks-action-resize = Resize or move…
 disks-action-encryption = Encryption
 disks-action-encrypt = Turn on encryption…
 disks-action-passphrase = Change passphrase…
 disks-action-forget = Forget saved passphrase
+disks-action-copy = Copy
+# The Ctrl key, in shortcuts such as Ctrl+C.
+disks-key-ctrl = Ctrl
 disks-action-save-image = Save as disk image…
 disks-action-restore-image = Restore disk image…
 disks-action-format = Format…
@@ -217,8 +224,15 @@ disks-details-holds = Holds
 disks-details-holds-system = Luft and your apps
 disks-details-holds-files = Everyone's files and settings
 disks-details-mounted-at = Mounted at
-disks-details-startup = At startup
-disks-details-startup-mounts = Mounts at { $folder }
+disks-details-startup = Mount at startup
+disks-details-startup-off = Off
+disks-check = Check for errors
+disks-check-repair = Repair errors
+disks-check-found = { $state ->
+    [damaged] Found errors
+    [repaired] Repaired
+   *[sound] No errors
+}
 disks-details-uuid = UUID
 disks-details-contents-uuid = Contents UUID
 disks-details-partition-type = Partition type
@@ -269,6 +283,8 @@ disks-format-needs = { $filesystem } (needs { $missing })
 disks-format-needs-software = { $filesystem } (needs extra software)
 disks-format-encrypt = Encrypt with a passphrase
     .tooltip = Nobody can read it without the passphrase
+disks-format-older = For older computers
+    .tooltip = Uses an MBR partition table, for computers from before 2012
 disks-format-overwrite = Overwrite old data
     .tooltip = So it can’t be recovered. Takes much longer.
 disks-passphrase = Passphrase

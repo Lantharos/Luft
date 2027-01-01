@@ -36,11 +36,6 @@ disks-guard-no-longer-fits = The drive has changed since this was planned, so �
 # $volume is a partition's label or device name
 disks-guard-system-volume = The running system uses “{ $volume }”, so it can't be changed while it runs
 # $volume is a partition's label or device name
-disks-guard-extended-move = “{ $volume }” sits inside an extended partition, so it can't be moved
-# $volume is a partition's label or device name
-disks-guard-extended-resize = “{ $volume }” sits inside an extended partition, so it can't be resized
-# $volume is a partition's label or device name
-disks-guard-encrypted-resize = “{ $volume }” is encrypted, so it can't be resized
 
 ## Encryption passphrases
 

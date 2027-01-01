@@ -45,6 +45,15 @@ async fn forget(block: &str) {
     }
 }
 
+/// What opens an encrypted partition: what was typed or else what's remembered. It's empty when
+/// neither is there, since this computer may keep a key itself.
+pub async fn passphrase_for(block: &str, typed: Option<String>) -> String {
+    match typed {
+        Some(passphrase) => passphrase,
+        None => remembered(block).await.unwrap_or_default(),
+    }
+}
+
 async fn remembered(block: &str) -> Option<String> {
     passphrases::load(&uuid_of(block).await.ok()?).await
 }
@@ -72,6 +81,15 @@ pub async fn unlock(
             Ok(Outcome::Done(true))
         }
         Outcome::WrongKey(message) => Ok(Outcome::WrongKey(message)),
+    }
+}
+
+/// Unlocks a partition with what [`passphrase_for`] returned, and returns what it holds.
+pub async fn open(block: &str, passphrase: &str) -> Result<Option<String>, String> {
+    let typed = (!passphrase.is_empty()).then_some(passphrase);
+    match unlock(block, typed, false).await? {
+        Outcome::Done(_) => drives::opened(block).await,
+        Outcome::WrongKey(message) => Err(message),
     }
 }
 

@@ -18,6 +18,8 @@ interface FormProps {
   told?: boolean;
   /** What has to be filled in last, next to the actions. */
   last?: Child;
+  /** Stops what’s being done, while it can be. */
+  stop?: Accessor<(() => void) | null>;
   /** Something else to do instead. */
   aside?: Child;
   submit: () => void;
@@ -27,7 +29,7 @@ interface FormProps {
 
 /** Does one thing, and stays open until that’s done. */
 export function Form(props: FormProps) {
-  const { title, size, action, destructive, job, ready = () => true, exists = () => true, over, told, last, aside } = props;
+  const { title, size, action, destructive, job, ready = () => true, exists = () => true, over, told, last, stop, aside } = props;
   const { working, problem } = job;
   const leave = () => !working() && props.close();
   createEffect(() => {
@@ -50,7 +52,11 @@ export function Form(props: FormProps) {
         ) : (
           <>
             {aside}
-            <Button label={t("disks-cancel")} disabled={working} onClick={leave} />
+            {working() && stop?.() ? (
+              <Button label={t("disks-stop")} onClick={stop()!} />
+            ) : (
+              <Button label={t("disks-cancel")} disabled={working} onClick={leave} />
+            )}
             <Button
               primary
               destructive={destructive}

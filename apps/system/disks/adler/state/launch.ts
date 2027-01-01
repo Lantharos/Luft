@@ -4,9 +4,10 @@ import { openFinishMove } from "../dialogs/editor/finishMove.tsx";
 import { openWriteImage } from "../dialogs/images/write.tsx";
 import { openGive } from "../dialogs/systems/give.tsx";
 import { openRemove } from "../dialogs/systems/remove.tsx";
+import { interrupted } from "../editor/start.ts";
 import { close, openFolder } from "../space/state.ts";
 import { drives, loaded, openDrive, openPart, systems } from "./drives.ts";
-import type { InterruptedMove, Launch } from "./types.ts";
+import type { Launch } from "./types.ts";
 import { working } from "./work.ts";
 
 /** The largest free space Luft could take, right after it if there’s any. */
@@ -23,7 +24,6 @@ const locate = ({ drive, block }: NonNullable<Launch["target"]>) =>
   block ? openPart(drive, block) : openDrive(drive);
 
 const launched = feed<Launch>("disks.launch");
-const interrupted = feed<InterruptedMove[]>("disks.interrupted");
 
 /** Shows what Disks was opened for, and what was left unfinished. */
 export function followLaunch() {

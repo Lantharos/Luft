@@ -48,7 +48,12 @@ async fn signed_in(reason: &str) -> Option<u32> {
             SESSION_PATH,
             Some(SESSION),
             "Inhibit",
-            &(APP, NO_WINDOW, reason, LOG_OUT | SUSPEND),
+            &(
+                APP,
+                NO_WINDOW,
+                reason,
+                LOG_OUT | SUSPEND | dbus::power::MOUNTING,
+            ),
         )
         .await
         .ok()?
@@ -58,6 +63,7 @@ async fn signed_in(reason: &str) -> Option<u32> {
 }
 
 impl Hold {
+    /// Keeps the computer on, someone signed in, and new partitions from being mounted.
     pub async fn take(reason: &str) -> Self {
         Self {
             _awake: awake(reason).await,

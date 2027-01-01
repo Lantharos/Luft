@@ -5,11 +5,12 @@ use specta::Type;
 
 use super::luft::grow;
 use super::{Kind, Role, System, find};
+use crate::L10N;
+use crate::partitions::{self, Place};
 use crate::udisks::room::Reach;
 use crate::udisks::snapshot::{self, Drive};
 use crate::udisks::volumes::Segment;
 use crate::udisks::{self, PARTITION};
-use crate::{L10N, partitions};
 
 const WORTH_OFFERING: u64 = 1 << 30;
 const WINDOWS_CHECKS_FIRST: &str = "scheduled for check";
@@ -153,11 +154,16 @@ pub async fn remove(id: &str, step: impl Fn(Step)) -> Result<Removed, String> {
     }
     let mut parts = system.parts.clone();
     parts.sort_by_key(|part| part.role == Role::System);
-    for part in &parts {
+    let objects = udisks::objects().await?;
+    let places = parts
+        .iter()
+        .map(|part| Place::of(&objects, &part.block))
+        .collect::<Result<Vec<_>, _>>()?;
+    for (part, place) in parts.iter().zip(places) {
         step(Step::Partition {
             block: part.block.clone(),
         });
-        partitions::delete(&part.block).await?;
+        partitions::delete(&place.block().await?).await?;
     }
     let mut removed = Removed {
         grown: 0,

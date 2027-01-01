@@ -18,6 +18,10 @@ asks:
   - { ask: exfat, to: formatting-and-partitioning }
   - { ask: resize partition, to: formatting-and-partitioning }
   - { ask: create partition, to: formatting-and-partitioning }
+  - { ask: clone partition, to: copying-a-partition }
+  - { ask: copy partition to another drive, to: copying-a-partition }
+  - { ask: check disk for errors, to: what-it-does }
+  - { ask: fsck, to: what-it-does }
   - { ask: disk full, to: freeing-up-space }
   - { ask: free up space, to: freeing-up-space }
   - { ask: what's taking up space, to: freeing-up-space }
@@ -35,8 +39,9 @@ Disks shows the drives in your computer and the ones you plug in. Each drive is 
 
 ## What it does
 
-- **Mount and unmount**, rename, open in [Rover](/apps/rover/), and choose whether a partition mounts at startup, at a folder you pick in `/mnt` or `/media`, such as `/mnt/data`. Data drives inside the computer [open on their own](/apps/rover/#drives) when you sign in.
+- **Mount and unmount**, rename, open in [Rover](/apps/rover/), and choose under **Details** whether a partition mounts at startup, at a folder you pick in `/mnt` or `/media`, such as `/mnt/data`. Data drives inside the computer [open on their own](/apps/rover/#drives) when you sign in.
 - **Encryption**: unlock, lock, change the passphrase, and turn encryption on in place without losing data, with a recovery key. Encrypting runs in the background and can be paused. See [Security](/system/security/#encrypting-other-drives).
+- **Check for errors** under **Details**, and repair what it finds. Btrfs can only be checked.
 - **Health** and self-tests for SATA and NVMe drives, under **Healthy** next to the drive.
 - **Disk images**: save a drive or partition as an image, write one back, and make a bootable USB stick from an `.iso` file. Opening an `.iso` in Rover offers this.
 - **Safely remove** USB drives.
@@ -44,12 +49,22 @@ Disks shows the drives in your computer and the ones you plug in. Each drive is 
 
 ## Formatting and partitioning
 
-- **Format by purpose**: *All computers* (exFAT), *Linux only* (ext4), or *Other* for Btrfs, NTFS and FAT32. Optionally encrypt it with a passphrase, or overwrite old data.
-- **Edit partitions** with the pencil at the top: create, delete, grow, shrink and move them. Drag a partition's ends to resize it, or use the ruler to type exact sizes. Changes collect as a plan you can undo, and apply in one step.
+- **Format by purpose**: *All computers* (exFAT), *Linux only* (ext4), or *Other* for Btrfs, NTFS, FAT32, XFS, F2FS and swap. Optionally encrypt it with a passphrase, or overwrite old data. A whole drive can also be set up **For older computers**, from before 2012.
+- **Edit partitions** with the pencil at the top: create, delete, grow, shrink and move them. Drag a partition to move it or its ends to resize it, or type the size. The ruler takes exact positions. Changes collect as a plan you can undo, and apply in one step.
 
-Anything that erases data asks first, and erasing a whole drive built into the computer asks you to type the drive's name. You can look at the drive Luft runs from, but the partitions it uses can't be changed. **Luft encrypted storage**, right after Luft, holds everyone's files. Luft stays where it is and only grows at its end. Formatting a USB drive or memory card asks for no password, or once for ext4. A drive built into the computer asks for an administrator's password once, and once more when it was set to mount at startup.
+An encrypted partition is resized together with what's on it. Unlock it first, and Disks asks for its passphrase when you apply unless it's saved in your keyring. XFS can grow but not shrink.
+
+On older drives, some partitions sit inside an *extended* one. They move and resize like any other. The ones after it close for a moment while it moves, so close what you have open from them.
+
+Anything that erases data asks first, and erasing a whole drive built into the computer asks you to type the drive's name. You can look at the drive Luft runs from, but the partitions it uses can't be changed. **Luft encrypted storage**, right after Luft, holds everyone's files. Luft stays where it is and only grows at its end. Formatting a USB drive or memory card asks for no password, or once for ext4. A drive built into the computer asks for an administrator's password once for everything in a plan, and once more when a partition was set to mount at startup.
 
 While Disks is formatting, moving partitions or copying a disk image, the computer doesn't go to sleep, turning it off asks first, and Disks stays open until it's done. Moving a partition keeps track of how far it got: if the power goes out or the drive is unplugged partway, Disks offers to finish the move the next time it opens with that drive connected. Until then the partition can't be opened and the drive can't be changed, but nothing on it is lost.
+
+## Copying a partition
+
+Select a partition and press **Ctrl+C**, or choose **Copy** in its **…** menu. Then select free space on any drive and choose **Paste**, or press **Ctrl+V**. The copy joins the plan like any other change, so you can give it another name or make it larger before you apply.
+
+Everything on the partition comes along, and the original stays as it is. It's closed while it's being copied and opens again afterwards. You can stop a copy partway, which leaves nothing behind. Only the space that's in use is copied from ext4, exFAT and FAT32, so those go quickest. An encrypted partition can't be copied.
 
 ## Freeing up space
 

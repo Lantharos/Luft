@@ -1,14 +1,15 @@
 import { createMemo, createSignal, For, textScale, untrack } from "@lantharos/adler";
-import { bytes, colors, createTooltip, enter, Icon, Meter, t } from "@luft/kontur";
+import { bytes, colors, createContextMenu, createTooltip, enter, Icon, Meter, t } from "@luft/kontur";
 import { place } from "../editor/edits.ts";
-import { limits } from "../editor/limits.ts";
-import { draft, setDraft } from "../editor/plan.ts";
-import { editing, openSegment } from "../state/drives.ts";
+import { limits, limitsOf, type Limits } from "../editor/limits.ts";
+import { draft, layout, setDraft } from "../editor/plan.ts";
+import { drive, editing, openSegment, volumeOf } from "../state/drives.ts";
 import { Attached, under } from "./attached.tsx";
 import { Edit } from "./edit.tsx";
 import { fit, type Placed } from "./fit.ts";
 import { moved, type Grip } from "./grips.ts";
 import { Look } from "./look.tsx";
+import { volumeMenu } from "./menus.ts";
 import { current, pieces, type Piece } from "./pieces.ts";
 import { picked } from "./tint.ts";
 
@@ -20,14 +21,14 @@ export const NAMED = 76;
 const FIELDS = 372;
 const nowhere: Placed = { left: 0, width: 0 };
 
-/** Moves an end of the picked partition, or all of it, and adds that to the plan on letting go. */
-function dragging(grip: Grip, scale: () => number) {
-  let held: { part: NonNullable<Piece["part"]>; scale: number; limits: NonNullable<ReturnType<typeof limits>> } | null = null;
+/** Moves an end of a partition, or all of it, and adds that to the plan on letting go. */
+function dragging(grip: Grip, scale: () => number, over: () => Piece | null | undefined) {
+  let held: { part: NonNullable<Piece["part"]>; scale: number; limits: Limits } | null = null;
   return {
     start: () => {
-      const part = untrack(current)?.part;
-      const within = untrack(limits);
-      held = part && within ? { part, limits: within, scale: untrack(scale) } : null;
+      const part = untrack(editing) ? untrack(over)?.part : null;
+      held = part ? { part, limits: limitsOf(untrack(layout)!, part), scale: untrack(scale) } : null;
+      if (part) openSegment(part.key);
     },
     move: (x: number) => {
       if (held?.scale) setDraft({ key: held.part.key, ...moved(grip, held.part, held.limits, x / held.scale) });
@@ -48,6 +49,10 @@ function Stretch({ piece, at, scale }: { piece: () => Piece; at: () => Placed; s
     t("disks-segment.tooltip", { name: piece().name ?? t("disks-free-space"), size: bytes(piece().size) });
   const named = createMemo(() => at().width >= NAMED);
   const { hover, tooltip } = createTooltip(untrack(label));
+  const { onMenu, menu } = createContextMenu(() => {
+    const volume = !editing() && volumeOf(piece().key);
+    return volume ? volumeMenu(drive()!, volume) : [];
+  });
   return (
     <view
       class="absolute top-0 rounded-row"
@@ -61,7 +66,12 @@ function Stretch({ piece, at, scale }: { piece: () => Piece; at: () => Placed; s
       accessibility={() => ({ role: "radio", label: label(), checked: selected() })}
       onHover={(over) => hover(over && !untrack(named))}
       onClick={() => openSegment(piece().key)}
-      onDrag={editing() ? dragging("move", scale) : undefined}
+      onMenu={(x, y) => {
+        hover(false);
+        openSegment(untrack(piece).key);
+        onMenu(x, y);
+      }}
+      onDrag={dragging("move", scale, piece)}
     >
       {() =>
         named() && (
@@ -86,6 +96,7 @@ function Stretch({ piece, at, scale }: { piece: () => Piece; at: () => Placed; s
         )
       }
       {tooltip}
+      {menu}
     </view>
   );
 }
@@ -97,7 +108,7 @@ function Handle({ x, grip, scale }: { x: () => number; grip: Grip; scale: () => 
       style={() => ({ x: x() - 11, width: 22, height: HEIGHT })}
       focusable={false}
       onClick={() => {}}
-      onDrag={dragging(grip, scale)}
+      onDrag={dragging(grip, scale, current)}
     >
       <view class="w-[7px] h-11 rounded-full bg-accent" />
     </view>

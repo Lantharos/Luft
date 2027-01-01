@@ -1,3 +1,5 @@
+use std::slice;
+
 use luft_i18n::t;
 use serde::Deserialize;
 
@@ -5,7 +7,7 @@ use super::{Answer, answer};
 use crate::Disks;
 use crate::actions::formatting::{self, Format};
 use crate::actions::guard::Guard;
-use crate::actions::{drive, hold};
+use crate::actions::{drive, hold, permission};
 use crate::l10n::L10N;
 use crate::udisks::watch;
 
@@ -16,7 +18,7 @@ pub enum Request {
     Format {
         block: String,
         size: u64,
-        removable: bool,
+        older: bool,
         format: Format,
     },
     Remove {
@@ -38,13 +40,14 @@ pub async fn carry_out(disks: &Disks, request: Request) -> Answer {
         Request::Format {
             block,
             size,
-            removable,
+            older,
             format,
         } => {
             Guard::spare(&block).await?;
+            let _leave = permission::ask_over(slice::from_ref(&block)).await?;
             hold::during(
                 &t!(L10N, "disks-hold-formatting"),
-                formatting::format_drive(&block, size, removable, &format),
+                formatting::format_drive(&block, size, older, &format),
             )
             .await?;
         }

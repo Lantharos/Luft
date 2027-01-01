@@ -17,10 +17,22 @@ pub enum Filesystem {
     Exfat,
     Ntfs,
     Vfat,
+    Xfs,
+    F2fs,
+    Swap,
 }
 
 impl Filesystem {
-    const ALL: [Self; 5] = [Self::Ext4, Self::Btrfs, Self::Exfat, Self::Ntfs, Self::Vfat];
+    const ALL: [Self; 8] = [
+        Self::Ext4,
+        Self::Btrfs,
+        Self::Exfat,
+        Self::Ntfs,
+        Self::Vfat,
+        Self::Xfs,
+        Self::F2fs,
+        Self::Swap,
+    ];
 
     fn as_str(self) -> &'static str {
         match self {
@@ -29,11 +41,14 @@ impl Filesystem {
             Self::Exfat => "exfat",
             Self::Ntfs => "ntfs",
             Self::Vfat => "vfat",
+            Self::Xfs => "xfs",
+            Self::F2fs => "f2fs",
+            Self::Swap => "swap",
         }
     }
 
     fn owned(self) -> bool {
-        matches!(self, Self::Ext4 | Self::Btrfs)
+        matches!(self, Self::Ext4 | Self::Btrfs | Self::Xfs | Self::F2fs)
     }
 }
 
@@ -151,12 +166,12 @@ pub async fn format_volume(block: &str, format: &Format) -> Result<(), String> {
 pub async fn format_drive(
     block: &str,
     size: u64,
-    removable: bool,
+    older: bool,
     format: &Format,
 ) -> Result<(), String> {
     let objects = udisks::objects().await?;
     mounting::release_all(&objects, block).await?;
-    let table = if removable && size < LARGE_TABLE {
+    let table = if older && size < LARGE_TABLE {
         "dos"
     } else {
         "gpt"

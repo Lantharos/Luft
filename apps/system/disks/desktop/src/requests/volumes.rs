@@ -1,12 +1,15 @@
+use std::slice;
+
 use gio::prelude::*;
-use luft_disks::{mounting, partitions};
+use luft_disks::{mounting, partitions, resize};
 use luft_i18n::t;
 use serde::Deserialize;
 
 use super::{Answer, answer};
+use crate::actions::checking;
 use crate::actions::formatting::{self, Format};
 use crate::actions::guard::Guard;
-use crate::actions::hold;
+use crate::actions::{hold, permission};
 use crate::l10n::L10N;
 
 #[derive(Deserialize)]
@@ -35,6 +38,12 @@ pub enum Request {
         directory: Option<String>,
         read_only: bool,
     },
+    Check {
+        block: String,
+    },
+    Repair {
+        block: String,
+    },
     Format {
         block: String,
         format: Format,
@@ -60,8 +69,15 @@ pub async fn carry_out(request: Request) -> Answer {
             directory,
             read_only,
         } => mounting::set_startup(&block, directory.as_deref(), read_only).await?,
+        Request::Check { block } => {
+            return answer(checking::offline(&block, checking::check(&block)).await?);
+        }
+        Request::Repair { block } => {
+            checking::offline(&block, resize::repair(&block)).await?;
+        }
         Request::Format { block, format } => {
             Guard::spare(&block).await?;
+            let _leave = permission::ask_over(slice::from_ref(&block)).await?;
             hold::during(
                 &t!(L10N, "disks-hold-formatting"),
                 formatting::format_volume(&block, &format),

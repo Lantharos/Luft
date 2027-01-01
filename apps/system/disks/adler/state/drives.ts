@@ -1,5 +1,6 @@
 import { batch, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import { inner, segmentKey } from "../format.ts";
+import { held } from "./held.ts";
 import { keep } from "./keep.ts";
 import { isLuftStorage } from "./partitionTypes.ts";
 import type { Drive, OtherSystem, Protection, Segment, Support, Volume } from "./types.ts";
@@ -44,16 +45,23 @@ const here = <T,>(kept: On<T> | null) => (kept && kept.drive === drive()?.id ? k
 
 const [picked, pick] = createSignal<On<string> | null>(null);
 
+/** What’s most likely wanted from a drive, which is its free space while something’s waiting to be pasted. */
+function likeliest(segments: Segment[]) {
+  const size = held()?.size;
+  const room = size === undefined ? [] : segments.filter((part) => part.kind === "free" && part.size >= size);
+  return largest(room.length ? room : segments);
+}
+
 function largest(segments: Segment[]) {
   const volumes = segments.filter(({ kind }) => kind === "volume");
   return (volumes.length ? volumes : segments).reduce((most, part) => (part.size > most.size ? part : most));
 }
 
-/** The part of the drive that’s looked at, by its key. It starts on the largest. */
+/** The part of the drive that’s looked at, by its key. */
 export const segment = createMemo(() => {
   const key = here(picked());
   const segments = drive()?.segments;
-  return key ?? (segments?.length ? segmentKey(largest(segments)) : null);
+  return key ?? (segments?.length ? segmentKey(likeliest(segments)) : null);
 });
 
 export const openDrive = choose;

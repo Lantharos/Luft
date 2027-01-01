@@ -41,8 +41,9 @@ disks-editor-settings-name-none = None
 ## Partition editor: why a partition can or can't change
 
 disks-editor-note-system-fixed = The running system uses this partition, so it can’t be changed while it runs.
-disks-editor-note-logical = It sits inside an extended partition, so it stays where it is.
-disks-editor-note-encrypted = Encrypted partitions keep their size. Moving one keeps it encrypted.
+disks-editor-note-before-system = It comes before a partition the system is using, so it stays where it is.
+disks-editor-note-locked = Unlock it to change its size.
+disks-editor-note-converting = It can change once its encryption is done.
 disks-editor-note-mount = Mount it to see how far it can shrink.
 disks-editor-note-unknown-contents = Disks can’t resize what’s on it, only move it.
 disks-editor-note-unmounts = It’s unmounted while it changes, if it has to be.
@@ -69,6 +70,9 @@ disks-plan-create = Create a { $size } { $filesystem } partition
 disks-plan-create-named = Create a { $size } { $filesystem } partition named “{ $name }”
 disks-plan-create-empty = Create a { $size } partition without a file system
 disks-plan-create-empty-named = Create a { $size } partition without a file system named “{ $name }”
+# $drive is the drive the partition is copied from.
+disks-plan-copy = Copy “{ $name }” from { $drive }
+disks-plan-copy-here = Copy “{ $name }”
 disks-plan-delete = Delete “{ $name }” ({ $size })
 disks-plan-format = Format “{ $name }” as { $filesystem }
 disks-plan-format-named = Format “{ $name }” as { $filesystem } named “{ $label }”
@@ -95,6 +99,8 @@ disks-apply-changes = { $count ->
    *[other] Apply { $count } changes?
 }
 disks-apply-final-moves = Keep the computer on and the drive connected until it’s done. This can’t be undone.
+disks-apply-final-copies = Don’t disconnect anything until it’s done.
+disks-apply-passphrase = Passphrase of “{ $name }”
 disks-apply-final = This can’t be undone.
 disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t be undone.
 

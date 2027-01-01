@@ -1,3 +1,5 @@
+pub mod encrypted;
+
 use luft_dbus::objects::Objects;
 use luft_i18n::t;
 
@@ -9,6 +11,20 @@ const OFFLINE_GROW: u64 = 4;
 const ONLINE_SHRINK: u64 = 8;
 const ONLINE_GROW: u64 = 16;
 const CHECKED_FIRST: &[&str] = &["ext2", "ext3", "ext4"];
+
+/// Whether a filesystem is only changed offline once it's been checked.
+pub fn checked_first(filesystem: &str) -> bool {
+    CHECKED_FIRST.contains(&filesystem)
+}
+
+/// Checks a filesystem that isn't mounted, and mends what's wrong with it.
+pub async fn repair(block: &str) -> Result<(), String> {
+    if udisks::call(block, FILESYSTEM, "Repair", &(no_options(),)).await? {
+        Ok(())
+    } else {
+        Err(t!(L10N, "luft-disks-resize-unrepaired"))
+    }
+}
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
@@ -77,31 +93,28 @@ impl Contents {
     async fn prepare(&self, block: &str, mode: Mode) -> Result<(), String> {
         let offline = mode == Mode::Unmounted || (mode == Mode::InPlace && !self.mounted);
         match &self.filesystem {
-            Some(kind) if offline && CHECKED_FIRST.contains(&kind.as_str()) => {
-                let repaired: bool =
-                    udisks::call(block, FILESYSTEM, "Repair", &(no_options(),)).await?;
-                if repaired {
-                    Ok(())
-                } else {
-                    Err(t!(L10N, "luft-disks-resize-unrepaired"))
-                }
-            }
+            Some(kind) if offline && checked_first(kind) => repair(block).await,
             _ => Ok(()),
         }
     }
 }
 
-pub async fn resize(block: &str, size: u64, may_unmount: bool) -> Result<(), String> {
-    let objects = udisks::objects().await?;
-    let current = objects
+fn partition_size(objects: &Objects, block: &str) -> Result<u64, String> {
+    objects
         .get(block, PARTITION)
         .and_then(|partition| partition.get::<u64>("Size"))
-        .ok_or_else(|| t!(L10N, "luft-disks-partition-gone"))?;
-    if size == current {
-        return Ok(());
-    }
-    let growing = size > current;
-    let contents = Contents::read(&objects, block);
+        .ok_or_else(|| t!(L10N, "luft-disks-partition-gone"))
+}
+
+/// Does `work` with what `block` holds mounted or not, whichever resizing it takes.
+async fn prepared(
+    objects: &Objects,
+    block: &str,
+    growing: bool,
+    may_unmount: bool,
+    work: impl Future<Output = Result<(), String>>,
+) -> Result<(), String> {
+    let contents = Contents::read(objects, block);
     let mode = contents.mode(growing).await?;
     if mode == Mode::Unmounted && !may_unmount {
         return Err(t!(L10N, "luft-disks-resize-in-use"));
@@ -113,8 +126,8 @@ pub async fn resize(block: &str, size: u64, may_unmount: bool) -> Result<(), Str
         }
         Mode::InPlace => {}
     }
-    let resized = match contents.prepare(block, mode).await {
-        Ok(()) => resize_in_order(block, size, growing, contents.filesystem.is_some()).await,
+    let done = match contents.prepare(block, mode).await {
+        Ok(()) => work.await,
         Err(error) => Err(error),
     };
     let restored = match mode {
@@ -122,7 +135,19 @@ pub async fn resize(block: &str, size: u64, may_unmount: bool) -> Result<(), Str
         Mode::Mounted => mounting::unmount(block).await,
         Mode::InPlace => Ok(()),
     };
-    resized.and(restored)
+    done.and(restored)
+}
+
+pub async fn resize(block: &str, size: u64, may_unmount: bool) -> Result<(), String> {
+    let objects = udisks::objects().await?;
+    let current = partition_size(&objects, block)?;
+    if size == current {
+        return Ok(());
+    }
+    let growing = size > current;
+    let has_filesystem = objects.get(block, FILESYSTEM).is_some();
+    let work = resize_in_order(block, size, growing, has_filesystem);
+    prepared(&objects, block, growing, may_unmount, work).await
 }
 
 async fn resize_in_order(

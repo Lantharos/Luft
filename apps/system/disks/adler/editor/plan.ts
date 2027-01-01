@@ -25,6 +25,15 @@ export const layout = createMemo(() => {
 });
 export const described = createMemo(() => (base() ? describePlan(base()!, steps()) : []));
 
+/** The encrypted partitions that are given another size with what’s on them. */
+export const resealed = createMemo(() =>
+  (base()?.parts ?? []).filter(({ key, size, encrypted }) => {
+    const own = steps().filter((step) => step.key === key);
+    const kept = own.slice(0, own.findIndex(({ kind }) => kind === "format") + 1 || undefined);
+    return encrypted && kept.some((step) => step.kind === "place" && step.size !== size);
+  }),
+);
+
 /** Keeps the map on the plan, and returns what lets it follow the drive again. */
 export function freeze() {
   setFrozen(untrack(planned));

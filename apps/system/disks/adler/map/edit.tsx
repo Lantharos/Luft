@@ -2,6 +2,7 @@ import { createMemo, type Child } from "@lantharos/adler";
 import { Button, bytes, colors, createTooltip, Icon, IconButton, Select, t } from "@luft/kontur";
 import { openExact } from "../dialogs/editor/exact.tsx";
 import { openSettings } from "../dialogs/editor/settings.tsx";
+import { tooBig } from "../editor/clipboard.ts";
 import { Committed } from "../editor/committed.tsx";
 import { create, format, place, remove, rename, usual } from "../editor/edits.ts";
 import { limits } from "../editor/limits.ts";
@@ -12,6 +13,7 @@ import { filesystemLabel, FILESYSTEMS, tooLong } from "../format.ts";
 import { available, drive } from "../state/drives.ts";
 import { notify } from "../state/work.ts";
 import { Bar } from "./bar.tsx";
+import { Paste, pasteable } from "./paste.tsx";
 import { current } from "./pieces.ts";
 
 const KEEP = "keep";
@@ -93,6 +95,7 @@ function Contents() {
 
 function Fields() {
   const named = createMemo(() => !part().locked && !!part().filesystem && part().usage === "filesystem");
+  const copy = createMemo(() => !!part().source);
   const commit = (typed: string) => {
     const label = typed.trim();
     const problem = tooLong(label, part().filesystem);
@@ -114,9 +117,13 @@ function Fields() {
           <IconButton icon="trash-2" label={t("disks-editor-delete")} onClick={() => remove(part())} />
         </view>
       </Line>
-      <Line label={t("disks-editor-format")}>
-        <Contents />
-      </Line>
+      {() =>
+        !copy() && (
+          <Line label={t("disks-editor-format")}>
+            <Contents />
+          </Line>
+        )
+      }
       {() =>
         named() && (
           <Line label={t("disks-editor-name")}>
@@ -142,8 +149,9 @@ export function Edit({ named }: { named: boolean }) {
   const full = creatable(layout()!, piece);
   if (full) return <view class="px-3.5 pt-2.5 pb-3.5 text-body">{full}</view>;
   return (
-    <Bar text={named ? undefined : t("disks-free", { size: bytes(piece.size) })}>
-      <Button primary label={t("disks-new-partition")} onClick={() => create(piece, usual(drive()!))} />
+    <Bar text={tooBig(piece) ?? (named ? undefined : t("disks-free", { size: bytes(piece.size) }))}>
+      <Paste room={piece} />
+      <Button primary={!pasteable(piece)} label={t("disks-new-partition")} onClick={() => create(piece, usual(drive()!))} />
     </Bar>
   );
 }

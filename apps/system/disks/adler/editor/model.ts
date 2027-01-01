@@ -1,8 +1,11 @@
 import { t } from "@luft/kontur";
+import type { Copied } from "../state/copied.ts";
+import { encryptionOf } from "../state/drives.ts";
 import type { Drive, PartitionTable, Volume } from "../state/types.ts";
 import { inner, volumeName } from "../format.ts";
 
 export const MiB = 1024 ** 2;
+export const LOGICAL_HEADER = MiB;
 const GPT_ENTRIES = 128;
 const DOS_PRIMARIES = 4;
 const DOS_LIMIT = 2 * 1024 ** 4;
@@ -23,9 +26,13 @@ export interface Part {
 	mounted: boolean;
 	encrypted: boolean;
 	locked: boolean;
+	/** Whether it’s being encrypted or decrypted. */
+	converting: boolean;
 	system: boolean;
 	logical: boolean;
 	replaced: boolean;
+	/** What it’s a copy of, until that’s been made. */
+	source: Copied | null;
 	title: string;
 }
 
@@ -43,7 +50,7 @@ export interface Layout {
 }
 
 export type Step =
-	| { kind: 'create'; key: string; offset: number; size: number; filesystem: string; label: string; type: string; name: string; flags: number[] }
+	| { kind: 'create'; key: string; offset: number; size: number; filesystem: string; label: string; type: string; name: string; flags: number[]; source?: Copied }
 	| { kind: 'delete'; key: string }
 	| { kind: 'place'; key: string; offset: number; size: number }
 	| { kind: 'format'; key: string; filesystem: string; label: string }
@@ -71,9 +78,11 @@ function part(volume: Volume): Part {
 		mounted: contents.mountPoints.length > 0,
 		encrypted: Boolean(volume.encryption),
 		locked: Boolean(volume.encryption && !volume.encryption.cleartext),
+		converting: !['on', 'off'].includes(encryptionOf(volume)?.state ?? 'on'),
 		system: volume.system || Boolean(volume.encryption?.cleartext?.system),
 		logical: volume.logical,
 		replaced: false,
+		source: null,
 		title: volumeName(volume)
 	};
 }
@@ -90,6 +99,8 @@ export function layoutOf(drive: Drive): Layout | null {
 	};
 }
 
+const usageOf = (filesystem: string) => (filesystem === 'swap' ? 'other' : filesystem && 'filesystem');
+
 const sorted = (parts: Part[]) => [...parts].sort((a, b) => a.offset - b.offset);
 
 function updated(layout: Layout, key: string, change: (part: Part) => Part): Layout {
@@ -99,6 +110,7 @@ function updated(layout: Layout, key: string, change: (part: Part) => Part): Lay
 export function apply(layout: Layout, step: Step): Layout {
 	switch (step.kind) {
 		case 'create': {
+			const source = step.source ?? null;
 			const created: Part = {
 				key: step.key,
 				pending: true,
@@ -110,15 +122,17 @@ export function apply(layout: Layout, step: Step): Layout {
 				flags: step.flags,
 				label: step.label,
 				filesystem: step.filesystem,
-				usage: step.filesystem ? 'filesystem' : '',
-				used: step.filesystem ? 0 : null,
+				usage: source?.usage ?? usageOf(step.filesystem),
+				used: source ? source.used : usageOf(step.filesystem) === 'filesystem' ? 0 : null,
 				mounted: false,
 				encrypted: false,
 				locked: false,
+				converting: false,
 				system: false,
 				logical: inside(layout.extended, step),
-				replaced: true,
-				title: step.label || step.name || t('disks-editor-new-partition')
+				replaced: !source,
+				source,
+				title: step.label || step.name || source?.title || t('disks-editor-new-partition')
 			};
 			return { ...layout, parts: sorted([...layout.parts, created]) };
 		}
@@ -131,11 +145,12 @@ export function apply(layout: Layout, step: Step): Layout {
 				...target,
 				filesystem: step.filesystem,
 				label: step.label,
-				usage: 'filesystem',
-				used: 0,
+				usage: usageOf(step.filesystem),
+				used: usageOf(step.filesystem) === 'filesystem' ? 0 : null,
 				mounted: false,
 				encrypted: false,
 				locked: false,
+				converting: false,
 				replaced: true,
 				title: step.label || target.name || target.title
 			}));
@@ -160,7 +175,14 @@ function split(gap: Span, fences: number[]): Span[] {
 	return cuts.slice(1).map((stop, index) => ({ offset: cuts[index], size: stop - cuts[index] }));
 }
 
+/** Free space inside an extended partition, without what it keeps in front of each one in it. */
+function within(extended: Span, gap: Span): Span {
+	const stop = end(gap) < end(extended) ? end(gap) - LOGICAL_HEADER : end(gap);
+	return { offset: gap.offset + LOGICAL_HEADER, size: stop - gap.offset - LOGICAL_HEADER };
+}
+
 export function gaps(layout: Layout): Span[] {
+	const { extended } = layout;
 	const raw: Span[] = [];
 	let cursor = layout.start;
 	for (const candidate of layout.parts) {
@@ -168,9 +190,10 @@ export function gaps(layout: Layout): Span[] {
 		cursor = Math.max(cursor, end(candidate));
 	}
 	if (layout.end > cursor) raw.push({ offset: cursor, size: layout.end - cursor });
-	const fences = layout.extended ? [layout.extended.offset, end(layout.extended)] : [];
+	const fences = extended ? [extended.offset, end(extended)] : [];
 	return raw
 		.flatMap((gap) => split(gap, fences))
+		.map((gap) => (inside(extended, gap) ? within(extended!, gap) : gap))
 		.map((gap) => ({ offset: alignUp(gap.offset), size: alignDown(end(gap)) - alignUp(gap.offset) }))
 		.filter((gap) => gap.size >= MiB);
 }

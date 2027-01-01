@@ -9,9 +9,11 @@ import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 import { createTypedName } from "../ask/typedName.tsx";
 import { createPassphrase } from "../encryption/newPassphrase.tsx";
-import { Purpose } from "./purpose.tsx";
+import { Purpose, type Use } from "./purpose.tsx";
 
-const ENCRYPTABLE: Filesystem[] = ["ext4", "btrfs"];
+const ENCRYPTABLE: Filesystem[] = ["ext4", "btrfs", "xfs", "f2fs"];
+/** What an old partition table can’t reach past. */
+const LARGE = 2 * 1024 ** 4;
 
 interface FormatProps {
   drive: Drive;
@@ -19,13 +21,15 @@ interface FormatProps {
   volume?: Volume;
 }
 
-const erase = (format: Format, { drive, volume }: FormatProps) =>
+const erase = (format: Format, older: boolean, { drive, volume }: FormatProps) =>
   volume
     ? ask("volumes", "format", { block: volume.block, format })
-    : ask("drives", "format", { block: drive.block, size: drive.size, removable: drive.removable, format });
+    : ask("drives", "format", { block: drive.block, size: drive.size, older, format });
 
 function FormatDialog({ drive, volume, close }: FormatProps & { close: () => void }) {
   const [filesystem, choose] = createSignal<Filesystem>(drive.removable ? "exfat" : "ext4");
+  const [use, setUse] = createSignal<Use>(drive.removable ? "everywhere" : "linux");
+  const [older, setOlder] = createSignal(false);
   const [name, setName] = createSignal(volume ? inner(volume).label : "");
   const [encrypt, setEncrypt] = createSignal(false);
   const [overwrite, setOverwrite] = createSignal(false);
@@ -49,7 +53,7 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
       remember: encrypted() && remember(),
       erase: overwrite(),
     };
-    void job.attempt(() => erase(format, { drive, volume }).then(close));
+    void job.attempt(() => erase(format, drive.removable || older(), { drive, volume }).then(close));
   };
   const typed = createTypedName(!volume && builtIn(drive) ? drive.name : undefined, submit);
   return (
@@ -79,7 +83,7 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
           onSubmit={submit}
         />
       </Labelled>
-      <Purpose current={filesystem} choose={choose} />
+      <Purpose current={filesystem} {...{ choose, use, setUse }} />
       {() => (
         <Tiles fill>
           {encryptable() && (
@@ -98,6 +102,15 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
             checked={overwrite}
             onChange={setOverwrite}
           />
+          {!volume && !drive.removable && drive.size < LARGE && use() === "other" && (
+            <ToggleTile
+              icon="cpu"
+              label={t("disks-format-older")}
+              hint={t("disks-format-older.tooltip")}
+              checked={older}
+              onChange={setOlder}
+            />
+          )}
         </Tiles>
       )}
       {() =>

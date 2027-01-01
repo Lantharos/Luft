@@ -1,7 +1,7 @@
 import { bytes, t, type MenuItem } from "@luft/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
 import { openDriveDetails } from "../dialogs/details/drive.ts";
-import { openVolumeDetails } from "../dialogs/details/volume.ts";
+import { openVolumeDetails } from "../dialogs/details/volume.tsx";
 import { openManage } from "../dialogs/encryption/manage.tsx";
 import { advancing } from "../dialogs/encryption/progress.ts";
 import { openTurnOn } from "../dialogs/encryption/turnOn.tsx";
@@ -10,7 +10,7 @@ import { openSaveImage } from "../dialogs/images/save.tsx";
 import { restoreImage } from "../dialogs/images/write.tsx";
 import { openRemove } from "../dialogs/systems/remove.tsx";
 import { openRename } from "../dialogs/volume/rename.tsx";
-import { openStartup } from "../dialogs/volume/startup.tsx";
+import { copy, copyable } from "../editor/clipboard.ts";
 import { inner, isLocked, isProtected, volumeName } from "../format.ts";
 import { encryptionOf, holdsLuft, isEncrypted, protection, systems, volumesOf } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
@@ -62,7 +62,6 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
     [
       details,
       ...(filesystem ? [item("rename", "pencil", () => openRename(volume))] : []),
-      ...(filesystem && !drive.removable ? [item("startup", "power", () => openStartup(volume))] : []),
       ...encryptionItems(drive, volume),
     ],
     [
@@ -71,9 +70,14 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
     ],
     ...(steady
       ? [
-          imageItems(drive, { block: volume.block, name: volumeName(volume) }),
           [
-            item("format", "eraser", () => openFormat(drive, volume), { destructive: true }),
+            ...(copyable(volume)
+              ? [item("copy", "copy", () => copy(drive, volume), { hint: `${t("disks-key-ctrl")}+C` })]
+              : []),
+            ...imageItems(drive, { block: volume.block, name: volumeName(volume) }),
+          ],
+          [
+            ...(usage ? [item("format", "eraser", () => openFormat(drive, volume), { destructive: true })] : []),
             ...(volume.number === null
               ? []
               : [item("delete", "trash-2", () => erasePartition(drive, volume), { destructive: true })]),

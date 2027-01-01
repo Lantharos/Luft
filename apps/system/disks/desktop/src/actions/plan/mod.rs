@@ -1,11 +1,15 @@
 pub mod moving;
+pub mod underway;
 
+use crate::copying::partition::{self, Copy, Stop};
 use crate::events::Events;
 use crate::l10n::L10N;
-use luft_disks::{partitions, resize};
+use luft_disks::partitions::{self, Place};
+use luft_disks::resize;
 use luft_i18n::t;
 use serde::Deserialize;
 
+use super::encryption;
 use super::formatting::{self, Format};
 use super::guard::Guard;
 use super::mounting;
@@ -28,21 +32,23 @@ pub enum PlanStep {
         filesystem: String,
         label: String,
     },
+    Copy(Copy),
     Delete {
-        block: String,
+        at: Place,
     },
     Place {
-        block: String,
+        at: Place,
         offset: u64,
         size: u64,
+        passphrase: Option<String>,
     },
     Format {
-        block: String,
+        at: Place,
         filesystem: String,
         label: String,
     },
     Change {
-        block: String,
+        at: Place,
         partition_type: Option<String>,
         name: Option<String>,
         flags: Option<Vec<u8>>,
@@ -50,7 +56,7 @@ pub enum PlanStep {
     },
 }
 
-pub async fn run(events: &Events, step: PlanStep) -> Result<Option<String>, String> {
+pub async fn run(events: &Events, stop: &Stop, step: PlanStep) -> Result<Option<u64>, String> {
     match step {
         PlanStep::Create {
             table,
@@ -89,34 +95,42 @@ pub async fn run(events: &Events, step: PlanStep) -> Result<Option<String>, Stri
             if !flags.is_empty() {
                 set_flags(&created, &flags).await?;
             }
-            Ok(Some(created))
+            offset_of(&created).await.map(Some)
         }
-        PlanStep::Delete { block } => {
+        PlanStep::Copy(copy) => {
+            let copied = partition::copy(events, stop, copy).await?;
+            offset_of(&copied).await.map(Some)
+        }
+        PlanStep::Delete { at } => {
+            let block = at.block().await?;
             Guard::volume(&block).await?.changeable()?;
             partitions::delete(&block).await.map(|()| None)
         }
         PlanStep::Place {
-            block,
+            at,
             offset,
             size,
-        } => place(events, &block, offset, size).await,
+            passphrase,
+        } => place(events, &at.block().await?, offset, size, passphrase).await,
         PlanStep::Format {
-            block,
+            at,
             filesystem,
             label,
         } => {
+            let block = at.block().await?;
             Guard::volume(&block).await?.changeable()?;
             formatting::format_volume(&block, &Format::plain(&filesystem, label)?)
                 .await
                 .map(|()| None)
         }
         PlanStep::Change {
-            block,
+            at,
             partition_type,
             name,
             flags,
             label,
         } => {
+            let block = at.block().await?;
             Guard::volume(&block).await?.changeable()?;
             change(&block, partition_type, name, flags, label)
                 .await
@@ -125,33 +139,58 @@ pub async fn run(events: &Events, step: PlanStep) -> Result<Option<String>, Stri
     }
 }
 
+/// Where a partition came to be, which can be a little after where it was asked to.
+async fn offset_of(block: &str) -> Result<u64, String> {
+    Place::of(&udisks::objects().await?, block).map(|place| place.offset)
+}
+
 async fn place(
     events: &Events,
     block: &str,
     offset: u64,
     size: u64,
-) -> Result<Option<String>, String> {
+    passphrase: Option<String>,
+) -> Result<Option<u64>, String> {
     let guard = Guard::volume(block).await?;
     guard.changeable()?;
     guard.fits(offset, size)?;
+    if offset != guard.offset {
+        partitions::can_leave(block).await?;
+    }
+    let passphrase = if guard.encrypted {
+        Some(encryption::passphrase_for(block, passphrase).await)
+    } else {
+        None
+    };
+    if size < guard.size || offset == guard.offset {
+        resize(block, size, passphrase.as_deref()).await?;
+    }
     if offset == guard.offset {
-        guard.resizable()?;
-        resize::resize(block, size, true).await?;
         return Ok(None);
     }
-    guard.movable()?;
-    if size != guard.size {
-        guard.resizable()?;
-    }
     mounting::release(block).await?;
-    if size < guard.size {
-        resize::resize(block, size, true).await?;
-    }
     let moved = moving::shift(events, block, offset, guard.label()).await?;
+    let contents = match &passphrase {
+        Some(passphrase) if guard.unlocked => encryption::open(&moved, passphrase).await,
+        _ => Ok(Some(moved.clone())),
+    };
     if size > guard.size {
-        resize::resize(&moved, size, true).await?;
+        contents.clone()?;
+        resize(&moved, size, passphrase.as_deref()).await?;
     }
-    Ok(Some(moved))
+    if guard.mounted
+        && let Ok(Some(contents)) = contents
+    {
+        mounting::mount_again(&[contents]).await;
+    }
+    offset_of(&moved).await.map(Some)
+}
+
+async fn resize(block: &str, size: u64, passphrase: Option<&str>) -> Result<(), String> {
+    match passphrase {
+        Some(passphrase) => resize::encrypted::resize(block, size, passphrase).await,
+        None => resize::resize(block, size, true).await,
+    }
 }
 
 async fn change(

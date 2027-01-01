@@ -1,7 +1,7 @@
-import { edit, openDrive } from "../state/drives.ts";
 import type { Drive } from "../state/types.ts";
 import { end, gaps, layoutOf, type Part, type Span } from "./model.ts";
 import { newKey, push, select } from "./plan.ts";
+import { startEditing } from "./start.ts";
 
 const sameFlags = (a: number[], b: number[]) => a.length === b.length && a.every((bit) => b.includes(bit));
 
@@ -22,15 +22,13 @@ export const usual = ({ removable }: Drive) => (removable ? "exfat" : "ext4");
 /** Starts editing a drive with a new partition in its free space. */
 export function createAt(drive: Drive, room: Span) {
   const gap = gaps(layoutOf(drive)!).find((gap) => gap.offset < end(room) && room.offset < end(gap));
-  openDrive(drive.id);
-  edit(true);
-  if (gap) create(gap, usual(drive));
+  if (startEditing(drive) && gap) create(gap, usual(drive));
 }
 
 export const remove = (part: Part) => push({ kind: 'delete', key: part.key });
 
 export function format(part: Part, filesystem: string) {
-	push({ kind: 'format', key: part.key, filesystem, label: part.label });
+	push({ kind: 'format', key: part.key, filesystem, label: filesystem === 'swap' ? '' : part.label });
 }
 
 export function rename(part: Part, label: string) {

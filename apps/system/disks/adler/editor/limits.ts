@@ -4,7 +4,7 @@ import { current } from "../map/pieces.ts";
 import { support } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
 import { layout } from "./plan.ts";
-import { alignUp, end, MiB, type Layout, type Part } from "./model.ts";
+import { alignUp, end, LOGICAL_HEADER, MiB, type Layout, type Part } from "./model.ts";
 
 const OFFLINE_SHRINK = 2;
 const OFFLINE_GROW = 4;
@@ -14,7 +14,8 @@ const SHRINKS = ONLINE_SHRINK | OFFLINE_SHRINK;
 const GROWS = ONLINE_GROW | OFFLINE_GROW;
 const HEADROOM: Record<string, [number, number]> = { btrfs: [1.25, 256 * MiB] };
 const DEFAULT_HEADROOM: [number, number] = [1.1, 64 * MiB];
-const SMALLEST: Record<string, number> = { btrfs: 128 * MiB, ext4: 16 * MiB, vfat: 34 * MiB };
+const ENCRYPTION = 32 * MiB;
+const SMALLEST: Record<string, number> = { btrfs: 128 * MiB, ext4: 16 * MiB, vfat: 34 * MiB, xfs: 300 * MiB, f2fs: 52 * MiB };
 
 export interface Limits {
 	before: number;
@@ -41,43 +42,51 @@ export function neighbours(layout: Layout, part: Part) {
 		else before = Math.max(before, alignUp(end(extended)));
 	}
 	if (extended && part.logical) {
-		before = Math.max(before, extended.offset + MiB);
-		after = Math.min(after, end(extended));
+		before = Math.max(before, extended.offset) + LOGICAL_HEADER;
+		after = Math.min(next?.logical ? after - LOGICAL_HEADER : after, end(extended));
 	}
-	return { before, after };
+	return { before: Math.min(before, part.offset), after: Math.max(after, end(part)) };
 }
 
 function resizing(part: Part) {
+	if (part.source) return { grow: ((support(part.filesystem)?.resize ?? 0) & GROWS) !== 0, shrink: true, smallest: alignUp(part.source.size) };
 	if (part.pending || (part.replaced && !part.filesystem)) return { grow: true, shrink: true, smallest: smallestFor(part.filesystem) };
 	if (!part.usage) return { grow: true, shrink: true, smallest: MiB };
-	if (part.usage !== 'filesystem' || part.encrypted || isLuftStorage(part.type)) return { grow: false, shrink: false, smallest: part.size };
+	if (part.usage !== 'filesystem' || isLuftStorage(part.type)) return { grow: false, shrink: false, smallest: part.size };
 	const flags = support(part.filesystem)?.resize ?? 0;
 	const known = part.used !== null;
 	const [share, margin] = HEADROOM[part.filesystem] ?? DEFAULT_HEADROOM;
-	const smallest = known ? Math.max(smallestFor(part.filesystem), alignUp((part.used ?? 0) * share + margin)) : part.size;
+	const kept = part.encrypted ? ENCRYPTION : 0;
+	const smallest = known ? kept + Math.max(smallestFor(part.filesystem), alignUp((part.used ?? 0) * share + margin)) : part.size;
 	return { grow: (flags & GROWS) !== 0, shrink: known && (flags & SHRINKS) !== 0, smallest: Math.min(part.size, smallest) };
 }
 
-function limitsOf(layout: Layout, part: Part): Limits {
+/** Moving one inside an extended partition gives those after it other numbers. */
+const pinned = (layout: Layout, part: Part) =>
+	part.logical && layout.parts.some(({ logical, system, number }) => logical && system && (number ?? 0) > (part.number ?? Infinity));
+
+export function limitsOf(layout: Layout, part: Part): Limits {
 	const { before, after } = neighbours(layout, part);
 	const notes: string[] = [];
-	const size = part.system ? { grow: false, shrink: false, smallest: part.size } : resizing(part);
-	const movable = !part.system && !part.logical;
+	const fixed = part.system || part.converting;
+	const size = fixed ? { grow: false, shrink: false, smallest: part.size } : resizing(part);
+	const held = !part.system && pinned(layout, part);
+	const movable = !fixed && !held;
 	if (part.system) notes.push(t('disks-editor-note-system-fixed'));
-	else if (part.logical) notes.push(t('disks-editor-note-logical'));
-	if (part.encrypted && !part.replaced && !part.system) notes.push(t('disks-editor-note-encrypted'));
+	else if (held) notes.push(t('disks-editor-note-before-system'));
+	if (part.converting) notes.push(t('disks-editor-note-converting'));
+	else if (part.locked) notes.push(t('disks-editor-note-locked'));
 	else if (!part.pending && !part.replaced && part.usage === 'filesystem' && part.used === null && !part.system)
 		notes.push(t('disks-editor-note-mount'));
 	else if (part.usage && part.usage !== 'filesystem' && !part.encrypted) notes.push(t('disks-editor-note-unknown-contents'));
 	if (!part.system && part.mounted) notes.push(t('disks-editor-note-unmounts'));
-	const grows = size.grow && !part.logical;
 	const start = movable ? before : part.offset;
-	const stop = movable || grows ? after : end(part);
+	const stop = movable || size.grow ? after : end(part);
 	return {
 		before: start,
 		after: stop,
-		smallest: size.shrink && !part.logical ? size.smallest : part.size,
-		largest: grows ? stop - start : part.size,
+		smallest: size.shrink ? size.smallest : part.size,
+		largest: size.grow ? stop - start : part.size,
 		movable,
 		notes
 	};

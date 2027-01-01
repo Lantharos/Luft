@@ -4,7 +4,6 @@ use std::sync::{Arc, Weak};
 
 use parking_lot::RwLock;
 use serde::Serialize;
-use specta::Type;
 
 const SHOWN: usize = 240;
 const INNER: usize = 12;
@@ -31,7 +30,7 @@ pub struct Node {
     pub contents: RwLock<Contents>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum SpaceItem {
     Dir {
@@ -61,7 +60,7 @@ impl SpaceItem {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpaceView {
     pub path: Vec<String>,

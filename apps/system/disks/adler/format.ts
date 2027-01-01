@@ -1,6 +1,6 @@
-import { bytes, formats, t } from "@luft/kontur";
+import { bytes, formats, percent, t } from "@luft/kontur";
 import { isEfiSystem, isLuftStorage, partitionType, typeLabel } from "./state/partitionTypes.ts";
-import type { Drive, Health, Job, Segment, Volume } from "./state/types.ts";
+import type { Drive, Filesystem, Health, Job, Segment, Volume } from "./state/types.ts";
 
 const filesystems: Record<string, string> = {
   ext4: "ext4",
@@ -16,6 +16,16 @@ const filesystems: Record<string, string> = {
   iso9660: "ISO 9660",
   udf: "UDF",
   squashfs: "SquashFS",
+};
+
+export const FILESYSTEMS: Filesystem[] = ["ext4", "btrfs", "exfat", "ntfs", "vfat"];
+
+const labelLimits: Record<Filesystem, number> = { ext4: 16, btrfs: 255, exfat: 15, ntfs: 32, vfat: 11 };
+/** How long a name can be on a filesystem. */
+export const labelLimit = (filesystem: string) => labelLimits[filesystem as Filesystem] ?? 255;
+export const tooLong = (label: string, filesystem: string) => {
+  const limit = labelLimit(filesystem);
+  return label.length > limit && t("disks-name-limit", { limit });
 };
 
 const celsius = new Intl.NumberFormat(formats, { style: "unit", unit: "celsius", maximumFractionDigits: 0 });
@@ -89,7 +99,12 @@ const jobs: Record<string, string> = {
   "drive-eject": "ejecting",
   "drive-power-off": "powering-off",
 };
-export const jobText = (job: Job) => t("disks-job", { operation: jobs[job.operation] ?? "other" });
+export function jobText({ operation: id, progress }: Job) {
+  const operation = jobs[id] ?? "other";
+  return progress === null
+    ? t("disks-job", { operation })
+    : t("disks-job-progress", { operation, progress: percent(progress) });
+}
 
 /** How long a drive has run, in the one unit that says it best. */
 export function running(hours: number) {
@@ -116,9 +131,22 @@ export function healthSummary(health: Health) {
   return facts.join(" · ");
 }
 
+/** Whether a drive is a part of the computer, so that erasing it takes more than a click. */
+export const builtIn = ({ removable, kind }: Drive) => !removable && !["usb", "card", "image"].includes(kind);
+/** Which drive a sentence is about, as the strings tell them apart. */
+export const place = (drive: Drive) => (drive.removable ? "removable" : "built-in");
+
 export const driveSummary = (drive: Drive) =>
   t("disks-drive-summary", { kind: drive.kind, size: bytes(drive.size) });
 
-/** What’s free on a drive, in its partitions and beside them. */
-export const freeOnDrive = (drive: Drive) =>
-  drive.segments.reduce((sum, part) => sum + (part.kind === "free" ? part.size : (freeOn(part) ?? 0)), 0);
+const UNKNOWN_SHARE = 0.05;
+/** What’s free on a drive, in its partitions and beside them, unless one that matters can’t be looked into. */
+export function freeOnDrive({ segments, size }: Drive) {
+  let free = 0;
+  for (const part of segments) {
+    const room = part.kind === "free" ? part.size : freeOn(part);
+    if (room === null && part.size > size * UNKNOWN_SHARE) return null;
+    free += room ?? 0;
+  }
+  return free;
+}

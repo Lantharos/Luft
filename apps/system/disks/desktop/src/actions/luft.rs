@@ -1,14 +1,13 @@
-use luft_app::Events;
+use crate::events::Events;
 use luft_disks::systems::luft::{self, Route};
 use luft_trust::Outcome;
 use serde::Serialize;
-use specta::Type;
 
 use super::guard::Guard;
 use super::mounting;
 use super::plan::moving;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(
     rename = "LuftGiven",
     tag = "kind",

@@ -1,7 +1,7 @@
 [package]
 name = "disks"
 version = "0.1.0"
-description = "Drives, partitions and disk health for Luft"
+description = "Drives, partitions and disk health, for Disks"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -16,16 +16,14 @@ futures-util.workspace = true
 gio.workspace = true
 libc.workspace = true
 luft-i18n.workspace = true
-luft-app = { workspace = true, features = ["launch", "recovery", "sabine"] }
+luft-app = { workspace = true, features = ["launch", "recovery"] }
 luft-disks.workspace = true
 luft-trust.workspace = true
 parking_lot.workspace = true
 rayon.workspace = true
-sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-specta.workspace = true
-tokio = { workspace = true, features = ["rt", "time"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 
 [dev-dependencies]

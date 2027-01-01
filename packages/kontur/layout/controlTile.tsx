@@ -2,6 +2,7 @@ import type { Accessor, Child } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { createChoice, type SelectProps } from "../controls/select.tsx";
 import { Slider, type SliderProps } from "../controls/slider.tsx";
+import { createTooltip } from "../overlay/tooltip.tsx";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
 import { squeeze } from "../theme/motion.ts";
@@ -23,6 +24,8 @@ export interface ToggleTileProps {
   icon: string;
   /** For what the label can’t say. Most tiles need none. */
   detail?: Child;
+  /** What’s good to know but not needed, shown under the pointer. */
+  hint?: string;
   checked: Accessor<boolean>;
   onChange: (checked: boolean) => void;
   disabled?: Flag;
@@ -38,8 +41,9 @@ export interface ToggleTileProps {
 
 /** Turns one thing on or off. The whole tile is the switch, and its icon lights up while it’s on. */
 export function ToggleTile(props: ToggleTileProps) {
-  const { label, icon, detail, checked, onChange, disabled, extra, action, picture, tall } = props;
+  const { label, icon, detail, hint, checked, onChange, disabled, extra, action, picture, tall } = props;
   const off = () => active(disabled);
+  const { hover, tooltip } = createTooltip(hint ?? "");
   const medallion = <Medallion icon={icon} lit={checked} />;
   const name = (
     <view class="min-w-0 flex-col gap-0.5" style={{ grow: tall ? 0 : 1 }}>
@@ -79,9 +83,11 @@ export function ToggleTile(props: ToggleTileProps) {
       class="grow rounded-group bg-raised"
       style={() => reacts(off())}
       accessibility={() => ({ role: "switch", label, checked: checked(), disabled: off() })}
+      onHover={hint ? hover : undefined}
       onClick={() => !off() && onChange(!checked())}
     >
       {picture ? <Pictured picture={picture}>{line}</Pictured> : tall ? column : line}
+      {tooltip}
     </view>
   );
 }

@@ -9,7 +9,6 @@ use gio::glib;
 use gio::prelude::*;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::tree::{Node, display};
 
@@ -18,7 +17,7 @@ const LARGEST: usize = 8;
 const SMALLEST_LARGE: u64 = 100 << 20;
 const TRASH_PARTS: [&str; 3] = ["files", "info", "expunged"];
 
-#[derive(Deserialize, Clone, Copy, Type)]
+#[derive(Deserialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum Cleanup {
     Trash,
@@ -26,7 +25,7 @@ pub enum Cleanup {
     Caches,
 }
 
-#[derive(Serialize, Default, Type)]
+#[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Amount {
     size: u64,
@@ -34,13 +33,13 @@ pub struct Amount {
     measured: bool,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 pub struct LargeFile {
     path: Vec<String>,
     size: u64,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Reclaim {
     trash: Option<Amount>,

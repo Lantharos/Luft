@@ -1,11 +1,12 @@
-import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, createTooltip, Icon } from "@luft/kontur";
+import { createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
+import { colors, createContextMenu, createTooltip, Icon } from "@luft/kontur";
 import { squarify, type Rect } from "./squarify.ts";
-import type { Tile } from "./tiles.ts";
+import { openTile, tileMenu, type Tile } from "./tiles.ts";
 
 const GAP = 4;
 const INNER_GAP = 2;
 const tones = [colors.accent, colors.tertiary, colors.secondary];
+const nowhere: Rect = { x: 0, y: 0, w: 0, h: 0 };
 
 export const toneOf = ({ kind, tone }: Tile) => (kind === "dir" || kind === "part" ? tones[tone]! : colors.muted);
 
@@ -16,6 +17,7 @@ const shrunk = ({ x, y, w, h }: Rect, by: number): Rect => ({
   h: Math.max(0, h - by),
 });
 
+/** The largest things in a folder, drawn in it. */
 function Inner({ tile, w, h }: { tile: Tile; w: number; h: number }) {
   const top = 50;
   if (!tile.inner.length || w < 90 || h < top + 34) return null;
@@ -36,61 +38,66 @@ function Inner({ tile, w, h }: { tile: Tile; w: number; h: number }) {
   );
 }
 
-interface TreemapProps {
-  tiles: Tile[];
-  height: number;
-  onOpen: (tile: Tile) => void;
+function Cell({ tile, rect }: { tile: Accessor<Tile>; rect: Accessor<Rect> }) {
+  const opens = tile().kind === "dir";
+  const plain = tile().kind === "file" || tile().kind === "other";
+  const named = createMemo(() => rect().w > 84 && rect().h > 44);
+  const { hover, tooltip } = createTooltip(() => `${tile().label} · ${tile().detail}`);
+  const { onMenu, menu } = createContextMenu(() => tileMenu(tile()));
+  return (
+    <view
+      class="absolute overflow-hidden group"
+      style={() => {
+        const { x, y, w, h } = rect();
+        return { inset: [y, null, null, x], width: w, height: h, radius: Math.min(12, w / 3, h / 3) };
+      }}
+      accessibility={() => ({ role: opens ? "button" : "image", label: tile().label, value: tile().detail })}
+      onHover={(over) => hover(over && !named())}
+      onClick={opens ? () => openTile(tile()) : undefined}
+      onMenu={onMenu}
+    >
+      <view
+        class="absolute inset-0"
+        style={() => ({
+          background: toneOf(tile()),
+          opacity: plain ? 0.14 : 0.28,
+          groupHover: { opacity: opens ? 0.36 : undefined },
+        })}
+      />
+      {() => <Inner tile={tile()} w={rect().w} h={rect().h} />}
+      {() =>
+        named() && (
+          <view class="absolute flex-col px-3 pt-2.5" style={{ inset: [0, 0, null, 0] }}>
+            <view class="items-center gap-2">
+              {() => rect().w > 130 && <Icon name={tile().icon} size={15} color={toneOf(tile())} />}
+              <view class="min-w-0 text-body font-medium truncate">{() => tile().label}</view>
+            </view>
+            <view class="text-caption text-muted truncate">{() => tile().detail}</view>
+          </view>
+        )
+      }
+      {tooltip}
+      {menu}
+    </view>
+  );
 }
 
+const SHORTEST = 324;
+
 /** What fills a folder, each thing as large as the room it takes. */
-export function Treemap({ tiles, height, onOpen }: TreemapProps) {
-  const [width, resize] = createSignal(0);
-  const rects = createMemo(() =>
-    squarify(
-      tiles.map(({ size }) => size),
-      { x: -GAP / 2, y: -GAP / 2, w: width() + GAP, h: height + GAP },
-    ),
-  );
+export function Treemap({ tiles }: { tiles: Accessor<Tile[]> }) {
+  const [room, resize] = createSignal({ width: 0, height: 0 });
+  const placed = createMemo(() => {
+    const all = tiles();
+    const sizes = all.map(({ size }) => size);
+    const rects = squarify(sizes, { x: -GAP / 2, y: -GAP / 2, w: room().width + GAP, h: room().height + GAP });
+    return new Map(all.map(({ key }, index) => [key, rects[index] && shrunk(rects[index], GAP)]));
+  });
   return (
-    <view class="shrink-0" style={{ height }} onLayout={resize}>
-      {() =>
-        tiles.map((tile, index) => {
-          const rect = rects()[index];
-          if (!rect) return null;
-          const { x, y, w, h } = shrunk(rect, GAP);
-          const tone = toneOf(tile);
-          const { hover, tooltip } = createTooltip(`${tile.label} · ${tile.detail}`);
-          return (
-            <view
-              class="absolute overflow-hidden rounded-row group"
-              style={{ inset: [y, null, null, x], width: w, height: h, radius: Math.min(12, w / 3, h / 3) }}
-              accessibility={{ role: tile.kind === "dir" ? "button" : "image", label: tile.label, value: tile.detail }}
-              onHover={w > 84 && h > 44 ? undefined : hover}
-              onClick={tile.kind === "dir" ? () => onOpen(tile) : undefined}
-            >
-              <view
-                class="absolute inset-0"
-                style={{
-                  background: tone,
-                  opacity: tile.kind === "file" || tile.kind === "other" ? 0.14 : 0.28,
-                  groupHover: { opacity: tile.kind === "dir" ? 0.36 : undefined },
-                }}
-              />
-              <Inner tile={tile} w={w} h={h} />
-              {w > 84 && h > 44 && (
-                <view class="absolute flex-col px-3 pt-2.5" style={{ inset: [0, 0, null, 0] }}>
-                  <view class="items-center gap-2">
-                    {w > 130 && <Icon name={tile.icon} size={15} color={tone} />}
-                    <view class="min-w-0 text-body font-medium truncate">{tile.label}</view>
-                  </view>
-                  <view class="text-caption text-muted truncate">{tile.detail}</view>
-                </view>
-              )}
-              {tooltip}
-            </view>
-          );
-        })
-      }
+    <view class="grow shrink-0" style={{ minHeight: SHORTEST }} onLayout={(width, height) => resize({ width, height })}>
+      <For each={tiles} by={({ key }) => key}>
+        {(tile) => <Cell tile={tile} rect={() => placed().get(tile().key) ?? nowhere} />}
+      </For>
     </view>
   );
 }

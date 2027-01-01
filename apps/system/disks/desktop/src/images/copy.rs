@@ -7,11 +7,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use luft_app::Events;
+use crate::events::{Event, Events};
 use serde::Serialize;
-use specta::Type;
 
-use crate::events::IMAGE_PROGRESS;
 use crate::udisks::{self, BLOCK, no_options};
 
 const CHUNK: usize = 4 * 1024 * 1024;
@@ -41,10 +39,10 @@ impl Direction {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ImageProgress<'a> {
-    block: &'a str,
+pub struct ImageProgress {
+    block: String,
     restoring: bool,
     copied: u64,
     total: u64,
@@ -56,18 +54,15 @@ pub struct ImageProgress<'a> {
 pub fn run(events: &Events, block: &str, direction: Direction, cancelled: &AtomicBool) {
     let restoring = matches!(direction, Direction::Restore { .. });
     let report = |copied: u64, total: u64, rate: u64, finished: bool, error: Option<String>| {
-        events.emit(
-            IMAGE_PROGRESS,
-            ImageProgress {
-                block,
-                restoring,
-                copied,
-                total,
-                rate,
-                finished,
-                error,
-            },
-        );
+        events.emit(Event::Image(ImageProgress {
+            block: block.to_owned(),
+            restoring,
+            copied,
+            total,
+            rate,
+            finished,
+            error,
+        }));
     };
     let outcome = match direction {
         Direction::Create {

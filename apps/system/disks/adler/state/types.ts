@@ -86,6 +86,68 @@ export type LuftRoom = {
 	reach: LuftReach,
 };
 
+export type Outcome<T> = { done: T } | { wrongKey: string };
+
+export type Check = {
+	id: string,
+	passed: boolean,
+	sentence: string,
+};
+
+export type DriveCheck = {
+	method: "in-place" | "reformat" | "none",
+	checks: Check[],
+	autoUnlock: string,
+};
+
+export type Format = {
+	filesystem: Filesystem,
+	label: string,
+	passphrase: string | null,
+	remember: boolean,
+	erase: boolean,
+};
+
+export type ChosenImage = {
+	path: string,
+	name: string,
+	size: number,
+};
+
+export type MoveProgress = {
+	copied: number,
+	total: number,
+};
+
+export type InterruptedMove = {
+	id: string,
+	drive: string,
+	label: string,
+};
+
+export type Launch = {
+	target: { drive: string; block: string | null } | null,
+	image: ChosenImage | null,
+	space: string | null,
+	system: string | null,
+	luft: boolean,
+};
+
+export type Removed = {
+	grown: number,
+	needsKey: boolean,
+	drive: string,
+	free: Span | null,
+	giveBack: { block: string; name: string; size: number } | null,
+};
+
+export type RemovalStep = { kind: "startup" } | { kind: "partition"; block: string } | { kind: "grow" };
+
+/** What has to happen before Luft can take the space next to it. */
+export type Gift = { kind: "ready" } | { kind: "move-first"; name: string; size: number } | { kind: "refused"; reason: string };
+
+export type Given = { kind: "grown"; bytes: number } | { kind: "needs-key"; message: string };
+
 export type OtherSystem = {
 	id: string,
 	kind: SystemKind,
@@ -136,11 +198,6 @@ export type Segment = {
 export type Selftest = {
 	status: string,
 	remaining: number | null,
-};
-
-export type Space = {
-	offset: number,
-	size: number,
 };
 
 export type SpaceItem = { kind: "dir"; name: string; size: number; items: number; done: boolean; inner: number[] } | { kind: "file"; name: string; size: number } | { kind: "other"; count: number; size: number };

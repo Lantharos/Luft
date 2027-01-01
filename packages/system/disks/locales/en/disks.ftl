@@ -43,17 +43,17 @@ luft-disks-list-two = { $first } and { $second }
 # Puts a partition name before the rest of a list
 luft-disks-list-more = { $first }, { $rest }
 # $parts lists two or more partitions
-luft-disks-luft-between-several = { $parts } sit between Luft and this space. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-several = { $parts } sit between Luft and this space. Luft can only grow into free space right next to it.
 # $part is a partition's name; $system is the operating system it belongs to
-luft-disks-luft-between-belongs = { $part } sits between Luft and this space, and it belongs to { $system }, which might not start anymore if it moved. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-belongs = { $part } sits between Luft and this space, and it belongs to { $system }, which might not start anymore if it moved. Luft can only grow into free space right next to it.
 # $part is a partition's name
-luft-disks-luft-between-starts = { $part } sits between Luft and this space, and the computer needs it where it is to start. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-starts = { $part } sits between Luft and this space, and the computer needs it where it is to start. Luft can only grow into free space right next to it.
 # $part is a partition's name
-luft-disks-luft-between-in-use = { $part } sits between Luft and this space, and the running system uses it. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-in-use = { $part } sits between Luft and this space, and the running system uses it. Luft can only grow into free space right next to it.
 # $part is a partition's name
-luft-disks-luft-between-extended = { $part } sits between Luft and this space, and it sits inside an extended partition. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-extended = { $part } sits between Luft and this space, and it sits inside an extended partition. Luft can only grow into free space right next to it.
 # $part is a partition's name; $drive is the drive's name
-luft-disks-luft-between-read-only = { $part } sits between Luft and this space, and { $drive } can only be read. Luft can only grow into free space right next to it, so this space can only become a partition of its own.
+luft-disks-luft-between-read-only = { $part } sits between Luft and this space, and { $drive } can only be read. Luft can only grow into free space right next to it.
 luft-disks-luft-next-gone = The partition next to Luft is gone
 luft-disks-luft-space-gone = This free space is gone
 

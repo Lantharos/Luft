@@ -139,7 +139,11 @@ export function DriveMap() {
               const named = untrack(here).width >= NAMED;
               return (
                 <view class="shrink-0" style={enter(0, 0, 1, 200)}>
-                  <view class="grow" style={() => ({ shrink: 0, width: editing() && current()?.part ? "100%" : undefined })} onLayout={need}>
+                  <view
+                    class="shrink-0"
+                    style={() => (editing() && current()?.part ? { width: "100%" } : { minWidth: here().width })}
+                    onLayout={need}
+                  >
                     {untrack(editing) ? <Edit named={named} /> : <Look named={named} />}
                   </view>
                 </view>

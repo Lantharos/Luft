@@ -33,8 +33,11 @@ export function DialogLayer({ current }: { current: Accessor<(() => Child) | nul
   };
 }
 
+type Title = string | Accessor<string>;
+const text = (title: Title) => (typeof title === "function" ? title() : title);
+
 interface SurfaceProps {
-  title: string;
+  title: Title;
   width: number;
   height?: number;
   onClose: () => void;
@@ -69,7 +72,7 @@ function Surface(props: SurfaceProps & { artwork?: boolean }) {
           boxShadow: { y: 12, blur: 38, color: "#00000055" },
         }}
         onClick={() => {}}
-        accessibility={{ role: "dialog", label: props.title }}
+        accessibility={() => ({ role: "dialog", label: text(props.title) })}
       >
         {props.artwork && <view class="absolute inset-0 bg-raised rounded-dialog" />}
         {props.children}
@@ -81,7 +84,7 @@ function Surface(props: SurfaceProps & { artwork?: boolean }) {
 }
 
 interface DialogProps {
-  title: string;
+  title: Title;
   size?: keyof typeof widths;
   onClose: () => void;
   actions?: Child;
@@ -93,7 +96,7 @@ export function Dialog(props: DialogProps) {
     <Surface title={props.title} width={widths[props.size ?? "small"]} onClose={props.onClose}>
       <view class="items-center gap-2" style={{ margin: [-4, -6, 0, 0] }}>
         <view class="grow min-w-0 truncate text-title font-semibold" accessibility={{ role: "heading" }}>
-          {props.title}
+          {() => text(props.title)}
         </view>
         <IconButton icon="x" size={16} label={t("ui-dialog-close")} onClick={props.onClose} />
       </view>

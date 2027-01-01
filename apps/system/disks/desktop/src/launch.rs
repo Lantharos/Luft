@@ -2,21 +2,20 @@ use std::path::{Path, PathBuf};
 
 use luft_app::Activation;
 use serde::Serialize;
-use specta::Type;
 
 use crate::images::ChosenImage;
-
-use crate::udisks::snapshot::{Drive, Snapshot};
+use crate::udisks;
+use crate::udisks::snapshot::{self, Drive, Snapshot};
 use crate::udisks::volumes::{Segment, Volume};
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Target {
     drive: String,
     block: Option<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Launch {
     target: Option<Target>,
     image: Option<ChosenImage>,
@@ -29,7 +28,15 @@ const SPACE: &str = "disks-space://";
 const SYSTEM: &str = "disks-system://";
 const LUFT: &str = "disks-luft:";
 
-pub fn resolve(activation: &Activation, snapshot: &Snapshot) -> Launch {
+/// What Disks was opened to show.
+pub async fn launch(activation: &Activation) -> Result<Launch, String> {
+    Ok(resolve(
+        activation,
+        &snapshot::build(&udisks::objects().await?),
+    ))
+}
+
+fn resolve(activation: &Activation, snapshot: &Snapshot) -> Launch {
     let arguments = activation.arguments();
     let paths: Vec<PathBuf> = activation.paths().collect();
     Launch {

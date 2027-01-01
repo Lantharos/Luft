@@ -1,0 +1,31 @@
+import { openDialog } from "@luft/kontur";
+import { createJob } from "../../state/work.ts";
+import { Form } from "./form.tsx";
+import { createTypedName } from "./typedName.tsx";
+
+interface Question {
+  about: string;
+  title: string;
+  detail: string;
+  action: string;
+  /** The name to type first, when it’s about a drive that’s built in. */
+  typed?: string;
+  work: () => Promise<unknown>;
+}
+
+function Confirm({ about, title, detail, action, typed, work, close }: Question & { close: () => void }) {
+  const job = createJob(about);
+  const submit = () => {
+    if (name.matches()) void job.attempt(() => work().then(close));
+  };
+  const name = createTypedName(typed, submit);
+  return (
+    <Form destructive {...{ title, action, job, submit, close }} ready={name.matches}>
+      <view class="text-body text-muted">{detail}</view>
+      {name.field}
+    </Form>
+  );
+}
+
+/** Asks before something that can’t be undone, and stays open until it’s done. */
+export const confirm = (question: Question) => openDialog((close) => <Confirm {...question} close={close} />);

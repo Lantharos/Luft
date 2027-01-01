@@ -35,7 +35,7 @@ export const pieces = createMemo<Piece[]>(() => {
       ...plan.parts.map(planned),
       ...gaps(plan).map((gap) => ({ ...empty, ...gap, key: `free:${gap.offset}` })),
     ].sort((a, b) => a.offset - b.offset);
-  return drive()!.segments.map((each) => ({
+  return (drive()?.segments ?? []).map((each) => ({
     ...empty,
     key: segmentKey(each),
     offset: each.offset,

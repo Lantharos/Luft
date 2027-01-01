@@ -5,7 +5,6 @@ use luft_app::dbus;
 use parking_lot::Mutex;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::tree::Node;
 
@@ -32,7 +31,7 @@ pub fn state() -> PathBuf {
     root().join("var")
 }
 
-#[derive(Serialize, Type, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "camelCase")]
 pub enum PartKind {
     Files,
@@ -45,7 +44,7 @@ pub enum PartKind {
 
 /// A part of Luft's drive, named for people. Only `Files` can be opened, at `path` in the scan.
 /// `Luft` has the running version, such as 1.2-nightly.27, when the updater knows it.
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Part {
     kind: PartKind,
@@ -183,7 +182,7 @@ pub fn parts(state: &Arc<Node>, measures: &Measures) -> Vec<Part> {
 
 #[cfg(test)]
 mod tests {
-    use luft_app::Events;
+    use crate::events::Events;
 
     use super::*;
     use crate::space::Explorer;
@@ -203,7 +202,7 @@ mod tests {
 
         let explorer = Explorer::default();
         explorer
-            .start(&Events::default(), state.path().to_str().unwrap())
+            .start(&Events::new(|_| {}), state.path().to_str().unwrap())
             .unwrap();
         let scan = explorer.current().unwrap();
         wait(&scan);

@@ -4,17 +4,15 @@ use crate::l10n::L10N;
 use luft_i18n::t;
 use std::collections::HashMap;
 
+use crate::events::{Event, Events};
 use futures_util::StreamExt;
-use luft_app::Events;
 use serde::de::DeserializeOwned;
 use serde::de::value::{Error, StringDeserializer};
 use serde::{Deserialize, Serialize};
 
-use crate::events::PROTECTION_CHANGED;
 use luft_trust::{DRIVES, Map, TRUST, get, group};
-use specta::Type;
 
-#[derive(Serialize, Default, Type)]
+#[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Protection {
     available: bool,
@@ -22,7 +20,7 @@ pub struct Protection {
     drives: HashMap<String, DriveEncryption>,
 }
 
-#[derive(Serialize, Deserialize, Type)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum EncryptionState {
     Encrypting,
@@ -32,14 +30,14 @@ enum EncryptionState {
     On,
 }
 
-#[derive(Serialize, Deserialize, Type)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum EncryptionChange {
     Encrypt,
     Decrypt,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct DriveEncryption {
     state: EncryptionState,
@@ -93,15 +91,21 @@ pub async fn state() -> Result<Protection, String> {
     })
 }
 
+async fn report(events: &Events) {
+    if let Ok(state) = state().await {
+        events.emit(Event::Protection(state));
+    }
+}
+
 pub fn watch(events: Events) {
     luft_app::spawn(async move {
-        let Ok(mut changes) = TRUST.changes().await else {
+        let changes = TRUST.changes().await;
+        report(&events).await;
+        let Ok(mut changes) = changes else {
             return;
         };
         while changes.next().await.is_some() {
-            if let Ok(state) = state().await {
-                events.emit(PROTECTION_CHANGED, state);
-            }
+            report(&events).await;
         }
     });
 }

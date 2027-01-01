@@ -12,16 +12,15 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use gio::prelude::*;
-use luft_app::{Events, file_manager};
+use luft_app::file_manager;
 use parking_lot::Mutex;
 use serde::Serialize;
 
-use crate::events::SPACE_UPDATE;
+use crate::events::{Event, Events};
 pub use luft::sysroot;
 use luft::{Measures, Part};
 pub use reclaim::Cleanup;
 use reclaim::{Places, Reclaim};
-use specta::Type;
 use tree::{Node, SpaceView};
 
 const TICK: Duration = Duration::from_millis(120);
@@ -44,7 +43,7 @@ struct Scan {
     took: Arc<Mutex<Option<Duration>>>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpaceUpdate {
     scan: u64,
@@ -133,7 +132,7 @@ fn report(scan: &Scan, events: &Events) {
         }
         let update = scan.update();
         let finished = !update.scanning;
-        events.emit(SPACE_UPDATE, update);
+        events.emit(Event::Space(update));
         if finished {
             return;
         }
@@ -291,7 +290,7 @@ mod tests {
 
         let explorer = Explorer::default();
         explorer
-            .start(&Events::default(), root.to_str().unwrap())
+            .start(&Events::new(|_| {}), root.to_str().unwrap())
             .unwrap();
         let scan = explorer.current().unwrap();
         wait(&scan);

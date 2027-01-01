@@ -2,7 +2,6 @@ use std::str::FromStr;
 
 use luft_app::dbus::objects::Objects;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::{OwnedObjectPath, Variant};
 
 use super::{encryption, mounting};
@@ -11,7 +10,7 @@ use crate::udisks::{self, BLOCK, Options, TABLE, no_options};
 const ALIGNMENT: u64 = 1024 * 1024;
 const LARGE_TABLE: u64 = 2 * 1024 * 1024 * 1024 * 1024;
 
-#[derive(Serialize, Deserialize, Type, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum Filesystem {
     Ext4,
@@ -50,7 +49,7 @@ impl FromStr for Filesystem {
     }
 }
 
-#[derive(Deserialize, Clone, Type)]
+#[derive(Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Format {
     pub filesystem: Filesystem,
@@ -60,7 +59,7 @@ pub struct Format {
     pub erase: bool,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Support {
     filesystem: Filesystem,

@@ -1,7 +1,7 @@
 pub mod moving;
 
+use crate::events::Events;
 use crate::l10n::L10N;
-use luft_app::Events;
 use luft_disks::{partitions, resize};
 use luft_i18n::t;
 use serde::Deserialize;
@@ -10,9 +10,8 @@ use super::formatting::{self, Format};
 use super::guard::Guard;
 use super::mounting;
 use crate::udisks::{self, BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, TABLE, no_options};
-use specta::Type;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",

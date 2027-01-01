@@ -9,7 +9,8 @@ const SNAP = CORNER + GAP;
 /** Where the controls of a piece go: under it, as wide as it or wider, and never past the drive’s ends. */
 export function under(piece: Placed, wanted: number, room: number): Placed {
   const width = Math.min(room, Math.max(wanted, piece.width));
-  const centered = Math.min(room - width, Math.max(0, piece.left + (piece.width - width) / 2));
+  const middle = piece.left + (piece.width - width) / 2;
+  const centered = middle < SNAP ? 0 : middle + width > room - SNAP ? room - width : middle;
   const right = piece.left + piece.width;
   if (Math.abs(centered - piece.left) < SNAP) return { left: Math.min(piece.left, room - width), width };
   if (Math.abs(centered + width - right) < SNAP) return { left: Math.max(0, right - width), width };

@@ -5,11 +5,10 @@ use std::os::fd::OwnedFd;
 use std::os::unix::fs::FileExt;
 use std::time::{Duration, Instant};
 
-use luft_app::Events;
+use crate::events::{Event, Events};
 
 use super::MoveProgress;
 use super::journal::{Edges, Journal};
-use crate::events::MOVE_PROGRESS;
 use crate::udisks::{self, BLOCK, no_options};
 
 const CHUNK: u64 = 8 * 1024 * 1024;
@@ -127,10 +126,10 @@ impl Disk {
             }
             if reported.elapsed() >= REPORT_EVERY {
                 reported = Instant::now();
-                events.emit(MOVE_PROGRESS, MoveProgress { copied, total });
+                events.emit(Event::Move(MoveProgress { copied, total }));
             }
         }
-        events.emit(MOVE_PROGRESS, MoveProgress { copied, total });
+        events.emit(Event::Move(MoveProgress { copied, total }));
         Ok(())
     }
 }

@@ -1445,6 +1445,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "disks"
+version = "0.1.0"
+dependencies = [
+ "dirs",
+ "futures-util",
+ "gio",
+ "libc",
+ "luft-app",
+ "luft-disks",
+ "luft-i18n",
+ "luft-trust",
+ "parking_lot 0.13.0",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tokio",
+ "zbus 6.9.0",
+]
+
+[[package]]
 name = "dispatch2"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3963,6 +3983,7 @@ dependencies = [
  "cairo-rs",
  "color",
  "dirs",
+ "disks",
  "futures-util",
  "gdk-pixbuf",
  "gio",

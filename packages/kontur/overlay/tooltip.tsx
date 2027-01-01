@@ -1,10 +1,10 @@
-import { after, createSignal, onCleanup } from "@lantharos/adler";
+import { after, createSignal, onCleanup, type Accessor } from "@lantharos/adler";
 import { enter } from "../theme/motion.ts";
 
 const WAIT = 600;
 
 /** Names something under the pointer after a moment. Give its view `hover` and put `tooltip` inside it. */
-export function createTooltip(label: string) {
+export function createTooltip(label: string | Accessor<string>) {
   const [visible, show] = createSignal(false);
   let cancel: (() => void) | undefined;
   function hover(inside: boolean) {

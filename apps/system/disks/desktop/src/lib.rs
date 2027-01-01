@@ -1,38 +1,41 @@
 mod actions;
-mod bridge;
 mod events;
 mod images;
 mod l10n;
 mod launch;
+mod requests;
 mod space;
 mod trust;
 mod udisks;
 
-use l10n::L10N;
-use luft_app::{Backdrop, GlassWindow};
-use luft_i18n::t;
+pub use events::Event;
+pub use l10n::L10N;
+pub use launch::launch;
+pub use requests::Request;
+pub use space::sysroot;
 
-pub fn run() -> ! {
-    let state = bridge::State::default();
-    luft_app::run(
-        &state.events,
-        |window| {
-            let title = t!(L10N, "disks-app-name");
-            let window = GlassWindow {
-                title: &title,
-                size: (1080, 720),
-                min_size: (820, 560),
-                sidebar_width: 260,
-                single_instance: Some("com.lantharos.disks"),
-                backdrop: Backdrop::WINDOW,
-            }
-            .apply(window);
-            let window = luft_app::page_closes(window, &state.events);
-            bridge::register(events::declare(window), &state)
-        },
-        |events| {
-            udisks::watch::start(events.clone());
-            trust::watch(events);
-        },
-    )
+use events::Events;
+use images::Imaging;
+use space::Explorer;
+
+/// The computer's drives, and what Disks does with them.
+#[derive(Clone)]
+pub struct Disks {
+    events: Events,
+    imaging: Imaging,
+    explorer: Explorer,
+}
+
+impl Disks {
+    /// Tells `listener` about the drives now, and again whenever something changes.
+    pub fn watch(listener: impl Fn(Event) + Send + Sync + 'static) -> Self {
+        let events = Events::new(listener);
+        udisks::watch::start(events.clone());
+        trust::watch(events.clone());
+        Self {
+            events,
+            imaging: Imaging::default(),
+            explorer: Explorer::default(),
+        }
+    }
 }

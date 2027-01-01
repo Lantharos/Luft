@@ -1,9 +1,13 @@
-import { bytes, t } from "@luft/kontur";
-import type { Part, PartKind, SpaceItem } from "../state/types.ts";
+import { bytes, t, type MenuItem } from "@luft/kontur";
+import { confirm } from "../dialogs/ask/confirm.tsx";
+import type { Part, PartKind, SpaceItem, SpaceView } from "../state/types.ts";
+import { go, path, show, trash } from "./state.ts";
 
 export interface Tile {
   key: string;
   kind: "dir" | "file" | "other" | "part";
+  /** What it’s called in the folder, or nothing for what has no place of its own. */
+  name: string;
   label: string;
   detail: string;
   size: number;
@@ -11,6 +15,8 @@ export interface Tile {
   inner: number[];
   tone: number;
   icon: string;
+  /** Whether it’s done measuring and can go to the trash. */
+  removable: boolean;
 }
 
 const partIcons: Record<PartKind, string> = {
@@ -30,28 +36,83 @@ const partNames: Record<PartKind, string> = {
   other: "disks-space-part-other",
 };
 
+function versionName(version: string) {
+  const [release, number] = version.split("-nightly.");
+  return number
+    ? t("disks-space-version-nightly", { version: release!, number })
+    : t("disks-space-version", { version: release! });
+}
+
 export const partTiles = (parts: Part[]): Tile[] =>
-  parts.map(({ kind, size, path }, index) => ({
+  parts.map(({ kind, size, path, version, measured }, index) => ({
     key: kind,
     kind: path.length ? "dir" : "part",
-    label: t(partNames[kind]),
-    detail: bytes(size),
+    name: path.at(-1) ?? "",
+    label: version ? versionName(version) : t(partNames[kind]),
+    detail: measured || size ? bytes(size) : t("disks-space-measuring-part"),
     size,
-    inner: path.length ? [148, 96, 41, 33, 18, 14, 9, 3] : [],
+    inner: [],
     tone: index % 3,
     icon: partIcons[kind],
+    removable: false,
   }));
 
-export function folderTiles(items: SpaceItem[]): Tile[] {
+const rest = (key: string, message: string, count: number, size: number): Tile => ({
+  key,
+  kind: "other",
+  name: "",
+  label: t(message, { count }),
+  detail: bytes(size),
+  size,
+  inner: [],
+  tone: 0,
+  icon: "files",
+  removable: false,
+});
+
+export function folderTiles({ children, hiddenCount, hiddenSize }: SpaceView): Tile[] {
   let folders = 0;
-  return items.map((item) => ({
-    key: item.kind === "other" ? "other" : item.name,
-    kind: item.kind,
-    label: item.kind === "other" ? t("disks-space-small-files", { count: item.count }) : item.name,
-    detail: bytes(item.size),
-    size: item.size,
-    inner: item.kind === "dir" ? item.inner : [],
-    tone: item.kind === "dir" ? folders++ % 3 : 0,
-    icon: item.kind === "dir" ? "folder" : item.kind === "file" ? "file" : "files",
-  }));
+  const tile = (item: SpaceItem): Tile => {
+    const { kind, size } = item;
+    if (kind === "other") return rest("other", "disks-space-small-files", item.count, size);
+    const folder = kind === "dir";
+    return {
+      key: `${kind}:${item.name}`,
+      kind,
+      name: item.name,
+      label: item.name,
+      detail: bytes(size),
+      size,
+      inner: folder ? item.inner : [],
+      tone: folder ? folders++ % 3 : 0,
+      icon: folder ? "folder" : "file",
+      removable: !folder || item.done,
+    };
+  };
+  const tiles = children.map(tile);
+  if (hiddenCount > 0) tiles.push(rest("hidden", "disks-space-smaller-items", hiddenCount, hiddenSize));
+  return tiles;
+}
+
+export function askToTrash(item: string[], size: number, kind: "file" | "folder") {
+  confirm({
+    about: "space",
+    title: t("disks-trash-title", { name: item.at(-1)! }),
+    detail: t("disks-trash-description", { kind, size: bytes(size) }),
+    action: t("disks-trash-action"),
+    work: () => trash(item),
+  });
+}
+
+export function openTile({ kind, name }: Tile) {
+  if (kind === "dir") go([...path(), name]);
+}
+
+export function tileMenu({ name, size, kind, removable }: Tile): MenuItem[][] {
+  if (!name) return [];
+  const item = [...path(), name];
+  const shown = [{ label: t("disks-space-show"), icon: "folder-open", run: () => show(item) }];
+  if (!removable) return [shown];
+  const run = () => askToTrash(item, size, kind === "dir" ? "folder" : "file");
+  return [shown, [{ label: t("disks-space-trash"), icon: "trash-2", destructive: true, run }]];
 }

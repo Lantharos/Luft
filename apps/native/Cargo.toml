@@ -14,6 +14,7 @@ barometer_lib = { package = "barometer", path = "../system/barometer/desktop" }
 cairo-rs = { version = "0.22.11", features = ["pdf"] }
 color = "0.3.3"
 dirs = "7.0.0"
+disks_lib = { package = "disks", path = "../system/disks/desktop" }
 futures-util = "0.3.34"
 gdk-pixbuf = "0.22.11"
 gio = { version = "0.22.11", features = ["v2_64"] }

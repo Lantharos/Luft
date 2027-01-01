@@ -10,11 +10,10 @@ use crate::udisks::{self, BLOCK, FILESYSTEM, ROOT, SERVICE, bytes_text};
 use luft_app::dbus::{self, objects};
 use luft_app::recovery::Sheet;
 use luft_trust::{self as client, DRIVES, Outcome, TRUST};
-use specta::Type;
 
 const MOUNT_WAIT: Duration = Duration::from_secs(5);
 
-#[derive(Serialize, Deserialize, Type)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum EncryptionMethod {
     InPlace,
@@ -22,7 +21,7 @@ enum EncryptionMethod {
     None,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveCheck {
     method: EncryptionMethod,

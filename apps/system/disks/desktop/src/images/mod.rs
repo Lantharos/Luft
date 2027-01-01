@@ -8,8 +8,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use luft_app::Events;
-use luft_app::portal::{self, Filter};
+use crate::events::Events;
+use luft_app::portal::{self, FileChooser, Filter};
 use parking_lot::Mutex;
 use serde::Serialize;
 use zbus::OwnedObjectPath;
@@ -18,7 +18,6 @@ use crate::actions::hold::Hold;
 use crate::actions::mounting;
 use crate::udisks::{self, BLOCK, TABLE, no_options};
 use copy::Direction;
-use specta::Type;
 
 const IMAGE_PATTERNS: &[&str] = &["*.iso", "*.img", "*.raw", "*.bin"];
 
@@ -27,7 +26,7 @@ pub struct Imaging {
     running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChosenImage {
     path: String,
@@ -70,6 +69,35 @@ pub fn default_folder() -> String {
         .into_owned()
 }
 
+pub async fn choose() -> Result<Option<ChosenImage>, String> {
+    let name = t!(L10N, "disks-image-filter");
+    let filter = Filter {
+        name: &name,
+        patterns: IMAGE_PATTERNS
+            .iter()
+            .map(|pattern| pattern.to_string())
+            .collect(),
+    };
+    let Some(uri) = portal::open_file(&t!(L10N, "disks-image-choose"), filter).await? else {
+        return Ok(None);
+    };
+    let path = portal::uri_path(&uri).ok_or_else(|| t!(L10N, "disks-image-not-local"))?;
+    ChosenImage::read(&path).map(Some)
+}
+
+pub async fn choose_folder(current: &Path) -> Result<Option<String>, String> {
+    let chosen = FileChooser {
+        title: &t!(L10N, "disks-image-choose-folder"),
+        current_folder: Some(current),
+        ..FileChooser::default()
+    }
+    .open_folder()
+    .await?;
+    Ok(chosen
+        .and_then(|uri| portal::uri_path(&uri))
+        .map(|path| path.to_string_lossy().into_owned()))
+}
+
 /// The one copy that may run at a time, held until it ends.
 struct Job {
     running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
@@ -94,7 +122,7 @@ impl Drop for Job {
 }
 
 impl Imaging {
-    pub async fn create(
+    pub async fn save(
         &self,
         events: &Events,
         block: &str,
@@ -125,23 +153,7 @@ impl Imaging {
         Ok(())
     }
 
-    pub async fn choose(&self) -> Result<Option<ChosenImage>, String> {
-        let name = t!(L10N, "disks-image-filter");
-        let filter = Filter {
-            name: &name,
-            patterns: IMAGE_PATTERNS
-                .iter()
-                .map(|pattern| pattern.to_string())
-                .collect(),
-        };
-        let Some(uri) = portal::open_file(&t!(L10N, "disks-image-choose"), filter).await? else {
-            return Ok(None);
-        };
-        let path = portal::uri_path(&uri).ok_or_else(|| t!(L10N, "disks-image-not-local"))?;
-        ChosenImage::read(&path).map(Some)
-    }
-
-    pub async fn restore(&self, events: &Events, block: &str, image: &Path) -> Result<(), String> {
+    pub async fn write(&self, events: &Events, block: &str, image: &Path) -> Result<(), String> {
         let job = self.claim()?;
         let input = File::open(image).map_err(|error| error.to_string())?;
         let objects = udisks::objects().await?;

@@ -6,22 +6,21 @@ use crate::l10n::L10N;
 use luft_i18n::t;
 use std::path::Path;
 
-use luft_app::Events;
+use crate::events::Events;
 use luft_app::dbus::objects::Objects;
 use serde::Serialize;
-use specta::Type;
 
 use crate::udisks::{self, BLOCK, no_options};
 use disk::Disk;
 use journal::{Edges, Journal, Move};
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct MoveProgress {
     copied: u64,
     total: u64,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct InterruptedMove {
     pub id: String,
     pub drive: String,
@@ -179,7 +178,7 @@ mod tests {
 
         let id = journal::kept_in(scratch.path()).remove(0).id;
         let mut journal = Journal::open(scratch.path(), &id).unwrap();
-        disk.copy_body(&Events::default(), &mut journal).unwrap();
+        disk.copy_body(&Events::new(|_| {}), &mut journal).unwrap();
         disk.write(3 * MIB, &journal.edges.head).unwrap();
         disk.write(3 * MIB + journal.plan.tail_start(), &journal.edges.tail)
             .unwrap();
@@ -195,7 +194,7 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let (disk, before) = drive(scratch.path());
         let mut journal = begin_in(scratch.path(), &disk, plan(10 * MIB)).unwrap();
-        disk.copy_body(&Events::default(), &mut journal).unwrap();
+        disk.copy_body(&Events::new(|_| {}), &mut journal).unwrap();
         disk.write(10 * MIB, &journal.edges.head).unwrap();
         disk.write(10 * MIB + journal.plan.tail_start(), &journal.edges.tail)
             .unwrap();

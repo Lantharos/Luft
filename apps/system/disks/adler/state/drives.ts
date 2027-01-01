@@ -1,31 +1,80 @@
-import { batch, createMemo, createSignal } from "@lantharos/adler";
-import { segmentKey } from "../format.ts";
-import { drives as sample, systems as others } from "./sample.ts";
-import type { Drive, Volume } from "./types.ts";
+import { batch, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { inner, segmentKey } from "../format.ts";
+import { keep } from "./keep.ts";
+import { isLuftStorage } from "./partitionTypes.ts";
+import type { Drive, OtherSystem, Protection, Segment, Support, Volume } from "./types.ts";
 
-export const [drives] = createSignal<Drive[]>(sample);
-export const [systems] = createSignal(others);
+const arrived = feed<Drive[]>("disks.drives");
+let known: Drive[] = [];
+export const loaded = () => !!arrived();
+export const drives = createMemo(() => (known = keep(known, arrived() ?? [])));
+
+const found = feed<OtherSystem[]>("disks.systems");
+export const systems = createMemo(() => found() ?? []);
+
+const formats = feed<Support[]>("disks.formats");
+export const support = (filesystem: string) => formats()?.find((each) => each.filesystem === filesystem);
+export const available = (filesystem: string) => support(filesystem)?.available ?? true;
+
+const reported = feed<Protection>("disks.protection");
+const unprotected: Protection = { available: false, autoUnlock: "", drives: {} };
+export const protection = () => reported() ?? unprotected;
+export const encryptionOf = (volume: Volume) =>
+  volume.encryption ? (protection().drives[volume.uuid] ?? null) : null;
+
+const sysroot = feed<string>("disks.sysroot");
+/** Whether this is the partition Luft itself runs from. */
+export const holdsLuft = (volume: Volume) => volume.mountPoints.includes(sysroot() ?? "");
+
+/** Whether what’s on it is Luft’s own, which is measured by its parts. */
+export const measuredByParts = (volume: Volume) =>
+  holdsLuft(volume) || (volume.system && isLuftStorage(volume.partitionType));
 
 const [chosen, choose] = createSignal<string | null>(null);
 export const drive = createMemo(() => drives().find(({ id }) => id === chosen()) ?? drives()[0]);
 
-const [picked, pick] = createSignal<string | null>(null);
+/** What belongs to one drive, and is set aside while another is looked at. */
+interface On<T> {
+  drive: string;
+  value: T;
+}
+const here = <T,>(kept: On<T> | null) => (kept && kept.drive === drive()?.id ? kept.value : null);
+
+const [picked, pick] = createSignal<On<string> | null>(null);
+
+function largest(segments: Segment[]) {
+  const volumes = segments.filter(({ kind }) => kind === "volume");
+  return (volumes.length ? volumes : segments).reduce((most, part) => (part.size > most.size ? part : most));
+}
+
 /** The part of the drive that’s looked at, by its key. It starts on the largest. */
 export const segment = createMemo(() => {
-  if (picked()) return picked()!;
-  const { segments } = drive()!;
-  const volumes = segments.filter((part) => part.kind === "volume");
-  return segmentKey((volumes.length ? volumes : segments).reduce((most, part) => (part.size > most.size ? part : most)));
+  const key = here(picked());
+  const segments = drive()?.segments;
+  return key ?? (segments?.length ? segmentKey(largest(segments)) : null);
 });
 
-export function openDrive(id: string) {
+export const openDrive = choose;
+export const openSegment = (key: string) => pick({ drive: untrack(drive)!.id, value: key });
+
+export function openPart(id: string, key: string) {
   batch(() => {
     choose(id);
-    pick(null);
+    pick({ drive: id, value: key });
   });
 }
-export const openSegment = pick;
 
-const [space, showSpace] = createSignal<Volume | null>(null);
-const [editing, edit] = createSignal(false);
-export { edit, editing, showSpace, space };
+const [edited, setEdited] = createSignal<On<true> | null>(null);
+export const editing = () => !!here(edited());
+export const edit = (on: boolean) => setEdited(on ? { drive: untrack(drive)!.id, value: true } : null);
+
+export const driveOf = (id: string) => drives().find((each) => each.id === id);
+
+export const volumesOf = (drive: Drive) =>
+  drive.segments.flatMap((part) => (part.kind === "volume" ? [part] : []));
+
+/** A partition as it is now, by its block or the one inside it. */
+export const volumeOf = (block: string) =>
+  drives()
+    .flatMap(volumesOf)
+    .find((volume) => volume.block === block || inner(volume).block === block);

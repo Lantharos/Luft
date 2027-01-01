@@ -1,5 +1,5 @@
-import { batch, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { drive, openSegment } from "../state/drives.ts";
+import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { drive, editing, openSegment } from "../state/drives.ts";
 import { describePlan } from "./describe.ts";
 import { apply, layoutOf, type Layout, type Span, type Step } from "./model.ts";
 
@@ -13,13 +13,23 @@ export const select = openSegment;
 /** Where a partition is being dragged to. */
 export const [draft, setDraft] = createSignal<Draft | null>(null);
 
-export const base = createMemo(() => layoutOf(drive()!));
+/** The plan while it’s carried out, when the drive is between the one and the other. */
+const [frozen, setFrozen] = createSignal<Layout | null>(null);
+
+export const base = createMemo(() => (drive() ? layoutOf(drive()!) : null));
 const planned = createMemo(() => base() && steps().reduce(apply, base()!));
 export const layout = createMemo(() => {
+  if (frozen()) return frozen();
   const moved = draft();
   return planned() && moved ? apply(planned()!, { kind: "place", ...moved }) : planned();
 });
 export const described = createMemo(() => (base() ? describePlan(base()!, steps()) : []));
+
+/** Keeps the map on the plan, and returns what lets it follow the drive again. */
+export function freeze() {
+  setFrozen(untrack(planned));
+  return () => setFrozen(null);
+}
 
 let created = 0;
 export const newKey = () => `new:${++created}`;
@@ -86,3 +96,7 @@ export function forget() {
     setDraft(null);
   });
 }
+
+createEffect(() => {
+  if (!editing()) untrack(forget);
+});

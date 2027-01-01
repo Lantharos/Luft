@@ -1,7 +1,6 @@
 import { createMemo } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import { segment } from "../state/drives.ts";
-import type { Support } from "../state/types.ts";
+import { segment, support } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
 import { layout } from "./plan.ts";
 import { alignUp, end, MiB, type Layout, type Part } from "./model.ts";
@@ -47,7 +46,7 @@ export function neighbours(layout: Layout, part: Part) {
 	return { before, after };
 }
 
-function resizing(part: Part, support: (filesystem: string) => Support | undefined) {
+function resizing(part: Part) {
 	if (part.pending || (part.replaced && !part.filesystem)) return { grow: true, shrink: true, smallest: smallestFor(part.filesystem) };
 	if (!part.usage) return { grow: true, shrink: true, smallest: MiB };
 	if (part.usage !== 'filesystem' || part.encrypted || isLuftStorage(part.type)) return { grow: false, shrink: false, smallest: part.size };
@@ -58,10 +57,10 @@ function resizing(part: Part, support: (filesystem: string) => Support | undefin
 	return { grow: (flags & GROWS) !== 0, shrink: known && (flags & SHRINKS) !== 0, smallest: Math.min(part.size, smallest) };
 }
 
-function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined): Limits {
+function limitsOf(layout: Layout, part: Part): Limits {
 	const { before, after } = neighbours(layout, part);
 	const notes: string[] = [];
-	const size = part.system ? { grow: false, shrink: false, smallest: part.size } : resizing(part, support);
+	const size = part.system ? { grow: false, shrink: false, smallest: part.size } : resizing(part);
 	const movable = !part.system && !part.logical;
 	if (part.system) notes.push(t('disks-editor-note-system-fixed'));
 	else if (part.logical) notes.push(t('disks-editor-note-logical'));
@@ -83,16 +82,9 @@ function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => S
 	};
 }
 
-const support = (filesystem: string): Support => ({
-  filesystem: filesystem as Support["filesystem"],
-  available: true,
-  missing: "",
-  resize: 31,
-});
-
 /** How far the partition that’s picked can go. */
 export const limits = createMemo(() => {
   const plan = layout();
   const part = plan?.parts.find(({ key }) => key === segment());
-  return part ? limitsOf(plan!, part, support) : null;
+  return part ? limitsOf(plan!, part) : null;
 });

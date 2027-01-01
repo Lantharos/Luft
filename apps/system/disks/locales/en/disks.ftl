@@ -22,6 +22,12 @@ disks-name-limit = { $limit ->
    *[other] Up to { $limit } characters for this format
 }
 disks-explore = See what’s using space
+# The same, on a small button under a drawing of folders.
+disks-space-using = What’s using space
+# Opens the page where partitions are created, resized and moved.
+disks-editor-open = Edit partitions
+# Opens that page at one partition.
+disks-resize = Resize
 # The window's title while editing a drive's partitions.
 disks-editor-title = Partitions on { $drive }
 
@@ -240,6 +246,7 @@ disks-health-dialog-title = { $state ->
 disks-health-temperature = Temperature
 disks-health-powered-on = Powered on for
 disks-health-bad-sectors = Unreadable sectors
+disks-health-sectors = Bad sectors
 disks-health-selftest = Self-test
 disks-health-selftest-running = Running
 disks-health-selftest-running-progress = Running, { $progress } done

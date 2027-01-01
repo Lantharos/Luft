@@ -60,6 +60,7 @@ disks-reclaim = Free up space
 disks-reclaim-trash = Trash
     .description = Things you deleted, kept until the trash is emptied
 disks-reclaim-trash-action = Empty
+disks-reclaim-old-downloads = Old downloads
 disks-reclaim-downloads = Downloads older than 30 days
     .description = { $count ->
         [one] { $count } item that hasn’t changed in a month

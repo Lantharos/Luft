@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [app, ...args] = process.argv.slice(2);
-if (!["settings", "rover", "schelf", "terminal", "barometer", "kontur"].includes(app)) {
-  console.error("bun run preview <settings|rover|schelf|terminal|barometer|kontur> [folder]");
+if (!["settings", "rover", "schelf", "terminal", "barometer", "disks", "kontur"].includes(app)) {
+  console.error("bun run preview <settings|rover|schelf|terminal|barometer|disks|kontur> [folder]");
   process.exit(1);
 }
 

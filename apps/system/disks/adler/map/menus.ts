@@ -7,10 +7,11 @@ import { openTurnOn } from "../dialogs/encryption/turnOn.tsx";
 import { openFormat } from "../dialogs/format/format.tsx";
 import { openSaveImage } from "../dialogs/images/save.tsx";
 import { restoreImage } from "../dialogs/images/write.tsx";
+import { openRemove } from "../dialogs/systems/remove.tsx";
 import { openRename } from "../dialogs/volume/rename.tsx";
 import { openStartup } from "../dialogs/volume/startup.tsx";
 import { inner, isProtected, volumeName } from "../format.ts";
-import { holdsLuft, protection } from "../state/drives.ts";
+import { holdsLuft, protection, systems } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
 import { ask, askToOpen } from "../state/request.ts";
 import type { Drive, Volume } from "../state/types.ts";
@@ -76,7 +77,14 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
 }
 
 export function driveMenu(drive: Drive): MenuItem[][] {
-  const details = [item("drive-details", "info", () => openDriveDetails(drive))];
+  const leftovers = systems()
+    .filter((system) => system.drive === drive.id && !system.parts.length)
+    .map((system) => ({
+      label: t("disks-remove-system", { name: system.name }),
+      icon: "power",
+      run: () => openRemove(system),
+    }));
+  const details = [item("drive-details", "info", () => openDriveDetails(drive)), ...leftovers];
   if (drive.system || drive.readOnly) return [details];
   return [
     details,

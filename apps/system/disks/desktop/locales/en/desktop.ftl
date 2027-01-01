@@ -68,6 +68,7 @@ disks-recovery-not-printed = The recovery key couldn’t be printed
 
 ## Disk images
 
+disks-image-choose-folder = Choose a folder
 disks-image-exists = A file with that name is already there
 # Title of the dialog for picking where to save a disk image
 # The kind of files the file dialog shows

@@ -83,7 +83,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 - Labels used by code that runs on every refresh, such as table cells or a list rebuilt every second, come from `resolved(() => ({ ... }))` in `@luft/i18n`, which formats them once per language instead of on every call. In a component, a `$derived` object of labels does the same.
 - Log messages and errors meant for developers stay in English.
 
-Settings, Rover, Schelf, Terminal and Barometer embed their catalogs, so rebuild the app after editing a translation. An ID can be put together from an ending the code has as a word of its own, such as `t("rover-sort-" + key)`. The checker follows those.
+Settings, Rover, Schelf, Terminal, Barometer and Disks embed their catalogs, so rebuild the app after editing a translation. An ID can be put together from an ending the code has as a word of its own, such as `t("rover-sort-" + key)`. The checker follows those.
 
 New strings go into the English file only; translators add the rest.
 

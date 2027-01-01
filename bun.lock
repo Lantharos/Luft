@@ -210,26 +210,6 @@
         "vite": "^8.4.6",
       },
     },
-    "apps/system/disks": {
-      "name": "disks",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
     "apps/system/keyboards": {
       "name": "keyboards",
       "version": "0.1.0",
@@ -1217,8 +1197,6 @@
     "diff": ["diff@9.0.0", "", {}, "sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw=="],
 
     "direction": ["direction@2.0.1", "", { "bin": { "direction": "cli.js" } }, "sha512-9S6m9Sukh1cZNknO1CWAr2QAWsbKLafQiyM5gZ7VgXHeuaoUwffKN4q6NC4A/Mf9iiPlOXQEKW/Mv/mh9/3YFA=="],
-
-    "disks": ["disks@workspace:apps/system/disks"],
 
     "dom-serializer": ["dom-serializer@2.0.0", "", { "dependencies": { "domelementtype": "^2.3.0", "domhandler": "^5.0.2", "entities": "^4.2.0" } }, "sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg=="],
 

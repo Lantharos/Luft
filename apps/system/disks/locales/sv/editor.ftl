@@ -1,19 +1,10 @@
 disks-editor-keep-editing = Fortsätt redigera
 disks-editor-undo = Ångra
 disks-editor-apply = Verkställ
-disks-editor-changes = { $count ->
-    [one] { $count } ändring
-   *[other] { $count } ändringar
-}
-disks-editor-planned = Planerade ändringar
-disks-editor-layout = Partitioner och ledigt utrymme
 disks-editor-no-filesystem = Inget filsystem
 disks-editor-new-partition = Ny partition
-disks-editor-new-partition-button = Ny partition
 disks-editor-table-full = Enhetens partitionstabell har inte plats för ytterligare en partition.
 disks-editor-mbr-full = En MBR-partitionstabell rymmer högst fyra partitioner.
-disks-editor-new = Ny
-disks-editor-locked = Låst
 disks-editor-delete = Ta bort
 disks-editor-size = Storlek
 disks-editor-exact = Exakt…
@@ -25,16 +16,11 @@ disks-editor-free-after = Ledigt efter
 disks-editor-free-after-label = Ledigt utrymme efter
 disks-editor-size-exact = { $label } i MiB
 disks-editor-size-unit = MiB
-disks-editor-size-fixed = Förblir { $size }
 disks-editor-size-range = { $min } till { $max }
 disks-editor-format = Formatera
 disks-editor-keep = Behåll innehållet
 disks-editor-erase-as = Radera och formatera som { $filesystem }
 disks-editor-name = Namn
-disks-editor-name-limit = { $limit ->
-    [one] Högst { $limit } tecken
-   *[other] Högst { $limit } tecken
-}
 disks-editor-settings = Partitionsinställningar
 disks-editor-settings-type = Typ
 disks-editor-settings-type-label = Partitionstyp
@@ -85,13 +71,8 @@ disks-editor-outcome = { $state ->
     [failed] Vissa ändringar kunde inte genomföras
    *[done] Alla ändringar har genomförts
 }
-disks-apply-title = { $count ->
-    [one] Verkställa den här ändringen på { $name }?
-   *[other] Verkställa { $count } ändringar på { $name }?
-}
 disks-apply-final = Detta kan inte ångras när det väl har påbörjats.
 disks-apply-final-unmounts = Partitionerna som används avmonteras först. Detta kan inte ångras när det väl har påbörjats.
-disks-not-now = Inte nu
 disks-finish-move-title = Slutför flytten av ”{ $name }”?
 disks-finish-move-description = Flytten på { $drive } avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.
 disks-finish-move-description-unnamed = Flytten på disken avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.

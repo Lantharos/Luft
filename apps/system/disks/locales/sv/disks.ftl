@@ -8,7 +8,6 @@ disks-no-drives = Inga diskar hittades.
 disks-more = Fler alternativ för { $name }
 disks-segment = { $name }, { $size }
     .tooltip = { $name } · { $size }
-disks-used = { $size } används
 disks-free = { $size } ledigt
 disks-untitled = Namnlös
 disks-name = Namn
@@ -16,18 +15,12 @@ disks-name-limit = { $limit ->
     [one] Högst { $limit } tecken för det här formatet
    *[other] Högst { $limit } tecken för det här formatet
 }
-disks-explore = Visa vad som använder utrymmet
-disks-editor-title = Partitioner på { $drive }
-disks-drive-system = Kör det här systemet
 disks-drive-remove = Ta bort säkert
 disks-drive-eject = Mata ut
 disks-partitions = Partitioner
 disks-no-partitions = Inga partitioner
 disks-free-give-luft = Ge till Luft…
-disks-new = Ny…
 disks-new-partition = Ny partition
-disks-systems = Andra system
-disks-systems-remove = Ta bort…
 disks-drive-kind = { $kind ->
     [nvme] NVMe-disk
     [ssd] SSD
@@ -183,21 +176,14 @@ disks-details-holds-files = Allas filer och inställningar
 disks-details-mounted-at = Monterad på
 disks-details-startup = Vid start
 disks-details-startup-mounts = Monteras på { $folder }
-disks-details-technical = Tekniska detaljer
-disks-details-technical-title = Tekniska detaljer för { $name }
 disks-details-uuid = UUID
 disks-details-contents-uuid = Innehållets UUID
 disks-details-partition-type = Partitionstyp
 disks-details-partition-name = Partitionsnamn
 disks-details-partition = Partition
 disks-details-partition-number = { $number } på { $device }
-disks-health-dialog-title = { $state ->
-    [good] Disken är i gott skick
-   *[other] Disken behöver ses över
-}
 disks-health-temperature = Temperatur
 disks-health-powered-on = Påslagen i
-disks-health-bad-sectors = Oläsbara sektorer
 disks-health-selftest = Självtest
 disks-health-selftest-running = Körs
 disks-health-selftest-running-progress = Körs, { $progress } klart
@@ -214,22 +200,15 @@ disks-startup-enabled = Montera för alla när datorn startar
 disks-startup-folder = Mapp
 disks-startup-folder-invalid = Ange en fullständig sökväg till en mapp, till exempel /mnt/data
 disks-startup-read-only = Skrivskyddad
-disks-create-title = Ny partition
-disks-create-size = Storlek
-disks-create-action = Skapa
-disks-create-working = Skapar
 disks-format-partition-title = Formatera partition
 disks-format-drive-title = Formatera disk
 disks-format-partition-loss = Allt på ”{ $name }” på { $drive } raderas.
 disks-format-drive-loss = Alla partitioner och allt på { $drive } ({ $size }) raderas.
 disks-format-action = Radera och formatera
-disks-format-working = Formaterar
 disks-format-purpose = Använd med
 disks-format-purpose-everywhere = Alla datorer
 disks-format-purpose-linux = Bara Linux
 disks-format-purpose-other = Annat
-disks-format-hint-everywhere = exFAT · Windows, Mac, Linux, kameror och tv-apparater
-disks-format-hint-linux = ext4 · Snabbast på Linux, kan krypteras
 disks-format-filesystem = Format
 disks-format-needs = { $filesystem } (kräver { $missing })
 disks-format-needs-software = { $filesystem } (kräver extra programvara)
@@ -241,8 +220,6 @@ disks-passphrase = Lösenfras
 disks-passphrase-confirm = Bekräfta lösenfrasen
 disks-passphrase-mismatch = Lösenfraserna stämmer inte överens
 disks-remember = Spara i min nyckelring
-disks-size-gigabytes = { $label } i gigabyte
-disks-size-gigabytes-unit = GB
 disks-typed-name = Disken är inbyggd i datorn. Skriv dess namn för att radera den: { $name }
 disks-typed-name-label = Diskens namn
 disks-delete-title = Radera ”{ $name }”?
@@ -296,7 +273,6 @@ disks-image-progress-rate = { $copied } av { $total } · { $rate }/s
 disks-image-save-title = Spara som diskavbildning
 disks-image-file = Filnamn
 disks-image-folder = Mapp
-disks-image-change-folder = Ändra…
 disks-image-write-title = Skriv ”{ $name }” till en disk
 disks-image-write-none = Anslut en disk på minst { $size }.
 disks-image-write-confirm = Skriva ”{ $name }” till { $drive }?
@@ -305,9 +281,6 @@ disks-restore-title = Skriva ”{ $name }”?
 disks-restore-drive = Allt på { $drive } ({ $size }) ersätts av avbildningen { $image }. Detta kan inte ångras.
 disks-restore-partition = Allt på ”{ $name }” på { $drive } ersätts av avbildningen { $image }. Detta kan inte ångras.
 disks-restore-action = Radera och skriv
-disks-encryption-title = ”{ $name }” är krypterad
-disks-encryption-title-encrypting = Krypterar ”{ $name }”
-disks-encryption-title-decrypting = Dekrypterar ”{ $name }”
 disks-encryption-unavailable = Kryptering av diskar är inte tillgänglig på den här datorn.
 disks-encryption-auto-unlock = Lås upp automatiskt
     .hint = { $drive ->
@@ -371,7 +344,6 @@ disks-encrypt-use-passphrase = Använd en lösenfras
         [removable] För att öppna den på andra datorer
        *[built-in] Begärs när den inte låses upp automatiskt
     }
-disks-encrypt-choose = Välj minst ett alternativ.
 disks-encrypt-ready = Redo att kryptera
 disks-encrypt-ready-reformat = Redo att radera och kryptera
 disks-encrypt-summary-erased = Allt på ”{ $name }” raderas.
@@ -388,14 +360,11 @@ disks-encrypt-summary-keep-on = { $drive ->
 }
 disks-encrypt-finish = Kryptera
 disks-encrypt-finish-reformat = Radera och kryptera
-disks-encrypt-starting = Startar
 disks-unlock-title = Lås upp ”{ $name }”
 disks-unlock-wrong = Lösenfrasen är fel
-disks-unlock-working = Låser upp
 disks-passphrase-change-title = Ändra lösenfras för ”{ $name }”
 disks-passphrase-current = Nuvarande lösenfras
 disks-passphrase-current-wrong = Den nuvarande lösenfrasen är fel
 disks-passphrase-new = Ny lösenfras
 disks-passphrase-new-confirm = Bekräfta ny lösenfras
 disks-passphrase-change-action = Ändra
-disks-image-choose-folder = Välj en mapp

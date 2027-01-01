@@ -6,17 +6,25 @@ Changes go through UDisks, and encryption through [trustd](../../../security/REA
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and the code between it and the drives are in `adler`. `desktop` is the library that talks to UDisks and trustd, moves partitions, copies images and measures space. [`apps/native`](../../native) builds them:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # release bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview disks
 ```
 
-Installing registers Disks for `.iso` and raw disk image files.
+It shows this computer's own drives, and what you do to them really happens.
+
+| Folder in `adler` | Holds |
+| --- | --- |
+| `drive`, `map` | A drive's page, and its partitions with what can be done to them |
+| `editor` | The plan for changing partitions |
+| `dialogs` | Formatting, encryption, images, health and other systems |
+| `space` | What's using space |
+| `state` | What arrives from the library, and requests to it |
+
+Disks opens `.iso` and raw disk image files.
 
 | Argument | Opens |
 |----------|-------|
@@ -32,7 +40,3 @@ On the drive Luft runs from, measuring space walks `/var` and names its parts, a
 ## Testing
 
 `vm/run.sh` installs Luft on a drive with a Windows-like and a Fedora-like system in a VM, removes both from the installed system, and checks that Luft's storage grew with the account's password and that Luft still starts. It needs Podman, QEMU with KVM, OVMF, swtpm and `localhost/luft-system:45` from `os/image/build.sh`.
-
-## License
-
-MIT. Open Runde and Maple Mono are under the SIL Open Font License, in `packages/web/ui/fonts`.

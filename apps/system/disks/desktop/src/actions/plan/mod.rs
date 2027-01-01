@@ -78,12 +78,11 @@ pub async fn run(events: &Events, step: PlanStep) -> Result<Option<String>, Stri
                 )
                 .await?
             } else {
-                formatting::create_typed(
+                formatting::create(
                     &table,
                     (offset, size),
                     (&partition_type, &name),
                     &Format::plain(&filesystem, label)?,
-                    false,
                 )
                 .await?
             };

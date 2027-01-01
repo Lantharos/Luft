@@ -31,6 +31,7 @@ disks-recovery-explanation = Om enheten ber om en återställningsnyckel anger d
 disks-recovery-save = Spara återställningsnyckel
 disks-recovery-not-saved = Återställningsnyckeln kunde inte sparas
 disks-recovery-not-printed = Återställningsnyckeln kunde inte skrivas ut
+disks-image-choose-folder = Välj en mapp
 disks-image-exists = Det finns redan en fil med det namnet
 disks-image-filter = Diskavbildningar
 disks-image-choose = Välj en diskavbildning

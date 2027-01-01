@@ -170,26 +170,15 @@ pub async fn format_drive(
         options.insert("erase", Variant::from("zero"));
     }
     udisks::run(block, BLOCK, "Format", &(table, options)).await?;
-    create_partition(block, ALIGNMENT, 0, format, false).await
-}
-
-pub async fn create_partition(
-    table: &str,
-    offset: u64,
-    size: u64,
-    format: &Format,
-    erase: bool,
-) -> Result<(), String> {
-    let created = create_typed(table, (offset, size), ("", ""), format, erase).await?;
+    let created = create(block, (ALIGNMENT, 0), ("", ""), format).await?;
     format.remember(&created).await
 }
 
-pub async fn create_typed(
+pub async fn create(
     table: &str,
     (offset, size): (u64, u64),
     (kind, name): (&str, &str),
     format: &Format,
-    erase: bool,
 ) -> Result<String, String> {
     udisks::created(
         table,
@@ -202,7 +191,7 @@ pub async fn create_typed(
             name,
             no_options(),
             format.filesystem.as_str(),
-            format.options(erase, kind.is_empty()),
+            format.options(false, kind.is_empty()),
         ),
     )
     .await

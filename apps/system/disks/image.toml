@@ -1,1 +1,8 @@
-part = "app-disks"
+part = "native"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.disks.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.disks.svg"]
+
+[links]
+"/usr/bin/disks" = "../lib/luft/apps/com.lantharos.disks/disks"

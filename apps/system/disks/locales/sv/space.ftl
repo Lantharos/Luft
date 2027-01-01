@@ -1,8 +1,6 @@
 disks-space-folders = Mappar
 disks-space-refresh = Mät igen
 disks-space-empty = Mappen är tom.
-disks-space-list = Innehåll i mappen
-disks-space-map = Storlek på varje objekt i mappen
 disks-space-measuring = { $count ->
     [one] Mäter { $count } objekt
    *[other] Mäter { $count } objekt
@@ -14,10 +12,6 @@ disks-space-total = { $count ->
 disks-space-unreadable = { $count ->
     [one] Det gick inte att läsa { $count } mapp
    *[other] Det gick inte att läsa { $count } mappar
-}
-disks-space-items = { $count ->
-    [one] { $count } objekt
-   *[other] { $count } objekt
 }
 disks-space-small-files = { $count ->
     [one] { $count } liten fil

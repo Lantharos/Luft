@@ -1,6 +1,6 @@
 # Luft apps on Adler
 
-Settings, Rover, Schelf, Terminal and Barometer are written with Adler. Each app keeps its interface and backend in its own `adler` directory, and this workspace builds them. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
+Settings, Rover, Schelf, Terminal, Barometer and Disks are written with Adler. Each app keeps its interface and backend in its own `adler` directory, and this workspace builds them. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
 
 Use sibling checkouts of [Adler](https://github.com/Lantharos/Adler), [Kestrel](https://github.com/Lantharos/Kestrel) and Luft. Install the dependencies at the Luft root and in this directory, and build [Ghostty’s terminal](../../packages/ghostty) once for Terminal.
 
@@ -14,6 +14,7 @@ bun run preview rover "$HOME/Pictures"
 bun run preview schelf
 bun run preview terminal
 bun run preview barometer
+bun run preview disks
 bun run preview kontur
 ```
 
@@ -23,7 +24,7 @@ Each preview opens in nested Kestrel with an in-memory settings backend. System 
 
 Name a page to open Settings there, such as `bun run preview settings sound/custom`, and pass installer files after `schelf` to try the installer window. Pages for hardware you don't have stay hidden.
 
-**Barometer shows this computer's own processes**, and End and Force quit work on them.
+**Barometer shows this computer's own processes**, and End and Force quit work on them. **Disks shows this computer's own drives**, and formatting or changing one there is real.
 
 Rover also serves file dialogs and FileManager1, with `rover --portal-backend` and `rover --file-manager-bus`. Try those in a separate session.
 

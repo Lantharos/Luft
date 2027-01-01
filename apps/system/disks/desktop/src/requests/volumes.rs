@@ -39,12 +39,6 @@ pub enum Request {
         block: String,
         format: Format,
     },
-    Create {
-        table: String,
-        offset: u64,
-        size: u64,
-        format: Format,
-    },
     Delete {
         block: String,
     },
@@ -71,19 +65,6 @@ pub async fn carry_out(request: Request) -> Answer {
             hold::during(
                 &t!(L10N, "disks-hold-formatting"),
                 formatting::format_volume(&block, &format),
-            )
-            .await?;
-        }
-        Request::Create {
-            table,
-            offset,
-            size,
-            format,
-        } => {
-            Guard::table(&table).await?.free(offset, size)?;
-            hold::during(
-                &t!(L10N, "disks-hold-formatting"),
-                formatting::create_partition(&table, offset, size, &format, true),
             )
             .await?;
         }

@@ -12,7 +12,6 @@ disks-more = More for { $name }
 # A part of a drive's bar, for people using a screen reader, such as "Photos, 20 GB".
 disks-segment = { $name }, { $size }
     .tooltip = { $name } · { $size }
-disks-used = { $size } used
 disks-free = { $size } free
 # Shown in an empty name field.
 disks-untitled = Untitled
@@ -21,29 +20,20 @@ disks-name-limit = { $limit ->
     [one] Up to { $limit } character for this format
    *[other] Up to { $limit } characters for this format
 }
-disks-explore = See what’s using space
 # The same, on a small button under a drawing of folders.
 disks-space-using = What’s using space
 # Lets partitions be created, resized and moved.
 disks-editor-open = Edit partitions
-# The window's title while editing a drive's partitions.
-disks-editor-title = Partitions on { $drive }
 
 ## Drives and partitions
 
-disks-drive-system = Runs this system
 # Makes a removable drive safe to unplug and turns it off.
 disks-drive-remove = Safely remove
 disks-drive-eject = Eject
 disks-partitions = Partitions
 disks-no-partitions = No partitions
 disks-free-give-luft = Give to Luft…
-# A button that makes a new partition in free space.
-disks-new = New…
 disks-new-partition = New partition
-disks-systems = Other systems
-# Removes another operating system from this drive.
-disks-systems-remove = Remove…
 # Removes the other operating system this partition belongs to, such as Windows 11.
 disks-remove-system = Remove { $name }…
 
@@ -229,8 +219,6 @@ disks-details-holds-files = Everyone's files and settings
 disks-details-mounted-at = Mounted at
 disks-details-startup = At startup
 disks-details-startup-mounts = Mounts at { $folder }
-disks-details-technical = Technical details
-disks-details-technical-title = Technical details of { $name }
 disks-details-uuid = UUID
 disks-details-contents-uuid = Contents UUID
 disks-details-partition-type = Partition type
@@ -241,13 +229,8 @@ disks-details-partition-number = { $number } on { $device }
 
 ## Drive health dialog
 
-disks-health-dialog-title = { $state ->
-    [good] This drive is healthy
-   *[other] This drive needs attention
-}
 disks-health-temperature = Temperature
 disks-health-powered-on = Powered on for
-disks-health-bad-sectors = Unreadable sectors
 disks-health-sectors = Bad sectors
 disks-health-selftest = Self-test
 disks-health-selftest-running = Running
@@ -271,22 +254,15 @@ disks-startup-read-only = Read only
 
 ## Formatting and new partitions
 
-disks-create-title = New partition
-disks-create-size = Size
-disks-create-action = Create
-disks-create-working = Creating
 disks-format-partition-title = Format partition
 disks-format-drive-title = Format drive
 disks-format-partition-loss = Everything on “{ $name }” on { $drive } will be erased.
 disks-format-drive-loss = Every partition and everything on { $drive } ({ $size }) will be erased.
 disks-format-action = Erase and format
-disks-format-working = Formatting
 disks-format-purpose = Use with
 disks-format-purpose-everywhere = All computers
 disks-format-purpose-linux = Linux only
 disks-format-purpose-other = Other
-disks-format-hint-everywhere = exFAT · Windows, Mac, Linux, cameras and TVs
-disks-format-hint-linux = ext4 · Fastest on Linux, can be encrypted
 disks-format-filesystem = Format
 # A format this computer can't make yet; $missing names the software it needs.
 disks-format-needs = { $filesystem } (needs { $missing })
@@ -299,9 +275,6 @@ disks-passphrase = Passphrase
 disks-passphrase-confirm = Confirm passphrase
 disks-passphrase-mismatch = The passphrases don’t match
 disks-remember = Remember in my keyring
-# The size of a new partition, typed in gigabytes; $label is the field's name.
-disks-size-gigabytes = { $label } in gigabytes
-disks-size-gigabytes-unit = GB
 disks-typed-name = This drive is built into the computer. To erase it, type its name: { $name }
 disks-typed-name-label = Name of the drive
 
@@ -362,7 +335,6 @@ disks-image-progress-rate = { $copied } of { $total } · { $rate }/s
 disks-image-save-title = Save as disk image
 disks-image-file = File name
 disks-image-folder = Folder
-disks-image-change-folder = Change…
 disks-image-write-title = Write “{ $name }” to a drive
 disks-image-write-none = Plug in a drive of at least { $size }.
 disks-image-write-confirm = Write “{ $name }” to { $drive }?
@@ -374,9 +346,6 @@ disks-restore-action = Erase and write
 
 ## Encryption
 
-disks-encryption-title = “{ $name }” is encrypted
-disks-encryption-title-encrypting = Encrypting “{ $name }”
-disks-encryption-title-decrypting = Decrypting “{ $name }”
 disks-encryption-unavailable = Encrypting drives isn’t available on this computer.
 disks-encryption-auto-unlock = Unlock automatically
     .hint = { $drive ->
@@ -445,7 +414,6 @@ disks-encrypt-use-passphrase = Use a passphrase
         [removable] To open it on other computers
        *[built-in] Asked for when it doesn’t unlock by itself
     }
-disks-encrypt-choose = Choose at least one.
 disks-encrypt-ready = Ready to encrypt
 disks-encrypt-ready-reformat = Ready to erase and encrypt
 disks-encrypt-summary-erased = Everything on “{ $name }” is erased.
@@ -462,18 +430,14 @@ disks-encrypt-summary-keep-on = { $drive ->
 }
 disks-encrypt-finish = Encrypt
 disks-encrypt-finish-reformat = Erase and encrypt
-disks-encrypt-starting = Starting
 
 ## Unlocking and passphrases
 
 disks-unlock-title = Unlock “{ $name }”
 disks-unlock-wrong = That passphrase isn’t right
-disks-unlock-working = Unlocking
 disks-passphrase-change-title = Change passphrase for “{ $name }”
 disks-passphrase-current = Current passphrase
 disks-passphrase-current-wrong = The current passphrase isn’t right
 disks-passphrase-new = New passphrase
 disks-passphrase-new-confirm = Confirm new passphrase
 disks-passphrase-change-action = Change
-
-disks-image-choose-folder = Choose a folder

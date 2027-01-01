@@ -3,8 +3,6 @@
 disks-space-folders = Folders
 disks-space-refresh = Measure again
 disks-space-empty = This folder is empty.
-disks-space-list = What's in this folder
-disks-space-map = Sizes of what's in this folder
 disks-space-measuring = { $count ->
     [one] Measuring { $count } item
    *[other] Measuring { $count } items
@@ -17,10 +15,6 @@ disks-space-total = { $count ->
 disks-space-unreadable = { $count ->
     [one] { $count } folder couldn't be read
    *[other] { $count } folders couldn't be read
-}
-disks-space-items = { $count ->
-    [one] { $count } item
-   *[other] { $count } items
 }
 # Files too small to show one by one, taken together.
 disks-space-small-files = { $count ->

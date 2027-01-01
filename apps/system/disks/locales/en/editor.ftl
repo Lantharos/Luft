@@ -3,25 +3,14 @@
 disks-editor-keep-editing = Keep editing
 disks-editor-undo = Undo
 disks-editor-apply = Apply
-# The button that shows the planned changes.
-disks-editor-changes = { $count ->
-    [one] { $count } change
-   *[other] { $count } changes
-}
-disks-editor-planned = Planned changes
-disks-editor-layout = Partitions and free space
 disks-editor-no-filesystem = No file system
 # The name of a partition the plan creates, until it's given one.
 disks-editor-new-partition = New partition
-disks-editor-new-partition-button = New partition
 disks-editor-table-full = This drive’s partition table has no room for another partition.
 disks-editor-mbr-full = An MBR partition table holds at most four partitions.
 
 ## Partition editor: the selected partition
 
-# Shown next to a partition the plan creates.
-disks-editor-new = New
-disks-editor-locked = Locked
 disks-editor-delete = Delete
 disks-editor-size = Size
 # Opens a dialog to type sizes to the mebibyte.
@@ -36,16 +25,11 @@ disks-editor-free-after-label = Free space after
 disks-editor-size-exact = { $label } in MiB
 # Mebibytes, after a size typed to the mebibyte.
 disks-editor-size-unit = MiB
-disks-editor-size-fixed = Stays { $size }
 disks-editor-size-range = { $min } to { $max }
 disks-editor-format = Format
 disks-editor-keep = Keep what’s on it
 disks-editor-erase-as = Erase as { $filesystem }
 disks-editor-name = Name
-disks-editor-name-limit = { $limit ->
-    [one] Up to { $limit } character
-   *[other] Up to { $limit } characters
-}
 disks-editor-settings = Partition settings
 disks-editor-settings-type = Type
 disks-editor-settings-type-label = Partition type
@@ -116,7 +100,6 @@ disks-apply-final-unmounts = Partitions in use are unmounted first. This can’t
 
 ## Finishing an interrupted move
 
-disks-not-now = Not now
 disks-finish-move-title = Finish moving “{ $name }”?
 disks-finish-move-description = Moving it on { $drive } was interrupted. Nothing is lost, but it can’t be opened, and the drive can’t be changed, until the move is finished.
 disks-finish-move-description-unnamed = Moving it on the drive was interrupted. Nothing is lost, but it can’t be opened, and the drive can’t be changed, until the move is finished.

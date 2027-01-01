@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Disks
+GenericName=Disk Utility
+Exec=disks %U
+Icon=com.lantharos.disks
+Keywords=disks;drives;storage;partitions;partition;format;usb;sd card;encryption;luks;smart;health;disk image;iso;gparted;gnome-disks;disk management;
+Categories=System;Utility;
+MimeType=application/x-cd-image;application/x-raw-disk-image;x-scheme-handler/disks-luft;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.disks

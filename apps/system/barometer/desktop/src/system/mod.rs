@@ -20,9 +20,8 @@ use cpu_info::CpuInfo;
 use drives::{DriveInfo, DriveSample, Drives};
 use memory::{Memory, MemorySample};
 use network::{NetworkInfo, NetworkSample, Networks};
-use specta::Type;
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Devices {
     cpu: CpuInfo,
@@ -32,7 +31,7 @@ pub struct Devices {
     batteries: Vec<BatteryInfo>,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Tick {
     pub time: u64,

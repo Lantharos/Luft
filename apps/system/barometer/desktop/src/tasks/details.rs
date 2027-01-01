@@ -2,8 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use luft_i18n::t;
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 
 use crate::l10n::L10N;
 use crate::system::{self, procfile::keyed};
@@ -13,12 +12,7 @@ use super::users::Users;
 
 const KIB: u64 = 1024;
 
-#[derive(Deserialize, Type)]
-pub struct DetailsRequest {
-    pid: u32,
-}
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Details {
     pid: u32,
@@ -45,7 +39,7 @@ pub struct Details {
     switches: Option<u64>,
 }
 
-pub fn read(DetailsRequest { pid }: DetailsRequest) -> Result<Details, String> {
+pub fn read(pid: u32) -> Result<Details, String> {
     let base = format!("/proc/{pid}");
     let gone = || t!(L10N, "barometer-process-ended");
     let stat = fs::read(format!("{base}/stat"))

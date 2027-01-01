@@ -34,7 +34,6 @@ export interface Cache {
 }
 
 export interface Catalog {
-  reset: boolean;
   added: ProcessEntry[];
   removed: number[];
   apps: AppInfo[];
@@ -266,11 +265,6 @@ export interface ProcessEntry {
 }
 
 export type Signal = "end" | "kill" | "stop" | "continue";
-
-export interface Snapshot {
-  devices: Devices;
-  ticks: Tick[];
-}
 
 export interface SwapDevice {
   name: string;

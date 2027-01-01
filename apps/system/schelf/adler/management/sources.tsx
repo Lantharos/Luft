@@ -61,12 +61,14 @@ const came = (packages: string[]) =>
 export function AddSource() {
   if (sourceLocked() || unavailable()) return null;
   return (
-    <Button
-      primary
-      label={t("sources-add-title")}
-      disabled={!!preview()}
-      onClick={() => openDialog((close) => <Adding leave={close} />)}
-    />
+    <view class="mr-2">
+      <Button
+        primary
+        label={t("sources-add-title")}
+        disabled={!!preview()}
+        onClick={() => openDialog((close) => <Adding leave={close} />)}
+      />
+    </view>
   );
 }
 

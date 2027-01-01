@@ -1,4 +1,4 @@
-import { createSignal } from "@lantharos/adler";
+import { createMemo, feed, post, untrack } from "@lantharos/adler";
 
 export interface Sort {
   column: string;
@@ -9,27 +9,19 @@ export interface Settings {
   interval: number;
   history: number;
   temperature: "celsius" | "fahrenheit";
-  slides: boolean;
+  animateGraphs: boolean;
   networkBits: boolean;
-  wholeProcessor: boolean;
+  normalizeCpu: boolean;
   showVirtual: boolean;
   flat: boolean;
   columns: string[];
   sort: Sort;
 }
 
-const [settings, set] = createSignal<Settings>({
-  interval: 1000,
-  history: 60,
-  temperature: "celsius",
-  slides: true,
-  networkBits: false,
-  wholeProcessor: true,
-  showVirtual: false,
-  flat: false,
-  columns: ["cpu", "memory", "read", "write", "gpu"],
-  sort: { column: "cpu", direction: "descending" },
-});
+const received = feed<Settings>("barometer.settings");
+export const settings = () => received()!;
+export const ready = createMemo(() => !!received());
 
-export { settings };
-export const change = (patch: Partial<Settings>) => set((now) => ({ ...now, ...patch }));
+export function change(patch: Partial<Settings>) {
+  post("barometer.settings", { ...untrack(settings), ...patch });
+}

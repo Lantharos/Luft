@@ -53,6 +53,8 @@ export interface ListProps<T, K> {
   sections?: Accessor<readonly ListSection[] | null>;
   /** Lets typing jump to an item. */
   name?: (item: T) => string;
+  /** Takes what is typed instead of jumping to an item, such as to search for it. */
+  onType?: (text: string) => void;
   onOpen?: (item: T) => void;
   /** Opens everything that’s selected when Enter is pressed with several items selected. */
   onOpenSeveral?: (items: T[]) => void;
@@ -242,6 +244,10 @@ export function List<T, K>(props: ListProps<T, K>) {
     }
     if (!name || !key.text || /[\x00-\x1f\x7f]/.test(key.text) || (key.key === "space" && !finder.typing()))
       return false;
+    if (props.onType) {
+      props.onType(key.text);
+      return true;
+    }
     const found = finder.find(key.text, at);
     if (found !== -1) go(found);
     return true;

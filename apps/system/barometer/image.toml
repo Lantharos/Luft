@@ -1,1 +1,8 @@
-part = "app-barometer"
+part = "native"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.barometer.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.barometer.svg"]
+
+[links]
+"/usr/bin/barometer" = "../lib/luft/apps/com.lantharos.barometer/barometer"

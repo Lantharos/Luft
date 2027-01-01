@@ -210,26 +210,6 @@
         "vite": "^8.4.6",
       },
     },
-    "apps/system/barometer": {
-      "name": "barometer",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
     "apps/system/disks": {
       "name": "disks",
       "version": "0.1.0",
@@ -1177,8 +1157,6 @@
     "axobject-query": ["axobject-query@4.1.0", "", {}, "sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ=="],
 
     "bail": ["bail@2.0.2", "", {}, "sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw=="],
-
-    "barometer": ["barometer@workspace:apps/system/barometer"],
 
     "bcp-47": ["bcp-47@2.1.2", "", { "dependencies": { "is-alphabetical": "^2.0.0", "is-alphanumerical": "^2.0.0", "is-decimal": "^2.0.0" } }, "sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg=="],
 

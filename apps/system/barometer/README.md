@@ -4,18 +4,20 @@ Barometer is Luft's system monitor and task manager: apps and processes with the
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and the code between it and the readings are in `adler`. `desktop` is the library that measures the computer and ends, pauses and reprioritizes what runs. [`apps/native`](../../native) builds them:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # release bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview barometer
 ```
 
-With `LUFT_SAMPLE_SYSTEM` set, Barometer shows sample hardware and processes instead of this computer's. Preferences are saved to `~/.config/barometer/settings.json`.
+It shows this computer's own processes, and ending one really ends it.
 
-## License
+| Folder in `adler` | Holds |
+| --- | --- |
+| `monitor` | What arrives from the readings, and the settings |
+| `tasks` | The list of apps and processes, with what can be done to them |
+| `resources` | The pages for the processor, memory, graphics, drives, networks and battery |
 
-MIT. Open Runde and Maple Mono are under the SIL Open Font License, in `packages/web/ui/fonts`.
+Settings are kept in `~/.config/barometer/settings.json`. `barometer barometer:APP` opens it at an app, which the taskbar's menu uses.

@@ -1,4 +1,4 @@
-use luft_native::apps::{rover, schelf, settings, terminal};
+use luft_native::apps::{barometer, rover, schelf, settings, terminal};
 
 /// The apps ship as one program under each app's name.
 fn main() -> Result<(), adler::Error> {
@@ -8,6 +8,7 @@ fn main() -> Result<(), adler::Error> {
         Some("rover") => rover::main(),
         Some("schelf") => schelf::main(),
         Some("terminal") => terminal::main(),
+        Some("barometer") => barometer::main(),
         _ => {
             eprintln!("{} isn't named after an app", program.display());
             std::process::exit(2)

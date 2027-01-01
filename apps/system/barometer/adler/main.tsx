@@ -1,5 +1,7 @@
-import { createMemo, createSignal } from "@lantharos/adler";
+import { createEffect, createMemo, untrack } from "@lantharos/adler";
 import {
+  Button,
+  Loading,
   PageBody,
   PageTitle,
   PageTransition,
@@ -9,23 +11,45 @@ import {
   Sidebar,
   SidebarItem,
   t,
+  Toast,
   ToolbarButton,
 } from "@luft/kontur";
-import { Table } from "./apps/table.tsx";
-import { query, search } from "./apps/tree.ts";
 import { devices, latest } from "./monitor/monitor.ts";
-import { sample } from "./monitor/sample/index.ts";
-import { change, settings } from "./monitor/settings.ts";
+import { change, ready, settings } from "./monitor/settings.ts";
+import { open, page, TASKS } from "./page.ts";
 import { openPreferences } from "./preferences.tsx";
 import { resourcesOf } from "./resources/index.ts";
 import { FactsButton } from "./resources/parts/facts.tsx";
 import { History } from "./resources/parts/history.tsx";
 import type { Resource } from "./resources/resource.ts";
+import { notice, notify, open as openApp } from "./tasks/actions.tsx";
+import { selection, Table } from "./tasks/table.tsx";
+import { backgroundApp, finish, taskOf } from "./tasks/targets.ts";
+import { query, search } from "./tasks/tree.ts";
+import "./watch.ts";
 
-const APPS = "apps";
-const [page, open] = createSignal(APPS);
 const resources = createMemo(() => (devices() ? resourcesOf(devices()!, settings().showVirtual) : []));
+const measured = createMemo(() => !!latest());
 const resource = createMemo(() => resources().find(({ id }) => id === page()));
+
+/** What can be done about the selected app or process. */
+function Ending() {
+  const chosen = createMemo(() => selection.items().find(taskOf)?.key);
+  return () => {
+    if (!chosen()) return;
+    const line = untrack(selection.items)[0]!;
+    const app = backgroundApp(line);
+    return (
+      <view class="items-center gap-2 mr-2">
+        {app && <Button label={t("barometer-open")} onClick={() => openApp(app)} />}
+        <Button
+          label={t(app ? "barometer-stop" : line.kind === "process" ? "barometer-end-process" : "barometer-end-app")}
+          onClick={() => finish(line)}
+        />
+      </view>
+    );
+  };
+}
 
 function Spark({ title, history }: Resource) {
   return (
@@ -35,16 +59,20 @@ function Spark({ title, history }: Resource) {
   );
 }
 
-export function Main() {
-  sample();
+function Window() {
+  createEffect(() => {
+    if (devices() && page() !== TASKS && !resource()) open(TASKS);
+  });
   return (
     <Shell
+      overlay={<Toast current={notice} dismiss={() => notify(null)} />}
       title={<PageTitle text={() => resource()?.title ?? t("barometer-apps-title")} />}
       actions={() => {
         const shown = resource();
         if (shown) return <FactsButton title={shown.title} facts={shown.facts} />;
         return (
           <view class="items-center gap-1">
+            <Ending />
             <Segmented
               label={t("barometer-view")}
               current={() => settings().flat}
@@ -60,12 +88,12 @@ export function Main() {
         );
       }}
       sidebar={
-        <Sidebar label={t("barometer-search")} value={query} onChange={search} onSubmit={() => open(APPS)}>
+        <Sidebar label={t("barometer-search")} value={query} onChange={search} onSubmit={() => open(TASKS)}>
           <SidebarItem
             icon="layout-grid"
             label={t("barometer-apps-title")}
-            selected={() => page() === APPS}
-            onClick={() => open(APPS)}
+            selected={() => page() === TASKS}
+            onClick={() => open(TASKS)}
           />
           <view class="h-3" />
           {() =>
@@ -88,6 +116,7 @@ export function Main() {
           {() => {
             const shown = resource();
             if (!shown) return <Table />;
+            if (!measured()) return <Loading label={shown.title} />;
             return (
               <Scroll fill>
                 <PageBody>{shown.page()}</PageBody>
@@ -98,4 +127,8 @@ export function Main() {
       </view>
     </Shell>
   );
+}
+
+export function Main() {
+  return <view class="size-full">{() => ready() && <Window />}</view>;
 }

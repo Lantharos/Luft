@@ -17,7 +17,16 @@ import {
   type AdlerNode,
   type GridFit,
 } from "@lantharos/adler";
-import { colors, createContextMenu, dialogOpen, Scrollbar, t, textFocused, type Scroller } from "@luft/kontur";
+import {
+  colors,
+  createContextMenu,
+  dialogOpen,
+  frameRadius,
+  Scrollbar,
+  t,
+  textFocused,
+  type Scroller,
+} from "@luft/kontur";
 import { backdrop, LINE_HEIGHT, settings, shades } from "../preferences/settings.ts";
 import { request, status } from "../sessions.ts";
 import { closePane, paste, pasteInto } from "../workspace/actions.tsx";
@@ -171,7 +180,7 @@ export function Terminal({ id, active, alone }: TerminalProps) {
       typing
       class="absolute inset-0 overflow-hidden"
       style={() => ({
-        radius: 7,
+        radius: frameRadius,
         background: backdrop(),
         boxShadow: { y: 2, blur: 13, color: "#00000018" },
       })}

@@ -4,11 +4,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use specta::Type;
 
 use super::btrfs;
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveSpace {
     used: u64,
@@ -18,20 +17,25 @@ pub struct DriveSpace {
 }
 
 impl DriveSpace {
-    pub fn measure(devices: &HashSet<String>, mounts: &HashMap<String, Vec<PathBuf>>) -> Self {
+    pub fn measure(devices: &HashSet<String>, mounts: &HashMap<String, Vec<Mount>>) -> Self {
         let mut space = Self {
             metadata_full: btrfs::metadata_full(devices),
             ..Self::default()
         };
         for points in devices.iter().filter_map(|device| mounts.get(device)) {
-            if let Some((used, size)) = points.first().and_then(|point| filesystem_usage(point)) {
+            if let Some((used, size)) = points
+                .iter()
+                .find_map(|mount| filesystem_usage(&mount.point))
+            {
                 space.used += used;
                 space.size += size;
             }
+            let whole = points.iter().any(|mount| mount.whole);
             space.mounts.extend(
                 points
                     .iter()
-                    .map(|point| point.to_string_lossy().into_owned()),
+                    .filter(|mount| mount.whole || !whole)
+                    .map(|mount| mount.point.to_string_lossy().into_owned()),
             );
         }
         space.mounts.sort_by_key(|mount| mount.len());
@@ -39,14 +43,23 @@ impl DriveSpace {
     }
 }
 
-pub fn mounted_filesystems() -> HashMap<String, Vec<PathBuf>> {
+pub struct Mount {
+    point: PathBuf,
+    /// Shows the filesystem from its top instead of one folder in it.
+    whole: bool,
+}
+
+pub fn mounted_filesystems() -> HashMap<String, Vec<Mount>> {
     let text = fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
-    let mut mounts: HashMap<String, Vec<PathBuf>> = HashMap::new();
+    let mut mounts: HashMap<String, Vec<Mount>> = HashMap::new();
     for line in text.lines() {
         let Some((head, tail)) = line.split_once(" - ") else {
             continue;
         };
-        let (Some(point), Some(source)) = (head.split(' ').nth(4), tail.split(' ').nth(1)) else {
+        let mut place = head.split(' ').skip(3);
+        let (Some(root), Some(point), Some(source)) =
+            (place.next(), place.next(), tail.split(' ').nth(1))
+        else {
             continue;
         };
         if !source.starts_with("/dev/") {
@@ -59,7 +72,10 @@ pub fn mounted_filesystems() -> HashMap<String, Vec<PathBuf>> {
         mounts
             .entry(name.to_string_lossy().into_owned())
             .or_default()
-            .push(PathBuf::from(unescape_mount(point)));
+            .push(Mount {
+                point: PathBuf::from(unescape_mount(point)),
+                whole: root == "/",
+            });
     }
     mounts
 }

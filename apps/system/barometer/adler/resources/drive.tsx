@@ -1,8 +1,7 @@
 import { createMemo } from "@lantharos/adler";
 import { AppIcon, colors, FigureTile, Icon, percentPoints, Section, t, Tiles } from "@luft/kontur";
 import { percent, rate, size, temperature } from "../format.ts";
-import { byId, latest, ticks } from "../monitor/monitor.ts";
-import { waits } from "../monitor/waits.ts";
+import { byId, latest, ticks, waits } from "../monitor/monitor.ts";
 import type { DriveInfo, DriveSample, Tick, Wait } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import { Reading } from "./parts/reading.tsx";
@@ -36,6 +35,7 @@ function Page({ info }: { info: DriveInfo }) {
   const crammed = () =>
     ticks().some(({ time, drives }) => time > latest()!.time - RECENT && byId(drives, info.id)?.space?.metadataFull);
   const whole = createMemo(() => now()?.space?.size);
+  const measured = createMemo(() => now()?.temperature != null);
   const used = () => now()?.space?.used ?? 0;
   const shares = [
     { label: t("barometer-drive-used"), amount: used, text: () => size(used()), strength: 1 },
@@ -81,27 +81,29 @@ function Page({ info }: { info: DriveInfo }) {
           />
         </Tiles>
         {() => whole() && <Shares label={t("barometer-drive-space")} note={size(whole()!)} shares={shares} />}
-        <Tiles columns={3} narrowest={150}>
-          <FigureTile
-            icon="book-open"
-            label={t("barometer-column-read-total")}
-            value={() => size(now()?.readTotal ?? 0)}
-            detail={t("barometer-since-startup")}
-          />
-          <FigureTile
-            icon="pencil"
-            label={t("barometer-column-write-total")}
-            value={() => size(now()?.writeTotal ?? 0)}
-            detail={t("barometer-since-startup")}
-          />
-          {now()?.temperature != null && (
+        {() => (
+          <Tiles columns={3} narrowest={150} fill>
             <FigureTile
-              icon="thermometer"
-              label={t("barometer-temperature")}
-              value={() => temperature(now()?.temperature)}
+              icon="book-open"
+              label={t("barometer-column-read-total")}
+              value={() => size(now()?.readTotal ?? 0)}
+              detail={t("barometer-since-startup")}
             />
-          )}
-        </Tiles>
+            <FigureTile
+              icon="pencil"
+              label={t("barometer-column-write-total")}
+              value={() => size(now()?.writeTotal ?? 0)}
+              detail={t("barometer-since-startup")}
+            />
+            {measured() && (
+              <FigureTile
+                icon="thermometer"
+                label={t("barometer-temperature")}
+                value={() => temperature(now()?.temperature)}
+              />
+            )}
+          </Tiles>
+        )}
       </view>
       {() =>
         waits().length > 0 && (

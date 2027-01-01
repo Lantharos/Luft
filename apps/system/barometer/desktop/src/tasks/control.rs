@@ -10,7 +10,6 @@ use luft_app::launch;
 use luft_files::client::{self, Process};
 use luft_i18n::t;
 use serde::Deserialize;
-use specta::Type;
 
 use super::apps::members;
 use super::process::{Stat, threads};
@@ -20,7 +19,7 @@ use crate::system;
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 const STOP_CHECK: Duration = Duration::from_millis(100);
 
-#[derive(Deserialize, Clone, Copy, Type)]
+#[derive(Deserialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum Signal {
     End,
@@ -40,16 +39,10 @@ impl Signal {
     }
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct ListedProcess {
     pid: u32,
     started: f64,
-}
-
-#[derive(Deserialize, Type)]
-pub struct SignalRequest {
-    processes: Vec<ListedProcess>,
-    signal: Signal,
 }
 
 struct Handle {
@@ -110,22 +103,10 @@ impl Clock {
     }
 }
 
-#[derive(Deserialize, Type)]
-pub struct OpenRequest {
-    key: String,
-    token: Option<String>,
-}
-
-#[derive(Deserialize, Type)]
-pub struct PriorityRequest {
-    pid: u32,
-    nice: i32,
-}
-
-pub fn signal_processes(SignalRequest { processes, signal }: SignalRequest) -> Result<(), String> {
+pub fn signal_processes(processes: &[ListedProcess], signal: Signal) -> Result<(), String> {
     let clock = Clock::now();
     let mut handles = Vec::with_capacity(processes.len());
-    for process in &processes {
+    for process in processes {
         match Handle::open(process.pid) {
             Ok(handle) if clock.started(handle.process, process) => handles.push(handle),
             Ok(_) => {}
@@ -154,8 +135,17 @@ fn signal_handles(handles: Vec<Handle>, signal: Signal) -> Result<(), String> {
     luft_app::block_on(client::signal(&denied, signal.number()))
 }
 
-pub fn renice_process(PriorityRequest { pid, nice }: PriorityRequest) -> Result<(), String> {
-    renice(&[pid], nice)
+pub fn renice_processes(processes: &[ListedProcess], nice: i32) -> Result<(), String> {
+    let clock = Clock::now();
+    let running = |process: &&ListedProcess| {
+        start_of(process.pid).is_some_and(|start| clock.started((process.pid, start), process))
+    };
+    let pids: Vec<u32> = processes
+        .iter()
+        .filter(running)
+        .map(|process| process.pid)
+        .collect();
+    renice(&pids, nice)
 }
 
 pub fn renice(pids: &[u32], nice: i32) -> Result<(), String> {
@@ -228,10 +218,10 @@ pub fn stop_scopes(mut scopes: Vec<PathBuf>) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-pub fn open_app(OpenRequest { key, token }: OpenRequest) -> Result<(), String> {
-    let app = gio_unix::DesktopAppInfo::new(&key)
+pub fn open_app(key: &str, token: Option<&str>) -> Result<(), String> {
+    let app = gio_unix::DesktopAppInfo::new(key)
         .ok_or_else(|| t!(L10N, "barometer-app-not-installed"))?;
-    launch::start(app.upcast_ref(), &[], token.as_deref()).map_err(|error| error.to_string())
+    launch::start(app.upcast_ref(), &[], token).map_err(|error| error.to_string())
 }
 
 fn populated(scope: &Path) -> bool {

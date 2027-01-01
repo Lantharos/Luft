@@ -1,4 +1,3 @@
-use specta::Type;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::time::Instant;
@@ -14,7 +13,7 @@ use crate::system::{self, procfile::ProcFile};
 
 const YOUNG_SECONDS: f64 = 5.0;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct ProcessEntry {
     pid: u32,
@@ -27,10 +26,9 @@ struct ProcessEntry {
     started: f64,
 }
 
-#[derive(Serialize, Default, Type)]
+#[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Catalog {
-    reset: bool,
     added: Vec<ProcessEntry>,
     removed: Vec<u32>,
     apps: Vec<AppInfo>,
@@ -38,7 +36,7 @@ pub struct Catalog {
 
 impl Catalog {
     pub fn is_empty(&self) -> bool {
-        !self.reset && self.added.is_empty() && self.removed.is_empty()
+        self.added.is_empty() && self.removed.is_empty()
     }
 }
 
@@ -47,13 +45,12 @@ pub struct Table {
     kernel: HashSet<u32>,
     sent_apps: HashSet<String>,
     users: Users,
-    reset: bool,
     ticks: f64,
     page: u64,
     boot: f64,
     uptime: Option<ProcFile>,
     last: Instant,
-    rows: Vec<u8>,
+    rows: Vec<f32>,
 }
 
 impl Table {
@@ -63,7 +60,6 @@ impl Table {
             kernel: HashSet::new(),
             sent_apps: HashSet::new(),
             users: Users::default(),
-            reset: true,
             ticks: system::clock_ticks(),
             page: unsafe { libc::sysconf(libc::_SC_PAGESIZE) } as u64,
             boot: system::boot_time(),
@@ -73,17 +69,13 @@ impl Table {
         }
     }
 
-    pub fn reset(&mut self) {
-        self.reset = true;
-    }
-
     pub fn sample(
         &mut self,
         scopes: &mut Scopes,
         pids: &[u32],
         io: bool,
         gpu: &HashMap<u32, ProcessGpu>,
-    ) -> (Catalog, &[u8]) {
+    ) -> (Catalog, &[f32]) {
         let now = Instant::now();
         let elapsed = now.duration_since(self.last).as_secs_f64().max(0.001);
         self.last = now;
@@ -156,7 +148,7 @@ impl Table {
         self.rows.clear();
         for process in self.processes.values() {
             let usage = gpu.get(&process.pid).copied().unwrap_or_default();
-            let values = [
+            self.rows.extend([
                 process.pid as f32,
                 process.rates.cpu,
                 process.rates.memory as f32,
@@ -173,29 +165,16 @@ impl Table {
                 (process.system as f64 / self.ticks) as f32,
                 process.read_total as f32,
                 process.write_total as f32,
-            ];
-            for value in values {
-                self.rows.extend_from_slice(&value.to_le_bytes());
-            }
+            ]);
         }
     }
 
     fn catalog(&mut self, scopes: &Scopes, fresh: Vec<u32>, removed: Vec<u32>) -> Catalog {
-        let reset = std::mem::take(&mut self.reset);
-        if reset {
-            self.sent_apps.clear();
-        }
-        let listed: Vec<u32> = if reset {
-            self.processes.keys().copied().collect()
-        } else {
-            fresh
-        };
         let mut catalog = Catalog {
-            reset,
-            removed: if reset { Vec::new() } else { removed },
+            removed,
             ..Catalog::default()
         };
-        for pid in listed {
+        for pid in fresh {
             let Some(process) = self.processes.get(&pid) else {
                 continue;
             };

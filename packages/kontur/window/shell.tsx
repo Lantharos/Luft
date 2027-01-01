@@ -31,7 +31,7 @@ export function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
         close,
       ] as const);
   return (
-    <view class="items-center shrink-0 ml-2">
+    <view class="items-center shrink-0">
       {actions.map(([action, run]) => (
         <view
           class="group items-center justify-center size-7"
@@ -91,8 +91,8 @@ export function PageTitle({ text }: { text: () => string | null }) {
 }
 
 const sidebarWidth = 270;
-const frameRadius = 15;
-const panelInset = 8;
+export const frameRadius = 15;
+export const panelInset = 8;
 
 interface ShellProps {
   sidebar?: Child;
@@ -143,7 +143,7 @@ export function Shell(props: ShellProps) {
         onClick={() => focusSearch(false)}
         style={{
           margin: [panelInset, panelInset, panelInset, 0],
-          radius: frameRadius - panelInset,
+          radius: frameRadius,
           background: colors.surface,
           boxShadow: { y: 2, blur: 13, color: "#00000018" },
         }}
@@ -195,7 +195,7 @@ export function Shell(props: ShellProps) {
                     ? { display: "none" }
                     : secondRow()
                       ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 16, null, null] }
-                      : {}
+                      : { margin: [0, -8, 0, 0] }
                 }
               >
                 {props.actions}

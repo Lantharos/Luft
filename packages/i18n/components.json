@@ -41,7 +41,7 @@
 	{"name": "flatbed", "bundle": "flatbed", "mask": "apps/store/flatbed/locales/*/flatbed.ftl", "sources": ["apps/store/flatbed/src"]},
 	{"name": "convertible", "bundle": "convertible", "mask": "apps/store/convertible/locales/*/convertible.ftl", "sources": ["apps/store/convertible/src"]},
 	{"name": "convertible-desktop", "bundle": "convertible-desktop", "mask": "apps/store/convertible/desktop/locales/*/desktop.ftl", "sources": ["apps/store/convertible/desktop/src"]},
-	{"name": "barometer", "bundle": "barometer", "mask": "apps/system/barometer/locales/*/barometer.ftl", "sources": ["apps/system/barometer/src"]},
+	{"name": "barometer", "bundle": "barometer", "mask": "apps/system/barometer/locales/*/barometer.ftl", "sources": ["apps/system/barometer/adler"]},
 	{"name": "barometer-desktop", "bundle": "barometer-desktop", "mask": "apps/system/barometer/desktop/locales/*/desktop.ftl", "sources": ["apps/system/barometer/desktop/src"]},
 	{"name": "terrarium", "bundle": "terrarium", "mask": "apps/system/terrarium/locales/*/terrarium.ftl", "sources": ["apps/system/terrarium/src"]},
 	{"name": "terrarium-desktop", "bundle": "terrarium-desktop", "mask": "apps/system/terrarium/desktop/locales/*/desktop.ftl", "sources": ["apps/system/terrarium/desktop/src"]},

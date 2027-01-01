@@ -1,13 +1,12 @@
 use std::fs;
 
 use serde::Serialize;
-use specta::Type;
 
 use super::procfile::{ProcFile, read_text};
 
 const KIB: u64 = 1024;
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct MemorySample {
     pub total: u64,
@@ -30,14 +29,14 @@ pub struct MemorySample {
     pub swaps: Option<Vec<SwapDevice>>,
 }
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Compressed {
     pub stored: u64,
     pub size: u64,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SwapDevice {
     name: String,

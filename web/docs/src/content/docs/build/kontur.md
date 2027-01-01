@@ -111,9 +111,10 @@ Clicking, Ctrl, Shift, dragging a rectangle, the arrow keys, Ctrl+A and typing a
 - `item` adds file drops, dragging out and middle clicks to a row, and `faded` dims the ones on their way out.
 - `main` gives the list the keyboard whenever nothing else is using it, which suits a window that is mostly one list.
 - `empty` draws what stands in the list's place when nothing is in it.
+- `onType` takes what's typed instead of jumping to a name, such as to start a search with it.
 - `location` takes the list back to the top when it changes, such as on opening another folder.
 
-Pass `{ multiple: false }` to `createSelection` for a list where only one item can be selected. For a scrolling view of your own, `createScroller` and `Scrollbar` give it the same feel.
+Pass `{ multiple: false }` to `createSelection` for a list where only one item can be selected. For a scrolling view of your own, `createScroller` and `Scrollbar` give it the same feel. Add `sideways` to the scrollbar when the view moves that way.
 
 ## Controls
 

@@ -7,7 +7,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use specta::Type;
 
 use super::hwmon::{self, Sensor};
 use super::procfile::{ProcFile, read_number, read_text, udev_property};
@@ -17,7 +16,7 @@ use space::{DriveSpace, mounted_filesystems};
 const BLOCK: &str = "/sys/block";
 const SECTOR: u64 = 512;
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum DriveKind {
     Nvme,
@@ -35,7 +34,7 @@ pub enum DriveKind {
     Virtual,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveInfo {
     pub id: String,
@@ -49,7 +48,7 @@ pub struct DriveInfo {
     read_only: bool,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveSample {
     id: String,
@@ -320,6 +319,7 @@ fn partitions(path: &Path, name: &str) -> Vec<PathBuf> {
         .collect()
 }
 
+/// What sits on a partition, such as its unlocked contents and the volumes in them.
 fn holders(path: &Path) -> Vec<String> {
     let Ok(entries) = fs::read_dir(path.join("holders")) else {
         return Vec::new();
@@ -327,5 +327,9 @@ fn holders(path: &Path) -> Vec<String> {
     entries
         .flatten()
         .filter_map(|entry| entry.file_name().into_string().ok())
+        .flat_map(|name| {
+            let above = holders(&Path::new(BLOCK).join(&name));
+            std::iter::once(name).chain(above)
+        })
         .collect()
 }

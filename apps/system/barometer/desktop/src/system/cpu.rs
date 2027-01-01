@@ -1,5 +1,4 @@
 use serde::Serialize;
-use specta::Type;
 
 use super::hwmon::{self, Sensor};
 use super::procfile::ProcFile;
@@ -42,7 +41,7 @@ impl Times {
     }
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct CpuSample {
     usage: f32,

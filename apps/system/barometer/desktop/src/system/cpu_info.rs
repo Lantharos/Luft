@@ -3,14 +3,13 @@ use std::fs;
 
 use luft_i18n::t;
 use serde::Serialize;
-use specta::Type;
 
 use super::procfile::{read_number, read_text};
 use crate::l10n::L10N;
 
 const CPUS: &str = "/sys/devices/system/cpu";
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Cache {
     level: u32,
@@ -19,7 +18,7 @@ pub struct Cache {
     instances: usize,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct CpuInfo {
     name: String,

@@ -42,7 +42,7 @@ export function History({ label, lines, most, floor = 1, binary, guides, small }
       count={count}
       points={room}
       most={() => most ?? ceilingOf(peakOf(drawn(), room()), floor, binary)}
-      slides={() => settings().slides}
+      slides={() => settings().animateGraphs}
       guides={guides}
       thickness={small ? 1.5 : undefined}
     />

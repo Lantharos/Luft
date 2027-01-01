@@ -4,10 +4,18 @@ import type { Scroller } from "./scroller.ts";
 
 const SHORTEST = 36;
 const INSET = 4;
+const THICKNESS = 14;
 const LINGER = 900;
 
+interface ScrollbarProps {
+  scroller: Scroller;
+  near: Accessor<boolean>;
+  /** Lies along the bottom, for a view that moves sideways. */
+  sideways?: boolean;
+}
+
 /** Shows while its view scrolls or the pointer is over it. Dragging it scrolls, and pressing beside it moves a page. */
-export function Scrollbar({ scroller, near }: { scroller: Scroller; near: Accessor<boolean> }) {
+export function Scrollbar({ scroller, near, sideways }: ScrollbarProps) {
   const { offset, end, visible, content, to, by } = scroller;
   const [moving, move] = createSignal(false);
   const [held, hold] = createSignal(false);
@@ -17,7 +25,8 @@ export function Scrollbar({ scroller, near }: { scroller: Scroller; near: Access
     Math.min(track(), Math.max(SHORTEST, (visible() / Math.max(1, content())) * track())),
   );
   const travel = () => track() - length();
-  const top = () => (offset() / Math.max(1, end())) * travel();
+  const along = (x: number, y: number) => (sideways ? x : y);
+  const start = () => (offset() / Math.max(1, end())) * travel();
   const shown = () => moving() || held() || over() || near();
 
   let rest: (() => void) | undefined;
@@ -38,33 +47,37 @@ export function Scrollbar({ scroller, near }: { scroller: Scroller; near: Access
     end() > 0 &&
     track() > SHORTEST && (
       <view
-        class="absolute w-3.5"
-        style={{ inset: [INSET, 0, INSET, null] }}
+        class="absolute"
+        style={
+          sideways
+            ? { inset: [null, INSET, 0, INSET], height: THICKNESS }
+            : { inset: [INSET, 0, INSET, null], width: THICKNESS }
+        }
         onHover={hover}
-        onMove={(_, y) => (pressed = y)}
+        onMove={(x, y) => (pressed = along(x, y))}
         onClick={() => {
-          if (pressed < top()) by(-visible() + 60);
-          else if (pressed > top() + length()) by(visible() - 60);
+          if (pressed < start()) by(-visible() + 60);
+          else if (pressed > start() + length()) by(visible() - 60);
         }}
         onDrag={{
-          start: (_, y) => {
-            pressed = y;
-            if (y < top() || y > top() + length()) return;
+          start: (x, y) => {
+            pressed = along(x, y);
+            if (pressed < start() || pressed > start() + length()) return;
             grabbed = offset();
             hold(true);
           },
-          move: (_, dy) => {
-            if (held()) to(grabbed + (dy / Math.max(1, travel())) * end());
+          move: (dx, dy) => {
+            if (held()) to(grabbed + (along(dx, dy) / Math.max(1, travel())) * end());
           },
           end: () => hold(false),
         }}
       >
         <view
-          class="absolute w-1.5 rounded-full"
+          class="absolute rounded-full"
           style={() => ({
-            inset: [0, 4, null, null],
-            height: length(),
-            y: top(),
+            ...(sideways
+              ? { inset: [null, null, 4, 0], width: length(), height: 6, x: start() }
+              : { inset: [0, 4, null, null], width: 6, height: length(), y: start() }),
             settle: "follow",
             opacity: shown() ? 1 : 0,
             background: held() || over() ? colors.scrollbarHeld : colors.scrollbar,

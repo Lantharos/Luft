@@ -1,6 +1,5 @@
 ## Sidebar and header
 
-barometer-views = Views
 barometer-processes-title = Processes
 barometer-apps-title = Running
 barometer-cpu-title = Processor
@@ -32,14 +31,6 @@ barometer-preferences-virtual = Virtual devices
 
 ## Processes
 
-barometer-processes-count = { $count ->
-    [one] { $count } process
-   *[other] { $count } processes
-}
-barometer-apps-count = { $count ->
-    [one] { $count } app
-   *[other] { $count } apps
-}
 barometer-view = View
 barometer-view-grouped = Grouped
 barometer-view-flat = All processes
@@ -56,9 +47,6 @@ barometer-stop = Stop
 barometer-group-apps = Apps
 barometer-group-background = Background
 barometer-group-system = System
-# Collapses a group of the list; the variable is its name, such as Apps.
-barometer-group-hide = Hide { $group }
-barometer-group-show = Show { $group }
 barometer-fold = Fold
 barometer-unfold = Unfold
 
@@ -144,12 +132,10 @@ barometer-details-state-paused = Paused
 barometer-details-state-traced = Traced
 barometer-details-state-zombie = Finished, waiting for its parent
 barometer-details-state-idle = Idle
-barometer-close = Close
 
 ## Priority
 
 barometer-priority-title = Priority of { $name }
-barometer-priority-description = Higher priority gets it more processor time when others want it too. Above normal asks for your password.
 barometer-priority-presets = Priority
 barometer-priority-highest = Highest
 barometer-priority-high = High
@@ -157,7 +143,6 @@ barometer-priority-normal = Normal
 barometer-priority-low = Low
 barometer-priority-lowest = Lowest
 barometer-priority-niceness = Niceness
-barometer-priority-range = Niceness from −20, the highest priority, to 19, the lowest.
 barometer-cancel = Cancel
 barometer-priority-change = Change
 
@@ -169,7 +154,6 @@ barometer-stuck-wait = Wait
 
 ## Shared by the device pages
 
-barometer-now = Now
 barometer-details = Details
 barometer-model = Model
 barometer-manufacturer = Manufacturer
@@ -177,7 +161,6 @@ barometer-driver = Driver
 barometer-temperature = Temperature
 barometer-free = Free
 barometer-yes = Yes
-barometer-no = No
 barometer-since-startup = since startup
 barometer-each-second = each second
 # The highest a value goes, such as a processor's speed.
@@ -197,7 +180,6 @@ barometer-cpu-load-before = { $five } · { $fifteen } before
 barometer-cpu-switches = Context switches
 barometer-cpu-uptime = Up for
 barometer-cpu-cores-title = Each core
-barometer-cpu-cores-show = Show each core
 barometer-cpu-core = Core { $number }
 barometer-cpu-cores = Cores
 barometer-cpu-cores-value = { $cores ->
@@ -225,7 +207,6 @@ barometer-cpu-cache = { $kind ->
 barometer-memory-installed = { $size } installed
 barometer-memory-in-use = In use
 barometer-memory-composition = Composition
-barometer-memory-composition-label = Memory composition
 barometer-memory-cache = Cache
 barometer-memory-available = Available
 barometer-memory-apps = Apps
@@ -239,14 +220,12 @@ barometer-memory-dirty = Waiting to be written
 barometer-memory-committed = Committed
 barometer-memory-committed-detail = Promised to programs
 barometer-swap = Swap
-barometer-swap-title = Swap and compression
 barometer-swap-kind-compressed = Compressed in memory
 barometer-swap-kind-partition = Partition
 barometer-swap-kind-file = File
 barometer-swap-cached = Swapped back in
 barometer-swap-compressed = Compressed
 barometer-swap-compressed-value = { $stored } stored in { $size }
-barometer-swap-ratio = Compression ratio
 
 ## Graphics
 
@@ -257,13 +236,9 @@ barometer-gpu-engines-detail = { $decode } decoding, { $encode } encoding
 barometer-gpu-power = Power
 barometer-gpu-clock = Clock
 barometer-gpu-memory-clock = Memory clock
-barometer-gpu-power-limit-value = Limit { $power }
 barometer-gpu-fan = Fan
 barometer-gpu-slot = Slot
 barometer-gpu-link = Link
-barometer-gpu-power-limit = Power limit
-barometer-gpu-max-clock = Highest clock
-barometer-gpu-max-memory-clock = Highest memory clock
 
 ## Drives
 
@@ -280,19 +255,13 @@ barometer-drive-kind-mapper = Mapped volume
 barometer-drive-kind-encrypted = Encrypted volume
 barometer-drive-kind-raid = RAID array
 barometer-drive-kind-virtual = Virtual drive
-barometer-drive-activity = Activity
 barometer-drive-busy = Busy
 # How much of the last ten seconds the app that waited longest couldn't go on before a drive answered; also the title of the list of apps and services that waited.
 barometer-drive-waiting = Waiting for drives
 barometer-drive-waiting-apps = Waited for drives
 barometer-drive-metadata-full = This drive has no room left to keep track of files, so saving anything takes long.
 barometer-drive-speed = Transfer speed
-barometer-drive-read = Read
-barometer-drive-write = Write
-barometer-drive-read-total = Read since startup
-barometer-drive-write-total = Written since startup
 barometer-drive-space = Space
-barometer-drive-space-label = Space used
 barometer-drive-used = Used
 barometer-drive-kind = Kind
 barometer-drive-device = Device
@@ -310,14 +279,11 @@ barometer-network-kind-vpn = VPN
 barometer-network-kind-mobile = Mobile broadband
 barometer-network-kind-virtual = Virtual network
 barometer-network-traffic = Traffic
-barometer-network-download = Download
-barometer-network-upload = Upload
 barometer-network-downloading = Downloading
 barometer-network-uploading = Uploading
 barometer-network-downloaded = Downloaded
 barometer-network-uploaded = Uploaded
 barometer-network-signal = Signal
-barometer-network-status = Status
 barometer-network-connected = Connected
 barometer-network-disconnected = Disconnected
 barometer-network-link-speed = Link speed
@@ -334,20 +300,12 @@ barometer-battery-state-discharging = On battery
 barometer-battery-state-full = Fully charged
 barometer-battery-state-not-charging = Not charging
 barometer-battery-charge = Charge
-barometer-battery-charging-rate = Charging rate
-barometer-battery-power-draw = Power draw
-barometer-battery-full-in = Full in
 barometer-battery-remaining = { $duration } left
 barometer-battery-until-full = Full in { $duration }
-barometer-battery-charging-at = Charging at
-barometer-battery-drawing = Drawing
 barometer-battery-health = Health
 barometer-battery-health-detail = Capacity compared to new
 barometer-battery-cycles = Charge cycles
 barometer-battery-status = Status
-barometer-battery-plugged-in = Plugged in
-barometer-battery-energy = Energy
-barometer-battery-energy-full = Full charge
 barometer-battery-energy-design = Designed for
 barometer-battery-voltage = Voltage
 barometer-battery-technology = Technology

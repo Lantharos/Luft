@@ -16,7 +16,9 @@ import {
   dialogOpen,
   Dialogs,
   duration,
+  frameRadius,
   IconButton,
+  panelInset,
   showMessage,
   t,
   textFocused,
@@ -32,8 +34,6 @@ import { closeWindow } from "./workspace/actions.tsx";
 import { shortcut } from "./workspace/shortcuts.ts";
 import { begin, current, find, ready } from "./workspace/workspace.ts";
 
-const RADIUS = 15;
-const PANEL = 8;
 /** The narrowest window with room for tabs on the side. */
 const ROOMY = 640;
 
@@ -98,7 +98,10 @@ function Window() {
           <IconButton icon="settings" size={16} label={t("terminal-preferences")} onClick={openPreferences} />
           <WindowControls />
         </view>
-        <view class="grow min-w-0 min-h-0" style={() => ({ padding: [0, PANEL, PANEL, aside() ? 0 : PANEL] })}>
+        <view
+          class="grow min-w-0 min-h-0"
+          style={() => ({ padding: [0, panelInset, panelInset, aside() ? 0 : panelInset] })}
+        >
           <Panes />
         </view>
       </view>
@@ -111,7 +114,7 @@ export function Main() {
   return (
     <view
       class="size-full glass text-label font-medium overflow-hidden"
-      style={{ radius: RADIUS, background: colors.glass, color: colors.text }}
+      style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
     >
       {() => ready() && <Window />}
     </view>

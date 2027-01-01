@@ -5,13 +5,12 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::Path;
 
 use serde::Serialize;
-use specta::Type;
 
 use super::procfile::{ProcFile, link_name, read_number, read_text, udev_property};
 
 const NET: &str = "/sys/class/net";
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum NetworkKind {
     Wifi,
@@ -22,7 +21,7 @@ pub enum NetworkKind {
     Virtual,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct NetworkInfo {
     pub id: String,
@@ -36,7 +35,7 @@ pub struct NetworkInfo {
     mac: Option<String>,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct NetworkSample {
     id: String,
@@ -48,7 +47,7 @@ pub struct NetworkSample {
     link: Option<NetworkLink>,
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct NetworkLink {
     connected: bool,

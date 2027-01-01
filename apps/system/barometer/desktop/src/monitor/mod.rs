@@ -1,39 +1,72 @@
 mod sampler;
 
-use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use luft_app::Events;
 use parking_lot::{Condvar, Mutex};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::system::{Devices, System, Tick};
 use crate::tasks::apps::{OpenWindows, Scopes, members};
-use crate::tasks::control::{self, Signal};
-use crate::tasks::groups::unit_path;
+use crate::tasks::control::{self, ListedProcess, Signal};
+use crate::tasks::groups::{Entry, unit_path};
+use crate::tasks::{Catalog, Wait};
 
-const DEFAULT_INTERVAL: Duration = Duration::from_secs(1);
-const DEFAULT_HISTORY: Duration = Duration::from_secs(60);
-const SHORTEST_INTERVAL: u64 = 100;
+const SHORTEST_INTERVAL: Duration = Duration::from_millis(100);
 
-#[derive(Clone)]
-struct Control {
-    visible: bool,
+/// What the window shows, and so what has to be measured.
+#[derive(Clone, Default, PartialEq, Deserialize)]
+pub struct View {
     page: String,
+    visible: bool,
     expanded: Vec<String>,
     system: bool,
     everything: bool,
     disk: bool,
     gpu: bool,
+}
+
+impl View {
+    /// Whether this needs tasks that weren't listed before.
+    fn enters(&self, before: &Self) -> bool {
+        self.visible
+            && (!before.visible
+                || before.page != self.page
+                || before.expanded != self.expanded
+                || before.system != self.system
+                || before.everything != self.everything)
+    }
+}
+
+/// Something that was measured.
+pub enum Reading<'a> {
+    Devices(&'a Devices),
+    Tick(&'a Tick),
+    Tasks(Tasks<'a>),
+    Waits(&'a [Wait]),
+}
+
+/// What runs. A part that's left out stays as it was.
+#[derive(Serialize)]
+pub struct Tasks<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    entries: Option<&'a [Entry]>,
+    /// What changed about the processes that are listed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    catalog: Option<&'a Catalog>,
+    /// How much every listed process uses, one after the other.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rows: Option<&'a [f32]>,
+}
+
+#[derive(Clone)]
+struct Control {
+    view: View,
     interval: Duration,
-    history: Duration,
     changed: bool,
     entering: bool,
-    reset: bool,
 }
 
 struct Shared {
@@ -41,177 +74,97 @@ struct Shared {
     scopes: Mutex<Scopes>,
     windows: OpenWindows,
     wake: Condvar,
-    history: Mutex<VecDeque<Tick>>,
-    devices: Mutex<Option<Devices>>,
-    ready: Condvar,
+}
+
+/// An app by its key, or single processes.
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum Target {
+    App { app: String },
+    Processes { processes: Vec<ListedProcess> },
 }
 
 #[derive(Clone)]
 pub struct Monitor(Arc<Shared>);
 
-#[derive(Deserialize, Type)]
-pub struct View {
-    page: String,
-    visible: bool,
-    reset: bool,
-    expanded: Vec<String>,
-    system: bool,
-    everything: bool,
-    disk: bool,
-    gpu: bool,
-}
-
-#[derive(Deserialize, Type)]
-pub struct AppSignal {
-    key: String,
-    signal: Signal,
-}
-
-#[derive(Deserialize, Type)]
-pub struct AppKey {
-    key: String,
-}
-
-#[derive(Deserialize, Type)]
-pub struct AppPriority {
-    key: String,
-    nice: i32,
-}
-
-#[derive(Deserialize, Type)]
-pub struct Configuration {
-    interval: u64,
-    history: u64,
-}
-
-#[derive(Deserialize, Type)]
-pub struct SnapshotRequest {
-    after: u64,
-}
-
-#[derive(Serialize, Type)]
-pub struct Snapshot {
-    devices: Devices,
-    ticks: Vec<Tick>,
-}
-
 impl Monitor {
-    pub fn new() -> Self {
-        Self(Arc::new(Shared {
+    /// Measures what the window shows on a thread of its own, once something is shown.
+    pub fn start(
+        interval: Duration,
+        publish: impl Fn(Reading<'_>) + Send + 'static,
+    ) -> std::io::Result<Self> {
+        let system = System::new()?;
+        publish(Reading::Devices(&system.devices()));
+        let shared = Arc::new(Shared {
             control: Mutex::new(Control {
-                visible: false,
-                page: String::new(),
-                expanded: Vec::new(),
-                system: false,
-                everything: false,
-                disk: true,
-                gpu: true,
-                interval: DEFAULT_INTERVAL,
-                history: DEFAULT_HISTORY,
+                view: View::default(),
+                interval: interval.max(SHORTEST_INTERVAL),
                 changed: false,
                 entering: false,
-                reset: true,
             }),
             scopes: Mutex::new(Scopes::new()),
             windows: OpenWindows::default(),
             wake: Condvar::new(),
-            history: Mutex::new(VecDeque::new()),
-            devices: Mutex::new(None),
-            ready: Condvar::new(),
-        }))
-    }
-
-    pub fn start(&self, events: Events) -> std::io::Result<()> {
-        let system = System::new()?;
-        *self.0.devices.lock() = Some(system.devices());
-        self.0.windows.follow();
-        self.0.ready.notify_all();
-        let shared = Arc::clone(&self.0);
+        });
+        shared.windows.follow();
+        let monitor = Self(Arc::clone(&shared));
         thread::Builder::new()
             .name("barometer-sampler".into())
-            .spawn(move || sampler::run(&shared, &events, system))?;
-        Ok(())
+            .spawn(move || sampler::run(&shared, &publish, system))?;
+        Ok(monitor)
     }
 
-    pub fn view(&self, view: View) -> Result<(), String> {
+    pub fn view(&self, view: View) {
+        self.change(|control| {
+            control.entering |= view.enters(&control.view);
+            control.view = view;
+        });
+    }
+
+    pub fn set_interval(&self, interval: Duration) {
+        self.change(|control| control.interval = interval.max(SHORTEST_INTERVAL));
+    }
+
+    fn change(&self, change: impl FnOnce(&mut Control)) {
         let mut control = self.0.control.lock();
-        control.entering |= view.visible
-            && (!control.visible
-                || control.page != view.page
-                || control.expanded != view.expanded
-                || control.system != view.system
-                || control.everything != view.everything);
-        control.reset |= view.reset;
-        control.visible = view.visible;
-        control.page = view.page;
-        control.expanded = view.expanded;
-        control.system = view.system;
-        control.everything = view.everything;
-        control.disk = view.disk;
-        control.gpu = view.gpu;
+        change(&mut control);
         control.changed = true;
         self.0.wake.notify_one();
-        Ok(())
     }
 
-    pub fn signal_app(&self, AppSignal { key, signal }: AppSignal) -> Result<(), String> {
-        control::signal_scopes(&self.scopes_of(&key), signal)
+    pub fn signal(&self, target: &Target, signal: Signal) -> Result<(), String> {
+        match target {
+            Target::App { app } => control::signal_scopes(&self.scopes_of(app), signal),
+            Target::Processes { processes } => control::signal_processes(processes, signal),
+        }
     }
 
-    pub fn stop_app(&self, AppKey { key }: AppKey) -> Result<(), String> {
-        control::stop_scopes(self.scopes_of(&key))
+    /// Asks an app to quit, and ends it when it hasn't after a while.
+    pub fn stop(&self, app: &str) -> Result<(), String> {
+        control::stop_scopes(self.scopes_of(app))
     }
 
-    pub fn renice_app(&self, AppPriority { key, nice }: AppPriority) -> Result<(), String> {
-        let pids: Vec<u32> = self
-            .scopes_of(&key)
-            .iter()
-            .flat_map(|scope| members(scope))
-            .collect();
-        control::renice(&pids, nice)
+    pub fn set_priority(&self, target: &Target, nice: i32) -> Result<(), String> {
+        match target {
+            Target::App { app } => {
+                let scopes = self.scopes_of(app);
+                let pids: Vec<u32> = scopes.iter().flat_map(|scope| members(scope)).collect();
+                control::renice(&pids, nice)
+            }
+            Target::Processes { processes } => control::renice_processes(processes, nice),
+        }
     }
 
-    fn scopes_of(&self, key: &str) -> Vec<PathBuf> {
-        if let Some(path) = unit_path(key) {
+    fn scopes_of(&self, app: &str) -> Vec<PathBuf> {
+        if let Some(path) = unit_path(app) {
             return vec![path];
         }
         let mut scopes = self.0.scopes.lock();
         let names: Vec<String> = scopes
             .names()
             .into_iter()
-            .filter(|name| scopes.app_of(name).as_deref() == Some(key))
+            .filter(|name| scopes.app_of(name).as_deref() == Some(app))
             .collect();
         names.iter().map(|name| scopes.path(name)).collect()
-    }
-
-    pub fn configure(
-        &self,
-        Configuration { interval, history }: Configuration,
-    ) -> Result<(), String> {
-        let mut control = self.0.control.lock();
-        control.interval = Duration::from_millis(interval.max(SHORTEST_INTERVAL));
-        control.history = Duration::from_secs(history);
-        control.changed = true;
-        self.0.wake.notify_one();
-        Ok(())
-    }
-
-    pub fn snapshot(&self, SnapshotRequest { after }: SnapshotRequest) -> Result<Snapshot, String> {
-        let ticks = self
-            .0
-            .history
-            .lock()
-            .iter()
-            .filter(|tick| tick.time > after)
-            .cloned()
-            .collect();
-        let mut ready = self.0.devices.lock();
-        let devices = loop {
-            if let Some(devices) = ready.as_ref() {
-                break devices.clone();
-            }
-            self.0.ready.wait(&mut ready);
-        };
-        Ok(Snapshot { devices, ticks })
     }
 }

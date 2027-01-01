@@ -869,10 +869,7 @@ dependencies = [
  "nvml-wrapper",
  "parking_lot 0.13.0",
  "rustix",
- "sabine",
  "serde",
- "serde_json",
- "specta",
  "zbus 6.9.0",
 ]
 

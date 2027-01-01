@@ -1,4 +1,3 @@
-use specta::Type;
 use std::collections::HashMap;
 
 use gio::prelude::*;
@@ -25,7 +24,7 @@ pub fn is_shared(key: &str) -> bool {
     key == SABINE_RUNTIME
 }
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     pub key: String,

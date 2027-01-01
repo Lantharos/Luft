@@ -2,7 +2,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use specta::Type;
 
 use crate::system::procfile::unescape_hex;
 use crate::tasks::apps::{
@@ -23,7 +22,7 @@ const OWN: [&str; 6] = [
     "com.lantharos.",
 ];
 
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Type)]
+#[derive(Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Group {
     Apps,

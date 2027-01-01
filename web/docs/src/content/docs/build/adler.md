@@ -3,7 +3,7 @@ title: Building with Adler
 description: "Write native shells and apps with Adler in TSX: nodes, styles and motion, input, windows and layer surfaces, and what shells can ask the compositor."
 ---
 
-[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover, Schelf and Terminal.
+[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover, Schelf, Terminal and Barometer.
 
 Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. Adler takes its Wayland protocols from a Kestrel checkout next to it. The `counter` example is the smallest TSX app:
 
@@ -89,7 +89,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Scroll distance in logical pixels, down first and right second. A wheel step moves 120 pixels. High-resolution wheels send fractions of a step, and touchpads use their continuous distance. |
 | `smoothScroll` | With `onScroll`, spread wheel motion across frames. Touchpad input stays direct. Reduced motion applies the full distance immediately. |
-| `sideways` | With `onScroll`, take only sideways scrolling. Scrolling down goes to whatever holds the view, so a row of pictures doesn't trap the page. A list inside it scrolls down as usual, and still moves the view around it sideways. |
+| `sideways` | With `onScroll`, take only sideways scrolling, from a touchpad, a tilting wheel, or a wheel turned with Shift held. Scrolling down goes to whatever holds the view, so a row of pictures doesn't trap the page. A list inside it scrolls down as usual, and still moves the view around it sideways. |
 | `onMenu` | Right-clicks, and touching and holding |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |
@@ -168,7 +168,7 @@ For a modal window opened on behalf of another app, use `Role::Dialog` with the 
 
 An app can be one of three things:
 
-- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows. `windowFocused()` tells whether the app has the keyboard, so it can catch up on what changed while you were elsewhere.
+- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows. `windowFocused()` tells whether the app has the keyboard, so it can catch up on what changed while you were elsewhere. `windowShown()` turns false while the window can't be seen, such as when it's minimized or on another workspace, so the app can stop measuring or animating.
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it. `passive` lets clicks through along the top, right, bottom and left of a `<layer>`, by that many pixels, so it can draw past its own edge without covering what is behind.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.

@@ -19,12 +19,11 @@ use amd::Amd;
 use drm::DrmClients;
 use intel::Intel;
 use nvidia::Nvidia;
-use specta::Type;
 
 const DRM: &str = "/sys/class/drm";
 const PROCESS_REFRESH: Duration = Duration::from_secs(2);
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct GpuInfo {
     pub id: String,
@@ -41,7 +40,7 @@ pub struct GpuInfo {
     pub max_memory_clock: Option<u32>,
 }
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct GpuSample {
     id: String,

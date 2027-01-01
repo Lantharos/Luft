@@ -10,6 +10,7 @@ publish = false
 [dependencies]
 adler = { path = "../../../adler/crates/adler" }
 async-channel = "2"
+barometer_lib = { package = "barometer", path = "../system/barometer/desktop" }
 cairo-rs = { version = "0.22.11", features = ["pdf"] }
 color = "0.3.3"
 dirs = "7.0.0"

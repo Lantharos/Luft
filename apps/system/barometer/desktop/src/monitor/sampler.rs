@@ -1,15 +1,12 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use luft_app::Events;
-
-use super::{Control, Shared};
-use crate::events::{CATALOG, DEVICES, ENTRIES, PROCESSES, TICK, WAITS};
+use super::{Control, Reading, Shared, Tasks, View};
 use crate::system::System;
 use crate::tasks::groups::{self, EntrySampler};
 use crate::tasks::{Table, WaitSampler, process_ids, read_cgroup};
 
-const PAGE: &str = "processes";
+const PAGE: &str = "apps";
 const DRIVE_PAGES: &str = "drive:";
 
 const WARM_UP: Duration = Duration::from_millis(300);
@@ -23,7 +20,7 @@ enum Wake {
 
 struct Sampler<'a> {
     shared: &'a Shared,
-    events: &'a Events,
+    publish: &'a dyn Fn(Reading<'_>),
     system: System,
     table: Table,
     entries: EntrySampler,
@@ -33,17 +30,17 @@ struct Sampler<'a> {
     warm_up: Option<Instant>,
 }
 
-pub(super) fn run(shared: &Shared, events: &Events, system: System) {
+pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading<'_>), system: System) {
     let now = Instant::now();
     let mut sampler = Sampler {
         shared,
-        events,
+        publish,
         system,
         table: Table::new(),
         entries: EntrySampler::new(),
         waits: None,
         last: now,
-        next: now + shared.control.lock().interval,
+        next: now + WARM_UP,
         warm_up: None,
     };
     let _ = sampler.system.sample(unix_time(), 1.0, None);
@@ -65,10 +62,9 @@ impl Sampler<'_> {
                 let snapshot = control.clone();
                 control.changed = false;
                 control.entering = false;
-                control.reset = false;
                 return Wake::Changed(snapshot);
             }
-            if !control.visible {
+            if !control.view.visible {
                 self.shared.wake.wait(&mut control);
                 continue;
             }
@@ -95,18 +91,15 @@ impl Sampler<'_> {
     }
 
     fn changed(&mut self, control: &Control) {
-        self.next = self.last + control.interval;
-        if !control.visible || !control.page.starts_with(DRIVE_PAGES) {
+        self.next = self.next.min(self.last + control.interval);
+        if !control.view.visible || !control.view.page.starts_with(DRIVE_PAGES) {
             self.waits = None;
         } else if self.waits.is_none() {
             self.waits = Some(WaitSampler::new());
-            self.events.emit(WAITS, &[]);
+            (self.publish)(Reading::Waits(&[]));
         }
-        if !shows_tasks(control) || !(control.entering || control.reset) {
+        if !shows_tasks(&control.view) || !control.entering {
             return;
-        }
-        if control.reset {
-            self.table.reset();
         }
         self.tasks(control, false);
         self.warm_up = Some(Instant::now() + WARM_UP);
@@ -132,33 +125,22 @@ impl Sampler<'_> {
         self.next = (self.next + control.interval).max(now + control.interval / 2);
         self.warm_up = None;
         if self.system.refresh() {
-            let devices = self.system.devices();
-            if control.visible {
-                self.events.emit(DEVICES, &devices);
-            }
-            *self.shared.devices.lock() = Some(devices);
+            (self.publish)(Reading::Devices(&self.system.devices()));
         }
-        let page = control.visible.then_some(control.page.as_str());
-        let mut tick = self.system.sample(unix_time(), elapsed, page);
+        let page = control.view.page.as_str();
+        let mut tick = self.system.sample(unix_time(), elapsed, Some(page));
         self.tasks(control, true);
         if let Some(waits) = &self.waits {
             let longest = waits.longest(&self.shared.scopes.lock());
             tick.waiting = Some(longest.first().map_or(0.0, |wait| wait.share));
-            self.events.emit(WAITS, &longest);
+            (self.publish)(Reading::Waits(&longest));
         }
-        if control.visible {
-            self.events.emit(TICK, &tick);
-        }
-        let mut history = self.shared.history.lock();
-        let oldest = tick.time.saturating_sub(control.history.as_millis() as u64);
-        while history.front().is_some_and(|first| first.time < oldest) {
-            history.pop_front();
-        }
-        history.push_back(tick);
+        (self.publish)(Reading::Tick(&tick));
     }
 
     fn tasks(&mut self, control: &Control, emit: bool) {
-        if !shows_tasks(control) {
+        let view = &control.view;
+        if !shows_tasks(view) {
             return;
         }
         let mut scopes = self.shared.scopes.lock();
@@ -173,13 +155,13 @@ impl Sampler<'_> {
             &mut scopes,
             windows.as_ref(),
             &self.system.disks(),
-            control.system || control.everything,
+            view.system || view.everything,
         );
         drop(windows);
-        let pids = if control.everything {
+        let pids = if view.everything {
             process_ids()
         } else {
-            let mut expanded: Vec<u32> = control
+            let mut expanded: Vec<u32> = view
                 .expanded
                 .iter()
                 .filter_map(|key| members.get(key))
@@ -189,7 +171,7 @@ impl Sampler<'_> {
             expanded.sort_unstable();
             expanded
         };
-        let gpu = if control.gpu {
+        let gpu = if view.gpu {
             let mut all: Vec<u32> = members.values().flatten().copied().collect();
             all.sort_unstable();
             self.system.gpus.processes(&all)
@@ -197,21 +179,20 @@ impl Sampler<'_> {
             HashMap::new()
         };
         groups::attach_gpu(&mut entries, &members, &gpu);
-        if emit {
-            self.events.emit(ENTRIES, &entries);
-        }
-        let (catalog, rows) = self.table.sample(&mut scopes, &pids, control.disk, &gpu);
-        if !catalog.is_empty() {
-            self.events.emit(CATALOG, &catalog);
-        }
-        if emit && (!rows.is_empty() || !catalog.is_empty()) {
-            self.events.emit_bytes(PROCESSES, rows);
+        let (catalog, rows) = self.table.sample(&mut scopes, &pids, view.disk, &gpu);
+        let changed = !catalog.is_empty();
+        if emit || changed {
+            (self.publish)(Reading::Tasks(Tasks {
+                entries: emit.then_some(&entries),
+                catalog: changed.then_some(&catalog),
+                rows: (emit && (changed || !rows.is_empty())).then_some(rows),
+            }));
         }
     }
 }
 
-fn shows_tasks(control: &Control) -> bool {
-    control.visible && control.page == PAGE
+fn shows_tasks(view: &View) -> bool {
+    view.visible && view.page == PAGE
 }
 
 fn unix_time() -> u64 {

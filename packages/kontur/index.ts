@@ -78,4 +78,4 @@ export { Selectable } from "./text/selectable.tsx";
 
 export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";
 export { NavItem, SidebarItem } from "./window/navItem.tsx";
-export { PageBody, PageTitle, Shell, Sidebar, WindowControls } from "./window/shell.tsx";
+export { frameRadius, PageBody, PageTitle, panelInset, Shell, Sidebar, WindowControls } from "./window/shell.tsx";

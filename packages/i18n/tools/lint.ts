@@ -20,12 +20,14 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	meet: ['ui'],
 	rover: ['ui', 'rover-desktop'],
 	schelf: ['ui', 'settings'],
-	terminal: ['ui']
+	terminal: ['ui'],
+	barometer: ['ui', 'barometer-desktop']
 };
 const APP_CODE: Record<string, string[]> = {
 	settings: ['apps/system/settings/desktop/src', 'services', 'packages/system'],
 	rover: ['apps/system/rover/desktop/src'],
-	schelf: ['apps/system/schelf/desktop/src', 'apps/system/schelf/core/src', 'packages/system/software']
+	schelf: ['apps/system/schelf/desktop/src', 'apps/system/schelf/core/src', 'packages/system/software'],
+	barometer: ['apps/system/barometer/desktop/src']
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;

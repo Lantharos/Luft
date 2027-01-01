@@ -56,15 +56,15 @@ function Preferences({ onClose }: { onClose: () => void }) {
             tall
             icon="audio-waveform"
             label={t("barometer-preferences-glide")}
-            checked={() => settings().slides}
-            onChange={(slides) => change({ slides })}
+            checked={() => settings().animateGraphs}
+            onChange={(animateGraphs) => change({ animateGraphs })}
           />
           <ToggleTile
             tall
             icon="cpu"
             label={t("barometer-preferences-share")}
-            checked={() => settings().wholeProcessor}
-            onChange={(wholeProcessor) => change({ wholeProcessor })}
+            checked={() => settings().normalizeCpu}
+            onChange={(normalizeCpu) => change({ normalizeCpu })}
           />
           <ToggleTile
             tall

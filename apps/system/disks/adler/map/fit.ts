@@ -1,7 +1,4 @@
-export interface Placed {
-	left: number;
-	width: number;
-}
+import type { Placed } from "@luft/kontur";
 
 export interface Fitted {
 	placed: Placed[];

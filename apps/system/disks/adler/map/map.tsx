@@ -1,17 +1,29 @@
 import { createMemo, createSignal, For, textScale, untrack } from "@lantharos/adler";
-import { bytes, colors, createContextMenu, createTooltip, enter, Icon, Meter, t } from "@luft/kontur";
+import {
+  Attached,
+  attachedGap,
+  beside,
+  bytes,
+  colors,
+  createContextMenu,
+  createTooltip,
+  enter,
+  Icon,
+  Meter,
+  picked,
+  t,
+  type Placed,
+} from "@luft/kontur";
 import { place } from "../editor/edits.ts";
 import { limits, limitsOf, type Limits } from "../editor/limits.ts";
 import { draft, layout, setDraft } from "../editor/plan.ts";
 import { drive, editing, openSegment, volumeOf } from "../state/drives.ts";
-import { Attached, under } from "./attached.tsx";
 import { Edit } from "./edit.tsx";
-import { fit, type Placed } from "./fit.ts";
+import { fit } from "./fit.ts";
 import { moved, type Grip } from "./grips.ts";
 import { Look } from "./look.tsx";
 import { volumeMenu } from "./menus.ts";
 import { current, pieces, type Piece } from "./pieces.ts";
-import { picked } from "./tint.ts";
 
 const HEIGHT = 184;
 const GAP = 4;
@@ -132,7 +144,7 @@ export function DriveMap() {
   });
   const shown = createMemo(() => `${current()?.key}:${editing()}`);
   const [needed, need] = createSignal(0);
-  const controls = createMemo(() => under(here(), editing() && current()?.part ? FIELDS * textScale() : needed(), width()));
+  const controls = createMemo(() => beside(here(), editing() && current()?.part ? FIELDS * textScale() : needed(), width()));
   return (
     <view class="flex-col" onLayout={resize} style={{ minHeight: HEIGHT }}>
       <view class="absolute inset-0" focusGroup accessibility={{ role: "group", label: t("disks-partitions") }}>
@@ -143,24 +155,26 @@ export function DriveMap() {
       {() =>
         width() > 0 &&
         current() && (
-          <Attached piece={here} controls={controls} height={HEIGHT}>
-            {() => {
-              shown();
-              need(0);
-              const named = untrack(here).width >= NAMED;
-              return (
-                <view class="shrink-0" style={enter(0, 0, 1, 200)}>
-                  <view
-                    class="shrink-0"
-                    style={() => (editing() && current()?.part ? { width: "100%" } : { minWidth: here().width })}
-                    onLayout={need}
-                  >
-                    {untrack(editing) ? <Edit named={named} /> : <Look named={named} />}
+          <view class="flex-col" style={{ margin: [HEIGHT + attachedGap, 0, 0, 0] }}>
+            <Attached piece={here} controls={controls}>
+              {() => {
+                shown();
+                need(0);
+                const named = untrack(here).width >= NAMED;
+                return (
+                  <view class="shrink-0" style={enter(0, 0, 1, 200)}>
+                    <view
+                      class="shrink-0"
+                      style={() => (editing() && current()?.part ? { width: "100%" } : { minWidth: here().width })}
+                      onLayout={need}
+                    >
+                      {untrack(editing) ? <Edit named={named} /> : <Look named={named} />}
+                    </view>
                   </view>
-                </view>
-              );
-            }}
-          </Attached>
+                );
+              }}
+            </Attached>
+          </view>
         )
       }
       {() => grips() === "both" && <Handle x={() => here().left} grip="start" scale={scale} />}

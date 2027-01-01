@@ -19,6 +19,7 @@ async function searchRows() {
 
 const result = await Bun.build({
   entrypoints: apps.map((app) => `src/${app}.ts`),
+  root: "src",
   outdir,
   target: "browser",
   format: "iife",

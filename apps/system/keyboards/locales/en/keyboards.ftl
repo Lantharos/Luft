@@ -297,3 +297,37 @@ keyboards-view-copy = Make a copy to edit…
 ## Typing to try
 
 keyboards-try-clear = Clear
+
+## Keys that do something else
+
+keyboards-altgr-is-on = AltGr is on
+keyboards-place-ralt = Right Alt
+keyboards-place-lalt = Left Alt
+keyboards-place-alt = Either Alt
+keyboards-place-rctrl = Right Ctrl
+keyboards-place-menu = Menu
+keyboards-place-rwin = Right Super
+keyboards-place-caps = Caps Lock
+keyboards-job-altgr = AltGr
+keyboards-job-compose = Compose
+keyboards-job-capslock = Caps Lock
+keyboards-job-shiftlock = Shift Lock
+keyboards-job-escape = Escape
+keyboards-job-swapescape = Swap with Escape
+keyboards-job-backspace = Backspace
+keyboards-job-ctrl = Ctrl
+keyboards-job-none = Nothing
+keyboards-job-nothing = Off
+keyboards-own-CAPS = Caps Lock
+keyboards-own-RALT = Alt
+keyboards-own-LALT = Alt
+keyboards-own-RCTL = Ctrl
+keyboards-own-RWIN = Super
+keyboards-own-COMP = Menu
+keyboards-own-SCLK = Scroll Lock
+keyboards-own-PRSC = Print Screen
+keyboards-key-print = Print
+keyboards-key-scroll = Scroll
+keyboards-rename = Rename…
+keyboards-dead-all = All results
+keyboards-sequences-after = Start with

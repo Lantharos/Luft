@@ -32,6 +32,7 @@ export { PasswordField } from "./input/password.tsx";
 export { KeepKey, type Keeping } from "./input/recoveryKey.tsx";
 export { SearchField } from "./input/search.tsx";
 
+export { Attached, attachedGap, beside, picked, type Placed } from "./layout/attached.tsx";
 export { FieldRow, SelectRow } from "./layout/controlRow.tsx";
 export {
   PictureTile,

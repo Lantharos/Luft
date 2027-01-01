@@ -39,7 +39,7 @@ The image build uses the commits recorded in `desktop/versions.env`. Run `os/ima
 
 ## Apps
 
-Settings, Rover, Schelf, Terminal, Barometer and Disks are written with [Adler](/build/adler/) and run from `apps/native`, which needs Adler and Kestrel checked out next to Luft. Terminal is built around `libghostty-vt`, the terminal inside [Ghostty](https://ghostty.org), which `packages/ghostty/build.sh` builds with a Zig compiler it downloads for that:
+Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards are written with [Adler](/build/adler/) and run from `apps/native`, which needs Adler and Kestrel checked out next to Luft. Terminal is built around `libghostty-vt`, the terminal inside [Ghostty](https://ghostty.org), which `packages/ghostty/build.sh` builds with a Zig compiler it downloads for that:
 
 ```sh
 packages/ghostty/build.sh
@@ -66,7 +66,7 @@ Luft's system is a signed, read-only image, so a build of your own goes over it 
 
 ```sh
 os/dev/layer.sh apply                         # Desktop services
-os/dev/layer.sh apply desktop-stack native    # Kestrel, Roof, Settings, Rover, Schelf, Terminal, Barometer and Disks
+os/dev/layer.sh apply desktop-stack native    # Kestrel, Roof, Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards
 os/dev/layer.sh status                        # what's laid over, from which commit
 os/dev/layer.sh reset                         # back to the signed image
 ```
@@ -77,7 +77,7 @@ os/dev/layer.sh reset                         # back to the signed image
 | `desktop` | Session services, settings, search, login helpers, Luft Keyring and the watchdog |
 | `boot` | trustd, USB protection and Sushi's shutdown screen |
 | `services` | The installer, updater, system packages, sleep, accounts, speech and Windows services |
-| `native` | Settings, Rover, Schelf, Terminal, Barometer and Disks |
+| `native` | Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards |
 | `app-NAME` | Any other app, called NAME in `apps/system` or `apps/store` |
 
 Run it on Luft itself, from a clone of this repository; Luft already has the Git and Podman it needs. The first `apply` downloads the base and sets up the builder, which takes a while and around 8 GB of space; later ones only rebuild what changed. It asks for your password to lay the build over `/usr`, refreshes the system's caches, labels everything for SELinux with the installed policy, restarts the system services the build replaces, and reloads D-Bus. Log out and back in to run a new Kestrel or a new session service.
@@ -114,7 +114,7 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 | `runtime` | Sabine and the web runtime the apps share |
 | `helium` | The Helium browser |
 | `store` | The schelf.store releases the image comes with |
-| `native` | Settings, Rover, Schelf, Terminal, Barometer and Disks, built with Adler at the commit in `desktop/versions.env` |
+| `native` | Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards, built with Adler at the commit in `desktop/versions.env` |
 | `app-NAME` | One of the other apps from `apps/system` |
 | `nvidia` | NVIDIA's driver, signed for Secure Boot, in the NVIDIA image only |
 
@@ -178,7 +178,7 @@ user = ["neighbor-notice.service"]
 - `programs` are built from the folder's crates and installed with mode 755, `files` with mode 644. A destination ending in `/` is a folder. `@libexecdir@`, `@bindir@` and `@pamdir@` in installed files become their paths.
 - `generated` scripts are run with Bun and the path of an empty folder. The files they write there are installed with mode 644.
 - `enable` turns units on by default through a preset.
-- Sabine apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services. Settings, Rover, Schelf, Terminal, Barometer and Disks list their desktop files and icons too, and their programs go into `/usr/lib/luft/apps`.
+- Sabine apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services. Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards list their desktop files and icons too, and their programs go into `/usr/lib/luft/apps`.
 
 `bun os/image/parts/components/check.ts` finds `include_str!`, imports and Meson paths that reach outside a part's sources, and says what to add.
 

@@ -26,16 +26,18 @@ Keyboards makes keyboard layouts and input methods of your own. Open it from Set
 ## Layouts
 
 - Start from any installed layout, or one of your own, drawn on an ANSI, ISO or JIS keyboard.
-- Edit all four levels of a key: alone, with <kbd>Shift</kbd>, with <kbd>AltGr</kbd>, and with both. Type the character, or search characters, emoji and dead keys.
-- Make your own dead keys, each with its own table, results longer than one character, and dead keys that lead to other dead keys. Editable copies of the standard dead keys come from the layout you started with.
-- Move <kbd>AltGr</kbd>, place <kbd>Compose</kbd>, and choose what <kbd>Caps Lock</kbd> does.
-- **Try it** in place before anything is saved. Keyboards also lists likely mistakes to fix.
+- Click a key, or press it on your keyboard, to change what it types alone, with <kbd>Shift</kbd>, with <kbd>AltGr</kbd>, and with both. Type the new character, or press <kbd>Enter</kbd> to search characters, emoji and dead keys. <kbd>Tab</kbd> goes to the next level and the arrow keys to the next key.
+- Click Shift or AltGr to see only what the keys type with them.
+- Above the keyboard are the layout's accents, starting with the ones its language uses. Pick one to see what each key makes after it, and change that the same way. Changing a standard dead key gives the layout its own copy.
+- **+** next to them makes a dead key of your own. Its results can be longer than one character or lead into another dead key, and **All results** lists them.
+- Click AltGr, Caps Lock, Menu and the other keys around the letters to choose what they do. **Compose** is at the right.
+- Type in the field below to try the layout. The keys light up as you type, and a **!** at the top lists likely mistakes.
 
-Saving a layout you're typing with changes the keys right away. Any layout, yours or Luft's, can be opened just to look at it. The desktop's **Show keyboard layout** opens the current one this way.
+**Add to input sources** lets you type with the layout everywhere, and changes to it work right away from then on. Any layout, yours or Luft's, can be opened just to look at it. The desktop's **Show keyboard layout** opens the current one this way.
 
 ## Input methods
 
-An input method turns what you type into something else: replacements such as `cx` becoming `ĉ`, word choices offered while you type, and Compose-style sequences. Input methods are available as soon as you save them, without signing out, and can learn which choices you pick most.
+An input method turns what you type into something else: replacements such as `cx` becoming `ĉ`, word choices offered while you type, and Compose-style sequences. The field at the bottom tries them as you write them. They work right away, without signing out, and can learn which choices you pick most.
 
 Each input method is a file in `~/.config/keyboards/input-methods`, which you can also write by hand:
 
@@ -73,7 +75,7 @@ sequences = [
 
 ## Importing and exporting
 
-Keyboards imports XKB symbols and keymaps, Windows `.klc` files, m17n `.mim` files and IBus tables. It exports layouts as XKB symbols, a keymap, a Compose file or a Windows `.klc`, and input methods as `.toml`.
+**New layout** and **New input method** import XKB symbols and keymaps, Windows `.klc` files, m17n `.mim` files and IBus tables. **Export** in the **…** menu saves layouts as XKB symbols, a keymap, a Compose file or a Windows `.klc`, and input methods as `.toml`.
 
 Every change can be undone, and everything is saved as you go.
 

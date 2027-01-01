@@ -22,14 +22,16 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	schelf: ['ui', 'settings'],
 	terminal: ['ui'],
 	barometer: ['ui', 'barometer-desktop'],
-	disks: ['ui', 'disks-desktop', 'luft-disks']
+	disks: ['ui', 'disks-desktop', 'luft-disks'],
+	keyboards: ['ui', 'keyboards-desktop']
 };
 const APP_CODE: Record<string, string[]> = {
 	settings: ['apps/system/settings/desktop/src', 'services', 'packages/system'],
 	rover: ['apps/system/rover/desktop/src'],
 	schelf: ['apps/system/schelf/desktop/src', 'apps/system/schelf/core/src', 'packages/system/software'],
 	barometer: ['apps/system/barometer/desktop/src'],
-	disks: ['apps/system/disks/desktop/src']
+	disks: ['apps/system/disks/desktop/src'],
+	keyboards: ['apps/system/keyboards/desktop/src']
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;

@@ -1,5 +1,13 @@
-part = "app-keyboards"
-sources = ["desktop/data/characters.json", "desktop/data/emoji.json"]
+part = "native"
+sources = ["desktop/data"]
+
+[programs]
+"/usr/libexec/" = ["luft-input-methods"]
 
 [files]
+"/usr/share/applications/" = ["data/com.lantharos.keyboards.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.keyboards.svg"]
 "/usr/share/ibus/component/" = ["data/com.lantharos.keyboards.xml"]
+
+[links]
+"/usr/bin/keyboards" = "../lib/luft/apps/com.lantharos.keyboards/keyboards"

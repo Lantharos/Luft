@@ -4,20 +4,26 @@ Keyboards makes your own keyboard layouts, dead keys and input methods for Luft,
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The interface and the code between it and the library are in `adler`. `desktop` is the library that reads, writes and tries out layouts and input methods, with the `luft-input-methods` program that IBus types with. [`apps/native`](../../native) builds the app:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # release bundle
-sabine install --bundle .
+cd ../../native
+bun install
+bun run preview keyboards
 ```
 
-Installing registers the `luft-keyboards:` link scheme, which Settings and Kestrel [open Keyboards with](https://docs.luft.computer/build/links/#keyboards).
+What you make there is saved with your own layouts.
 
-Where your layouts and input methods are kept, and the input method format, are in [Keyboards](https://docs.luft.computer/apps/keyboards/#input-methods). Opening a layout or input method file with Keyboards imports it.
+| Folder in `adler` | Holds |
+| --- | --- |
+| `board` | The drawn keyboard |
+| `layout`, `method` | Editing a layout, and an input method |
+| `entries` | The tiles for replacements, words and dead key results |
+| `try` | The fields to try what you made |
+| `view` | Looking at a layout without changing it |
+| `dialogs` | New layouts and input methods, characters, dead keys and details |
+| `state` | What's open, what there is, and requests to the library |
 
-## License
+Keyboards opens the `luft-keyboards:` links that Settings and the desktop [use to show a layout](https://docs.luft.computer/build/links/#keyboards). Opening a layout or input method file with it imports the file.
 
-MIT. Open Runde and Maple Mono are under the SIL Open Font License, in `packages/web/ui/fonts`.
+The input method format and where everything is kept are in [Keyboards](https://docs.luft.computer/apps/keyboards/#input-methods).

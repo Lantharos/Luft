@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboards
+GenericName=Keyboard Layouts
+Exec=keyboards %U
+Icon=com.lantharos.keyboards
+Keywords=keyboard;layout;keyboard layout;input method;ime;xkb;keymap;dead keys;compose;transliteration;typing;characters;accents;language;
+Categories=Settings;Utility;
+MimeType=x-scheme-handler/luft-keyboards;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.keyboards

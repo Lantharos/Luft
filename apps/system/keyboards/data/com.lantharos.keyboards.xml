@@ -1,7 +1,7 @@
 <component>
 	<name>com.lantharos.keyboards.InputMethods</name>
 	<description>Input methods made with Keyboards</description>
-	<exec>/usr/lib/sabine/com.lantharos.keyboards/keyboards --input-methods</exec>
+	<exec>/usr/libexec/luft-input-methods</exec>
 	<version>0.1.0</version>
 	<author>Lantharos</author>
 	<license>MIT</license>
@@ -9,5 +9,5 @@
 	<observed-paths>
 		<path>~/.config/keyboards/input-methods</path>
 	</observed-paths>
-	<engines exec="/usr/lib/sabine/com.lantharos.keyboards/keyboards --list-input-methods" />
+	<engines exec="/usr/libexec/luft-input-methods --list" />
 </component>

@@ -61,6 +61,7 @@ A page is a `Sections` with a `Section` for each topic. Settings are tiles, laid
 - **Give every page a shape.** Start with the piece that matters most, drawn or shown large, and put smaller tiles around it. `Spread` puts one big piece beside a stack of small ones, and `Tiles` lines equal ones up in columns. `fill` widens a short row to reach the edge.
 - **A round icon can be switched, a square one opens something.** The tiles do this on their own, so pick the tile and the icon follows.
 - **Draw what a setting does.** `NavTile`, `ToggleTile` and `SelectTile` take a `picture`. Give round things in a drawing the `round` style, so they stay round with square corners on.
+- **Hang controls from what they change.** When one of several pieces is picked, such as a partition or a key, `Attached` grows its controls out of it. `beside` works out where they go, and `picked` is the colour for the piece.
 - **Show pictures in a `Strip`.** Large ones, such as screenshots, sit side by side and move with a sideways scroll, the keyboard or the arrows that show on hover. Set `bleed` to the page's margin to let them run to the window's edge.
 - **Colour a tile after its icon.** `washOf` turns a hue into a calm background with its hover and pressed colours, for light and dark. `deepOf` makes a dark one from a brand colour, for white text.
 - **Rows are for lists and forms.** Put paired devices, installed apps and the fields of a dialog in a `Group` of `Row`, `LinkRow`, `SwitchRow`, `SelectRow`, `FieldRow` or `ValueRow`.

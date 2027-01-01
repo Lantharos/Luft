@@ -6,7 +6,6 @@ keyboards-welcome = Skriv som du vill
 keyboards-welcome-layout = Skapa en layout…
 keyboards-welcome-method = Skapa en inmatningsmetod…
 keyboards-tabs = Vad vill du redigera?
-keyboards-tab-settings = Inställningar
 keyboards-undo = Ångra
 keyboards-redo = Gör om
 keyboards-more = Mer
@@ -19,7 +18,6 @@ keyboards-import-file = Importera en fil…
 keyboards-remove = Ta bort
 keyboards-search = Sök
 keyboards-no-matches = Inga träffar
-keyboards-in-sources = Bland dina inmatningskällor
 keyboards-add-to-sources = Lägg till bland inmatningskällorna
 keyboards-saved = Sparad
 keyboards-delete = { $kind ->
@@ -35,7 +33,6 @@ keyboards-delete-confirm = Radera
 keyboards-new-layout-start-from = Utgå från
 keyboards-new-layout-search = Sök efter layouter
 keyboards-new-layout-default-name = { $name } (egen)
-keyboards-new-method-placeholder = Min inmatningsmetod
 keyboards-layout-tab-keys = Tangenter
 keyboards-layout-tab-dead = Dödtangenter
 keyboards-layout-export-symbols = Exportera layoutfil…
@@ -44,14 +41,10 @@ keyboards-layout-export-compose = Exportera dödtangenter som Compose-fil…
 keyboards-layout-export-klc = Exportera för Windows…
 keyboards-shape = { $shape }-tangentbord
 keyboards-keyboard = Tangentbord
-keyboards-layer = Nivå som visas på tangenterna
-keyboards-layer-all = Alla
 keyboards-issues = Bör ses över
 keyboards-inspector-label = Vad tangenten skriver
-keyboards-inspector-edit = Redigera { $name }
 keyboards-inspector-edit-dead = Redigera dödtangent
 keyboards-placing = Välj en tangent för { $name }
-keyboards-try-layout = Prova layouten
 keyboards-try-layout-placeholder = Skriv för att prova layouten
 keyboards-level-alone = Utan modifierartangent
 keyboards-level-shift = Med Skift
@@ -80,9 +73,6 @@ keyboards-key-left-alt = Vänster Alt
 keyboards-key-right-alt = Höger Alt
 keyboards-key-right-ctrl = Höger Ctrl
 keyboards-key-right-super = Höger Super
-keyboards-key-scroll-lock = Scroll Lock
-keyboards-key-print-screen = Print Screen
-keyboards-key-shift-lock = Skiftlås
 keyboards-character-small = Liten latinsk bokstav { $letter }
 keyboards-character-capital = Stor latinsk bokstav { $letter }
 keyboards-character-digit = { $digit ->
@@ -103,38 +93,20 @@ keyboards-symbol-compose = Startar en Compose-sekvens
 keyboards-symbol-nothing = Ingenting
 keyboards-picker = Välj ett tecken
 keyboards-picker-search = Sök efter tecken
-keyboards-picker-own-dead = Dina dödtangenter
-keyboards-picker-standard-dead = Vanliga dödtangenter
-keyboards-picker-compose = Compose-tangent
 keyboards-picker-named = Tangenten { $keysym }
 keyboards-dead-new = Ny dödtangent
-keyboards-dead-empty = Inga dödtangenter ännu
-keyboards-dead-standard-heading = Standard
-keyboards-dead-has-problems = Har resultat att granska
-keyboards-dead-edit-details = Redigera detaljer
-keyboards-dead-details = Detaljer för { $name }
 keyboards-dead-symbol = På tangenten
 keyboards-dead-spacing = Med mellanslag
 keyboards-dead-place = Placera på en tangent
 keyboards-dead-place-again = Placera på en annan tangent
 keyboards-dead-add-capitals = Lägg till stora bokstäver
 keyboards-dead-remove = Ta bort dödtangent
-keyboards-dead-copy = Skapa en redigerbar kopia
-keyboards-dead-unplaced = Inte placerad på någon tangent ännu
-keyboards-dead-where = { $level ->
-    [1] med Skift på tangenten { $key }
-    [2] med AltGr på tangenten { $key }
-    [3] med Skift och AltGr på tangenten { $key }
-   *[0] på tangenten { $key }
-}
 keyboards-dead-default-name = Dödtangent { $number }
 keyboards-dead-capitals-added = { $count ->
     [one] Lade till { $count } stor bokstav
    *[other] Lade till { $count } stora bokstäver
 }
 keyboards-dead-capitals-none = Varje bokstav har redan en versal
-keyboards-try-dead = Prova { $name }
-keyboards-try-dead-placeholder = Skriv för att prova { $name }
 keyboards-dead-standard = { $keysym ->
     [dead_acute] Akut
     [dead_grave] Grav
@@ -195,11 +167,7 @@ keyboards-issue-silent = { $count ->
 }
 keyboards-issue-repeated = { $character } finns på { $count } tangenter
 keyboards-issue-shared = AltGr och Compose finns båda på { $key }
-keyboards-settings-either-alt = Valfri Alt
 keyboards-settings-none = Ingen
-keyboards-settings-swap-escape = Bytt plats med Esc
-keyboards-settings-nothing = Ingenting
-keyboards-settings-works-as = Fungerar som { $key }
 keyboards-settings-starts-from = Utgår från
 keyboards-method-tab-rules = Ersättningar
 keyboards-method-tab-words = Ord
@@ -217,9 +185,7 @@ keyboards-method-learn = Lär sig av dina val
 keyboards-entry-keys = Du skriver
 keyboards-entry-text = Du får
 keyboards-entry-after = Endast efter
-keyboards-entry-anywhere = Var som helst
 keyboards-entry-repeated = Samma tangentföljd som en annan post. Bara den sista posten används.
-keyboards-try-method = Prova inmatningsmetoden
 keyboards-try-method-placeholder = Skriv för att prova
 keyboards-try-candidates = Förslag
 keyboards-try-candidates-page = { $first }–{ $last } av { $total }

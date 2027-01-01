@@ -99,7 +99,7 @@ export const altGrName = (place: AltGr) => t("keyboards-place-" + place);
 export const jobPanelWidth = ({ length }: readonly unknown[]) => (length > 4 ? 452 : length * 84);
 
 export function JobPanel({ editor, name }: { editor: LayoutEditor; name: string }) {
-  const own = t("keyboards-own-" + name);
+  const own = t("keyboards-own-" + name.toLowerCase());
   const options = () => editor.layout().options;
   const job = createMemo(() => jobOf(name, options(), editor.altGr()));
   return () =>

@@ -1,5 +1,9 @@
 import { createSignal } from "@lantharos/adler";
 import {
+  Attached,
+  attachedGap,
+  beside,
+  Button,
   colors,
   FigureTile,
   Icon,
@@ -7,6 +11,7 @@ import {
   NavTile,
   OptionTile,
   percent,
+  picked,
   PictureTile,
   Section,
   Sections,
@@ -29,6 +34,37 @@ const layouts = [
 
 const looks = { light: "sun", dark: "weather-clear-night", auto: "cloud-sun" };
 type Look = keyof typeof looks;
+
+const PIECE = 120;
+const PIECE_GAP = 6;
+const pieces = ["Albanian", "German", "Croatian", "Swedish"];
+
+function Pieces() {
+  const [open, pick] = createSignal(1);
+  const [room, resize] = createSignal(0);
+  const piece = () => ({ left: open() * (PIECE + PIECE_GAP), width: PIECE });
+  return (
+    <view class="flex-col" style={{ gap: attachedGap }} onLayout={resize}>
+      <view style={{ gap: PIECE_GAP }}>
+        {pieces.map((name, index) => (
+          <view
+            class="h-14 items-center justify-center rounded-row text-body font-medium"
+            style={() => ({ width: PIECE, background: open() === index ? picked() : colors.raised })}
+            onClick={() => pick(index)}
+          >
+            {name}
+          </view>
+        ))}
+      </view>
+      <Attached piece={piece} controls={() => beside(piece(), 260, room())}>
+        <view class="items-center justify-center gap-2 p-2">
+          <Button label="Rename" onClick={() => {}} />
+          <Button label="Remove" destructive onClick={() => {}} />
+        </view>
+      </Attached>
+    </view>
+  );
+}
 
 export function TilePage() {
   const [layout, setLayout] = createSignal<string>("grid");
@@ -139,6 +175,9 @@ export function TilePage() {
             ),
           }))}
         />
+      </Section>
+      <Section title="Controls for a picked piece">
+        <Pieces />
       </Section>
       <Section title="Security key">
         <Tiles columns={3} narrowest={200}>

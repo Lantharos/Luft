@@ -18,7 +18,7 @@ import {
 } from "@lantharos/adler";
 import { textFocused } from "../input/focus.ts";
 import { ContextMenu, type MenuItem } from "../overlay/menu.tsx";
-import { dialogOpen } from "../overlay/stack.ts";
+import { onTop } from "../overlay/stack.ts";
 import { Scrollbar } from "../scroll/scrollbar.tsx";
 import { createScroller } from "../scroll/scroller.ts";
 import { colors } from "../theme/colors.ts";
@@ -254,7 +254,7 @@ export function List<T, K>(props: ListProps<T, K>) {
   }
   if (props.main)
     onKey((key) => {
-      if (!textFocused() && !dialogOpen() && !menu()) return press(key);
+      if (!textFocused() && onTop(node) && !menu()) return press(key);
     });
 
   const chosen = () => (selection.multiple ? tone(colors.accent) + "33" : colors.selected);

@@ -12,6 +12,12 @@ const [count, setCount] = createSignal(0);
 
 export const dialogOpen = () => count() > 0;
 
+/** Whether nothing is open over this, which for what’s in a dialog means its own is on top. */
+export function onTop(node: AdlerNode) {
+  const top = layers.at(-1);
+  return !top || holds(top.node!, node.id);
+}
+
 export function primaryAction(button: AdlerNode, press: () => void) {
   primaries.set(button, press);
   onCleanup(() => primaries.delete(button));

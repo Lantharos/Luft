@@ -10,3 +10,24 @@ polkit.addRule(function (action, subject) {
     }
     return polkit.Result.NOT_HANDLED;
 });
+
+polkit.addRule(function (action, subject) {
+    var changes = [
+        "encrypted-unlock-system",
+        "filesystem-mount-system",
+        "filesystem-take-ownership",
+        "filesystem-unmount-others",
+        "modify-device-system",
+        "open-device",
+        "open-device-system",
+    ];
+    if (changes.indexOf(action.id.replace("org.freedesktop.udisks2.", "")) < 0) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    try {
+        polkit.spawn(["/usr/bin/test", "-e", "/run/polkit-1/luft-drives/" + subject.pid]);
+        return polkit.Result.YES;
+    } catch (error) {
+        return polkit.Result.NOT_HANDLED;
+    }
+});

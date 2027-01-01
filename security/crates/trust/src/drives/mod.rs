@@ -5,6 +5,7 @@ pub mod passphrase;
 mod record;
 pub mod reencrypt;
 pub(crate) mod room;
+pub mod size;
 mod target;
 mod unlocking;
 pub mod work;

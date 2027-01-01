@@ -1,5 +1,12 @@
 <node>
   <interface name="com.lantharos.Trust1.Drives">
+    <method name="AllowChanges">
+    </method>
+    <method name="Resize">
+      <arg name="device" type="s" direction="in"/>
+      <arg name="size" type="t" direction="in"/>
+      <arg name="passphrase" type="h" direction="in"/>
+    </method>
     <method name="Check">
       <arg name="device" type="s" direction="in"/>
       <arg type="s" direction="out"/>

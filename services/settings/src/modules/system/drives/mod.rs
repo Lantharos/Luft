@@ -1,4 +1,5 @@
 mod candidates;
+mod held;
 mod linux;
 mod udisks;
 mod windows;
@@ -15,6 +16,7 @@ use zbus::Connection;
 use crate::context::Context;
 use crate::shared::notify;
 use candidates::{Candidate, Family};
+use held::Held;
 use linux::{Verdict, Verdicts};
 
 const SCHEMA: &str = "com.lantharos.luft.drives";
@@ -33,6 +35,7 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
             notifier.notify_one();
         }
     });
+    let mut held = Held::watch(&context.session).await?;
     let system = context.system.clone();
     let session = context.session.clone();
     tokio::spawn(async move {
@@ -46,12 +49,13 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
             verdicts: Verdicts::load(),
         };
         loop {
-            if settings.get::<bool>(SCHEMA, MOUNT_INTERNAL) {
+            if settings.get::<bool>(SCHEMA, MOUNT_INTERNAL) && !held.off().await {
                 drives.mount_new().await;
             }
             tokio::select! {
                 _ = settings.changed() => {}
                 () = appeared.notified() => {}
+                () = held.released() => {}
             }
         }
     });
@@ -61,7 +65,8 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
 struct Drives {
     system: Connection,
     session: Connection,
-    tried: HashSet<String>,
+    /// The filesystems that were mounted once already, by their block and identifier.
+    tried: HashSet<(String, String)>,
     verdicts: Verdicts,
 }
 
@@ -80,11 +85,17 @@ impl Drives {
                 return;
             }
         };
-        self.tried
-            .retain(|block| objects.get(block, udisks::BLOCK).is_some());
+        self.tried.retain(|(block, uuid)| {
+            objects
+                .get(block, udisks::BLOCK)
+                .is_some_and(|block| udisks::text(&block, "IdUUID") == *uuid)
+        });
         let fresh: Vec<Candidate> = candidates::find(&objects)
             .into_iter()
-            .filter(|candidate| self.tried.insert(candidate.block.clone()))
+            .filter(|candidate| {
+                self.tried
+                    .insert((candidate.block.clone(), candidate.uuid.clone()))
+            })
             .collect();
         let hibernated = match fresh.iter().any(|candidate| candidate.family == Family::Windows) {
             true => windows::hibernated(&self.system)

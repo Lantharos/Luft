@@ -4,7 +4,7 @@ mod idle;
 mod inhibitors;
 mod keyboard;
 mod manager;
-mod proxies;
+pub mod proxies;
 mod watches;
 
 use std::sync::Arc;

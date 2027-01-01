@@ -10,13 +10,13 @@ use crate::system::host::command::Tool;
 use crate::system::secrets::scratch::Scratch;
 use crate::system::secrets::secret::Secret;
 
-enum Encryption {
+pub(super) enum Encryption {
     Luks1(String),
     Luks2(Header),
 }
 
 impl Encryption {
-    fn uuid(&self) -> &str {
+    pub(super) fn uuid(&self) -> &str {
         match self {
             Self::Luks1(uuid) => uuid,
             Self::Luks2(header) => &header.uuid,
@@ -24,7 +24,7 @@ impl Encryption {
     }
 }
 
-fn encrypted(device: &str) -> Result<(Target, Encryption)> {
+pub(super) fn encrypted(device: &str) -> Result<(Target, Encryption)> {
     let target = Target::find(device)?;
     target.require_apart_from_luft()?;
     let encryption = match luks::read(&target.device, None, target.size())? {

@@ -1,5 +1,5 @@
 use luft_dbus_macros::introspect;
-use zbus::proxy;
+use zbus::{OwnedObjectPath, proxy};
 
 #[introspect]
 #[proxy(
@@ -20,6 +20,10 @@ pub trait ScreenSaver {
 pub trait SessionManager {
     fn shutdown(&self) -> zbus::Result<()>;
     fn logout(&self, mode: u32) -> zbus::Result<()>;
+    fn is_inhibited(&self, flags: u32) -> zbus::Result<bool>;
+
+    #[zbus(signal)]
+    fn inhibitor_removed(&self, path: OwnedObjectPath) -> zbus::Result<()>;
 }
 
 #[introspect]

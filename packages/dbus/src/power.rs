@@ -24,6 +24,10 @@ const DISPLAY_DEVICE: Service = Service {
 const SESSION_MANAGER: &str = "org.gnome.SessionManager";
 const SESSION_MANAGER_PATH: &str = "/org/gnome/SessionManager";
 
+/// Keeps Luft from mounting the computer's own drives, as a flag for the session manager's `Inhibit`
+/// next to the ones for logging out and sleeping.
+pub const MOUNTING: u32 = 1 << 5;
+
 const LOWEST_CHARGE: f64 = 30.0;
 const DISCHARGING: u32 = 2;
 

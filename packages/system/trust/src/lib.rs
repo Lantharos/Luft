@@ -56,11 +56,15 @@ pub fn unavailable() -> String {
     t!(L10N, "trust-unavailable")
 }
 
+fn declined(error: &zbus::Error) -> bool {
+    error_name(error).is_some_and(|name| name.ends_with("NotAuthorized"))
+}
+
 fn explain(error: &zbus::Error) -> String {
     let name = error_name(error).unwrap_or_default();
     match error_message(error) {
         Some(message) if name.starts_with(ERROR) => message.to_owned(),
-        _ if name.ends_with("NotAuthorized") => t!(L10N, "trust-not-authorized"),
+        _ if declined(error) => t!(L10N, "trust-not-authorized"),
         _ if absent(error) => unavailable(),
         _ => failed(error),
     }

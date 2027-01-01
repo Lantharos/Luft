@@ -174,6 +174,17 @@
       <arg name="current" type="h" direction="in"/>
       <arg name="new" type="h" direction="in"/>
     </method>
+    <!-- Lets the caller's process change drives through UDisks without being asked again, until the
+         connection it called this on closes. -->
+    <method name="AllowChanges"/>
+    <!-- Makes what an unlocked drive holds "size" bytes, or as big as its partition for 0. The passphrase is
+         read from a file descriptor; an empty one uses a key this computer keeps. Error.WrongKey when it
+         doesn't open the drive. -->
+    <method name="Resize">
+      <arg name="device" type="s" direction="in"/>
+      <arg name="size" type="t" direction="in"/>
+      <arg name="passphrase" type="h" direction="in"/>
+    </method>
     <method name="ShowRecoveryKey">
       <arg name="uuid" type="s" direction="in"/>
       <arg name="key" type="s" direction="out"/>

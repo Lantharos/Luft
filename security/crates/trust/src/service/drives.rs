@@ -13,6 +13,7 @@ use zbus::{Connection, interface};
 use zbus::{OwnedVariant, Variant};
 
 use super::PATH;
+use super::changes::Allowed;
 use super::error::Error;
 use super::shown::Shown;
 use super::typed::typed;
@@ -21,6 +22,7 @@ use crate::drives::{self, Change, DriveStatus, Record};
 use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 
+const CHANGE: &str = "com.lantharos.trust.change-drives";
 const CHECK: &str = "com.lantharos.trust.check";
 const MANAGE: &str = "com.lantharos.trust.manage-drive-encryption";
 const RECOVERY_KEY: &str = "com.lantharos.trust.show-recovery-key";
@@ -92,6 +94,7 @@ pub struct Drives {
     idle: Arc<Idle>,
     busy: Arc<Mutex<()>>,
     workers: Workers,
+    allowed: Allowed,
 }
 
 fn state(drive: &DriveStatus, running: bool) -> &'static str {
@@ -146,6 +149,7 @@ impl Drives {
             idle,
             busy: Arc::default(),
             workers: Workers::default(),
+            allowed: Allowed::nobody(),
         }
     }
 
@@ -302,6 +306,39 @@ impl Drives {
                 )
             })
             .collect()
+    }
+
+    /// Lets the caller's process change drives through UDisks without being asked again, until the
+    /// connection it called this on closes.
+    async fn allow_changes(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<(), Error> {
+        polkit::authorize(connection, &header, CHANGE).await?;
+        let caller = header.sender().ok_or_else(Error::not_authorized)?;
+        self.allowed
+            .while_connected(connection, caller.to_owned(), self.idle.clone())
+            .await
+    }
+
+    /// Makes what an unlocked drive holds `size` bytes, or as big as its partition for none. The
+    /// key this computer keeps is used when `passphrase` is empty.
+    async fn resize(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        device: String,
+        size: u64,
+        passphrase: OwnedFd,
+    ) -> Result<(), Error> {
+        let caller = header.sender().ok_or_else(Error::not_authorized)?;
+        if !self.allowed.includes(connection, caller).await {
+            polkit::authorize(connection, &header, CHANGE).await?;
+        }
+        let passphrase = typed(passphrase).await?;
+        self.run(move || drives::size::resize(&device, size, &passphrase))
+            .await
     }
 
     async fn check(

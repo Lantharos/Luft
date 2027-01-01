@@ -5,7 +5,7 @@ use std::os::fd::{AsFd, OwnedFd};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -46,6 +46,8 @@ pub struct Run {
     pub setup: Setup,
     pub ready: watch::Sender<bool>,
     pub paused: watch::Sender<bool>,
+    /// It stands still for the moment a snapshot takes, which doesn't count as paused.
+    pub held: AtomicBool,
     pub alive: watch::Sender<bool>,
     pub settled: watch::Sender<bool>,
     /// Set when someone asks to switch the machine off without waiting.
@@ -166,6 +168,7 @@ impl Run {
             setup,
             ready: watch::Sender::new(ready),
             paused: watch::Sender::new(false),
+            held: AtomicBool::new(false),
             alive: watch::Sender::new(true),
             settled: watch::Sender::new(false),
             turn_off: watch::Sender::new(false),

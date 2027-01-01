@@ -44,7 +44,7 @@ function Wall() {
     <Scroll fill>
       <view class="flex-col grow gap-6 p-5 pb-6">
         <view class="flex-col gap-6" onLayout={resize}>
-          {wall(null)}
+          {() => named().some(({ agent }) => !agent) && wall(null)}
           <For each={agents} by={(name) => name}>
             {(name) => (
               <view class="flex-col gap-3">

@@ -33,7 +33,7 @@ const shape = { width: WIDTH, padding: [PADDING, PADDING, PADDING, PADDING] as [
 /** A snapshot is called after when it was taken. */
 const moment = new Intl.DateTimeFormat(formats, { weekday: "short", hour: "numeric", minute: "numeric" });
 
-export const snapshotPicture = (machine: string, snapshot: string) => `frame:snapshot:${machine}/${snapshot}`;
+export const snapshotKey = (machine: string, snapshot: string) => `${machine}/${snapshot}`;
 
 interface FrameProps {
   name: string;
@@ -150,7 +150,7 @@ export function Snapshots({ picked, pick }: { picked: Accessor<string | null>; p
             snapshots().map(({ id, name }, index) => (
               <Frame
                 name={name}
-                picture={() => snapshotPicture(open()?.id ?? "", id)}
+                picture={() => `frame:snapshot:${snapshotKey(open()?.id ?? "", id)}`}
                 selected={() => picked() === id}
                 onClick={() => pick(id)}
                 onFocus={() => scroller.reveal(index * STEP, index * STEP + WIDTH)}

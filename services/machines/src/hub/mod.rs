@@ -40,6 +40,8 @@ pub const SLEEP_PARTIAL: &str = "sleep.partial";
 pub const THROWAWAY: &str = "run.qcow2";
 pub const DISK: &str = "disk.qcow2";
 pub const THUMBNAIL: &str = "thumbnail.png";
+/// The whole screen a machine slept or was kept with.
+pub const SCREEN: &str = "screen.png";
 
 pub struct Entry {
     pub config: Config,

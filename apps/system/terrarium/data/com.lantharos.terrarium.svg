@@ -20,5 +20,4 @@
 	<path d="M15.5 28a16.5 16.5 0 0 1 7.5-11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
 	<circle cx="32" cy="8.5" r="4" fill="#25a258"/>
 	<rect x="6" y="45" width="52" height="11" rx="5" fill="url(#tr-b)"/>
-	<rect x="43" y="49" width="9" height="3" rx="1.5" fill="#b8f7cf"/>
 </svg>

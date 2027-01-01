@@ -89,6 +89,7 @@ export function MenuButton(props: {
   label: string;
   groups: () => MenuItem[][];
   toolbar?: boolean;
+  disabled?: Flag;
 }) {
   const [open, show] = createSignal(false);
   const { icon } = props;
@@ -99,6 +100,7 @@ export function MenuButton(props: {
           icon={typeof icon === "function" ? icon() : icon}
           label={props.label}
           toolbar={props.toolbar}
+          disabled={props.disabled}
           selected={open}
           onClick={() => show(!open())}
         />

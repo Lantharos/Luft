@@ -232,26 +232,6 @@
         "vite": "^8.4.6",
       },
     },
-    "apps/system/terrarium": {
-      "name": "terrarium",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
     "extensions": {
       "name": "@luft/extensions",
       "dependencies": {
@@ -1605,8 +1585,6 @@
     "tapable": ["tapable@2.3.6", "", {}, "sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA=="],
 
     "terminal-link": ["terminal-link@5.0.0", "", { "dependencies": { "ansi-escapes": "^7.0.0", "supports-hyperlinks": "^4.1.0" } }, "sha512-qFAy10MTMwjzjU8U16YS4YoZD+NQLHzLssFMNqgravjbvIPNiqkGFR4yjhJfmY9R5OFU7+yHxc6y+uGHkKwLRA=="],
-
-    "terrarium": ["terrarium@workspace:apps/system/terrarium"],
 
     "tiny-inflate": ["tiny-inflate@1.0.3", "", {}, "sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw=="],
 

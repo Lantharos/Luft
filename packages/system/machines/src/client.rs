@@ -169,6 +169,11 @@ pub async fn snapshot_picture(id: &str, snapshot: &str) -> Answer<Vec<u8>> {
     call("SnapshotPicture", &(id, snapshot)).await
 }
 
+/// A PNG of the whole screen when the snapshot was taken.
+pub async fn snapshot_screen(id: &str, snapshot: &str) -> Answer<Vec<u8>> {
+    call("SnapshotScreen", &(id, snapshot)).await
+}
+
 /// A connection to the machine's display, to speak `org.qemu.Display1` over
 /// as a peer: its screen arrives as dmabufs and its keyboard and pointer go
 /// back the same way.

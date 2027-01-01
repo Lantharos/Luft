@@ -4,14 +4,15 @@
 
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use anyhow::Result;
 use luft_machines::types::{Origin, Snapshot, State};
 
 use super::{
-    DISK, Entry, Hub, SLEEP, SLEEP_PARTIAL, SLEEP_READY, SLEEP_SETUP, THROWAWAY, THUMBNAIL, drives,
-    lifecycle,
+    DISK, Entry, Hub, SCREEN, SLEEP, SLEEP_PARTIAL, SLEEP_READY, SLEEP_SETUP, THROWAWAY, THUMBNAIL,
+    drives, lifecycle,
 };
 use crate::config::{Config, new_id, now, write_atomically};
 use crate::error::{gone, invalid, not_now, unsupported};
@@ -26,16 +27,19 @@ fn memory_unsupported() -> anyhow::Error {
     )
 }
 
-async fn picture(run: &Run) -> Option<Vec<u8>> {
-    let screen = run.screen().await.ok()?;
+/// Writes what the screen shows into a folder, whole and small, and gives back the small one.
+async fn keep_screen(run: &Run, to: &Path) -> Result<Option<Vec<u8>>> {
+    let Ok(screen) = run.screen().await else {
+        return Ok(None);
+    };
+    let to = to.to_owned();
     tokio::task::spawn_blocking(move || {
-        Some(screen::png(
-            &screen::shrink(&screen, THUMBNAIL_WIDTH).ok()?,
-            false,
-        ))
+        let small = screen::png(&screen::shrink(&screen, THUMBNAIL_WIDTH)?, false);
+        write_atomically(&to.join(SCREEN), &screen::png(&screen, true))?;
+        write_atomically(&to.join(THUMBNAIL), &small)?;
+        Ok(Some(small))
     })
-    .await
-    .ok()?
+    .await?
 }
 
 /// Refuses copies while Windows installs itself, which a copy couldn't go on with.
@@ -104,6 +108,7 @@ async fn keep_running(hub: &Hub, id: &str, run: &Run, to: &Path) -> Result<()> {
     let folder = hub.paths.machine(id);
     let keep = Keep::unless(hub.config(id)?.fresh);
     let was_paused = *run.paused.borrow();
+    run.held.store(!was_paused, Ordering::Relaxed);
     run.stop().await?;
     let kept = async {
         if run.setup.can_save_memory() {
@@ -114,6 +119,7 @@ async fn keep_running(hub: &Hub, id: &str, run: &Run, to: &Path) -> Result<()> {
     .await;
     if !was_paused {
         run.cont().await?;
+        run.held.store(false, Ordering::Relaxed);
     }
     kept
 }
@@ -123,7 +129,7 @@ async fn keep_stopped(hub: &Hub, id: &str, to: &Path) -> Result<()> {
     let folder = hub.paths.machine(id);
     drives::copy(&folder, &drives::current(hub, id)?, to, &hub.host).await?;
     copy_sleep(&folder, to, Keep::unless(hub.config(id)?.fresh))?;
-    copy_picture(&folder, to)
+    copy_screen(&folder, to)
 }
 
 /// Copies what a snapshot kept into the folder of a machine.
@@ -131,12 +137,14 @@ async fn copy_snapshot(hub: &Hub, id: &str, snapshot: &str, to: &Path, fresh: bo
     let from = hub.paths.snapshot(id, snapshot);
     drives::copy(&from, &from.join(DISK), to, &hub.host).await?;
     copy_sleep(&from, to, Keep::unless(fresh))?;
-    copy_picture(&from, to)
+    copy_screen(&from, to)
 }
 
-fn copy_picture(from: &Path, to: &Path) -> Result<()> {
-    if from.join(THUMBNAIL).exists() {
-        files::clone(&from.join(THUMBNAIL), &to.join(THUMBNAIL))?;
+fn copy_screen(from: &Path, to: &Path) -> Result<()> {
+    for picture in [SCREEN, THUMBNAIL] {
+        if from.join(picture).exists() {
+            files::clone(&from.join(picture), &to.join(picture))?;
+        }
     }
     Ok(())
 }
@@ -155,8 +163,7 @@ pub async fn sleep(hub: &Arc<Hub>, id: &str) -> Result<()> {
     hub.update(id, |entry| entry.state = State::Saving).await;
     let folder = hub.paths.machine(id);
     let saved = async {
-        if let Some(png) = picture(&run).await {
-            write_atomically(&folder.join(THUMBNAIL), &png)?;
+        if let Some(png) = keep_screen(&run, &folder).await? {
             hub.thumbnails.keep(id, png);
         }
         run.stop().await?;
@@ -183,9 +190,7 @@ pub async fn snapshot(hub: &Arc<Hub>, id: &str, name: &str) -> Result<String> {
         files::drive_folder(&to)?;
         match hub.run(id)? {
             Some(run) => {
-                if let Some(png) = picture(&run).await {
-                    write_atomically(&to.join(THUMBNAIL), &png)?;
-                }
+                keep_screen(&run, &to).await?;
                 keep_running(hub, id, &run, &to).await
             }
             None => keep_stopped(hub, id, &to).await,
@@ -264,10 +269,10 @@ pub async fn delete_snapshot(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result
     Ok(())
 }
 
-pub fn snapshot_picture(hub: &Hub, id: &str, snapshot: &str) -> Result<Vec<u8>> {
+pub fn snapshot_picture(hub: &Hub, id: &str, snapshot: &str, picture: &str) -> Result<Vec<u8>> {
     let config = hub.config(id)?;
     valid_snapshot(&config, snapshot).map_err(|_| gone())?;
-    std::fs::read(hub.paths.snapshot(id, snapshot).join(THUMBNAIL)).map_err(|_| gone())
+    std::fs::read(hub.paths.snapshot(id, snapshot).join(picture)).map_err(|_| gone())
 }
 
 /// Copies a machine into a new one, as it is now or as it was in one of its snapshots. A running

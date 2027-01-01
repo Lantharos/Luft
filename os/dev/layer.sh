@@ -23,7 +23,7 @@ across restarts until reset, and is taken off by itself when Luft updates.
   desktop-stack Kestrel compositor and Roof shell
   boot        trustd, USB protection and Sushi, as far as they run after startup
   services    The installer, updater, system packages, sleep, accounts, speech and Windows services
-  native      Settings, Rover, Schelf, Terminal, Barometer, Disks and Keyboards
+  native      Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards and Terrarium
   app-NAME    An app from apps/system or apps/store
 USAGE
 }

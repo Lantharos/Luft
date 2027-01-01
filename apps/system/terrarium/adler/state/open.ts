@@ -90,7 +90,7 @@ onTold("terrarium.ended", () => {
 
 createEffect(() => post("window.keep", openId()));
 
-const watching = createMemo(() => windowShown() && (!open() || dialogOpen()));
+const watching = createMemo(() => windowShown() && (!open() || showsSnapshots() || dialogOpen()));
 createEffect(() => post("terrarium.watch", watching()));
 
 const looked = createMemo(() => {

@@ -234,12 +234,18 @@ pub(super) async fn snapshot_picture(
     header: &Header<'_>,
     id: String,
     snapshot: String,
+    picture: &str,
 ) -> Result<Vec<u8>, Error> {
     let _held = service.idle.hold();
     service
         .allowed(connection, header, &id, Action::Drive, "")
         .await?;
-    Ok(saving::snapshot_picture(&service.hub, &id, &snapshot)?)
+    Ok(saving::snapshot_picture(
+        &service.hub,
+        &id,
+        &snapshot,
+        picture,
+    )?)
 }
 
 pub(super) async fn grant(

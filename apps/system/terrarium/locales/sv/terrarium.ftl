@@ -1,7 +1,10 @@
+## Machines
+
 terrarium-new = Ny maskin
 terrarium-machines = Maskiner
-terrarium-from-agents = Från agenter
-terrarium-empty = Inga maskiner ännu
+
+## States
+
 terrarium-state-preparing = Förbereder
 terrarium-state-off = Avstängd
 terrarium-state-starting = Startar
@@ -20,11 +23,12 @@ terrarium-step-installing = { $percent ->
    *[other] Installerar, { $percent } %
 }
 terrarium-step-warming = Nästan klar
+
+## Header
+
 terrarium-pause = Pausa
 terrarium-resume = Återuppta
-terrarium-snapshot = Ta en ögonblicksbild
 terrarium-pop-out = Öppna i eget fönster
-terrarium-in-own-window = Visas i eget fönster
 terrarium-more = Mer
 terrarium-start = Starta
 terrarium-wake = Väck
@@ -33,47 +37,30 @@ terrarium-restart = Starta om
 terrarium-shut-down = Stäng av
 terrarium-turn-off = Slå av direkt
 terrarium-turn-off-asleep = Slå av…
+terrarium-take-over = Ta över
 terrarium-rename = Byt namn…
 terrarium-fork = Kopiera som ny maskin…
 terrarium-settings = Inställningar…
 terrarium-delete = Radera…
-terrarium-screen = Skärm
-terrarium-wakes-soon = Vaknar om ungefär en sekund
-terrarium-release-hint = Tryck på Ctrl+Alt för att släppa tangentbordet och pekaren
-terrarium-processor-use = { $percent } %
-terrarium-up-to = Upp till { $amount }
-terrarium-reserved = { $amount } reserverat
-terrarium-up-to-processors = { $count ->
-    [one] Upp till { $count } processor
-   *[other] Upp till { $count } processorer
-}
-terrarium-disk = { $used } av { $size }
-terrarium-snapshot-short = Ögonblicksbild
-terrarium-snapshots-all = Alla
+
+## Snapshots
+
 terrarium-snapshots-title = Ögonblicksbilder
-terrarium-done = Klar
+terrarium-snapshot = Ta en ögonblicksbild
 terrarium-restore = Återgå till denna
 terrarium-delete-snapshot = Radera
-terrarium-take-over = Ta över
-terrarium-copy-password = Kopiera lösenordet för { $user }
-terrarium-password-copied = Kopierat
-terrarium-cancel = Avbryt
+
+## Dialogs
+
 terrarium-create = Skapa
-terrarium-save = Spara
-terrarium-name = Namn
 terrarium-kind = Typ av maskin
 terrarium-kind-luft = Luft
-terrarium-kind-luft-detail = Klar på några sekunder
 terrarium-kind-windows = Windows 11
-terrarium-kind-windows-detail = Installeras automatiskt
 terrarium-kind-disc = Från en diskavbildning
-terrarium-kind-disc-detail = Valfri .iso-fil
 terrarium-version = Version
 terrarium-nightly = Nattbygge
 terrarium-stable = Stabil
 terrarium-this-build = Det här bygget
-terrarium-image = Avbildning
-terrarium-disc = Diskavbildning
 terrarium-choose-disc = Välj…
 terrarium-pick-disc = Välj en skivavbildning
 terrarium-disc-images = Skivavbildningar
@@ -81,12 +68,12 @@ terrarium-disc-not-local = Välj en skivavbildning på den här datorn.
 terrarium-memory = Minne
 terrarium-processors = Processorer
 terrarium-no-limit = Ingen gräns
-terrarium-all-processors = Alla
+terrarium-up-to = Upp till { $amount }
+terrarium-disk = { $used } av { $size }
 terrarium-reserve = Reservera minne
 terrarium-fresh = Börja om från början varje gång
 terrarium-seamless = Visa appar på skrivbordet
 terrarium-graphics = 3D-grafik
-terrarium-graphics-on = På
 terrarium-graphics-title = Slå på 3D-grafik?
 terrarium-graphics-detail = 3D-grafik är fortfarande experimentell. Windows körs i testläge med Secure Boot avstängd, spel med fuskskydd startar inte och en markering för testläge visas.
 terrarium-graphics-action = Slå på
@@ -95,7 +82,6 @@ terrarium-rename-action = Byt namn
 terrarium-fork-title = Kopiera som ny maskin
 terrarium-fork-action = Kopiera
 terrarium-fork-name = Kopia av { $name }
-terrarium-settings-title = Inställningar för { $name }
 terrarium-settings-off = Stäng av maskinen för att ändra dess minne eller om den ska starta från början.
 terrarium-turn-off-title = Slå av { $name }?
 terrarium-turn-off-detail = Det som kördes när den gick i vila går förlorat.

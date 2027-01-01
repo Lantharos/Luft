@@ -74,6 +74,7 @@ pub fn start(out: Sender, only: Option<String>) -> impl FnMut(&str, &str) {
                 serde_json::from_str(json).map(|asked| requests::answer(out.clone(), asked))
             }
             "terrarium.show" => serde_json::from_str(json).map(|machine| stage.show(machine)),
+            "terrarium.look" => serde_json::from_str(json).map(|look| library.look_at(look)),
             "terrarium.snapshots" => {
                 serde_json::from_str(json).map(|wanted| library.show_snapshots(wanted))
             }

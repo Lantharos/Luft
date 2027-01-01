@@ -156,9 +156,9 @@ openDialog((close) => (
 
 | Dialog | Use it for |
 | --- | --- |
-| `ConfirmDialog` | A question before something that can't be undone. `problem` says why it didn't work. |
+| `ConfirmDialog` | A question before something that can't be undone. `problem` says why it didn't work. When `onConfirm` returns a promise, the question stays with its button spinning until that's done. |
 | `showMessage` | Something that went wrong, opened with a title and a sentence |
-| `PromptDialog` | One line of text, such as a new name |
+| `PromptDialog` | One line of text, such as a new name. `onSubmit` can return a promise, as `onConfirm` can. |
 | `PickerDialog` | One of many choices, found by typing. `leading` adds a picture and `render` draws a choice its own way. |
 | `ColorDialog` | Any colour |
 | `DialogSurface` | A dialog with its own header, such as a file preview |

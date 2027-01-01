@@ -2,6 +2,7 @@
 //! while they run.
 
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use anyhow::Result;
@@ -128,6 +129,9 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
                 _ = async { alive.wait_for(|alive| !alive).await.is_ok() } => break,
                 Ok(()) = paused.changed() => {
                     let paused = *paused.borrow_and_update();
+                    if paused && run.held.load(Ordering::Relaxed) {
+                        continue;
+                    }
                     hub.update(&id, |entry| {
                         if matches!(entry.state, State::Running | State::Paused) {
                             entry.state = if paused { State::Paused } else { State::Running };

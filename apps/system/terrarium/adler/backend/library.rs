@@ -29,6 +29,8 @@ struct Shared {
     only: Option<String>,
     pictured: Mutex<BTreeSet<String>>,
     snapshots: Mutex<Snapshots>,
+    /// The snapshot that fills the window, as `machine/snapshot`.
+    looked: Mutex<Option<String>>,
 }
 
 async fn decode(png: Result<Vec<u8>, Refused>) -> Option<Image> {
@@ -49,6 +51,7 @@ impl Library {
             only,
             pictured: Mutex::default(),
             snapshots: Mutex::default(),
+            looked: Mutex::default(),
         }));
         library.start();
         library
@@ -158,5 +161,27 @@ impl Library {
             });
         }
         *shown = wanted;
+    }
+
+    /// Loads the whole screen of the snapshot that's looked at, and lets go of the one before.
+    pub fn look_at(&self, wanted: Option<String>) {
+        let before = std::mem::replace(&mut *self.0.looked.lock().unwrap(), wanted.clone());
+        self.0.out.send("terrarium.looked", &None::<String>);
+        if let Some(before) = before {
+            self.0.out.frame(format!("looked:{before}"), None);
+        }
+        let Some(wanted) = wanted else { return };
+        let library = self.clone();
+        luft_app::spawn(async move {
+            let Some((machine, snapshot)) = wanted.split_once('/') else {
+                return;
+            };
+            let image = decode(client::snapshot_screen(machine, snapshot).await).await;
+            let looked = library.0.looked.lock().unwrap();
+            if image.is_some() && looked.as_ref() == Some(&wanted) {
+                library.0.out.frame(format!("looked:{wanted}"), image);
+                library.0.out.send("terrarium.looked", &wanted);
+            }
+        });
     }
 }

@@ -15,6 +15,7 @@ use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedFd as BusFd, interface};
 
 use crate::error::Error;
+use crate::hub::{SCREEN, THUMBNAIL};
 
 pub const NAME: &str = "com.lantharos.Machines1";
 pub const PATH: &str = "/com/lantharos/Machines1";
@@ -189,7 +190,17 @@ impl Machines {
         id: String,
         snapshot: String,
     ) -> Result<Vec<u8>, Error> {
-        managing::snapshot_picture(self, connection, &header, id, snapshot).await
+        managing::snapshot_picture(self, connection, &header, id, snapshot, THUMBNAIL).await
+    }
+
+    async fn snapshot_screen(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+        snapshot: String,
+    ) -> Result<Vec<u8>, Error> {
+        managing::snapshot_picture(self, connection, &header, id, snapshot, SCREEN).await
     }
 
     /// A peer connection to the machine's `org.qemu.Display1`.

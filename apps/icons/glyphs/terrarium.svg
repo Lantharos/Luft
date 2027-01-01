@@ -9,7 +9,4 @@
 		<circle cx="32" cy="8.5" r="4"/>
 		<rect x="6" y="45" width="52" height="11" rx="5"/>
 	</g>
-	<g class="shade">
-		<rect x="43" y="49" width="9" height="3" rx="1.5"/>
-	</g>
 </svg>

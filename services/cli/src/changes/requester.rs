@@ -13,10 +13,24 @@ fn parent_of(pid: u32) -> Option<u32> {
 }
 
 fn program_of(pid: u32) -> Option<String> {
-    let program = std::fs::read_link(format!("/proc/{pid}/exe")).ok()?;
-    Path::new(&program)
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
+    name_of(&std::fs::read_link(format!("/proc/{pid}/exe")).ok()?)
+}
+
+/// What a program is called, such as `claude` for `claude/versions/2.1.358`.
+fn name_of(program: &Path) -> Option<String> {
+    program
+        .iter()
+        .rev()
+        .filter_map(|part| part.to_str())
+        .find(|part| *part != "versions" && !is_version(part))
+        .map(str::to_owned)
+}
+
+fn is_version(name: &str) -> bool {
+    name.contains('.')
+        && name
+            .chars()
+            .all(|part| part == '.' || part.is_ascii_digit())
 }
 
 /// The first program above luft that isn't a shell, and its process id.
@@ -34,4 +48,19 @@ pub fn program() -> Option<(u32, String)> {
 
 pub fn name() -> String {
     program().map_or_else(|| "a terminal".to_owned(), |(_, program)| program)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_named_after_its_version_goes_by_its_folder() {
+        let named = |path: &str| name_of(Path::new(path));
+        assert_eq!(
+            named("/home/u/.local/share/claude/versions/2.1.358").as_deref(),
+            Some("claude")
+        );
+        assert_eq!(named("/usr/bin/python3.14").as_deref(), Some("python3.14"));
+    }
 }

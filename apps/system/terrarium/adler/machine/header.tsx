@@ -12,7 +12,11 @@ export function MachineTitle() {
   return (
     <>
       {() => !alone() && <IconButton icon="arrow-left" label={t("terrarium-machines")} onClick={leave} />}
-      <view class="shrink-0 text-label font-semibold pl-1" accessibility={{ role: "heading" }}>
+      <view
+        class="shrink-0 text-label font-semibold"
+        style={() => ({ padding: [0, 0, 0, alone() ? 8 : 4] })}
+        accessibility={{ role: "heading" }}
+      >
         {name}
       </view>
       {() => activity() && <view class="min-w-0 text-caption font-mono text-muted truncate">{activity()}</view>}
@@ -32,11 +36,10 @@ export function MachineActions() {
   const id = () => open()!.id;
   const agent = createMemo(() => !!open() && agentOf(open()!) !== null);
   const locked = createMemo(() => !agent() && !!open()?.account && open()!.state === "running");
-  const keeps = createMemo(() => {
-    const machine = open();
-    return !!machine && machine.graphics !== "accelerated" && (isOn(machine.state) || isResting(machine.state));
-  });
-  const powers = createMemo(() => !!open() && powerMenu(open()!).length > 0);
+  const made = createMemo(() => !!open() && open()!.state !== "preparing");
+  const keeps = createMemo(() => made() && open()!.graphics !== "accelerated");
+  const between = createMemo(() => !!open() && !isOn(open()!.state) && !isResting(open()!.state));
+  const powerless = createMemo(() => !!open() && powerMenu(open()!).length === 0);
   return (
     <>
       {() => agent() && <Button label={t("terrarium-take-over")} onClick={() => attempt("takeOver", { id: id() })} />}
@@ -55,11 +58,21 @@ export function MachineActions() {
             icon="camera"
             label={t("terrarium-snapshots-title")}
             selected={showsSnapshots}
+            disabled={between}
             onClick={() => showSnapshots(!showsSnapshots())}
           />
         )
       }
-      {() => powers() && <MenuButton icon="power" label={t("terrarium-power")} groups={() => powerMenu(open()!)} />}
+      {() =>
+        made() && (
+          <MenuButton
+            icon="power"
+            label={t("terrarium-power")}
+            groups={() => powerMenu(open()!)}
+            disabled={powerless}
+          />
+        )
+      }
       <MenuButton icon="ellipsis" label={t("terrarium-more")} groups={() => machineMenu(open()!)} />
     </>
   );

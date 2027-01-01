@@ -21,9 +21,9 @@ asks:
 
 import Shot from '../../../components/Shot.astro';
 
-Terrarium runs other systems in virtual machines: Luft itself, Windows 11, or anything that starts from a disc image. Each machine shows live in the window, and the sidebar shows every machine with a small picture of its screen.
+Terrarium runs other systems in virtual machines: Luft itself, Windows 11, or anything that starts from a disc image. Every machine is there with a live picture of its screen, and clicking one starts or wakes it and fills the window with it.
 
-<Shot name="terrarium" alt="Terrarium showing a Luft machine" />
+<Shot name="terrarium" alt="Machines in Terrarium, each with a picture of its screen" />
 
 ## Making a machine
 
@@ -41,9 +41,9 @@ Choose **New machine**, or press <kbd>Ctrl</kbd>+<kbd>N</kbd>, and pick what to 
 
 Click the screen to type and point into the machine. While it has the keyboard, shortcuts such as switching windows go to the machine too. Press <kbd>Ctrl</kbd> and <kbd>Alt</kbd> together and let go to get them back. The machine's screen follows the window's size.
 
-The buttons above the screen pause and resume the machine, take a snapshot and open it in its own window. The menu next to them starts, sleeps, restarts and shuts it down, and renames, copies, changes or deletes it. A machine that sleeps keeps everything that was running and wakes in about a second. **Turn off…** on a sleeping machine drops that, so it starts from scratch the next time.
+The power button above the screen pauses, sleeps, restarts and shuts the machine down. The menu next to it opens the machine in its own window, and renames, copies, changes or deletes it. A machine that sleeps keeps everything that was running and wakes in about a second. **Turn off…** on a sleeping machine drops that, so it starts from scratch the next time.
 
-Luft and Windows machines come with an account. Its password shows under the screen while the machine runs, for when the machine asks for it; click it to copy it.
+Luft and Windows machines come with an account. When the machine asks for its password, choose **Type password** above the screen.
 
 Machines that are running when you sign out, restart or shut down this computer go to sleep, and wake where they were. Machines with 3D graphics are shut down instead.
 
@@ -51,30 +51,34 @@ Machines that are running when you sign out, restart or shut down this computer 
 
 Machines share this computer the way apps do. Each one can use all of its processors and most of its memory, but only takes what it's using: an idle machine costs next to nothing, memory a machine frees goes back to your other apps, and whatever you're doing comes before the machine when both want the processor. A Windows machine gets more memory the moment it needs it and gives it back once it doesn't. When this computer runs short, machines are held to what they actually use.
 
-To change that, choose **Settings…** in the menu above the screen. **Memory** and **Processors** limit how much the machine can take. **Reserve memory** sets the memory aside for the machine alone before it starts, so it's always there and never swapped out, for the best speed. Shut the machine down to change its memory; a processor limit applies right away.
+To change that, choose **Settings…** in the machine's menu. Drag across **Processors** or **Memory** to limit how much the machine can take. **Reserve memory** sets the memory aside for the machine alone before it starts, so it's always there and never swapped out, for the best speed. Shut the machine down to change its memory; a processor limit applies right away.
 
-Below the screen, a running machine shows how much of the processors and memory it's using.
+The same place shows how much of them a running machine is using, and how full its disk is.
 
 ## Windows apps on your desktop
 
-A Windows machine's apps can open as windows of their own on your desktop, next to your other apps, without Windows' desktop around them. To turn it on, choose **Settings…** in the menu above the screen and switch on **Show apps on the desktop**, or run `luft machines seamless <name> on` in [Terminal](/apps/terminal/).
+A Windows machine's apps can open as windows of their own on your desktop, next to your other apps, without Windows' desktop around them. To turn it on, choose **Settings…** in the machine's menu and switch on **Show apps on the desktop**, or run `luft machines seamless <name> on` in [Terminal](/apps/terminal/).
 
 Each Windows app then has its own place on the taskbar with its icon, shows in Alt+Tab and tiles and snaps like any other window. Windows' apps are in Start too: opening one starts or wakes the machine if it isn't running. Copy and paste text between Windows apps and yours as usual. Switching it off, or `off` instead of `on`, takes them off the desktop again.
 
 ## Snapshots and copies
 
-A snapshot keeps the machine as it is, with what's running. The latest ones show under the screen, with **All** after them when there are more; click one to go back to it or delete it. **Copy as a new machine** makes a second machine that starts where this one is, without copying its drive.
+A snapshot keeps the machine as it is, with what's running. The camera button above the screen shows them in a row, from the first up to now, with **Take a snapshot** at the end. Click one to see what the machine looked like then. **Go back to this** returns the machine to it, and **New machine from this…** makes another machine that starts there.
+
+**Duplicate…** in the machine's menu makes a second machine that starts where this one is, without copying its drive.
 
 ## Machines from agents
 
-Agents, such as one testing a Luft image it just built, can make machines of their own. They show under **From agents** with the agent's name and what it's doing right now. **Take over** makes the machine yours, so the agent needs your approval for anything more it does in it.
+Agents, such as one testing a Luft image it just built, can make machines of their own. They show under the agent's name, with what it's doing right now. **Take over** makes the machine yours, so the agent needs your approval for anything more it does in it.
 
 ## Keyboard shortcuts
 
 | Shortcut | Does |
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>N</kbd> | New machine |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move between machines in the sidebar |
+| Arrow keys | Move between machines |
+| <kbd>Enter</kbd> | Open the machine, starting or waking it |
+| <kbd>Esc</kbd> | Go back to the machines |
 | <kbd>F2</kbd> | Rename the machine |
 | <kbd>Delete</kbd> | Delete the machine |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd> | Give the keyboard and pointer back from the machine |

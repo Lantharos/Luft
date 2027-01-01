@@ -69,6 +69,11 @@
       <arg name="snapshot" type="s" direction="in"/>
       <arg type="ay" direction="out"/>
     </method>
+    <method name="SnapshotScreen">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="snapshot" type="s" direction="in"/>
+      <arg type="ay" direction="out"/>
+    </method>
     <method name="OpenDisplay">
       <arg name="id" type="s" direction="in"/>
       <arg type="h" direction="out"/>

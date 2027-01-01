@@ -16,7 +16,7 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | `Machines()`, `Machine(id)` | Every machine, or one: state, owner, what it's running, its limits and what it uses, snapshots and how far along preparing it is |
 | `Create(machine)`, `Change(id, change)`, `Delete(id)` | Make, change and delete machines; `Create` returns the new id |
 | `Start`, `Stop(id, force)`, `Restart`, `Pause`, `Resume`, `Sleep` | Run a machine; `Start` wakes one that sleeps, and stopping a sleeping one with `force` drops what it had running |
-| `Snapshot(id, name)`, `Restore(id, snapshot)`, `DeleteSnapshot`, `SnapshotPicture` | Keep a machine as it is, with what's running, and go back to it |
+| `Snapshot(id, name)`, `Restore(id, snapshot)`, `DeleteSnapshot`, `SnapshotPicture`, `SnapshotScreen` | Keep a machine as it is, with what's running, and go back to it |
 | `Fork(id, name)` | Copy a machine, even while it runs |
 | `ForkSnapshot(id, snapshot, name)` | Make another machine from a snapshot |
 | `OpenDisplay(id)` | A peer D-Bus connection to the machine's `org.qemu.Display1` |
@@ -94,7 +94,7 @@ The driver isn't signed by Microsoft, so Windows loads it only in test mode. The
 
 QEMU can't save a machine whose graphics card it shares, so these machines don't sleep and their snapshots keep only the drive. Luft's QEMU carries [two patches](https://github.com/Lantharos/Luft/tree/main/os/image/patches/qemu) for them: one reads the screen back from the graphics card for screenshots and thumbnails, the other keeps QEMU running when Windows resets the graphics card while Terrarium shows it.
 
-The screen of these machines arrives bottom row first, in a buffer Terrarium marks as inverted, and Kestrel turns it upright as it draws it, without a copy.
+The screen of these machines arrives bottom row first, in a buffer QEMU marks as inverted, and Terrarium turns it upright as it draws it, without a copy.
 
 3D graphics are still experimental. The driver refuses to start after Windows didn't start cleanly, and Windows then falls back to its basic display until the next clean restart.
 

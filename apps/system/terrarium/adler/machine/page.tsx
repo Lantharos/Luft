@@ -1,11 +1,11 @@
-import { createMemo, createSignal } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, feed, post } from "@lantharos/adler";
 import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@luft/kontur";
 import { screenId } from "../home/tile.tsx";
 import { ScreenPicture } from "../home/picture.tsx";
 import { isOn, isResting } from "../state/machines.ts";
 import { isWaking, open, screen, setInside, showsSnapshots, start } from "../state/open.ts";
 import { Pointer } from "./pointer.tsx";
-import { Snapshots, snapshotPicture } from "./snapshots.tsx";
+import { snapshotKey, Snapshots } from "./snapshots.tsx";
 
 /** Over a machine that isn’t going: what it’s doing, or the button that starts it. */
 function Veil() {
@@ -57,14 +57,18 @@ function Live() {
   );
 }
 
+/** The whole screen of the snapshot that’s looked at, once it’s here. */
+const whole = feed<string | null>("terrarium.looked");
+
 /** A machine’s screen, filling the window. */
 export function MachinePage() {
   const [picked, pick] = createSignal<string | null>(null);
   const looked = createMemo(() => {
     const machine = showsSnapshots() ? open() : null;
     const snapshot = machine?.snapshots.find(({ id }) => id === picked());
-    return snapshot && snapshotPicture(machine!.id, snapshot.id);
+    return snapshot && snapshotKey(machine!.id, snapshot.id);
   });
+  createEffect(() => post("terrarium.look", looked() ?? null));
   /** The last one while the page leaves, so its picture finds the way back to its tile. */
   const id = createMemo<string | undefined>((last?: string) => open()?.id ?? last);
   const [room, resize] = createSignal({ width: 0, height: 0 });
@@ -86,7 +90,11 @@ export function MachinePage() {
           {() =>
             looked() && (
               <view class="absolute inset-0" style={{ background: "#000000" }} onClick={() => {}}>
-                <image class="size-full" src={looked()!} fit="contain" />
+                <image
+                  class="size-full"
+                  src={() => `frame:${whole() === looked() ? "looked" : "snapshot"}:${looked()}`}
+                  fit="contain"
+                />
               </view>
             )
           }

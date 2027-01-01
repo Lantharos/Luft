@@ -24,7 +24,7 @@ bun run preview kontur
 | `Scroll`, `PageBody` | A page that scrolls, with the standard margins. `fit` keeps a list in a dialog as short as its content. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page, and `start` for a page someone comes back to, so it opens where they left it. |
 | `PageTransition` | A pane that moves when its `location` or `view` changes and stays still when its data does |
 | `SidePanel` | An inspector at the end of the window |
-| `WindowDragRegion` | Empty space that moves the window. Put it behind controls as a sibling. |
+| `WindowDragRegion` | Empty space that moves the window, and maximizes it on a double click. Put it behind controls as a sibling. |
 
 For an address field, pass the same symbol to the field's `id` and the shell's `locationBar`. The field gets the toolbar to itself while it's being edited, and its own row in a narrow window.
 

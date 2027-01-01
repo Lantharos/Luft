@@ -16,6 +16,7 @@ import {
   type Key,
   type ViewProps,
 } from "@lantharos/adler";
+import { DOUBLE_CLICK } from "../input/clicks.ts";
 import { textFocused } from "../input/focus.ts";
 import { ContextMenu, type MenuItem } from "../overlay/menu.tsx";
 import { onTop } from "../overlay/stack.ts";
@@ -27,7 +28,6 @@ import { createGeometry, type ListSection } from "./geometry.ts";
 import { createMarquee } from "./marquee.tsx";
 import type { Selection } from "./selection.ts";
 
-const DOUBLE = 400;
 const GAP = 6;
 const RING = 3;
 /** How far to scroll with Ctrl held for one step of zoom. */
@@ -162,7 +162,7 @@ export function List<T, K>(props: ListProps<T, K>) {
     if (held.shift) return selection.extend(key);
     if (held.add) return selection.toggle(key);
     if (typeof props.openOnClick === "function" ? props.openOnClick(item) : props.openOnClick) return onOpen?.(item);
-    const again = last?.key === key && Date.now() - last.time < DOUBLE;
+    const again = last?.key === key && Date.now() - last.time <= DOUBLE_CLICK;
     last = again ? undefined : { key, time: Date.now() };
     if (again) onOpen?.(item);
     else selection.select(key);

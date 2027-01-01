@@ -1,13 +1,9 @@
-import { createMemo, motion, onKey, untrack, windowAction, type Accessor, type Child } from "@lantharos/adler";
+import { createMemo, motion, onKey, untrack, type Accessor, type Child } from "@lantharos/adler";
 import { colors } from "../theme/colors.ts";
 import { ToolbarButton } from "../controls/iconButton.tsx";
 import { focusSearch, sidebarOpen, textFocused } from "../input/focus.ts";
 import { dialogOpen } from "../overlay/stack.ts";
 import { enter, pageEntrance, presence, type Transition } from "../theme/motion.ts";
-
-export function WindowDragRegion() {
-  return <view class="absolute inset-0" onDrag={{ start: () => windowAction("move") }} />;
-}
 
 export function HistoryButtons(props: {
   back: () => void;

@@ -16,6 +16,13 @@ pub struct Screen {
     pub rgb: Vec<u8>,
 }
 
+impl Screen {
+    /// Whether nothing is on it, as when the machine turned its screen off.
+    pub fn blank(&self) -> bool {
+        self.rgb.iter().all(|&channel| channel == 0)
+    }
+}
+
 fn field<'a>(fields: &mut impl Iterator<Item = &'a [u8]>) -> Result<u32> {
     let field = fields.next().context("The screen dump ended early")?;
     std::str::from_utf8(field)?

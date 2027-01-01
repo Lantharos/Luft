@@ -20,7 +20,7 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | `Fork(id, name)` | Copy a machine, even while it runs |
 | `ForkSnapshot(id, snapshot, name)` | Make another machine from a snapshot |
 | `OpenDisplay(id)` | A peer D-Bus connection to the machine's `org.qemu.Display1` |
-| `Watch()`, `Unwatch()`, `Thumbnail(id)` | Small pictures of running machines, kept fresh while someone watches |
+| `Watch()`, `Unwatch()`, `Thumbnail(id)` | Small pictures of running machines, kept fresh while someone watches. One that turned its screen off keeps its last picture |
 | `Screenshot`, `Type`, `Press`, `Click`, `Move` | The machine's screen, keyboard and pointer |
 | `Run(id, command, stdin, stdout, stderr)`, `CopyIn`, `CopyOut`, `WaitReady` | Commands and files inside Luft and Windows machines, through their guest agent |
 | `Apps(id)`, `Launch(id, app)` | The apps installed in a Windows machine, with their icons, and opening one, starting or waking the machine first |

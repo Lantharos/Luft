@@ -79,6 +79,7 @@ export { createScroller, type Scroller } from "./scroll/scroller.ts";
 export { RichText, type TextPart } from "./text/richText.tsx";
 export { Selectable } from "./text/selectable.tsx";
 
-export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";
+export { WindowDragRegion, windowDrag } from "./window/drag.tsx";
+export { HistoryButtons, PageTransition, SidePanel } from "./window/navigation.tsx";
 export { NavItem, SidebarItem } from "./window/navItem.tsx";
 export { frameRadius, PageBody, PageTitle, panelInset, Shell, Sidebar, WindowControls } from "./window/shell.tsx";

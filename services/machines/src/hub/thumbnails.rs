@@ -107,11 +107,14 @@ async fn refresh(hub: &Hub, id: &str) {
         .get(id)
         .map(|kept| kept.hash);
     let Ok(Ok(Some((png, hash)))) = tokio::task::spawn_blocking(move || {
+        if screen.blank() {
+            return anyhow::Ok(None);
+        }
         let small = screen::shrink(&screen, THUMBNAIL_WIDTH)?;
         let mut hasher = DefaultHasher::new();
         small.rgb.hash(&mut hasher);
         let hash = hasher.finish();
-        anyhow::Ok((unchanged != Some(hash)).then(|| (screen::png(&small, true), hash)))
+        Ok((unchanged != Some(hash)).then(|| (screen::png(&small, true), hash)))
     })
     .await
     else {

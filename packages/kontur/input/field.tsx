@@ -24,6 +24,7 @@ import { colors } from "../theme/colors.ts";
 import { active as on, type Flag } from "../theme/flag.ts";
 import { t } from "../theme/locale.ts";
 import { enter } from "../theme/motion.ts";
+import { DOUBLE_CLICK } from "./clicks.ts";
 import { createEditor, graphemes, type Editor } from "./editor.ts";
 import { focus, focused, search, setFieldSubmits } from "./focus.ts";
 
@@ -159,7 +160,7 @@ export function TextField(props: FieldProps) {
   }
   function click() {
     const time = Date.now();
-    if (lastClick && time - lastClick.time <= 400 && Math.abs(lastClick.x - pointer) <= 5) {
+    if (lastClick && time - lastClick.time <= DOUBLE_CLICK && Math.abs(lastClick.x - pointer) <= 5) {
       lastClick = undefined;
       selectAll();
     } else lastClick = { time, x: pointer };

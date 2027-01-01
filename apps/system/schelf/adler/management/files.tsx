@@ -9,10 +9,9 @@ import {
   quit,
   tw,
   untrack,
-  windowAction,
   type AdlerNode,
 } from "@lantharos/adler";
-import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t } from "@luft/kontur";
+import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t, windowDrag } from "@luft/kontur";
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";
 import { Formatted, type Block } from "../product/formatted.tsx";
@@ -390,7 +389,7 @@ function heading(name: string, file?: Opened) {
       : t("install-version", { version })
     : publisher;
   return (
-    <view class="items-center gap-4 pr-8 shrink-0" onDrag={{ start: () => windowAction("move") }}>
+    <view class="items-center gap-4 pr-8 shrink-0" onDrag={windowDrag()}>
       {file?.icon ? (
         <image src={file.icon} fit="contain" class="size-[72px]" />
       ) : (

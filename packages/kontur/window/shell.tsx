@@ -18,7 +18,7 @@ import { copySelection } from "../text/selectable.tsx";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
 import { enter, presence, press } from "../theme/motion.ts";
-import { WindowDragRegion } from "./navigation.tsx";
+import { WindowDragRegion } from "./drag.tsx";
 import { Scroll } from "../scroll/scroll.tsx";
 
 export function WindowControls({ closeOnly }: { closeOnly?: boolean }) {

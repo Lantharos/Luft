@@ -2,7 +2,7 @@ import { bytes, Dialog, openDialog, percent, t, Tiles, ToggleTile } from "@luft/
 import { host } from "../sample.ts";
 import { change, machines } from "../state.ts";
 import type { Limits } from "../types.ts";
-import { Amount, Chips } from "./amount.tsx";
+import { Amount, Chips, Filled } from "./amount.tsx";
 
 const CHIPS = 8;
 const GB = 1e9;
@@ -59,6 +59,11 @@ export function openSettings(id: string) {
             used={() => (live() ? machine().usage.memory : null)}
           />
         </Amount>
+        <Filled
+          label={t("terrarium-storage")}
+          value={() => t("terrarium-disk", { used: bytes(machine().disk.used * GB), size: bytes(machine().disk.size * GB) })}
+          share={() => machine().disk.used / machine().disk.size}
+        />
         {machine().kind === "windows" && (
           <ToggleTile
             icon="app-window"

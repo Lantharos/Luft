@@ -28,6 +28,7 @@ export interface Machine {
   account: boolean;
   limits: Limits;
   usage: { processors: number; memory: number };
+  disk: { used: number; size: number };
   fresh: boolean;
   seamless: boolean;
   accelerated: boolean;

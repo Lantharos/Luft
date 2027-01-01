@@ -72,6 +72,7 @@ terrarium-up-to-processors = { $count ->
 }
 # How much of the machine's drive is used, such as "18 GB of 64 GB".
 terrarium-disk = { $used } of { $size }
+terrarium-storage = Disk
 # The button that takes a snapshot, under the row of snapshots.
 terrarium-snapshot-short = Snapshot
 # The button after the newest snapshots that shows every one.

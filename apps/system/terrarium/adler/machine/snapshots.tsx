@@ -1,5 +1,16 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
-import { Attached, attachedGap, beside, Button, colors, IconButton, picked as pickedColor, t, type Placed } from "@luft/kontur";
+import {
+  Attached,
+  attachedGap,
+  beside,
+  Button,
+  colors,
+  Icon,
+  IconButton,
+  picked as pickedColor,
+  t,
+  type Placed,
+} from "@luft/kontur";
 import { askName, askRestore } from "../dialogs/ask.tsx";
 import { change, open, takeSnapshot } from "../state.ts";
 import type { Snapshot } from "../types.ts";
@@ -9,6 +20,8 @@ const SCREEN = 74;
 const PADDING = 6;
 const GAP = 4;
 const CONTROLS = 412;
+
+const shape = { width: WIDTH, padding: [PADDING, PADDING, PADDING, PADDING] as [number, number, number, number] };
 
 interface FrameProps {
   name: string;
@@ -21,8 +34,7 @@ const Frame = ({ name, picture, selected, onClick }: FrameProps) => (
   <view
     class="flex-col shrink-0 rounded-row gap-1.5"
     style={() => ({
-      width: WIDTH,
-      padding: [PADDING, PADDING, PADDING, PADDING],
+      ...shape,
       background: selected() ? pickedColor() : undefined,
       hover: selected() ? undefined : { background: colors.hover },
     })}
@@ -33,6 +45,20 @@ const Frame = ({ name, picture, selected, onClick }: FrameProps) => (
       {picture && <image class="size-full" src={picture} fit="cover" />}
     </view>
     <view class="text-caption font-medium truncate text-center">{name}</view>
+  </view>
+);
+
+const TakeSnapshot = ({ onClick }: { onClick: () => void }) => (
+  <view
+    class="flex-col shrink-0 rounded-row gap-1.5"
+    style={() => ({ ...shape, hover: { background: colors.hover } })}
+    accessibility={{ role: "button", label: t("terrarium-snapshot") }}
+    onClick={onClick}
+  >
+    <view class="rounded-small items-center justify-center bg-control" style={{ height: SCREEN }}>
+      <Icon name="camera" size={22} />
+    </view>
+    <view class="text-caption font-medium truncate text-center">{t("terrarium-snapshot")}</view>
   </view>
 );
 
@@ -71,7 +97,7 @@ export function Snapshots({ picked, pick }: { picked: Accessor<string | null>; p
   const at = createMemo(() => machine().snapshots.findIndex(({ id }) => id === picked()));
   const piece = () => ({ left: at() * (WIDTH + GAP), width: WIDTH });
   return (
-    <view class="shrink-0 items-center gap-4" style={{ padding: [attachedGap, 0, 0, 0] }}>
+    <view class="shrink-0" style={{ padding: [attachedGap, 0, 0, 0] }}>
       <view class="grow min-w-0" style={{ gap: GAP }} focusGroup>
         {() => {
           const snapshot = machine().snapshots[at()];
@@ -90,13 +116,7 @@ export function Snapshots({ picked, pick }: { picked: Accessor<string | null>; p
             onClick={() => pick(null)}
           />
         )}
-      </view>
-      <view class="shrink-0 pr-2">
-        <Button
-          icon="camera"
-          label={t("terrarium-snapshot")}
-          onClick={() => takeSnapshot(machine(), t("terrarium-snapshot-name"))}
-        />
+        <TakeSnapshot onClick={() => takeSnapshot(machine(), t("terrarium-snapshot-name"))} />
       </view>
     </view>
   );

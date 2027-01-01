@@ -1,6 +1,23 @@
 import { createSignal, type Accessor, type Child } from "@lantharos/adler";
 import { colors } from "@luft/kontur";
 
+const Head = ({ label, value }: { label: string; value: () => string }) => (
+  <view class="items-center">
+    <view class="grow text-body font-medium">{label}</view>
+    <view class="text-body text-muted tabular-nums">{value}</view>
+  </view>
+);
+
+/** How much of something the machine has filled, which isn’t chosen here. */
+export const Filled = ({ label, value, share }: { label: string; value: () => string; share: () => number }) => (
+  <view class="flex-col gap-3 rounded-group bg-raised p-4">
+    <Head label={label} value={value} />
+    <view class="rounded-small overflow-hidden bg-control" style={{ height: 14 }}>
+      {() => <view class="h-full" style={{ width: `${share() * 100}%`, background: colors.accent }} />}
+    </view>
+  </view>
+);
+
 interface AmountProps {
   label: string;
   value: () => string;
@@ -28,10 +45,7 @@ export function Amount({ label, value, current, max, choose, disabled = () => fa
         return !!step;
       }}
     >
-      <view class="items-center">
-        <view class="grow text-body font-medium">{label}</view>
-        <view class="text-body text-muted tabular-nums">{value}</view>
-      </view>
+      <Head label={label} value={value} />
       <view
         onLayout={resize}
         onMove={(x) => (pointer = x)}

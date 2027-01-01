@@ -20,7 +20,7 @@ export function MachineTile({ machine, width }: { machine: Machine; width: numbe
   const groups = () => [...restMenu(machine), ...machineMenu(machine)];
   const { onMenu, menu } = createContextMenu(groups);
   return (
-    <view class="flex-col gap-1.5 shrink-0" style={{ width }}>
+    <view class="flex-col shrink-0" style={{ width }}>
       <view
         class="overflow-hidden rounded-group"
         style={{ height: width * SHAPE, layoutId: screenId(id), pressed: squeeze() }}
@@ -31,13 +31,12 @@ export function MachineTile({ machine, width }: { machine: Machine; width: numbe
         <ScreenPicture machine={machine} />
         {menu}
       </view>
-      <view class="items-center gap-2 pl-1" style={{ height: 33 }}>
+      <view class="items-center gap-2 pl-1" style={{ height: 33, margin: [6, 0, 0, 0] }}>
         <view class="shrink-0 text-label font-medium">{name}</view>
-        <view class="grow min-w-0 text-body text-muted truncate">
-          {activity ? <view class="text-caption font-mono truncate">{activity}</view> : status(machine)}
-        </view>
+        <view class="grow min-w-0 text-body text-muted truncate">{status(machine)}</view>
         <MenuButton icon="ellipsis" label={t("terrarium-more")} toolbar groups={groups} />
       </view>
+      {activity && <view class="text-caption font-mono text-muted truncate px-1">{activity}</view>}
     </view>
   );
 }

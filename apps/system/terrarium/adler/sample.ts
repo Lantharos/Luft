@@ -5,7 +5,7 @@ const SCREENS =
 const screen = (name: string) => SCREENS + name + ".png";
 
 const free = { memory: null, reserved: false, processors: null };
-const plain = { account: true, limits: free, fresh: false, seamless: false, accelerated: false, snapshots: [] };
+const plain = { disk: { used: 11.2, size: 64 }, account: true, limits: free, fresh: false, seamless: false, accelerated: false, snapshots: [] };
 
 export const host: Host = { processors: 16, memory: 32 };
 
@@ -18,6 +18,7 @@ export const sample: Machine[] = [
     state: "running",
     picture: screen("desktop-fit"),
     usage: { processors: 0.14, memory: 3.4 },
+    disk: { used: 18.4, size: 64 },
     snapshots: [
       { id: "1", name: "First start", picture: screen("login") },
       { id: "2", name: "Light mode", picture: screen("desktop-light-fit") },

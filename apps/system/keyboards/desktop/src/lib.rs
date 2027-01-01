@@ -1,48 +1,51 @@
-mod app;
 mod characters;
 mod compose;
 mod engine;
 mod ibus;
 mod l10n;
+mod launch;
 mod layout;
+mod library;
 mod method;
 mod paths;
+mod requests;
 mod sources;
+mod typing;
+mod worker;
 
-use luft_app::{Backdrop, Events, GlassWindow};
-use sabine::SabineWindow;
+use std::sync::Arc;
 
-const GLASS_WINDOW: GlassWindow = GlassWindow {
-    title: "Keyboards",
-    size: (1180, 780),
-    min_size: (900, 600),
-    sidebar_width: 260,
-    single_instance: Some("com.lantharos.keyboards"),
-    backdrop: Backdrop::WINDOW,
-};
+pub use ibus::serve as serve_input_methods;
+pub use l10n::L10N;
+pub use launch::Launch;
+pub use library::Library;
+pub use requests::Request;
+pub use sources::{Source, watch as watch_sources};
 
-const SERVE: &str = "--input-methods";
-const LIST: &str = "--list-input-methods";
+use library::Shelf;
+use typing::Typing;
+use worker::Worker;
 
-pub fn run() {
-    match std::env::args().nth(1).as_deref() {
-        Some(SERVE) => {
-            if let Err(error) = ibus::serve() {
-                eprintln!("Keyboards input methods stopped: {error}");
-                std::process::exit(1);
-            }
+pub fn list_input_methods() -> String {
+    ibus::engines(&method::list())
+}
+
+/// The layouts and input methods people made, and what Keyboards does with them.
+#[derive(Clone)]
+pub struct Keyboards {
+    shelf: Worker<Shelf>,
+    typing: Worker<Typing>,
+}
+
+impl Keyboards {
+    /// Tells `listener` which layouts and input methods there are, now and whenever that changes.
+    pub fn start(listener: impl Fn(&Library) + Send + Sync + 'static) -> Self {
+        let listener = Arc::new(listener);
+        let shelf = Worker::start("keyboards-shelf", move || Shelf::new(listener));
+        shelf.send(Shelf::refresh);
+        Self {
+            shelf,
+            typing: Worker::start("keyboards-typing", Typing::default),
         }
-        Some(LIST) => print!("{}", ibus::engines(&method::list())),
-        _ => run_app(),
     }
-}
-
-fn run_app() -> ! {
-    let events = Events::default();
-    luft_app::run(&events, build_window, |_| {})
-}
-
-fn build_window(window: SabineWindow) -> SabineWindow {
-    let window = app::register(GLASS_WINDOW.apply(window));
-    method::register(layout::register(window))
 }

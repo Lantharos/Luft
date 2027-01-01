@@ -1,6 +1,5 @@
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use xkbcommon::xkb;
 
 use crate::l10n::L10N;
@@ -8,7 +7,7 @@ use crate::l10n::L10N;
 const FIRST: u32 = 0xec40;
 const LAST: u32 = 0xecff;
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Pair {
     pub base: String,
     #[serde(default)]
@@ -17,7 +16,7 @@ pub struct Pair {
     pub next: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct DeadKey {
     pub keysym: String,
     pub name: String,

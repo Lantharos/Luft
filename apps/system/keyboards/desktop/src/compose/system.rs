@@ -3,7 +3,6 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::sync::OnceLock;
 
 use serde::Serialize;
-use specta::Type;
 use xkbcommon::xkb;
 
 use crate::layout::dead;
@@ -31,7 +30,7 @@ unsafe extern "C" {
     fn xkb_compose_table_entry_utf8(entry: *mut ComposeEntry) -> *const c_char;
 }
 
-#[derive(Serialize, Clone, Default, Type)]
+#[derive(Serialize, Clone, Default)]
 pub struct SystemTable {
     pub spacing: String,
     pub pairs: Vec<dead::Pair>,
@@ -108,6 +107,18 @@ fn collect() -> HashMap<u32, SystemTable> {
         table.pairs.dedup_by(|left, right| left.base == right.base);
     }
     tables
+}
+
+/// The dead keys that make something, by name.
+pub fn dead_keys() -> Vec<String> {
+    let mut names: Vec<String> = TABLES
+        .get_or_init(collect)
+        .iter()
+        .filter(|(_, table)| !table.pairs.is_empty())
+        .map(|(keysym, _)| xkb::keysym_get_name((*keysym).into()))
+        .collect();
+    names.sort();
+    names
 }
 
 pub fn table(keysym: &str) -> SystemTable {

@@ -1,37 +1,27 @@
-use std::sync::{Arc, Mutex, PoisonError};
-
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use xkbcommon::xkb;
 
-use super::definition::Method;
 use crate::engine::{Engine, Input, Learned, Response, Session};
 use crate::l10n::L10N;
+use crate::method::definition::Method;
 
+/// Types with an input method as it is right now. What it learns meanwhile isn’t kept.
 #[derive(Default)]
-struct Typing {
+pub struct TryMethod {
     engine: Option<Engine>,
     session: Session,
     learned: Learned,
 }
 
-#[derive(Clone, Default)]
-pub struct Preview(Arc<Mutex<Typing>>);
-
-#[derive(Deserialize, Type)]
-pub struct Pick {
-    index: usize,
-}
-
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Press {
     keysym: Option<String>,
     text: Option<String>,
     before: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Shown {
     handled: bool,
     commit: String,
@@ -42,15 +32,14 @@ pub struct Shown {
     total: usize,
 }
 
-impl Preview {
-    pub fn load(&self, method: &Method) {
-        let mut typing = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        typing.engine = Some(Engine::new(method));
-        typing.session.reset();
+impl TryMethod {
+    pub fn load(&mut self, method: &Method) {
+        self.engine = Some(Engine::new(method));
+        self.session.reset();
     }
 
     pub fn press(
-        &self,
+        &mut self,
         Press {
             keysym,
             text,
@@ -71,7 +60,8 @@ impl Preview {
         })
     }
 
-    pub fn pick(&self, Pick { index }: Pick) -> Result<Shown, String> {
+    /// Takes one of the choices that are shown.
+    pub fn pick(&mut self, index: usize) -> Result<Shown, String> {
         self.with(|engine, session, learned| {
             let first = session.cursor() - session.cursor() % engine.page();
             session.pick(engine, learned, first + index)
@@ -79,15 +69,14 @@ impl Preview {
     }
 
     fn with(
-        &self,
+        &mut self,
         act: impl FnOnce(&Engine, &mut Session, &mut Learned) -> Response,
     ) -> Result<Shown, String> {
-        let mut guard = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        let Typing {
+        let Self {
             engine,
             session,
             learned,
-        } = &mut *guard;
+        } = self;
         let engine = engine
             .as_ref()
             .ok_or_else(|| t!(L10N, "keyboards-method-nothing-to-try"))?;

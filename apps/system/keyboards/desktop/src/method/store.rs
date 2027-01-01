@@ -3,7 +3,6 @@ use std::fs;
 use luft_app::files;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::definition::{self, Method};
 use crate::l10n::L10N;
@@ -13,7 +12,7 @@ pub const ENGINE_PREFIX: &str = "keyboards:";
 
 const SECTIONS: [&str; 3] = ["rules", "words", "sequences"];
 
-#[derive(Serialize, Clone, PartialEq, Eq, Type)]
+#[derive(Serialize, Clone, PartialEq, Eq)]
 pub struct Summary {
     pub id: String,
     pub name: String,
@@ -21,7 +20,7 @@ pub struct Summary {
     pub language: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Type)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct SavedMethod {
     pub id: String,
     #[serde(flatten)]

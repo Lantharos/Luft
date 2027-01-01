@@ -10,19 +10,21 @@ rust-version.workspace = true
 [lib]
 name = "keyboards_lib"
 
+[[bin]]
+name = "luft-input-methods"
+path = "src/bin/input_methods.rs"
+
 [dependencies]
 dirs.workspace = true
 futures-util.workspace = true
 gio.workspace = true
-luft-app = { workspace = true, features = ["ibus", "sabine"] }
+luft-app = { workspace = true, features = ["ibus"] }
 luft-dbus-macros.workspace = true
 luft-i18n.workspace = true
 roxmltree.workspace = true
-sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-specta.workspace = true
-tokio = { workspace = true, features = ["fs", "rt", "sync"] }
+tokio = { workspace = true, features = ["rt"] }
 toml.workspace = true
 xkbcommon.workspace = true
 zbus = { workspace = true, features = ["service", "tokio"] }

@@ -6,7 +6,6 @@ use std::sync::OnceLock;
 use luft_app::files;
 use roxmltree::{Document, Node, ParsingOptions};
 use serde::Serialize;
-use specta::Type;
 
 use crate::paths;
 
@@ -14,8 +13,7 @@ const EMPTY_PLACEHOLDER: &str = "custom";
 
 static SYSTEM: OnceLock<Vec<LayoutEntry>> = OnceLock::new();
 
-#[derive(Serialize, Clone, Type)]
-#[serde(rename_all = "camelCase")]
+#[derive(Serialize, Clone, PartialEq)]
 pub struct LayoutEntry {
     pub id: String,
     pub name: String,

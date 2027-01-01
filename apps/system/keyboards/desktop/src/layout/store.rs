@@ -5,7 +5,6 @@ use std::path::Path;
 use luft_app::files;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::compile::{self, Keys};
 use super::dead::{self, DeadKey};
@@ -19,14 +18,14 @@ use crate::{paths, sources};
 
 const LEVEL_THREE: &str = "level3(";
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Origin {
     System { id: String },
     User { id: String },
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Viewed {
     #[serde(flatten)]
     layout: Layout,

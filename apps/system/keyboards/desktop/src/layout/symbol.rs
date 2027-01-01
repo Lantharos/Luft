@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use xkbcommon::xkb;
 
 use super::dead::DeadKey;
+use crate::compose::system;
 
 const COMPOSE: &str = "Multi_key";
 
@@ -41,7 +41,7 @@ const DEAD_KEYS: [(&str, &str); 32] = [
     ("dead_voiced_sound", "゛"),
 ];
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
     Empty,
@@ -51,7 +51,7 @@ pub enum Kind {
     Function,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Symbol {
     pub keysym: String,
     pub text: String,
@@ -171,13 +171,14 @@ impl Symbol {
     }
 }
 
+/// The dead keys most keyboards know, and after them any others the system has something for.
 pub fn dead_keys() -> Vec<Symbol> {
-    DEAD_KEYS
-        .iter()
-        .filter_map(|(name, _)| Symbol::from_name(name))
+    let known = DEAD_KEYS.iter().map(|(name, _)| (*name).to_owned());
+    let others = system::dead_keys()
+        .into_iter()
+        .filter(|name| DEAD_KEYS.iter().all(|(known, _)| known != name));
+    known
+        .chain(others)
+        .filter_map(|name| Symbol::from_name(&name))
         .collect()
-}
-
-pub fn compose() -> Symbol {
-    Symbol::named(COMPOSE.into(), xkb::Keysym::Multi_key)
 }

@@ -3,12 +3,11 @@ use std::path::PathBuf;
 
 use luft_app::files;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::dead::DeadKey;
 use crate::paths;
 
-#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum AltGr {
     #[default]
@@ -21,7 +20,7 @@ pub enum AltGr {
     Caps,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum ComposeKey {
     #[default]
@@ -35,7 +34,7 @@ pub enum ComposeKey {
     Prsc,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum CapsLock {
     #[default]
@@ -48,7 +47,7 @@ pub enum CapsLock {
     None,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct Options {
     #[serde(default)]
     pub altgr: AltGr,

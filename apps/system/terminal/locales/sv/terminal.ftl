@@ -39,17 +39,23 @@ terminal-paste-cancel = Avbryt
 terminal-paste-confirm = Klistra in
 terminal-finished = Slutfört efter { $duration }
 terminal-failed = Misslyckades efter { $duration }
+terminal-notice-show = Visa
 terminal-style = Stil
 terminal-style-desktop = Skrivbord
 terminal-style-light = Ljust
 terminal-style-dark = Mörkt
+terminal-tabs = Flikar
+terminal-tabs-top = Överst
+terminal-tabs-side = På sidan
+terminal-see-through = Genomskinligt
+terminal-see-through-off = Av
 terminal-text-size = Textstorlek
 terminal-text-size-points = { $size } pt
 terminal-cursor = Markör
 terminal-cursor-block = Block
 terminal-cursor-bar = Streck
 terminal-cursor-underline = Understrykning
-terminal-cursor-blink = Blinka
+terminal-cursor-blink = Blinkande markör
 terminal-shell = Skal
 terminal-shell-default = Standard ({ $shell })
 terminal-history = Historik
@@ -57,5 +63,5 @@ terminal-history-lines = { $count ->
     [one] { $count } rad
    *[other] { $count } rader
 }
-terminal-copy-on-select = Kopiera markerad text
-terminal-clipboard-reads = Tillåt program att läsa urklipp
+terminal-copy-on-select = Kopiera vid markering
+terminal-clipboard-reads = Program kan läsa kopierad text

@@ -37,10 +37,10 @@ keyboards-new-layout-search = Sök efter layouter
 keyboards-new-layout-default-name = { $name } (egen)
 keyboards-new-method-placeholder = Min inmatningsmetod
 keyboards-layout-tab-keys = Tangenter
-keyboards-layout-tab-dead = Döda tangenter
+keyboards-layout-tab-dead = Dödtangenter
 keyboards-layout-export-symbols = Exportera layoutfil…
 keyboards-layout-export-keymap = Exportera som fullständig tangentkarta…
-keyboards-layout-export-compose = Exportera döda tangenter som Compose-fil…
+keyboards-layout-export-compose = Exportera dödtangenter som Compose-fil…
 keyboards-layout-export-klc = Exportera för Windows…
 keyboards-shape = { $shape }-tangentbord
 keyboards-keyboard = Tangentbord
@@ -49,7 +49,7 @@ keyboards-layer-all = Alla
 keyboards-issues = Bör ses över
 keyboards-inspector-label = Vad tangenten skriver
 keyboards-inspector-edit = Redigera { $name }
-keyboards-inspector-edit-dead = Redigera död tangent
+keyboards-inspector-edit-dead = Redigera dödtangent
 keyboards-placing = Välj en tangent för { $name }
 keyboards-try-layout = Prova layouten
 keyboards-try-layout-placeholder = Skriv för att prova layouten
@@ -97,18 +97,18 @@ keyboards-character-digit = { $digit ->
     [8] Siffran åtta
    *[9] Siffran nio
 }
-keyboards-symbol-dead-own = Död tangent: { $name }
-keyboards-symbol-dead-standard = Död tangent, { $name }
+keyboards-symbol-dead-own = Dödtangent: { $name }
+keyboards-symbol-dead-standard = Dödtangent, { $name }
 keyboards-symbol-compose = Startar en Compose-sekvens
 keyboards-symbol-nothing = Ingenting
 keyboards-picker = Välj ett tecken
 keyboards-picker-search = Sök efter tecken
-keyboards-picker-own-dead = Dina döda tangenter
-keyboards-picker-standard-dead = Vanliga döda tangenter
+keyboards-picker-own-dead = Dina dödtangenter
+keyboards-picker-standard-dead = Vanliga dödtangenter
 keyboards-picker-compose = Compose-tangent
 keyboards-picker-named = Tangenten { $keysym }
-keyboards-dead-new = Ny död tangent
-keyboards-dead-empty = Inga döda tangenter ännu
+keyboards-dead-new = Ny dödtangent
+keyboards-dead-empty = Inga dödtangenter ännu
 keyboards-dead-standard-heading = Standard
 keyboards-dead-has-problems = Har resultat att granska
 keyboards-dead-edit-details = Redigera detaljer
@@ -118,7 +118,7 @@ keyboards-dead-spacing = Med mellanslag
 keyboards-dead-place = Placera på en tangent
 keyboards-dead-place-again = Placera på en annan tangent
 keyboards-dead-add-capitals = Lägg till stora bokstäver
-keyboards-dead-remove = Ta bort död tangent
+keyboards-dead-remove = Ta bort dödtangent
 keyboards-dead-copy = Skapa en redigerbar kopia
 keyboards-dead-unplaced = Inte placerad på någon tangent ännu
 keyboards-dead-where = { $level ->
@@ -127,7 +127,7 @@ keyboards-dead-where = { $level ->
     [3] med Skift och AltGr på tangenten { $key }
    *[0] på tangenten { $key }
 }
-keyboards-dead-default-name = Död tangent { $number }
+keyboards-dead-default-name = Dödtangent { $number }
 keyboards-dead-capitals-added = { $count ->
     [one] Lade till { $count } stor bokstav
    *[other] Lade till { $count } stora bokstäver
@@ -178,8 +178,8 @@ keyboards-pair-add = Lägg till ett resultat
 keyboards-pair-leads-into = Leder till { $name }
 keyboards-pair-lead-into = Låt leda till { $name }
 keyboards-pair-make-text = Skapa text i stället
-keyboards-pair-no-key = Tryck på tangenten som ska följa den döda tangenten
-keyboards-pair-one-key = Bara en tangent kan följa en död tangent
+keyboards-pair-no-key = Tryck på tangenten som ska följa dödtangenten
+keyboards-pair-one-key = Bara en tangent kan följa en dödtangent
 keyboards-pair-repeated = { $key } har redan ett resultat
 keyboards-pair-no-result = Skriv vad det ska ge
 keyboards-pair-untypeable = Ingen tangent skriver { $key }
@@ -218,7 +218,7 @@ keyboards-entry-keys = Du skriver
 keyboards-entry-text = Du får
 keyboards-entry-after = Endast efter
 keyboards-entry-anywhere = Var som helst
-keyboards-entry-repeated = Samma tangenter som för en annan post. Bara den sista posten används.
+keyboards-entry-repeated = Samma tangentföljd som en annan post. Bara den sista posten används.
 keyboards-try-method = Prova inmatningsmetoden
 keyboards-try-method-placeholder = Skriv för att prova
 keyboards-try-candidates = Förslag

@@ -1,8 +1,7 @@
 use std::str::FromStr;
 
-use luft_app::dbus::objects::Objects;
 use serde::{Deserialize, Serialize};
-use zbus::{OwnedObjectPath, Variant};
+use zbus::Variant;
 
 use super::{encryption, mounting};
 use crate::udisks::{self, BLOCK, Options, TABLE, no_options};
@@ -156,10 +155,7 @@ pub async fn format_drive(
     format: &Format,
 ) -> Result<(), String> {
     let objects = udisks::objects().await?;
-    for path in partitions(&objects, block) {
-        mounting::release_in(&objects, &path).await?;
-    }
-    mounting::release_in(&objects, block).await?;
+    mounting::release_all(&objects, block).await?;
     let table = if removable && size < LARGE_TABLE {
         "dos"
     } else {
@@ -195,14 +191,4 @@ pub async fn create(
         ),
     )
     .await
-}
-
-fn partitions(objects: &Objects, block: &str) -> Vec<String> {
-    objects
-        .get(block, TABLE)
-        .and_then(|table| table.get::<Vec<OwnedObjectPath>>("Partitions"))
-        .unwrap_or_default()
-        .into_iter()
-        .map(|path| path.to_string())
-        .collect()
 }

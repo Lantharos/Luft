@@ -41,7 +41,7 @@ pub async fn carry_out(disks: &Disks, request: Request) -> Answer {
             removable,
             format,
         } => {
-            Guard::erasable(&block).await?;
+            Guard::spare(&block).await?;
             hold::during(
                 &t!(L10N, "disks-hold-formatting"),
                 formatting::format_drive(&block, size, removable, &format),

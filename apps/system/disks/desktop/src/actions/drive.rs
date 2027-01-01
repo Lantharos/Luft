@@ -1,20 +1,12 @@
 use crate::l10n::L10N;
 use luft_i18n::t;
-use zbus::OwnedObjectPath;
 
 use super::mounting;
-use crate::udisks::{self, ATA, DRIVE, NVME, TABLE, no_options};
+use crate::udisks::{self, ATA, DRIVE, NVME, no_options};
 
 pub async fn safely_remove(drive: &str, block: &str) -> Result<(), String> {
     let objects = udisks::objects().await?;
-    let partitions = objects
-        .get(block, TABLE)
-        .and_then(|table| table.get::<Vec<OwnedObjectPath>>("Partitions"))
-        .unwrap_or_default();
-    for partition in &partitions {
-        mounting::release_in(&objects, partition.as_str()).await?;
-    }
-    mounting::release_in(&objects, block).await?;
+    mounting::release_all(&objects, block).await?;
     let info = objects
         .get(drive, DRIVE)
         .ok_or_else(|| t!(L10N, "disks-drive-gone"))?;

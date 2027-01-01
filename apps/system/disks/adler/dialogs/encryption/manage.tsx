@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
 import { Button, Dialog, Meter, NavTile, openDialog, t, ToggleTile } from "@luft/kontur";
 import { place, volumeName } from "../../format.ts";
-import { encryptionOf, protection, volumeOf } from "../../state/drives.ts";
+import { encryptionOf, isEncrypted, protection, volumeOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";
 import type { Drive, Outcome, Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
@@ -44,11 +44,12 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
   const name = volumeName(volume);
   const encryption = createMemo(() => encryptionOf(volumeOf(block) ?? volume));
   const busy = createMemo(() => changing(encryption()));
-  const running = createMemo(() => (busy() ? advancing(encryption()!) : null));
-  const state = createMemo(() => {
-    if (!busy()) return "-title";
-    return encryption()!.change === "decrypt" ? "-title-decrypting" : "-title-encrypting";
-  });
+  const running = createMemo(() => (busy() ? advancing(encryption()) : null));
+  const title = () => {
+    if (!busy()) return t("disks-encryption-title", { name });
+    const decrypting = encryption()!.change === "decrypt";
+    return t(decrypting ? "disks-encryption-title-decrypting" : "disks-encryption-title-encrypting", { name });
+  };
   const [remembered, remember] = createSignal(false);
   const { working, problem, attempt } = createJob(block);
   const unavailable = () => (protection().available ? protection().autoUnlock : t("disks-encryption-unavailable"));
@@ -72,7 +73,8 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
   const forget = () => attempt(() => ask("encryption", "forget", { block }).then(() => remember(false)));
   void ask<boolean>("encryption", "remembered", { block }).then(remember);
   createEffect(() => {
-    if (!volumeOf(block)) untrack(close);
+    const shown = volumeOf(block);
+    if (!shown || !isEncrypted(shown)) untrack(close);
   });
   const held = () => working() || busy();
   const stored = () => !!encryption()?.recoveryKeyStored;
@@ -80,7 +82,7 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
   return (
     <Dialog
       size="medium"
-      title={() => t("disks-encryption" + state(), { name })}
+      title={title}
       onClose={leave}
       actions={
         <>

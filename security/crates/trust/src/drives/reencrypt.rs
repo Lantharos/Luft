@@ -1,4 +1,4 @@
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, PipeReader, Write};
 use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
@@ -27,7 +27,8 @@ struct Line {
     eta_ms: String,
 }
 
-fn start(device: &Path, header: Option<&Path>, key: &Secret) -> Result<Child> {
+fn start(device: &Path, header: Option<&Path>, key: &Secret) -> Result<(Child, PipeReader)> {
+    let (output, writer) = std::io::pipe()?;
     let mut command = Command::new("cryptsetup");
     command.args([
         "reencrypt",
@@ -44,8 +45,8 @@ fn start(device: &Path, header: Option<&Path>, key: &Secret) -> Result<Child> {
     command
         .arg(device)
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::piped());
+        .stdout(writer.try_clone()?)
+        .stderr(writer);
     unsafe {
         command.pre_exec(|| {
             libc::setpriority(libc::PRIO_PROCESS, 0, 19);
@@ -57,7 +58,7 @@ fn start(device: &Path, header: Option<&Path>, key: &Secret) -> Result<Child> {
     if let Some(mut input) = child.stdin.take() {
         input.write_all(key.bytes())?;
     }
-    Ok(child)
+    Ok((child, output))
 }
 
 fn interrupt(child: &mut Child) {
@@ -67,13 +68,11 @@ fn interrupt(child: &mut Child) {
 
 fn follow(
     child: &mut Child,
+    output: PipeReader,
     stop: &AtomicBool,
     on_battery: &AtomicBool,
     report: &mut impl FnMut(Progress),
 ) -> bool {
-    let Some(output) = child.stderr.take() else {
-        return false;
-    };
     let (sender, receiver) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         for line in BufReader::new(output).lines().map_while(Result::ok) {
@@ -115,6 +114,6 @@ pub fn run(
     on_battery: &AtomicBool,
     report: &mut impl FnMut(Progress),
 ) -> Result<bool> {
-    let mut child = start(device, header, key)?;
-    Ok(follow(&mut child, stop, on_battery, report))
+    let (mut child, output) = start(device, header, key)?;
+    Ok(follow(&mut child, output, stop, on_battery, report))
 }

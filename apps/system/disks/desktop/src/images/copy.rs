@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use crate::actions::mounting;
 use crate::events::{Event, Events};
 use serde::Serialize;
 
@@ -22,6 +23,8 @@ pub enum Direction {
         output: File,
         destination: PathBuf,
         size: u64,
+        /// What to mount again once it's saved.
+        mounted: Vec<String>,
     },
     Restore {
         input: File,
@@ -70,6 +73,7 @@ pub fn run(events: &Events, block: &str, direction: Direction, cancelled: &Atomi
             mut output,
             destination,
             size,
+            mounted,
         } => {
             let total = source
                 .metadata()
@@ -81,6 +85,8 @@ pub fn run(events: &Events, block: &str, direction: Direction, cancelled: &Atomi
             if copied.is_err() {
                 let _ = std::fs::remove_file(&destination);
             }
+            drop(source);
+            luft_app::block_on(mounting::mount_again(&mounted));
             copied.map(|copied| (copied, total))
         }
         Direction::Restore {

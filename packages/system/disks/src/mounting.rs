@@ -3,12 +3,12 @@ use std::path::{Component, Path, PathBuf};
 
 use luft_dbus::objects::Objects;
 use luft_i18n::t;
-use zbus::{OwnedVariant, Variant};
+use zbus::{OwnedObjectPath, OwnedVariant, Variant};
 
 use crate::L10N;
 use crate::udisks::system::SYSTEM_MOUNTS;
 use crate::udisks::{
-    self, BLOCK, ENCRYPTED, FILESYSTEM, Options, PARTITION, SWAP, no_options, text_bytes,
+    self, BLOCK, ENCRYPTED, FILESYSTEM, Options, PARTITION, SWAP, TABLE, no_options, text_bytes,
 };
 
 type Configuration = Vec<(String, HashMap<String, OwnedVariant>)>;
@@ -34,12 +34,40 @@ pub async fn release(block: &str) -> Result<(), String> {
     release_in(&objects, block).await
 }
 
-pub async fn release_in(objects: &Objects, block: &str) -> Result<(), String> {
-    let mounted = objects
+/// Frees a drive or a partition with everything on it, and returns the blocks
+/// that were mounted.
+pub async fn release_all(objects: &Objects, block: &str) -> Result<Vec<String>, String> {
+    let mut blocks: Vec<String> = objects
+        .get(block, TABLE)
+        .and_then(|table| table.get::<Vec<OwnedObjectPath>>("Partitions"))
+        .unwrap_or_default()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    blocks.push(block.to_owned());
+    for block in &blocks {
+        release_in(objects, block).await?;
+    }
+    blocks.retain(|block| mounted(objects, block));
+    Ok(blocks)
+}
+
+/// Mounts what `release_all` unmounted. One that won't can still be mounted by hand.
+pub async fn mount_again(blocks: &[String]) {
+    for block in blocks {
+        let _ = mount(block).await;
+    }
+}
+
+fn mounted(objects: &Objects, block: &str) -> bool {
+    objects
         .get(block, FILESYSTEM)
         .and_then(|filesystem| filesystem.get::<Vec<Vec<u8>>>("MountPoints"))
-        .is_some_and(|points| !points.is_empty());
-    if mounted {
+        .is_some_and(|points| !points.is_empty())
+}
+
+pub async fn release_in(objects: &Objects, block: &str) -> Result<(), String> {
+    if mounted(objects, block) {
         unmount(block).await?;
     }
     if objects
@@ -49,9 +77,7 @@ pub async fn release_in(objects: &Objects, block: &str) -> Result<(), String> {
         udisks::run(block, SWAP, "Stop", &(no_options(),)).await?;
     }
     if objects.get(block, ENCRYPTED).is_some()
-        && let Some(cleartext) = objects
-            .implementing(BLOCK)
-            .find(|candidate| candidate.link("CryptoBackingDevice").as_deref() == Some(block))
+        && let Some(cleartext) = udisks::cleartext(objects, block)
     {
         Box::pin(release_in(objects, cleartext.path)).await?;
         udisks::run(block, ENCRYPTED, "Lock", &(no_options(),)).await?;
@@ -76,15 +102,14 @@ fn configured(objects: &Objects, block: &str) -> bool {
             .and_then(|object| object.get::<Configuration>(property))
             .is_some_and(|items| !items.is_empty())
     };
-    let child_of = |interface, link| {
-        objects
-            .implementing(interface)
-            .filter(move |child| child.link(link).as_deref() == Some(block))
-    };
+    let partitions = objects
+        .implementing(PARTITION)
+        .filter(|partition| partition.link("Table").as_deref() == Some(block));
     listed(BLOCK, "Configuration")
         || listed(ENCRYPTED, "ChildConfiguration")
-        || child_of(BLOCK, "CryptoBackingDevice")
-            .chain(child_of(PARTITION, "Table"))
+        || udisks::cleartext(objects, block)
+            .into_iter()
+            .chain(partitions)
             .any(|child| configured(objects, child.path))
 }
 

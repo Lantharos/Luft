@@ -8,6 +8,7 @@ ENV{DEVTYPE}!="partition", GOTO="trustd_drives_mask_end"
 ENV{ID_PART_ENTRY_UUID}!="?*", GOTO="trustd_drives_mask_end"
 ENV{ID_PART_ENTRY_UUID}=="*[!0-9a-f-]*", GOTO="trustd_drives_mask_end"
 TEST!="/run/trustd/decrypting/$env{ID_PART_ENTRY_UUID}", GOTO="trustd_drives_mask_end"
+ENV{ID_FS_TYPE}=="crypto_LUKS", GOTO="trustd_drives_mask_end"
 ENV{ID_FS_TYPE}=="?*", TEST!="holders/*/dm", GOTO="trustd_drives_mask_end"
 ENV{ID_FS_UUID_ENC}=="?*", SYMLINK-="disk/by-uuid/$env{ID_FS_UUID_ENC}", SYMLINK-="disk/by-path/$env{ID_PATH}-part/by-uuid/$env{ID_FS_UUID_ENC}"
 ENV{ID_FS_LABEL_ENC}=="?*", SYMLINK-="disk/by-label/$env{ID_FS_LABEL_ENC}", SYMLINK-="disk/by-path/$env{ID_PATH}-part/by-label/$env{ID_FS_LABEL_ENC}"
@@ -15,6 +16,9 @@ PROGRAM="/usr/bin/cat /run/trustd/decrypting/$env{ID_PART_ENTRY_UUID}", RESULT!=
   ENV{ID_FS_TYPE}="crypto_LUKS", ENV{ID_FS_USAGE}="crypto", ENV{ID_FS_VERSION}="2", ENV{ID_FS_UUID}="%c", ENV{ID_FS_UUID_ENC}="%c", \
   ENV{ID_FS_UUID_SUB}="", ENV{ID_FS_UUID_SUB_ENC}="", ENV{ID_FS_LABEL}="", ENV{ID_FS_LABEL_ENC}=""
 LABEL="trustd_drives_mask_end"
+
+ACTION=="remove", KERNEL=="dm-*", TEST=="/run/trustd/decrypting", \
+  RUN+="/usr/bin/udevadm trigger --action=change --subsystem-match=block --property-match=ID_FS_TYPE=crypto_LUKS"
 
 TEST=="/run/trustd/held/%k", ENV{UDISKS_AUTO}="0"
 ENV{ID_FS_TYPE}=="crypto_LUKS", ENV{ID_FS_UUID}=="?*", ENV{ID_FS_UUID}!="*[!0-9a-f-]*", \

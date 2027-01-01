@@ -113,7 +113,7 @@ pub async fn carry_out(request: Request) -> Answer {
             recovery_key,
             auto_unlock,
         } => {
-            Guard::erasable(&block).await?;
+            Guard::spare(&block).await?;
             answer(
                 hold::during(
                     &t!(L10N, "disks-hold-formatting"),

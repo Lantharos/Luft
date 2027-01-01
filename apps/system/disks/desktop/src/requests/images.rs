@@ -26,9 +26,12 @@ pub async fn carry_out(disks: &Disks, request: Request) -> Answer {
         Request::Folder => return answer(images::default_folder()),
         Request::ChooseFolder { folder } => return answer(images::choose_folder(&folder).await?),
         Request::Choose => return answer(images::choose().await?),
-        Request::Save { block, path } => imaging.save(events, &block, &path).await?,
+        Request::Save { block, path } => {
+            Guard::spare(&block).await?;
+            imaging.save(events, &block, &path).await?;
+        }
         Request::Write { block, path } => {
-            Guard::erasable(&block).await?;
+            Guard::spare(&block).await?;
             imaging.write(events, &block, &path).await?;
         }
         Request::Cancel => imaging.cancel(),

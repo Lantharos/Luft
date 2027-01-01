@@ -3,6 +3,7 @@ import { confirm } from "../dialogs/ask/confirm.tsx";
 import { openDriveDetails } from "../dialogs/details/drive.ts";
 import { openVolumeDetails } from "../dialogs/details/volume.ts";
 import { openManage } from "../dialogs/encryption/manage.tsx";
+import { advancing } from "../dialogs/encryption/progress.ts";
 import { openTurnOn } from "../dialogs/encryption/turnOn.tsx";
 import { openFormat } from "../dialogs/format/format.tsx";
 import { openSaveImage } from "../dialogs/images/save.tsx";
@@ -10,8 +11,8 @@ import { restoreImage } from "../dialogs/images/write.tsx";
 import { openRemove } from "../dialogs/systems/remove.tsx";
 import { openRename } from "../dialogs/volume/rename.tsx";
 import { openStartup } from "../dialogs/volume/startup.tsx";
-import { inner, isProtected, volumeName } from "../format.ts";
-import { holdsLuft, protection, systems } from "../state/drives.ts";
+import { inner, isLocked, isProtected, volumeName } from "../format.ts";
+import { encryptionOf, holdsLuft, isEncrypted, protection, systems, volumesOf } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
 import { ask, askToOpen } from "../state/request.ts";
 import type { Drive, Volume } from "../state/types.ts";
@@ -39,7 +40,7 @@ const erasePartition = (drive: Drive, volume: Volume) =>
   });
 
 function encryptionItems(drive: Drive, volume: Volume) {
-  if (volume.encryption) return [item("encryption", "lock", () => openManage(drive, volume))];
+  if (isEncrypted(volume)) return [item("encryption", "lock", () => openManage(drive, volume))];
   const possible = protection().available && (volume.usage === "filesystem" || !volume.usage);
   return possible ? [item("encrypt", "lock", () => openTurnOn(drive, volume))] : [];
 }
@@ -55,6 +56,8 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
   if (fixed || drive.readOnly)
     return [[...(mountPoints.length && !own ? [item("open", "folder-open", show)] : []), details]];
   const filesystem = usage === "filesystem";
+  const steady = !advancing(encryptionOf(volume));
+  const encrypted = isEncrypted(volume);
   return [
     [
       details,
@@ -64,15 +67,19 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
     ],
     [
       ...(filesystem && mountPoints.length ? [item("unmount", "eject", act("volumes", "unmount", block))] : []),
-      ...(volume.encryption?.cleartext ? [item("lock", "lock", act("encryption", "lock", volume.block))] : []),
+      ...(steady && encrypted && !isLocked(volume) ? [item("lock", "lock", act("encryption", "lock", volume.block))] : []),
     ],
-    imageItems(drive, { block: volume.block, name: volumeName(volume) }),
-    [
-      item("format", "eraser", () => openFormat(drive, volume), { destructive: true }),
-      ...(volume.number === null
-        ? []
-        : [item("delete", "trash-2", () => erasePartition(drive, volume), { destructive: true })]),
-    ],
+    ...(steady
+      ? [
+          imageItems(drive, { block: volume.block, name: volumeName(volume) }),
+          [
+            item("format", "eraser", () => openFormat(drive, volume), { destructive: true }),
+            ...(volume.number === null
+              ? []
+              : [item("delete", "trash-2", () => erasePartition(drive, volume), { destructive: true })]),
+          ],
+        ]
+      : []),
   ].filter((group) => group.length);
 }
 
@@ -85,7 +92,8 @@ export function driveMenu(drive: Drive): MenuItem[][] {
       run: () => openRemove(system),
     }));
   const details = [item("drive-details", "info", () => openDriveDetails(drive)), ...leftovers];
-  if (drive.system || drive.readOnly) return [details];
+  const encrypting = volumesOf(drive).some((volume) => advancing(encryptionOf(volume)));
+  if (drive.system || drive.readOnly || encrypting) return [details];
   return [
     details,
     imageItems(drive, drive),

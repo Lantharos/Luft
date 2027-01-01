@@ -143,7 +143,8 @@ impl Guard {
         Ok(Room::around(drive, None))
     }
 
-    pub async fn erasable(block: &str) -> Result<(), String> {
+    /// Makes sure a drive or a partition isn't one the computer runs from.
+    pub async fn spare(block: &str) -> Result<(), String> {
         let objects = udisks::objects().await?;
         let snapshot = snapshot::build(&objects);
         match snapshot.drives.iter().find(|drive| drive.block == block) {

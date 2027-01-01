@@ -9,7 +9,7 @@ use serde::Deserialize;
 use super::formatting::{self, Format};
 use super::guard::Guard;
 use super::mounting;
-use crate::udisks::{self, BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, TABLE, no_options};
+use crate::udisks::{self, ENCRYPTED, FILESYSTEM, PARTITION, TABLE, no_options};
 
 #[derive(Deserialize)]
 #[serde(
@@ -183,11 +183,7 @@ async fn labelled(block: &str) -> Result<String, String> {
     }
     objects
         .get(block, ENCRYPTED)
-        .and_then(|_| {
-            objects
-                .implementing(BLOCK)
-                .find(|candidate| candidate.link("CryptoBackingDevice").as_deref() == Some(block))
-        })
+        .and_then(|_| udisks::cleartext(&objects, block))
         .filter(|cleartext| objects.get(cleartext.path, FILESYSTEM).is_some())
         .map(|cleartext| cleartext.path.to_owned())
         .ok_or_else(|| t!(L10N, "disks-plan-no-file-system"))

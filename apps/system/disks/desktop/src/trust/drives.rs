@@ -52,25 +52,11 @@ pub async fn recovery_key() -> Result<String, String> {
     client::call(&TRUST, "GenerateRecoveryKey", &()).await
 }
 
-async fn mounted(block: &str) -> bool {
-    udisks::objects()
-        .await
-        .ok()
-        .and_then(|objects| {
-            objects
-                .get(block, FILESYSTEM)
-                .and_then(|filesystem| filesystem.get::<Vec<Vec<u8>>>("MountPoints"))
-        })
-        .is_some_and(|points| !points.is_empty())
-}
-
 async fn unlocked(block: &str) -> Result<Option<String>, String> {
     let mut changes = objects::signals(dbus::system().await?, SERVICE, ROOT).await?;
     loop {
         let objects = udisks::objects().await?;
-        let cleartext = objects
-            .implementing(BLOCK)
-            .find(|candidate| candidate.link("CryptoBackingDevice").as_deref() == Some(block))
+        let cleartext = udisks::cleartext(&objects, block)
             .filter(|cleartext| objects.get(cleartext.path, FILESYSTEM).is_some())
             .map(|cleartext| cleartext.path.to_owned());
         if cleartext.is_some() || !objects::settle(&mut changes).await {
@@ -94,18 +80,21 @@ pub async fn encrypt(
     auto_unlock: bool,
 ) -> Result<(), String> {
     let device = device_of(block).await?;
-    let was_mounted = mounted(block).await;
-    mounting::release(block).await?;
-    let _: String = client::call(
+    let mounted = mounting::release_all(&udisks::objects().await?, block).await?;
+    let started: Result<String, String> = client::call(
         &DRIVES,
         "Encrypt",
         &(device, recovery, passphrase, auto_unlock),
     )
-    .await?;
-    if was_mounted {
-        remount(block).await?;
+    .await;
+    if let Err(error) = started {
+        mounting::mount_again(&mounted).await;
+        return Err(error);
     }
-    Ok(())
+    if mounted.is_empty() {
+        return Ok(());
+    }
+    remount(block).await
 }
 
 pub async fn format(

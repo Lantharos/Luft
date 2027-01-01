@@ -1,8 +1,9 @@
 import { percent, t } from "@luft/kontur";
 import type { DriveEncryption } from "../../state/types.ts";
 
-export const changing = (encryption: DriveEncryption | null) => !!encryption && encryption.state !== "on";
-export const advancing = ({ state }: DriveEncryption) => state === "encrypting" || state === "decrypting";
+export const changing = (encryption: DriveEncryption | null) => !!encryption?.change;
+export const advancing = (encryption: DriveEncryption | null) =>
+  encryption?.state === "encrypting" || encryption?.state === "decrypting";
 
 /** How encrypting goes, in a few words. */
 export function brief({ state, change, progress }: DriveEncryption) {

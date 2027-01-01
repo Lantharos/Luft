@@ -7,7 +7,7 @@ pub mod volumes;
 
 use std::collections::HashMap;
 
-use luft_dbus::objects::Objects;
+use luft_dbus::objects::{Object, Objects};
 use luft_dbus::{error_name, failed};
 use luft_i18n::t;
 use zbus::wire::DynamicDeserialize;
@@ -40,6 +40,23 @@ pub type Options<'a> = HashMap<&'static str, Variant<'a>>;
 
 pub async fn objects() -> Result<Objects, String> {
     Objects::fetch(luft_dbus::system().await?, SERVICE, ROOT).await
+}
+
+/// What an unlocked partition holds. While its encryption changes, cryptsetup
+/// puts layers in between that UDisks can't see through, but the name of what
+/// it holds still carries the partition's identifier.
+pub fn cleartext<'a>(objects: &'a Objects, backing: &str) -> Option<Object<'a>> {
+    let uuid = objects.get(backing, BLOCK)?.get::<String>("IdUUID")?;
+    let link = format!(
+        "/dev/disk/by-id/dm-uuid-CRYPT-LUKS2-{}-",
+        uuid.replace('-', "")
+    );
+    objects.implementing(BLOCK).find(|block| {
+        block.link("CryptoBackingDevice").as_deref() == Some(backing)
+            || block
+                .get::<Vec<Vec<u8>>>("Symlinks")
+                .is_some_and(|links| links.iter().any(|name| name.starts_with(link.as_bytes())))
+    })
 }
 
 pub async fn call<R>(

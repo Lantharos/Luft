@@ -2,7 +2,7 @@ import { createMemo } from "@lantharos/adler";
 import { isLocked, segmentKey, segmentName, usedShare } from "../format.ts";
 import { gaps, type Part, type Span } from "../editor/model.ts";
 import { layout } from "../editor/plan.ts";
-import { drive, editing, segment } from "../state/drives.ts";
+import { drive, editing, isEncrypted, segment } from "../state/drives.ts";
 
 /** One stretch of the drive, as it is or as it’s planned. */
 export interface Piece extends Span {
@@ -43,7 +43,7 @@ export const pieces = createMemo<Piece[]>(() => {
     ...(each.kind === "volume" && {
       name: segmentName(each),
       used: usedShare(each),
-      encrypted: !!each.encryption,
+      encrypted: isEncrypted(each),
       locked: isLocked(each),
     }),
   }));

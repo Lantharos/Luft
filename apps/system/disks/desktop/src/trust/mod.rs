@@ -28,6 +28,7 @@ enum EncryptionState {
     Paused,
     Waiting,
     On,
+    Off,
 }
 
 #[derive(Serialize, Deserialize)]

@@ -48,6 +48,8 @@ pub struct DriveStatus {
     pub progress: f64,
     pub auto_unlock: bool,
     pub recovery_key_stored: bool,
+    /// It isn't encrypted any more, but still open the way it was.
+    pub decrypted: bool,
 }
 
 fn verdict(id: &'static str, result: std::result::Result<String, String>) -> Check {
@@ -440,8 +442,32 @@ pub fn ready() -> Vec<Record> {
         .collect()
 }
 
+fn decrypted(records: &[Record]) -> Vec<DriveStatus> {
+    mask::masked()
+        .into_iter()
+        .filter(|uuid| records.iter().all(|record| record.uuid != *uuid))
+        .filter(|uuid| {
+            Path::new("/dev/mapper")
+                .join(format!("luks-{uuid}"))
+                .exists()
+        })
+        .map(|uuid| DriveStatus {
+            uuid,
+            device: String::new(),
+            change: None,
+            paused: false,
+            progress: 1.0,
+            auto_unlock: false,
+            recovery_key_stored: false,
+            decrypted: true,
+        })
+        .collect()
+}
+
 pub fn status() -> Vec<DriveStatus> {
-    Record::all()
+    let records = Record::all();
+    let decrypted = decrypted(&records);
+    records
         .into_iter()
         .map(|record| {
             let device = record
@@ -469,7 +495,9 @@ pub fn status() -> Vec<DriveStatus> {
                 auto_unlock: record.auto_unlock,
                 device,
                 progress,
+                decrypted: false,
             }
         })
+        .chain(decrypted)
         .collect()
 }

@@ -103,7 +103,7 @@ export function NavTile(props: NavTileProps) {
     <view class="items-center gap-3 pl-3.5 pr-4 py-2" style={{ minHeight: picture ? 56 : 60, grow: picture ? 0 : 1 }}>
       {leading ??
         (icon && (
-          <view class="size-[30px] shrink-0 rounded-small items-center justify-center" style={{ background: plate }}>
+          <view class="mx-0.5 size-[30px] shrink-0 rounded-small items-center justify-center" style={{ background: plate }}>
             <Icon name={icon} size={17} color={plate === colors.control ? colors.text : "#ffffff"} />
           </view>
         ))}

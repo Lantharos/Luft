@@ -346,6 +346,9 @@ disks-restore-action = Erase and write
 
 ## Encryption
 
+disks-encryption-title = “{ $name }” is encrypted
+disks-encryption-title-encrypting = Encrypting “{ $name }”
+disks-encryption-title-decrypting = Decrypting “{ $name }”
 disks-encryption-unavailable = Encrypting drives isn’t available on this computer.
 disks-encryption-auto-unlock = Unlock automatically
     .hint = { $drive ->

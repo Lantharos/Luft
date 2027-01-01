@@ -10,6 +10,7 @@ SyslogIdentifier=trustd
 KeyringMode=shared
 ProtectHome=read-only
 PrivateTmp=yes
+WorkingDirectory=/tmp
 NoNewPrivileges=yes
 UMask=0077
 ProtectKernelLogs=yes

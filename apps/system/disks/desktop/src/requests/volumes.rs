@@ -61,7 +61,7 @@ pub async fn carry_out(request: Request) -> Answer {
             read_only,
         } => mounting::set_startup(&block, directory.as_deref(), read_only).await?,
         Request::Format { block, format } => {
-            Guard::erasable(&block).await?;
+            Guard::spare(&block).await?;
             hold::during(
                 &t!(L10N, "disks-hold-formatting"),
                 formatting::format_volume(&block, &format),

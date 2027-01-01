@@ -17,6 +17,17 @@ pub fn mask(partuuid: &str, uuid: &str) -> Result<()> {
     Ok(())
 }
 
+/// The partitions that are hidden, by the identifier their encryption had.
+pub fn masked() -> Vec<String> {
+    std::fs::read_dir(FOLDER)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .filter(|uuid| uuid::is_uuid(uuid))
+        .collect()
+}
+
 pub fn unmask(partuuid: &str) {
     let _ = std::fs::remove_file(Path::new(FOLDER).join(partuuid));
     let _ = std::fs::remove_dir(FOLDER);

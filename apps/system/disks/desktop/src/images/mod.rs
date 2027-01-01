@@ -9,14 +9,14 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::events::Events;
+use luft_app::dbus::objects::Objects;
 use luft_app::portal::{self, FileChooser, Filter};
 use parking_lot::Mutex;
 use serde::Serialize;
-use zbus::OwnedObjectPath;
 
 use crate::actions::hold::Hold;
 use crate::actions::mounting;
-use crate::udisks::{self, BLOCK, TABLE, no_options};
+use crate::udisks::{self, BLOCK, no_options};
 use copy::Direction;
 
 const IMAGE_PATTERNS: &[&str] = &["*.iso", "*.img", "*.raw", "*.bin"];
@@ -98,6 +98,17 @@ pub async fn choose_folder(current: &Path) -> Result<Option<String>, String> {
         .map(|path| path.to_string_lossy().into_owned()))
 }
 
+async fn open_for_backup(objects: &Objects, block: &str) -> Result<(Vec<String>, File), String> {
+    let mounted = mounting::release_all(objects, block).await?;
+    match udisks::call::<zbus::OwnedFd>(block, BLOCK, "OpenForBackup", &(no_options(),)).await {
+        Ok(source) => Ok((mounted, File::from(OwnedFd::from(source)))),
+        Err(error) => {
+            mounting::mount_again(&mounted).await;
+            Err(error)
+        }
+    }
+}
+
 /// The one copy that may run at a time, held until it ends.
 struct Job {
     running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
@@ -132,22 +143,28 @@ impl Imaging {
         if destination.exists() {
             return Err(t!(L10N, "disks-image-exists"));
         }
-        let size = udisks::objects()
-            .await?
+        let objects = udisks::objects().await?;
+        let size = objects
             .get(block, BLOCK)
             .and_then(|target| target.get::<u64>("Size"))
             .unwrap_or(0);
-        let source: zbus::OwnedFd =
-            udisks::call(block, BLOCK, "OpenForBackup", &(no_options(),)).await?;
         let output = File::create_new(destination).map_err(|error| error.to_string())?;
+        let (mounted, source) = match open_for_backup(&objects, block).await {
+            Ok(opened) => opened,
+            Err(error) => {
+                let _ = std::fs::remove_file(destination);
+                return Err(error);
+            }
+        };
         job.start(
             events,
             block,
             Direction::Create {
-                source: File::from(OwnedFd::from(source)),
+                source,
                 output,
                 destination: destination.to_path_buf(),
                 size,
+                mounted,
             },
         );
         Ok(())
@@ -165,14 +182,7 @@ impl Imaging {
         if size > capacity {
             return Err(t!(L10N, "disks-image-too-big"));
         }
-        let partitions = objects
-            .get(block, TABLE)
-            .and_then(|table| table.get::<Vec<OwnedObjectPath>>("Partitions"))
-            .unwrap_or_default();
-        for partition in &partitions {
-            mounting::release_in(&objects, partition.as_str()).await?;
-        }
-        mounting::release_in(&objects, block).await?;
+        mounting::release_all(&objects, block).await?;
         let target: zbus::OwnedFd =
             udisks::call(block, BLOCK, "OpenForRestore", &(no_options(),)).await?;
         job.start(

@@ -21,6 +21,8 @@ const unprotected: Protection = { available: false, autoUnlock: "", drives: {} }
 export const protection = () => reported() ?? unprotected;
 export const encryptionOf = (volume: Volume) =>
   volume.encryption ? (protection().drives[volume.uuid] ?? null) : null;
+/** Once decrypted, a partition still looks encrypted to the system until it’s unmounted. */
+export const isEncrypted = (volume: Volume) => !!volume.encryption && encryptionOf(volume)?.state !== "off";
 
 const sysroot = feed<string>("disks.sysroot");
 /** Whether this is the partition Luft itself runs from. */

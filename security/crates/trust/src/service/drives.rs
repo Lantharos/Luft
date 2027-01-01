@@ -96,6 +96,7 @@ pub struct Drives {
 
 fn state(drive: &DriveStatus, running: bool) -> &'static str {
     match (drive.change, running, drive.paused) {
+        (None, _, _) if drive.decrypted => "off",
         (None, _, _) => "on",
         (Some(Change::Encrypt), true, _) => "encrypting",
         (Some(Change::Decrypt), true, _) => "decrypting",

@@ -10,7 +10,7 @@ use zbus::OwnedVariant;
 use super::mounts::overview_first;
 use super::snapshot::{Drive, Job, Jobs};
 use super::system::Usage;
-use super::{BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, SWAP, TABLE, bytes_text};
+use super::{BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, SWAP, TABLE, bytes_text, cleartext};
 
 const ALIGNMENT: u64 = 1024 * 1024;
 const SMALLEST_GAP: u64 = 4 * ALIGNMENT;
@@ -259,12 +259,6 @@ fn encryption_kind(hint: &str, fs_type: &str, version: &str) -> String {
 
 fn set_bits(flags: u64) -> Vec<u8> {
     (0..64).filter(|bit| flags & (1 << bit) != 0).collect()
-}
-
-fn cleartext<'a>(objects: &'a Objects, backing: &str) -> Option<Object<'a>> {
-    objects
-        .implementing(BLOCK)
-        .find(|block| block.link("CryptoBackingDevice").as_deref() == Some(backing))
 }
 
 fn startup(block: &Object) -> Option<Startup> {

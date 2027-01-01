@@ -1,13 +1,13 @@
 import { bytes, t } from "@luft/kontur";
-import { filesystemName, folderName, inner, volumeName } from "../../format.ts";
-import { holdsLuft } from "../../state/drives.ts";
+import { filesystemName, folderName, inner, isLocked, volumeName } from "../../format.ts";
+import { holdsLuft, isEncrypted } from "../../state/drives.ts";
 import { isLuftStorage, typeName } from "../../state/partitionTypes.ts";
 import type { Drive, Volume } from "../../state/types.ts";
 import { openFacts } from "./facts.tsx";
 
 function formatOf(volume: Volume) {
-  if (!volume.encryption) return filesystemName(volume);
-  if (!volume.encryption.cleartext) return t("disks-details-locked");
+  if (!isEncrypted(volume)) return filesystemName(volume);
+  if (isLocked(volume)) return t("disks-details-locked");
   return t("disks-details-encrypted", { filesystem: filesystemName(volume) });
 }
 

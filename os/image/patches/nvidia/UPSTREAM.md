@@ -1,4 +1,4 @@
-# Upstream pull request
+# Upstream pull requests
 
 For [NVIDIA/open-gpu-kernel-modules](https://github.com/NVIDIA/open-gpu-kernel-modules). `keep-mapped-memory-listed.patch` is the commit of [#1542](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1542) as it is, against 620.70.06. It applies to 620.85.02 and 621.73.07 too.
 
@@ -13,3 +13,13 @@ Reproducer: the script in the pull request runs NVIDIA's own functions in an ord
 ## Refused mappings
 
 The patch makes a refused mapping harmless, but the driver still refuses it, and logs "Failed to insert new mapping node". Partial unmaps that aren't aligned to the mapping's page size are one cause. [#1705](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1705) aligns them.
+
+## Refuse noncontiguous video memory for display surfaces
+
+`refuse-split-screen-buffers.patch`, against 620.85.02. It applies to 621.73.07 too.
+
+The display is given the physical address of a surface's first page and a size, so it scans out whatever follows that page. ValidateSurfaceAllocation() checks that a surface is in video memory and large enough, but not that it's contiguous. nvidia-drm therefore creates a framebuffer from any dma-buf with a displayable modifier, and both a TEST_ONLY commit and the real one succeed. Xwayland allocates window pixmaps without GBM_BO_USE_SCANOUT, and Vulkan allocates exported images as noncontiguous memory, so a compositor that puts such a fullscreen buffer on the primary plane can show other video memory. Nothing in user space can tell such a buffer from a good one.
+
+The patch adds a surface info index that says whether the memory is contiguous, for kernel clients only, and has ValidateSurfaceAllocation() refuse a display surface that isn't. It uses memdescCheckContiguity(), which compares the pages themselves, so memory that was allocated as noncontiguous but ended up in one run is still accepted.
+
+To reproduce it, play a fullscreen video in a Chromium app on Xwayland, in a compositor with direct scanout, with video memory fragmented.

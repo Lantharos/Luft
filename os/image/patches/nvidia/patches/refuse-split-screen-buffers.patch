@@ -1,0 +1,102 @@
+From: Kristof Imeri <kristof@lanth.me>
+Subject: [PATCH] nvkms: refuse noncontiguous video memory for display surfaces
+
+The display is given the physical address of a surface's first page, and
+scans out whatever follows it. A surface in noncontiguous video memory was
+accepted all the same, and showed other video memory on the screen.
+
+---
+diff --git a/src/common/sdk/nvidia/inc/ctrl/ctrl0041.h b/src/common/sdk/nvidia/inc/ctrl/ctrl0041.h
+index fd66f78..fbca236 100644
+--- a/src/common/sdk/nvidia/inc/ctrl/ctrl0041.h
++++ b/src/common/sdk/nvidia/inc/ctrl/ctrl0041.h
+@@ -208,6 +208,10 @@ typedef struct NV0041_CTRL_GET_SURFACE_ZCULL_ID_PARAMS {
+  *   NV0041_CTRL_SURFACE_INFO_INDEX_ADDR_SPACE_TYPE
+  *     This index is used to request the surface address space type.
+  *     Returned values are described by NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE.
++ *   NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_CONTIGUOUS
++ *     This index is used to request whether the surface is physically
++ *     contiguous. The returned value is 1 if it is, even when it was allocated
++ *     as noncontiguous memory, and 0 otherwise. Only kernel clients may use it.
+  */
+ typedef NVXXXX_CTRL_XXX_INFO NV0041_CTRL_SURFACE_INFO;
+ 
+@@ -219,6 +223,7 @@ typedef NVXXXX_CTRL_XXX_INFO NV0041_CTRL_SURFACE_INFO;
+ #define NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_SIZE                       (0x00000007)
+ #define NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_ATTR                       (0x00000008)
+ #define NV0041_CTRL_SURFACE_INFO_INDEX_ADDR_SPACE_TYPE                 (0x00000009)
++#define NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_CONTIGUOUS                 (0x0000000A)
+ 
+ /*
+  * This define indicates the scale factor of the reported physical size to the
+diff --git a/src/nvidia-modeset/src/nvkms-surface.c b/src/nvidia-modeset/src/nvkms-surface.c
+index 19c73cc..fcdc5b3 100644
+--- a/src/nvidia-modeset/src/nvkms-surface.c
++++ b/src/nvidia-modeset/src/nvkms-surface.c
+@@ -373,11 +373,12 @@ static NvBool ValidateSurfaceAllocation(
+     NvU32 rmHandle)
+ {
+     NV0041_CTRL_GET_SURFACE_INFO_PARAMS surfaceInfoParams = {};
+-    NV0041_CTRL_SURFACE_INFO surfaceInfo[3];
++    NV0041_CTRL_SURFACE_INFO surfaceInfo[4];
+     enum {
+         PHYS_SIZE_LO = 0,
+         PHYS_SIZE_HI,
+         ADDR_SPACE_TYPE,
++        PHYS_CONTIGUOUS,
+     };
+     NV_STATUS status;
+     NvU64 memSize;
+@@ -411,7 +412,13 @@ static NvBool ValidateSurfaceAllocation(
+      */
+     surfaceInfo[ADDR_SPACE_TYPE].index = NV0041_CTRL_SURFACE_INFO_INDEX_ADDR_SPACE_TYPE;
+ 
+-    surfaceInfoParams.surfaceInfoListSize = requireVidmem ? 3 : 2;
++    /*
++     * The display hardware is given the address of the first page only, and
++     * scans out whatever follows it in vidmem.
++     */
++    surfaceInfo[PHYS_CONTIGUOUS].index = NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_CONTIGUOUS;
++
++    surfaceInfoParams.surfaceInfoListSize = requireVidmem ? 4 : 2;
+     surfaceInfoParams.surfaceInfoList = (NvP64)&surfaceInfo;
+ 
+     status = nvRmApiControl(nvEvoGlobal.clientHandle,
+@@ -441,6 +448,12 @@ static NvBool ValidateSurfaceAllocation(
+         return FALSE;
+     }
+ 
++    if (requireVidmem && !surfaceInfo[PHYS_CONTIGUOUS].data) {
++        nvEvoLogDevDebug(pDevEvo, EVO_LOG_INFO,
++                         "Memory used for surface is not physically contiguous");
++        return FALSE;
++    }
++
+     return TRUE;
+ }
+ 
+diff --git a/src/nvidia/src/kernel/gpu/mem_mgr/mem_ctrl.c b/src/nvidia/src/kernel/gpu/mem_mgr/mem_ctrl.c
+index 09f940e..471fafb 100644
+--- a/src/nvidia/src/kernel/gpu/mem_mgr/mem_ctrl.c
++++ b/src/nvidia/src/kernel/gpu/mem_mgr/mem_ctrl.c
+@@ -257,6 +257,20 @@ memCtrlCmdGetSurfaceInfoLvm_IMPL
+                 }
+                 break;
+             }
++            case NV0041_CTRL_SURFACE_INFO_INDEX_PHYS_CONTIGUOUS:
++            {
++                CALL_CONTEXT *pCallContext = resservGetTlsCallContext();
++
++                // Walks every page of the surface, so it isn't for user mode.
++                if (pCallContext->secInfo.privLevel < RS_PRIV_LEVEL_KERNEL)
++                {
++                    status = NV_ERR_INSUFFICIENT_PERMISSIONS;
++                    break;
++                }
++
++                data = memdescCheckContiguity(pMemory->pMemDesc, AT_GPU) ? 1 : 0;
++                break;
++            }
+             default:
+             {
+                 status = NV_ERR_INVALID_ARGUMENT;

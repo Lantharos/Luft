@@ -3,7 +3,7 @@ FROM quay.io/fedora/fedora:${FEDORA}
 
 RUN dnf install --assumeyes --setopt=install_weak_deps=False \
       git rustup gcc gcc-c++ clang-devel cmake mold pkgconf-pkg-config zstd \
-      systemd python3 cpio tar gzip bzip2 xz unzip \
+      systemd python3 cpio tar gzip bzip2 xz unzip e2fsprogs \
       glib2-devel json-glib-devel dconf cldr-emoji-annotation \
       gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good gstreamer1-plugins-bad-free pipewire-devel pulseaudio-libs-devel \
       pipewire pipewire-utils pipewire-pulseaudio wireplumber \

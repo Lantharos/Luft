@@ -15,8 +15,8 @@ pub fn main() -> Result<(), adler::Error> {
         },
         (1120, 640),
         adler::interface!("keyboards"),
-        Vec::new(),
+        backend::arguments(),
         backend::start,
-        |_, _| {},
+        backend::activate,
     )
 }

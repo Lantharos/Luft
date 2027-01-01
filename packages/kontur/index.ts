@@ -24,6 +24,7 @@ export { Switch } from "./controls/switch.tsx";
 export { Graph } from "./graph/graph.tsx";
 export { ceilingOf, peakOf } from "./graph/scale.ts";
 
+export { createEditor, graphemes, type Editor } from "./input/editor.ts";
 export { focus, focused, focusSearch, searchFocused, sidebarOpen, textFocused } from "./input/focus.ts";
 export { TextField } from "./input/field.tsx";
 export { Labelled } from "./input/labelled.tsx";

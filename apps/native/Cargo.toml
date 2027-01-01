@@ -25,6 +25,7 @@ gstreamer-video = "0.25.4"
 ignore = "0.4.35"
 image = { version = "0.25.10", default-features = false }
 hayro = "0.10.0"
+keyboards_lib = { package = "keyboards", path = "../system/keyboards/desktop" }
 libc = "0.2"
 libghostty-vt = { git = "https://github.com/Uzaaft/libghostty-rs", rev = "d02969b", features = ["png"] }
 libpulse-binding = "2.30.1"

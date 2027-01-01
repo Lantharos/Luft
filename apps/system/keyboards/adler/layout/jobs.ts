@@ -17,10 +17,16 @@ const composeOn: Record<string, ComposeKey> = {
   COMP: "menu",
   RWIN: "rwin",
   CAPS: "caps",
-  SCLK: "sclk",
-  PRSC: "prsc",
 };
 const capsJobs: CapsLock[] = ["capslock", "shiftlock", "escape", "swapescape", "backspace", "ctrl", "none"];
+
+export const altGrPlaces: readonly AltGr[] = ["ralt", "lalt", "alt", "rctrl", "menu", "rwin", "caps"];
+export const composePlaces: readonly ComposeKey[] = ["none", "ralt", "rctrl", "menu", "rwin", "caps", "sclk", "prsc"];
+
+const keyFor = (on: Record<string, string>, place: string) => Object.keys(on).find((key) => on[key] === place);
+/** The key that’s AltGr, or the right one when both Alt keys are. */
+export const altGrKey = ({ altgr }: Options) => (altgr === "alt" ? "RALT" : keyFor(altGrOn, altgr));
+export const composeKey = ({ compose }: Options) => keyFor(composeOn, compose);
 
 const isAltGr = (key: string, { altgr }: Options) =>
   altGrOn[key] === altgr || (altgr === "alt" && (key === "LALT" || key === "RALT"));
@@ -31,9 +37,7 @@ export function jobOf(key: string, options: Options, usesAltGr: boolean): Job {
   return key === "CAPS" ? options.caps : "own";
 }
 
-export const altGrPlaces: readonly AltGr[] = ["ralt", "lalt", "alt", "rctrl", "menu", "rwin", "caps"];
-
-/** What else a key could do. The key that is AltGr only says where AltGr could go instead. */
+/** What else a key could do. */
 export function jobsOf(key: string, usesAltGr: boolean): Job[] {
   return [
     ...(key === "CAPS" ? capsJobs : (["own"] as const)),
@@ -42,7 +46,7 @@ export function jobsOf(key: string, usesAltGr: boolean): Job[] {
   ];
 }
 
-export const canChange = (key: string) => !!altGrOn[key] || !!composeOn[key];
+export const canChange = (key: string) => key in altGrOn;
 
 export function withJob(key: string, job: Job, options: Options): Options {
   const freed: Options = composeOn[key] === options.compose ? { ...options, compose: "none" } : options;

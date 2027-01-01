@@ -1,5 +1,5 @@
 import { createMemo, tone, type Accessor } from "@lantharos/adler";
-import { colors, picked } from "@luft/kontur";
+import { colors, graphemes, picked } from "@luft/kontur";
 import type { Levels, Sign } from "../types.ts";
 import { ALTGR, glyph, isLetter, SHIFT, typedLevel } from "./levels.ts";
 
@@ -18,7 +18,7 @@ interface GlyphProps {
 }
 
 export function Glyph({ symbol, size, faint, lesser, lit }: GlyphProps) {
-  const named = symbol.kind === "function";
+  const named = symbol.kind === "function" || (symbol.kind === "dead" && graphemes(symbol.text).length > 1);
   return (
     <view
       class="text-center"
@@ -40,7 +40,7 @@ interface FaceProps {
   /** The one level to show, or null for all of them. */
   layer: Accessor<number | null>;
   /** What the key types without a dead key before it, shown where that one changes nothing. */
-  underneath?: Accessor<Levels>;
+  underneath?: Accessor<Levels | null>;
   size: number;
   lit: Accessor<boolean>;
 }
@@ -50,22 +50,18 @@ export function Face({ levels, layer, underneath, size, lit }: FaceProps) {
   return () => {
     const keys = levels();
     const only = layer();
-    if (underneath && keys.every(({ kind }) => kind === "empty")) {
-      return (
-        <view class="absolute inset-0 items-center justify-center">
-          <Glyph symbol={underneath()[only ?? 0]!} size={size} faint={!lit()} lit={lit()} />
-        </view>
-      );
-    }
     if (only !== null) {
       const at = typedLevel(keys, only);
-      const symbol = keys[at]!;
+      const typed = keys[at]!;
+      const faint = typed.kind === "empty" && underneath?.()?.[only];
       return (
-        symbol.kind !== "empty" && (
-          <view class="absolute inset-0 items-center justify-center">
-            <Glyph symbol={symbol} size={size * 1.35} faint={at !== only} lit={lit()} />
-          </view>
-        )
+        <view class="absolute inset-0 items-center justify-center">
+          {faint ? (
+            <Glyph symbol={faint} size={size} faint={!lit()} lit={lit()} />
+          ) : (
+            <Glyph symbol={typed} size={size * 1.35} faint={at !== only} lit={lit()} />
+          )}
+        </view>
       );
     }
     const corner = (level: number, lesser = false, large = false) =>

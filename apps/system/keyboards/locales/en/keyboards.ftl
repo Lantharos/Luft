@@ -148,7 +148,7 @@ keyboards-picker-named = The { $keysym } key
 ## Dead keys
 
 keyboards-dead-new = New dead key
-keyboards-dead-empty = No dead keys yet
+keyboards-results-empty = No results yet
 keyboards-dead-standard-heading = Standard
 keyboards-dead-has-problems = Has results to look at
 keyboards-dead-edit-details = Edit details
@@ -328,6 +328,11 @@ keyboards-own-SCLK = Scroll Lock
 keyboards-own-PRSC = Print Screen
 keyboards-key-print = Print
 keyboards-key-scroll = Scroll
-keyboards-rename = Rename…
+keyboards-details = Details…
+keyboards-details-title = Details
+keyboards-export = Export
+keyboards-remove-from-sources = Remove from input sources
+# A dead key and the keys that type it, such as "Grave, AltGr + `".
+keyboards-dead-typed = { $name }, { $keys }
 keyboards-dead-all = All results
 keyboards-sequences-after = Start with

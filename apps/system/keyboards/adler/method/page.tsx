@@ -1,131 +1,145 @@
-import { createSignal } from "@lantharos/adler";
-import { Attached, attachedGap, beside, colors, IconButton, picked, Segmented, Select, t, TextField, ToolbarButton } from "@luft/kontur";
-import { method } from "../state.ts";
-import { Try } from "../try.tsx";
+import { createMemo, createSignal, untrack } from "@lantharos/adler";
+import { Button, Empty, IconButton, SearchField, Segmented, Select, t, TextField, ToolbarButton } from "@luft/kontur";
+import { EntryGrid } from "../entries/grid.tsx";
+import { TryMethod } from "../try/method.tsx";
+import type { Rule } from "../types.ts";
+import type { Entry, MethodEditor, Table } from "./editor.ts";
 
-type Table = "rules" | "words" | "sequences";
-interface Entry {
-  keys: string;
-  text: string;
-  after?: string;
-}
+const SEARCHED = 8;
+const SEQUENCE_KEYS = [
+  ["", () => t("keyboards-settings-none")],
+  ["Multi_key", () => t("keyboards-key-compose")],
+  ["grave", () => "`"],
+  ["semicolon", () => ";"],
+  ["backslash", () => "\\"],
+] as const;
 
-const GAP = 8;
-const TILE = 56;
-const NARROWEST = 168;
-const PANEL = 62;
-
-function Tile({ entry, open, onClick }: { entry: Entry; open: () => boolean; onClick: () => void }) {
-  return (
-    <view
-      class="grow items-center gap-2.5 px-4 rounded-row"
-      style={() => ({
-        background: open() ? picked() : colors.raised,
-        hover: open() ? undefined : { background: colors.hover },
-      })}
-      accessibility={() => ({ role: "button", label: `${entry.keys} ${entry.text}`, checked: open() })}
-      onClick={onClick}
-    >
-      <view class="text-body text-muted" style={{ family: "mono" }}>{entry.keys}</view>
-      <view class="grow" />
-      <view class="min-w-0 truncate" style={{ fontSize: entry.text.length > 3 ? 15 : 21, fontWeight: 500 }}>{entry.text}</view>
-    </view>
-  );
-}
-
-function Fields({ entry, conditional }: { entry: Entry; conditional: boolean }) {
-  return (
-    <view class="items-center gap-2 pl-3 pr-2" style={{ height: PANEL }}>
-      <view class="grow w-0"><TextField label={t("keyboards-entry-keys")} value={() => entry.keys} onChange={() => {}} /></view>
-      <view class="grow w-0"><TextField label={t("keyboards-entry-text")} value={() => entry.text} onChange={() => {}} /></view>
-      {conditional && (
-        <view class="grow w-0">
-          <TextField label={t("keyboards-entry-after")} placeholder={t("keyboards-entry-after")} value={() => entry.after ?? ""} onChange={() => {}} />
-        </view>
-      )}
-      <IconButton icon="trash-2" label={t("keyboards-remove")} onClick={() => {}} />
-    </view>
-  );
-}
-
-function Entries({ entries, conditional }: { entries: Entry[]; conditional: boolean }) {
-  const [width, resize] = createSignal(0);
+export function MethodPage({ editor }: { editor: MethodEditor }) {
+  const { method, table, entries } = editor;
+  const [term, search] = createSignal("");
   const [open, show] = createSignal<number | null>(null);
-  const columns = () => Math.max(1, Math.floor((width() + GAP) / (NARROWEST + GAP)));
-  const size = () => (width() - GAP * (columns() - 1)) / columns();
-  const at = (index: number) => ({
-    left: Math.round((index % columns()) * (size() + GAP)),
-    top: Math.floor(index / columns()) * (TILE + GAP),
+  const found = createMemo(() => {
+    const wanted = term().trim().toLowerCase();
+    if (!wanted) return entries();
+    return entries().filter(({ keys, text }) => keys.toLowerCase().includes(wanted) || text.toLowerCase().includes(wanted));
   });
-  return (
-    <view
-      class="grow shrink-0"
-      style={() => ({ minHeight: Math.ceil(entries.length / columns()) * (TILE + GAP) - GAP })}
-      onLayout={resize}
-      onClick={() => show(null)}
-      focusable={false}
-    >
-      {() =>
-        width() > 0 &&
-        entries.map((entry, index) => (
-          <view class="absolute" style={() => ({ x: at(index).left, y: at(index).top, width: Math.round(size()), height: TILE })}>
-            <Tile entry={entry} open={() => open() === index} onClick={() => show(open() === index ? null : index)} />
-          </view>
-        ))
-      }
-      {() => {
-        const index = open();
-        if (index === null) return null;
-        const { left, top } = at(index);
-        const piece = { left, width: Math.round(size()) };
-        return (
-          <view class="absolute flex-col" style={{ inset: [top + TILE + attachedGap, 0, null, 0] }}>
-            <Attached piece={() => piece} controls={() => beside(piece, conditional ? 460 : 360, width())}>
-              <Fields entry={entries[index]!} conditional={conditional} />
-            </Attached>
-          </view>
-        );
-      }}
-    </view>
-  );
-}
+  const filled = createMemo(() => found().length > 0);
+  const some = createMemo(() => entries().length > 0);
+  const searchable = createMemo(() => entries().length >= SEARCHED);
 
-export function MethodPage() {
-  const [table, show] = createSignal<Table>("rules");
+  function turnTo(uid: number | null) {
+    const left = untrack(entries).find((entry) => entry.uid === untrack(open));
+    show(uid);
+    if (left && left.uid !== uid) editor.close(left);
+  }
+  function add() {
+    search("");
+    turnTo(null);
+    show(editor.add());
+  }
+  /** Goes on with another entry after the last one, so that many can be written in a row. */
+  function done({ uid, keys, text }: Entry) {
+    if (keys && text && uid === entries().at(-1)?.uid) add();
+    else turnTo(null);
+  }
+
+  const fields = (entry: () => Entry) => {
+    const { uid, keys } = untrack(entry);
+    const field = (part: keyof Rule, label: string, first = false) => (
+      <view class="grow w-0 flex-col">
+        <TextField
+          autoFocus={first}
+          label={label}
+          value={() => entry()[part] ?? ""}
+          onChange={(text) => editor.update(uid, part, text)}
+          onSubmit={() => done(entry())}
+          onCancel={() => turnTo(null)}
+        />
+      </view>
+    );
+    return (
+      <>
+        {field("keys", t("keyboards-entry-keys"), !keys)}
+        {field("text", t("keyboards-entry-text"), !!keys)}
+        {table() === "rules" && field("after", t("keyboards-entry-after"))}
+        <IconButton
+          icon="trash-2"
+          label={t("keyboards-remove")}
+          onClick={() => {
+            show(null);
+            editor.remove(uid);
+          }}
+        />
+      </>
+    );
+  };
+
   return (
-    <view class="grow flex-col gap-4">
-      <view class="items-center gap-2">
+    <view class="grow min-h-0 flex-col gap-4 px-5 pt-1.5 pb-5">
+      <view class="items-center gap-2 shrink-0">
         <Segmented<Table>
           label={t("keyboards-tabs")}
           current={table}
-          choose={show}
-          options={[
-            ["rules", t("keyboards-method-tab-rules")],
-            ["words", t("keyboards-method-tab-words")],
-            ["sequences", t("keyboards-method-tab-sequences")],
-          ]}
+          choose={(next) => {
+            turnTo(null);
+            search("");
+            editor.show(next);
+          }}
+          options={(["rules", "words", "sequences"] as const).map(
+            (each) => [each, t("keyboards-method-tab-" + each)] as const,
+          )}
         />
         <view class="grow" />
         {() =>
           table() === "sequences" && (
             <>
               <view class="text-body text-muted">{t("keyboards-sequences-after")}</view>
-              <Select label={t("keyboards-method-sequence-key")} current={() => "Multi_key"} options={[["Multi_key", "Compose"], ["grave", "`"]]} choose={() => {}} />
+              <Select<string>
+                label={t("keyboards-method-sequence-key")}
+                current={() => method().compose}
+                options={SEQUENCE_KEYS.map(([key, name]) => [key, name()] as const)}
+                choose={(key) => editor.setDetail("compose", key)}
+              />
             </>
           )
         }
-        <ToolbarButton icon="plus" label={t("keyboards-method-rules-add")} onClick={() => {}} />
-      </view>
-      {() => <Entries entries={method()[table()]} conditional={table() === "rules"} />}
-      <view class="shrink-0" style={{ height: 96 }}>
         {() =>
-          table() === "words" ? (
-            <Try label={t("keyboards-try-method-placeholder")} text="Agim, " typing="mir" choices={["Mirëmëngjes", "Mirupafshim"]} />
-          ) : (
-            <Try label={t("keyboards-try-method-placeholder")} />
+          searchable() && (
+            <view class="flex-col" style={{ width: 170 }}>
+              <SearchField label={t("keyboards-search")} value={term} onChange={search} />
+            </view>
           )
         }
+        {() => some() && <ToolbarButton icon="plus" label={t(`keyboards-method-${table()}-add`)} onClick={add} />}
       </view>
+      {() => {
+        const shown = table();
+        if (filled())
+          return (
+            <EntryGrid
+              label={t(`keyboards-method-tab-${shown}`)}
+              items={found}
+              by={({ uid }) => uid}
+              from={({ keys }) => keys}
+              to={({ text }) => text}
+              problem={({ uid }) => (editor.repeated().has(uid) ? t("keyboards-entry-repeated") : undefined)}
+              open={open}
+              show={turnTo}
+              fields={fields}
+              fieldsWidth={shown === "rules" ? 460 : 360}
+            />
+          );
+        return term().trim() ? (
+          <Empty icon="search" title={t("keyboards-no-matches")} />
+        ) : (
+          <Empty
+            icon="whole-word"
+            title={t(`keyboards-method-${shown}-empty`)}
+            action={<Button label={t(`keyboards-method-${shown}-add`)} onClick={add} />}
+          />
+        );
+      }}
+      <TryMethod editor={editor} />
     </view>
   );
 }

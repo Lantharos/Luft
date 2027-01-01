@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Plain windows",
+  "version": "1.0",
+  "description": "Opens what a sign-in page opens in a window of its own without tabs.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["windows.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

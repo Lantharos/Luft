@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Network Sign-In
+GenericName=Wi-Fi Sign-In
+Exec=signin
+Icon=com.lantharos.signin
+Keywords=captive portal;hotspot;hotel;airport;wifi;wi-fi;login;sign in;
+Categories=Network;
+NoDisplay=true
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.signin

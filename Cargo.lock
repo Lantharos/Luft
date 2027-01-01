@@ -11470,13 +11470,9 @@ dependencies = [
 name = "signin"
 version = "0.1.0"
 dependencies = [
- "futures-util",
- "luft-app",
- "sabine",
- "sabine-service",
- "serde",
- "specta",
- "url",
+ "luft-dbus",
+ "luft-sandbox",
+ "tokio",
  "zbus 6.9.0",
 ]
 

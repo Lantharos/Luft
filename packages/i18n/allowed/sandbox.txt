@@ -9,6 +9,7 @@ apps/system/schelf/sandbox/src/launch/proxy.rs	The session bus isn't at a path t
 apps/system/schelf/sandbox/src/launch/proxy.rs	The app's view of the session bus couldn't be set up.
 apps/system/schelf/sandbox/src/files.rs	The document portal isn't running.
 apps/system/schelf/sandbox/src/launch/mod.rs	The sandbox couldn't be set up.
+apps/system/schelf/sandbox/src/launch/mod.rs	It's already open.
 apps/system/schelf/sandbox/src/portal/mod.rs	The sandbox is still starting.
 apps/system/schelf/sandbox/src/portal/mod.rs	No such process
 apps/system/schelf/sandbox/src/portal/spawn.rs	Unsupported flags enabled: {:#x}

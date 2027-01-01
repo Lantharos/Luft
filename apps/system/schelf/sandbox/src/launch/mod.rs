@@ -12,6 +12,8 @@ mod unsandboxed;
 mod wait;
 mod wanted;
 
+use std::fs;
+use std::io::ErrorKind;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
@@ -94,7 +96,8 @@ fn start(id: &str, arguments: Vec<String>) -> Result<i32, String> {
             Ok(0)
         }
         Lock::Ours(lock) => {
-            let outcome = sandbox(&app, &grants, &folder, arguments);
+            let offers = Offers::new(app.asking());
+            let outcome = sandbox(&app, &grants, &folder, arguments, Some(offers));
             folder.clean();
             drop(lock);
             let Ended {
@@ -110,6 +113,37 @@ fn start(id: &str, arguments: Vec<String>) -> Result<i32, String> {
             Ok(code)
         }
     }
+}
+
+/// Runs an AppImage that isn't installed in a sandbox that reaches only the
+/// network, keeps nothing once it closes and never offers it more.
+pub fn visit(app: &App, arguments: Vec<String>) -> Result<i32, String> {
+    let folder = Folder::of(&app.id)?;
+    let Lock::Ours(lock) = folder.lock()? else {
+        return Err("It's already open.".into());
+    };
+    let grants = Grants {
+        network: true,
+        ..Grants::default()
+    };
+    forget(app, &folder)?;
+    let outcome = sandbox(app, &grants, &folder, arguments, None);
+    folder.clean();
+    forget(app, &folder)?;
+    drop(lock);
+    outcome.map(|ended| ended.code)
+}
+
+/// Deletes the app's data and its temporary files.
+fn forget(app: &App, folder: &Folder) -> Result<(), String> {
+    let data = profile::data_folder(&profile::home()?, &app.id)?;
+    for path in [data, folder.temporary()] {
+        match fs::remove_dir_all(path) {
+            Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.to_string()),
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Whether a copy of the AppImage is running, in its sandbox or not.
@@ -128,9 +162,12 @@ pub fn quit(id: &str) -> Result<bool, String> {
         Some(pid) => {
             unsafe { libc::kill(pid, libc::SIGTERM) };
         }
-        None => Request::Quit
-            .send(folder.connect()?)
-            .map_err(|error| error.to_string())?,
+        None => {
+            folder.wait_for_server(None)?;
+            Request::Quit
+                .send(folder.connect()?)
+                .map_err(|error| error.to_string())?;
+        }
     }
     folder.wait_until_closed()?;
     Ok(true)
@@ -159,6 +196,7 @@ fn sandbox(
     grants: &Grants,
     folder: &Folder,
     arguments: Vec<String>,
+    mut offers: Option<Offers>,
 ) -> Result<Ended, String> {
     folder.prepare()?;
     let talk = proxy::TALK
@@ -228,18 +266,22 @@ fn sandbox(
         streams: &streams,
         stand_ins: &stand_ins,
     };
-    let mut offers = Offers::new(app.asking());
+    let mut offer = |reason| {
+        if let Some(offers) = &mut offers {
+            offers.make(reason);
+        }
+    };
     let mut display_wanted = false;
     let status = 'running: loop {
         for event in wait::next(&mut child, watched)? {
             match event {
                 Event::Exited(status) => break 'running status,
                 Event::DisplayWanted => display_wanted = true,
-                Event::DeviceOpened => offers.make(Reason::Device),
+                Event::DeviceOpened => offer(Reason::Device),
                 Event::CameraOpened | Event::StreamOpened(Kind::Video) => {
-                    offers.make(Reason::Camera);
+                    offer(Reason::Camera);
                 }
-                Event::StreamOpened(Kind::Sound) => offers.make(Reason::Microphone),
+                Event::StreamOpened(Kind::Sound) => offer(Reason::Microphone),
                 Event::DriveWanted(drive) => wanted.ask(drive),
             }
         }

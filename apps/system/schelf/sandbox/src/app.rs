@@ -57,6 +57,7 @@ impl Device {
 }
 
 /// What you gave the app beyond the sandbox every AppImage gets.
+#[derive(Default)]
 pub struct Grants {
     pub full_access: bool,
     pub folders: Vec<PathBuf>,

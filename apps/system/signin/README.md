@@ -1,23 +1,13 @@
 # Network Sign-In
 
-Network Sign-In opens the page a Wi-Fi network shows before it lets you online, as in hotels, airports and trains. Kestrel opens it from a notification when NetworkManager finds such a network, every sign-in starts from an empty profile, and it closes by itself once the connection is up.
+Network Sign-In opens the page a Wi-Fi network shows before it lets you online, as in hotels, airports and trains. Roof starts it from a notification when NetworkManager finds such a network.
+
+It has no interface of its own. The page opens in a window of the Helium in Luft's image, in [Schelf's sandbox](../schelf/sandbox) with nothing but the network, and `data/windows` keeps the page's other windows free of tabs. The window closes once NetworkManager says you're online, and everything the page stored is deleted.
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
-
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-bun run desktop:bundle   # release bundle
-sabine install --bundle .
+cargo run -p signin
 ```
 
-Installing registers the `luft-signin:` link scheme. It isn't listed with the other apps.
-
-```
-luft-signin:?network=Harbor%20Hotel&url=http%3A%2F%2Fluft.computer%2Fconnectivity
-```
-
-`network` is the name shown in the window and `url` the page to open, which has to be the web address NetworkManager checks the connection with. Links to any other page are ignored, so only Kestrel's sign-in notification opens a page here.
+It only opens while NetworkManager's `Connectivity` isn't full, so try it on a network that asks you to sign in.

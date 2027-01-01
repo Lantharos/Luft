@@ -7,17 +7,10 @@ license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
-[lib]
-name = "signin_lib"
-
 [dependencies]
-futures-util.workspace = true
-luft-app = { workspace = true, features = ["sabine"] }
-sabine.workspace = true
-sabine-service.workspace = true
-serde.workspace = true
-specta.workspace = true
-url.workspace = true
+luft-dbus.workspace = true
+luft-sandbox.workspace = true
+tokio = { workspace = true, features = ["time"] }
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 
 [lints]

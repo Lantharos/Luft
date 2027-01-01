@@ -93,7 +93,6 @@ mod tests {
             "javascript:alert(1)",
             "smb://server/share",
             "ghelp:gnome-terminal",
-            "luft-signin:?url=http://example.com",
             " https://example.com",
             "https:",
             "/home/mara/notes.md",

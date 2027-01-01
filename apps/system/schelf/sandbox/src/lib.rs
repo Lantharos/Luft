@@ -24,6 +24,9 @@ static L10N: Localizer = localizer!("locales", ["sandbox"]);
 
 use luft_software::apps::flatpak;
 
+pub use app::App;
+pub use launch::visit;
+
 /// Whether the AppImage or Flatpak app is open now.
 pub fn running(id: &str) -> Result<bool, String> {
     if flatpak::is_installed(id) {
@@ -47,9 +50,22 @@ const SERVE: &str = "--sandbox-serve";
 const CONFINE: &str = "--sandbox-confine";
 const WATCH_DRIVES: &str = "--watch-drives";
 
-/// Runs the app or the sandbox's own server when that's what the command
-/// line asks for, and returns the exit status.
+/// Runs the app or a part of the sandbox when that's what the command line
+/// asks for, and returns the exit status.
 pub fn run(arguments: &[String]) -> Option<i32> {
+    if let Some(code) = inside(arguments) {
+        return Some(code);
+    }
+    match arguments.split_first()? {
+        (flag, [id, rest @ ..]) if flag == SANDBOX => Some(launch::run(id, rest.to_vec())),
+        (flag, []) if flag == WATCH_DRIVES => Some(drives::watch()),
+        _ => None,
+    }
+}
+
+/// Runs what the sandbox itself starts from the program that set it up, and
+/// returns the exit status.
+pub fn inside(arguments: &[String]) -> Option<i32> {
     let called = std::env::args().next()?;
     match std::path::Path::new(&called).file_name()?.to_str()? {
         scope::SYSTEMD_RUN => return Some(scope::run_here(arguments)),
@@ -58,10 +74,8 @@ pub fn run(arguments: &[String]) -> Option<i32> {
         _ => {}
     }
     match arguments.split_first()? {
-        (flag, [id, rest @ ..]) if flag == SANDBOX => Some(launch::run(id, rest.to_vec())),
         (flag, rest) if flag == SERVE => Some(inside::serve(rest.to_vec())),
         (flag, command) if flag == CONFINE => Some(confine::exec(command)),
-        (flag, []) if flag == WATCH_DRIVES => Some(drives::watch()),
         _ => None,
     }
 }

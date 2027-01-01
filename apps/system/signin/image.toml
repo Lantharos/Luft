@@ -1,1 +1,12 @@
-part = "app-signin"
+part = "native"
+
+[programs]
+"/usr/lib/luft/apps/com.lantharos.signin/signin" = "signin"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.signin.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.signin.svg"]
+"/usr/share/luft/chromium/signin/" = ["data/windows/manifest.json", "data/windows/windows.js"]
+
+[links]
+"/usr/bin/signin" = "../lib/luft/apps/com.lantharos.signin/signin"

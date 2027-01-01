@@ -10,6 +10,7 @@ Luft shows itself to other devices only on networks someone called home, and let
 ## What the computer says
 
 - NetworkManager checks for a working connection, or a sign-in page, by fetching `http://luft.computer/connectivity` every five minutes. The address answers `online` to everyone and sets no cookie.
+- A network's sign-in page opens in the image's copy of Helium, in the same [sandbox](/build/sandbox/app-sandbox/) as AppImages but with only the network, and not your folders, devices or passwords. It starts from an empty profile, closes once you're online, and the profile is deleted then.
 - Wi-Fi scans use a random hardware address, and each network sees an address of its own, the same every time, so the computer can't be followed from one network to the next by it. IPv6 connections use temporary addresses.
 - Luft doesn't answer LLMNR, where anyone on the network could answer a lookup and pose as another computer to catch sign-ins. Names still resolve through mDNS, `name.local`, which Avahi answers.
 - Weather for extensions and Start's currency rates come from Luft's own site, `luft.computer/api/weather` and `luft.computer/api/rates`, which pass the question on, so the weather service never sees the computer. Weather requests carry only the position rounded to a tenth of a degree, about ten kilometres, and the site shares one answer between everyone in the same square. Rates take no parameters. Turning off **Weather and currency rates** under Privacy stops both.

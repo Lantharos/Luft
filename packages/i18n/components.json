@@ -27,7 +27,6 @@
 	{"name": "schelf-desktop", "bundle": "schelf-desktop", "mask": "apps/system/schelf/desktop/locales/*/desktop.ftl", "sources": ["apps/system/schelf/desktop/src"]},
 	{"name": "schelf-core", "bundle": "schelf-core", "mask": "apps/system/schelf/core/locales/*/core.ftl", "sources": ["apps/system/schelf/core/src"]},
 	{"name": "schelf-cli", "bundle": "schelf-cli", "mask": "apps/system/schelf/cli/locales/*/cli.ftl", "sources": ["apps/system/schelf/cli/src"]},
-	{"name": "signin", "bundle": "signin", "mask": "apps/system/signin/locales/*/signin.ftl", "sources": ["apps/system/signin/src"]},
 	{"name": "sandbox", "bundle": "sandbox", "mask": "apps/system/schelf/sandbox/locales/*/sandbox.ftl", "sources": ["apps/system/schelf/sandbox/src"]},
 	{"name": "trust", "bundle": "trust", "mask": "packages/system/trust/locales/*/trust.ftl", "sources": ["packages/system/trust/src"]},
 	{"name": "setup", "bundle": "setup", "mask": "apps/system/setup/locales/*/setup.ftl", "sources": ["apps/system/setup/src"]},

@@ -1,6 +1,12 @@
 # Upstream pull requests
 
-For [NVIDIA/open-gpu-kernel-modules](https://github.com/NVIDIA/open-gpu-kernel-modules). `keep-mapped-memory-listed.patch` is the commit of [#1542](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1542) as it is, against 620.70.06. It applies to 620.85.02 and 621.73.07 too.
+For [NVIDIA/open-gpu-kernel-modules](https://github.com/NVIDIA/open-gpu-kernel-modules). `keep-mapped-memory-listed.patch` is the commit of [#1542](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1542) as it is, against 620.70.06. It applies to 620.85.02 and 621.73.07 too. `allow-scattered-atomic-state.patch` is the commit of [#1525](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1525) as it is, and applies to both as well.
+
+## Allow a vmalloc fallback for the atomic state
+
+nv_drm_atomic_state_alloc() allocates the whole atomic state with kzalloc(), for every atomic commit. The state embeds NvKmsKapiRequestedModeSetConfig, which makes it larger than 16 KiB, so the allocation is order 3. With GFP_KERNEL such an allocation isn't allowed to fail quietly: when memory is fragmented and compaction finds no block, the kernel invokes the OOM killer, with gigabytes still available. [#1516](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1516) has reports from several compositors.
+
+The patch uses kvzalloc() and kvfree(). The state is only read by the CPU, so it doesn't have to be physically contiguous.
 
 ## Keep the VirtualMemory in DevMemoryTable when a DMA mapping insert fails
 

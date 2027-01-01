@@ -26,7 +26,7 @@ try_patch() {
 apply() {
   local file="$1" name="${1##*/}"
   if try_patch --input="$file"; then
-    patch --directory="$top" --strip=1 --fuzz=0 --force --input="$file"
+    patch --directory="$top" --strip=1 --fuzz=0 --force --no-backup-if-mismatch --input="$file"
   elif try_patch --reverse --input="$file"; then
     fail "NVIDIA's driver $driver already has the change in $name, so the patch can go. os/image/patches/nvidia/README.md says how."
   else
@@ -35,13 +35,14 @@ apply() {
 }
 
 fetch
+mkdir -p "$out/published" "$out/patched"
+cp -r "$top/kernel-open" "$out/published/"
 for file in "$patches"/*.patch; do
   apply "$file"
 done
-mkdir -p "$out"
-cp -r "$top/kernel-open" "$out/"
+cp -r "$top/kernel-open" "$out/patched/"
 make -C "$top" -j"$(nproc)" NV_BUILD_USER=build NV_BUILD_HOST=luft.computer "${cores[@]}"
 for core in "${cores[@]}"; do
-  cp -L "$top/$core" "$out/$core"
+  cp -L "$top/$core" "$out/patched/$core"
 done
 rm -rf "$top"

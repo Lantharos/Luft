@@ -22,7 +22,7 @@ Luft comes as two images that are otherwise the same:
 | Standard | Intel and AMD graphics, and NVIDIA cards on the open-source driver |
 | NVIDIA | Computers with NVIDIA graphics, hybrid laptops included, with NVIDIA's own driver |
 
-NVIDIA's driver is built for each image's kernel and signed with Luft's key, so it works with Secure Boot on and needs nothing extra. Its kernel modules are compiled from NVIDIA's open source, with fixes for a crash and for scrambled fullscreen apps that NVIDIA hasn't released yet. Both images play every common video format and decode H.264, HEVC and AV1 in hardware.
+NVIDIA's driver is built for each image's kernel and signed with Luft's key, so it works with Secure Boot on and needs nothing extra. Its kernel modules are compiled from NVIDIA's open source, with fixes NVIDIA hasn't released yet: for a crash, for scrambled fullscreen apps, and for apps closing while there's still memory free. Both images play every common video format and decode H.264, HEVC and AV1 in hardware.
 
 ## Which one you get
 

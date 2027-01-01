@@ -33,15 +33,14 @@ built_modules() {
 }
 
 use_core() {
-  local driver="$1" core="$2/kernel-open" archive source binary
+  local driver="$1" core="$2" archive source
   archive="/usr/share/nvidia-kmod-$driver/nvidia-kmod-$driver-$(uname -m).tar.xz"
   source="$(mktemp -d /var/tmp/nvidia-kmod.XXXXXX)"
   tar -xf "$archive" -C "$source"
-  diff -rq --exclude='*.o_binary' --exclude=.gitignore "$core" "$source/kernel-open" ||
-    fail "The kernel-open folder of NVIDIA's source for driver $driver isn't the one in RPM Fusion's package. If a patch in os/image/patches/nvidia changes it, move that change to src. Otherwise compare the files listed above in both, and don't ship this driver until it's clear which copy changed."
-  while read -r binary; do
-    cp "$core/$binary" "$source/kernel-open/$binary"
-  done < <(find "$source/kernel-open" -name '*.o_binary' -printf '%P\n')
+  diff -rq --exclude='*.o_binary' --exclude=.gitignore "$core/published/kernel-open" "$source/kernel-open" ||
+    fail "The kernel-open folder of NVIDIA's source for driver $driver isn't the one in RPM Fusion's package. Compare the files listed above in both, and don't ship this driver until it's clear which copy changed."
+  rm -rf "$source/kernel-open"
+  cp -r "$core/patched/kernel-open" "$source/"
   tar -C "$source" --use-compress-program='xz -0 -T0' -cf "$archive" .
   rm -rf "$source"
 }

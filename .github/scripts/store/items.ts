@@ -2,14 +2,18 @@ import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 export type Kind = 'app' | 'extension' | 'tool';
-export type Item = { name: string; folder: string; kind: Kind; id: string; index: string; manifest: string; floor: string; platforms: string };
+/** What an app is built with, and so how it's packed. */
+export type Toolkit = 'adler' | 'sabine';
+export type Item = { name: string; folder: string; kind: Kind; id: string; index: string; manifest: string; floor: string; platforms: string; toolkit?: Toolkit };
 
 /** Luft runs only on 64-bit Intel and AMD, and its apps and extensions build for that alone. Tools name their own platforms. */
 export const LUFT_PLATFORM = 'linux-x86_64';
 const PLATFORM_RUNNERS: Record<string, string> = { [LUFT_PLATFORM]: 'ubuntu-26.04', 'linux-aarch64': 'ubuntu-26.04-arm' };
 const PLATFORMS: Record<string, string> = { 'com.lantharos.meet': 'windows-x86_64 linux-x86_64' };
 
-type SchelfToml = { id?: string; project?: string; kind?: Kind; tool?: string; platforms?: string[] };
+const TOOLKITS: Record<string, Toolkit> = { appimage: 'adler', sabine: 'sabine' };
+
+type SchelfToml = { id?: string; format?: string; project?: string; kind?: Kind; tool?: string; platforms?: string[] };
 type Versioned = { version?: string; app?: { version?: string }; package?: { version?: string } };
 
 export const platformRunner = (platform: string) => PLATFORM_RUNNERS[platform];
@@ -37,7 +41,7 @@ function item(folder: string): Item {
   const kind = schelf.kind ?? 'app';
   const manifest = join(folder, kind === 'app' ? 'App.toml' : 'extension.toml');
   const platforms = PLATFORMS[id] ?? LUFT_PLATFORM;
-  return { name: basename(folder), folder, kind, id, index: `apps/${id}`, manifest, floor: versionIn(manifest), platforms };
+  return { name: basename(folder), folder, kind, id, index: `apps/${id}`, manifest, floor: versionIn(manifest), platforms, toolkit: TOOLKITS[schelf.format!] };
 }
 
 export function storeItems() {

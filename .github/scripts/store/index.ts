@@ -1,5 +1,5 @@
 import { runsOn, sabineOf } from '../../../os/image/parts/store/sabine';
-import { type Item, platformRunner, sabineTag, storeItems } from './items';
+import { type Item, platformRunner, sabineTag, storeItems, type Toolkit } from './items';
 import { isOut, listed, promote, type Release, releases, settling, taken } from './schelf';
 import { changesBetween, head, sourceKey } from './sources';
 import { compareVersions, newest, nextVersion } from './versions';
@@ -37,12 +37,13 @@ async function planItem(item: Item, commit: string): Promise<Planned | undefined
 async function plan() {
   const commit = head();
   const planned = (await Promise.all(storeItems().map((item) => planItem(item, commit)))).filter((item) => item !== undefined);
-  const pick = (kind: Item['kind'], keys: (keyof Planned)[]) =>
-    JSON.stringify(planned.filter((item) => item.kind === kind).map((item) => Object.fromEntries(keys.map((key) => [key, item[key]]))));
+  const apps = (toolkit: Toolkit) =>
+    JSON.stringify(planned.filter((item) => item.toolkit === toolkit).map(({ name, folder, platforms, version }) => ({ name, folder, platforms, version })));
   for (const item of planned) console.error(`${item.id} ${item.version}`);
   print({
     sabine: sabineTag(),
-    apps: pick('app', ['name', 'folder', 'platforms', 'version']),
+    'sabine-apps': apps('sabine'),
+    'adler-apps': apps('adler'),
     tools: JSON.stringify(planned.filter((item) => item.kind === 'tool').flatMap(({ name, folder, version, platforms }) => platforms.split(' ').map((platform) => ({ name, folder, version, platform, runner: platformRunner(platform) })))),
     extensions: JSON.stringify(planned.filter((item) => item.kind === 'extension').flatMap(({ name, folder, version, platforms }) => platforms.split(' ').map((platform) => ({ name, folder, version, runner: platformRunner(platform) })))),
     publish: JSON.stringify(planned.map(({ name, id, index, kind, folder, version, notes }) => ({ name, id, index, kind, folder, version, notes }))),

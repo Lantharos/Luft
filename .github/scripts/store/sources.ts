@@ -5,6 +5,7 @@ import { $ } from 'bun';
 import { reachedLock } from '../../../os/image/parts/components/lockfile';
 import { folderSources, listedTree, type Tree, within } from '../../../os/image/parts/components/sources';
 import { prunedWorkspace } from '../../../os/image/parts/stages/workspace';
+import { adlerShared, adlerSources, isAdlerApp } from './adler';
 
 type Snapshot = { objects: Map<string, string>; tree: Tree };
 
@@ -28,7 +29,12 @@ function snapshot(commit: string) {
 }
 
 function workspaceFiles({ tree }: Snapshot, sources: string[]): Record<string, string> {
-  const files: Record<string, string> = sources.includes('bun.lock') ? { 'bun.lock': reachedLock(tree.read('bun.lock'), sources) } : {};
+  const files: Record<string, string> = {};
+  if (sources.includes('bun.lock')) {
+    const { workspaces, ...manifest } = JSON.parse(tree.read('package.json'));
+    files['package.json'] = JSON.stringify(manifest);
+    files['bun.lock'] = reachedLock(tree.read('bun.lock'), sources);
+  }
   if (!sources.includes('Cargo.toml')) return files;
   const copied = (path: string) => tree.has(path) && sources.some((source) => within(path, source));
   const member = (dir: string) => (copied(`${dir}/Cargo.toml`) ? tree.read(`${dir}/Cargo.toml`) : undefined);
@@ -36,8 +42,9 @@ function workspaceFiles({ tree }: Snapshot, sources: string[]): Record<string, s
   return { ...files, 'Cargo.toml': workspace.manifest, 'Cargo.lock': workspace.lock };
 }
 
-/** What's beside a store folder is shared by all of them, and only its dependencies end up in what they build. */
+/** What's beside a store folder is shared by all of them, and only what the folder itself needs ends up in what it builds. */
 function besideFiles({ tree }: Snapshot, folder: string): Record<string, string> {
+  if (isAdlerApp(tree, folder)) return adlerShared(tree, folder);
   const path = `${dirname(folder)}/package.json`;
   return tree.has(path) ? { [path]: JSON.stringify(JSON.parse(tree.read(path)).dependencies) } : {};
 }
@@ -45,7 +52,7 @@ function besideFiles({ tree }: Snapshot, folder: string): Record<string, string>
 export function sourceKey(commit: string, folder: string) {
   const taken = snapshot(commit);
   if (!taken.tree.has(folder)) return undefined;
-  const sources = folderSources(taken.tree, folder);
+  const sources = isAdlerApp(taken.tree, folder) ? adlerSources(taken.tree, folder) : folderSources(taken.tree, folder);
   const read = { ...workspaceFiles(taken, sources), ...besideFiles(taken, folder) };
   const hash = new Bun.CryptoHasher('sha256');
   for (const path of sources) hash.update(`${path} ${read[path] ?? taken.objects.get(path)}\n`);

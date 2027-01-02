@@ -31,7 +31,7 @@ jobs:
       web: ${{ steps.affected.outputs.web }}
       desktop: ${{ steps.affected.outputs.desktop }}
       stack: ${{ steps.affected.outputs.stack }}
-      native: ${{ steps.affected.outputs.native }}
+      adler: ${{ steps.affected.outputs.adler }}
       units: ${{ steps.affected.outputs.units }}
       dbus: ${{ steps.affected.outputs.dbus }}
       permissions: ${{ steps.affected.outputs.permissions }}
@@ -203,10 +203,14 @@ jobs:
           (($(du -sm target/desktop-stack | cut -f1) < 1536)) || rm -rf target/desktop-stack
         shell: bash
 
-  native:
-    name: Apps on Adler
+  adler:
+    name: Apps on Adler (${{ matrix.workspace }})
     needs: changes
-    if: needs.changes.outputs.native == 'true'
+    if: needs.changes.outputs.adler != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: ${{ fromJSON(needs.changes.outputs.adler) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     container:
@@ -221,16 +225,19 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: apps/native
-          shared-key: native
+          workspaces: apps/${{ matrix.workspace }}
+          shared-key: adler-${{ matrix.workspace }}
           cache-bin: false
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.workspace == 'native'
         with:
           path: packages/ghostty/out
           key: ghostty-${{ hashFiles('packages/ghostty/build.sh') }}
 
-      - run: .github/scripts/native.sh
+      - env:
+          WORKSPACE: ${{ matrix.workspace }}
+        run: .github/scripts/adler.sh "$WORKSPACE"
 
   units:
     name: Service sandboxing
@@ -302,7 +309,7 @@ jobs:
 
   checks:
     name: Checks
-    needs: [changes, rust, uefi, windows, web, desktop, stack, native, units, dbus, static]
+    needs: [changes, rust, uefi, windows, web, desktop, stack, adler, units, dbus, static]
     if: always()
     runs-on: ubuntu-slim
     steps:

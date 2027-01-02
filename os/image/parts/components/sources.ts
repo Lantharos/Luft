@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { basename, dirname, join, normalize } from 'node:path';
 
 import { MANIFEST, manifestDirs, nestedComponent, parseManifest } from './manifest';
 
@@ -54,8 +54,12 @@ function cargoWorkspace(tree: Tree) {
 
 export function workspacePackages(tree: Tree) {
   const { workspaces } = JSON.parse(tree.read('package.json')) as { workspaces: string[] };
-  const globs = workspaces.map((pattern) => new Bun.Glob(`${pattern}/package.json`));
-  const manifests = tree.files.filter((file) => globs.some((glob) => glob.match(file)));
+  const matches = (patterns: string[]) => (file: string) => patterns.some((pattern) => new Bun.Glob(`${pattern}/package.json`).match(file));
+  const left = workspaces.filter((pattern) => pattern.startsWith('!')).map((pattern) => pattern.slice(1));
+  const manifests = tree.files
+    .filter((file) => basename(file) === 'package.json')
+    .filter(matches(workspaces.filter((pattern) => !pattern.startsWith('!'))))
+    .filter((file) => !matches(left)(file));
   return new Map(manifests.map((file) => [(JSON.parse(tree.read(file)) as { name: string }).name, dirname(file)]));
 }
 
@@ -146,10 +150,12 @@ export function partSources(tree: Tree, part: string) {
   return partReach(tree, part).sources;
 }
 
+/** What's in `folder` and what it depends on, with the files beside it unless they belong to a workspace of their own. */
 export function folderSources(tree: Tree, folder: string) {
   const parent = dirname(folder);
+  const ownWorkspace = tree.has(`${parent}/Cargo.toml`);
   const isFolder = (path: string) => tree.files.some((file) => file.startsWith(`${path}/`));
-  const beside = tree.files.filter((file) => dirname(file) === parent && !isFolder(file));
+  const beside = ownWorkspace ? [] : tree.files.filter((file) => dirname(file) === parent && !isFolder(file));
   const reached = reach(tree, folder, [folder]);
   return built(tree, fewest([...reached.crates, ...reached.packages, ...reached.roots, ...beside]));
 }

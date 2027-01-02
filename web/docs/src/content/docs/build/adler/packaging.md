@@ -21,7 +21,7 @@ Packages go to `target/release/bundle`, or to the folder `--out` names. `--json`
 
 The first time, `adler bundle` fetches the tool that makes AppImages and the language data, and keeps them for later.
 
-The to-do list that `adler new` makes is a 24 MB AppImage. Most of it is V8, which runs the interface.
+The to-do list that `adler new` makes is a 25 MB AppImage. Most of it is V8, which runs the interface.
 
 ## Describe the app
 

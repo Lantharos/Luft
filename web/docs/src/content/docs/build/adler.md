@@ -16,6 +16,8 @@ cd notes
 adler dev
 ```
 
+File dialogs, notifications, saved settings, a tray icon and global shortcuts are on [Use the desktop](/build/adler/desktop/).
+
 Interfaces import from `@lantharos/adler`. They're bundled and compiled for V8 while the app is built, so none of that is left to do when it starts.
 
 ## Nodes and styles
@@ -164,7 +166,7 @@ For a restorable window, set `Role::Toplevel`’s `tag` to `Some(key)` with a un
 
 For a launch forwarded to an existing window, return `Some(Activation::Token(token))` from `Feed::take_activation` once. Without a launch token, return `Some(Activation::Request)` to let the compositor decide whether to focus the window based on its last input.
 
-When the compositor supports xdg-foreign, `Window::portal_parent()` returns the identifier to give a desktop portal. Adler passes it to `Feed::portal_parent` before dispatching app commands.
+When the compositor supports xdg-foreign, `Window::portal_parent()` returns the identifier to give a desktop portal. Adler passes it to `Feed::portal_parent` whenever it changes, and it's empty while the window is hidden.
 
 For a modal window opened on behalf of another app, use `Role::Dialog` with the Wayland parent identifier from the portal. The compositor places the dialog over its parent and handles modality.
 

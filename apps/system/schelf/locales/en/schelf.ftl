@@ -3,7 +3,6 @@
 
 ## The heading at the top of each page
 
-title-back = Back
 title-discover = Discover
 title-installed = Installed
 title-updates = Updates
@@ -13,8 +12,6 @@ title-updated = New and updated
 # $query is what was searched for
 title-search = Results for “{ $query }”
 title-sources = Software sources
-# $project is the app being published and $version one of its releases
-title-release = { $project } { $version }
 
 ## Sidebar
 
@@ -76,11 +73,6 @@ operation-downloading = Downloading
 operation-transferred = { $done } of { $total }
 # Position of the operation in the current queue, alongside its percentage
 operation-position = ({ $index }/{ $total })
-# $count is how many more installs, updates or removals wait after this one
-operation-more-waiting = { $count ->
-    [one] { $count } more waiting
-   *[other] { $count } more waiting
-}
 
 ## Where an installed app came from
 
@@ -189,8 +181,6 @@ extension-access-file-actions = Menus in Rover
     .needs = add to the menu of files and folders in Rover
 extension-access-calendar = Calendars
     .needs = see your calendars and add one of its own
-# $hosts lists the websites it connects to
-extension-access-network = Connect to { $hosts }
 # $ports lists the network ports it listens on
 extension-access-listen = { $count ->
     [one] Take connections from devices on your network, on port { $ports }
@@ -225,14 +215,11 @@ verified-as = Verified as { $name }
 ## Removing an app
 
 remove-title = Remove { $name }?
-remove-extension = { $name } will be removed from your desktop.
 # $folder is the folder the app's file is kept in
 remove-appimage = Its file in { $folder } is deleted too.
 remove-app = Your files and settings stay.
 remove-folder = Its folder is deleted. Your files and settings stay.
 remove-system = { $name } is removed for everyone, with its settings.
-remove-flatpak = { $name } will be removed from this computer and loses the drives and folders you gave it. Your files and settings stay.
-remove-cancel = Cancel
 remove-confirm = Remove
 
 ## When an app didn't start
@@ -311,7 +298,6 @@ account-lost-several = You no longer have access to some apps
 # $channel is the name of the version, such as Beta; $name is the app
 account-lost = You no longer have { $name } { $channel }
 account-lost-description = You get the public versions from now on.
-account-close = Close
 account-not-now = Not now
 
 # Shown instead of installing when the person's organization doesn't allow it

@@ -67,7 +67,6 @@ app-channel-ended = { $ended } has ended, so this follows { $channel }
 app-channel-luft = Now { $channel }
 # $channel is a channel's name as the developer wrote it, such as beta
 app-channel-newest = The newest version is { $channel }.
-app-channel-keep-ended = You keep the version you have until a newer one is out on { $channel }.
 app-channel-keep-stable = You keep this version until a stable one is newer.
 
 ## An app's page: name and icon
@@ -86,13 +85,11 @@ app-notifications = Notifications
 app-notifications-allow = Allow notifications
 app-notifications-banners = Banners
 app-notifications-sound = Sound
-app-notifications-sound-description = Automatic stays quiet when the app plays its own sound
 app-notifications-sound-automatic = Automatic
 app-notifications-sound-luft = { -luft }’s sound
 app-notifications-sound-app = The app’s own
 app-notifications-sound-none = None
 app-notifications-dnd = During Do Not Disturb
-app-notifications-dnd-description = Urgent means alarms and calls
 app-notifications-dnd-never = Never
 app-notifications-dnd-urgent = Urgent only
 app-notifications-dnd-always = Always
@@ -160,26 +157,14 @@ app-replaced-open = Open { $name }
 ## Asking before installing from schelf.store
 
 # $name is the app's name
-app-consent-inside-title = Let { $name } run inside { -luft }?
-app-consent-inside-description = schelf.store approved { $name } to run inside { -luft } instead of in its sandbox. There it can:
-app-consent-inside-confirm = Run inside { -luft }
 app-consent-install-title = Install { $name }?
 app-consent-update-title = Update { $name }?
 # $replacement is the app that takes the place of $name
 app-consent-replace-title = Replace { $name } with { $replacement }?
-app-consent-update-description = This version of { $name } asks for more than before. It can use:
-app-consent-approved = schelf.store approved { $name } to run inside { -luft }. It can:
-app-consent-extension-sandboxed = { $name } runs in a sandbox. It can only:
-app-consent-sandboxed = { $name } runs in a sandbox. It can use:
 app-consent-install-full-title = Install { $name } with full access?
 app-consent-update-full-title = Update { $name } with full access?
 # $replacement is the app that takes the place of $name
 app-consent-replace-full-title = Replace { $name } with { $replacement }, with full access?
-# $reason is the developer's own explanation, in their words
-app-consent-full-declared = { $name } asks to run outside a sandbox: “{ $reason }” There it can do all of this without asking.
-app-consent-full-unsandboxed = { $name } doesn't run in a sandbox, so it can do all of this without asking.
-app-consent-full-declared-file = { $name } asks to run outside a sandbox: “{ $reason }” There it can do all of this without asking. You can take full access away on its page later.
-app-consent-full-unsandboxed-file = { $name } doesn't run in a sandbox, so it can do all of this without asking. You can take full access away on its page later.
 app-consent-install = Install
 app-consent-update = Update
 app-consent-replace = Replace
@@ -198,7 +183,6 @@ product-failed = Nothing to read about this app right now
 
 ## Installed
 
-installed-show = Show
 installed-apps = Apps
 installed-packages = Packages
 installed-extensions = Extensions
@@ -210,7 +194,6 @@ installed-kind-folder = From a folder
 installed-sources = Software sources
 installed-empty = No apps here yet.
 installed-extensions-failed = Your extensions can't be listed right now
-installed-empty-packages = Tools and packages you install from Fedora, your software sources and schelf.store show up here.
 # How many are shown, under the filter that's picked
 installed-count-apps = { $count ->
     [one] { $count } app

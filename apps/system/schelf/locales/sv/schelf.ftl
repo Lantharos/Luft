@@ -1,6 +1,5 @@
 -schelf = Schelf
 -luft = Luft
-title-back = Tillbaka
 title-discover = Upptäck
 title-installed = Installerade
 title-updates = Uppdateringar
@@ -9,7 +8,6 @@ title-popular = Populära
 title-updated = Nya och uppdaterade
 title-search = Resultat för ”{ $query }”
 title-sources = Programkällor
-title-release = { $project } { $version }
 sidebar-search = Sök efter appar
 sidebar-search-installed = Sök bland dina appar
 sidebar-discover = Upptäck
@@ -52,10 +50,6 @@ operation-downloading = Hämtar
     .named = Hämtar { $name }
 operation-transferred = { $done } av { $total }
 operation-position = ({ $index }/{ $total })
-operation-more-waiting = { $count ->
-    [one] Ytterligare { $count } väntar
-   *[other] Ytterligare { $count } väntar
-}
 source-store = schelf.store
 source-store-extension = Tillägg från schelf.store
 source-file = Installerad från en fil
@@ -154,7 +148,6 @@ extension-access-file-actions = Menyer i Rover
     .needs = lägga till alternativ i menyn för filer och mappar i Rover
 extension-access-calendar = Kalendrar
     .needs = se dina kalendrar och lägga till en egen
-extension-access-network = Ansluta till { $hosts }
 extension-access-listen = { $count ->
     [one] Ta emot anslutningar från enheter i ditt nätverk på port { $ports }
    *[other] Ta emot anslutningar från enheter i ditt nätverk på portarna { $ports }
@@ -177,13 +170,10 @@ full-access-keyring = Sparade lösenord
 full-access-programs = Starta valfritt program
 verified-as = Verifierad som { $name }
 remove-title = Ta bort { $name }?
-remove-extension = { $name } tas bort från ditt skrivbord.
 remove-appimage = Filen i { $folder } tas också bort.
 remove-app = Dina filer och inställningar finns kvar.
 remove-folder = Mappen tas bort. Dina filer och inställningar finns kvar.
 remove-system = { $name } tas bort för alla, inklusive inställningarna.
-remove-flatpak = { $name } tas bort från datorn och förlorar åtkomsten till de diskar och mappar som du gav appen åtkomst till. Dina filer och inställningar finns kvar.
-remove-cancel = Avbryt
 remove-confirm = Ta bort
 open-failed-title = { $name } startade inte
 open-failed-need = { $kind ->
@@ -236,7 +226,6 @@ account-ended-description = Logga in för att behålla det du bjöds in till.
 account-lost-several = Du har inte längre åtkomst till vissa appar
 account-lost = Du har inte längre { $name } { $channel }
 account-lost-description = Från och med nu får du de offentliga versionerna.
-account-close = Stäng
 account-not-now = Inte nu
 schelf-managed = Hanteras av din organisation
 schelf-managed-downloaded = Din organisation tillåter inte nedladdade appar

@@ -104,7 +104,6 @@ developer-domain-checked = checked { $when }
 developer-domain-record = { $type } record for { $name }
 developer-domain-copy-value = Copy the value
 developer-domain-check-again = Check again
-developer-domain-checked-again = Checked the domain again
 developer-domain-default = Download links are on dl.schelf.store
 developer-domain-use = Use a domain…
 # $domain is the publisher's own domain, such as get.example.com
@@ -130,13 +129,8 @@ developer-overview-each-channel = On each channel
 developer-overview-channel-live = { $version } · { $rollout }
 # $channel is the channel the people on an ended channel were moved to
 developer-overview-channel-ended = Ended, its people moved to { $channel }
-developer-overview-channel-empty = Nothing reached anyone yet
 developer-overview-project = Project
 developer-overview-installs-week = Installs this week
-# The project's page on schelf.store
-developer-overview-page = Page
-# Opens the project's page in the browser
-developer-overview-open = Open
 developer-overview-visibility = Visibility
 developer-overview-listed = Listed
 developer-overview-unlisted = Unlisted
@@ -147,7 +141,6 @@ developer-overview-publishes-from = Publishes from
 developer-overview-workflow = { $repository }, { $workflow }
 # $environment is the GitHub environment the workflow publishes from
 developer-overview-workflow-environment = { $repository }, { $workflow }, { $environment }
-developer-overview-licence = Licence
 developer-overview-privacy = Privacy
 # $telemetry is none, opt-in or opt-out, $ads yes or no, $ai none, on-device or online
 developer-overview-privacy-facts = { $telemetry ->
@@ -420,4 +413,3 @@ developer-rollout-everyone-description = Everyone gets it with their next check.
 developer-rollout-dialog-title = Set the rollout
 developer-rollout-dialog-description = It rises a step a day until you pause it.
 developer-rollout-percentage = Rollout percentage
-

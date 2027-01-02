@@ -36,6 +36,8 @@ const APP_CODE: Record<string, string[]> = {
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;
+/** How Adler's bindings start, which name every message of an app. */
+const BINDINGS = '// Written by Adler';
 const ID = `([a-z][a-z0-9-]*)(?:\\.[a-z][a-z0-9-]*)?`;
 const REFERENCES = [
 	new RegExp(`(?<![\\w.$])t\\(\\s*['"\`]${ID}['"\`](\\s*\\+)?`, 'g'),
@@ -125,7 +127,7 @@ for (const component of components) {
 	bundleIds.set(component.bundle, ids);
 }
 
-const sourcesOf = (component: Component) => component.sources.flatMap(walk);
+const sourcesOf = (component: Component) => component.sources.flatMap(walk).filter((file) => !readFileSync(file, 'utf8').startsWith(BINDINGS));
 const kebab = (word: string) => word.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replaceAll('_', '-').toLowerCase();
 const wordsOf = (text: string) => new Set((text.match(WORD) ?? []).flatMap((word) => [word.toLowerCase(), kebab(word)]));
 

@@ -68,6 +68,6 @@ With `"forSomeoneElse": true`, `Install` needs no account and writes none. The d
 
 ## Setup mode
 
-`luft-session --setup` runs Kestrel in setup mode until Install Luft finishes, then starts the normal session, and `--setup-only` ends the session instead. `luft-session` does the same by itself when `first-boot` names the person signing in. Setup mode runs as `luft-setup.target`, which starts the graphical session as the desktop does, so file dialogs, printing, the portal's appearance settings and Luft's palette all work. It keeps the firmware logo on screen while Sushi hands over and ends on the blurred wallpaper the desktop starts with, so there's no flash between them.
+`luft-session --setup` runs Kestrel in setup mode until Install Luft finishes, then starts the normal session, and `--setup-only` ends the session instead. `luft-session` does the same by itself when `first-boot` names the person signing in. Setup mode runs as `luft-setup.target`, which starts the graphical session as the desktop does, so file dialogs, printing, the portal's appearance settings and Luft's palette all work. It keeps the firmware logo on screen while Sushi hands over and ends on the wallpaper the desktop starts with, so there's no flash between them.
 
 Services that belong only on the desktop wait for `luft-session.target`. The portal service stops with setup mode and starts again once the desktop's Kestrel is ready, since it learns which portals Kestrel serves when it starts, and setup mode serves fewer.

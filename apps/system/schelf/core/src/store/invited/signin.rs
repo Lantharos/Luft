@@ -7,7 +7,7 @@ use serde_json::json;
 use specta::Type;
 
 use super::AUTH;
-use super::session::{self, Account};
+use super::session;
 
 const CLIENT: &str = "schelf-app";
 const GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
@@ -37,25 +37,20 @@ struct Token {
     error: Option<String>,
 }
 
-/// What signing in shows: the code to compare on the page that approves it,
-/// and how long to wait between asking whether it was.
+/// What signing in shows: the code to compare on the page that approves it.
 #[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct Approval {
+pub struct SignInCode {
     pub code: String,
     pub page: String,
-    pub interval_ms: u64,
+    /// How long to wait before asking whether it was approved.
+    #[serde(skip)]
+    pub interval: Duration,
 }
 
-#[derive(Serialize, Type)]
-#[serde(
-    tag = "state",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
 pub enum SignIn {
-    Waiting { interval_ms: u64 },
-    Approved { account: Account },
+    /// Nobody approved it yet, to ask again after this long.
+    Waiting(Duration),
+    Approved,
     Declined,
     Expired,
 }
@@ -79,24 +74,24 @@ fn post<T: serde::de::DeserializeOwned>(path: &str, body: &serde_json::Value) ->
 }
 
 /// Asks schelf.store for a code to approve this computer's sign-in with.
-pub fn start() -> Result<Approval, String> {
+pub fn start() -> Result<SignInCode, String> {
     let code: Code = post("device/code", &json!({ "client_id": CLIENT }))?;
     *waiting() = Some(Waiting {
         device_code: code.device_code,
         until: Instant::now() + Duration::from_secs(code.expires_in),
     });
-    Ok(Approval {
+    Ok(SignInCode {
         code: code.user_code,
         page: code
             .verification_uri_complete
             .unwrap_or(code.verification_uri),
-        interval_ms: Duration::from_secs(code.interval).as_millis() as u64,
+        interval: Duration::from_secs(code.interval),
     })
 }
 
 /// Asks once whether the sign-in was approved, and keeps the session it gave
 /// when it was.
-pub fn poll(interval_ms: u64) -> Result<SignIn, String> {
+pub fn poll(interval: Duration) -> Result<SignIn, String> {
     let device_code = match waiting().as_ref() {
         Some(waiting) if Instant::now() < waiting.until => waiting.device_code.clone(),
         _ => return Ok(SignIn::Expired),
@@ -109,13 +104,11 @@ pub fn poll(interval_ms: u64) -> Result<SignIn, String> {
         *waiting() = None;
         let account = session::whose(&token)?.ok_or_else(offline)?;
         super::signed_in(&token, &account)?;
-        return Ok(SignIn::Approved { account });
+        return Ok(SignIn::Approved);
     }
     match token.error.as_deref() {
-        Some("authorization_pending") => Ok(SignIn::Waiting { interval_ms }),
-        Some("slow_down") => Ok(SignIn::Waiting {
-            interval_ms: interval_ms + SLOWER.as_millis() as u64,
-        }),
+        Some("authorization_pending") => Ok(SignIn::Waiting(interval)),
+        Some("slow_down") => Ok(SignIn::Waiting(interval + SLOWER)),
         Some("access_denied") => {
             *waiting() = None;
             Ok(SignIn::Declined)

@@ -1,6 +1,7 @@
 use luft_i18n::t;
 use luft_software::apps::appimage;
 use luft_software::system::catalog::Repositories;
+use schelf_core::catalog;
 use schelf_core::library::{InstalledApp, Source};
 use schelf_core::store::listing::{self, Builder, Format, StoreDetails, channel};
 use schelf_core::store::record;
@@ -99,8 +100,8 @@ fn installed_version<'a>(
 }
 
 fn flathub_app(candidate: &Candidate, apps: &[InstalledApp]) -> Result<(), String> {
-    let details = flathub::details(&candidate.id)?;
-    let sizes = flathub::sizes(&candidate.id);
+    let details = catalog::flathub::app(&candidate.id)?;
+    let sizes = catalog::flathub::summary(&candidate.id).ok();
     let installed = installed_version(apps, Origin::Flathub, &details.id);
     let mut facts = Facts(Vec::new());
     facts.add(
@@ -108,13 +109,16 @@ fn flathub_app(candidate: &Candidate, apps: &[InstalledApp]) -> Result<(), Strin
         Some(t!(
             L10N,
             "cli-info-source-flathub",
-            kind = details.kind().key()
+            kind = flathub::kind(&details).key()
         )),
     );
     facts.add(t!(L10N, "cli-info-id"), Some(details.id.clone()));
     facts.add(
         t!(L10N, "cli-info-version"),
-        details.version().map(str::to_owned),
+        details
+            .releases
+            .first()
+            .and_then(|release| release.version.clone()),
     );
     facts.installed(installed);
     if let Some(sizes) = sizes {
@@ -132,10 +136,7 @@ fn flathub_app(candidate: &Candidate, apps: &[InstalledApp]) -> Result<(), Strin
         t!(L10N, "cli-info-developer"),
         details.developer_name.clone(),
     );
-    facts.add(
-        t!(L10N, "cli-info-website"),
-        details.homepage().map(str::to_owned),
-    );
+    facts.add(t!(L10N, "cli-info-website"), details.urls.homepage.clone());
     show(
         &details.name,
         &details.summary,
@@ -151,7 +152,7 @@ fn system_package(
     repositories: Repositories,
     source: String,
 ) -> Result<(), String> {
-    let details = schelf_core::catalog::fedora::details(repositories, &candidate.id)?
+    let details = catalog::fedora::details(repositories, &candidate.id)?
         .ok_or_else(|| t!(L10N, "cli-info-gone"))?;
     let installed = installed_version(apps, Origin::System, &details.package);
     let mut facts = Facts(Vec::new());

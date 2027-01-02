@@ -23,7 +23,7 @@ pub enum Action {
     Update,
 }
 
-#[derive(Deserialize, Serialize, Clone, Debug, Type)]
+#[derive(Deserialize, Serialize, Clone, Debug)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",

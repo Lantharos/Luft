@@ -16,12 +16,10 @@ use std::sync::OnceLock;
 use luft_dbus::runtime::block_on;
 use luft_software::apps::appimage;
 use luft_software::http::missing;
-use serde::Serialize;
-use specta::Type;
 
-use catalog::{CatalogApp, Kind};
+use catalog::CatalogApp;
 use listing::{Format, StoreDetails};
-use revocations::{Block, Severity};
+use revocations::Severity;
 use signed::Age;
 
 pub const DOWNLOADS: &str = "https://dl.schelf.store/";
@@ -75,53 +73,14 @@ pub fn check_revocations() -> Result<(), String> {
     enforce(&revocations::refresh()?)
 }
 
-/// A store app or extension on this computer.
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-struct InstalledFromStore {
-    id: String,
-    kind: Kind,
-    name: String,
-    version: String,
-    local: String,
-    block: Option<Block>,
-}
-
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct StoreState {
-    installed: Vec<InstalledFromStore>,
-    out_of_date: bool,
-}
-
-pub fn state() -> StoreState {
-    let list = revocations::current();
-    StoreState {
-        installed: record::all()
-            .into_iter()
-            .map(|(id, app)| InstalledFromStore {
-                block: list
-                    .as_ref()
-                    .and_then(|list| list.block(&id, Some(&app.version))),
-                id,
-                kind: app.kind,
-                name: app.name,
-                version: app.version,
-                local: app.local,
-            })
-            .collect(),
-        out_of_date: list.is_none_or(|list| list.out_of_date()),
-    }
-}
-
-pub fn refresh() -> Result<StoreState, String> {
+/// Fetches the catalog and the list of pulled apps again.
+pub fn refresh() -> Result<(), String> {
     let catalog = std::thread::spawn(catalog::refresh);
     let checked = check_revocations();
     catalog
         .join()
         .unwrap_or_else(|panic| std::panic::resume_unwind(panic))?;
-    checked?;
-    Ok(state())
+    checked
 }
 
 pub fn details(id: &str) -> Result<StoreDetails, String> {

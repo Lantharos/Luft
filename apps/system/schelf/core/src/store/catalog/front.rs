@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
+use specta::Type;
 
 use super::{Catalog, CatalogApp, Collection, Entry, Kind, Origin};
 
@@ -11,7 +12,7 @@ const SHELF: usize = 5;
 
 /// What the first page of the store shows. The store ranks what's featured;
 /// the rest follows from what's on this computer, which stays here.
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct Front {
     pub featured: Vec<CatalogApp>,
     /// Apps like the ones you have.

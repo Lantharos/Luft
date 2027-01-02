@@ -1,81 +1,193 @@
-use std::marker::PhantomData;
 use std::time::Duration;
 
+use luft_software::apps::flatpak::Permissions;
 use luft_software::http::{self, missing, offline};
-use serde::Serialize;
+use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use serde_json::value::RawValue;
-use specta::datatype::DataType;
-use specta::{Type, Types};
 
 use super::cache::Entry;
 
 const API: &str = "https://flathub.org/api/v2/";
 const FRESH: Duration = Duration::from_secs(6 * 60 * 60);
 
-/// The TypeScript type the page reads a Flathub app's details as.
-pub trait Shape {
-    const NAME: &'static str;
+/// What Flathub says about an app.
+#[derive(Deserialize)]
+pub struct App {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub summary: String,
+    #[serde(rename = "type", default)]
+    pub kind: String,
+    /// What it does, as HTML.
+    #[serde(default)]
+    pub description: String,
+    pub developer_name: Option<String>,
+    pub project_license: Option<String>,
+    #[serde(default)]
+    pub releases: Vec<Release>,
+    #[serde(default)]
+    pub urls: Urls,
+    #[serde(default)]
+    pub screenshots: Vec<Screenshot>,
+    #[serde(default)]
+    metadata: Metadata,
 }
 
-pub enum Appstream {}
-pub enum Summary {}
-
-impl Shape for Appstream {
-    const NAME: &'static str = "Appstream";
+#[derive(Deserialize)]
+pub struct Release {
+    pub version: Option<String>,
+    #[serde(rename = "type")]
+    kind: Option<String>,
+    /// What changed, as HTML.
+    pub description: Option<String>,
+    timestamp: Option<String>,
 }
 
-impl Shape for Summary {
-    const NAME: &'static str = "Summary";
+#[derive(Deserialize, Default)]
+pub struct Urls {
+    pub homepage: Option<String>,
 }
 
-/// Flathub's JSON, handed to the page as Flathub sent it.
-#[derive(Serialize)]
-#[serde(transparent)]
-pub struct Flathub<S> {
-    json: Box<RawValue>,
-    #[serde(skip)]
-    shape: PhantomData<S>,
+#[derive(Deserialize)]
+pub struct Screenshot {
+    pub caption: Option<String>,
+    #[serde(default)]
+    pub sizes: Vec<Size>,
 }
 
-impl<S: Shape> Type for Flathub<S> {
-    fn definition(_: &mut Types) -> DataType {
-        DataType::Reference(specta_typescript::define(format!(
-            "import(\"#lib/catalog/flathub.js\").{}",
-            S::NAME
-        )))
+#[derive(Deserialize)]
+pub struct Size {
+    pub src: String,
+    width: String,
+}
+
+#[derive(Deserialize, Default)]
+struct Metadata {
+    #[serde(rename = "flathub::verification::verified")]
+    verified: Option<bool>,
+    #[serde(rename = "flathub::verification::website")]
+    website: Option<String>,
+    #[serde(rename = "flathub::verification::login_name")]
+    login_name: Option<String>,
+}
+
+impl App {
+    /// The latest release that isn't a development one, if there's any.
+    pub fn release(&self) -> Option<&Release> {
+        self.releases
+            .iter()
+            .find(|release| release.kind.as_deref() != Some("development"))
+            .or_else(|| self.releases.first())
+    }
+
+    pub fn verified(&self) -> bool {
+        self.metadata.verified == Some(true)
+    }
+
+    /// Who Flathub checked it comes from, such as its website.
+    pub fn verified_as(&self) -> Option<&str> {
+        let known = [&self.metadata.website, &self.metadata.login_name];
+        known.into_iter().flatten().next().map(String::as_str)
     }
 }
 
-impl<S> Flathub<S> {
-    pub fn read<T: DeserializeOwned>(&self) -> Result<T, String> {
-        serde_json::from_str(self.json.get()).map_err(|error| error.to_string())
+impl Release {
+    /// When it came out, in milliseconds since 1970.
+    pub fn published(&self) -> Option<i64> {
+        self.timestamp
+            .as_ref()?
+            .parse::<i64>()
+            .ok()?
+            .checked_mul(1000)
     }
 }
 
-fn answer<S>(text: String) -> Result<Flathub<S>, String> {
-    RawValue::from_string(text)
-        .map(|json| Flathub {
-            json,
-            shape: PhantomData,
+impl Screenshot {
+    /// The size whose width is closest to `width`.
+    pub fn closest(&self, width: u32) -> Option<&Size> {
+        self.sizes
+            .iter()
+            .min_by_key(|size| size.width.parse().unwrap_or(0_u32).abs_diff(width))
+    }
+}
+
+/// How big an app is, and what its sandbox opens to it.
+#[derive(Deserialize)]
+pub struct Summary {
+    pub download_size: u64,
+    pub installed_size: u64,
+    #[serde(default)]
+    metadata: Manifest,
+}
+
+#[derive(Deserialize, Default)]
+struct Manifest {
+    permissions: Option<Grants>,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(rename_all = "kebab-case")]
+struct Grants {
+    shared: Option<Vec<String>>,
+    sockets: Option<Vec<String>>,
+    devices: Option<Vec<String>>,
+    filesystems: Option<Vec<String>>,
+    session_bus: Option<Bus>,
+    system_bus: Option<Bus>,
+}
+
+#[derive(Deserialize, Clone)]
+struct Bus {
+    talk: Option<Vec<String>>,
+    own: Option<Vec<String>>,
+}
+
+impl Bus {
+    fn names(self) -> Vec<String> {
+        [self.talk, self.own]
+            .into_iter()
+            .flatten()
+            .flatten()
+            .collect()
+    }
+}
+
+impl Summary {
+    pub fn permissions(&self) -> Option<Permissions> {
+        let grants = self.metadata.permissions.clone()?;
+        Some(Permissions {
+            shared: grants.shared.unwrap_or_default(),
+            sockets: grants.sockets.unwrap_or_default(),
+            devices: grants.devices.unwrap_or_default(),
+            filesystems: grants.filesystems.unwrap_or_default(),
+            session_bus: grants.session_bus.map(Bus::names).unwrap_or_default(),
+            system_bus: grants.system_bus.map(Bus::names).unwrap_or_default(),
         })
-        .map_err(|_| offline())
+    }
 }
 
-fn cached<S>(
-    entry: Entry,
-    fetch: impl FnOnce() -> Result<String, String>,
-) -> Result<Flathub<S>, String> {
+fn read<T: DeserializeOwned>(text: &str) -> Result<T, String> {
+    serde_json::from_str(text).map_err(|error| {
+        eprintln!("Flathub answered something else: {error}");
+        offline()
+    })
+}
+
+fn get<T: DeserializeOwned>(path: &str) -> Result<T, String> {
+    let entry = Entry::new("flathub", path);
     if let Some(text) = entry.fresh(FRESH) {
-        return answer(text);
+        return read(&text);
     }
-    match fetch().and_then(|text| answer(text.clone()).map(|answer| (text, answer))) {
+    let fetched = http::text(&format!("{API}{path}"))
+        .and_then(|text| read(&text).map(|answer| (text, answer)));
+    match fetched {
         Ok((text, answer)) => {
             entry.store(&text);
             Ok(answer)
         }
         Err(error) if error == missing() => Err(error),
-        Err(error) => entry.stale().map_or(Err(error), answer),
+        Err(error) => entry.stale().map_or(Err(error), |text| read(&text)),
     }
 }
 
@@ -87,16 +199,10 @@ fn segment(text: &str) -> Result<&str, String> {
     valid.then_some(text).ok_or_else(missing)
 }
 
-fn get<S>(path: String) -> Result<Flathub<S>, String> {
-    cached(Entry::new("flathub", &path), || {
-        http::text(&format!("{API}{path}"))
-    })
+pub fn app(id: &str) -> Result<App, String> {
+    get(&format!("appstream/{}", segment(id)?))
 }
 
-pub fn appstream(id: &str) -> Result<Flathub<Appstream>, String> {
-    get(format!("appstream/{}", segment(id)?))
-}
-
-pub fn summary(id: &str) -> Result<Flathub<Summary>, String> {
-    get(format!("summary/{}", segment(id)?))
+pub fn summary(id: &str) -> Result<Summary, String> {
+    get(&format!("summary/{}", segment(id)?))
 }

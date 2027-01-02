@@ -3,7 +3,7 @@ use specta::Type;
 
 use super::{Installation, query};
 
-#[derive(Serialize, Clone, Default, Debug, Type)]
+#[derive(Serialize, Clone, Default, PartialEq, Debug, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Permissions {
     pub shared: Vec<String>,

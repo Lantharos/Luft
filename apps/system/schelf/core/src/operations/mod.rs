@@ -42,7 +42,7 @@ impl Outcome {
     }
 }
 
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 pub struct Request {
     pub key: String,
     pub title: String,

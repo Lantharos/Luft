@@ -22,7 +22,7 @@ use channel::Following;
 use luft::Luft;
 
 pub use access::{Declared, ExtensionAccess, ListenPort, permission_title, sandbox_lacks, widens};
-pub use details::StoreDetails;
+pub use details::{ReplacedBy, StoreDetails};
 pub use release::{Artifact, Builder, Format, Provenance, Release};
 pub use version::newer;
 

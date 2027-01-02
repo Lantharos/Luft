@@ -5,8 +5,6 @@ use serde::Serialize;
 use specta::Type;
 
 /// A repository and what the system said about it, to be trusted before it's added.
-#[derive(Serialize, Clone, Debug, Type)]
-#[serde(rename_all = "camelCase")]
 pub struct CheckedSource {
     pub draft: Draft,
     pub described: Described,
@@ -27,7 +25,7 @@ impl CheckedSource {
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AddedSource {
-    file: String,
+    pub file: String,
     name: String,
     url: String,
     packages: Vec<String>,

@@ -27,7 +27,7 @@ struct Held {
 static SESSION: Mutex<Option<Held>> = Mutex::new(None);
 
 /// Who is signed in to schelf.store on this computer.
-#[derive(Serialize, Deserialize, Clone, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Type)]
 pub struct Account {
     pub email: String,
     pub name: String,

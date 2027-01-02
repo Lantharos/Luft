@@ -23,12 +23,6 @@ use crate::library::sources::CheckedSource;
 use crate::store;
 use crate::store::catalog::Origin;
 
-#[derive(Serialize, Type)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
 pub enum OpenedFile {
     FlatpakRef {
         path: String,
@@ -140,7 +134,7 @@ pub enum OpenedFile {
 }
 
 /// The same app on Flathub, which installs better than a `.deb` file can.
-#[derive(Serialize, Type)]
+#[derive(Serialize, Clone, PartialEq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct OnFlathub {
     pub id: String,

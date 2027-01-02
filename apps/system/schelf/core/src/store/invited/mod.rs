@@ -27,7 +27,7 @@ const INVITED_FILES: &str = "invited/";
 type Read = Result<(String, Vec<u8>), String>;
 
 /// An invite-only channel of an app on schelf.store that you may follow.
-#[derive(Serialize, Deserialize, Clone, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Type)]
 pub struct Invitation {
     pub app: String,
     pub name: String,
@@ -50,10 +50,9 @@ impl Offered {
     }
 }
 
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
+#[derive(Serialize, Clone, PartialEq, Type)]
 pub struct AccountState {
-    account: Option<Account>,
+    pub account: Option<Account>,
     invitations: Vec<Invitation>,
     notices: Notices,
 }
@@ -280,12 +279,11 @@ pub fn state() -> AccountState {
     }
 }
 
-pub fn sign_out() -> Result<AccountState, String> {
+pub fn sign_out() -> Result<(), String> {
     if let Some(token) = session::token()? {
         session::end(&token);
     }
     session::forget()?;
     follows::clear()?;
-    remove(&invitations_path())?;
-    Ok(state())
+    remove(&invitations_path())
 }

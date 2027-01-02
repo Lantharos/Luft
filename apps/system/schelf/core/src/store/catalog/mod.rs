@@ -157,8 +157,7 @@ struct Listed {
     featured: Vec<String>,
 }
 
-#[derive(Deserialize, Clone, Copy, Type)]
-#[serde(rename_all = "kebab-case")]
+#[derive(Clone, Copy)]
 pub enum Collection {
     Popular,
     Updated,

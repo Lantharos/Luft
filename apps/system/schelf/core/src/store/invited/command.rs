@@ -24,6 +24,6 @@ impl SignIn for Shared {
     }
 
     fn forget(&self) -> Result<(), String> {
-        super::sign_out().map(drop)
+        super::sign_out()
     }
 }

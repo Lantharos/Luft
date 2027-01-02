@@ -17,7 +17,7 @@ pub struct Lost {
 
 /// What to tell you about once: the channels you lost, and whether your
 /// sign-in ended.
-#[derive(Serialize, Deserialize, Default, Clone, Type)]
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq, Type)]
 pub struct Notices {
     pub lost: Vec<Lost>,
     pub ended: bool,

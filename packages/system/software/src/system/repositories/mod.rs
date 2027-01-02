@@ -27,14 +27,14 @@ pub struct Draft {
     pub keys: BTreeMap<String, String>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Type)]
 #[serde(rename = "SourceKey")]
 pub struct Key {
     pub fingerprint: String,
     pub user: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Type)]
 pub struct DescribedSource {
     pub id: String,
     pub name: String,
@@ -43,7 +43,7 @@ pub struct DescribedSource {
 
 /// What the system says about a draft: the sources in it and the keys their packages must be
 /// signed with.
-#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Type)]
 pub struct Described {
     pub file: String,
     pub sources: Vec<DescribedSource>,

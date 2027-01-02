@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
 
-use chrono::{DateTime, TimeDelta, Utc};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -9,7 +8,6 @@ use super::device;
 use super::signed::{self, Age};
 
 const DOCUMENT: &str = "trust/v1/revocations.json";
-const OUT_OF_DATE: TimeDelta = TimeDelta::days(7);
 
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq, Debug, Type)]
 #[serde(rename_all = "lowercase")]
@@ -18,20 +16,20 @@ pub enum Severity {
     Warn,
 }
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Deserialize)]
 #[serde(untagged)]
 enum Versions {
     All(AllVersions),
     Some(Vec<String>),
 }
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Deserialize)]
 enum AllVersions {
     #[serde(rename = "*")]
     All,
 }
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Deserialize)]
 struct Entry {
     app: String,
     versions: Versions,
@@ -41,22 +39,21 @@ struct Entry {
 }
 
 /// Why an app or one of its versions was pulled or flagged.
-#[derive(Serialize, Clone, Type)]
-pub struct Block {
+#[derive(Serialize, Clone, PartialEq, Type)]
+pub struct Revocation {
     pub action: Severity,
     pub reason: String,
     pub note: Option<String>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 pub struct Revocations {
-    issued: DateTime<Utc>,
     blocked: Vec<Entry>,
 }
 
 impl Revocations {
     /// The block on `app`, or on `version` of it when one is given.
-    pub fn block(&self, app: &str, version: Option<&str>) -> Option<Block> {
+    pub fn block(&self, app: &str, version: Option<&str>) -> Option<Revocation> {
         self.blocked
             .iter()
             .filter(|entry| entry.app.eq_ignore_ascii_case(app))
@@ -66,17 +63,11 @@ impl Revocations {
                     version.is_some_and(|version| versions.iter().any(|listed| listed == version))
                 }
             })
-            .map(|entry| Block {
+            .map(|entry| Revocation {
                 action: entry.action,
                 reason: entry.reason.clone(),
                 note: entry.note.clone(),
             })
-    }
-
-    /// Whether the list is too old to rely on, which means this computer has
-    /// been offline for a while.
-    pub fn out_of_date(&self) -> bool {
-        Utc::now() - self.issued > OUT_OF_DATE
     }
 }
 

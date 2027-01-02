@@ -12,7 +12,6 @@ use crate::store::record::Installed;
 use crate::store::{device, invited, sabine};
 
 /// A file to download for an app this computer can't install itself.
-#[derive(Serialize, Type)]
 pub struct Download {
     pub url: String,
     pub name: String,
@@ -37,8 +36,6 @@ impl ReplacedBy {
 }
 
 /// A store app's page, for the channel you follow.
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
 pub struct StoreDetails {
     pub id: String,
     pub kind: Kind,

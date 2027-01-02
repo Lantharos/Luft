@@ -8,15 +8,15 @@ import { adoptFormats, start as startRegional } from "./state/regional.ts";
 import { Account } from "./steps/account.tsx";
 import { Destination } from "./steps/destination/page.tsx";
 import { Finishing } from "./steps/finishing.tsx";
-import { HandedOver } from "./steps/handedOver.tsx";
+import { HandedOver } from "./steps/firstStart/handedOver.tsx";
+import { NetworkType } from "./steps/firstStart/networkType.tsx";
+import { Ready } from "./steps/firstStart/ready.tsx";
+import { SecureBoot } from "./steps/firstStart/secureBoot.tsx";
+import { SignIn } from "./steps/firstStart/signIn.tsx";
 import { NetworkStep } from "./steps/network/page.tsx";
-import { NetworkType } from "./steps/networkType.tsx";
 import { Organization } from "./steps/organization.tsx";
 import { Owner } from "./steps/owner.tsx";
-import { Ready } from "./steps/ready.tsx";
 import { Region } from "./steps/region.tsx";
-import { SecureBoot } from "./steps/secureBoot.tsx";
-import { SignIn } from "./steps/signIn.tsx";
 import { Welcome } from "./steps/welcome.tsx";
 
 const pages: Record<Step, () => Child> = {

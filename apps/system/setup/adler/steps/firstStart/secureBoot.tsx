@@ -1,11 +1,11 @@
 import { createSignal, createTask, untrack } from "@lantharos/adler";
 import { Button, Icon, t } from "@lantharos/kontur";
-import { computer, enrollSigningKey } from "../commands.ts";
-import { Laptop } from "../drawings/laptop.tsx";
-import { Page } from "../frame.tsx";
-import { next } from "../state/flow.ts";
-import { report } from "../state/report.ts";
-import { BlueScreens, RestartButton } from "./blueScreens.tsx";
+import { computer, enrollSigningKey } from "../../commands.ts";
+import { Laptop } from "../../drawings/laptop.tsx";
+import { Page } from "../../frame.tsx";
+import { next } from "../../state/flow.ts";
+import { report } from "../../state/report.ts";
+import { BlueScreens, RestartButton } from "../blueScreens.tsx";
 
 /** What the blue screen asks for after the next restart. */
 export const [code, setCode] = createSignal("");

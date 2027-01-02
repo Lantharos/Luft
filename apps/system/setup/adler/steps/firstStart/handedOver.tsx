@@ -1,9 +1,9 @@
 import { Button, t } from "@lantharos/kontur";
 import { createTask, untrack } from "@lantharos/adler";
-import { computer, leaveToOwner, shutDown } from "../commands.ts";
-import { Present } from "../drawings/laptop.tsx";
-import { Page } from "../frame.tsx";
-import { report } from "../state/report.ts";
+import { computer, leaveToOwner, shutDown } from "../../commands.ts";
+import { Present } from "../../drawings/laptop.tsx";
+import { Page } from "../../frame.tsx";
+import { report } from "../../state/report.ts";
 
 /** Where installing for someone else ends. */
 export function HandedOver() {

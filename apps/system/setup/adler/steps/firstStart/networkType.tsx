@@ -1,10 +1,10 @@
 import { createSignal, createTask, untrack } from "@lantharos/adler";
 import { Button, language, OptionTile, t, Tiles } from "@lantharos/kontur";
-import { computer, setNetworkType } from "../commands.ts";
-import { Neighbours } from "../drawings/network.tsx";
-import { Page } from "../frame.tsx";
-import { next } from "../state/flow.ts";
-import { report } from "../state/report.ts";
+import { computer, setNetworkType } from "../../commands.ts";
+import { Neighbours } from "../../drawings/network.tsx";
+import { Page } from "../../frame.tsx";
+import { next } from "../../state/flow.ts";
+import { report } from "../../state/report.ts";
 
 const [home, setHome] = createSignal(true);
 

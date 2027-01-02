@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Dialog, Failure, openDialog, Spinner, t, ToggleTile } from "@lantharos/kontur";
 import { preview, type Response } from "../store/data.ts";
 import { Customize, type Launcher } from "./launcher.tsx";

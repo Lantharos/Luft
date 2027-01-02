@@ -1,4 +1,5 @@
-import { after, batch, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
+import { after, batch, createEffect, createMemo, createSignal, onCleanup } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   Button,
   bytes,

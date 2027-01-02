@@ -1,4 +1,5 @@
-import { feed, textScale, type Style, type TextSpan } from "@lantharos/adler";
+import { textScale, type Style, type TextSpan } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { backdrop, LINE_HEIGHT, settings, shades, type Settings } from "./settings.ts";
 
 /** How wide a letter is in the terminal’s font, next to its size. */

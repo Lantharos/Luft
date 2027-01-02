@@ -3,15 +3,14 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  displaysOn,
   every,
   For,
   motion,
   onCleanup,
-  post,
   untrack,
   type Accessor,
 } from "@lantharos/adler";
+import { displaysOn, post } from "@lantharos/adler/shell";
 import type { Item } from "../catalog.ts";
 import { cover, picture } from "../store/media/pictures.ts";
 import { HEIGHT, Slide } from "./slide.tsx";

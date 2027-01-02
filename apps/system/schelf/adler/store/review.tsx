@@ -1,4 +1,5 @@
-import { createEffect, createSignal, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, untrack } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { Button, bytes, Dialog, openDialog, t } from "@lantharos/kontur";
 import { accepted } from "../management/activity.tsx";
 import { Abilities } from "../permissions/abilities.tsx";

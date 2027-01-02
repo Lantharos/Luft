@@ -1,4 +1,4 @@
-import { app } from "@lantharos/adler";
+import { app } from "@lantharos/adler/shell";
 import { AppIcon, openDialog, PickerDialog } from "@lantharos/kontur";
 
 const iconOf = (id: string) => (id ? app(id).icon : null);

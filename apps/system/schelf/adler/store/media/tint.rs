@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use adler::Image;
+use adler::shell::Image;
 use color::{Oklch, OpaqueColor, Srgb};
 
 const SIZE: u32 = 48;

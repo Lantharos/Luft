@@ -1,14 +1,5 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  displaysOn,
-  feed,
-  onCleanup,
-  onKey,
-  post,
-  untrack,
-} from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, onCleanup, onKey, untrack } from "@lantharos/adler";
+import { displaysOn, feed, post } from "@lantharos/adler/shell";
 import { colors, enter, Icon, IconButton, Spinner, t } from "@lantharos/kontur";
 import { embedded, sourceUri, thumbnail } from "./pictures/thumbnails.ts";
 import { isPlace, type Entry } from "../model.ts";

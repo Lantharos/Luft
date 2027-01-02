@@ -4,7 +4,6 @@ import {
   createMemo,
   createSignal,
   cursor,
-  displaysOn,
   every,
   focusNode,
   measureText,
@@ -17,6 +16,7 @@ import {
   type Child,
   type Key,
 } from "@lantharos/adler";
+import { displaysOn } from "@lantharos/adler/shell";
 import { colors, createEditor, focus, focused, graphemes, IconButton, t } from "@lantharos/kontur";
 import { linesOf } from "./lines.ts";
 

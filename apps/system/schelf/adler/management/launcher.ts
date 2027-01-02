@@ -1,4 +1,5 @@
-import { app, createMemo, launch, post } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { app, launch, post } from "@lantharos/adler/shell";
 import type { Item } from "../catalog.ts";
 import { desktop, inventory, preview, type Installed } from "../store/data.ts";
 

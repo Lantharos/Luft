@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::env::temp_dir;
 use std::time::{Duration, Instant};
 
-use adler::{GridLayer, GridPicture, Image};
+use adler::shell::{GridLayer, GridPicture, Image};
 use libghostty_vt::error::Result;
 use libghostty_vt::kitty::graphics::{Graphics, ImageFormat};
 use libghostty_vt::render::{ImageIteration, ImageIterator, ImageLayer, ImageProtocol, Snapshot};

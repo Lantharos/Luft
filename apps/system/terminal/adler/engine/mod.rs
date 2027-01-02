@@ -17,7 +17,7 @@ mod tests;
 use std::sync::Arc;
 use std::time::Instant;
 
-use adler::GridUpdate;
+use adler::shell::GridUpdate;
 use libghostty_vt::color::Palette;
 use libghostty_vt::error::Result;
 use libghostty_vt::mode::Mode;

@@ -4,13 +4,12 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   onCleanup,
-  post,
   requestClose,
   untrack,
   windowShown,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { dialogOpen, notifyError } from "@lantharos/kontur";
 import type { Machine } from "../types.ts";
 import { isOn, isResting, machineOf, machines } from "./machines.ts";

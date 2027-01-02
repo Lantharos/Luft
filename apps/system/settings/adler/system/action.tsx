@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
+import { createEffect, createSignal, untrack, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { closeDialogs, ConfirmDialog, Dialog, openDialog, Spinner, t } from "@lantharos/kontur";
 
 interface Reply {

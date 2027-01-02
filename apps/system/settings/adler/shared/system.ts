@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 
 interface Computer {
   screenReader: boolean;

@@ -1,4 +1,5 @@
-import { apps, createMemo, feed, For, tone, type Child } from "@lantharos/adler";
+import { createMemo, For, tone, type Child } from "@lantharos/adler";
+import { apps, feed } from "@lantharos/adler/shell";
 import {
   Button,
   bytes,

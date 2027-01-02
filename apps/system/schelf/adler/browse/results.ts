@@ -1,14 +1,5 @@
-import {
-  after,
-  batch,
-  createEffect,
-  createSignal,
-  feed,
-  onCleanup,
-  post,
-  untrack,
-  type Accessor,
-} from "@lantharos/adler";
+import { after, batch, createEffect, createSignal, onCleanup, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { Item, Section } from "../catalog.ts";
 import { catalogAge, type Response } from "../store/data.ts";
 

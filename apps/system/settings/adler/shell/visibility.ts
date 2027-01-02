@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { pages, type Destination } from "../pages";
 import type { Policy } from "@luft/organization/types";
 

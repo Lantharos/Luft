@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, bytes, Dialog, notify, openDialog, Problem, t } from "@lantharos/kontur";
 import { createAt } from "../../editor/edits.ts";
 import { inner } from "../../format.ts";

@@ -1,4 +1,5 @@
-import { after, createEffect, createMemo, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { after, createEffect, createMemo, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { locked } from "../permissions/policy.tsx";
 import type { UpdateResult } from "../updates/model.ts";
 import { preview, type Response } from "./data.ts";

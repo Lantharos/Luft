@@ -1,4 +1,5 @@
-import { feed, untrack } from "@lantharos/adler";
+import { untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { openFinishMove } from "../dialogs/editor/finishMove.tsx";
 import { edit, openDrive } from "../state/drives.ts";
 import type { Drive, InterruptedMove } from "../state/types.ts";

@@ -8,7 +8,9 @@ mod session;
 pub mod text;
 pub mod video;
 
-use adler::{AppOptions, Interface, Role};
+use adler::shell::{AppOptions, Interface, Role};
+use adler::{Builder, Topic};
+use serde_json::Value;
 
 use bridge::Bridge;
 pub use bridge::Sender;
@@ -16,13 +18,33 @@ pub use locale::App;
 
 pub use activation::run;
 
+/// The colours Roof made of the wallpaper, for each scheme.
+static PALETTE: Topic<Value> = Topic::new("kontur.palette");
+/// Whether windows have square corners.
+static SQUARE: Topic<bool> = Topic::new("kontur.square");
+
+/// What all of Luft's apps share.
+pub fn luft(app: Builder) -> Builder {
+    locale::follow_system();
+    app.executor(|app| gio::glib::MainContext::new().block_on(app))
+        .setup_async(async |app| {
+            let corners = app.clone();
+            app.manage(appearance::corners(move |square| {
+                corners.send(&SQUARE, &square)
+            }));
+            let palette = app.clone();
+            app.manage(palette::observe(move |colors| palette.send(&PALETTE, colors)).await);
+            Ok(())
+        })
+}
+
 pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
     app: App<'_>,
     dialog: Option<(String, String)>,
     size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
-) -> Result<(), adler::Error> {
+) -> Result<(), adler::shell::Error> {
     let role = dialog.map(|(title, parent)| Role::Dialog {
         title,
         app_id: format!("com.lantharos.{}", app.slug),
@@ -44,7 +66,7 @@ pub fn run_independent<Handler: FnMut(&str, &str) + 'static>(
     size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
-) -> Result<(), adler::Error> {
+) -> Result<(), adler::shell::Error> {
     host(
         app,
         role,
@@ -62,7 +84,7 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
     context: gio::glib::MainContext,
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
-) -> Result<(), adler::Error> {
+) -> Result<(), adler::shell::Error> {
     locale::follow_system();
     let slug = app.slug;
     let app_id = format!("com.lantharos.{slug}");
@@ -75,15 +97,16 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
     };
     let role = role.unwrap_or_else(|| Role::Toplevel {
         title: app.title.clone(),
+        min_size: (0, 0),
         tag: session.as_ref().map(|window| window.tag.clone()),
         app_id,
     });
     let bridge = Bridge::new(start, session.as_ref(), context)?;
-    bridge.sender.send("kontur.locale", &app.messages());
+    bridge.sender.send("adler.messages", &app.messages());
     if let Some(state) = bridge.sender.restored() {
         bridge.sender.send("window.restored", state);
     }
-    let result = adler::run_script(
+    let result = adler::shell::run_script(
         AppOptions {
             role,
             width,

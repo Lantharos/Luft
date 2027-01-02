@@ -1,4 +1,5 @@
-import { createEffect, feed, untrack } from "@lantharos/adler";
+import { createEffect, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Dialog, Group, IconButton, Row, Select, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";

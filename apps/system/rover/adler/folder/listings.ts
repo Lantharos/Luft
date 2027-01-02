@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, forgetImage, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, forgetImage, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import type { Entry } from "../model.ts";
 
 export type Problem = { kind: "denied" | "missing" } | { kind: "locked" | "disconnected" | "other"; message: string };

@@ -4,7 +4,7 @@
 mod picture;
 mod session;
 
-use adler::{Region, ScreenChange, ScreenCursor, ScreenEvent, ScreenUpdate};
+use adler::shell::{Region, ScreenChange, ScreenCursor, ScreenEvent, ScreenUpdate};
 use luft_machines::client;
 use serde::Serialize;
 use terrarium_lib::display::{Canvas, Display, Frame, Input};

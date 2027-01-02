@@ -1,4 +1,5 @@
-import { createMemo, feed } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { colors, Icon, NavTile, percent, SliderTile, Section, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";

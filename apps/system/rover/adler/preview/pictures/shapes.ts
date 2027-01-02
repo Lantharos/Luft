@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, post, untrack, type Accessor } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { path } from "../../connections/state.tsx";
 import type { Entry } from "../../model.ts";
 

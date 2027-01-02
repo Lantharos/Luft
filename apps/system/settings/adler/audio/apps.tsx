@@ -1,4 +1,5 @@
-import { apps, createMemo, untrack } from "@lantharos/adler";
+import { createMemo, untrack } from "@lantharos/adler";
+import { apps } from "@lantharos/adler/shell";
 import { AppIcon, MenuButton, percent, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
 import { computer } from "../shared/system";
 import { Mute } from "./devices";

@@ -1,6 +1,7 @@
 import { localized, t } from "@lantharos/kontur";
 import type { Access } from "./access.ts";
-import { after, createEffect, createSignal, displaysOn, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { after, createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { displaysOn, feed, post } from "@lantharos/adler/shell";
 import type { Item } from "../catalog.ts";
 import type { Block } from "../product/formatted.tsx";
 

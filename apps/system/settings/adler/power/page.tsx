@@ -1,4 +1,5 @@
-import { createMemo, feed, type Child } from "@lantharos/adler";
+import { createMemo, type Child } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   colors,
   FigureTile,

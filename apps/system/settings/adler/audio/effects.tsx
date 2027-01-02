@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { IconButton, NavTile, percent, Section, Sections, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { read, slideTile, toggleTile } from "../shared/controls";

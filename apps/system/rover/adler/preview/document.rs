@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
-use adler::Image;
+use adler::shell::Image;
 use gio::glib;
 use hayro::hayro_interpret::InterpreterSettings;
 use hayro::hayro_syntax::{Pdf, page::Page};

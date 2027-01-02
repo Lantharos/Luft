@@ -1,4 +1,4 @@
-import { post } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
 import { askDelete, askFork, askRename, askTurnOff } from "./dialogs/ask.tsx";
 import { openSettings } from "./dialogs/settings.tsx";

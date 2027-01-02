@@ -1,4 +1,5 @@
-import { createMemo, feed, outputs } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { feed, outputs } from "@lantharos/adler/shell";
 import { percent, Sections, SliderTile, Spread, t, Tiles } from "@lantharos/kontur";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import { Screen, Shade } from "../shared/screen";

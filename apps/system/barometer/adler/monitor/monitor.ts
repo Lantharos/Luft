@@ -1,4 +1,5 @@
-import { batch, createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { settings } from "./settings.ts";
 import type { Devices, Tick, Wait } from "./types.ts";
 

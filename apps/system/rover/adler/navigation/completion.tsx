@@ -1,14 +1,5 @@
-import {
-  batch,
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  onKey,
-  post,
-  untrack,
-  type Accessor,
-} from "@lantharos/adler";
+import { batch, createEffect, createMemo, createSignal, onKey, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { localized, MenuPopup, colors, dialogOpen, focused, Icon, t, TextField } from "@lantharos/kontur";
 import type { Browser } from "../model.ts";
 

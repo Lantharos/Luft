@@ -1,4 +1,5 @@
-import { createMemo, feed, post } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { ago, bytes, t } from "@lantharos/kontur";
 import type {
   Channel,

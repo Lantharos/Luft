@@ -1,4 +1,5 @@
-import { apps, createMemo, feed } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { apps, feed } from "@lantharos/adler/shell";
 import {
   bytes,
   colors,

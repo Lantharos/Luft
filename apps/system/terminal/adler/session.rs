@@ -370,7 +370,7 @@ impl Running {
     }
 
     fn end(self) {
-        self.out.grid(adler::GridUpdate {
+        self.out.grid(adler::shell::GridUpdate {
             grid: self.id,
             rows: 0,
             changed: Vec::new(),

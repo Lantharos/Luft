@@ -1,4 +1,5 @@
-import { batch, createEffect, createSignal, feed, post, untrack, type Accessor } from "@lantharos/adler";
+import { batch, createEffect, createSignal, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { mostlyMedia } from "../listing/gallery.ts";
 import type { Browser, Entry, Place, View } from "../model.ts";
 

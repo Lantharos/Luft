@@ -6,14 +6,13 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   onKey,
   open,
-  post,
   shortcutKey,
   untrack,
   type Accessor,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.ts";
 import { selection } from "./files/state.ts";

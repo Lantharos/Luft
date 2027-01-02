@@ -1,4 +1,5 @@
-import { createEffect, createMemo, displaysOn } from "@lantharos/adler";
+import { createEffect, createMemo } from "@lantharos/adler";
+import { displaysOn } from "@lantharos/adler/shell";
 import { Empty, Loading, NavTile, Section, Sections, SelectTile, Spread, t, Tiles } from "@lantharos/kontur";
 import { read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";

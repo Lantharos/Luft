@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { pages, type Destination, type Section } from "../pages";
 import { hardware } from "../shared/system";
 import type { Tint } from "../shared/tints";

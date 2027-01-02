@@ -1,4 +1,5 @@
-import { createEffect, feed, untrack } from "@lantharos/adler";
+import { createEffect, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { installedItems, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
 import { dialogOpen } from "@lantharos/kontur";

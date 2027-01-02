@@ -1,4 +1,5 @@
-import { createSignal, feed, post } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { notifyError } from "@lantharos/kontur";
 import type { Host, Machine, State } from "../types.ts";
 import { ask, onTold } from "./request.ts";

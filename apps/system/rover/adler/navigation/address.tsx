@@ -1,15 +1,14 @@
 import {
   createEffect,
   createSignal,
-  feed,
   measureText,
   onKey,
-  post,
   shortcutKey,
   untrack,
   type Accessor,
   type Child,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@lantharos/kontur";
 import type { Look } from "../listing/types.ts";
 import { isPlace, label, type Browser, type Place } from "../model.ts";

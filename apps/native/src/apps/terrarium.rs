@@ -1,4 +1,4 @@
-use adler::Role;
+use adler::shell::Role;
 use luft_i18n::Localizer;
 
 use crate::{App, run, run_independent};
@@ -9,17 +9,18 @@ mod backend;
 const SLUG: &str = "terrarium";
 const SIZE: (u32, u32) = (1120, 640);
 
-pub fn main() -> Result<(), adler::Error> {
+pub fn main() -> Result<(), adler::shell::Error> {
     static CATALOGS: &[&Localizer] = &[&backend::TERRARIUM];
     let app = App {
         slug: SLUG,
         title: "Terrarium".into(),
         catalogs: CATALOGS,
     };
-    let interface = adler::interface!("terrarium");
+    let interface = adler::shell::interface!("terrarium");
     if let Some(backend::Alone { id, name }) = backend::alone() {
         let role = Role::Toplevel {
             title: name,
+            min_size: (0, 0),
             tag: None,
             app_id: format!("com.lantharos.{SLUG}"),
         };

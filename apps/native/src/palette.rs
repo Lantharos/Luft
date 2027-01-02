@@ -4,8 +4,6 @@ use color::{Oklch, OpaqueColor};
 use gio::{BusType, DBusProxy, DBusProxyFlags, prelude::*};
 use serde_json::{Value, json};
 
-use crate::Sender;
-
 const SERVICE: &str = "com.lantharos.Roof.Appearance";
 
 /// The colour behind an app's content.
@@ -61,13 +59,14 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
     }))
 }
 
-fn publish(proxy: &DBusProxy, out: &Sender) {
+fn publish(proxy: &DBusProxy, out: &impl Fn(&Value)) {
     if let (Some(light), Some(dark)) = (scheme(proxy, "LightColors"), scheme(proxy, "DarkColors")) {
-        out.send("kontur.palette", &json!({"light":light,"dark":dark}));
+        out(&json!({"light":light,"dark":dark}));
     }
 }
 
-pub async fn observe(out: Sender) -> Option<DBusProxy> {
+/// Says which colours apps have, now and each time they change.
+pub async fn observe(out: impl Fn(&Value) + Send + Sync + 'static) -> Option<DBusProxy> {
     let proxy = DBusProxy::for_bus_future(
         BusType::Session,
         DBusProxyFlags::DO_NOT_AUTO_START,

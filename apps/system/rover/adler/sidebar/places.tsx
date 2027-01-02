@@ -1,4 +1,5 @@
-import { createMemo, createSignal, open, post } from "@lantharos/adler";
+import { createMemo, createSignal, open } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@lantharos/kontur";
 import { type Browser, isPlace, label } from "../model.ts";
 import { sidebar, type Pin } from "../navigation/address.tsx";

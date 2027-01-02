@@ -1,4 +1,5 @@
-import { createSignal, feed, type Accessor } from "@lantharos/adler";
+import { createSignal, type Accessor } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Spread, t, ToggleTile } from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { toggleTile } from "../shared/controls";

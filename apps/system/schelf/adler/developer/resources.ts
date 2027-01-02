@@ -1,4 +1,5 @@
-import { createEffect, createSignal, displaysOn, feed, post, untrack, windowFocused } from "@lantharos/adler";
+import { createEffect, createSignal, untrack, windowFocused } from "@lantharos/adler";
+import { displaysOn, feed, post } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 
 export type Query = {

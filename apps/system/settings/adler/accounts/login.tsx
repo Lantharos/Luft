@@ -1,4 +1,5 @@
-import { feed, forgetImage } from "@lantharos/adler";
+import { forgetImage } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   colors,
   Empty,

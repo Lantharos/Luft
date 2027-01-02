@@ -1,4 +1,5 @@
-import { feed, post, type Child } from "@lantharos/adler";
+import { type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   PictureTile,
   type IconName,

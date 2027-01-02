@@ -1,4 +1,5 @@
-import { feed, post, untrack } from "@lantharos/adler";
+import { untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { Geometry } from "../board/geometry.ts";
 
 const kept = feed<Record<string, Geometry>>("keyboards.shapes");

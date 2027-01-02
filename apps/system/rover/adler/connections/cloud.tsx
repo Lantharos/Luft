@@ -1,4 +1,5 @@
-import { copyText, feed, open, shortcutKey, type Key } from "@lantharos/adler";
+import { copyText, open, shortcutKey, type Key } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   ConfirmDialog,
   Dialog,

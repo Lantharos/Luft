@@ -16,7 +16,7 @@ fn frame(sample: gst::Sample, out: &Sender) -> Result<gst::FlowSuccess, gst::Flo
 
 #[derive(Default)]
 pub(super) struct Media {
-    pub image: Option<adler::Image>,
+    pub image: Option<adler::shell::Image>,
     pub duration: Option<u64>,
     pub dimensions: Option<(i32, i32)>,
 }
@@ -174,7 +174,12 @@ pub(super) struct Player {
 }
 
 impl Player {
-    pub(super) fn open(uri: &str, video: bool, id: u32, out: Sender) -> Result<Self, adler::Error> {
+    pub(super) fn open(
+        uri: &str,
+        video: bool,
+        id: u32,
+        out: Sender,
+    ) -> Result<Self, adler::shell::Error> {
         gst::init()?;
         let pipeline = gst::ElementFactory::make("playbin3")
             .property("uri", uri)

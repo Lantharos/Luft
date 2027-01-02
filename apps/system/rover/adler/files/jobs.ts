@@ -1,4 +1,5 @@
-import { after, batch, createEffect, createSignal, feed, post, untrack, type Accessor } from "@lantharos/adler";
+import { after, batch, createEffect, createSignal, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 
 export type Command =

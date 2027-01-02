@@ -4,11 +4,9 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  displaysOn,
   every,
   focusNode,
   onCleanup,
-  post,
   textInput,
   textScale,
   untrack,
@@ -17,6 +15,7 @@ import {
   type AdlerNode,
   type GridFit,
 } from "@lantharos/adler";
+import { displaysOn, post } from "@lantharos/adler/shell";
 import {
   colors,
   createContextMenu,

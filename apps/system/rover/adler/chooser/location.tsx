@@ -1,4 +1,5 @@
-import { createEffect, createSignal, onKey, post, shortcutKey, type Accessor } from "@lantharos/adler";
+import { createEffect, createSignal, onKey, shortcutKey, type Accessor } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { focus, focused, textFocused, dialogOpen, HistoryButtons, ToolbarButton, t } from "@lantharos/kontur";
 import { Breadcrumbs } from "../navigation/address.tsx";
 import { LocationInput } from "../navigation/completion.tsx";

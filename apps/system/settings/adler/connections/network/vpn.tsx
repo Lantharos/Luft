@@ -1,4 +1,5 @@
-import { batch, copyText, createSignal, feed } from "@lantharos/adler";
+import { batch, copyText, createSignal } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   Button,
   Dialog,

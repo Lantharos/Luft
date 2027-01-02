@@ -1,4 +1,4 @@
-import { feed, post } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Button, bytes, Dialog, FigureTile, t, Tiles } from "@lantharos/kontur";
 import { DrivePicture } from "./picture.tsx";
 import { label, type Browser, type Place } from "../../model.ts";

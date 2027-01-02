@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { ask } from "./request.ts";
 import type { LayoutEntry, MethodEntry } from "../types.ts";
 

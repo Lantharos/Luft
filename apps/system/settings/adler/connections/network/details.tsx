@@ -1,4 +1,5 @@
-import { copyText, createSignal, feed, type Child } from "@lantharos/adler";
+import { copyText, createSignal, type Child } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

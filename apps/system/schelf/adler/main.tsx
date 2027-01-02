@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, onKey, post, requestClose, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, onKey, requestClose, untrack } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import {
   dialogOpen,
   HistoryButtons,

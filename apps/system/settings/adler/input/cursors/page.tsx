@@ -1,4 +1,5 @@
-import { createSignal, feed } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

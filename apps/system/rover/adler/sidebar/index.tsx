@@ -3,17 +3,8 @@ import { CloudDrives } from "../connections/index.ts";
 import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
 import { lockFolder, openFolderItems } from "../encryption/index.ts";
-import {
-  after,
-  copyText,
-  createEffect,
-  createSignal,
-  feed,
-  onCleanup,
-  post,
-  untrack,
-  type Child,
-} from "@lantharos/adler";
+import { after, copyText, createEffect, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   ConfirmDialog,

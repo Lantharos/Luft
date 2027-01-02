@@ -1,14 +1,16 @@
 {
-	"extends": "../../../adler/packages/adler/tsconfig.json",
+	"extends": "../../../adler/tsconfig.json",
 	"compilerOptions": {
 		"skipLibCheck": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"paths": {
 			"bun": ["./node_modules/@types/bun/index.d.ts"],
-			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
-			"@lantharos/adler": ["../../../adler/packages/adler/src/index.ts"],
-			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
+			"@lantharos/adler": ["../../../adler/interface/index.ts"],
+			"@lantharos/adler/shell": ["../../../adler/interface/shell.ts"],
+			"@lantharos/adler/config": ["../../../adler/interface/config.ts"],
+			"@lantharos/adler/jsx-runtime": ["../../../adler/interface/nodes/jsx-runtime.ts"],
+			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/interface/nodes/jsx-runtime.ts"],
 			"@lantharos/kontur": ["../../../kontur/src/index.ts"],
 			"@luft/i18n/locales": ["../../packages/i18n/src/locales.ts"],
 			"@luft/network": ["../../packages/web/network/signal.ts"],

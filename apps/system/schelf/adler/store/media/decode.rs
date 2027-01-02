@@ -23,7 +23,7 @@ const NEEDED: [&str; 6] = [
 
 /// Writes the frames of a video to standard output as they're due, each after
 /// its width and height, and starts over at the end.
-pub fn run(file: &Path) -> Result<(), adler::Error> {
+pub fn run(file: &Path) -> Result<(), adler::shell::Error> {
     unsafe { std::env::set_var("GST_PLUGIN_SYSTEM_PATH_1_0", "") };
     gst::init()?;
     for plugin in NEEDED {
@@ -81,7 +81,7 @@ fn decode(
     pipeline: &gst::Pipeline,
     pad: &gst::Pad,
     convert: &gst::Element,
-) -> Result<(), adler::Error> {
+) -> Result<(), adler::shell::Error> {
     let stream = pad.current_caps().ok_or("a stream without a format")?;
     let decoder = match stream.structure(0).map(|format| format.name().as_str()) {
         Some("video/x-vp8") => "vp8dec",

@@ -1,14 +1,5 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  onKey,
-  post,
-  quit,
-  shortcutKey,
-  untrack,
-} from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, onKey, quit, shortcutKey, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   ConfirmDialog,
   createSelection,

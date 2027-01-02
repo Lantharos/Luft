@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Dialog, Group, LinkRow, Loading, openDialog, Row, Section, Spinner, t } from "@lantharos/kontur";
 import { onSection } from "../../shell/launch";
 import { computer } from "../../shared/system";

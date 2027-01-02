@@ -1,6 +1,6 @@
 //! The machine's pictures and cursor on their way to the window.
 
-use adler::{
+use adler::shell::{
     Image, Region, ScreenBuffer, ScreenChange, ScreenCursor, ScreenMemory, ScreenPicture,
     ScreenPlane,
 };

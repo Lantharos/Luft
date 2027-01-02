@@ -1,4 +1,4 @@
-import { type AppInfo } from "@lantharos/adler";
+import { type AppInfo } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 
 import { desktop, type Installed } from "./store/data.ts";

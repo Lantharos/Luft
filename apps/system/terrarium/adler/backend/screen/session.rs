@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use adler::{ScreenChange, ScreenEvent};
+use adler::shell::{ScreenChange, ScreenEvent};
 use futures_util::StreamExt;
 use tokio::time::{Instant, sleep_until};
 

@@ -1,14 +1,5 @@
-import {
-  batch,
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  post,
-  quit,
-  untrack,
-  type Accessor,
-} from "@lantharos/adler";
+import { batch, createEffect, createMemo, createSignal, quit, untrack, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { ended, request, status, type Launch } from "../sessions.ts";
 import { beside, moved, panesOf, place, split, without, type Box, type Layout } from "./layout.ts";
 

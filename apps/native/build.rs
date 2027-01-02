@@ -1,51 +1,29 @@
-use std::process::Command;
+use adler_build::{App, Build};
+
+/// The apps whose Rust side still talks to its interface through `bridge.rs`.
+const BRIDGED: [(&str, &str); 10] = [
+    ("settings", "Settings"),
+    ("rover", "Rover"),
+    ("schelf", "Schelf"),
+    ("terminal", "Terminal"),
+    ("barometer", "Barometer"),
+    ("disks", "Disks"),
+    ("keyboards", "Keyboards"),
+    ("terrarium", "Terrarium"),
+    ("chooser", "Rover"),
+    ("kontur", "Kontur"),
+];
 
 fn main() {
-    let out = std::env::var("OUT_DIR").expect("cargo sets OUT_DIR");
-    for path in [
-        "src",
-        "build.ts",
-        "../system/settings/locales/en",
-        "tsconfig.json",
-        "../../../kontur/src",
-        "../../../kontur/plugin",
-        "../../../kontur/gallery",
-        "../../../kontur/icons/symbols.json",
-        "../../../kontur/locales",
-        "../../packages/web/taskbar/src",
-        "../../packages/web/settings-pages/locales/en/pages.ftl",
-        "../../packages/web/organization/managed.ts",
-        "../../packages/web/network/signal.ts",
-        "../../packages/i18n/src",
-        "../../../adler/packages/adler/src",
-        "../../../adler/packages/adler/tailwind",
-    ] {
-        println!("cargo::rerun-if-changed={path}");
-    }
-    println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
-    let apps = [
-        "settings",
-        "rover",
-        "schelf",
-        "terminal",
-        "barometer",
-        "disks",
-        "keyboards",
-        "terrarium",
+    let mut build = Build::new().messages("../../packages/web/ui/locales").app(
         "setup",
-        "chooser",
-        "kontur",
-    ];
-    for app in &apps[..9] {
-        println!("cargo::rerun-if-changed=../system/{app}/adler");
+        App::from_toml("../system/setup/App.toml")
+            .messages("../../packages/web/organization/locales"),
+    );
+    for (app, name) in BRIDGED {
+        let id = format!("com.lantharos.{app}");
+        build = build.app(app, App::new(id, name).entry(format!("src/{app}.ts")));
     }
-    let status = Command::new("bun")
-        .args(["run", "build.ts", &out])
-        .args(apps)
-        .status()
-        .expect("building the interfaces needs Bun");
-    assert!(status.success(), "the interfaces failed to build");
-    for app in apps {
-        adler_engine::compile(&out, app);
-    }
+    build.run();
+    println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
 }

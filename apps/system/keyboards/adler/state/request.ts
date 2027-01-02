@@ -1,4 +1,5 @@
-import { createEffect, feed, post } from "@lantharos/adler";
+import { createEffect } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 
 type About = "characters" | "layouts" | "methods" | "typing";
 

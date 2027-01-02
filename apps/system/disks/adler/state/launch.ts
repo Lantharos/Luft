@@ -1,4 +1,5 @@
-import { createEffect, feed, untrack } from "@lantharos/adler";
+import { createEffect, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { leaveEditor } from "../dialogs/editor/discard.tsx";
 import { openFinishMove } from "../dialogs/editor/finishMove.tsx";
 import { openWriteImage } from "../dialogs/images/write.tsx";

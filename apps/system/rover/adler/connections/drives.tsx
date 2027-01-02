@@ -1,4 +1,5 @@
-import { createSignal, createEffect, feed, open, post, untrack } from "@lantharos/adler";
+import { createSignal, createEffect, open, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   Dialog,

@@ -1,4 +1,5 @@
-import { batch, createRoot, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { batch, createRoot, createSignal, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { notifyError } from "@lantharos/kontur";
 import { createLayoutEditor, type LayoutEditor } from "../layout/editor.ts";
 import { createMethodEditor, type MethodEditor } from "../method/editor.ts";

@@ -1,4 +1,5 @@
-import { createMemo, feed, textScale, type Accessor } from "@lantharos/adler";
+import { createMemo, textScale, type Accessor } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { enter, t } from "@lantharos/kontur";
 import { deepOf } from "../browse/wash.ts";
 import { Artwork, saying, SCREEN } from "../browse/tiles.tsx";

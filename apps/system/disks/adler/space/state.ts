@@ -1,4 +1,5 @@
-import { batch, createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 import { inner, volumeName } from "../format.ts";
 import { measuredByParts } from "../state/drives.ts";

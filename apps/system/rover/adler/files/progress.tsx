@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, For, post } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, For } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { bytes, IconButton, localized, Spinner, colors, t, Toast, type ToastMessage } from "@lantharos/kontur";
 import type { Command, Completed, Job, Transfer } from "./jobs.ts";
 import type { Browser } from "../model.ts";

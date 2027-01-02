@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { colors, Group, Icon, PictureTile, Row, Section, t, type IconName } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";

@@ -1,4 +1,5 @@
-import { batch, createEffect, createSignal, feed, post, windowShown } from "@lantharos/adler";
+import { batch, createEffect, createSignal, windowShown } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { ready, settings } from "./monitor/settings.ts";
 import { entries, entryOf, processes } from "./monitor/tasks.ts";
 import { open, page, TASKS } from "./page.ts";

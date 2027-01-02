@@ -1,5 +1,5 @@
 import { focusSearch, t, type IconName, type MenuGroups, type MenuItem } from "@lantharos/kontur";
-import { post } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { fileActions, openIn } from "../connections/apps.tsx";
 import { connectionItems, isCloudDocument } from "../connections/index.ts";
 import { showOwnKey } from "../encryption/share.tsx";

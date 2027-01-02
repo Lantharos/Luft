@@ -1,4 +1,5 @@
-import { feed, onCleanup, post } from "@lantharos/adler";
+import { onCleanup } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { isPlace, type Entry } from "../../model.ts";
 
 interface Totals {

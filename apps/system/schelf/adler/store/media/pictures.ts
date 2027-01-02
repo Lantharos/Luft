@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, post, scheme, type Accessor, type Setter } from "@lantharos/adler";
+import { createEffect, createSignal, scheme, type Accessor, type Setter } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { Item } from "../../catalog.ts";
 
 interface Picture {

@@ -1,4 +1,5 @@
-import { createMemo, feed, post, type Accessor } from "@lantharos/adler";
+import { createMemo, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 
 export interface Command {
   text: string;

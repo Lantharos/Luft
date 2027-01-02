@@ -5,7 +5,7 @@ use crate::{App, run};
 #[path = "../../../system/disks/adler/backend.rs"]
 mod backend;
 
-pub fn main() -> Result<(), adler::Error> {
+pub fn main() -> Result<(), adler::shell::Error> {
     static CATALOGS: &[&Localizer] = &[&backend::DISKS];
     run(
         App {
@@ -14,7 +14,7 @@ pub fn main() -> Result<(), adler::Error> {
             catalogs: CATALOGS,
         },
         (980, 640),
-        adler::interface!("disks"),
+        adler::shell::interface!("disks"),
         backend::arguments(),
         backend::start,
         backend::activate,

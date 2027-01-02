@@ -7,13 +7,12 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   onCleanup,
   onModifiers,
-  post,
   untrack,
   type Accessor,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { createSelection, focusSearch } from "@lantharos/kontur";
 import { completedTitle, createJobs, subject, type Command, type Completed } from "./jobs.ts";
 import { isPlace, parentOf, type Place, type Entry } from "../model.ts";

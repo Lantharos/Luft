@@ -19,7 +19,7 @@ static PAGES: Localizer = localizer!("../../packages/web/settings-pages/locales"
 static ORGANIZATION: Localizer =
     localizer!("../../packages/web/organization/locales", ["organization"]);
 
-pub fn main() -> Result<(), adler::Error> {
+pub fn main() -> Result<(), adler::shell::Error> {
     if std::env::args().any(|argument| argument == settings_lib::CHECK_GRAPHICS_ARGUMENT) {
         settings_lib::check_graphics();
         return Ok(());
@@ -32,7 +32,7 @@ pub fn main() -> Result<(), adler::Error> {
             catalogs: CATALOGS,
         },
         (1060, 720),
-        adler::interface!("settings"),
+        adler::shell::interface!("settings"),
         backend::arguments(),
         backend::start,
         backend::activate,

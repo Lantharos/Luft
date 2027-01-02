@@ -1,4 +1,5 @@
-import { createEffect, feed, post, untrack } from "@lantharos/adler";
+import { createEffect, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { openEncrypted } from "../encryption/index.ts";
 import type { Browser, Entry } from "../model.ts";
 import { customize } from "./look.tsx";

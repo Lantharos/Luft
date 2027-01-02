@@ -1,4 +1,5 @@
-import { createMemo, feed } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Icon, t } from "@lantharos/kontur";
 const policy = feed<{ desktop: boolean; downloaded: boolean; sources: boolean; blocked: string[] }>("schelf.policy");
 export const unavailable = feed<string | null>("schelf.unavailable");

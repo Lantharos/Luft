@@ -15,11 +15,11 @@ struct Launch {
 pub fn run<Handler: FnMut(&str, &str) + 'static>(
     app: App<'static>,
     size: (u32, u32),
-    interface: adler::Interface,
+    interface: adler::shell::Interface,
     args: Vec<String>,
     start: impl FnOnce(Sender, Vec<String>) -> Handler + Send + 'static,
     activate: fn(&Sender, Vec<String>),
-) -> Result<(), adler::Error> {
+) -> Result<(), adler::shell::Error> {
     let slug = app.slug;
     let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
     let suffix = if preview {
@@ -74,7 +74,7 @@ pub fn run<Handler: FnMut(&str, &str) + 'static>(
                 completion
                     .recv()
                     .await
-                    .map_err(adler::Error::from)
+                    .map_err(adler::shell::Error::from)
                     .and_then(|result| result)
                     .err(),
             );

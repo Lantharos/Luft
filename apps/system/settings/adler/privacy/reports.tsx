@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Dialog, NavTile, openDialog, Section, SelectTile, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { SystemTile, toggleTile } from "../shared/controls";

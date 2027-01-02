@@ -1,4 +1,5 @@
-import { createEffect, feed, untrack } from "@lantharos/adler";
+import { createEffect, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { notify } from "@lantharos/kontur";
 import { openNewLayout } from "../dialogs/newLayout.tsx";
 import { openNewMethod } from "../dialogs/newMethod.tsx";

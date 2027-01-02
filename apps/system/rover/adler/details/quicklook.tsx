@@ -1,4 +1,5 @@
-import { createSignal, feed, onKey, post } from "@lantharos/adler";
+import { createSignal, onKey } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { bytes, Button, DialogSurface, enter, IconButton, Spinner, t } from "@lantharos/kontur";
 import { Art, SymbolArt } from "../listing/art.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";

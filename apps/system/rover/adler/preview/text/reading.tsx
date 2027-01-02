@@ -1,15 +1,5 @@
-import {
-  createEffect,
-  createSignal,
-  feed,
-  forgetImage,
-  onCleanup,
-  open,
-  post,
-  tone,
-  tw,
-  type Child,
-} from "@lantharos/adler";
+import { createEffect, createSignal, forgetImage, onCleanup, open, tone, tw, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Button, Icon, Scroll, Selectable, Spinner, colors, t } from "@lantharos/kontur";
 
 import type { Pager } from "../view.tsx";

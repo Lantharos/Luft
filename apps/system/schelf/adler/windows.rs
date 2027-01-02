@@ -23,7 +23,7 @@ struct Activation {
 
 type Main = Rc<RefCell<Option<async_channel::Sender<Activation>>>>;
 
-pub fn run() -> Result<(), adler::Error> {
+pub fn run() -> Result<(), adler::shell::Error> {
     let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
     let Some(launch) = Launch::current(preview) else {
         return Ok(());
@@ -83,7 +83,8 @@ fn open(
     let hold = app.hold();
     let (finished, completion) = async_channel::bounded(1);
     thread::spawn(move || {
-        let role = installer.as_ref().map(|file| adler::Role::Toplevel {
+        let role = installer.as_ref().map(|file| adler::shell::Role::Toplevel {
+            min_size: (0, 0),
             title: Path::new(&file.path)
                 .file_name()
                 .unwrap_or_default()
@@ -106,7 +107,7 @@ fn open(
             },
             role,
             size,
-            adler::interface!("schelf"),
+            adler::shell::interface!("schelf"),
             move |out| {
                 if let Some(token) = token {
                     out.present(Some(token));

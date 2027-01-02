@@ -35,8 +35,8 @@ pub fn pixels<T>(
     Ok(take(width, height, packed))
 }
 
-pub fn image(sample: gst::Sample) -> Result<adler::Image, gst::FlowError> {
+pub fn image(sample: gst::Sample) -> Result<adler::shell::Image, gst::FlowError> {
     pixels(&sample, |width, height, pixels| {
-        adler::Image::from_premultiplied_arc(width, height, pixels.into())
+        adler::shell::Image::from_premultiplied_arc(width, height, pixels.into())
     })
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::pin::pin;
 use std::sync::{Arc, Mutex};
 
-use adler::Image;
+use adler::shell::Image;
 use futures_util::StreamExt;
 use luft_machines::client::{self, Refused, Signal};
 use luft_machines::types::{Machine, State};

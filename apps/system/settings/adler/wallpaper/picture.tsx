@@ -1,4 +1,5 @@
-import { createMemo, createSignal, feed, onKey, post, type Accessor } from "@lantharos/adler";
+import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { colors, dialogOpen, Icon, t, textFocused } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { read } from "../shared/controls";

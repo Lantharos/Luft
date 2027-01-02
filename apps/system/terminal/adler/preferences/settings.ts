@@ -1,4 +1,4 @@
-import { feed, post } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 
 export interface Settings {
   fontSize: number;

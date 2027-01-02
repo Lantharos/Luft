@@ -1,4 +1,5 @@
-import { after, batch, createEffect, createMemo, createSignal, feed, onCleanup, post } from "@lantharos/adler";
+import { after, batch, createEffect, createMemo, createSignal, onCleanup } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { FileKind } from "../files/classify.ts";
 import type { Browser, Entry } from "../model.ts";
 

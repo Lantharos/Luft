@@ -1,4 +1,5 @@
-import { app, apps, tw, untrack, type Accessor } from "@lantharos/adler";
+import { tw, untrack, type Accessor } from "@lantharos/adler";
+import { app, apps } from "@lantharos/adler/shell";
 import { Button, bytes, colors, Dialog, Icon, openDialog, Ring, t, ValueRow } from "@lantharos/kontur";
 import { installedItems, type Item } from "../catalog.ts";
 import { activityFor, createActivity, Failed, observe, transferred } from "../management/activity.tsx";

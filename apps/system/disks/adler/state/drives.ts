@@ -1,4 +1,5 @@
-import { batch, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { batch, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { inner, segmentKey } from "../format.ts";
 import { held } from "./held.ts";
 import { keep } from "./keep.ts";

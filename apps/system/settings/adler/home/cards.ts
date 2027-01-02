@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { signalLevel } from "@luft/network";
 import { bytes, formats, percent, percentPoints, t } from "@lantharos/kontur";
 import { power } from "../power/page";

@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Empty, Group, Icon, Loading, Row, Section, Sections, t } from "@lantharos/kontur";
 import { SystemTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";

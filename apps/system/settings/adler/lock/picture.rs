@@ -1,4 +1,4 @@
-use adler::Image;
+use adler::shell::Image;
 use gdk_pixbuf::Pixbuf;
 use gio::{glib, prelude::*};
 use image::{Rgba, RgbaImage, imageops::fast_blur};

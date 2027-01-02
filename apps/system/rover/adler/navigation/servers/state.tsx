@@ -1,4 +1,5 @@
-import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { batch, createEffect, createSignal, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { openDialog, t } from "@lantharos/kontur";
 import type { Browser } from "../../model.ts";
 import { ConnectDialog } from "./connect.tsx";

@@ -3,14 +3,13 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   onCloseRequest,
   onKey,
   pasteText,
-  post,
   setScheme,
   untrack,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   dialogOpen,
   duration,
@@ -52,7 +51,7 @@ function onTold<T>(topic: string, run: (told: T) => void) {
 }
 
 function follow() {
-  const desktop = feed<boolean>("kontur.dark");
+  const desktop = feed<{ scheme: string }>("adler.look");
   createEffect(() => {
     desktop();
     setScheme(shades().dark ? "dark" : "light");

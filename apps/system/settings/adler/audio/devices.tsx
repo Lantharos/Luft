@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, tw } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, tw } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type IconName, type MenuItem } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";

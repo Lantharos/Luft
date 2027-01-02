@@ -1,4 +1,5 @@
-import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
+import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

@@ -1,4 +1,5 @@
-import { createMemo, post, scheme, untrack } from "@lantharos/adler";
+import { createMemo, scheme, untrack } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { installedRecord, launcher } from "../management/launcher.ts";

@@ -1,4 +1,5 @@
-import { createSignal, feed } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Dialog, Labelled, openDialog, PasswordField, Problem, SecurityKeyTile, t } from "@lantharos/kontur";
 import { task } from "../connections/state.tsx";
 import { cancelKey, pluggedKey, type SecurityKey } from "./types.ts";

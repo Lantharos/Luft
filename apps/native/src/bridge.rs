@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use adler::{
-    Activation, Feed, Frame, GridCursor, GridPicture, GridRow, GridUpdate, Image, ScreenEvent,
+use adler::shell::{
+    Ask, Feed, Frame, GridCursor, GridPicture, GridRow, GridUpdate, Image, ScreenEvent,
     ScreenUpdate, Update,
 };
 use gio::glib;
@@ -22,7 +22,7 @@ struct Grid {
 
 #[derive(Default)]
 struct Pending {
-    activation: Option<Activation>,
+    asks: Vec<Ask>,
     updates: Vec<Update>,
     frames: Vec<Frame>,
     grids: BTreeMap<u32, Grid>,
@@ -35,7 +35,7 @@ impl Pending {
             && self.frames.is_empty()
             && self.grids.is_empty()
             && self.screens.is_empty()
-            && self.activation.is_none()
+            && self.asks.is_empty()
     }
 }
 
@@ -60,9 +60,7 @@ impl Sender {
     }
 
     pub fn present(&self, token: Option<String>) {
-        self.queue(|pending| {
-            pending.activation = Some(token.map_or(Activation::Request, Activation::Token))
-        });
+        self.queue(|pending| pending.asks.push(Ask::Present(token)));
     }
 
     pub fn send(&self, topic: &'static str, value: &(impl serde::Serialize + ?Sized)) {
@@ -113,7 +111,7 @@ impl Sender {
 }
 
 pub struct Bridge {
-    activation: Option<Activation>,
+    asks: Vec<Ask>,
     changes: Option<crate::session::Changes>,
     pub sender: Sender,
     frames: Vec<Frame>,
@@ -128,7 +126,7 @@ impl Bridge {
         start: impl FnOnce(Sender) -> Handler + Send + 'static,
         session: Option<&crate::session::Session>,
         context: glib::MainContext,
-    ) -> Result<Self, adler::Error> {
+    ) -> Result<Self, adler::shell::Error> {
         let (screen_events, seen) = async_channel::unbounded();
         let sender = Sender(Arc::new(Mailbox {
             parent: OnceLock::new(),
@@ -144,7 +142,11 @@ impl Bridge {
             .spawn(move || {
                 context.block_on(async move {
                     let _appearance = crate::appearance::observe(out.clone());
-                    let _palette = crate::palette::observe(out.clone()).await;
+                    let _palette = crate::palette::observe({
+                        let out = out.clone();
+                        move |colors| out.send("kontur.palette", colors)
+                    })
+                    .await;
                     let mut handle = start(out);
                     while let Ok((topic, json)) = queue.recv().await {
                         handle(&topic, &json);
@@ -152,7 +154,7 @@ impl Bridge {
                 });
             })?;
         Ok(Self {
-            activation: None,
+            asks: Vec::new(),
             changes: session.map(|s| s.changes.clone()),
             sender,
             commands,
@@ -165,8 +167,8 @@ impl Bridge {
 }
 
 impl Feed for Bridge {
-    fn take_activation(&mut self) -> Option<Activation> {
-        self.activation.take()
+    fn asks(&mut self) -> Vec<Ask> {
+        std::mem::take(&mut self.asks)
     }
 
     fn portal_parent(&mut self, parent: &str) {
@@ -187,7 +189,7 @@ impl Feed for Bridge {
         if !pending.is_empty() {
             read(&mailbox.signal, &mut [0; 8]).expect("consume the wakeup");
         }
-        self.activation = pending.activation.take();
+        std::mem::swap(&mut self.asks, &mut pending.asks);
         std::mem::swap(&mut self.frames, &mut pending.frames);
         std::mem::swap(&mut self.grids, &mut pending.grids);
         std::mem::swap(&mut self.screens, &mut pending.screens);

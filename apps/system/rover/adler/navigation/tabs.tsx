@@ -5,14 +5,13 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   motion,
   onKey,
-  post,
   requestClose,
   shortcutKey,
   untrack,
 } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@lantharos/kontur";
 import { type Browser, type Place, type Spot, type View, label } from "../model.ts";
 

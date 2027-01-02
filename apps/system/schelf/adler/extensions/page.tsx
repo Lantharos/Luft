@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, onCleanup, untrack, type Child } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Group, Spinner, t } from "@lantharos/kontur";
 import type { Extension, PageSection } from "./types";
 import { amountsOf, frameOf } from "./amounts.tsx";

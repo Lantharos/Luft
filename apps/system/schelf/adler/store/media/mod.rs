@@ -84,7 +84,7 @@ fn known(url: &str) -> bool {
 }
 
 /// Decodes a video for the Schelf that started this one, when that's all it's for.
-pub fn decoding() -> Option<Result<(), adler::Error>> {
+pub fn decoding() -> Option<Result<(), adler::shell::Error>> {
     let mut arguments = std::env::args_os().skip(1);
     let file = (arguments.next()? == decode::MODE).then(|| arguments.next())??;
     Some(decode::run(Path::new(&file)))

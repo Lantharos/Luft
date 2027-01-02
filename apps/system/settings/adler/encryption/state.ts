@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import type { Trust } from "./types";
 import { policy } from "../shell/visibility";
 

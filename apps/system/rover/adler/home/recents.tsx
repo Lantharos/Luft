@@ -1,4 +1,5 @@
-import { createSignal, feed, onCleanup, post } from "@lantharos/adler";
+import { createSignal, onCleanup } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { colors, createContextMenu, Icon, t } from "@lantharos/kontur";
 import { Art } from "../listing/art.tsx";
 import { when, type Browser, type Entry } from "../model.ts";

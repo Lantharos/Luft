@@ -94,7 +94,7 @@ fn show(playback: &Shared, mut frames: ChildStdout, out: &Sender, url: &str) {
     }
 }
 
-fn next(frames: &mut ChildStdout) -> Result<adler::Image> {
+fn next(frames: &mut ChildStdout) -> Result<adler::shell::Image> {
     let mut size = [[0; 4]; 2];
     frames.read_exact(size.as_flattened_mut())?;
     let [width, height] = size.map(u32::from_ne_bytes);
@@ -104,5 +104,7 @@ fn next(frames: &mut ChildStdout) -> Result<adler::Image> {
     }
     let mut pixels: Arc<[u8]> = std::iter::repeat_n(0, (width * height * 4) as usize).collect();
     frames.read_exact(Arc::get_mut(&mut pixels).expect("nobody else has it yet"))?;
-    Ok(adler::Image::from_premultiplied_arc(width, height, pixels))
+    Ok(adler::shell::Image::from_premultiplied_arc(
+        width, height, pixels,
+    ))
 }

@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 import type { About } from "./types";
 

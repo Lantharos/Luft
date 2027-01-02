@@ -1,4 +1,5 @@
-import { apps, createMemo, createSignal, feed, post } from "@lantharos/adler";
+import { createMemo, createSignal } from "@lantharos/adler";
+import { apps, feed, post } from "@lantharos/adler/shell";
 import {
   AppIcon,
   Button,

@@ -54,6 +54,7 @@ schelf_lib = { package = "schelf", path = "../system/schelf/desktop" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 settings_lib = { package = "settings", path = "../system/settings/desktop" }
+setup_lib = { package = "setup", path = "../system/setup/desktop" }
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
@@ -62,13 +63,14 @@ tokio = { version = "1.55.0", features = ["sync", "time", "rt", "macros"] }
 url = "2.5.9"
 uzers = "0.12.2"
 walkdir = "3.1.1"
-zbus = { version = "6.9.0", default-features = false, features = ["proxy", "tokio", "service"] }
+zeroize = "1.9.2"
+zbus = { version = "6.12.0", default-features = false, features = ["proxy", "tokio", "service"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }
 zstd = "0.14.6"
 syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "regex-fancy"] }
 
 [build-dependencies]
-adler-engine = { path = "../../../adler/crates/adler-engine" }
+adler-build = { path = "../../../adler/crates/adler-build" }
 
 [profile.release]
 lto = "fat"
@@ -88,6 +90,13 @@ opt-level = 3
 
 [profile.dev.package.image]
 opt-level = 3
+
+[patch."https://github.com/Lantharos/Kestrel"]
+kestrel-protocols = { path = "../../../kestrel/crates/kestrel-protocols" }
+
+[patch."https://github.com/Lantharos/Sabine"]
+thermal-apps = { path = "../../../sabine/crates/thermal-apps" }
+thermal-commands = { path = "../../../sabine/crates/thermal-commands" }
 
 [patch.crates-io]
 blocking = { git = "https://github.com/smol-rs/blocking", rev = "3886a395058267a2eb444be9f6f63425516b9ced" }

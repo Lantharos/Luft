@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, onCleanup, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Dialog, Group, openDialog, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { field } from "../../shared/form";

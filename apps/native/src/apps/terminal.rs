@@ -5,7 +5,7 @@ use crate::{App, run};
 #[path = "../../../system/terminal/adler/backend.rs"]
 mod backend;
 
-pub fn main() -> Result<(), adler::Error> {
+pub fn main() -> Result<(), adler::shell::Error> {
     static CATALOGS: &[&Localizer] = &[&backend::TERMINAL];
     run(
         App {
@@ -14,7 +14,7 @@ pub fn main() -> Result<(), adler::Error> {
             catalogs: CATALOGS,
         },
         (960, 620),
-        adler::interface!("terminal"),
+        adler::shell::interface!("terminal"),
         backend::arguments(),
         backend::start,
         backend::activate,

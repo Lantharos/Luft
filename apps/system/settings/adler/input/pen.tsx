@@ -1,4 +1,5 @@
-import { app, createMemo, createSignal, feed, onKey, post, tone } from "@lantharos/adler";
+import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
+import { app, feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

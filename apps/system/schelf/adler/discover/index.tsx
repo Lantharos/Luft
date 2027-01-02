@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, post, type Child } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, type Child } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { Failure, Icon, Loading, Section, Sections, t } from "@lantharos/kontur";
 import { Pictures, Products } from "../browse/tiles.tsx";
 import type { Item, Section as Place } from "../catalog.ts";

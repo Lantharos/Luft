@@ -1,4 +1,5 @@
-import { apps, createMemo } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { apps } from "@lantharos/adler/shell";
 import { Empty, Failure, Loading, t } from "@lantharos/kontur";
 import { categories, inCategory, installedItems, pageTitle, type Item, type Section } from "../catalog.ts";
 import { inventory } from "../store/data.ts";

@@ -1,14 +1,5 @@
-import {
-  app,
-  copyText,
-  createMemo,
-  createSignal,
-  open,
-  textScale,
-  tw,
-  type Accessor,
-  type Child,
-} from "@lantharos/adler";
+import { copyText, createMemo, createSignal, open, textScale, tw, type Accessor, type Child } from "@lantharos/adler";
+import { app } from "@lantharos/adler/shell";
 import {
   Button,
   bytes,

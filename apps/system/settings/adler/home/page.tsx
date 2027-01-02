@@ -1,4 +1,5 @@
-import { createMemo, feed } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Traffic } from "../connections/network/traffic";

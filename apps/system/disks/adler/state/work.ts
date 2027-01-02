@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { notify } from "@lantharos/kontur";
 import { reasonFor } from "./request.ts";
 import type { ImageProgress, MoveProgress } from "./types.ts";

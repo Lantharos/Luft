@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, post } from "@lantharos/adler";
+import { createEffect, createSignal } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 
 /** The page with what runs. The others are parts of the computer. */
 export const TASKS = "apps";

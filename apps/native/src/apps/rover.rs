@@ -7,7 +7,7 @@ mod backend;
 
 static L10N: Localizer = localizer!("../system/rover/desktop/locales", ["desktop"]);
 
-pub fn main() -> Result<(), adler::Error> {
+pub fn main() -> Result<(), adler::shell::Error> {
     static ROVER: Localizer = localizer!("../system/rover/locales", ["rover", "dialogs"]);
     static CATALOGS: &[&Localizer] = &[&ROVER, &L10N];
     let app = App {
@@ -35,7 +35,7 @@ pub fn main() -> Result<(), adler::Error> {
                 app,
                 Some((title, parent)),
                 (1036, 672),
-                adler::interface!("chooser"),
+                adler::shell::interface!("chooser"),
                 move |out| backend::chooser::start(config, out),
             )?;
         }
@@ -44,7 +44,7 @@ pub fn main() -> Result<(), adler::Error> {
             run(
                 app,
                 (1200, 840),
-                adler::interface!("rover"),
+                adler::shell::interface!("rover"),
                 backend::arguments(),
                 backend::start,
                 backend::activate,

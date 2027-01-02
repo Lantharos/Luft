@@ -1,4 +1,5 @@
-import { createEffect, onCleanup, post, createMemo, createSignal, type Accessor, type Style } from "@lantharos/adler";
+import { createEffect, onCleanup, createMemo, createSignal, type Accessor, type Style } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { Icon, formats } from "@lantharos/kontur";
 import {
   faces,

@@ -1,4 +1,5 @@
-import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
+import { after, onCleanup, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 import { isText } from "../../files/classify";
 import { when, type Entry } from "../../model";

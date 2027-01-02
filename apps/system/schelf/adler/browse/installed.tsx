@@ -1,4 +1,5 @@
-import { apps, createEffect, createMemo, createSignal, post } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal } from "@lantharos/adler";
+import { apps, post } from "@lantharos/adler/shell";
 import {
   createContextMenu,
   Empty,

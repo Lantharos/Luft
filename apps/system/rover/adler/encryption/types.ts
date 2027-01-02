@@ -1,4 +1,5 @@
-import { createEffect, feed, onCleanup, post, type Accessor } from "@lantharos/adler";
+import { createEffect, onCleanup, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { Task } from "../connections/state.tsx";
 
 export interface SecurityKey {

@@ -1,16 +1,7 @@
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";
 import { Listing, matched } from "./listing.tsx";
-import {
-  app,
-  createEffect,
-  createSignal,
-  feed,
-  post,
-  quit,
-  tw,
-  untrack,
-  type AdlerNode,
-} from "@lantharos/adler";
+import { createEffect, createSignal, quit, tw, untrack, type AdlerNode } from "@lantharos/adler";
+import { app, feed, post } from "@lantharos/adler/shell";
 import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t, windowDrag, type IconName } from "@lantharos/kontur";
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";

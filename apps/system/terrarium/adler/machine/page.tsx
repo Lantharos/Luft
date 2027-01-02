@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, feed, post } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@lantharos/kontur";
 import { screenId } from "../home/tile.tsx";
 import { ScreenPicture } from "../home/picture.tsx";

@@ -1,4 +1,5 @@
-import { app, createMemo, createSignal, type Child } from "@lantharos/adler";
+import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { app } from "@lantharos/adler/shell";
 import { colors, Icon, type IconName } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,

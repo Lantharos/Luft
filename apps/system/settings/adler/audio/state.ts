@@ -1,4 +1,4 @@
-import { feed, post } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { read } from "../shared/controls";
 import type { SoundSnapshot } from "./types";
 

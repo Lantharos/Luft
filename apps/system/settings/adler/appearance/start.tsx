@@ -1,4 +1,5 @@
-import { app, createMemo } from "@lantharos/adler";
+import { createMemo } from "@lantharos/adler";
+import { app } from "@lantharos/adler/shell";
 import { colors, Icon, Sections, SelectTile, t, Tiles } from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import { WEB_SEARCH } from "../taskbar/start";

@@ -1,4 +1,5 @@
-import { createMemo, createSignal, feed, post, type Accessor } from "@lantharos/adler";
+import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

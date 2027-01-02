@@ -1,4 +1,5 @@
-import { createSignal, post } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { Button, Dialog, Icon, colors, openDialog, t } from "@lantharos/kontur";
 import { FolderIcon } from "../listing/folder.tsx";
 import { folderMarks, folderTint, palette, type FolderMark } from "../listing/types.ts";

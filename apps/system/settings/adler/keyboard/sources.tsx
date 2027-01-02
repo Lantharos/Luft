@@ -1,4 +1,5 @@
-import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
+import { createMemo, createSignal, open } from "@lantharos/adler";
+import { app, feed } from "@lantharos/adler/shell";
 import {
   Button,
   colors,

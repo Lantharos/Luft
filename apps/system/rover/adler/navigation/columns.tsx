@@ -4,12 +4,12 @@ import {
   createSignal,
   For,
   onCleanup,
-  post,
   untrack,
   type Accessor,
   type Child,
   type Key,
 } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { colors, createScroller, createSelection, Icon, List, Loading, t } from "@lantharos/kontur";
 import { listing } from "../files.tsx";
 import type { Listings } from "../folder/listings.ts";

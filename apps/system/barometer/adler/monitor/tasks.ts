@@ -1,4 +1,5 @@
-import { batch, createEffect, createSignal, feed } from "@lantharos/adler";
+import { batch, createEffect, createSignal } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { decode, type Process } from "./rows.ts";
 import type { AppInfo, Catalog, Entry, ProcessEntry } from "./types.ts";
 

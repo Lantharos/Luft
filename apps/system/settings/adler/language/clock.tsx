@@ -1,4 +1,5 @@
-import { after, createEffect, createMemo, createSignal, displaysOn, onCleanup, type Accessor } from "@lantharos/adler";
+import { after, createEffect, createMemo, createSignal, onCleanup, type Accessor } from "@lantharos/adler";
+import { displaysOn } from "@lantharos/adler/shell";
 import { colors } from "@lantharos/kontur";
 import { read } from "../shared/controls";
 import { hour12, hourCycle } from "./time";

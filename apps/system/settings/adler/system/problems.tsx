@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { closeDialogs, Dialog, formats, Group, LinkRow, NavTile, Section, t, ValueRow } from "@lantharos/kontur";
 import { tint } from "../shared/tints";
 import { confirm, step } from "./action";

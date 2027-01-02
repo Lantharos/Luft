@@ -1,4 +1,5 @@
-import { feed, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
+import { createEffect, createSignal, every, onCleanup, type Child } from "@lantharos/adler";
+import { feed, displaysOn } from "@lantharos/adler/shell";
 import { Button, Group, t } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,

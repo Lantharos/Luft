@@ -5,10 +5,10 @@ import {
   onCleanup,
   onKeyRelease,
   onModifiers,
-  post,
   type Key,
   type PointerInput,
 } from "@lantharos/adler";
+import { post } from "@lantharos/adler/shell";
 import { request, status } from "../sessions.ts";
 import { shortcut } from "../workspace/shortcuts.ts";
 

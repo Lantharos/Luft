@@ -1,4 +1,4 @@
-import { app, feed } from "@lantharos/adler";
+import { app, feed } from "@lantharos/adler/shell";
 import { Button, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { locked, Managed } from "../permissions/policy.tsx";

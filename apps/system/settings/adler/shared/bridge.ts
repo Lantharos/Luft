@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { showMessage, t } from "@lantharos/kontur";
 
 type Reply = { id: number; result: { Ok: unknown } | { Err: string } };

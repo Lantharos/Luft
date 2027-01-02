@@ -1,4 +1,5 @@
-import { createEffect, feed, onCleanup, post } from "@lantharos/adler";
+import { createEffect, onCleanup } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@lantharos/kontur";
 import type { Joining, Member, Policy, Stick } from "@luft/organization/types";
 import { describe } from "@luft/organization/managed";

@@ -1,4 +1,5 @@
-import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import { ConfirmDialog, openDialog, showMessage, t } from "@lantharos/kontur";
 import type { Extension } from "./types";
 import { preview } from "../store/data.ts";

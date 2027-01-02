@@ -1,4 +1,5 @@
-import { batch, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
+import { batch, createEffect, createSignal, every, onCleanup, type Child } from "@lantharos/adler";
+import { displaysOn } from "@lantharos/adler/shell";
 import { colors, formats, Graph, peakOf, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 

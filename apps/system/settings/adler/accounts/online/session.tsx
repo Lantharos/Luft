@@ -1,4 +1,5 @@
-import { copyText, createEffect, createSignal, feed, untrack } from "@lantharos/adler";
+import { copyText, createEffect, createSignal, untrack } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, Dialog, Group, LinkRow, openDialog, Spinner, SwitchRow, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { field } from "../../shared/form";

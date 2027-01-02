@@ -1,4 +1,5 @@
-import { batch, createEffect, createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler/shell";
 import type { Transition } from "@lantharos/kontur";
 import type { Item, Page, Section } from "./catalog.ts";
 

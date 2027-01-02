@@ -28,7 +28,7 @@ struct Snippet {
     picture: bool,
 }
 
-fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> {
+fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::shell::Image>)> {
     let file = File::for_uri(&uri);
     let path = file.path()?;
     let meta = path.symlink_metadata().ok()?;

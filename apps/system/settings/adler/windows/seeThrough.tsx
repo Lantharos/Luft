@@ -1,4 +1,4 @@
-import { app, apps } from "@lantharos/adler";
+import { app, apps } from "@lantharos/adler/shell";
 import { Button, Group, IconButton, percentPoints, Row, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
 import { appLeading, chooseApp } from "../apps/choose";
 import { change, read, toggleTile } from "../shared/controls";

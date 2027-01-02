@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Button, bytes, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "./types";
 import { ManagedTile } from "../shared/managed";

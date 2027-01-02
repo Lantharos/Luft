@@ -1,4 +1,14 @@
-import { createEffect, createMemo, For, onCloseRequest, onKey, quit, shortcutKey, untrack, windowFocused } from "@lantharos/adler";
+import {
+  createEffect,
+  createMemo,
+  For,
+  onCloseRequest,
+  onKey,
+  quit,
+  shortcutKey,
+  untrack,
+  windowFocused,
+} from "@lantharos/adler";
 import {
   Button,
   bytes,

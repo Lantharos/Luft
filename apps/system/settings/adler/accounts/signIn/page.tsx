@@ -1,4 +1,4 @@
-import { feed } from "@lantharos/adler";
+import { feed } from "@lantharos/adler/shell";
 import { Loading, NavTile, Sections, t } from "@lantharos/kontur";
 import { Homes } from "../../encryption/homes";
 import { needsRecovery, security } from "../../encryption/state";

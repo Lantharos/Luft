@@ -32,8 +32,10 @@ pub struct Sight {
     seen: bool,
 }
 
-enum Message {
-    Ask(Box<dyn FnOnce(&mut Running) -> Result<()> + Send>),
+type Ask = Box<dyn FnOnce(&mut Running) -> Result<()> + Send>;
+
+pub enum Message {
+    Ask(Ask),
     Close,
 }
 

@@ -306,7 +306,6 @@ rover-encrypt-confirm = Bekräfta lösenord
 rover-encrypt-mismatch = Lösenorden stämmer inte överens
 rover-encrypt-add-key = Lägg till säkerhetsnyckel
 rover-encrypt = Kryptera
-rover-recovery-title = Din återställningsnyckel
 rover-recovery-description = Den låser upp det här om alla lösenord och nycklar går förlorade.
 rover-recovery-beside = Förvara den inte bredvid det den låser upp.
 rover-key-add-title = Lägg till en säkerhetsnyckel

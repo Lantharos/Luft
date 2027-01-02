@@ -370,7 +370,6 @@ rover-encrypt-confirm = Confirm password
 rover-encrypt-mismatch = The passwords don’t match
 rover-encrypt-add-key = Add security key
 rover-encrypt = Encrypt
-rover-recovery-title = Your recovery key
 rover-recovery-description = It opens this if every password and key is lost.
 rover-recovery-beside = Don’t keep it next to what it opens.
 

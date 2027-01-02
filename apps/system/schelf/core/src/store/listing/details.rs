@@ -7,6 +7,7 @@ use super::{
     Declared, ExtensionAccess, Format, Listing, Provenance, Release, Replacement, Screenshot,
     channel,
 };
+use crate::host;
 use crate::store::catalog::{self, CatalogApp, Kind};
 use crate::store::record::Installed;
 use crate::store::{device, invited, sabine};
@@ -129,8 +130,14 @@ impl StoreDetails {
     }
 
     /// The page of `listing`, offering what `installed`, the copy you have,
-    /// would update to.
-    pub fn new(listing: Listing, installed: Option<&Installed>) -> Self {
+    /// would update to, and nothing when the app comes with Luft.
+    pub fn new(mut listing: Listing, installed: Option<&Installed>) -> Self {
+        let ships = host::ships(&listing.id);
+        let withdrawn = listing.releases.is_empty() && !ships;
+        if ships {
+            listing.releases.clear();
+            listing.replaced_by = None;
+        }
         let (platforms, draw) = (listing.platforms(), device::draw());
         let following = listing.following();
         let inside_luft = installed.is_some_and(Installed::inside_luft);
@@ -166,7 +173,6 @@ impl StoreDetails {
         let mut invited = invited::offered(&listing.id);
         let choices = following.choices(listing.channels(platforms, &invited));
         invited.retain(|channel| choices.contains(channel));
-        let withdrawn = listing.releases.is_empty();
         let text = listing.text();
         Self {
             name: listing.name().to_owned(),

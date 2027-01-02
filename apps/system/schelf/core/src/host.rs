@@ -8,7 +8,8 @@ const OS_RELEASE: [&str; 2] = ["/etc/os-release", "/usr/lib/os-release"];
 const SABINE_SERVICE: &str = "bin/current/sabine-service";
 const SYSTEM_SABINE: &str = "/usr/lib/sabine";
 
-/// The Schelf app in Luft's image.
+/// Where Luft's image has the apps that come with it, each in a folder named by its id.
+const APPS: &str = "/usr/lib/luft/apps";
 const APP: &str = "/usr/lib/luft/apps/com.lantharos.schelf/schelf";
 
 /// Whether this computer runs Luft.
@@ -25,6 +26,11 @@ pub fn luft() -> bool {
 /// The Schelf app, when this system has it.
 pub fn app() -> Option<&'static Path> {
     (luft() && Path::new(APP).is_file()).then_some(Path::new(APP))
+}
+
+/// Whether the app `id` comes with Luft, which keeps it up to date itself.
+pub fn ships(id: &str) -> bool {
+    luft() && Path::new(APPS).join(id).is_dir()
 }
 
 fn on_path(program: &str) -> Option<PathBuf> {

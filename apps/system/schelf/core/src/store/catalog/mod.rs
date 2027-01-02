@@ -13,6 +13,7 @@ mod front;
 use super::device;
 use super::listing::channel;
 use super::signed::{self, Age};
+use crate::host;
 
 pub use front::Front;
 
@@ -85,14 +86,19 @@ impl Entry {
     /// Whether it has a stable release this computer installs, a file for it
     /// to download, or may be out only on the preview channel it follows,
     /// which the catalog doesn't list. An app only for other systems, or only
-    /// useful there, isn't shown.
+    /// useful there, isn't shown, and neither is one that comes with Luft.
     fn runs_here(&self) -> bool {
         let any_system = self.kind == Kind::App && self.platforms.contains_key(device::ANY_SYSTEM);
         if !device::useful_here(&self.id) {
             return false;
         }
-        self.origin != Origin::Schelf
-            || any_system
+        if self.origin != Origin::Schelf {
+            return true;
+        }
+        if host::ships(&self.id) {
+            return false;
+        }
+        any_system
             || device::platforms(self.kind)
                 .iter()
                 .any(|name| self.platforms.contains_key(*name))

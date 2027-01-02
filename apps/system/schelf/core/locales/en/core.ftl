@@ -80,6 +80,7 @@ core-store-unavailable = { $name } isn't available for this computer.
 # $needs lists what the extension does that its sandbox can't allow, such as "use the camera and record the screen"
 core-store-needs-review = { $name } can be installed once schelf.store approves it to run inside { -luft }, which it needs to { $needs }.
 core-store-no-file = { $name } came without a file for this computer.
+core-store-comes-with-luft = { -luft } comes with { $name }, and updates it with the system.
 core-store-needs-sabine = Sabine apps need Sabine, from github.com/Lantharos/Sabine.
 core-store-app-needs-sabine = { $name } needs Sabine, from github.com/Lantharos/Sabine.
 # $reason is schelf.store's note on why it took the app back

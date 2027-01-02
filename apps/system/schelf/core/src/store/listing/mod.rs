@@ -17,6 +17,7 @@ use serde::Deserialize;
 use super::catalog::{Kind, Publisher};
 use super::signed::Age;
 use super::{device, invited, sabine};
+use crate::host;
 use crate::l10n::L10N;
 use channel::Following;
 use luft::Luft;
@@ -263,12 +264,16 @@ impl Listing {
 
     /// The release this device may install, from the channel you follow. An
     /// extension that runs inside Luft, `inside_luft`, only moves to another
-    /// release approved to run there, never into a sandbox.
+    /// release approved to run there, never into a sandbox. An app that comes
+    /// with Luft is never on offer.
     pub fn release(&self, inside_luft: bool) -> Option<Offer<'_>> {
         self.release_for(Luft::Running, inside_luft)
     }
 
     fn release_for(&self, luft: Luft, inside_luft: bool) -> Option<Offer<'_>> {
+        if host::ships(&self.id) {
+            return None;
+        }
         let following = self.following();
         self.followed(
             &following,

@@ -2,7 +2,7 @@
 //! by the Schelf app and the `schelf` command.
 
 pub mod catalog;
-mod disk;
+pub mod disk;
 pub mod files;
 pub mod host;
 mod l10n;

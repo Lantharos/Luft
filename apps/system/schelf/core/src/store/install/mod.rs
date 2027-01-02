@@ -233,6 +233,9 @@ fn left_behind(previous: &Installed, local: &str) -> bool {
 
 /// Why this computer can't install anything of `listing`.
 pub fn unavailable(listing: &Listing) -> String {
+    if host::ships(&listing.id) {
+        return t!(L10N, "core-store-comes-with-luft", name = listing.name());
+    }
     if listing.kind == Kind::Extension && !host::luft() {
         return t!(
             L10N,

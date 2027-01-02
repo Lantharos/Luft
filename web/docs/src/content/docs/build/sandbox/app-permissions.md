@@ -124,3 +124,7 @@ Shortly after sign-in and every hour after, `luft-app-revocations.timer` runs `s
 ### Preinstalled apps
 
 The image keeps AppImages to add in `/usr/share/luft/preinstall` and store apps in its `store` folder, and Schelf adds each to the account once, a few seconds after signing in, so a removed app stays removed. A store app comes as its listing holding only the release the image ships, next to that release's file, and installs as a download from schelf.store would, without going online. A file whose size or SHA-256 differs from its listing isn't installed. From then on Schelf updates it like any store app.
+
+### Apps that are part of Luft
+
+An app in the image has its program in a folder named after its ID in `/usr/lib/luft/apps`, and that copy is the only one. Schelf leaves the ID out of schelf.store's catalog, doesn't install or update it from there, and at each sign-in removes a copy it installed for the account earlier, whose launcher would hide the system's. What the app kept in your home folder stays for the system's copy, and so do the files you chose to open with it.

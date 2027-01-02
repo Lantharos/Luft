@@ -16,6 +16,7 @@ use schelf_core::store;
 use schelf_core::store::install::download::SHIPPED;
 use schelf_core::store::updates::Unchecked;
 use schelf_core::updates::installed;
+use schelf_core::{disk, host};
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
@@ -43,10 +44,11 @@ fn run(command: &str) -> Option<i32> {
     })
 }
 
-/// What a sign-in may need, one step after the other: the apps Luft comes with, the launchers
-/// of installed apps, the graphics driver for apps, and the updates that go with a new Luft.
+/// What a sign-in may need, one step after the other: the apps that became a part of Luft and
+/// the ones it gets from the store, the launchers of installed apps, the graphics driver for
+/// apps, and the updates that go with a new Luft.
 fn sign_in() -> Result<(), String> {
-    let mut failures = Vec::new();
+    let mut failures = leave_to_luft();
     failures.extend(preinstall().err());
     integrate_apps();
     failures.extend(update_drivers().err());
@@ -104,6 +106,32 @@ fn allowed(policy: &Policy, account: &str, app: &str) -> bool {
         Some(Confined::Kiosk(shown)) => shown == Shown::App(app),
         Some(Confined::OneApp(one_app)) => one_app.apps.iter().any(|allowed| allowed == app),
     }
+}
+
+/// Removes the store's copies of apps that come with Luft now, whose launchers would hide the
+/// system's. What the apps kept stays, and so do the files you chose to open with them.
+fn leave_to_luft() -> Vec<String> {
+    let copies: Vec<_> = store::record::all()
+        .into_iter()
+        .filter(|(id, _)| host::ships(id))
+        .collect();
+    if copies.is_empty() {
+        return Vec::new();
+    }
+    let chosen = dirs::config_dir()
+        .and_then(|config| fs::canonicalize(config.join("mimeapps.list")).ok())
+        .and_then(|path| Some((fs::read(&path).ok()?, path)));
+    let mut failures: Vec<String> = copies
+        .into_iter()
+        .filter_map(|(id, installed)| {
+            let error = quietly(|_| store::install::remove(&id)).err()?;
+            Some(format!("{}: {error}", installed.name))
+        })
+        .collect();
+    failures.extend(
+        chosen.and_then(|(choices, path)| Some(disk::replace(&path, &choices).err()?.to_string())),
+    );
+    failures
 }
 
 fn preinstall() -> Result<(), String> {
@@ -166,7 +194,7 @@ fn organization_apps(policy: &Policy, account: &str) -> Vec<(String, Result<Job,
     let store = apps
         .from_store()
         .filter(|id| allowed(policy, account, id))
-        .filter(|id| store::record::get(id).is_none())
+        .filter(|id| !host::ships(id) && store::record::get(id).is_none())
         .map(|id| {
             let job = store::install::offered(id).map(|consent| Job::InstallStore {
                 id: id.to_owned(),

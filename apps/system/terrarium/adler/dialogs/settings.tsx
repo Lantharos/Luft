@@ -1,8 +1,7 @@
 import { after, createEffect, createSignal, untrack } from "@lantharos/adler";
-import { bytes, Dialog, notifyError, openDialog, percent, t, Tiles, ToggleTile } from "@lantharos/kontur";
+import { bytes, Dialog, openDialog, percent, t, Tiles, ToggleTile } from "@lantharos/kontur";
+import { changeMachine, type Change, type Limits, type Memory } from "../commands.ts";
 import { host, machineOf, refreshHost } from "../state/machines.ts";
-import { ask, attempt } from "../state/request.ts";
-import type { Change, Limits, Memory } from "../types.ts";
 import { Amount, Chips, Filled } from "./amount.tsx";
 
 const CHIPS = 8;
@@ -17,20 +16,17 @@ const memorySize = (mb: number) => bytes((mb / GIB) * 1e9);
 function createLimits(id: string, saved: () => Limits) {
   const [chosen, set] = createSignal<Limits | null>(null);
   let cancel = () => {};
-  const done = () => set(null);
   const choose = (next: Partial<Limits>) => {
     const limits = { ...(chosen() ?? saved()), ...next };
     set(limits);
     cancel();
-    cancel = after(SETTLES_IN, () =>
-      ask("change", { id, change: { limits } }).then(
-        () => chosen() === limits && done(),
-        (error) => {
-          done();
-          notifyError(error);
-        },
-      ),
-    );
+    cancel = after(SETTLES_IN, async () => {
+      try {
+        await changeMachine(id, { limits });
+      } finally {
+        if (chosen() === limits) set(null);
+      }
+    });
   };
   return { limits: () => chosen() ?? saved(), choose };
 }
@@ -39,7 +35,7 @@ function createLimits(id: string, saved: () => Limits) {
 export function openSettings(id: string) {
   let known = untrack(() => machineOf(id)!);
   const machine = () => (known = machineOf(id) ?? known);
-  const change = (next: Change) => attempt("change", { id, change: next });
+  const change = (next: Partial<Change>) => void changeMachine(id, next);
   const { limits, choose } = createLimits(id, () => machine().limits);
   const off = () => machine().state === "off";
   const processors = () => limits().processors ?? host().processors;

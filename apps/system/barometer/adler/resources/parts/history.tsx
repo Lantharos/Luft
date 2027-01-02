@@ -1,8 +1,7 @@
 import { type Color, type DrawnLine } from "@lantharos/adler";
 import { ceilingOf, colors, Graph, peakOf } from "@lantharos/kontur";
+import { settings, type Tick } from "../../commands.ts";
 import { count, points, ticks } from "../../monitor/monitor.ts";
-import { settings } from "../../monitor/settings.ts";
-import type { Tick } from "../../monitor/types.ts";
 
 export interface Line {
   value: (tick: Tick) => number | null | undefined;

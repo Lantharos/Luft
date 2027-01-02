@@ -2,10 +2,11 @@
 
 use luft_machines::types::Memory;
 use serde::Serialize;
+use specta::Type;
 
 const LOCAL_IMAGES: &str = "localhost/luft";
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Host {
     /// The memory a machine sees unless it's limited, the most a limit can be.
@@ -60,11 +61,14 @@ async fn images() -> Vec<String> {
         .unwrap_or_default()
 }
 
-pub async fn host() -> Host {
-    Host {
-        memory_mb: Memory::shared_mb(memory_mb()),
-        processors: std::thread::available_parallelism().map_or(1, |threads| threads.get() as u32),
-        images: images().await,
-        graphics: luft_machines::graphics::accelerated(),
+impl Host {
+    pub async fn read() -> Self {
+        Self {
+            memory_mb: Memory::shared_mb(memory_mb()),
+            processors: std::thread::available_parallelism()
+                .map_or(1, |threads| threads.get() as u32),
+            images: images().await,
+            graphics: luft_machines::graphics::accelerated(),
+        }
     }
 }

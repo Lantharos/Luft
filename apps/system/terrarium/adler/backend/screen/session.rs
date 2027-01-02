@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use adler::shell::{ScreenChange, ScreenEvent};
+use adler::screen::{ScreenChange, ScreenEvent};
 use futures_util::StreamExt;
 use tokio::time::{Instant, sleep_until};
 
@@ -76,7 +76,7 @@ impl Session {
     }
 
     pub(super) fn change(&self, to: ScreenChange) {
-        change(&self.out, to);
+        change(&self.app, to);
     }
 
     /// Listens to the machine only while its screen can be seen, so a hidden window costs it

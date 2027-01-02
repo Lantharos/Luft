@@ -1,8 +1,8 @@
-import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, notify, openDialog, Segmented, SliderTile, t } from "@lantharos/kontur";
+import { createSignal, createTask } from "@lantharos/adler";
+import { Button, Dialog, openDialog, Segmented, SliderTile, t } from "@lantharos/kontur";
+import { details, setPriority } from "../commands.ts";
 import { decimal } from "../format.ts";
-import { request } from "../monitor/request.ts";
-import { type Task } from "./actions.tsx";
+import type { Task } from "./actions.tsx";
 
 const HIGHEST = -20;
 const LOWEST = 19;
@@ -16,15 +16,10 @@ const LEVELS = [
 
 function Priority({ task, nice, onClose }: { task: Task; nice: number; onClose: () => void }) {
   const [value, choose] = createSignal(nice);
-  const [busy, work] = createSignal(false);
-  const apply = () => {
-    work(true);
-    request({ kind: "priority", target: task.target, nice: value() }, ({ error }) => {
-      work(false);
-      if (error) notify({ title: error });
-      else onClose();
-    });
-  };
+  const { run, busy } = createTask(async () => {
+    await setPriority(task.target, value());
+    onClose();
+  });
   return (
     <Dialog
       title={t("barometer-priority-title", { name: task.name })}
@@ -38,7 +33,7 @@ function Priority({ task, nice, onClose }: { task: Task; nice: number; onClose: 
             label={t("barometer-priority-change")}
             busy={busy}
             disabled={() => value() === nice}
-            onClick={apply}
+            onClick={() => run()}
           />
         </>
       }
@@ -68,7 +63,10 @@ export const openPriority = (task: Task, nice: number) =>
   openDialog((close) => <Priority task={task} nice={nice} onClose={close} />);
 
 /** Opens at the priority of an app’s main process. */
-export function openAppPriority(task: Task, main: number | null) {
-  if (main === null) return openPriority(task, 0);
-  request({ kind: "details", pid: main }, ({ details }) => openPriority(task, details?.nice ?? 0));
+export async function openAppPriority(task: Task, main: number | null) {
+  const nice = main === null ? 0 : await details(main).then(
+    ({ nice }) => nice,
+    () => 0,
+  );
+  openPriority(task, nice);
 }

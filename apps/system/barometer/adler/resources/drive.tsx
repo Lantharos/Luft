@@ -1,8 +1,8 @@
 import { createMemo } from "@lantharos/adler";
 import { AppIcon, colors, FigureTile, Icon, percentPoints, Section, t, Tiles, type IconName } from "@lantharos/kontur";
+import type { DriveInfo, DriveSample, Tick, Wait } from "../commands.ts";
 import { percent, rate, size, temperature } from "../format.ts";
 import { byId, latest, ticks, waits } from "../monitor/monitor.ts";
-import type { DriveInfo, DriveSample, Tick, Wait } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import { Reading } from "./parts/reading.tsx";
 import { Shares } from "./parts/shares.tsx";

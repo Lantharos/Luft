@@ -1,0 +1,13 @@
+[app]
+id = "com.lantharos.barometer"
+name = "Barometer"
+
+[window]
+width = 1080
+height = 740
+
+[interface]
+entry = "adler/main.tsx"
+
+[bindings]
+path = "adler/commands.ts"

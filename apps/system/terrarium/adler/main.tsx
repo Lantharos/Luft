@@ -1,4 +1,4 @@
-import { createMemo, onKey, shortcutKey } from "@lantharos/adler";
+import { createMemo, onKey, render, shortcutKey } from "@lantharos/adler";
 import {
   Button,
   dialogOpen,
@@ -10,21 +10,21 @@ import {
   WindowDragRegion,
   WindowFrame,
 } from "@lantharos/kontur";
+import { machines, only } from "./commands.ts";
 import { askRename } from "./dialogs/ask.tsx";
 import { openNewMachine } from "./dialogs/newMachine.tsx";
 import { Home } from "./home/page.tsx";
 import { MachineActions, MachineTitle } from "./machine/header.tsx";
 import { MachinePage } from "./machine/page.tsx";
-import { machines } from "./state/machines.ts";
-import { alone, inside, leave, open } from "./state/open.ts";
+import { inside, leave, open } from "./state/open.ts";
 
-export function Main() {
+function Main() {
   const shown = createMemo(() => open()?.id);
   const any = createMemo(() => !!machines()?.length);
   onKey((key) => {
     if (dialogOpen() || inside()) return;
-    if (key.ctrl && shortcutKey(key) === "n" && !alone()) openNewMachine();
-    if (key.key === "Escape" && open() && !alone()) leave();
+    if (key.ctrl && shortcutKey(key) === "n" && !only()) openNewMachine();
+    if (key.key === "Escape" && open() && !only()) leave();
     if (key.key === "F2" && open()) askRename(open()!);
   });
   return (
@@ -63,3 +63,5 @@ export function Main() {
     </WindowFrame>
   );
 }
+
+render(Main);

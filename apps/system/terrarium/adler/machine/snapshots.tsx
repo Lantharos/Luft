@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, createTask, untrack, type Accessor } from "@lantharos/adler";
 import {
   Attached,
   attachedGap,
@@ -9,18 +9,16 @@ import {
   Icon,
   IconButton,
   localized,
-  notifyError,
   picked as pickedColor,
   type Placed,
   Scrollbar,
   Spinner,
   t,
 } from "@lantharos/kontur";
+import { takeSnapshot, type Snapshot } from "../commands.ts";
 import { askDeleteSnapshot, askFork, askRestore } from "../dialogs/ask.tsx";
 import { pictureOf } from "../state/machines.ts";
 import { open } from "../state/open.ts";
-import { ask } from "../state/request.ts";
-import type { Snapshot } from "../types.ts";
 
 const WIDTH = 132;
 const SCREEN = 74;
@@ -66,23 +64,16 @@ const Frame = ({ name, picture, selected, onClick, onFocus }: FrameProps) => (
 );
 
 function TakeSnapshot() {
-  const [taking, take] = createSignal(false);
-  const run = () => {
-    if (taking()) return;
-    take(true);
-    ask("snapshot", { id: open()!.id, name: moment().format(Date.now()) })
-      .catch(notifyError)
-      .finally(() => take(false));
-  };
+  const { run, busy } = createTask(() => takeSnapshot(open()!.id, moment().format(Date.now())));
   return (
     <view
       class="flex-col shrink-0 rounded-row gap-1.5"
-      style={() => ({ ...shape, hover: taking() ? undefined : { background: colors.hover } })}
-      accessibility={() => ({ role: "button", label: t("terrarium-snapshot"), disabled: taking() })}
-      onClick={run}
+      style={() => ({ ...shape, hover: busy() ? undefined : { background: colors.hover } })}
+      accessibility={() => ({ role: "button", label: t("terrarium-snapshot"), disabled: busy() })}
+      onClick={() => !busy() && run()}
     >
       <view class="rounded-small items-center justify-center bg-control" style={{ height: SCREEN }}>
-        {() => (taking() ? <Spinner size={22} /> : <Icon name="camera" size={22} />)}
+        {() => (busy() ? <Spinner size={22} /> : <Icon name="camera" size={22} />)}
       </view>
       <view class="text-caption font-medium truncate text-center">{t("terrarium-snapshot")}</view>
     </view>

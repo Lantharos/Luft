@@ -1,4 +1,4 @@
-import type { ProcessEntry } from "./types.ts";
+import type { ProcessEntry } from "../commands.ts";
 
 export interface Usage {
   cpu: number;

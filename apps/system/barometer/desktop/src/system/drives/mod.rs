@@ -7,6 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use specta::Type;
 
 use super::hwmon::{self, Sensor};
 use super::procfile::{ProcFile, read_number, read_text, udev_property};
@@ -16,7 +17,7 @@ use space::{DriveSpace, mounted_filesystems};
 const BLOCK: &str = "/sys/block";
 const SECTOR: u64 = 512;
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum DriveKind {
     Nvme,
@@ -34,7 +35,7 @@ pub enum DriveKind {
     Virtual,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveInfo {
     pub id: String,
@@ -48,7 +49,7 @@ pub struct DriveInfo {
     read_only: bool,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveSample {
     id: String,

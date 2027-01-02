@@ -1,43 +1,17 @@
-use adler::shell::Role;
-use luft_i18n::Localizer;
-
-use crate::{App, run, run_independent};
-
 #[path = "../../../system/terrarium/adler/backend/mod.rs"]
 mod backend;
 
-const SLUG: &str = "terrarium";
-const SIZE: (u32, u32) = (1120, 640);
+use backend::Alone;
 
-pub fn main() -> Result<(), adler::shell::Error> {
-    static CATALOGS: &[&Localizer] = &[&backend::TERRARIUM];
-    let app = App {
-        slug: SLUG,
-        title: "Terrarium".into(),
-        catalogs: CATALOGS,
-    };
-    let interface = adler::shell::interface!("terrarium");
-    if let Some(backend::Alone { id, name }) = backend::alone() {
-        let role = Role::Toplevel {
-            title: name,
-            min_size: (0, 0),
-            tag: None,
-            app_id: format!("com.lantharos.{SLUG}"),
-        };
-        let token = std::env::var("XDG_ACTIVATION_TOKEN").ok();
-        return run_independent(app, Some(role), SIZE, interface, move |out| {
-            if token.is_some() {
-                out.present(token);
-            }
-            backend::start(out, Some(id))
-        });
+pub fn main() -> adler::Result {
+    let app = adler::app!("terrarium").plugin(crate::luft);
+    match backend::alone() {
+        None => app.plugin(|app| backend::backend(app, None)),
+        Some(Alone { id, name }) => app
+            .title(name)
+            .many_instances()
+            .never_restored()
+            .plugin(|app| backend::backend(app, Some(id))),
     }
-    run(
-        app,
-        SIZE,
-        interface,
-        Vec::new(),
-        |out, _| backend::start(out, None),
-        |_, _| {},
-    )
+    .run()
 }

@@ -1,6 +1,6 @@
 import { Icon, Ring, Spinner, colors, t, type IconName } from "@lantharos/kontur";
+import type { Kind } from "../commands.ts";
 import { machineOf, pictureOf } from "../state/machines.ts";
-import type { Kind } from "../types.ts";
 
 export const kindIcons: Record<Kind, IconName> = { luft: "monitor", windows: "windows", disc: "disc-3" };
 

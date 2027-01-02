@@ -1,10 +1,10 @@
 import { createMemo, motion } from "@lantharos/adler";
 import { createContextMenu, MenuButton, showMessage, squeeze, t } from "@lantharos/kontur";
 import { machineMenu, restMenu } from "../actions.ts";
+import type { Machine } from "../commands.ts";
 import { askDelete, askRename } from "../dialogs/ask.tsx";
 import { machineOf } from "../state/machines.ts";
 import { enterMachine } from "../state/open.ts";
-import type { Machine } from "../types.ts";
 import { ScreenPicture } from "./picture.tsx";
 
 const SHAPE = 10 / 16;
@@ -14,9 +14,9 @@ function status({ state, preparing, problem }: Machine) {
   if (problem) return "";
   if (preparing) {
     const { step, fraction } = preparing;
-    return t("terrarium-step-" + step, { percent: fraction === null ? "none" : Math.round(fraction * 100) });
+    return t(`terrarium-step-${step}`, { percent: fraction === null ? "none" : Math.round(fraction * 100) });
   }
-  return state === "running" ? "" : t("terrarium-state-" + state);
+  return state === "running" ? "" : t(`terrarium-state-${state}`);
 }
 
 export function MachineTile({ id, width }: { id: string; width: () => number }) {

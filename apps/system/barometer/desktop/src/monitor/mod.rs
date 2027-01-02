@@ -7,8 +7,9 @@ use std::time::Duration;
 
 use parking_lot::{Condvar, Mutex};
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
-use crate::system::{Devices, System, Tick};
+use crate::system::{Devices, Tick};
 use crate::tasks::apps::{OpenWindows, Scopes, members};
 use crate::tasks::control::{self, ListedProcess, Signal};
 use crate::tasks::groups::{Entry, unit_path};
@@ -17,7 +18,7 @@ use crate::tasks::{Catalog, Wait};
 const SHORTEST_INTERVAL: Duration = Duration::from_millis(100);
 
 /// What the window shows, and so what has to be measured.
-#[derive(Clone, Default, PartialEq, Deserialize)]
+#[derive(Clone, Default, PartialEq, Deserialize, Type)]
 pub struct View {
     page: String,
     visible: bool,
@@ -40,25 +41,29 @@ impl View {
     }
 }
 
-/// Something that was measured.
-pub enum Reading<'a> {
-    Devices(&'a Devices),
-    Tick(&'a Tick),
-    Tasks(Tasks<'a>),
-    Waits(&'a [Wait]),
+pub enum Reading {
+    /// What the computer has, at the start and whenever that changes.
+    Devices(Devices),
+    Moment(Moment),
 }
 
-/// What runs. A part that's left out stays as it was.
-#[derive(Serialize)]
-pub struct Tasks<'a> {
+/// What was measured at one moment. A part that's left out stays as it was.
+#[derive(Serialize, Type, Default)]
+pub struct Moment {
     #[serde(skip_serializing_if = "Option::is_none")]
-    entries: Option<&'a [Entry]>,
+    tick: Option<Tick>,
+    /// The apps and services that waited for a drive, the most affected first.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    waits: Option<Vec<Wait>>,
+    /// Every app and service that runs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    entries: Option<Vec<Entry>>,
     /// What changed about the processes that are listed.
     #[serde(skip_serializing_if = "Option::is_none")]
-    catalog: Option<&'a Catalog>,
+    catalog: Option<Catalog>,
     /// How much every listed process uses, one after the other.
     #[serde(skip_serializing_if = "Option::is_none")]
-    rows: Option<&'a [f32]>,
+    rows: Option<Vec<f32>>,
 }
 
 #[derive(Clone)]
@@ -77,7 +82,7 @@ struct Shared {
 }
 
 /// An app by its key, or single processes.
-#[derive(Deserialize)]
+#[derive(Deserialize, Type)]
 #[serde(untagged)]
 pub enum Target {
     App { app: String },
@@ -89,12 +94,7 @@ pub struct Monitor(Arc<Shared>);
 
 impl Monitor {
     /// Measures what the window shows on a thread of its own, once something is shown.
-    pub fn start(
-        interval: Duration,
-        publish: impl Fn(Reading<'_>) + Send + 'static,
-    ) -> std::io::Result<Self> {
-        let system = System::new()?;
-        publish(Reading::Devices(&system.devices()));
+    pub fn start(interval: Duration, publish: impl Fn(Reading) + Send + 'static) -> Self {
         let shared = Arc::new(Shared {
             control: Mutex::new(Control {
                 view: View::default(),
@@ -110,8 +110,9 @@ impl Monitor {
         let monitor = Self(Arc::clone(&shared));
         thread::Builder::new()
             .name("barometer-sampler".into())
-            .spawn(move || sampler::run(&shared, &publish, system))?;
-        Ok(monitor)
+            .spawn(move || sampler::run(&shared, &publish))
+            .expect("a thread for the sampler");
+        monitor
     }
 
     pub fn view(&self, view: View) {

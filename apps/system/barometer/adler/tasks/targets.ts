@@ -23,8 +23,8 @@ export function finish(line: Line, forced = false) {
   const app = backgroundApp(line);
   if (!task) return;
   if (forced) kill(task);
-  else if (app) stop(app, task);
-  else end(task);
+  else if (app) void stop(app, task);
+  else void end(task);
 }
 
 export function openDetailsOf(line: Line) {

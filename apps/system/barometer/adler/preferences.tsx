@@ -1,5 +1,6 @@
 import { Dialog, duration, openDialog, PictureTile, SelectTile, t, Tiles, ToggleTile } from "@lantharos/kontur";
-import { change, settings } from "./monitor/settings.ts";
+import { settings } from "./commands.ts";
+import { change } from "./settings.ts";
 
 const SPEEDS = [
   [2000, "slow"],

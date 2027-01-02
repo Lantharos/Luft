@@ -1,7 +1,7 @@
 import { colors, FigureTile, t, Tiles } from "@lantharos/kontur";
+import type { GpuInfo, GpuSample, Tick } from "../commands.ts";
 import { frequency, memory, percent, temperature, watts } from "../format.ts";
 import { byId, latest } from "../monitor/monitor.ts";
-import type { GpuInfo, GpuSample, Tick } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import { Reading } from "./parts/reading.tsx";
 import type { Resource } from "./resource.ts";

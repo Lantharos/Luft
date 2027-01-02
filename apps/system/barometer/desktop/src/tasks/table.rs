@@ -3,6 +3,7 @@ use std::fs;
 use std::time::Instant;
 
 use serde::Serialize;
+use specta::Type;
 
 use super::apps::{AppInfo, Scopes};
 use super::groups::key_of_cgroup;
@@ -12,8 +13,10 @@ use crate::gpu::ProcessGpu;
 use crate::system::{self, procfile::ProcFile};
 
 const YOUNG_SECONDS: f64 = 5.0;
+/// How many numbers say what a process uses.
+const FIELDS: usize = 16;
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 struct ProcessEntry {
     pid: u32,
@@ -26,7 +29,7 @@ struct ProcessEntry {
     started: f64,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Catalog {
     added: Vec<ProcessEntry>,
@@ -50,7 +53,6 @@ pub struct Table {
     boot: f64,
     uptime: Option<ProcFile>,
     last: Instant,
-    rows: Vec<f32>,
 }
 
 impl Table {
@@ -65,7 +67,6 @@ impl Table {
             boot: system::boot_time(),
             uptime: ProcFile::open("/proc/uptime").ok(),
             last: Instant::now(),
-            rows: Vec::new(),
         }
     }
 
@@ -75,7 +76,7 @@ impl Table {
         pids: &[u32],
         io: bool,
         gpu: &HashMap<u32, ProcessGpu>,
-    ) -> (Catalog, &[f32]) {
+    ) -> (Catalog, Vec<f32>) {
         let now = Instant::now();
         let elapsed = now.duration_since(self.last).as_secs_f64().max(0.001);
         self.last = now;
@@ -125,9 +126,8 @@ impl Table {
                 process.app = key_of_cgroup(scopes, &process.cgroup);
             }
         }
-        self.encode(gpu);
-        let catalog = self.catalog(scopes, fresh, removed);
-        (catalog, &self.rows)
+        let rows = self.encode(gpu);
+        (self.catalog(scopes, fresh, removed), rows)
     }
 
     fn uptime(&mut self) -> f64 {
@@ -144,11 +144,11 @@ impl Table {
             .unwrap_or(0.0)
     }
 
-    fn encode(&mut self, gpu: &HashMap<u32, ProcessGpu>) {
-        self.rows.clear();
+    fn encode(&self, gpu: &HashMap<u32, ProcessGpu>) -> Vec<f32> {
+        let mut rows = Vec::with_capacity(self.processes.len() * FIELDS);
         for process in self.processes.values() {
             let usage = gpu.get(&process.pid).copied().unwrap_or_default();
-            self.rows.extend([
+            rows.extend::<[f32; FIELDS]>([
                 process.pid as f32,
                 process.rates.cpu,
                 process.rates.memory as f32,
@@ -167,6 +167,7 @@ impl Table {
                 process.write_total as f32,
             ]);
         }
+        rows
     }
 
     fn catalog(&mut self, scopes: &Scopes, fresh: Vec<u32>, removed: Vec<u32>) -> Catalog {

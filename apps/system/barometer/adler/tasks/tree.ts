@@ -1,9 +1,8 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
+import { settings, type Entry, type Group } from "../commands.ts";
 import type { Process } from "../monitor/rows.ts";
-import { settings } from "../monitor/settings.ts";
 import { entries, owners, processes } from "../monitor/tasks.ts";
-import type { Entry, Group } from "../monitor/types.ts";
 import { stopping } from "./actions.tsx";
 import { compare, type Row } from "./columns.ts";
 

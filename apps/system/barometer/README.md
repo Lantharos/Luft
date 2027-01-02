@@ -4,7 +4,7 @@ Barometer is Luft's system monitor and task manager: apps and processes with the
 
 ## Build and run
 
-The interface and the code between it and the readings are in `adler`. `desktop` is the library that measures the computer and ends, pauses and reprioritizes what runs. [`apps/native`](../../native) builds them:
+The interface and the commands it calls are in `adler`. `desktop` is the library that measures the computer and ends, pauses and reprioritizes what runs. [`apps/native`](../../native) builds them:
 
 ```sh
 cd ../../native
@@ -12,12 +12,13 @@ bun install
 bun run preview barometer
 ```
 
-It shows this computer's own processes, and ending one really ends it.
+It shows this computer's own processes, and ending one really ends it. After changing a command in `adler/backend`, `ADLER_BINDINGS=write cargo run --bin barometer` writes `adler/commands.ts` again.
 
 | Folder in `adler` | Holds |
 | --- | --- |
-| `monitor` | What arrives from the readings, and the settings |
+| `monitor` | What was measured, as far back as the graphs go |
 | `tasks` | The list of apps and processes, with what can be done to them |
 | `resources` | The pages for the processor, memory, graphics, drives, networks and battery |
+| `backend` | The Rust side: the commands, and the settings |
 
 Settings are kept in `~/.config/barometer/settings.json`. `barometer barometer:APP` opens it at an app, which the taskbar's menu uses.

@@ -1,16 +1,23 @@
-import { post } from "@lantharos/adler/shell";
 import { t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
+import {
+  only,
+  pauseMachine,
+  popOut,
+  restartMachine,
+  resumeMachine,
+  sleepMachine,
+  stopMachine,
+  type Machine,
+} from "./commands.ts";
 import { askDelete, askFork, askRename, askTurnOff } from "./dialogs/ask.tsx";
 import { openSettings } from "./dialogs/settings.tsx";
 import { isOn, isResting } from "./state/machines.ts";
-import { alone, enterMachine, leave, open, openSnapshots } from "./state/open.ts";
-import { attempt } from "./state/request.ts";
-import type { Machine } from "./types.ts";
+import { enterMachine, leave, open, openSnapshots } from "./state/open.ts";
 
 /** Starting, stopping and everything in between. */
 export function powerMenu(machine: Machine): MenuItem[][] {
   const { id, state, graphics } = machine;
-  const force = { label: t("terrarium-force-off"), onClick: () => attempt("stop", { id, force: true }) };
+  const force = { label: t("terrarium-force-off"), onClick: () => stopMachine(id, true) };
   if (state === "preparing" || state === "saving") return [];
   if (state === "starting" || state === "stopping") return [[force]];
   if (state === "off") return [[{ label: t("terrarium-start"), onClick: () => enterMachine(machine) }]];
@@ -23,17 +30,16 @@ export function powerMenu(machine: Machine): MenuItem[][] {
     ];
   const paused = state === "paused";
   const keep = [
-    { label: t("terrarium-sleep"), onClick: () => attempt("sleep", { id }) },
-    {
-      label: t(paused ? "terrarium-resume" : "terrarium-pause"),
-      onClick: () => attempt(paused ? "resume" : "pause", { id }),
-    },
+    { label: t("terrarium-sleep"), onClick: () => sleepMachine(id) },
+    paused
+      ? { label: t("terrarium-resume"), onClick: () => resumeMachine(id) }
+      : { label: t("terrarium-pause"), onClick: () => pauseMachine(id) },
   ];
   return [
     ...(graphics === "accelerated" ? [] : [keep]),
     [
-      { label: t("terrarium-restart"), onClick: () => attempt("restart", { id }) },
-      { label: t("terrarium-shut-down"), onClick: () => attempt("stop", { id, force: false }) },
+      { label: t("terrarium-restart"), onClick: () => restartMachine(id) },
+      { label: t("terrarium-shut-down"), onClick: () => stopMachine(id, false) },
       force,
     ],
   ];
@@ -45,29 +51,27 @@ export function restMenu(machine: Machine): MenuItem[][] {
   if (state !== "running" && state !== "paused") return powerMenu(machine);
   return [
     [
-      ...(graphics === "accelerated" ? [] : [{ label: t("terrarium-sleep"), onClick: () => attempt("sleep", { id }) }]),
-      { label: t("terrarium-shut-down"), onClick: () => attempt("stop", { id, force: false }) },
+      ...(graphics === "accelerated" ? [] : [{ label: t("terrarium-sleep"), onClick: () => sleepMachine(id) }]),
+      { label: t("terrarium-shut-down"), onClick: () => stopMachine(id, false) },
     ],
   ];
 }
 
-function popOut({ id, name }: Machine) {
-  leave();
-  post("activate:terrarium.popOut", { id, name });
-}
-
 export function machineMenu(machine: Machine): MenuGroups {
-  const { state, graphics } = machine;
-  const showing = open()?.id === machine.id;
+  const { id, name, state, graphics } = machine;
+  const showing = open()?.id === id;
   const settled = isOn(state) || isResting(state);
   return [
     [
       showing &&
-        !alone() &&
+        !only() &&
         isOn(state) && {
           label: t("terrarium-pop-out"),
           icon: "picture-in-picture-2",
-          onClick: () => popOut(machine),
+          onClick: () => {
+            leave();
+            void popOut(id, name);
+          },
         },
       !showing &&
         settled &&
@@ -76,7 +80,7 @@ export function machineMenu(machine: Machine): MenuGroups {
           icon: "camera",
           onClick: () => openSnapshots(machine),
         },
-      { label: t("terrarium-settings"), icon: "settings", onClick: () => openSettings(machine.id) },
+      { label: t("terrarium-settings"), icon: "settings", onClick: () => openSettings(id) },
     ],
     [
       { label: t("terrarium-rename"), icon: "pencil", onClick: () => askRename(machine) },

@@ -1,8 +1,9 @@
 import { createMemo, createSignal, For, textScale } from "@lantharos/adler";
 import { Failure, Scroll, t, Tiles } from "@lantharos/kontur";
+import { failure, follow, machines } from "../commands.ts";
 import { openNewMachine } from "../dialogs/newMachine.tsx";
 import { kinds, KindTile } from "../dialogs/kind.tsx";
-import { agentOf, failure, machines, retry } from "../state/machines.ts";
+import { agentOf } from "../state/machines.ts";
 import { MachineTile } from "./tile.tsx";
 
 const GAP = 16;
@@ -65,7 +66,7 @@ export function Home() {
   const empty = createMemo(() => machines()?.length === 0);
   return () => {
     const reason = failure();
-    if (reason) return <Failure title={t("terrarium-unreachable")} reason={reason} onRetry={retry} />;
+    if (reason) return <Failure title={t("terrarium-unreachable")} reason={reason} onRetry={follow} />;
     return empty() ? <Start /> : <Wall />;
   };
 }

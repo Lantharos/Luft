@@ -1,8 +1,8 @@
 import { after, createSignal } from "@lantharos/adler";
-import { ConfirmDialog, notify, openDialog, t } from "@lantharos/kontur";
-import { request, type Target } from "../monitor/request.ts";
+import { ConfirmDialog, openDialog, t } from "@lantharos/kontur";
+import * as system from "../commands.ts";
+import type { Target } from "../commands.ts";
 import { entryOf, processOf } from "../monitor/tasks.ts";
-import type { Signal } from "../monitor/types.ts";
 
 /** How long something gets to close before Barometer offers to force it. */
 const GRACE = 4000;
@@ -21,18 +21,13 @@ export interface Task {
 export const [stopping, setStopping] = createSignal<ReadonlySet<string>>(new Set());
 
 const runs = (target: Target) =>
-  "app" in target
-    ? !!entryOf(target.app)
-    : target.processes.some(({ pid, started }) => processOf(pid)?.started === started);
+  target.app === undefined
+    ? target.processes.some(({ pid, started }) => processOf(pid)?.started === started)
+    : !!entryOf(target.app);
 
-/** Shows what went wrong, or goes on when nothing did. */
-const unless = (error: string | null, then?: () => void) => (error ? notify(error) : then?.());
-
-export function signal({ target }: Task, signal: Signal, then?: () => void) {
-  request({ kind: "signal", target, signal }, ({ error }) => unless(error, then));
-}
-
-export const kill = (task: Task) => signal(task, "kill");
+export const kill = ({ target }: Task) => void system.signal(target, "kill");
+export const pause = ({ target }: Task) => void system.signal(target, "stop");
+export const resume = ({ target }: Task) => void system.signal(target, "continue");
 
 function mark(line: string, asked: boolean) {
   setStopping((all) => {
@@ -59,23 +54,23 @@ function askToForce(task: Task) {
   ));
 }
 
-export function end(task: Task) {
-  signal(task, "end", () => {
-    mark(task.line, true);
-    after(GRACE, () => {
-      mark(task.line, false);
-      if (runs(task.target)) askToForce(task);
-    });
+export async function end(task: Task) {
+  await system.signal(task.target, "end");
+  mark(task.line, true);
+  after(GRACE, () => {
+    mark(task.line, false);
+    if (runs(task.target)) askToForce(task);
   });
 }
 
-export function stop(app: string, { line }: Task) {
+/** Tells an app without a window to quit. */
+export async function stop(app: string, { line }: Task) {
   mark(line, true);
-  request({ kind: "stop", app }, ({ error }) => {
-    if (error) mark(line, false);
-    unless(error);
-  });
   after(QUITTING, () => mark(line, false));
+  try {
+    await system.stop(app);
+  } catch (error) {
+    mark(line, false);
+    throw error;
+  }
 }
-
-export const open = (app: string) => request({ kind: "open", app }, ({ error }) => unless(error));

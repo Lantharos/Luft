@@ -14,7 +14,8 @@ import {
   Spinner,
   t,
 } from "@lantharos/kontur";
-import { change, settings } from "../monitor/settings.ts";
+import { settings } from "../commands.ts";
+import { change } from "../settings.ts";
 import { shown, sortedBy, type Column } from "./columns.ts";
 import { columnsMenu, taskMenu } from "./menus.ts";
 import { entries } from "../monitor/tasks.ts";
@@ -231,7 +232,7 @@ export function Table() {
       <view class="shrink-0" style={{ padding: [0, MARGIN, 0, MARGIN] }} onMenu={columns.onMenu}>
         <Heading id="name" label={t("barometer-column-name")} />
         <Columns onLayout={(width) => scroller.port.onLayout(width, width)}>
-          {() => shown().map((column) => <Heading id={column.id} label={column.label} column={column} />)}
+          {() => shown().map((column) => <Heading id={column.id} label={t(column.label)} column={column} />)}
         </Columns>
         {columns.menu}
       </view>

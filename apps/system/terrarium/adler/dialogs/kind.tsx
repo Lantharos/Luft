@@ -1,11 +1,11 @@
 import { scheme } from "@lantharos/adler";
-import { Icon, OptionTile, t } from "@lantharos/kontur";
-import { machines, pictureOf } from "../state/machines.ts";
-import type { Kind } from "../types.ts";
+import { Icon, OptionTile, t, type PlainMessageId } from "@lantharos/kontur";
+import { machines, type Kind } from "../commands.ts";
+import { pictureOf } from "../state/machines.ts";
 
 export const kinds: readonly Kind[] = ["luft", "windows", "disc"];
 
-const names: Record<Kind, string> = {
+const names: Record<Kind, PlainMessageId> = {
   luft: "terrarium-kind-luft",
   windows: "terrarium-kind-windows",
   disc: "terrarium-kind-disc",

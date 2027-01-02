@@ -1,5 +1,5 @@
 import { t } from "@lantharos/kontur";
-import type { Devices } from "../monitor/types.ts";
+import type { Devices } from "../commands.ts";
 import { battery } from "./battery.tsx";
 import { drive } from "./drive.tsx";
 import { graphics } from "./graphics.tsx";

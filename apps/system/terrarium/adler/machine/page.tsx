@@ -1,10 +1,10 @@
 import { createEffect, createMemo, createSignal } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@lantharos/kontur";
+import { lookAt, looked as whole, screen } from "../commands.ts";
 import { screenId } from "../home/tile.tsx";
 import { ScreenPicture } from "../home/picture.tsx";
 import { isOn, isResting } from "../state/machines.ts";
-import { isWaking, open, screen, setInside, showsSnapshots, start } from "../state/open.ts";
+import { isWaking, open, setInside, showsSnapshots, start } from "../state/open.ts";
 import { Pointer } from "./pointer.tsx";
 import { snapshotKey, Snapshots } from "./snapshots.tsx";
 
@@ -29,7 +29,7 @@ function Veil() {
           class="size-16 items-center justify-center rounded-full bg-popup"
           style={() => ({ pressed: busy() ? undefined : squeeze() })}
           accessibility={() => ({ role: "button", label, disabled: busy() })}
-          onClick={() => !busy() && start(open()!)}
+          onClick={() => !busy() && void start(open()!)}
         >
           {busy() ? <Spinner size={22} color={colors.text} /> : <Icon name="play" size={24} />}
         </view>
@@ -58,20 +58,20 @@ function Live() {
   );
 }
 
-/** The whole screen of the snapshot that’s looked at, once it’s here. */
-const whole = feed<string | null>("terrarium.looked");
-
 /** A machine’s screen, filling the window. */
 export function MachinePage() {
   const [picked, pick] = createSignal<string | null>(null);
+  let last: string | undefined;
+  /** The last one while the page leaves, so its picture finds the way back to its tile. */
+  const id = createMemo(() => (last = open()?.id ?? last));
   const looked = createMemo(() => {
     const machine = showsSnapshots() ? open() : null;
-    const snapshot = machine?.snapshots.find(({ id }) => id === picked());
-    return snapshot && snapshotKey(machine!.id, snapshot.id);
+    return machine?.snapshots.find((snapshot) => snapshot.id === picked())?.id;
   });
-  createEffect(() => post("terrarium.look", looked() ?? null));
-  /** The last one while the page leaves, so its picture finds the way back to its tile. */
-  const id = createMemo<string | undefined>((last?: string) => open()?.id ?? last);
+  createEffect(() => {
+    const snapshot = looked();
+    void lookAt(snapshot ? { machine: id()!, snapshot } : null);
+  });
   const strip = createMemo(() => showsSnapshots() && !!open());
   const [room, resize] = createSignal({ width: 0, height: 0 });
   let shape = 1.9;
@@ -94,7 +94,7 @@ export function MachinePage() {
               <view class="absolute inset-0" style={{ background: "#000000" }} onClick={() => {}}>
                 <image
                   class="size-full"
-                  src={() => `frame:${whole() === looked() ? "looked" : "snapshot"}:${looked()}`}
+                  src={() => `frame:${whole()?.snapshot === looked() ? "looked" : "snapshot"}:${snapshotKey(id()!, looked()!)}`}
                   fit="contain"
                 />
               </view>

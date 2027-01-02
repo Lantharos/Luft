@@ -635,6 +635,7 @@ dependencies = [
  "parking_lot 0.13.0",
  "rustix 1.1.7",
  "serde",
+ "specta",
  "zbus 6.12.0",
 ]
 
@@ -7043,6 +7044,7 @@ dependencies = [
  "memmap2",
  "rustix 1.1.7",
  "serde",
+ "specta",
  "tokio",
  "zbus 6.12.0",
 ]

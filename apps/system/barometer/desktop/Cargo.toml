@@ -23,6 +23,7 @@ nvml-wrapper.workspace = true
 parking_lot.workspace = true
 rustix = { workspace = true, features = ["net"] }
 serde.workspace = true
+specta.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 
 [lints]

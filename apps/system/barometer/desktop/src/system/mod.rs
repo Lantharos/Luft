@@ -12,6 +12,7 @@ use std::fs;
 use std::io;
 
 use serde::Serialize;
+use specta::Type;
 
 use crate::gpu::{GpuInfo, GpuSample, Gpus};
 use battery::{Batteries, BatteryInfo, BatterySample};
@@ -21,7 +22,7 @@ use drives::{DriveInfo, DriveSample, Drives};
 use memory::{Memory, MemorySample};
 use network::{NetworkInfo, NetworkSample, Networks};
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Devices {
     cpu: CpuInfo,
@@ -31,7 +32,7 @@ pub struct Devices {
     batteries: Vec<BatteryInfo>,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tick {
     pub time: u64,

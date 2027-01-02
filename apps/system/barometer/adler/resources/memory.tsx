@@ -1,7 +1,7 @@
-import { FigureTile, Spread, t, Tiles } from "@lantharos/kontur";
+import { FigureTile, Spread, type PlainMessageId, t, Tiles } from "@lantharos/kontur";
+import type { MemorySample, Tick } from "../commands.ts";
 import { decimal, memory as text, percent, share } from "../format.ts";
 import { latest } from "../monitor/monitor.ts";
-import type { MemorySample, Tick } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import { Reading } from "./parts/reading.tsx";
 import { Shares } from "./parts/shares.tsx";
@@ -9,7 +9,7 @@ import type { Resource } from "./resource.ts";
 
 const used = ({ total, available }: MemorySample) => total - available;
 const swapped = ({ swapTotal, swapFree }: MemorySample) => swapTotal - swapFree;
-const kinds: Record<string, string> = {
+const kinds: Partial<Record<string, PlainMessageId>> = {
   compressed: "barometer-swap-kind-compressed",
   partition: "barometer-swap-kind-partition",
   file: "barometer-swap-kind-file",

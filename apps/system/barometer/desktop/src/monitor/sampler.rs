@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use super::{Control, Reading, Shared, Tasks, View};
+use super::{Control, Moment, Reading, Shared, View};
 use crate::system::System;
 use crate::tasks::groups::{self, EntrySampler};
 use crate::tasks::{Table, WaitSampler, process_ids, read_cgroup};
@@ -20,7 +20,7 @@ enum Wake {
 
 struct Sampler<'a> {
     shared: &'a Shared,
-    publish: &'a dyn Fn(Reading<'_>),
+    publish: &'a dyn Fn(Reading),
     system: System,
     table: Table,
     entries: EntrySampler,
@@ -30,7 +30,9 @@ struct Sampler<'a> {
     warm_up: Option<Instant>,
 }
 
-pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading<'_>), system: System) {
+pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading)) {
+    let system = System::new().expect("/proc is there to read");
+    publish(Reading::Devices(system.devices()));
     let now = Instant::now();
     let mut sampler = Sampler {
         shared,
@@ -47,7 +49,10 @@ pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading<'_>), system: System
     loop {
         match sampler.wait() {
             Wake::Changed(control) => sampler.changed(&control),
-            Wake::WarmedUp(control) => sampler.tasks(&control, true),
+            Wake::WarmedUp(control) => {
+                let moment = sampler.tasks(&control, true);
+                publish(Reading::Moment(moment));
+            }
             Wake::Look => sampler.look(),
             Wake::Tick(control) => sampler.tick(&control),
         }
@@ -96,12 +101,18 @@ impl Sampler<'_> {
             self.waits = None;
         } else if self.waits.is_none() {
             self.waits = Some(WaitSampler::new());
-            (self.publish)(Reading::Waits(&[]));
+            (self.publish)(Reading::Moment(Moment {
+                waits: Some(Vec::new()),
+                ..Moment::default()
+            }));
         }
         if !shows_tasks(&control.view) || !control.entering {
             return;
         }
-        self.tasks(control, false);
+        let moment = self.tasks(control, false);
+        if moment.catalog.is_some() {
+            (self.publish)(Reading::Moment(moment));
+        }
         self.warm_up = Some(Instant::now() + WARM_UP);
     }
 
@@ -125,23 +136,25 @@ impl Sampler<'_> {
         self.next = (self.next + control.interval).max(now + control.interval / 2);
         self.warm_up = None;
         if self.system.refresh() {
-            (self.publish)(Reading::Devices(&self.system.devices()));
+            (self.publish)(Reading::Devices(self.system.devices()));
         }
         let page = control.view.page.as_str();
         let mut tick = self.system.sample(unix_time(), elapsed, Some(page));
-        self.tasks(control, true);
+        let mut moment = self.tasks(control, true);
         if let Some(waits) = &self.waits {
             let longest = waits.longest(&self.shared.scopes.lock());
             tick.waiting = Some(longest.first().map_or(0.0, |wait| wait.share));
-            (self.publish)(Reading::Waits(&longest));
+            moment.waits = Some(longest);
         }
-        (self.publish)(Reading::Tick(&tick));
+        moment.tick = Some(tick);
+        (self.publish)(Reading::Moment(moment));
     }
 
-    fn tasks(&mut self, control: &Control, emit: bool) {
+    /// Measures what runs. Without `emit`, only new and gone processes are worth telling yet.
+    fn tasks(&mut self, control: &Control, emit: bool) -> Moment {
         let view = &control.view;
         if !shows_tasks(view) {
-            return;
+            return Moment::default();
         }
         let mut scopes = self.shared.scopes.lock();
         let windows = self.shared.windows.current();
@@ -181,12 +194,11 @@ impl Sampler<'_> {
         groups::attach_gpu(&mut entries, &members, &gpu);
         let (catalog, rows) = self.table.sample(&mut scopes, &pids, view.disk, &gpu);
         let changed = !catalog.is_empty();
-        if emit || changed {
-            (self.publish)(Reading::Tasks(Tasks {
-                entries: emit.then_some(&entries),
-                catalog: changed.then_some(&catalog),
-                rows: (emit && (changed || !rows.is_empty())).then_some(rows),
-            }));
+        Moment {
+            entries: emit.then_some(entries),
+            rows: (emit && (changed || !rows.is_empty())).then_some(rows),
+            catalog: changed.then_some(catalog),
+            ..Moment::default()
         }
     }
 }

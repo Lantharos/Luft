@@ -1,6 +1,5 @@
-import { batch, createEffect, createSignal, windowShown } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { ready, settings } from "./monitor/settings.ts";
+import { batch, createEffect, createSignal, launch, windowShown } from "@lantharos/adler";
+import { measure, settings } from "./commands.ts";
 import { entries, entryOf, processes } from "./monitor/tasks.ts";
 import { open, page, TASKS } from "./page.ts";
 import { selection } from "./tasks/table.tsx";
@@ -8,13 +7,14 @@ import { folded, lines, opened, query, search, toggleGroup } from "./tasks/tree.
 
 const DRIVE_COLUMNS = ["read", "write", "readTotal", "writeTotal"];
 const GRAPHICS_COLUMNS = ["gpu", "vram", "encoder", "decoder"];
+/** Opens Barometer at an app, as the taskbar’s menu does. */
+const SHOW = "barometer:";
 
 const shows = (columns: string[]) => columns.some((column) => settings().columns.includes(column));
 
 /** Measures only what the window shows. */
 createEffect(() => {
-  if (!ready()) return;
-  post("barometer.view", {
+  void measure({
     page: page(),
     visible: windowShown(),
     expanded: [...opened()],
@@ -27,14 +27,13 @@ createEffect(() => {
 
 const [wanted, want] = createSignal<string | null>(null);
 
-const asked = feed<{ app: string }>("barometer.show");
 createEffect(() => {
-  const show = asked();
-  if (!show) return;
+  const link = launch().links.find((link) => link.startsWith(SHOW));
+  if (!link) return;
   batch(() => {
     open(TASKS);
     search("");
-    want(show.app);
+    want(link.slice(SHOW.length));
   });
 });
 

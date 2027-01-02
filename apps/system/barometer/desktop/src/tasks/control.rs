@@ -10,6 +10,7 @@ use luft_app::launch;
 use luft_files::client::{self, Process};
 use luft_i18n::t;
 use serde::Deserialize;
+use specta::Type;
 
 use super::apps::members;
 use super::process::{Stat, threads};
@@ -19,7 +20,7 @@ use crate::system;
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 const STOP_CHECK: Duration = Duration::from_millis(100);
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, Type, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum Signal {
     End,
@@ -39,7 +40,7 @@ impl Signal {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Type)]
 pub struct ListedProcess {
     pid: u32,
     started: f64,

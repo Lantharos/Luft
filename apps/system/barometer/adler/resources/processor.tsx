@@ -1,7 +1,7 @@
 import { duration, FigureTile, t, Tiles } from "@lantharos/kontur";
+import type { CpuInfo, Tick } from "../commands.ts";
 import { count, decimal, frequency, memory, percent, temperature } from "../format.ts";
 import { latest, ticks } from "../monitor/monitor.ts";
-import type { CpuInfo, Tick } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import { History } from "./parts/history.tsx";
 import { Reading } from "./parts/reading.tsx";

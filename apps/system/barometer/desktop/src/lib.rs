@@ -5,7 +5,8 @@ mod system;
 mod tasks;
 
 pub use l10n::L10N;
-pub use monitor::{Monitor, Reading, Target, View};
+pub use monitor::{Moment, Monitor, Reading, Target, View};
+pub use system::Devices;
 pub use tasks::control::{Signal, open_app};
 pub use tasks::details::{Details, read as details};
 

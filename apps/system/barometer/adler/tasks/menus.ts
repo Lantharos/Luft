@@ -1,7 +1,7 @@
 import { copyText } from "@lantharos/adler";
 import { t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
-import { settings } from "../monitor/settings.ts";
-import { kill, open, signal } from "./actions.tsx";
+import { openApp, settings } from "../commands.ts";
+import { kill, pause, resume } from "./actions.tsx";
 import { all, toggleColumn } from "./columns.ts";
 import { openAppPriority, openPriority } from "./priority.tsx";
 import { backgroundApp, finish, openDetailsOf, taskOf } from "./targets.ts";
@@ -15,7 +15,7 @@ export function taskMenu(line: Line): MenuGroups {
   const paused = line.kind === "process" ? line.process.state === "T" : line.entry.paused;
   const detailed = line.kind === "process" || line.entry.main !== null;
   return [
-    [!!app && { label: t("barometer-open"), icon: "external-link", onClick: () => open(app) }],
+    [!!app && { label: t("barometer-open"), icon: "external-link", onClick: () => openApp(app) }],
     [
       detailed && { label: t("barometer-menu-details"), icon: "info", onClick: () => openDetailsOf(line) },
       process && {
@@ -32,8 +32,8 @@ export function taskMenu(line: Line): MenuGroups {
     ],
     [
       paused
-        ? { label: t("barometer-menu-resume"), icon: "media-playback-start", onClick: () => signal(task, "continue") }
-        : { label: t("barometer-menu-pause"), icon: "media-playback-pause", onClick: () => signal(task, "stop") },
+        ? { label: t("barometer-menu-resume"), icon: "media-playback-start", onClick: () => resume(task) }
+        : { label: t("barometer-menu-pause"), icon: "media-playback-pause", onClick: () => pause(task) },
       { label: t(app ? "barometer-stop" : "barometer-menu-end"), icon: "x", onClick: () => finish(line) },
       { label: t("barometer-force-quit"), icon: "circle-x", destructive: true, onClick: () => kill(task) },
     ],
@@ -42,7 +42,7 @@ export function taskMenu(line: Line): MenuGroups {
 
 export const columnsMenu = (): MenuItem[][] => [
   all.map(({ id, label }) => ({
-    label,
+    label: t(label),
     checked: settings().columns.includes(id),
     onClick: () => toggleColumn(id),
   })),

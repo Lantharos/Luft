@@ -16,8 +16,10 @@
     "../../../adler": {
       "name": "@lantharos/adler",
       "version": "0.1.0",
-      "devDependencies": {
+      "dependencies": {
         "@types/bun": "latest",
+      },
+      "devDependencies": {
         "typescript": "latest",
       },
     },

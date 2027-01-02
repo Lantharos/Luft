@@ -1,28 +1,35 @@
+use std::time::Duration;
+
+use adler::{App, State, Topic, Type, command};
+use barometer_lib::Monitor;
 use serde::{Deserialize, Serialize};
 
 const FILE: &str = "barometer/settings.json";
 
-#[derive(Serialize, Deserialize)]
+/// How Barometer measures and shows it.
+pub static SETTINGS: Topic<Settings> = Topic::new("settings").from_setup();
+
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum Temperature {
     Celsius,
     Fahrenheit,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum Direction {
     Ascending,
     Descending,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 pub struct Sort {
     pub column: String,
     pub direction: Direction,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     /// How often to measure, in milliseconds.
@@ -62,11 +69,25 @@ impl Default for Settings {
 }
 
 impl Settings {
-    pub fn load() -> Self {
-        luft_app::settings::load(FILE).unwrap_or_default()
+    fn interval(&self) -> Duration {
+        Duration::from_millis(self.interval)
     }
+}
 
-    pub fn save(&self) -> Result<(), String> {
-        luft_app::settings::save(FILE, self)
-    }
+/// Gives the interface the settings, and says how often to measure.
+pub fn load(app: &App) -> Duration {
+    let settings: Settings = luft_app::settings::load(FILE).unwrap_or_default();
+    app.send(&SETTINGS, &settings);
+    settings.interval()
+}
+
+#[command]
+pub fn change_settings(
+    app: App,
+    monitor: State<Monitor>,
+    settings: Settings,
+) -> Result<(), String> {
+    app.send(&SETTINGS, &settings);
+    monitor.set_interval(settings.interval());
+    luft_app::settings::save(FILE, &settings)
 }

@@ -1,6 +1,15 @@
 import { ConfirmDialog, openDialog, PromptDialog, t } from "@lantharos/kontur";
-import { ask } from "../state/request.ts";
-import type { Machine, Snapshot } from "../types.ts";
+import {
+  changeMachine,
+  deleteMachine,
+  deleteSnapshot,
+  forkMachine,
+  forkSnapshot,
+  restoreSnapshot,
+  stopMachine,
+  type Machine,
+  type Snapshot,
+} from "../commands.ts";
 
 export function askRename({ id, name }: Machine) {
   openDialog((close) => (
@@ -8,7 +17,7 @@ export function askRename({ id, name }: Machine) {
       title={t("terrarium-rename-title")}
       value={name}
       confirm={t("terrarium-rename-action")}
-      onConfirm={(next) => ask("change", { id, change: { name: next } })}
+      onConfirm={(next) => changeMachine(id, { name: next })}
       onClose={close}
     />
   ));
@@ -21,11 +30,7 @@ export function askFork({ id, name }: Machine, snapshot?: Snapshot) {
       title={t("terrarium-fork-title")}
       value={t("terrarium-fork-name", { name })}
       confirm={t("terrarium-fork-action")}
-      onConfirm={(next) =>
-        snapshot
-          ? ask("forkSnapshot", { id, snapshot: snapshot.id, name: next })
-          : ask("fork", { id, name: next })
-      }
+      onConfirm={(next) => (snapshot ? forkSnapshot(id, snapshot.id, next) : forkMachine(id, next))}
       onClose={close}
     />
   ));
@@ -37,7 +42,7 @@ export function askDelete({ id, name }: Machine) {
       title={t("terrarium-delete-title", { name })}
       detail={t("terrarium-delete-detail")}
       confirm={t("terrarium-delete-action")}
-      onConfirm={() => ask("delete", { id })}
+      onConfirm={() => deleteMachine(id)}
       onClose={close}
     />
   ));
@@ -49,7 +54,7 @@ export function askTurnOff({ id, name }: Machine) {
       title={t("terrarium-turn-off-title", { name })}
       detail={t("terrarium-turn-off-detail")}
       confirm={t("terrarium-turn-off")}
-      onConfirm={() => ask("stop", { id, force: true })}
+      onConfirm={() => stopMachine(id, true)}
       onClose={close}
     />
   ));
@@ -62,7 +67,7 @@ export function askRestore({ id, name }: Machine, snapshot: Snapshot, done: () =
       detail={t("terrarium-restore-detail", { name })}
       confirm={t("terrarium-restore-action")}
       destructive={false}
-      onConfirm={() => ask("restore", { id, snapshot: snapshot.id }).then(done)}
+      onConfirm={() => restoreSnapshot(id, snapshot.id).then(done)}
       onClose={close}
     />
   ));
@@ -74,7 +79,7 @@ export function askDeleteSnapshot({ id }: Machine, snapshot: Snapshot, done: () 
       title={t("terrarium-delete-snapshot-title", { name: snapshot.name })}
       detail={t("terrarium-delete-snapshot-detail")}
       confirm={t("terrarium-delete-snapshot-action")}
-      onConfirm={() => ask("deleteSnapshot", { id, snapshot: snapshot.id }).then(done)}
+      onConfirm={() => deleteSnapshot(id, snapshot.id).then(done)}
       onClose={close}
     />
   ));

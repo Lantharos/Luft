@@ -1,9 +1,9 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, IconButton, Keys, MenuButton, t } from "@lantharos/kontur";
 import { machineMenu, powerMenu } from "../actions.ts";
+import { only, takeOver, typePassword } from "../commands.ts";
 import { agentOf, isOn, isResting } from "../state/machines.ts";
-import { alone, inside, leave, open, showsSnapshots, showSnapshots } from "../state/open.ts";
-import { attempt } from "../state/request.ts";
+import { inside, leave, open, showsSnapshots, showSnapshots } from "../state/open.ts";
 
 /** Which machine is open, and how to get out of it while it has the keyboard. */
 export function MachineTitle() {
@@ -11,10 +11,10 @@ export function MachineTitle() {
   const activity = createMemo(() => open()?.activity);
   return (
     <>
-      {() => !alone() && <IconButton icon="arrow-left" label={t("terrarium-machines")} onClick={leave} />}
+      {() => !only() && <IconButton icon="arrow-left" label={t("terrarium-machines")} onClick={leave} />}
       <view
         class="shrink-0 text-label font-semibold"
-        style={() => ({ padding: [0, 0, 0, alone() ? 8 : 4] })}
+        style={() => ({ padding: [0, 0, 0, only() ? 8 : 4] })}
         accessibility={{ role: "heading" }}
       >
         {name}
@@ -42,15 +42,8 @@ export function MachineActions() {
   const powerless = createMemo(() => !!open() && powerMenu(open()!).length === 0);
   return (
     <>
-      {() => agent() && <Button label={t("terrarium-take-over")} onClick={() => attempt("takeOver", { id: id() })} />}
-      {() =>
-        locked() && (
-          <Button
-            label={t("terrarium-type-password")}
-            onClick={() => attempt("typePassword", { id: id() })}
-          />
-        )
-      }
+      {() => agent() && <Button label={t("terrarium-take-over")} onClick={() => takeOver(id())} />}
+      {() => locked() && <Button label={t("terrarium-type-password")} onClick={() => typePassword(id())} />}
       <view class="w-1" />
       {() =>
         keeps() && (

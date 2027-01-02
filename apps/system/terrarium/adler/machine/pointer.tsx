@@ -1,15 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
-import { screen } from "../state/open.ts";
-
-interface Drawn {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-const pointer = feed<Drawn | null>("terrarium.pointer");
+import { pointer, screen } from "../commands.ts";
 
 /** The pointer of a machine that moves it itself, drawn where the machine has it. */
 export function Pointer() {
@@ -24,7 +14,7 @@ export function Pointer() {
         return (
           <image
             class="absolute"
-            src="frame:terrarium.cursor"
+            src="frame:cursor"
             style={{
               width: drawn.width * scale,
               height: drawn.height * scale,

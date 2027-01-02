@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use gio::prelude::*;
 use luft_app::apps::{App, icon_path};
 use serde::Serialize;
+use specta::Type;
 
 use super::program::running;
 use crate::system::procfile::unescape_hex;
@@ -24,7 +25,7 @@ pub fn is_shared(key: &str) -> bool {
     key == SABINE_RUNTIME
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     pub key: String,

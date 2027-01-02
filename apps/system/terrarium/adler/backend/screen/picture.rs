@@ -1,16 +1,23 @@
 //! The machine's pictures and cursor on their way to the window.
 
-use adler::shell::{
-    Image, Region, ScreenBuffer, ScreenChange, ScreenCursor, ScreenMemory, ScreenPicture,
-    ScreenPlane,
+use adler::Image;
+use adler::screen::{
+    Region, ScreenBuffer, ScreenChange, ScreenCursor, ScreenMemory, ScreenPicture, ScreenPlane,
 };
 use terrarium_lib::display::{
     Canvas, Dmabuf, Frame, Plane, Rect, drm_format, opaque, premultiplied_rgba,
 };
 
-use super::{Picture, Pointer, Session, Size};
+use super::{POINTER, Pointer, SCREEN, Session, Size};
 
-const CURSOR: &str = "terrarium.cursor";
+/// The frame with the pointer of a machine that moves it itself.
+const CURSOR: &str = "cursor";
+
+/// How the window has the machine's screen.
+pub(super) enum Picture {
+    Shared,
+    Copied { canvas: Canvas, format: u32 },
+}
 
 impl Session {
     pub(super) fn frame(&mut self, frame: Frame) {
@@ -91,7 +98,7 @@ impl Session {
                         cursor.height,
                         cursor.premultiplied_rgba.clone(),
                     );
-                    self.out.frame(CURSOR, Some(image));
+                    self.app.frame(CURSOR, Some(image));
                 }
                 self.show_cursor();
             }
@@ -110,7 +117,7 @@ impl Session {
     pub(super) fn show_cursor(&self) {
         let cursor = self.cursor.as_ref().filter(|_| self.pointer_shown);
         if self.absolute {
-            self.out.send("terrarium.pointer", &None::<Pointer>);
+            self.app.send(&POINTER, &None);
             if cursor.is_some() || !self.pointer_shown {
                 self.change(ScreenChange::Cursor(cursor.cloned()));
             }
@@ -122,7 +129,7 @@ impl Session {
             width: cursor.width,
             height: cursor.height,
         });
-        self.out.send("terrarium.pointer", &pointer);
+        self.app.send(&POINTER, &pointer);
     }
 
     fn show(&mut self, picture: ScreenPicture, kept: Picture) {
@@ -133,8 +140,7 @@ impl Session {
         self.change(ScreenChange::Shown(Some(ScreenBuffer::new(picture))));
         if self.size != (width, height) {
             self.size = (width, height);
-            self.out
-                .send("terrarium.screen", &Some(Size { width, height }));
+            self.app.send(&SCREEN, &Some(Size { width, height }));
         }
     }
 

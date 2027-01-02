@@ -1,8 +1,8 @@
 import { copyText, createMemo, type Accessor } from "@lantharos/adler";
 import { colors, FigureTile, IconButton, t, Tiles, type IconName } from "@lantharos/kontur";
+import type { NetworkInfo, NetworkSample, Tick } from "../commands.ts";
 import { count, linkSpeed, networkRate, size } from "../format.ts";
 import { byId, latest } from "../monitor/monitor.ts";
-import type { NetworkInfo, NetworkSample, Tick } from "../monitor/types.ts";
 import { Hero } from "./parts/hero.tsx";
 import type { Resource } from "./resource.ts";
 

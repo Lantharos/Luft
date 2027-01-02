@@ -1,4 +1,4 @@
-import { createMemo, createSignal } from "@lantharos/adler";
+import { createMemo, createResource } from "@lantharos/adler";
 import {
   AppIcon,
   Button,
@@ -9,26 +9,26 @@ import {
   Loading,
   localized,
   openDialog,
+  type PlainMessageId,
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { Facts, type Fact } from "../resources/parts/facts.tsx";
+import { details, type Details } from "../commands.ts";
 import { count, memory, processorTime, rate } from "../format.ts";
-import { request, type Answer } from "../monitor/request.ts";
 import { entryOf, owners, processOf } from "../monitor/tasks.ts";
-import type { Details } from "../monitor/types.ts";
+import { Facts, type Fact } from "../resources/parts/facts.tsx";
 import { end, type Task } from "./actions.tsx";
 import { processorUse } from "./columns.ts";
 
 const date = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium", timeStyle: "short" }));
-const states: Record<string, string> = {
-  R: "running",
-  S: "sleeping",
-  D: "waiting",
-  T: "paused",
-  t: "traced",
-  Z: "zombie",
-  I: "idle",
+const states: Partial<Record<string, PlainMessageId>> = {
+  R: "barometer-details-state-running",
+  S: "barometer-details-state-sleeping",
+  D: "barometer-details-state-waiting",
+  T: "barometer-details-state-paused",
+  t: "barometer-details-state-traced",
+  Z: "barometer-details-state-zombie",
+  I: "barometer-details-state-idle",
 };
 
 const amount = (value: number | null, format: (value: number) => string) => value !== null && format(value);
@@ -51,7 +51,7 @@ function factsOf(details: Details): Fact[] {
       t("barometer-details-parent"),
       parent ? t("barometer-details-parent-named", { name: parent, pid: String(ppid) }) : String(ppid),
     ],
-    [t("barometer-column-state"), states[state] ? t(`barometer-details-state-${states[state]}`) : state],
+    [t("barometer-column-state"), states[state] ? t(states[state]) : state],
     [t("barometer-column-threads"), count(details.threads)],
     [t("barometer-priority-niceness"), String(details.nice)],
     [t("barometer-details-open-files"), amount(details.openFiles, count)],
@@ -71,7 +71,7 @@ function factsOf(details: Details): Fact[] {
 /** What an app or a process uses right now. */
 function Usage({ pid, task: { target } }: Opened) {
   const process = () => processOf(pid);
-  const now = () => ("app" in target ? entryOf(target.app) : process());
+  const now = () => (target.app === undefined ? process() : entryOf(target.app));
   const runs = createMemo(() => !!now());
   return () =>
     runs() && (
@@ -97,9 +97,7 @@ export interface Opened {
 }
 
 function ProcessDetails({ pid, task, app, onClose }: Opened & { onClose: () => void }) {
-  const [answer, hear] = createSignal<Answer | null>(null);
-  const load = () => request({ kind: "details", pid }, hear);
-  load();
+  const known = createResource(() => pid, details);
   const ofApp = "app" in task.target;
   const owner = () => (app === null ? undefined : (entryOf(app) ?? owners().get(app)));
   return (
@@ -112,7 +110,7 @@ function ProcessDetails({ pid, task, app, onClose }: Opened & { onClose: () => v
           destructive
           label={t(ofApp ? "barometer-end-app" : "barometer-end-process")}
           onClick={() => {
-            end(task);
+            void end(task);
             onClose();
           }}
         />
@@ -127,10 +125,9 @@ function ProcessDetails({ pid, task, app, onClose }: Opened & { onClose: () => v
       </view>
       <Usage pid={pid} task={task} app={app} />
       {() => {
-        const heard = answer();
-        if (!heard) return <Loading label={task.name} />;
-        if (!heard.details) return <Failure title={heard.error ?? ""} onRetry={load} />;
-        return <Facts facts={factsOf(heard.details)} />;
+        const failed = known.error();
+        if (failed) return <Failure title={failed.message} onRetry={known.reload} />;
+        return known() ? <Facts facts={factsOf(known()!)} /> : <Loading label={task.name} />;
       }}
     </Dialog>
   );

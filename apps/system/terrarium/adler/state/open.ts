@@ -4,22 +4,31 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
+  keep,
   requestClose,
+  restored,
   untrack,
   windowShown,
 } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { dialogOpen, notifyError } from "@lantharos/kontur";
-import type { Machine } from "../types.ts";
-import { isOn, isResting, machineOf, machines } from "./machines.ts";
-import { ask, onTold } from "./request.ts";
+import { dialogOpen } from "@lantharos/kontur";
+import {
+  loadSnapshots,
+  machines,
+  onEnded,
+  only,
+  resumeMachine,
+  screen,
+  showScreen,
+  startMachine,
+  watch,
+  type Machine,
+  type Shown,
+} from "../commands.ts";
+import { isOn, isResting, machineOf } from "./machines.ts";
 
-/** The machine this window belongs to, when it isn’t Terrarium’s main one. */
-export const alone = feed<string | null>("terrarium.alone");
-
-const [openId, setOpenId] = createSignal(untrack(feed<string | null>("window.restored")) ?? null);
-export const open = createMemo(() => machineOf(alone() ?? openId()));
+const [openId, setOpenId] = createSignal(restored<string>() ?? null);
+keep(openId);
+export const open = createMemo(() => machineOf(only() ?? openId()));
 
 export const [showsSnapshots, showSnapshots] = createSignal(false);
 /** Whether the machine has the keyboard and pointer. */
@@ -27,12 +36,9 @@ export const [inside, setInside] = createSignal(false);
 /** A machine that was asked to start and hasn’t yet. */
 const [waking, setWaking] = createSignal<string | null>(null);
 
-/** The size of the machine’s screen in its own pixels, once it’s here. */
-export const screen = feed<{ width: number; height: number } | null>("terrarium.screen");
-
 /** Goes back to the machines, or closes the window of a single one. */
 export function leave() {
-  if (alone()) return requestClose();
+  if (only()) return requestClose();
   batch(() => {
     setInside(false);
     showSnapshots(false);
@@ -40,21 +46,19 @@ export function leave() {
   });
 }
 
-export function start({ id, state }: Machine) {
+export async function start({ id, state }: Machine) {
   setWaking(id);
-  ask(state === "paused" ? "resume" : "start", { id }).then(
-    () => setWaking(null),
-    (error) => {
-      setWaking(null);
-      notifyError(error);
-    },
-  );
+  try {
+    await (state === "paused" ? resumeMachine(id) : startMachine(id));
+  } finally {
+    setWaking(null);
+  }
 }
 
 /** Shows a machine, and starts or wakes it if it isn’t running. */
 export function enterMachine(machine: Machine) {
   if (machine.state === "preparing") return;
-  if (isResting(machine.state) || machine.state === "paused") start(machine);
+  if (isResting(machine.state) || machine.state === "paused") void start(machine);
   setOpenId(machine.id);
 }
 
@@ -71,29 +75,28 @@ const shown = createMemo(() => {
   const machine = open();
   return machine && isOn(machine.state) ? machine.id : null;
 });
-createEffect(() => post("terrarium.show", shown()));
+createEffect(() => void showScreen(shown()));
 
 const finished = createMemo(() => {
   const machine = open();
-  if (!machine) return !!alone() && !!machines();
+  if (!machine) return !!only() && !!machines();
   return isResting(machine.state) && !isWaking(machine) && !showsSnapshots();
 });
 createEffect(() => finished() && untrack(leave));
 
 /** The screen also ends when another window takes it, while the machine runs on. */
 const AGAIN_WITHIN = 500;
-onTold("terrarium.ended", () => {
+onEnded(() => {
   const id = shown();
-  onCleanup(after(AGAIN_WITHIN, () => id && shown() === id && !screen() && leave()));
+  after(AGAIN_WITHIN, () => id && shown() === id && !screen() && leave());
 });
-
-createEffect(() => post("window.keep", openId()));
 
 const watching = createMemo(() => windowShown() && (!open() || showsSnapshots() || dialogOpen()));
-createEffect(() => post("terrarium.watch", watching()));
+createEffect(() => void watch(watching()));
 
-const looked = createMemo(() => {
+const pictures = createMemo(() => {
   const machine = showsSnapshots() ? open() : null;
-  return JSON.stringify({ machine: machine?.id ?? "", ids: machine?.snapshots.map(({ id }) => id) ?? [] });
+  const wanted: Shown = { machine: machine?.id ?? "", snapshots: machine?.snapshots.map(({ id }) => id) ?? [] };
+  return JSON.stringify(wanted);
 });
-createEffect(() => post("terrarium.snapshots", JSON.parse(looked())));
+createEffect(() => void loadSnapshots(JSON.parse(pictures()) as Shown));

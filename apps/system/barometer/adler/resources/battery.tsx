@@ -1,18 +1,18 @@
-import { colors, duration, FigureTile, Icon, t, Tiles } from "@lantharos/kontur";
+import { colors, duration, FigureTile, Icon, t, Tiles, type PlainMessageId } from "@lantharos/kontur";
+import type { BatteryInfo, BatterySample } from "../commands.ts";
 import { count, decimal, percent, share, wattHours, watts } from "../format.ts";
 import { byId, latest } from "../monitor/monitor.ts";
-import type { BatteryInfo, BatterySample } from "../monitor/types.ts";
 import { Reading } from "./parts/reading.tsx";
 import type { Resource } from "./resource.ts";
 
 const LOW = 15;
-const states: Record<string, string> = {
-  Charging: "charging",
-  Discharging: "discharging",
-  Full: "full",
-  "Not charging": "not-charging",
+const states: Partial<Record<string, PlainMessageId>> = {
+  Charging: "barometer-battery-state-charging",
+  Discharging: "barometer-battery-state-discharging",
+  Full: "barometer-battery-state-full",
+  "Not charging": "barometer-battery-state-not-charging",
 };
-const stateOf = ({ state }: BatterySample) => (states[state] ? t(`barometer-battery-state-${states[state]}`) : state);
+const stateOf = ({ state }: BatterySample) => (states[state] ? t(states[state]) : state);
 
 /** The battery itself, filled as far as it is charged. */
 function Cell({ now }: { now: () => BatterySample | undefined }) {

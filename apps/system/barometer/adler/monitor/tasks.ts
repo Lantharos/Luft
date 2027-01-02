@@ -1,14 +1,6 @@
-import { batch, createEffect, createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createSignal } from "@lantharos/adler";
+import { onMeasured, type AppInfo, type Catalog, type Entry, type ProcessEntry } from "../commands.ts";
 import { decode, type Process } from "./rows.ts";
-import type { AppInfo, Catalog, Entry, ProcessEntry } from "./types.ts";
-
-/** What arrives about tasks. A part that’s missing stays as it was. */
-interface Tasks {
-  entries?: Entry[];
-  catalog?: Catalog;
-  rows?: number[];
-}
 
 export const [entries, setEntries] = createSignal<Entry[] | null>(null);
 /** The processes of the apps that are unfolded, or all of them in one list and while searching. */
@@ -24,15 +16,10 @@ function follow({ added, removed, apps }: Catalog) {
   if (removed.length) setProcesses((all) => all.filter(({ pid }) => known.has(pid)));
 }
 
-const tasks = feed<Tasks>("barometer.tasks");
-createEffect(() => {
-  const arrived = tasks();
-  if (!arrived) return;
-  batch(() => {
-    if (arrived.catalog) follow(arrived.catalog);
-    if (arrived.entries) setEntries(arrived.entries);
-    if (arrived.rows) setProcesses(decode(arrived.rows, known));
-  });
+onMeasured(({ entries, catalog, rows }) => {
+  if (catalog) follow(catalog);
+  if (entries) setEntries(entries);
+  if (rows) setProcesses(decode(rows, known));
 });
 
 export const entryOf = (key: string) => entries()?.find((entry) => entry.key === key);

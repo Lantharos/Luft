@@ -16,6 +16,7 @@ luft-machines.workspace = true
 memmap2.workspace = true
 rustix = { workspace = true, features = ["fs"] }
 serde.workspace = true
+specta.workspace = true
 tokio = { workspace = true, features = ["process", "sync"] }
 zbus = { workspace = true, features = ["p2p", "proxy", "service", "tokio"] }
 

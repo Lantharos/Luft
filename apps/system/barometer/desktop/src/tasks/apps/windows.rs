@@ -6,6 +6,7 @@ use luft_app::dbus;
 use luft_dbus_macros::introspect;
 use parking_lot::{Mutex, MutexGuard};
 use serde::Serialize;
+use specta::Type;
 use zbus::proxy;
 
 #[introspect]
@@ -21,7 +22,7 @@ trait Kestrel {
     fn changed(&self) -> zbus::Result<()>;
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 pub struct Window {
     pub pid: u32,
     pub title: String,

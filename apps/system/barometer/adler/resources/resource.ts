@@ -1,6 +1,6 @@
 import type { Child } from "@lantharos/adler";
 import type { IconName } from "@lantharos/kontur";
-import type { Tick } from "../monitor/types.ts";
+import type { Tick } from "../commands.ts";
 import type { Fact } from "./parts/facts.tsx";
 import type { HistoryProps } from "./parts/history.tsx";
 

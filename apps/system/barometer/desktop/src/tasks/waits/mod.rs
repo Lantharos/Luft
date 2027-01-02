@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
+use specta::Type;
 
 use super::apps::{AppInfo, Scopes, is_desktop_app};
 use processes::Processes;
@@ -17,7 +18,7 @@ const FEWEST_LOOKS: u32 = 1000 / BETWEEN_LOOKS.as_millis() as u32;
 const SHOWN: usize = 8;
 
 /// An app or service that waited for a drive in the last seconds.
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct Wait {
     key: String,
     name: String,

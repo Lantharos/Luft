@@ -1,5 +1,5 @@
 import { formats, localized, t } from "@lantharos/kontur";
-import { settings } from "./monitor/settings.ts";
+import { settings } from "./commands.ts";
 
 const NONE = "–";
 const MEMORY = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"];

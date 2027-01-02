@@ -1,4 +1,4 @@
-import { createEffect, createMemo, onKey, shortcutKey, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, onKey, render, shortcutKey, untrack } from "@lantharos/adler";
 import {
   Button,
   dialogOpen,
@@ -13,15 +13,15 @@ import {
   t,
   ToolbarButton,
 } from "@lantharos/kontur";
-import { devices, latest } from "./monitor/monitor.ts";
-import { change, ready, settings } from "./monitor/settings.ts";
+import { devices, openApp, settings } from "./commands.ts";
+import { latest } from "./monitor/monitor.ts";
 import { open, page, TASKS } from "./page.ts";
 import { openPreferences } from "./preferences.tsx";
 import { resourcesOf } from "./resources/index.ts";
 import { FactsButton } from "./resources/parts/facts.tsx";
 import { History } from "./resources/parts/history.tsx";
 import type { Resource } from "./resources/resource.ts";
-import { open as openApp } from "./tasks/actions.tsx";
+import { change } from "./settings.ts";
 import { selection, Table } from "./tasks/table.tsx";
 import { backgroundApp, finish, taskOf } from "./tasks/targets.ts";
 import { query, search } from "./tasks/tree.ts";
@@ -126,6 +126,4 @@ function Window() {
   );
 }
 
-export function Main() {
-  return <view class="size-full">{() => ready() && <Window />}</view>;
-}
+render(Window);

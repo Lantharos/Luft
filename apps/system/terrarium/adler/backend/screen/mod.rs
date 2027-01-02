@@ -4,29 +4,37 @@
 mod picture;
 mod session;
 
-use adler::shell::{Region, ScreenChange, ScreenCursor, ScreenEvent, ScreenUpdate};
+use adler::screen::{Region, ScreenChange, ScreenCursor, ScreenEvent, ScreenUpdate};
+use adler::{App, Event, State, Topic, Type, command};
 use luft_machines::client;
 use serde::Serialize;
-use terrarium_lib::display::{Canvas, Display, Frame, Input};
+use terrarium_lib::display::{Display, Frame, Input};
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::Instant;
 use zbus::proxy::PropertyStream;
 use zbus::{Connection, MessageStream};
 
-use crate::Sender;
+use picture::Picture;
 
 /// The number the window's one screen goes by.
-const SCREEN: u32 = 0;
+const SOURCE: u32 = 0;
 
-#[derive(Serialize)]
-struct Size {
+/// The size of the machine's screen in its own pixels, once it's here.
+pub static SCREEN: Topic<Option<Size>> = Topic::new("screen").from_setup();
+/// The pointer of a machine that moves it itself.
+pub static POINTER: Topic<Option<Pointer>> = Topic::new("pointer").from_setup();
+/// The machine's screen ended, which it also does when another window takes it.
+pub static ENDED: Event<()> = Event::new("ended");
+
+#[derive(Serialize, Type)]
+pub struct Size {
     width: u32,
     height: u32,
 }
 
 /// Where a machine that moves its own pointer draws it, in its pixels.
-#[derive(Serialize)]
-struct Pointer {
+#[derive(Serialize, Type)]
+pub struct Pointer {
     x: i32,
     y: i32,
     width: u32,
@@ -49,25 +57,29 @@ struct View {
 pub struct Stage(mpsc::UnboundedSender<Option<String>>);
 
 impl Stage {
-    pub fn start(out: Sender) -> Self {
+    pub fn start(app: &App) -> Self {
+        app.send(&SCREEN, &None);
+        app.send(&POINTER, &None);
         let (ask, asked) = mpsc::unbounded_channel();
-        luft_app::spawn(run(out, asked));
+        adler::spawn(run(app.clone(), asked));
         Self(ask)
     }
-
-    /// Shows a machine in the window's screen, or nothing.
-    pub fn show(&self, machine: Option<String>) {
-        let _ = self.0.send(machine);
-    }
 }
 
-pub fn hold(out: &Sender) {
-    change(out, ScreenChange::Hold);
+/// Shows a machine in the window's screen, or nothing.
+#[command]
+pub fn show_screen(stage: State<Stage>, machine: Option<String>) {
+    let _ = stage.0.send(machine);
 }
 
-fn change(out: &Sender, change: ScreenChange) {
-    out.screen(ScreenUpdate {
-        screen: SCREEN,
+/// Gives the machine the keyboard and the pointer.
+pub fn hold(app: &App) {
+    change(app, ScreenChange::Hold);
+}
+
+fn change(app: &App, change: ScreenChange) {
+    app.screen(ScreenUpdate {
+        screen: SOURCE,
         change,
     });
 }
@@ -85,8 +97,8 @@ enum Happened {
     Woke(Wake),
 }
 
-async fn run(out: Sender, mut asked: mpsc::UnboundedReceiver<Option<String>>) {
-    let events = out.screen_events();
+async fn run(app: App, mut asked: mpsc::UnboundedReceiver<Option<String>>) {
+    let mut events = app.screen_events();
     let mut view = View::default();
     let mut shown: Option<Session> = None;
     loop {
@@ -95,16 +107,16 @@ async fn run(out: Sender, mut asked: mpsc::UnboundedReceiver<Option<String>>) {
                 Some(machine) => Happened::Asked(machine),
                 None => return,
             },
-            Ok((_, event)) = events.recv() => Happened::Seen(event),
+            Some((_, event)) = events.recv() => Happened::Seen(event),
             wake = async { shown.as_mut().expect("a shown machine").wake().await }, if shown.is_some() => Happened::Woke(wake),
         };
         let result = match happened {
             Happened::Asked(machine) => {
                 if shown.take().is_some() {
-                    clear(&out);
+                    clear(&app);
                 }
                 match machine {
-                    Some(machine) => open(&out, &machine, &view).await.map(|session| {
+                    Some(machine) => open(&app, &machine, &view).await.map(|session| {
                         shown = Some(session);
                         true
                     }),
@@ -143,21 +155,21 @@ async fn run(out: Sender, mut asked: mpsc::UnboundedReceiver<Option<String>>) {
         });
         if !going {
             shown = None;
-            clear(&out);
-            out.send("terrarium.ended", &());
+            clear(&app);
+            app.emit(&ENDED, ());
         }
     }
 }
 
-fn clear(out: &Sender) {
-    change(out, ScreenChange::LetGo);
-    change(out, ScreenChange::Shown(None));
-    change(out, ScreenChange::Moves(false));
-    out.send("terrarium.screen", &None::<Size>);
-    out.send("terrarium.pointer", &None::<Pointer>);
+fn clear(app: &App) {
+    change(app, ScreenChange::LetGo);
+    change(app, ScreenChange::Shown(None));
+    change(app, ScreenChange::Moves(false));
+    app.send(&SCREEN, &None);
+    app.send(&POINTER, &None);
 }
 
-async fn open(out: &Sender, machine: &str, view: &View) -> Result<Session, zbus::Error> {
+async fn open(app: &App, machine: &str, view: &View) -> Result<Session, zbus::Error> {
     let socket = client::open_display(machine)
         .await
         .map_err(|refused| zbus::Error::Failure(refused.to_string()))?;
@@ -166,7 +178,7 @@ async fn open(out: &Sender, machine: &str, view: &View) -> Result<Session, zbus:
     let absolute = display.mouse.is_absolute().await.unwrap_or(true);
     let (frames, incoming) = mpsc::unbounded_channel();
     let mut session = Session {
-        out: out.clone(),
+        app: app.clone(),
         input: Input::new(&display),
         bus: MessageStream::from(display.console.inner().connection()),
         display,
@@ -186,7 +198,7 @@ async fn open(out: &Sender, machine: &str, view: &View) -> Result<Session, zbus:
         pointer_shown: true,
         fit_at: view.room.map(|_| Instant::now()),
     };
-    change(out, ScreenChange::Moves(!absolute));
+    change(app, ScreenChange::Moves(!absolute));
     session.see(view.visible).await?;
     Ok(session)
 }
@@ -218,13 +230,8 @@ async fn seen(
     Ok(true)
 }
 
-enum Picture {
-    Shared,
-    Copied { canvas: Canvas, format: u32 },
-}
-
 struct Session {
-    out: Sender,
+    app: App,
     display: Display,
     input: Input,
     bus: MessageStream,

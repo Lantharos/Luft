@@ -1,4 +1,4 @@
-import { createSignal, untrack } from "@lantharos/adler";
+import { createSignal, createTask, untrack } from "@lantharos/adler";
 import {
   Button,
   ConfirmDialog,
@@ -10,10 +10,9 @@ import {
   Tiles,
   ToggleTile,
 } from "@lantharos/kontur";
+import { chooseDisc, createMachine, type Kind } from "../commands.ts";
 import { host, refreshHost } from "../state/machines.ts";
 import { open, leave } from "../state/open.ts";
-import { ask } from "../state/request.ts";
-import type { Kind, NewMachine } from "../types.ts";
 import { kinds, KindTile } from "./kind.tsx";
 
 const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
@@ -49,16 +48,10 @@ export function openNewMachine(wanted: Kind = "luft") {
   const [disc, setDisc] = createSignal<string | null>(null);
   const [graphics, setGraphics] = createSignal(false);
   const [fresh, setFresh] = createSignal(false);
-  const [busy, work] = createSignal(false);
-  const [problem, say] = createSignal("");
-  const fail = (error: Error) => {
-    work(false);
-    say(error.message);
-  };
-  const choose = () =>
-    ask<string | null>("chooseDisc").then((chosen) => {
-      if (chosen) setDisc(chosen);
-    }, fail);
+  const choosing = createTask(async () => {
+    const chosen = await chooseDisc();
+    if (chosen) setDisc(chosen);
+  });
   const own = () =>
     kind() === "luft" ? (
       <SelectTile
@@ -69,7 +62,7 @@ export function openNewMachine(wanted: Kind = "luft") {
         onChange={setImage}
       />
     ) : kind() === "disc" ? (
-      <NavTile icon="disc-3" label={disc() ? fileName(disc()!) : t("terrarium-choose-disc")} onClick={choose} />
+      <NavTile icon="disc-3" label={disc() ? fileName(disc()!) : t("terrarium-choose-disc")} onClick={() => choosing.run()} />
     ) : (
       host().graphics && (
         <ToggleTile
@@ -82,21 +75,18 @@ export function openNewMachine(wanted: Kind = "luft") {
     );
   void refreshHost();
   openDialog((close) => {
-    const create = () => {
-      const machine: NewMachine = {
+    const creating = createTask(async () => {
+      await createMachine({
         kind: kind(),
         image: kind() === "luft" ? image() : null,
         disc: kind() === "disc" ? disc() : null,
         graphics: kind() === "windows" && graphics() ? "accelerated" : "standard",
         fresh: fresh(),
-      };
-      say("");
-      work(true);
-      ask("create", { machine }).then(() => {
-        close();
-        if (untrack(open)) leave();
-      }, fail);
-    };
+      });
+      close();
+      if (untrack(open)) leave();
+    });
+    const problem = () => (creating.error() ?? choosing.error())?.message;
     return (
       <Dialog
         title={t("terrarium-new")}
@@ -106,9 +96,9 @@ export function openNewMachine(wanted: Kind = "luft") {
           <Button
             primary
             label={t("terrarium-create")}
-            busy={busy}
+            busy={creating.busy}
             disabled={() => kind() === "disc" && !disc()}
-            onClick={create}
+            onClick={() => creating.run()}
           />
         }
       >

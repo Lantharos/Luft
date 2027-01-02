@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup, untrack, windowFullscreen, type Accessor } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, onCleanup, untrack, windowFullscreen, type Accessor } from "@lantharos/adler";
 import { enter, formats, IconButton, MenuButton, t } from "@lantharos/kontur";
 import type { Item } from "../commands.ts";
 import { clock } from "../playback/clock.ts";
@@ -6,6 +6,7 @@ import { VolumeButton } from "../playback/volume.tsx";
 import { twice } from "../shell/clicks.ts";
 import { Dock, DOCK, FLOATS, Main } from "../shell/dock.tsx";
 import { controls, toggleFullscreen } from "../shell/fullscreen.ts";
+import { fitPicture } from "../shell/shape.ts";
 import { Problem } from "../shell/problem.tsx";
 import { Stage, stageRadius, stageShadow } from "../shell/stage.tsx";
 import { createFilm, type Film } from "./film.ts";
@@ -14,10 +15,17 @@ import { SmallFilm } from "./smallView.tsx";
 import { FilmStrip, PREVIEW } from "./strip.tsx";
 import { subtitleMenu } from "./subtitles.ts";
 
+const SMALL = 720;
 const PLAIN = 16 / 9;
 const [watched, watch] = createSignal<Film | null>(null);
 /** The film that's open. */
 export const film = watched;
+
+/** How large a film would like to be, which is no smaller than a small window. */
+function shownSize([width, height]: readonly [number, number]): [number, number] {
+  const larger = Math.max(1, SMALL / width);
+  return [width * larger, height * larger];
+}
 
 const shapeOf = (film: Film) => {
   const size = film.size();
@@ -139,6 +147,10 @@ function FilmView({ item }: { item: Item }) {
   const film = untrack(() => createFilm(item));
   const [peeking, peek] = createSignal(false);
   watch(() => film);
+  createEffect(() => {
+    const size = film.size();
+    if (size) untrack(() => fitPicture(...shownSize(size), DOCK));
+  });
   onCleanup(() => watch(null));
   const problem = (codecs: string[]) =>
     codecs.length

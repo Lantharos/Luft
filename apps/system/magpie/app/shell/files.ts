@@ -4,13 +4,16 @@ import { openable, sendFile, showInFolder, type Item } from "../commands.ts";
 import { addSongs } from "../music/follow.ts";
 import { enqueue } from "../music/player.ts";
 import { pathOf } from "./kinds.ts";
-import { browse, close, nearby, open, openPath, standalone } from "./viewer.ts";
+import { awaitShape, unshaped } from "./shape.ts";
+import { browse, close, group, nearby, open, openPath, standalone } from "./viewer.ts";
 
 /** Opens files someone dropped, chose, or started the app with. */
 export async function openFiles(paths: string[], alone: boolean) {
   const [first, ...rest] = paths;
-  if (!first || (await addSongs(paths))) return;
+  if (!first || (await addSongs(paths))) return unshaped();
   await openPath(first, alone);
+  const shaped = untrack(group);
+  if (shaped !== "visual" && shaped !== "document") unshaped();
   if (untrack(open)?.kind === "audio" && rest.length) await enqueue(rest);
 }
 
@@ -33,7 +36,10 @@ export function followLaunches() {
     const { files } = launch();
     const again = !first;
     first = false;
-    if (files.length) void openFiles(files, true);
+    if (files.length) {
+      awaitShape();
+      void openFiles(files, true);
+    }
     else if (again && untrack(standalone)) close();
   });
 }

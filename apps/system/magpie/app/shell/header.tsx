@@ -1,6 +1,11 @@
 import { windowFullscreen, type Child } from "@lantharos/adler";
 import { colors, IconButton, MenuButton, Segmented, t, WindowControls, WindowDragRegion } from "@lantharos/kontur";
 import { looks, changeLooks } from "../commands.ts";
+import { PageNumber } from "../document/pageNumber.tsx";
+import type { Reader } from "../document/reader.ts";
+import { reader } from "../document/view.tsx";
+import { showFontDetails } from "../font/details.tsx";
+import { font } from "../font/view.tsx";
 import { detailed, showDetails } from "../photo/details.tsx";
 import { viewport } from "../photo/view.tsx";
 import { searching, SearchBar, startSearch } from "../library/search.tsx";
@@ -56,14 +61,48 @@ function PhotoActions() {
   );
 }
 
+function DocumentActions({ reader }: { reader: Reader }) {
+  const { find, count } = reader;
+  return (
+    <>
+      {count > 1 && <PageNumber reader={reader} />}
+      <IconButton
+        icon="search"
+        size={16}
+        label={t("magpie-document-find")}
+        selected={find.open}
+        onClick={() => (find.open() ? find.stop() : find.start())}
+      />
+    </>
+  );
+}
+
+function title() {
+  const item = open()!;
+  if (group() === "audio") return song() && titleOf(song()!);
+  if (item.kind === "font") return font()?.face().family ?? stem(item.name);
+  return item.kind === "image" ? item.name : stem(item.name);
+}
+
 function OfFile() {
   const more = createMore();
   return (
     <>
       {() => !standalone() && <Back onClick={close} />}
-      <Title>{() => (group() === "audio" ? song() && titleOf(song()!) : open()?.kind === "video" ? stem(open()!.name) : open()?.name)}</Title>
+      <Title>{() => open() && title()}</Title>
       {() => group() !== "audio" && <NowPlaying />}
       {() => open()?.kind === "image" && <PhotoActions />}
+      {() => reader() && <DocumentActions reader={reader()!} />}
+      {() =>
+        font() && (
+          <IconButton
+            icon="info"
+            size={16}
+            label={t("magpie-font-details")}
+            onClick={() => showFontDetails(font()!, open()!)}
+          />
+        )
+      }
       <MenuButton icon="ellipsis" label={t("magpie-more")} groups={more} />
     </>
   );

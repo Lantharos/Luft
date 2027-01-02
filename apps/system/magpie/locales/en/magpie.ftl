@@ -201,6 +201,8 @@ magpie-document-previous-match = Previous match
 magpie-document-next-match = Next match
 magpie-document-close-find = Close search
 magpie-document-page = Page { $page }
+magpie-document-position = { $page } of { $count }
+magpie-document-go = Go to page
 magpie-document-cant-open = This document can't be opened.
 magpie-document-damaged = It may be damaged or protected.
 
@@ -227,6 +229,8 @@ magpie-font-pangram = The quick brown fox jumps over the lazy dog
 magpie-font-sample = Sample text
 magpie-font-face = Face
 magpie-font-size = Size
+# What can be changed about a font that varies, such as how bold and how wide it is
+magpie-font-axes = Adjust
 magpie-font-pixels = { $size } px
 magpie-font-named-style = Named style
 # A font's named style when the sliders don't match any of them

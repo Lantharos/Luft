@@ -1,6 +1,9 @@
 import { onKey, setFullscreen, shortcutKey, untrack, windowFullscreen, type Key } from "@lantharos/adler";
-import { dialogOpen, textFocused } from "@lantharos/kontur";
+import { dialogOpen, focus, textFocused } from "@lantharos/kontur";
 import { changeLooks, changeVisualizer, looks, visualizer } from "../commands.ts";
+import { printDocument } from "../document/actions.ts";
+import { FIND } from "../document/findBar.tsx";
+import { reader } from "../document/view.tsx";
 import * as player from "../music/player.ts";
 import { copyPhoto, printPhoto } from "../photo/actions.ts";
 import { detailed, showDetails } from "../photo/details.tsx";
@@ -44,7 +47,9 @@ const common: Handler = ({ ctrl, alt, logo }, name) => {
       F11: toggleFullscreen,
       f: toggleFullscreen,
       ...(item.kind === "image" && { F9: () => changeLooks({ ...looks(), strip: !looks().strip }) }),
-      ...(group() !== "document" && { Next: () => step(1), Prior: () => step(-1) }),
+      Next: () => step(1),
+      Prior: () => step(-1),
+      ...(item.kind === "font" && { Right: () => step(1), Left: () => step(-1) }),
     },
     name,
   );
@@ -119,11 +124,63 @@ const music: Handler = ({ ctrl, alt }, name) => {
   );
 };
 
+/** How far an arrow key scrolls, and what stays in sight of a whole window of it. */
+const [LINE, KEPT] = [60, 60];
+
+const document: Handler = ({ ctrl, shift, alt }, name) => {
+  const shown = reader();
+  if (!shown || alt) return false;
+  const { find, selection, zoom, room, page, count, goTo, scrollBy } = shown;
+  const look = () => {
+    find.start();
+    focus(FIND);
+  };
+  if (ctrl)
+    return pressed(
+      {
+        c: selection.copy,
+        a: selection.all,
+        f: look,
+        g: () => find.step(shift ? -1 : 1),
+        p: () => printDocument(open()!),
+        Right: () => step(1),
+        Left: () => step(-1),
+        Home: () => goTo(0),
+        End: () => scrollBy(Infinity),
+      },
+      name,
+    );
+  const windowful = Math.max(LINE, room()[1] - KEPT);
+  return pressed(
+    {
+      Down: () => scrollBy(LINE),
+      Up: () => scrollBy(-LINE),
+      Next: () => scrollBy(windowful),
+      Prior: () => scrollBy(-windowful),
+      space: () => scrollBy(shift ? -windowful : windowful),
+      Right: () => goTo(Math.min(count - 1, page() + 1)),
+      Left: () => goTo(Math.max(0, page() - 1)),
+      Home: () => goTo(0),
+      End: () => scrollBy(Infinity),
+      F3: () => find.step(shift ? -1 : 1),
+      plus: zoom.zoomIn,
+      equal: zoom.zoomIn,
+      KP_Add: zoom.zoomIn,
+      minus: zoom.zoomOut,
+      KP_Subtract: zoom.zoomOut,
+      "0": zoom.fit,
+      "1": () => zoom.zoomed() || zoom.toggle(),
+      ...(find.open() && { Escape: find.stop }),
+    },
+    name,
+  );
+};
+
 /** The keys of whatever is open. */
 export function followKeys() {
   onKey((key) => {
     if (dialogOpen() || textFocused()) return;
     const name = shortcutKey(key);
-    return untrack(() => photo(key, name) || video(key, name) || music(key, name) || common(key, name) || false);
+    return untrack(() => photo(key, name) || video(key, name) || music(key, name) || document(key, name) || common(key, name) || false);
   });
 }

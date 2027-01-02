@@ -11,16 +11,18 @@ import {
 import { enter, Loading, t } from "@lantharos/kontur";
 import { looks, type Item } from "../commands.ts";
 import { thumbnail } from "../library/thumbnails.ts";
+import { DOCK } from "../shell/dock.tsx";
 import { Problem } from "../shell/problem.tsx";
+import { fitPicture } from "../shell/shape.ts";
 import { Stage, stageRadius } from "../shell/stage.tsx";
 import { position, siblings } from "../shell/viewer.ts";
+import { Zoom } from "../shell/zoom.tsx";
 import { Details, detailed } from "./details.tsx";
 import { photoGestures } from "./gestures.ts";
 import { animate, createPhoto, redraw, type Opened } from "./photos.ts";
 import { Picture } from "./picture.tsx";
 import { Strip } from "./strip.tsx";
 import { createViewport } from "./viewport.ts";
-import { Zoom } from "./zoom.tsx";
 
 /** How long a photo takes to be whole again. */
 const SHRINKS = 220;
@@ -59,7 +61,10 @@ export function PhotoView({ item }: { item: Accessor<Item> }) {
     light(read ? () => view : null);
     if (read === undefined) return <Placeholder item={item} />;
     if (read === null) return <Problem item={item} title={t("magpie-photo-cant-show")} />;
-    untrack(() => view.show(read.width, read.height));
+    untrack(() => {
+      view.show(read.width, read.height);
+      fitPicture(read.width, read.height, docked() ? DOCK : 0);
+    });
     return <Picture photo={read} viewport={view} />;
   }
   return (
@@ -83,7 +88,7 @@ export function PhotoView({ item }: { item: Accessor<Item> }) {
               }}
             </view>
           </view>
-          <Zoom viewport={view} docked={docked} />
+          <Zoom zoom={{ ...view, level: scale, smallest: () => !view.zoomed() }} docked={docked} />
         </Stage>
         {() => detailed() && !windowFullscreen() && <Details item={item} docked={docked} />}
       </view>

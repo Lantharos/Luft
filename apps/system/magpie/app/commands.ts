@@ -207,11 +207,14 @@ declare module "@lantharos/adler" {
     "magpie-document-find-label": {};
     "magpie-document-fit-page": {};
     "magpie-document-fit-width": {};
+    "magpie-document-go": {};
     "magpie-document-matches": { "current": MessageValue; "total": MessageValue };
     "magpie-document-next-match": {};
     "magpie-document-no-matches": {};
     "magpie-document-page": { "page": MessageValue };
+    "magpie-document-position": { "page": MessageValue; "count": MessageValue };
     "magpie-document-previous-match": {};
+    "magpie-font-axes": {};
     "magpie-font-cant-show": { "name": MessageValue };
     "magpie-font-character-count": { "characters": MessageValue; "glyphs": MessageValue };
     "magpie-font-characters": {};

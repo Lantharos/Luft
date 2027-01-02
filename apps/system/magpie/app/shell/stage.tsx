@@ -56,14 +56,21 @@ const [pointed, point] = createSignal<Pointed | null>(null);
 /** Where the pointer is over what's open. */
 export { pointed };
 
+interface StageProps {
+  docked?: () => boolean;
+  /** Reaches the edges of the window, and leaves them without buttons. */
+  flush?: boolean;
+  children: Child;
+}
+
 /** What's open, with the way to the files beside it at the edges. */
-export function Stage({ children, docked }: { children: Child; docked: () => boolean }) {
+export function Stage({ children, docked = () => false, flush }: StageProps) {
   let [width, height] = [0, 0];
   onCleanup(() => point(null));
   return (
     <view
       class="grow min-w-0 min-h-0"
-      style={() => ({ margin: stageMargin(docked()) })}
+      style={() => ({ margin: flush ? [0, 0, 0, 0] : stageMargin(docked()) })}
       onLayout={(...size) => ([width, height] = size)}
       onMove={(x, y) => {
         point({ x, y, right: width - x, bottom: height - y });
@@ -72,8 +79,12 @@ export function Stage({ children, docked }: { children: Child; docked: () => boo
       onHover={(over) => over || point(null)}
     >
       {children}
-      <Neighbour by={-1} near={() => (pointed()?.x ?? NEAR) < NEAR} />
-      <Neighbour by={1} near={() => (pointed()?.right ?? NEAR) < NEAR} />
+      {!flush && (
+        <>
+          <Neighbour by={-1} near={() => (pointed()?.x ?? NEAR) < NEAR} />
+          <Neighbour by={1} near={() => (pointed()?.right ?? NEAR) < NEAR} />
+        </>
+      )}
     </view>
   );
 }

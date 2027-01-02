@@ -1,6 +1,8 @@
 import { createMemo, keep, render, restored, scheme, windowFullscreen, withScheme } from "@lantharos/adler";
 import { Empty, panelInset, Panel, t, WindowFrame } from "@lantharos/kontur";
 import type { Item } from "./commands.ts";
+import { DocumentView } from "./document/view.tsx";
+import { FontView } from "./font/view.tsx";
 import { Library } from "./library/view.tsx";
 import { followSongs } from "./music/follow.ts";
 import { SongView } from "./music/view.tsx";
@@ -41,6 +43,8 @@ function View() {
     if (kind() === "image") return <PhotoView item={open as () => Item} />;
     if (kind() === "video") return <VideoView item={open as () => Item} />;
     if (kind() === "audio") return <SongView />;
+    if (kind() === "document") return <DocumentView item={open as () => Item} />;
+    if (kind() === "font") return <FontView item={open as () => Item} />;
     return <Library />;
   };
 }

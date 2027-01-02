@@ -38,9 +38,10 @@ pub fn test(side: Side, interface: &str, stub: TokenStream, write: TokenStream) 
 
                 let kept = ::std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                     .ancestors()
-                    .find(|folder| folder.join("Cargo.lock").is_file())
-                    .expect("the workspace folder")
-                    .join(concat!("packages/dbus/introspection/", env!("CARGO_PKG_NAME"), "/", #file));
+                    .map(|folder| folder.join("packages/dbus/introspection"))
+                    .find(|folder| folder.is_dir())
+                    .expect("the introspection folder")
+                    .join(concat!(env!("CARGO_PKG_NAME"), "/", #file));
                 if ::std::env::var_os("LUFT_DBUS_UPDATE").is_some() {
                     ::std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
                     ::std::fs::write(&kept, &xml).unwrap();

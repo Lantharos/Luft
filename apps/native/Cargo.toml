@@ -22,9 +22,10 @@ gdk-pixbuf = "0.22.11"
 gio = { version = "0.22.11", features = ["v2_64"] }
 gio-unix = "0.22.11"
 gstreamer = "0.25.4"
-gstreamer-app = "0.25.2"
+gstreamer-allocators = "0.25.4"
+gstreamer-app = { version = "0.25.2", features = ["v1_24"] }
 gstreamer-pbutils = "0.25.4"
-gstreamer-video = "0.25.4"
+gstreamer-video = { version = "0.25.4", features = ["v1_24"] }
 ignore = "0.4.35"
 image = { version = "0.25.10", default-features = false }
 hayro = "0.10.0"
@@ -32,6 +33,7 @@ imagesize = "0.15.0"
 keyboards_lib = { package = "keyboards", path = "../system/keyboards/desktop" }
 kontur = { path = "../../../kontur/crates/kontur" }
 libc = "0.2"
+libloading = "0.9.1"
 libghostty-vt = { git = "https://github.com/Uzaaft/libghostty-rs", rev = "d02969b", features = ["png"] }
 libpulse-binding = "2.30.1"
 lopdf = { version = "0.48.0", default-features = false }

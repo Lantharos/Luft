@@ -48,10 +48,10 @@ impl Playing {
     }
 
     pub(super) fn forget_captions(&self) {
-        *self.captions.borrow_mut() = Captions {
-            shown: self.captions.borrow_mut().shown.take(),
+        self.captions.replace_with(|captions| Captions {
+            shown: captions.shown.take(),
             ..Captions::default()
-        };
+        });
         self.caption();
     }
 

@@ -48,6 +48,8 @@ struct Playing {
     pipeline: RefCell<gst::Element>,
     bus: Cell<Option<Task>>,
     frames: Option<Frames>,
+    /// Whether frames may stay on the graphics card.
+    card: Cell<bool>,
     tap: Tap,
     queue: Queue,
     missing: RefCell<Vec<Missing>>,
@@ -127,12 +129,14 @@ impl Playing {
         let pipeline = pipeline::build(Parts {
             uri: &self.uri.borrow(),
             frames: self.frames.as_ref(),
+            card: self.card.get(),
             tap: &self.tap,
             queue: &self.queue,
             volume,
             muted,
         })?;
         self.ready.set(false);
+        self.last.set(at);
         self.astray.set(false);
         self.going.set(None);
         self.then
@@ -249,6 +253,7 @@ impl Player {
             pipeline: RefCell::new(gst::Pipeline::new().upcast()),
             bus: Cell::default(),
             frames: opening.video.then(|| Frames::new(app.clone(), frame)),
+            card: Cell::new(true),
             tap: Tap::default(),
             queue: Queue::default(),
             missing: RefCell::default(),
@@ -308,7 +313,6 @@ impl Player {
 
     /// Whether [`Told::Bands`] comes.
     pub fn listen(&self, on: bool) {
-        self.0.tap.listen(on);
         self.0.listening.set(on);
         self.0.keep_listening();
     }

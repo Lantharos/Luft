@@ -4,7 +4,7 @@ use gstreamer as gst;
 use gstreamer::{ClockTime, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
 
-use super::super::frames::Frames;
+use super::super::frames::{self, Frames};
 use super::super::sound::{self, Tap};
 use super::super::subtitles::Cue;
 
@@ -72,6 +72,8 @@ impl Queue {
 pub struct Parts<'a> {
     pub uri: &'a str,
     pub frames: Option<&'a Frames>,
+    /// Whether frames may stay on the graphics card.
+    pub card: bool,
     pub tap: &'a Tap,
     pub queue: &'a Queue,
     pub volume: f64,
@@ -87,8 +89,14 @@ pub fn build(parts: Parts<'_>) -> adler::Result<gst::Element> {
         .build()?;
     if let Some(frames) = parts.frames {
         pipeline.set_property_from_str("flags", "video+audio+text+soft-volume+deinterlace");
-        pipeline.set_property("video-sink", frames.sink());
+        pipeline.set_property("video-sink", frames.sink(parts.card));
         pipeline.set_property("text-sink", captions());
+        if parts.card {
+            pipeline.connect("element-setup", false, |values| {
+                frames::prepare(&values[1].get().expect("the signal brings an element"));
+                None
+            });
+        }
     } else {
         pipeline.set_property_from_str("flags", "audio+soft-volume");
     }

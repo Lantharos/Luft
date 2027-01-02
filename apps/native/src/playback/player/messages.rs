@@ -1,6 +1,7 @@
 use gstreamer as gst;
 use gstreamer::{MessageView, State, prelude::*};
 
+use super::super::frames::refused;
 use super::super::streams::Streams;
 use super::super::{Told, codecs};
 use super::Playing;
@@ -19,6 +20,9 @@ impl Playing {
             MessageView::Application(said) => {
                 if let Some(cue) = cue(said) {
                     self.said(cue);
+                } else if refused(said) {
+                    self.card.set(false);
+                    self.start_again();
                 }
             }
             MessageView::Element(said) => {
@@ -26,7 +30,7 @@ impl Playing {
                     self.missing.borrow_mut().push(missing);
                 }
             }
-            MessageView::DurationChanged(_) => self.state(),
+            MessageView::DurationChanged(_) if self.ready.get() => self.state(),
             MessageView::ClockLost(_) if self.moving() => {
                 let pipeline = self.pipeline();
                 let _ = pipeline.set_state(State::Paused);
@@ -38,12 +42,20 @@ impl Playing {
 
     /// The pipeline got to where it was sent.
     fn arrive(&self) {
-        self.going.set(None);
-        if let Some(then) = self.then.take()
-            && self.jump(then)
-        {
+        if self.go_further() {
             return;
         }
+        self.settle();
+        self.going.set(None);
+        self.go_further();
+    }
+
+    /// Goes on to where it was sent meanwhile.
+    fn go_further(&self) -> bool {
+        self.then.take().is_some_and(|then| self.jump(then))
+    }
+
+    fn settle(&self) {
         if self.ready.replace(true) {
             self.caption();
             self.state();
@@ -124,7 +136,16 @@ impl Playing {
         let blank = self.frames.as_ref().is_some_and(|frames| !frames.came());
         let trouble =
             codecs::give_up(error.src()) || (blank && codecs::give_up_within(&self.pipeline()));
-        if !trouble || self.start(self.position()).is_err() {
+        if trouble {
+            self.start_again();
+        } else {
+            self.fail();
+        }
+    }
+
+    fn start_again(&self) {
+        if let Err(error) = self.start(self.position()) {
+            eprintln!("playback: {error}");
             self.fail();
         }
     }

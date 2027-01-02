@@ -144,7 +144,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 - Resizing: an app gets one new size per frame at most, and the next one once it has drawn the last or 100ms have passed. The edges that aren't being dragged stay where they are until it has drawn the final size.
 - New windows that cover more than 80% of the screen open maximized and restore to at most 80% of its width and height. Others that are still larger than the free space next to the taskbar open at the size that fits. `/org/gnome/mutter/auto-maximize` turns this off. Dialogs open on the display their window is on.
 - When a window closes, the focus goes to the window it belongs to, or else to the one used most recently. Windows kept on top get no preference.
-- Title bars drawn by the shell for windows that ask through `xdg-decoration`. Their buttons turn square when **Corners** is set to **Square**. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
+- Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
 - `kestrel_window_v1` keeps a window out of the window list, so out of the taskbar and the window switcher, and keeps it above other windows, as palettes, launchers and tray popups need. Destroying the window state object undoes both. From version 2 it tells apps that Kestrel resizes their windows from just outside their edges.
 - [Alerts](/build/alerts/) through `kestrel-alert-v1`, which Kestrel hands to the shell to draw. Alerts shown before their window appears, or after it closes, open on their own.
 - The bell through `xdg_system_bell_v1` and from X11 apps through XKB, which the shell plays as `dialog-error` while event sounds and `audible-bell` are on. With `visual-bell` on, Kestrel also darkens the whole screen for a moment, or with `visual-bell-type` set to `frame-flash` just the window that rang. A bell within half a second of the last one doesn't flash again, and one within three seconds flashes once instead of twice.
@@ -335,6 +335,8 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/tones` | The accent and palettes taken from a wallpaper, shared by the wallpaper part and the login screen |
 | `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
 | `system/feeds` | What the Adler parts show from those settings and that state |
+
+Every part with an interface takes light or dark, contrast, text size and square corners from the `desktop` feed, and Adler applies them to everything the part draws. What should stay round with square corners, such as the hands of a clock, sets `round`.
 
 Roof’s `daylight` process owns the Night Light interface in a desktop session. It sets a timer for the next change in warmth or dark style and follows clock changes, time zones and wake from sleep. During a gradual change it updates the target temperature once a minute and Kestrel eases between targets.
 

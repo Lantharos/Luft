@@ -1,12 +1,12 @@
 import { untrack } from "@lantharos/adler";
-import { Button, Dialog, openDialog, t, ToggleTile } from "@lantharos/kontur";
+import { Button, Dialog, type IconName, openDialog, t, ToggleTile } from "@lantharos/kontur";
 import type { WindowsChoices, WindowsVolume } from "../../commands.ts";
 import { target } from "../../state/destination.ts";
 import { setWindowsChoices, windowsChoices, windowsStaying } from "../../state/install.ts";
 
 interface Choice {
   id: keyof WindowsChoices;
-  icon: string;
+  icon: IconName;
   label: string;
   detail?: string;
 }

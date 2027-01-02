@@ -11,12 +11,12 @@ const results: Record<string, string> = {
   "enroll-completed": "added",
   "enroll-data-full": "full",
   "enroll-disconnected": "disconnected",
-  "enroll-duplicate": "duplicate",
 };
 
 function instruction(swipe: boolean, finger: string, result: string) {
   if (!result) return t(swipe ? "ui-fingerprint-swipe" : "ui-fingerprint-place", { finger: nameOf(finger, true) });
   if (result === "enroll-stage-passed") return t("ui-fingerprint-stage-passed" + (swipe ? "-swipe" : ""));
+  if (result === "enroll-duplicate") return t("setup-fingerprint-duplicate");
   return t("ui-fingerprint-" + (results[result] ?? "failed"));
 }
 
@@ -72,11 +72,16 @@ export const addFinger = (reader: Fingerprints, done: (finger: string) => void) 
           ended() && (
             <>
               {result() !== "enroll-data-full" && (
-                <Button label={t(added() ? "setup-fingerprint-add-another" : "setup-fingerprint-other")} onClick={other} />
+                <Button
+                  primary={result() === "enroll-duplicate"}
+                  label={t(added() ? "setup-fingerprint-add-another" : "setup-fingerprint-other")}
+                  onClick={other}
+                />
               )}
-              {added() || ["enroll-data-full", "enroll-duplicate"].includes(result()) ? (
+              {(added() || result() === "enroll-data-full") && (
                 <Button primary label={t("setup-done")} onClick={close} />
-              ) : (
+              )}
+              {!added() && !["enroll-data-full", "enroll-duplicate"].includes(result()) && (
                 <Button primary label={t("setup-try-again")} onClick={() => scan(untrack(finger))} />
               )}
             </>
@@ -90,7 +95,7 @@ export const addFinger = (reader: Fingerprints, done: (finger: string) => void) 
                 {() => <Icon name={added() ? "check" : "fingerprint"} size={60} />}
               </Ring>
               <view
-                class="text-body font-medium text-center px-5"
+                class="w-full text-body font-medium text-center px-5"
                 style={() => ({ minHeight: 38, color: ended() && !added() ? colors.danger : colors.text })}
               >
                 {() => problem() || instruction(reader.swipe, finger(), result())}

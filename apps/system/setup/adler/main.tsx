@@ -37,7 +37,7 @@ const pages: Record<Step, () => Child> = {
 
 /** Starts what this start of the computer needs to know and to follow. */
 function begin() {
-  if (phase === "first-boot") void adoptFormats(formats);
+  if (phase === "first-boot") void adoptFormats(formats());
   if (phase === "first-boot" || phase === "handover") return;
   void startRegional();
   followNetwork();

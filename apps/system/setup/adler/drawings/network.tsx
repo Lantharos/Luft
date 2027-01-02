@@ -1,8 +1,8 @@
-import { colors, Icon } from "@lantharos/kontur";
+import { colors, Icon, type IconName } from "@lantharos/kontur";
 
 const LINE = 3;
 
-function Device({ icon, x, y, faded }: { icon: string; x: number; y: number; faded?: boolean }) {
+function Device({ icon, x, y, faded }: { icon: IconName; x: number; y: number; faded?: boolean }) {
   return (
     <view
       class="absolute size-[54px] items-center justify-center rounded-full"

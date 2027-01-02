@@ -13,7 +13,7 @@ const units = [
 /** How long something lasts, in the largest unit that says it whole. */
 function length(seconds: number) {
   const [unit, size] = units.find(([, size]) => seconds % size === 0)!;
-  return new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "long" }).format(seconds / size);
+  return new Intl.NumberFormat(formats(), { style: "unit", unit, unitDisplay: "long" }).format(seconds / size);
 }
 
 const decisions = describe(t, length);

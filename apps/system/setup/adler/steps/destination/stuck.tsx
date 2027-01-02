@@ -1,11 +1,11 @@
-import { Button, bytes, Dialog, Icon, openDialog, t, Tiles } from "@lantharos/kontur";
+import { Button, bytes, Dialog, Icon, type IconName, openDialog, t, Tiles } from "@lantharos/kontur";
 import type { Drive, WindowsVolume } from "../../commands.ts";
 import { missing, stuck } from "../../state/destination.ts";
 import { Windows } from "./pieces.tsx";
 
 type Why = NonNullable<WindowsVolume["blocked"]>;
 
-const ICONS: Record<Why, string> = { bitlocker: "lock-open", hibernated: "power", dirty: "rotate-cw", full: "trash" };
+const ICONS: Record<Why, IconName> = { bitlocker: "lock-open", hibernated: "power", dirty: "rotate-cw", full: "trash" };
 
 /** What to do in Windows so that it can make room, one thing after the other. */
 const explain = (why: Why, drive: Drive) =>

@@ -1,8 +1,8 @@
 import type { Accessor } from "@lantharos/adler";
-import { colors, Icon, Spinner } from "@lantharos/kontur";
+import { colors, Icon, type IconName, Spinner } from "@lantharos/kontur";
 
 interface NetworkTileProps {
-  icon: Accessor<string>;
+  icon: Accessor<IconName>;
   name: Accessor<string>;
   secured?: Accessor<boolean>;
   lit?: Accessor<boolean>;

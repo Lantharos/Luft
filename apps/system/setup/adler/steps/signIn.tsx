@@ -56,7 +56,7 @@ export function SignIn() {
               fingerprint && (
                 <NavTile
                   label={t("setup-sign-in-finger")}
-                  value={() => fingers().length > 0 && new Intl.ListFormat(language).format(fingers().map((finger) => nameOf(finger)))}
+                  value={() => fingers().length > 0 && new Intl.ListFormat(language()).format(fingers().map((finger) => nameOf(finger)))}
                   trailing={() => (asking.busy() ? <Spinner /> : <Icon name="chevron-right" size={14} color={colors.muted} />)}
                   picture={
                     <Scene added={() => fingers().length > 0}>

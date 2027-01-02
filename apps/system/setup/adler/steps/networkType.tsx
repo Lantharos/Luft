@@ -12,7 +12,7 @@ const [home, setHome] = createSignal(true);
 /** Whether the others on this network can be trusted. */
 export function NetworkType() {
   const { newNetworks } = untrack(computer);
-  const names = new Intl.ListFormat(language).format(newNetworks.map(({ name }) => name));
+  const names = new Intl.ListFormat(language()).format(newNetworks.map(({ name }) => name));
   const saving = createTask(async () => {
     const kind = home() ? "home" : "public";
     await Promise.all(newNetworks.map(({ connection }) => setNetworkType(connection, kind))).then(

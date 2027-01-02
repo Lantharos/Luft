@@ -1,5 +1,5 @@
 import { createSignal, For } from "@lantharos/adler";
-import { Button, bytes, Dialog, NavTile, openDialog, Spinner, t, Tiles } from "@lantharos/kontur";
+import { Button, bytes, Dialog, Icon, NavTile, openDialog, Spinner, t, Tiles } from "@lantharos/kontur";
 import { DrivePicture } from "../../../disks/adler/drawings/drive.tsx";
 import { createWordCheck, RecoveryWords } from "../../../settings/adler/encryption/words.tsx";
 import { keyDrives, printKey, saveKey, type KeyDrive } from "../commands.ts";
@@ -7,12 +7,13 @@ import { createTask } from "../sample/app.ts";
 import { report } from "../state/report.ts";
 
 /** Saves the key on whichever USB drive is picked. */
-const saveToDrive = (key: string, saved: (drive: string) => void) =>
+const saveToDrive = (key: string, saved: () => void) =>
   openDialog((close) => {
     const [onto, pick] = createSignal("");
     const saving = createTask(async ({ block }: KeyDrive) => {
       pick(block);
-      saved(await saveKey(key, block));
+      await saveKey(key, block);
+      saved();
       close();
     });
     return (
@@ -80,7 +81,7 @@ const check = (key: string, done: () => Promise<unknown>) =>
 /** Shows a new recovery key to be kept, and goes on once a few of its words are typed. */
 export const keepKey = (key: string, done: () => Promise<unknown>) =>
   openDialog((close) => {
-    const [drive, savedOn] = createSignal("");
+    const [saved, save] = createSignal(false);
     const [printed, print] = createSignal(false);
     const printing = createTask(() =>
       printKey(key).then((sent) => print((before) => before || sent), report("ui-recovery-key-print-failed")),
@@ -93,7 +94,7 @@ export const keepKey = (key: string, done: () => Promise<unknown>) =>
         actions={() => (
           <Button
             primary
-            label={t(drive() || printed() ? "setup-continue" : "ui-recovery-key-written")}
+            label={t(saved() || printed() ? "setup-continue" : "ui-recovery-key-written")}
             onClick={() => {
               close();
               check(key, done);
@@ -105,15 +106,16 @@ export const keepKey = (key: string, done: () => Promise<unknown>) =>
         <Tiles columns={2} narrowest={180}>
           <NavTile
             icon="usb"
-            label={t("setup-protect-usb-title")}
-            value={() => (drive() ? t("setup-protect-usb-on", { drive: drive() }) : t("setup-protect-usb-rest"))}
-            onClick={() => saveToDrive(key, savedOn)}
+            label={t("setup-protect-usb-short")}
+            hint={t("setup-protect-usb-rest")}
+            trailing={() => <Icon name={saved() ? "check" : "chevron-right"} size={14} />}
+            onClick={() => saveToDrive(key, () => save(true))}
           />
           <NavTile
             icon="printer"
             label={t("setup-protect-print-short")}
-            value={() => t(printed() ? "ui-recovery-key-printing" : "setup-protect-print-away")}
-            trailing={() => printing.busy() && <Spinner />}
+            hint={t("setup-protect-print-away")}
+            trailing={() => (printing.busy() ? <Spinner /> : printed() && <Icon name="check" size={14} />)}
             onClick={() => void printing.run()}
           />
         </Tiles>

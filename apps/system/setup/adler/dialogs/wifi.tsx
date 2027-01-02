@@ -16,7 +16,7 @@ import { setWifi, type Enterprise, type Security, type WifiNetwork } from "../co
 import { createTask } from "../sample/app.ts";
 import { join, problemWith, secured, wifi } from "../state/network.ts";
 
-const SIGNALS = { none: "wifi-zero", weak: "wifi-zero", ok: "wifi-low", good: "wifi", excellent: "wifi" };
+const SIGNALS = { none: "wifi-zero", weak: "wifi-zero", ok: "wifi-low", good: "wifi", excellent: "wifi" } as const;
 export const signalIcon = (strength: number) => SIGNALS[signalLevel(strength)];
 
 const shortest = (security: Security) => ({ enterprise: 1, wep: 5, psk: 8, sae: 8, open: 0, owe: 0 })[security];

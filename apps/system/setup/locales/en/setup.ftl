@@ -470,7 +470,7 @@ setup-account-recovery-required = This computer needs one
 setup-recovery-title = Your recovery key
 setup-protect-plug-in = Plug in a USB drive
 # $drive is the name of a USB drive
-setup-protect-usb-on = On { $drive }
+setup-protect-usb-short = Save to USB
 setup-protect-usb-rest = Nothing else on it changes
 setup-protect-print-short = Print
 setup-protect-print-away = Keep the page away from this computer
@@ -484,6 +484,7 @@ setup-secure-boot-why = Until then, Luft starts without its boot menu.
 setup-secure-boot-no-code = Couldn’t get a code
 setup-network-type-failed = The network couldn’t be changed
 setup-fingerprint-other = Another finger
+setup-fingerprint-duplicate = The reader knows this finger already, maybe from Windows.
 setup-fingerprint-add-another = Add another
 setup-ready-restart-title = Restart once more
 setup-ready-secure-boot-left = Finish Secure Boot any time in Settings, under Security.

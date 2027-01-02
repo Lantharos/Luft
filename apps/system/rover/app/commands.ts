@@ -860,7 +860,6 @@ declare module "@lantharos/adler" {
     "rover-rename-start": {};
     "rover-rename-title": { "count": MessageValue };
     "rover-search-contents": {};
-    "rover-search-field": {};
     "rover-search-kind": {};
     "rover-search-kind-any": {};
     "rover-search-kind-archive": {};
@@ -879,17 +878,12 @@ declare module "@lantharos/adler" {
     "rover-search-more": { "count": MessageValue };
     "rover-search-nothing": {};
     "rover-search-results": { "count": MessageValue };
-    "rover-search-results-label": {};
-    "rover-search-searching": {};
     "rover-search-size": {};
     "rover-search-size-any": {};
     "rover-search-size-large": {};
     "rover-search-size-medium": {};
     "rover-search-size-small": {};
-    "rover-search-so-far": { "count": MessageValue };
-    "rover-search-start": {};
     "rover-search-title": { "folder": MessageValue };
-    "rover-search-truncated": { "count": MessageValue; "shown": MessageValue };
     "rover-share-my-key": {};
     "rover-share-password": {};
     "rover-share-person": {};

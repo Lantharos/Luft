@@ -200,23 +200,11 @@ rover-rename-confirm-count = { $count ->
    *[other] Byt namn på { $count } objekt
 }
 rover-search-title = Sök i { $folder }
-rover-search-field = Namn eller text
-rover-search-start = Skriv för att söka i mappen och allt som finns i den
-rover-search-searching = Söker
-rover-search-so-far = { $count ->
-    [one] { $count } träff hittills
-   *[other] { $count } träffar hittills
-}
 rover-search-nothing = Inga träffar
 rover-search-results = { $count ->
     [one] { $count } träff
    *[other] { $count } träffar
 }
-rover-search-truncated = { $count ->
-    [one] Visar den första träffen ({ $shown } av { $count }). Begränsa sökningen för att se färre.
-   *[other] Visar de första { $shown } av { $count } träffar. Begränsa sökningen för att se färre.
-}
-rover-search-results-label = Resultat
 rover-search-kind = Typ
 rover-search-kind-any = Alla typer
 rover-search-kind-folder = Mappar

@@ -128,6 +128,8 @@ for (const component of components) {
 }
 
 const sourcesOf = (component: Component) => component.sources.flatMap(walk).filter((file) => !readFileSync(file, 'utf8').startsWith(BINDINGS));
+/** Code whose words can end an id an app builds, such as the values its commands answer with. */
+const wordSourcesOf = (bundle: string) => [`apps/system/${bundle}/app/commands.ts`, ...(APP_CODE[bundle] ?? [])].flatMap(walk);
 const kebab = (word: string) => word.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replaceAll('_', '-').toLowerCase();
 const wordsOf = (text: string) => new Set((text.match(WORD) ?? []).flatMap((word) => [word.toLowerCase(), kebab(word)]));
 
@@ -172,7 +174,7 @@ for (const component of components) {
 	const text = texts.join('\n');
 	const suffixed = texts.map((text) => ({ text, suffixes: [...new Set([SUFFIX, SUFFIX_TEMPLATE].flatMap((pattern) => Array.from(text.matchAll(pattern), ([, suffix]) => suffix)))] })).filter(({ suffixes }) => suffixes.length);
 	const built = [...new Set([...text.matchAll(BUILT)].map(([, start]) => start))];
-	const words = built.length ? wordsOf([text, ...(APP_CODE[component.bundle] ?? []).flatMap(walk).map((file) => readFileSync(file, 'utf8'))].join('\n')) : new Set<string>();
+	const words = built.length ? wordsOf([text, ...users.flatMap(wordSourcesOf).map((file) => readFileSync(file, 'utf8'))].join('\n')) : new Set<string>();
 	const joined = JOINED.test(text);
 	const used = (id: string) =>
 		quoted(text, id) ||

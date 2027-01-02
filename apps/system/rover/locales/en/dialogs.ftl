@@ -252,23 +252,11 @@ rover-rename-confirm-count = { $count ->
 
 # The variable is the name of the folder searched.
 rover-search-title = Search in { $folder }
-rover-search-field = Name or text
-rover-search-start = Type to search this folder and everything inside it
-rover-search-searching = Searching
-rover-search-so-far = { $count ->
-    [one] { $count } result so far
-   *[other] { $count } results so far
-}
 rover-search-nothing = Nothing matches
 rover-search-results = { $count ->
     [one] { $count } result
    *[other] { $count } results
 }
-rover-search-truncated = { $count ->
-    [one] Showing the first { $shown } of { $count } result, refine to narrow it down
-   *[other] Showing the first { $shown } of { $count } results, refine to narrow it down
-}
-rover-search-results-label = Results
 rover-search-kind = Kind
 rover-search-kind-any = Any kind
 rover-search-kind-folder = Folders

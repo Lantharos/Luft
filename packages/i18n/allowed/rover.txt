@@ -1,1 +1,2 @@
 apps/system/rover/app/chooser/main.tsx	F5
+apps/system/rover/app/backend/printing/render.rs	Margins exceed the printable area

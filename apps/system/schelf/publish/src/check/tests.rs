@@ -4,7 +4,7 @@ use std::process::Command;
 use super::validate;
 use crate::project::config::ConfigPlace;
 use crate::project::detect_project;
-use crate::project::sabine::follow_schelf_updates;
+use crate::project::manifest::{Toolkit, follow_schelf_updates};
 use crate::schema::listing::{ListingToml, Screenshot};
 use crate::setup::tests::RAIN;
 use crate::setup::workflow::{
@@ -33,6 +33,7 @@ fn setup() -> SetupInput {
         id: "io.github.alice.Notes".into(),
         kind: "app".into(),
         format: "sabine".into(),
+        toolkit: Some(Toolkit::Sabine),
         sabine_version: Some("v0.68".into()),
         listing: Some("store".into()),
         ..SetupInput::default()

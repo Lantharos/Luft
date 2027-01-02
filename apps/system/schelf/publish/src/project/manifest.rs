@@ -5,9 +5,51 @@ use toml::{Table, Value};
 
 use crate::error::{Error, Result};
 
-/// A Sabine app as its App.toml describes it.
+/// What builds an app that describes itself in App.toml.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Toolkit {
+    Sabine,
+    Adler,
+}
+
+impl Toolkit {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Sabine => "Sabine",
+            Self::Adler => "Adler",
+        }
+    }
+
+    /// The format its apps are published in.
+    pub fn format(self) -> &'static str {
+        match self {
+            Self::Sabine => "sabine",
+            Self::Adler => "appimage",
+        }
+    }
+
+    /// The toolkit of the app whose Cargo.toml this is.
+    pub fn of(cargo: Option<&str>) -> Self {
+        let adler = cargo
+            .and_then(|cargo| cargo.parse::<Table>().ok())
+            .is_some_and(|cargo| {
+                let workspace = cargo.get("workspace").and_then(Value::as_table);
+                [
+                    cargo.get("dependencies"),
+                    workspace.and_then(|workspace| workspace.get("dependencies")),
+                ]
+                .into_iter()
+                .flatten()
+                .any(|dependencies| dependencies.get("adler").is_some())
+            });
+        if adler { Self::Adler } else { Self::Sabine }
+    }
+}
+
+/// An app as its App.toml describes it.
 #[derive(Clone, Debug, PartialEq)]
-pub struct SabineApp {
+pub struct AppManifest {
+    pub toolkit: Toolkit,
     pub id: String,
     pub name: String,
     pub description: Option<String>,
@@ -20,7 +62,7 @@ fn text(table: Option<&Table>, key: &str) -> Option<String> {
     table?.get(key)?.as_str().map(str::to_owned)
 }
 
-pub fn read_sabine(source: &str) -> Result<SabineApp> {
+pub fn read_manifest(source: &str, toolkit: Toolkit) -> Result<AppManifest> {
     let file: Table = source
         .parse()
         .map_err(|error: toml::de::Error| Error::Other(error.message().to_owned()))?;
@@ -31,7 +73,8 @@ pub fn read_sabine(source: &str) -> Result<SabineApp> {
     ) else {
         return Err(Error::Other("App.toml needs [app] id and name".into()));
     };
-    Ok(SabineApp {
+    Ok(AppManifest {
+        toolkit,
         id,
         name,
         description: text(app, "description"),
@@ -102,7 +145,7 @@ mod tests {
             after,
             "[app]\nid = \"a.b.C\"\nname = \"C\"\n\n[updates]\nprovider = \"schelf\"\npolicy = \"notify\"\n\n[sandbox]\nnetwork = false"
         );
-        let read = read_sabine(&after).unwrap();
+        let read = read_manifest(&after, Toolkit::Sabine).unwrap();
         assert_eq!(read.updates_provider.as_deref(), Some("schelf"));
         assert!(read.sandbox);
     }
@@ -110,7 +153,7 @@ mod tests {
     #[test]
     fn needs_an_id_and_a_name() {
         assert!(matches!(
-            read_sabine("[app]\nid = \"a.b.C\""),
+            read_manifest("[app]\nid = \"a.b.C\"", Toolkit::Adler),
             Err(Error::Other(message)) if message.contains("id and name")
         ));
     }

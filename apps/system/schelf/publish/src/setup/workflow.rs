@@ -1,10 +1,12 @@
 use super::toml::{Toml, fields, stringify, table, texts};
 use crate::api::STORE_ORIGIN;
+use crate::project::manifest::Toolkit;
 use crate::schema::listing::{ListingToml, Screenshot};
 use crate::schema::{LISTING_TOML, SCHELF_TOML};
 
 pub const SCHELF_WORKFLOW: &str = ".github/workflows/schelf.yml";
 pub const SABINE_REPOSITORY: &str = "Lantharos/Sabine";
+const ADLER_REPOSITORY: &str = "Lantharos/Adler";
 pub const PUBLISH_ACTION: &str = "Lantharos/Store/publish@v1";
 pub const SCHELF_SABINE_VERSION: &str = "v0.127";
 
@@ -15,6 +17,7 @@ pub struct SetupInput {
     pub project: Option<String>,
     pub kind: String,
     pub format: String,
+    pub toolkit: Option<Toolkit>,
     pub permissions: Option<String>,
     pub listing: Option<String>,
     pub sabine_version: Option<String>,
@@ -156,8 +159,8 @@ const RELEASE_TRIGGER: &str = "on:\n  release:\n    types: [published]\n";
 const PUBLISH_PERMISSIONS: [&str; 3] = ["contents: read", "id-token: write", "attestations: write"];
 const CHANNEL_INPUT: &str = "          channel: ${{ inputs.channel }}\n";
 
-fn version_file(format: &str) -> &'static str {
-    if format == "sabine" {
+fn version_file(input: &SetupInput) -> &'static str {
+    if input.toolkit.is_some() {
         "App.toml"
     } else {
         "extension.toml"
@@ -168,7 +171,7 @@ fn dispatch_trigger(input: &SetupInput) -> String {
     let push = input.branch.as_ref().map_or_else(String::new, |branch| {
         format!(
             "  push:\n    branches: [{branch}]\n    paths: [{}]\n",
-            version_file(&input.format)
+            version_file(input)
         )
     });
     format!(
@@ -194,7 +197,7 @@ fn version_job(manifest: &str) -> String {
 fn version_gate(input: &SetupInput) -> (String, &'static str) {
     if input.branch.is_some() {
         (
-            version_job(version_file(&input.format)),
+            version_job(version_file(input)),
             "    needs: version\n    if: needs.version.outputs.changed == 'true'\n",
         )
     } else {
@@ -221,6 +224,14 @@ fn sabine_workflow(input: &SetupInput) -> String {
     format!(
         "{}{jobs}  build:\n{gate}    uses: {SABINE_REPOSITORY}/.github/workflows/release-app.yml@{version}\n    with:\n      sabine_version: {version}\n{inputs}      # Building the MSI package accepts the WiX 7 licence: https://docs.firegiant.com/wix/osmf/\n      accept_wix_eula: true\n    secrets: inherit\n{PUBLISH_JOB}    needs: build\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/download-artifact@v8\n        with:\n          pattern: release-*\n          path: dist\n          merge-multiple: true\n      - uses: {PUBLISH_ACTION}\n        with:\n          files: dist/**\n{CHANNEL_INPUT}",
         header(&dispatch_trigger(input), &permissions)
+    )
+}
+
+fn adler_workflow(input: &SetupInput) -> String {
+    let (jobs, gate) = version_gate(input);
+    format!(
+        "{}{jobs}  build:\n{gate}    uses: {ADLER_REPOSITORY}/.github/workflows/release-app.yml@main\n{PUBLISH_JOB}    needs: build\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/download-artifact@v8\n        with:\n          pattern: release-*\n          path: dist\n          merge-multiple: true\n      - uses: {PUBLISH_ACTION}\n        with:\n          files: dist/*.AppImage\n{CHANNEL_INPUT}",
+        header(&dispatch_trigger(input), &PUBLISH_PERMISSIONS)
     )
 }
 
@@ -251,8 +262,12 @@ fn extension_workflow(input: &SetupInput) -> String {
 
 /// The workflow that publishes the project from GitHub Actions.
 pub fn workflow_for(input: &SetupInput) -> String {
+    match input.toolkit {
+        Some(Toolkit::Sabine) => return sabine_workflow(input),
+        Some(Toolkit::Adler) => return adler_workflow(input),
+        None => {}
+    }
     match (input.format.as_str(), &input.helper) {
-        ("sabine", _) => sabine_workflow(input),
         ("appimage", _) => release_assets_workflow("*.AppImage"),
         ("files", _) => release_assets_workflow("*"),
         (_, Some((path, build))) => extension_with_helper_workflow(input, path, build),

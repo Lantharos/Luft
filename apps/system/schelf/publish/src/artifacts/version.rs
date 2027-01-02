@@ -10,6 +10,7 @@ fn manifests(format: &str) -> &'static [&'static str] {
         "sabine" => &["App.toml"],
         "luft-extension" => &["extension.toml"],
         _ => &[
+            "App.toml",
             "src-tauri/tauri.conf.json",
             "tauri.conf.json",
             "package.json",
@@ -119,6 +120,11 @@ mod tests {
             release_version(&source(root, "luft-extension"), now).unwrap(),
             "2.0.0-beta.1"
         );
+        assert_eq!(
+            release_version(&source(root, "appimage"), now).unwrap(),
+            "1.4.0"
+        );
+        std::fs::remove_file(root.join("App.toml")).unwrap();
         std::fs::write(root.join("package.json"), "{ \"version\": \"0.3.0\" }").unwrap();
         assert_eq!(
             release_version(&source(root, "appimage"), now).unwrap(),

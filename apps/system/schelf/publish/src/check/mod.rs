@@ -126,7 +126,7 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
     let declared = [
         (
             Some("App.toml".to_owned()),
-            project.sabine.as_ref().map(|sabine| sabine.id.clone()),
+            project.app.as_ref().map(|app| app.id.clone()),
         ),
         (
             Some("extension.toml".to_owned()),
@@ -161,12 +161,19 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
             ));
         }
     }
-    if project.sabine.is_some() && manifest.format != "sabine" {
+    if let Some(app) = &project.app
+        && manifest.format != app.toolkit.format()
+    {
         issues.push(Issue::new(
             Level::Warning,
             SCHELF_TOML,
             Some("format"),
-            format!("{}, but there's an App.toml", manifest.format),
+            format!(
+                "{}, but an {} app is published as {}",
+                manifest.format,
+                app.toolkit.name(),
+                app.toolkit.format()
+            ),
         ));
     }
     if let Some(extension) = &project.extension {
@@ -184,9 +191,9 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
         issues.extend(luft_issues(extension.luft.as_ref()));
     }
     let schelf_updates = project
-        .sabine
+        .app
         .as_ref()
-        .is_some_and(|sabine| sabine.updates_provider.as_deref() == Some("schelf"));
+        .is_some_and(|app| app.updates_provider.as_deref() == Some("schelf"));
     if manifest.format == "sabine" && !schelf_updates {
         issues.push(
             Issue::new(

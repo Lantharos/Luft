@@ -3,8 +3,9 @@ use std::path::Path;
 use super::files::{helper_build, replaced_workflows, sabine_inputs, sabine_version};
 use super::identity::Identity;
 use super::listing::listing_files;
-use super::workflow::{SCHELF_WORKFLOW, SetupInput, workflow_for};
+use super::workflow::{SCHELF_WORKFLOW, SetupInput, schelf_toml_for, workflow_for};
 use crate::project::detect_project;
+use crate::project::manifest::Toolkit;
 use crate::schema::listing::{Screenshot, parse};
 
 pub const RAIN: &str = "id = \"com.lantharos.Rain\"\nname = \"Rain\"\ndescription = \"Rain falls over the wallpaper.\"\nversion = \"1.0.0\"\napi = 1\npermissions = [\"wallpaper\"]\n\n[helper]\npath = \"rain-sound\"\n";
@@ -87,6 +88,7 @@ fn the_workflow_keeps_the_build_settings_of_the_one_it_replaces() {
         id: "al.kaleid.notes".into(),
         kind: "app".into(),
         format: "sabine".into(),
+        toolkit: Some(Toolkit::Sabine),
         sabine_version: Some("v0.78".into()),
         sabine_inputs: Some(inputs),
         ..SetupInput::default()
@@ -102,6 +104,7 @@ fn the_old_release_workflow_is_found_and_the_new_one_isnt() {
         id: "al.kaleid.notes".into(),
         kind: "app".into(),
         format: "sabine".into(),
+        toolkit: Some(Toolkit::Sabine),
         sabine_version: Some("v0.78".into()),
         ..SetupInput::default()
     };
@@ -151,4 +154,26 @@ fn the_listing_init_writes_keeps_screenshots_already_in_the_listing_folder_where
             Screenshot::File("screenshots/two.png".into())
         ]
     );
+}
+
+#[test]
+fn an_adler_app_is_built_by_adlers_workflow_and_published_as_an_appimage() {
+    let input = SetupInput {
+        id: "al.kaleid.notes".into(),
+        kind: "app".into(),
+        format: "appimage".into(),
+        toolkit: Some(Toolkit::Adler),
+        permissions: Some("App.toml".into()),
+        branch: Some("main".into()),
+        ..SetupInput::default()
+    };
+    let workflow = workflow_for(&input);
+    assert!(
+        workflow.contains("uses: Lantharos/Adler/.github/workflows/release-app.yml@main"),
+        "{workflow}"
+    );
+    assert!(workflow.contains("paths: [App.toml]"));
+    assert!(workflow.contains("files: dist/*.AppImage"));
+    let schelf = schelf_toml_for(&input);
+    assert!(schelf.contains("format = \"appimage\"\npermissions = \"App.toml\""));
 }

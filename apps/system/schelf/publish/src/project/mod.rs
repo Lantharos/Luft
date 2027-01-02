@@ -3,8 +3,8 @@ pub mod config;
 pub mod extension;
 pub mod files;
 pub mod git;
+pub mod manifest;
 pub mod permissions;
-pub mod sabine;
 pub mod source;
 
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use appstream::{Component, parse_metainfo};
 use extension::{ExtensionManifest, read_extension};
 use files::{find_files, read_optional, read_quietly};
 use git::{Repository, github_repository};
-use sabine::{SabineApp, read_sabine};
+use manifest::{AppManifest, Toolkit, read_manifest};
 
 /// An app framework whose updater Schelf serves feeds for.
 #[derive(Clone, Debug, PartialEq)]
@@ -44,12 +44,19 @@ pub struct Project {
     pub summary: Option<String>,
     pub licence: Option<String>,
     pub icon: Option<String>,
-    pub sabine: Option<SabineApp>,
+    pub app: Option<AppManifest>,
     pub extension: Option<ExtensionManifest>,
     pub appstream: Option<Appstream>,
     pub framework: Option<Framework>,
     pub repository: Option<Repository>,
     pub found: Vec<String>,
+}
+
+impl Project {
+    /// What the app is built with, when its App.toml says what it is.
+    pub fn toolkit(&self) -> Option<Toolkit> {
+        self.app.as_ref().map(|app| app.toolkit)
+    }
 }
 
 const APPIMAGE_CONFIGS: [&str; 4] = [
@@ -160,10 +167,10 @@ fn find_licence(root: &Path, component: Option<&Component>) -> Result<Option<Str
 fn find_icon(
     root: &Path,
     id: Option<&str>,
-    sabine: Option<&SabineApp>,
+    app: Option<&AppManifest>,
     component: Option<&Component>,
 ) -> Option<String> {
-    if let Some(icon) = sabine.and_then(|sabine| sabine.icon.clone()) {
+    if let Some(icon) = app.and_then(|app| app.icon.clone()) {
         return Some(icon);
     }
     let declared = component.and_then(|component| {
@@ -186,29 +193,33 @@ fn find_icon(
 
 /// Reads what kind of project `root` holds and what it says about itself.
 pub fn detect_project(root: &Path) -> Result<Project> {
-    let sabine = read_optional(&root.join("App.toml"))?
-        .map(|text| read_sabine(&text))
-        .transpose()?;
+    let app = match read_optional(&root.join("App.toml"))? {
+        Some(text) => {
+            let cargo = read_optional(&root.join("Cargo.toml"))?;
+            Some(read_manifest(&text, Toolkit::of(cargo.as_deref()))?)
+        }
+        None => None,
+    };
     let extension = read_optional(&root.join("extension.toml"))?
         .map(|text| read_extension(&text))
         .transpose()?;
     let repository = github_repository(root);
     let mut found = Vec::new();
-    if sabine.is_some() {
+    if app.is_some() {
         found.push("App.toml".to_owned());
     }
     if extension.is_some() {
         found.push("extension.toml".to_owned());
     }
-    let own_id = sabine
+    let own_id = app
         .as_ref()
-        .map(|sabine| sabine.id.as_str())
+        .map(|app| app.id.as_str())
         .or(extension.as_ref().map(|extension| extension.id.as_str()));
     let appstream = find_metainfo(root, own_id);
     if let Some(appstream) = &appstream {
         found.push(appstream.path.clone());
     }
-    let framework = if sabine.is_some() || extension.is_some() {
+    let framework = if app.is_some() || extension.is_some() {
         None
     } else {
         find_framework(root)?
@@ -216,7 +227,7 @@ pub fn detect_project(root: &Path) -> Result<Project> {
     if let Some(framework) = &framework {
         found.push(framework.evidence.to_owned());
     }
-    let appimage = if sabine.is_some() || extension.is_some() || framework.is_some() {
+    let appimage = if app.is_some() || extension.is_some() || framework.is_some() {
         None
     } else {
         find_appimage_build(root)?
@@ -226,8 +237,8 @@ pub fn detect_project(root: &Path) -> Result<Project> {
     }
     let format = if extension.is_some() {
         "luft-extension"
-    } else if sabine.is_some() {
-        "sabine"
+    } else if let Some(app) = &app {
+        app.toolkit.format()
     } else if framework.is_some() || appimage.is_none() {
         "files"
     } else {
@@ -237,14 +248,14 @@ pub fn detect_project(root: &Path) -> Result<Project> {
     let id = extension
         .as_ref()
         .map(|extension| extension.id.clone())
-        .or(sabine.as_ref().map(|sabine| sabine.id.clone()))
+        .or(app.as_ref().map(|app| app.id.clone()))
         .or(component.map(|component| bare_id(&component.id).to_owned()))
         .or(framework
             .as_ref()
             .and_then(|framework| framework.id.clone()));
-    let fitting = sabine
+    let fitting = app
         .as_ref()
-        .and_then(|sabine| sabine.description.clone())
+        .and_then(|app| app.description.clone())
         .filter(|description| description.encode_utf16().count() <= SUMMARY_LIMIT);
     Ok(Project {
         kind: if extension.is_some() {
@@ -256,7 +267,7 @@ pub fn detect_project(root: &Path) -> Result<Project> {
         name: extension
             .as_ref()
             .map(|extension| extension.name.clone())
-            .or(sabine.as_ref().map(|sabine| sabine.name.clone()))
+            .or(app.as_ref().map(|app| app.name.clone()))
             .or(component.and_then(|component| component.name.clone())),
         summary: extension
             .as_ref()
@@ -264,10 +275,10 @@ pub fn detect_project(root: &Path) -> Result<Project> {
             .or(component.and_then(|component| component.summary.clone()))
             .or(fitting),
         licence: find_licence(root, component)?,
-        icon: find_icon(root, id.as_deref(), sabine.as_ref(), component),
+        icon: find_icon(root, id.as_deref(), app.as_ref(), component),
         root: root.to_path_buf(),
         id,
-        sabine,
+        app,
         extension,
         appstream,
         framework,

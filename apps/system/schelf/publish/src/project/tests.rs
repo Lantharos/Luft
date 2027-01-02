@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::detect_project;
+use super::{Toolkit, detect_project};
 
 fn write(root: &Path, path: &str, contents: &str) {
     let path = root.join(path);
@@ -20,6 +20,25 @@ fn a_short_description_in_sabine_toml_serves_as_the_summary() {
         detect_project(folder.path()).unwrap().summary.as_deref(),
         Some("Quick notes")
     );
+}
+
+#[test]
+fn an_app_toml_beside_a_crate_that_uses_adler_is_an_adler_app() {
+    let folder = tempfile::tempdir().unwrap();
+    write(
+        folder.path(),
+        "App.toml",
+        "[app]\nid = \"al.kaleid.notes\"\nname = \"Notes\"\n",
+    );
+    write(
+        folder.path(),
+        "Cargo.toml",
+        "[package]\nname = \"notes\"\n\n[dependencies]\nadler = { git = \"https://github.com/Lantharos/Adler\" }\n",
+    );
+    let project = detect_project(folder.path()).unwrap();
+    assert_eq!(project.toolkit(), Some(Toolkit::Adler));
+    assert_eq!(project.format, "appimage");
+    assert_eq!(project.id.as_deref(), Some("al.kaleid.notes"));
 }
 
 #[test]

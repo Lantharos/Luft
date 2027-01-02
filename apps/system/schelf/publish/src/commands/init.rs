@@ -8,6 +8,7 @@ use crate::args::Args;
 use crate::error::{Error, Result};
 use crate::project::files::read_optional;
 use crate::project::git::{default_branch, repository_root};
+use crate::project::manifest::Toolkit;
 use crate::project::source::source_of;
 use crate::project::{Project, detect_project};
 use crate::setup::files::{
@@ -28,6 +29,7 @@ use crate::ui::{OK, USAGE};
 
 fn describe(project: &Project) -> String {
     let what = match project.format {
+        _ if project.toolkit() == Some(Toolkit::Adler) => "an Adler app",
         "sabine" => "a Sabine app",
         "appimage" => "an AppImage",
         "luft-extension" => "a Luft extension",
@@ -44,12 +46,11 @@ fn describe(project: &Project) -> String {
 }
 
 fn permissions_file(project: &Project) -> Result<Option<String>> {
+    if let Some(app) = &project.app {
+        let declares = app.toolkit == Toolkit::Adler || app.sandbox;
+        return Ok(declares.then(|| "App.toml".to_owned()));
+    }
     Ok(match project.format {
-        "sabine" => project
-            .sabine
-            .as_ref()
-            .filter(|sabine| sabine.sandbox)
-            .map(|_| "App.toml".to_owned()),
         "appimage" => read_optional(&project.root.join("permissions.toml"))?
             .filter(|text| !text.is_empty())
             .map(|_| "permissions.toml".to_owned()),
@@ -59,7 +60,7 @@ fn permissions_file(project: &Project) -> Result<Option<String>> {
 
 fn publish_branch(project: &Project, args: &Args) -> Option<String> {
     let version_file = match project.format {
-        "sabine" => "App.toml",
+        _ if project.app.is_some() => "App.toml",
         "luft-extension" => "extension.toml",
         _ => return None,
     };
@@ -81,7 +82,7 @@ fn setup_input(project: &Project, id: &str, args: &Args) -> Result<SetupInput> {
         .as_ref()
         .expect("init checked the remote");
     let (distribution, licence) = source_of(project.licence.as_deref());
-    let sabine = project.format == "sabine";
+    let sabine = project.toolkit() == Some(Toolkit::Sabine);
     let helper = match project
         .extension
         .as_ref()
@@ -94,6 +95,7 @@ fn setup_input(project: &Project, id: &str, args: &Args) -> Result<SetupInput> {
         id: id.to_owned(),
         kind: project.kind.to_owned(),
         format: project.format.to_owned(),
+        toolkit: project.toolkit(),
         permissions: permissions_file(project)?,
         listing: Some(LISTING_FOLDER.to_owned()),
         distribution: Some(distribution.to_owned()),
@@ -188,7 +190,7 @@ pub fn init(args: &mut Args) -> Result<i32> {
     if project.format == "files" {
         if project.framework.is_none() {
             note(
-                "Nothing here builds a Sabine app or a Luft extension, so Schelf hosts its release files as they are.",
+                "Nothing here builds a Sabine or Adler app or a Luft extension, so Schelf hosts its release files as they are.",
             );
         }
         return init_project(&api, &project, args);
@@ -286,11 +288,9 @@ pub fn init(args: &mut Args) -> Result<i32> {
     if project.format == "sabine" {
         retire_release_workflows(&project, args)?;
     }
-    if project
-        .sabine
-        .as_ref()
-        .is_some_and(|sabine| sabine.updates_provider.as_deref() == Some("github"))
-    {
+    if project.app.as_ref().is_some_and(|app| {
+        app.toolkit == Toolkit::Sabine && app.updates_provider.as_deref() == Some("github")
+    }) {
         note(&format!(
             "Copies already installed need one more GitHub release: {api}/docs/moving-from-github-releases"
         ));
@@ -310,7 +310,7 @@ pub fn init(args: &mut Args) -> Result<i32> {
             staged.push(path);
         }
     }
-    let publish_step = if project.format == "appimage" {
+    let publish_step = if project.format == "appimage" && project.app.is_none() {
         "Publish a GitHub release with the AppImages. They go through the checks and land in review."
     } else {
         "Run the Publish to Schelf workflow (gh workflow run schelf.yml). It builds, goes through the checks and lands in review."

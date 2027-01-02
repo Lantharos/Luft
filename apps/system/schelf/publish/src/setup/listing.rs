@@ -85,9 +85,9 @@ pub fn listing_files(project: &Project, identity: &Identity) -> Result<Vec<Plann
             .filter(|description| !description.is_empty())
             .or_else(|| {
                 project
-                    .sabine
+                    .app
                     .as_ref()
-                    .and_then(|sabine| sabine.description.clone())
+                    .and_then(|app| app.description.clone())
                     .filter(|description| !description.is_empty())
             }),
         keywords: component.and_then(|component| some(&component.keywords, MAX_KEYWORDS)),

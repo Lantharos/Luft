@@ -11,7 +11,7 @@ use super::workflow::{
 use crate::api::http::{Body, request};
 use crate::error::Result;
 use crate::project::files::{find_files, read_optional};
-use crate::project::sabine::follow_schelf_updates;
+use crate::project::manifest::follow_schelf_updates;
 use crate::schema::versions::compare_versions;
 
 static RELEASE_APP: LazyLock<Regex> = LazyLock::new(|| {
@@ -166,13 +166,13 @@ pub fn planned_files(root: &Path, input: &SetupInput) -> Result<Vec<PlannedFile>
         plan("schelf.toml", schelf_toml_for(input))?,
         plan(SCHELF_WORKFLOW, workflow_for(input))?,
     ];
-    if input.format == "sabine"
-        && let Some(sabine) = read_optional(&root.join("App.toml"))?
+    if input.toolkit.is_some()
+        && let Some(app) = read_optional(&root.join("App.toml"))?
     {
         files.push(PlannedFile {
             path: "App.toml".into(),
-            contents: follow_schelf_updates(&sabine).into_bytes(),
-            existing: Some(sabine),
+            contents: follow_schelf_updates(&app).into_bytes(),
+            existing: Some(app),
         });
     }
     Ok(files

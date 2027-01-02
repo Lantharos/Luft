@@ -37,16 +37,6 @@ ui-remote-images-show = Megjelenítés
 ui-split-space = Hely a Luft számára
 ui-split-windows-size = { $size }, ebből foglalt: { $used }
 
-## Recovery key
-
-ui-recovery-key-label = Helyreállítási kulcs: { $key }
-ui-recovery-key-save = Mentés fájlba
-ui-recovery-key-print = Nyomtatás
-ui-recovery-key-copy = Másolás
-ui-recovery-key-saved = Mentve
-ui-recovery-key-printing = Elküldve a nyomtatóra
-ui-recovery-key-copied = Másolva
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Kész
 
 ## Passphrases
 
-ui-passphrase-field = Jelmondat
-ui-passphrase-confirm = Megerősítés
-ui-passphrase-type-again = Írja be újra
 ui-passphrase-length = { $min ->
     [one] Legalább { $min } karakter
    *[other] Legalább { $min } karakter
 }
-ui-passphrase-mismatch = A jelmondatok nem egyeznek
-
-## Encryption
-
-ui-encryption-checking = Ellenőrzés
 
 ## Password strength
 
-
 ## Color picker
-

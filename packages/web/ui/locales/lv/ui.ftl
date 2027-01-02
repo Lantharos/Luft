@@ -37,16 +37,6 @@ ui-remote-images-show = Rādīt
 ui-split-space = Vieta sistēmai Luft
 ui-split-windows-size = { $size }, izmantoti { $used }
 
-## Recovery key
-
-ui-recovery-key-label = Atkopšanas atslēga { $key }
-ui-recovery-key-save = Saglabāt failā
-ui-recovery-key-print = Drukāt
-ui-recovery-key-copy = Kopēt
-ui-recovery-key-saved = Saglabāta
-ui-recovery-key-printing = Nosūtīta printerim
-ui-recovery-key-copied = Nokopēta
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,22 +93,12 @@ ui-dialog-done = Gatavs
 
 ## Passphrases
 
-ui-passphrase-field = Paroles frāze
-ui-passphrase-confirm = Apstiprināt
-ui-passphrase-type-again = Ievadiet vēlreiz
 ui-passphrase-length = { $min ->
     [zero] Vismaz { $min } rakstzīmes
     [one] Vismaz { $min } rakstzīme
    *[other] Vismaz { $min } rakstzīmes
 }
-ui-passphrase-mismatch = Paroles frāzes nesakrīt
-
-## Encryption
-
-ui-encryption-checking = Notiek pārbaude
 
 ## Password strength
 
-
 ## Color picker
-

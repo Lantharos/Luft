@@ -37,16 +37,6 @@ ui-remote-images-show = Prikaži
 ui-split-space = Prostor za Luft
 ui-split-windows-size = { $size }, zauzeto { $used }
 
-## Recovery key
-
-ui-recovery-key-label = Ključ za oporavak { $key }
-ui-recovery-key-save = Sačuvaj u fajl
-ui-recovery-key-print = Štampaj
-ui-recovery-key-copy = Kopiraj
-ui-recovery-key-saved = Sačuvano
-ui-recovery-key-printing = Poslano na štampač
-ui-recovery-key-copied = Kopirano
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,22 +93,12 @@ ui-dialog-done = Gotovo
 
 ## Passphrases
 
-ui-passphrase-field = Pristupna fraza
-ui-passphrase-confirm = Potvrda
-ui-passphrase-type-again = Upišite ponovo
 ui-passphrase-length = { $min ->
     [one] Najmanje { $min } znak
     [few] Najmanje { $min } znaka
    *[other] Najmanje { $min } znakova
 }
-ui-passphrase-mismatch = Pristupne fraze se ne podudaraju
-
-## Encryption
-
-ui-encryption-checking = Provjeravanje
 
 ## Password strength
 
-
 ## Color picker
-

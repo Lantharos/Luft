@@ -37,16 +37,6 @@ ui-remote-images-show = Mostra
 ui-split-space = Spazio per Luft
 ui-split-windows-size = { $size }, { $used } in uso
 
-## Recovery key
-
-ui-recovery-key-label = Chiave di ripristino { $key }
-ui-recovery-key-save = Salva in un file
-ui-recovery-key-print = Stampa
-ui-recovery-key-copy = Copia
-ui-recovery-key-saved = Salvata
-ui-recovery-key-printing = Inviata alla stampante
-ui-recovery-key-copied = Copiata
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Fine
 
 ## Passphrases
 
-ui-passphrase-field = Passphrase
-ui-passphrase-confirm = Conferma
-ui-passphrase-type-again = Digitalo di nuovo
 ui-passphrase-length = { $min ->
     [one] Almeno { $min } carattere
    *[other] Almeno { $min } caratteri
 }
-ui-passphrase-mismatch = Le passphrase non corrispondono
-
-## Encryption
-
-ui-encryption-checking = Verifica
 
 ## Password strength
 
-
 ## Color picker
-

@@ -48,20 +48,7 @@ ui-split-windows-size = { $size }, varav { $used } används
 
 ## Recovery key
 
-ui-recovery-key-label = Återställningsnyckel { $key }
-ui-recovery-key-save = Spara i en fil…
-ui-recovery-key-print = Skriv ut…
-ui-recovery-key-copy = Kopiera
-ui-recovery-key-saved = Sparad
-ui-recovery-key-printing = Skickad till skrivaren
-ui-recovery-key-copied = Kopierad
-ui-recovery-key-checked = Nedskriven
-ui-recovery-key-save-failed = Nyckeln kunde inte sparas
 ui-recovery-key-print-failed = Nyckeln kunde inte skrivas ut
-ui-recovery-key-copy-failed = Nyckeln kunde inte kopieras
-ui-recovery-key-write = Skriv ned den…
-ui-recovery-key-write-title = Skriv ned återställningsnyckeln
-ui-recovery-key-write-description = Skriv ned de 12 orden i rätt ordning och förvara papperet säkert, åtskilt från datorn.
 ui-recovery-key-written = Jag har skrivit ned dem
 ui-recovery-key-check-title = Kontrollera det du skrev
 ui-recovery-key-check = Skriv orden { $first }, { $second } och { $third } från papperet. Det räcker med fyra bokstäver av varje ord.
@@ -124,18 +111,13 @@ ui-dialog-done = Klar
 
 ## Passphrases
 
-ui-passphrase-field = Lösenfras
-ui-passphrase-confirm = Bekräfta
-ui-passphrase-type-again = Skriv den igen
 ui-passphrase-length = { $min ->
     [one] Minst { $min } tecken
    *[other] Minst { $min } tecken
 }
-ui-passphrase-mismatch = Lösenfraserna matchar inte
 
 ## Encryption
 
-ui-encryption-checking = Kontrollerar
 ui-security-key-add-title = Lägg till en säkerhetsnyckel
 ui-security-key-plug-in = Anslut säkerhetsnyckeln.
 ui-security-key-enter-pin = Ange säkerhetsnyckelns PIN-kod.
@@ -165,6 +147,4 @@ ui-sign-in-failed = Det fungerade inte. Försök igen.
 
 ## Password strength
 
-
 ## Color picker
-

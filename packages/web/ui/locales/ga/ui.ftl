@@ -37,16 +37,6 @@ ui-remote-images-show = Taispeáin
 ui-split-space = Spás do Luft
 ui-split-windows-size = { $size }, { $used } in úsáid
 
-## Recovery key
-
-ui-recovery-key-label = Eochair athshlánaithe { $key }
-ui-recovery-key-save = Sábháil i gcomhad
-ui-recovery-key-print = Priontáil
-ui-recovery-key-copy = Cóipeáil
-ui-recovery-key-saved = Sábháilte
-ui-recovery-key-printing = Seolta chuig an bprintéir
-ui-recovery-key-copied = Cóipeáilte
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,9 +93,6 @@ ui-dialog-done = Déanta
 
 ## Passphrases
 
-ui-passphrase-field = Frása faire
-ui-passphrase-confirm = Deimhnigh
-ui-passphrase-type-again = Clóscríobh arís é
 ui-passphrase-length = { $min ->
     [one] { $min } charachtar ar a laghad
     [two] { $min } charachtar ar a laghad
@@ -113,14 +100,7 @@ ui-passphrase-length = { $min ->
     [many] { $min } gcarachtar ar a laghad
    *[other] { $min } carachtar ar a laghad
 }
-ui-passphrase-mismatch = Níl na frásaí faire mar a chéile
-
-## Encryption
-
-ui-encryption-checking = Á sheiceáil
 
 ## Password strength
 
-
 ## Color picker
-

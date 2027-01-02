@@ -73,28 +73,7 @@ ui-split-windows-size = { $size }, { $used } used
 
 ## Recovery key
 
-# $key is the recovery key itself, read out by screen readers
-ui-recovery-key-label = Recovery key { $key }
-ui-recovery-key-save = Save to a file…
-# Button, verb
-ui-recovery-key-print = Print…
-# Button, verb
-ui-recovery-key-copy = Copy
-# Shown after the key was saved to a file
-ui-recovery-key-saved = Saved
-ui-recovery-key-printing = Sent to the printer
-# Shown after the key was copied to the clipboard
-ui-recovery-key-copied = Copied
-# Shown after the key was written down and three of its words typed back
-ui-recovery-key-checked = Written down
-# Dialog titles when keeping the recovery key failed
-ui-recovery-key-save-failed = The key couldn’t be saved
 ui-recovery-key-print-failed = The key couldn’t be printed
-ui-recovery-key-copy-failed = The key couldn’t be copied
-# Button, verb: opens a dialog for writing the recovery key down on paper
-ui-recovery-key-write = Write it down…
-ui-recovery-key-write-title = Write down your recovery key
-ui-recovery-key-write-description = Write the 12 words in order, and keep the paper safe, away from this computer.
 # Button: the 12 words are on paper, go on to check three of them
 ui-recovery-key-written = I’ve written them down
 ui-recovery-key-check-title = Check what you wrote
@@ -168,22 +147,11 @@ ui-dialog-done = Done
 
 ## Passphrases
 
-ui-passphrase-field = Passphrase
-# Label of the field where the passphrase is typed a second time
-ui-passphrase-confirm = Confirm
-# Placeholder of the field where the passphrase is typed a second time
-ui-passphrase-type-again = Type it again
 # Placeholder of the passphrase field. $min is the shortest allowed length
 ui-passphrase-length = { $min ->
     [one] At least { $min } character
    *[other] At least { $min } characters
 }
-ui-passphrase-mismatch = The passphrases don’t match
-
-## Encryption
-
-# Shown while checking whether a disk can be encrypted
-ui-encryption-checking = Checking
 
 ## Security keys
 
@@ -216,6 +184,4 @@ ui-sign-in-failed = That didn’t work. Try again.
 
 ## Password strength
 
-
 ## Color picker
-

@@ -37,16 +37,6 @@ ui-remote-images-show = Sýna
 ui-split-space = Pláss fyrir Luft
 ui-split-windows-size = { $size }, þar af { $used } í notkun
 
-## Recovery key
-
-ui-recovery-key-label = Endurheimtarlykill { $key }
-ui-recovery-key-save = Vista í skrá
-ui-recovery-key-print = Prenta
-ui-recovery-key-copy = Afrita
-ui-recovery-key-saved = Vistað
-ui-recovery-key-printing = Sent í prentara
-ui-recovery-key-copied = Afritað
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Lokið
 
 ## Passphrases
 
-ui-passphrase-field = Lykilsetning
-ui-passphrase-confirm = Staðfesta
-ui-passphrase-type-again = Sláðu það inn aftur
 ui-passphrase-length = { $min ->
     [one] Að minnsta kosti { $min } stafur
    *[other] Að minnsta kosti { $min } stafir
 }
-ui-passphrase-mismatch = Lykilsetningarnar passa ekki saman
-
-## Encryption
-
-ui-encryption-checking = Athugar
 
 ## Password strength
 
-
 ## Color picker
-

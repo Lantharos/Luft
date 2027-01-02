@@ -37,16 +37,6 @@ ui-remote-images-show = Tonen
 ui-split-space = Ruimte voor Luft
 ui-split-windows-size = { $size }, { $used } in gebruik
 
-## Recovery key
-
-ui-recovery-key-label = Herstelsleutel { $key }
-ui-recovery-key-save = Opslaan als bestand
-ui-recovery-key-print = Afdrukken
-ui-recovery-key-copy = Kopiëren
-ui-recovery-key-saved = Opgeslagen
-ui-recovery-key-printing = Naar de printer gestuurd
-ui-recovery-key-copied = Gekopieerd
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Klaar
 
 ## Passphrases
 
-ui-passphrase-field = Wachtwoordzin
-ui-passphrase-confirm = Bevestigen
-ui-passphrase-type-again = Typ hem opnieuw
 ui-passphrase-length = { $min ->
     [one] Minstens { $min } teken
    *[other] Minstens { $min } tekens
 }
-ui-passphrase-mismatch = De wachtwoordzinnen komen niet overeen
-
-## Encryption
-
-ui-encryption-checking = Controleren
 
 ## Password strength
 
-
 ## Color picker
-

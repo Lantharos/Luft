@@ -13,8 +13,6 @@ export { default as Segmented } from './controls/Segmented.svelte';
 export { default as Select } from './controls/Select.svelte';
 export { default as Slider } from './controls/Slider.svelte';
 export { default as Switch } from './controls/Switch.svelte';
-export { default as TextArea } from './controls/text/TextArea.svelte';
-export { default as TextCell } from './controls/text/TextCell.svelte';
 export { default as TextField } from './controls/TextField.svelte';
 
 export { default as ConfirmDialog } from './dialogs/ConfirmDialog.svelte';
@@ -44,18 +42,10 @@ export { matchItems, PaletteState, type PaletteItem, type PaletteSource } from '
 
 export { formatClock } from './playback/clock';
 export { default as MediaControls } from './playback/MediaControls.svelte';
-export { MediaState } from './playback/media-state.svelte';
 export { canPlayNatively, decodeFailed } from './playback/native';
 export { default as NativeVideoSurface } from './playback/NativeVideoSurface.svelte';
 export { default as SeekBar } from './playback/SeekBar.svelte';
 export { default as VolumeControl } from './playback/VolumeControl.svelte';
-
-export { default as EncryptionWizard, type EncryptionCheck } from './security/EncryptionWizard.svelte';
-export { default as PassphraseFields } from './security/PassphraseFields.svelte';
-export { default as RecoveryKey } from './security/recovery/RecoveryKey.svelte';
-export { default as RecoveryKeyDialog } from './security/recovery/RecoveryKeyDialog.svelte';
-export { default as RecoveryWords } from './security/recovery/RecoveryWords.svelte';
-export { default as WriteDownDialog } from './security/recovery/WriteDownDialog.svelte';
 
 export { springTiming } from './motion/easing';
 export { reorder } from './motion/lists';
@@ -70,7 +60,7 @@ export { default as Toast } from './notices/Toast.svelte';
 export { Toasts, type ToastAction, type ToastMessage } from './notices/toasts.svelte';
 
 export { errorText } from './text/errors';
-export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, memoryBytes, month, relativeDay, time, watts, weekdayTime } from './text/format';
+export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, relativeDay, time, weekdayTime } from './text/format';
 export { latinKey } from './text/keys';
 export { renderMarkdown } from './text/markdown';
 export { default as RemoteImagesNotice } from './text/RemoteImagesNotice.svelte';

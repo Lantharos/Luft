@@ -5,7 +5,8 @@
 	"type": "module",
 	"license": "GPL-3.0-or-later",
 	"exports": {
-		".": "./index.ts"
+		"./managed": "./managed.ts",
+		"./types": "./types.ts"
 	},
 	"devDependencies": {
 		"@luft/i18n": "workspace:*",

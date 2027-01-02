@@ -252,10 +252,6 @@
         "svelte": "^5.63.0",
       },
     },
-    "packages/system/recovery-key": {
-      "name": "@luft/recovery-key",
-      "version": "0.1.0",
-    },
     "packages/web/motion": {
       "name": "@luft/motion",
       "version": "0.1.0",
@@ -312,7 +308,6 @@
         "@lezer/highlight": "^1.2.5",
         "@luft/i18n": "workspace:*",
         "@luft/motion": "workspace:*",
-        "@luft/recovery-key": "workspace:*",
         "@luft/symbols": "workspace:*",
         "markdown-it": "^15.2.1",
       },
@@ -762,8 +757,6 @@
     "@luft/organization": ["@luft/organization@workspace:packages/web/organization"],
 
     "@luft/pult": ["@luft/pult@workspace:web/pult"],
-
-    "@luft/recovery-key": ["@luft/recovery-key@workspace:packages/system/recovery-key"],
 
     "@luft/settings-catalogue": ["@luft/settings-catalogue@workspace:packages/web/settings-catalogue"],
 

@@ -37,16 +37,6 @@ ui-remote-images-show = Göster
 ui-split-space = Luft için alan
 ui-split-windows-size = { $size }, { $used } dolu
 
-## Recovery key
-
-ui-recovery-key-label = Kurtarma anahtarı { $key }
-ui-recovery-key-save = Dosyaya kaydet
-ui-recovery-key-print = Yazdır
-ui-recovery-key-copy = Kopyala
-ui-recovery-key-saved = Kaydedildi
-ui-recovery-key-printing = Yazıcıya gönderildi
-ui-recovery-key-copied = Kopyalandı
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Bitti
 
 ## Passphrases
 
-ui-passphrase-field = Disk parolası
-ui-passphrase-confirm = Doğrula
-ui-passphrase-type-again = Yeniden yazın
 ui-passphrase-length = { $min ->
     [one] En az { $min } karakter
    *[other] En az { $min } karakter
 }
-ui-passphrase-mismatch = Disk parolaları eşleşmiyor
-
-## Encryption
-
-ui-encryption-checking = Denetleniyor
 
 ## Password strength
 
-
 ## Color picker
-

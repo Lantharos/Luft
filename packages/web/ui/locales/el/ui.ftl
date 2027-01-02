@@ -37,16 +37,6 @@ ui-remote-images-show = Εμφάνιση
 ui-split-space = Χώρος για το Luft
 ui-split-windows-size = { $size }, { $used } σε χρήση
 
-## Recovery key
-
-ui-recovery-key-label = Κλειδί αποκατάστασης { $key }
-ui-recovery-key-save = Αποθήκευση σε αρχείο
-ui-recovery-key-print = Εκτύπωση
-ui-recovery-key-copy = Αντιγραφή
-ui-recovery-key-saved = Αποθηκεύτηκε
-ui-recovery-key-printing = Στάλθηκε στον εκτυπωτή
-ui-recovery-key-copied = Αντιγράφηκε
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Τέλος
 
 ## Passphrases
 
-ui-passphrase-field = Φράση πρόσβασης
-ui-passphrase-confirm = Επιβεβαίωση
-ui-passphrase-type-again = Πληκτρολογήστε το ξανά
 ui-passphrase-length = { $min ->
     [one] Τουλάχιστον { $min } χαρακτήρας
    *[other] Τουλάχιστον { $min } χαρακτήρες
 }
-ui-passphrase-mismatch = Οι φράσεις πρόσβασης δεν ταιριάζουν
-
-## Encryption
-
-ui-encryption-checking = Έλεγχος
 
 ## Password strength
 
-
 ## Color picker
-

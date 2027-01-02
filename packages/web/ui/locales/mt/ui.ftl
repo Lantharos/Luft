@@ -37,16 +37,6 @@ ui-remote-images-show = Uri
 ui-split-space = Spazju għal Luft
 ui-split-windows-size = { $size }, { $used } użati
 
-## Recovery key
-
-ui-recovery-key-label = Ċavetta tal-irkupru { $key }
-ui-recovery-key-save = Issejvja f’fajl
-ui-recovery-key-print = Ipprintja
-ui-recovery-key-copy = Ikkopja
-ui-recovery-key-saved = Issejvjata
-ui-recovery-key-printing = Intbagħtet lill-printer
-ui-recovery-key-copied = Ikkopjata
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,9 +93,6 @@ ui-dialog-done = Lest
 
 ## Passphrases
 
-ui-passphrase-field = Passphrase
-ui-passphrase-confirm = Ikkonferma
-ui-passphrase-type-again = Erġa’ ittajpjah
 ui-passphrase-length = { $min ->
     [one] Mill-inqas { $min } karattru
     [two] Mill-inqas { $min } karattri
@@ -113,14 +100,7 @@ ui-passphrase-length = { $min ->
     [many] Mill-inqas { $min } karattru
    *[other] Mill-inqas { $min } karattru
 }
-ui-passphrase-mismatch = Il-passphrases ma jaqblux
-
-## Encryption
-
-ui-encryption-checking = Qed jiċċekkja
 
 ## Password strength
 
-
 ## Color picker
-

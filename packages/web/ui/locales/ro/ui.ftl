@@ -37,16 +37,6 @@ ui-remote-images-show = Afișează
 ui-split-space = Spațiu pentru Luft
 ui-split-windows-size = { $size }, ocupat: { $used }
 
-## Recovery key
-
-ui-recovery-key-label = Cheie de recuperare { $key }
-ui-recovery-key-save = Salvează într-un fișier
-ui-recovery-key-print = Imprimă
-ui-recovery-key-copy = Copiază
-ui-recovery-key-saved = Salvată
-ui-recovery-key-printing = Trimisă la imprimantă
-ui-recovery-key-copied = Copiată
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,22 +93,12 @@ ui-dialog-done = Gata
 
 ## Passphrases
 
-ui-passphrase-field = Frază de acces
-ui-passphrase-confirm = Confirmare
-ui-passphrase-type-again = Tastați din nou
 ui-passphrase-length = { $min ->
     [one] Cel puțin { $min } caracter
     [few] Cel puțin { $min } caractere
    *[other] Cel puțin { $min } de caractere
 }
-ui-passphrase-mismatch = Frazele de acces nu coincid
-
-## Encryption
-
-ui-encryption-checking = Se verifică
 
 ## Password strength
 
-
 ## Color picker
-

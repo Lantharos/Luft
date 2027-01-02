@@ -38,16 +38,6 @@ ui-remote-images-show = Kuva
 ui-split-space = Ruum Lufti jaoks
 ui-split-windows-size = { $size }, kasutusel { $used }
 
-## Recovery key
-
-ui-recovery-key-label = Taastevõti { $key }
-ui-recovery-key-save = Salvesta faili
-ui-recovery-key-print = Prindi
-ui-recovery-key-copy = Kopeeri
-ui-recovery-key-saved = Salvestatud
-ui-recovery-key-printing = Saadetud printerisse
-ui-recovery-key-copied = Kopeeritud
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,27 +93,16 @@ ui-dialog-done = Valmis
 
 ## Passphrases
 
-ui-passphrase-field = Paroolifraas
-ui-passphrase-confirm = Kinnita
-ui-passphrase-type-again = Tipi uuesti
 ui-passphrase-length =
     { $min ->
         [one] Vähemalt { $min } märk
        *[other] Vähemalt { $min } märki
     }
-ui-passphrase-mismatch = Paroolifraasid ei ühti
 
 ## Encryption
 
-ui-encryption-checking = Kontrollimine
-ui-recovery-key-checked = Ülesmärgitud
-ui-recovery-key-save-failed = Võtme salvestamine ei õnnestunud
 ui-recovery-key-print-failed = Võtme printimine ei õnnestunud
-ui-recovery-key-copy-failed = Võtme kopeerimine ei õnnestunud
-ui-recovery-key-write = Märgi üles
-ui-recovery-key-write-title = Talleta oma taasetvõti
 ui-recovery-key-written = Ma olen nad üles tähendanud
-ui-recovery-key-write-description = Kirjuta need 12 sõna paberile või välisesse salasõnalaekasse just selles järjekorras. Hoia paberit või salasõnalaegast turvalisel viisil sellest arvutist eemal.
 ui-recovery-key-check-title = Kontrolli, mida oled üles tähendanud
 ui-recovery-key-word = { $number }. sõna
 ui-recovery-key-word-wrong = See pole { $number }. sõna
@@ -131,6 +110,4 @@ ui-recovery-key-check = Sisesta { $first }., { $second }. ja { $third }. sõna o
 
 ## Password strength
 
-
 ## Color picker
-

@@ -37,16 +37,6 @@ ui-remote-images-show = Vis
 ui-split-space = Plads til Luft
 ui-split-windows-size = { $size }, { $used } brugt
 
-## Recovery key
-
-ui-recovery-key-label = Genoprettelsesnøgle { $key }
-ui-recovery-key-save = Gem i en fil
-ui-recovery-key-print = Udskriv
-ui-recovery-key-copy = Kopier
-ui-recovery-key-saved = Gemt
-ui-recovery-key-printing = Sendt til printeren
-ui-recovery-key-copied = Kopieret
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = Udført
 
 ## Passphrases
 
-ui-passphrase-field = Adgangsfrase
-ui-passphrase-confirm = Bekræft
-ui-passphrase-type-again = Skriv den igen
 ui-passphrase-length = { $min ->
     [one] Mindst { $min } tegn
    *[other] Mindst { $min } tegn
 }
-ui-passphrase-mismatch = Adgangsfraserne er ikke ens
-
-## Encryption
-
-ui-encryption-checking = Kontrollerer
 
 ## Password strength
 
-
 ## Color picker
-

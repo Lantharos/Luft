@@ -37,16 +37,6 @@ ui-remote-images-show = Shfaq
 ui-split-space = Hapësira për Luft
 ui-split-windows-size = { $size }, { $used } të zëna
 
-## Recovery key
-
-ui-recovery-key-label = Çelësi i rikuperimit { $key }
-ui-recovery-key-save = Ruaje në një skedar
-ui-recovery-key-print = Printo
-ui-recovery-key-copy = Kopjo
-ui-recovery-key-saved = U ruajt
-ui-recovery-key-printing = U dërgua te printeri
-ui-recovery-key-copied = U kopjua
-
 ## Fingerprints
 ## Each finger has a name used as a title (the message value) and a form used inside
 ## a sentence (.inline), like "Place your … on the sensor." Adjust the case of .inline
@@ -103,21 +93,11 @@ ui-dialog-done = U krye
 
 ## Passphrases
 
-ui-passphrase-field = Frazëkalimi
-ui-passphrase-confirm = Konfirmo
-ui-passphrase-type-again = Shkruaje sërish
 ui-passphrase-length = { $min ->
     [one] Të paktën { $min } karakter
    *[other] Të paktën { $min } karaktere
 }
-ui-passphrase-mismatch = Frazëkalimet nuk përputhen
-
-## Encryption
-
-ui-encryption-checking = Po kontrollohet
 
 ## Password strength
 
-
 ## Color picker
-

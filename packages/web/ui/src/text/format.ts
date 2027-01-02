@@ -18,7 +18,6 @@ const DATE_STYLES = {
 	longDateTime: { dateStyle: 'full', timeStyle: 'short' },
 	time: { timeStyle: 'short' },
 	weekdayTime: { weekday: 'short', hour: 'numeric', minute: '2-digit' },
-	month: { month: 'long' },
 	monthDay: { month: 'short', day: 'numeric' },
 	shortDate: { dateStyle: 'medium' }
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
@@ -80,22 +79,14 @@ function numberFormatter(fractionDigits: number, unit?: string, unitDisplay: 'sh
 	return formatter;
 }
 
-function scaled(value: number, base: number) {
+export function bytes(value: number) {
 	let size = value;
 	let unit = 0;
 	while (size >= 1000 && unit < BYTE_UNITS.length - 1) {
-		size /= base;
+		size /= 1000;
 		unit += 1;
 	}
 	return numberFormatter(size >= 100 || unit === 0 ? 0 : 1, BYTE_UNITS[unit], unit === 0 ? 'long' : 'short').format(size);
-}
-
-export function bytes(value: number) {
-	return scaled(value, 1000);
-}
-
-export function memoryBytes(value: number) {
-	return scaled(value, 1024);
 }
 
 export function ago(unixSeconds: number) {
@@ -110,16 +101,11 @@ export function ago(unixSeconds: number) {
 	return '';
 }
 
-export function watts(value: number) {
-	return t('ui-power-watts', { watts: numberFormatter(value < 10 ? 1 : 0).format(value) });
-}
-
 export const date = (unixSeconds: number) => formatDate('date', unixSeconds);
 export const dateTime = (unixSeconds: number) => formatDate('dateTime', unixSeconds);
 export const longDateTime = (unixSeconds: number) => formatDate('longDateTime', unixSeconds);
 export const time = (unixSeconds: number) => formatDate('time', unixSeconds);
 export const weekdayTime = (unixSeconds: number) => formatDate('weekdayTime', unixSeconds);
-export const month = (unixSeconds: number) => formatDate('month', unixSeconds);
 
 export function relativeDay(unixSeconds: number) {
 	const now = new Date();

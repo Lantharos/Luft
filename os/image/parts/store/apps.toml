@@ -1,7 +1,4 @@
 [[preinstall]]
-id = "com.lantharos.draft"
-
-[[preinstall]]
 id = "com.lantharos.flatbed"
 replaces = "app-flatbed"
 

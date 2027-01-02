@@ -14,6 +14,7 @@ fn main() {
                 .messages("../system/rover/desktop/locales"),
         )
         .app("disks", App::from_toml("../system/disks/App.toml"))
+        .app("draft", App::from_toml("../system/draft/App.toml"))
         .app("keyboards", App::from_toml("../system/keyboards/App.toml"))
         .app(
             "rover",
@@ -35,7 +36,6 @@ fn main() {
                 .messages("../../packages/web/organization/locales"),
         )
         .app("terminal", App::from_toml("../system/terminal/App.toml"))
-        .app("terrarium", App::from_toml("../system/terrarium/App.toml"))
         .run();
     println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
 }

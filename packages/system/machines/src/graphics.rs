@@ -39,8 +39,3 @@ pub fn render_nodes() -> Vec<RenderNode> {
     });
     nodes
 }
-
-/// Whether machines can get this computer's graphics card.
-pub fn accelerated() -> bool {
-    render_nodes().first().is_some_and(|node| node.hardware)
-}

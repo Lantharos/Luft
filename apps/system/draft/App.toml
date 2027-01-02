@@ -1,0 +1,9 @@
+[app]
+id = "com.lantharos.draft"
+name = "Draft"
+
+[window]
+width = 1080
+height = 720
+min_width = 380
+min_height = 320

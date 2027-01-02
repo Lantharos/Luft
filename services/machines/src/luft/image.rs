@@ -3,6 +3,8 @@
 use anyhow::{Context, Result, bail};
 use luft_machines::types::{NIGHTLY, STABLE};
 
+const LOCAL: &str = "localhost/luft";
+
 pub struct Image {
     pub reference: String,
     pub id: String,
@@ -34,6 +36,26 @@ pub async fn podman(arguments: &[&str]) -> Result<String> {
         );
     }
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+/// The Luft images built on this computer, newest first.
+pub async fn local() -> Vec<String> {
+    let listed = podman(&[
+        "images",
+        "--sort",
+        "created",
+        "--format",
+        "{{.Repository}}:{{.Tag}}",
+        "--filter",
+        &format!("reference={LOCAL}"),
+    ])
+    .await;
+    listed
+        .unwrap_or_default()
+        .lines()
+        .filter(|image| image.starts_with(&format!("{LOCAL}:")))
+        .map(str::to_owned)
+        .collect()
 }
 
 async fn id_of(reference: &str) -> Option<String> {

@@ -3,7 +3,7 @@ title: Writing a Luft app
 description: Set up a Sabine app with luft-app and @luft/ui, open its glass window, talk to its native side, and bring its windows back after a restart.
 ---
 
-A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/store`, such as Easel, and change what you need. Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards, Terrarium, Install Luft and Draft are written with [Adler](/build/adler/) and [Kontur](/build/kontur/) instead.
+A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/store`, such as Easel, and change what you need. Settings, Rover, Schelf, Terminal, Barometer, Disks, Draft, Keyboards, Install Luft and Terrarium are written with [Adler](/build/adler/) and [Kontur](/build/kontur/) instead.
 
 ## The native side
 

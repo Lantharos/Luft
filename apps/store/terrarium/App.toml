@@ -1,0 +1,23 @@
+[app]
+id = "com.lantharos.terrarium"
+name = "Terrarium"
+generic_name = "Virtual Machines"
+version = "0.1.0"
+description = "Run Luft, Windows and other systems in virtual machines"
+icon = "store/icon.svg"
+homepage = "https://luft.computer"
+license = "GPL-3.0-or-later"
+maintainer = "Lantharos <kristof@lanth.me>"
+categories = ["System", "Emulator"]
+keywords = ["virtual machine", "vm", "virtualization", "qemu", "kvm", "windows", "boxes", "virtualbox", "vmware", "snapshot", "emulator", "test"]
+
+[window]
+width = 1120
+height = 640
+
+[sandbox]
+network = false
+talk = ["com.lantharos.Machines1"]
+
+[luft]
+minimum = "1.0-nightly.65"

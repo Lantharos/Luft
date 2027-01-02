@@ -12161,20 +12161,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "terrarium"
-version = "0.1.0"
-dependencies = [
- "luft-dbus-macros",
- "luft-machines",
- "memmap2",
- "rustix",
- "serde",
- "specta",
- "tokio",
- "zbus 6.12.0",
-]
-
-[[package]]
 name = "thermal-apps"
 version = "0.127.0"
 source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"

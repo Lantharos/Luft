@@ -1,9 +1,9 @@
 pub mod barometer;
 pub mod disks;
+pub mod draft;
 pub mod keyboards;
 pub mod rover;
 pub mod schelf;
 pub mod settings;
 pub mod setup;
 pub mod terminal;
-pub mod terrarium;

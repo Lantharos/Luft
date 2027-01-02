@@ -1,0 +1,12 @@
+{
+	"name": "terrarium",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@lantharos/adler": "workspace:*",
+		"@lantharos/kontur": "workspace:*"
+	}
+}

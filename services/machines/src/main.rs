@@ -1,5 +1,6 @@
 mod bus;
 mod config;
+mod documents;
 mod error;
 mod files;
 mod guest;

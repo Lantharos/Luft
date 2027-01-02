@@ -1,8 +1,0 @@
-part = "native"
-
-[files]
-"/usr/share/applications/" = ["data/com.lantharos.terrarium.desktop"]
-"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.terrarium.svg"]
-
-[links]
-"/usr/bin/terrarium" = "../lib/luft/apps/com.lantharos.terrarium/terrarium"

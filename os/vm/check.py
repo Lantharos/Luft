@@ -173,8 +173,8 @@ class Check:
                                "| grep 'kestrel: rendering on ' | tail -1")
         if renderer:
             self.log(renderer)
-        draft = f"grep -q com.lantharos.draft ~{USER}/.local/state/luft/preinstalled"
-        self.wait("the preinstalled apps are in", lambda: self.succeeds(draft), 120)
+        added = f"grep -q com.lantharos.easel ~{USER}/.local/state/luft/preinstalled"
+        self.wait("the preinstalled apps are in", lambda: self.succeeds(added), 120)
         if self.output(f"ls -A {INCIDENTS} 2>/dev/null | wc -l") != "0":
             raise MachineError("the graphics watchdog recorded an incident")
         self.wake()

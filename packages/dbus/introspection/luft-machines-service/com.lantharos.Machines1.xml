@@ -1,5 +1,8 @@
 <node>
   <interface name="com.lantharos.Machines1">
+    <method name="Host">
+      <arg type="s" direction="out"/>
+    </method>
     <method name="Machines">
       <arg type="s" direction="out"/>
     </method>
@@ -168,5 +171,8 @@
     <signal name="ThumbnailChanged">
       <arg name="id" type="s"/>
     </signal>
+    <property name="Version" type="u" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="const"/>
+    </property>
   </interface>
 </node>

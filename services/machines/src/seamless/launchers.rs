@@ -13,7 +13,7 @@ use luft_machines::types::App;
 use crate::config::write_atomically;
 
 const ICON_SIZE: &str = "64x64";
-const FALLBACK_ICON: &str = "com.lantharos.Terrarium";
+const FALLBACK_ICON: &str = "computer";
 const HELPER: &str = "/usr/libexec/luft-seamless";
 const MAX_ICON_BYTES: usize = 256 * 1024;
 const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";

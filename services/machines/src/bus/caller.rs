@@ -1,7 +1,7 @@
-//! Who may do what: Terrarium and the helper that shows
-//! Windows apps as windows of the desktop do anything; anyone else is
-//! treated as an agent, which drives its own machines freely and needs the
-//! person at the screen to approve what it does to theirs.
+//! Who may do what: Terrarium, which its sandbox names, and the helper that
+//! shows Windows apps as windows of the desktop do anything. Anyone else who
+//! isn't in a sandbox is treated as an agent, which drives its own machines
+//! freely and needs the person at the screen to approve what it does to theirs.
 
 use luft_identity::caller::{self, Caller as Sandboxing};
 use luft_machines::types::{Action, Origin};
@@ -12,7 +12,7 @@ use crate::error::Error;
 use crate::hub::Hub;
 
 const GUARD: &str = "/usr/libexec/roof/guard";
-const TERRARIUM: &str = "/usr/lib/luft/apps/com.lantharos.terrarium/terrarium";
+const TERRARIUM: &str = "com.lantharos.terrarium";
 const SEAMLESS: &str = "/usr/libexec/luft-seamless";
 
 pub enum Caller {
@@ -21,12 +21,16 @@ pub enum Caller {
 }
 
 pub async fn of(connection: &Connection, header: &Header<'_>) -> Result<Caller, Error> {
-    if caller::of_sender(connection, header).await != Sandboxing::You {
-        return Err(Error::NotAuthorized(
-            "Apps in a sandbox can't reach virtual machines.".to_owned(),
-        ));
+    match caller::of_sender(connection, header).await {
+        Sandboxing::You => {}
+        Sandboxing::App(id) if id == TERRARIUM => return Ok(Caller::Trusted),
+        Sandboxing::App(_) | Sandboxing::Unknown => {
+            return Err(Error::NotAuthorized(
+                "Apps in a sandbox can't reach virtual machines.".to_owned(),
+            ));
+        }
     }
-    if caller::luft_program(connection, header, &[TERRARIUM, SEAMLESS])
+    if caller::luft_program(connection, header, &[SEAMLESS])
         .await
         .is_some()
     {

@@ -8,5 +8,5 @@
 	"devDependencies": {
 		"typescript": "latest"
 	},
-	"workspaces": ["draft", "../../../adler", "../../../kontur"]
+	"workspaces": ["terrarium", "../../../adler", "../../../kontur"]
 }

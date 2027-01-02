@@ -7,7 +7,7 @@ use serde::de::DeserializeOwned;
 use zbus::proxy::{Builder, CacheProperties};
 use zbus::{DynamicType, Fd, OwnedFd as BusFd, Proxy, Type};
 
-use crate::types::{Action, App, Button, Change, Command, Machine, NewMachine};
+use crate::types::{Action, App, Button, Change, Command, Host, Machine, NewMachine};
 
 pub const NAME: &str = "com.lantharos.Machines1";
 pub const PATH: &str = "/com/lantharos/Machines1";
@@ -88,6 +88,19 @@ where
 
 fn json(value: &impl Serialize) -> String {
     serde_json::to_string(value).expect("requests always serialize")
+}
+
+/// What the service speaks, to compare with [`crate::types::VERSION`].
+pub async fn version() -> Answer<u32> {
+    proxy()
+        .await?
+        .get_property("Version")
+        .await
+        .map_err(|error| Refused::by(&error))
+}
+
+pub async fn host() -> Answer<Host> {
+    call_json("Host", &()).await
 }
 
 pub async fn machines() -> Answer<Vec<Machine>> {

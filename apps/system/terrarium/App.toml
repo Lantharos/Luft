@@ -1,7 +1,0 @@
-[app]
-id = "com.lantharos.terrarium"
-name = "Terrarium"
-
-[window]
-width = 1120
-height = 640

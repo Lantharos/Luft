@@ -87,7 +87,7 @@ files = ["apps/system/barometer/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Terrarium"
-files = ["apps/system/terrarium/**/locales/{lang}/*.ftl"]
+files = ["apps/store/terrarium/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Keyboards"
@@ -107,7 +107,7 @@ files = ["apps/store/convertible/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Draft"
-files = ["apps/store/draft/**/locales/{lang}/*.ftl"]
+files = ["apps/system/draft/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Flatbed"

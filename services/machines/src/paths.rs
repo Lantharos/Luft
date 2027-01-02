@@ -44,6 +44,13 @@ impl Paths {
             .to_path_buf()
     }
 
+    /// `$XDG_RUNTIME_DIR`.
+    pub fn runtime_home(&self) -> &Path {
+        self.runtime
+            .parent()
+            .expect("machines run in a folder of the runtime folder")
+    }
+
     pub fn cache(&self) -> &Path {
         &self.cache
     }

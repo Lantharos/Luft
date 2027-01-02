@@ -1,13 +1,31 @@
 //! Making, changing, starting and stopping machines and their snapshots.
 
-use luft_machines::types::{Action, Change, NewMachine, Origin};
+use luft_machines::types::{Action, Change, Host, NewMachine, Origin};
 use zbus::Connection;
 use zbus::message::Header;
 
 use super::caller;
 use super::machines::{Machines, json, parse};
+use crate::documents;
 use crate::error::{Error, invalid};
 use crate::hub::{changing, creating, lifecycle, saving};
+use crate::luft::image;
+
+pub(super) async fn host(
+    service: &Machines,
+    connection: &Connection,
+    header: &Header<'_>,
+) -> Result<String, Error> {
+    let _held = service.idle.hold();
+    caller::of(connection, header).await?;
+    let host = &service.hub.host;
+    Ok(json(&Host {
+        memory_mb: host.memory_mb,
+        processors: host.processors,
+        images: image::local().await,
+        graphics: host.venus,
+    }))
+}
 
 pub(super) async fn machines(
     service: &Machines,
@@ -36,6 +54,18 @@ pub(super) async fn machine(
     Ok(json(&service.hub.view(&id)?))
 }
 
+async fn disc(service: &Machines, disc: Option<String>) -> Result<Option<String>, Error> {
+    let Some(disc) = disc else { return Ok(None) };
+    let runtime = service.hub.paths.runtime_home();
+    let real = documents::real(&service.hub.bus, runtime, disc)
+        .await
+        .map_err(|error| {
+            eprintln!("{error:#}");
+            invalid("That disc image isn't there.")
+        })?;
+    Ok(Some(real))
+}
+
 pub(super) async fn create(
     service: &Machines,
     connection: &Connection,
@@ -45,6 +75,7 @@ pub(super) async fn create(
     let _held = service.idle.hold();
     let caller = caller::of(connection, header).await?;
     let mut new: NewMachine = parse(&machine)?;
+    new.disc = disc(service, new.disc).await?;
     let origin = caller.origin(new.agent.take());
     Ok(creating::create(&service.hub, new, origin).await?)
 }
@@ -60,7 +91,9 @@ pub(super) async fn change(
     service
         .allowed(connection, header, &id, Action::Change, "")
         .await?;
-    Ok(changing::change(&service.hub, &id, parse::<Change>(&change)?).await?)
+    let mut change: Change = parse(&change)?;
+    change.disc = disc(service, change.disc).await?;
+    Ok(changing::change(&service.hub, &id, change).await?)
 }
 
 pub(super) async fn start(

@@ -1,0 +1,11 @@
+name = "Terrarium"
+summary = "Run Luft, Windows and other systems in virtual machines"
+description = "Run Luft, Windows 11 or anything that starts from a disc image in a window. Machines sleep and wake in seconds, and snapshots bring them back to how they were. Windows apps can open right on your desktop."
+keywords = ["virtual machine", "vm", "virtualization", "qemu", "kvm", "windows", "boxes", "virtualbox", "vmware", "snapshot", "emulator", "test"]
+icon = "icon.svg"
+screenshots = ["light.webp", { file = "dark.webp", scheme = "dark" }]
+categories = ["System", "Utility"]
+homepage = "https://luft.computer"
+support = "https://github.com/Lantharos/Luft/issues"
+brand_color = "#36c271"
+listed = true

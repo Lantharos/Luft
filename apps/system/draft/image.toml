@@ -1,0 +1,8 @@
+part = "native"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.draft.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.draft.svg"]
+
+[links]
+"/usr/bin/draft" = "../lib/luft/apps/com.lantharos.draft/draft"

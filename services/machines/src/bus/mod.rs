@@ -10,6 +10,7 @@ mod screen;
 pub use machines::Machines;
 
 use luft_dbus_macros::introspect;
+use luft_machines::types::VERSION;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedFd as BusFd, interface};
@@ -23,6 +24,21 @@ pub const PATH: &str = "/com/lantharos/Machines1";
 #[introspect]
 #[interface(name = "com.lantharos.Machines1")]
 impl Machines {
+    /// What the service and an app that comes on its own have to agree on.
+    #[zbus(property(emits_changed_signal = "const"))]
+    fn version(&self) -> u32 {
+        VERSION
+    }
+
+    /// What this computer can give a machine.
+    async fn host(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<String, Error> {
+        managing::host(self, connection, &header).await
+    }
+
     async fn machines(
         &self,
         #[zbus(connection)] connection: &Connection,

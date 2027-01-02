@@ -1,0 +1,8 @@
+<node>
+  <interface name="org.freedesktop.portal.Documents">
+    <method name="GetHostPaths">
+      <arg type="as" direction="in"/>
+      <arg type="a{say}" direction="out"/>
+    </method>
+  </interface>
+</node>

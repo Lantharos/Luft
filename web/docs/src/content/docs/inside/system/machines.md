@@ -28,13 +28,18 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | `WatchWindows(id, target)` | A Windows machine's windows as they open, move, change, close and come to the front, one JSON event per line |
 | `SetActivity(id, text)` | What an agent is doing in its machine, shown beside it |
 | `TakeOver(id)` | Makes an agent's machine yours |
+| `Host()` | What this computer can give a machine: memory, processors, 3D graphics and the Luft images built on it |
 | `Grant(caller, id, action, detail)` | Lets a program do one thing to one of your machines, once; only the desktop calls it |
 
 It emits `Changed(id, machine)`, `Removed(id)` and `ThumbnailChanged(id)`.
 
+Terrarium comes from schelf.store and the service with Luft, so they can be different versions. The `Version` property counts up with every change to the interface or the shapes that an older Terrarium or service can't follow, and it's `VERSION` in `packages/system/machines`. Terrarium compares it with its own before anything else and, when they differ, says whether Luft or Terrarium is the one to update. Raise `[luft] minimum` in Terrarium's `App.toml` with it, so Schelf doesn't offer that release to an older Luft.
+
 ## Machines
 
 Each machine is a folder in `~/.local/share/luft-machines/machines` with its settings in `machine.toml`, its drive as a qcow2 overlay, its firmware variables and its snapshots. Copies, forks and snapshots clone files with reflinks, so they take no time or room until they change, which needs a Btrfs or XFS home.
+
+A disc or image you choose in Terrarium reaches it through the document portal, as a path only its sandbox has. `Create` and `Change` ask the portal where the file really is and keep that, so QEMU reads it directly and it's still there after Terrarium closes.
 
 QEMU runs with KVM, the host's processor, virtio devices, memory from a memfd, drives through io_uring on an iothread and sound through PipeWire. Its screen goes over QEMU's D-Bus display in memory QEMU shares, so only what changed is uploaded to the graphics card. An accelerated machine draws on the graphics card itself, and its buffers are shared, never copied. It gets hardware Vulkan devices through Venus. QEMU leaves out Mesa’s software Vulkan device, Lavapipe. QEMU can’t save a running Venus device, so accelerated machines only start and stop. Luft asks the kernel to back that memory with huge pages where QEMU asks for them, which saves the processor most of its address lookups.
 
@@ -131,4 +136,14 @@ Each window is a toplevel whose content is a subsurface, with a few transparent 
 
 ## Agents
 
-Anything that isn't Terrarium or the desktop counts as an agent, and apps in a sandbox can't reach the service at all. A machine an agent makes is that agent's: it may drive, change and delete it without asking. Stopping, deleting, changing, restoring or copying one of your machines, running a command, reading or writing a file or opening an app in it, and seeing its screen each need you to approve them. luft asks the desktop, which shows what the agent asked for and, once you approve, calls `Grant` for exactly that one call from that program, valid for two minutes. For a command, that covers its arguments, the account it runs as, its folder, its environment and whether it gets any input, which the prompt mentions but can’t show.
+Terrarium and the helper that shows Windows' windows on the desktop do anything to any machine. Every other program outside a sandbox counts as an agent, `luft machines` in a terminal and a Terrarium you run from its source included, and no other app in a sandbox gets an answer. A machine an agent makes is that agent's: it may drive, change and delete it without asking. Stopping, deleting, changing, restoring or copying one of your machines, running a command, reading or writing a file or opening an app in it, and seeing its screen each need you to approve them. luft asks the desktop, which shows what the agent asked for and, once you approve, calls `Grant` for exactly that one call from that program, valid for two minutes. For a command, that covers its arguments, the account it runs as, its folder, its environment and whether it gets any input, which the prompt mentions but can’t show.
+
+### What this keeps out
+
+The service knows Terrarium by its [sandbox](/inside/security/identity/#three-kinds-of-caller): `com.lantharos.terrarium` is the app ID in the `.flatpak-info` its AppImage sandbox gave it, and only an app that declared `com.lantharos.Machines1` gets through the sandbox's bus proxy. A Terrarium you gave full access runs outside a sandbox, so it's one more program of yours and needs approval like an agent.
+
+- It keeps other sandboxed apps away from your machines. They can't name themselves Terrarium or reach the service.
+- It makes an agent that works through the service ask before it touches your machines.
+- It doesn't stop a program running as you that means harm. Your machines' drives in `~/.local/share/luft-machines` and QEMU's sockets in `$XDG_RUNTIME_DIR/luft-machines` are your files, so such a program can use them without the service, and it can start a sandbox that says it's Terrarium.
+
+Keep a program you don't trust in a sandbox or in a machine of its own.

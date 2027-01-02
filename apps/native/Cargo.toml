@@ -12,9 +12,11 @@ adler = { path = "../../../adler/crates/adler" }
 async-channel = "2"
 barometer_lib = { package = "barometer", path = "../system/barometer/desktop" }
 cairo-rs = { version = "0.22.11", features = ["pdf"] }
+chardetng = "1.0.0"
 color = "0.3.3"
 dirs = "7.0.0"
 disks_lib = { package = "disks", path = "../system/disks/desktop" }
+encoding_rs = "0.8.44"
 futures-util = "0.3.34"
 gdk-pixbuf = "0.22.11"
 gio = { version = "0.22.11", features = ["v2_64"] }
@@ -25,6 +27,7 @@ gstreamer-video = "0.25.4"
 ignore = "0.4.35"
 image = { version = "0.25.10", default-features = false }
 hayro = "0.10.0"
+imagesize = "0.15.0"
 keyboards_lib = { package = "keyboards", path = "../system/keyboards/desktop" }
 kontur = { path = "../../../kontur/crates/kontur" }
 libc = "0.2"
@@ -36,7 +39,6 @@ luft-app = { path = "../../packages/app", features = ["apps", "launch", "setting
 luft-calendar = { path = "../../packages/system/calendar" }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
-luft-machines = { path = "../../packages/system/machines" }
 luft-network = { path = "../../packages/system/network" }
 luft-policy = { path = "../../packages/policy" }
 luft-security-keys = { path = "../../packages/system/security-keys" }
@@ -61,8 +63,8 @@ setup_lib = { package = "setup", path = "../system/setup/desktop" }
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
-terrarium_lib = { package = "terrarium", path = "../system/terrarium/desktop" }
 tokio = { version = "1.55.0", features = ["sync", "time", "rt", "macros"] }
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
 url = "2.5.9"
 uzers = "0.12.2"
 walkdir = "3.1.1"
@@ -70,7 +72,7 @@ zeroize = "1.9.2"
 zbus = { version = "6.12", default-features = false, features = ["proxy", "tokio", "service"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }
 zstd = "0.14.6"
-syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "regex-fancy"] }
+syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "parsing", "regex-fancy"] }
 
 [build-dependencies]
 adler-build = { path = "../../../adler/crates/adler-build" }
@@ -93,6 +95,15 @@ opt-level = 3
 
 [profile.dev.package.image]
 opt-level = 3
+
+[profile.dev.package.syntect]
+opt-level = 2
+
+[profile.dev.package.fancy-regex]
+opt-level = 2
+
+[profile.dev.package.regex-automata]
+opt-level = 2
 
 [patch."https://github.com/Lantharos/Adler"]
 adler = { path = "../../../adler/crates/adler" }

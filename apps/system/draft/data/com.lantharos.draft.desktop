@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Draft
+GenericName=Text Editor
+Comment=Write text and code
+Exec=draft %U
+Icon=com.lantharos.draft
+MimeType=text/plain;text/markdown;text/x-log;text/csv;text/css;text/x-scss;text/javascript;text/vnd.trolltech.linguist;application/json;application/xml;application/toml;application/yaml;application/sql;application/x-desktop;text/rust;text/x-python;text/x-go;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-java;text/x-kotlin;text/x-lua;text/x-shellscript;application/x-fishscript;application/x-ruby;application/x-php;application/vnd.dart;text/x-makefile;text/x-dockerfile;text/x-cmake;text/x-patch;text/x-nix;text/x-elixir;text/x-haskell;
+Keywords=text editor;notepad;editor;code editor;code;notes;plain text;write;markdown;ide;programming;gedit;textedit;kate;wordpad;
+Categories=Utility;TextEditor;Development;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.draft

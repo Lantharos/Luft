@@ -7,7 +7,7 @@ import { WEB_SEARCH } from "../taskbar/start";
 import { sample } from "./sample";
 
 const HEIGHT = 200;
-const fillers = ["rover", "terminal", "schelf", "settings", "keys", "disks", "terrarium", "barometer"].map(
+const fillers = ["rover", "terminal", "schelf", "settings", "keys", "disks", "draft", "barometer"].map(
   (id) => "com.lantharos." + id + ".desktop",
 );
 

@@ -1,0 +1,22 @@
+[package]
+name = "terrarium"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+adler.workspace = true
+futures-util = "0.3.34"
+kontur.workspace = true
+luft-app.workspace = true
+luft-dbus-macros = { path = "../../../packages/dbus/macros" }
+luft-i18n.workspace = true
+luft-machines = { path = "../../../packages/system/machines" }
+memmap2 = "0.9.12"
+rustix = { version = "1.1.7", features = ["fs", "process"] }
+tokio = { workspace = true, features = ["process", "rt", "macros"] }
+zbus = { version = "6.12", default-features = false, features = ["p2p", "proxy", "service", "tokio"] }
+
+[build-dependencies]
+adler-build.workspace = true

@@ -1,8 +1,25 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+/// Goes up whenever the service and what calls it stop understanding each
+/// other's older side.
+pub const VERSION: u32 = 1;
+
 pub const NIGHTLY: &str = "ghcr.io/lantharos/luft:1-nightly";
 pub const STABLE: &str = "ghcr.io/lantharos/luft:1";
+
+/// What this computer can give a machine.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Host {
+    /// The memory a machine sees unless it's limited, the most a limit can be.
+    pub memory_mb: u32,
+    pub processors: u32,
+    /// Luft images built on this computer, newest first.
+    pub images: Vec<String>,
+    /// Whether machines can get this computer's graphics card.
+    pub graphics: bool,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]

@@ -9,9 +9,9 @@ if [[ "$workspace" == native ]]; then
   packages/ghostty/build.sh
   bun install --frozen-lockfile
   (cd packages/symbols && bun run check)
-  apps=(barometer disks keyboards rover schelf settings setup terminal terrarium)
+  apps=(barometer disks draft keyboards rover schelf settings setup terminal)
 else
-  apps=(draft)
+  apps=(terrarium)
 fi
 
 cd "apps/$workspace"

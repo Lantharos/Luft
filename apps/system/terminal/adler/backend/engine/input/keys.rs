@@ -2,14 +2,13 @@ use libghostty_vt::error::Result;
 use libghostty_vt::key::{Action, Encoder, Event, Key, Mods};
 use serde::Deserialize;
 
-use super::Terminal;
+use super::super::Terminal;
 
-#[derive(Clone, Copy, Debug, Default, Deserialize)]
+#[derive(Clone, Copy, Default, Deserialize, adler::Type)]
 pub struct Held {
     pub shift: bool,
     pub ctrl: bool,
     pub alt: bool,
-    #[serde(default)]
     pub logo: bool,
 }
 
@@ -27,7 +26,7 @@ impl Held {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize, adler::Type)]
 pub struct Stroke {
     pub code: u32,
     pub text: Option<String>,

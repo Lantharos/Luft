@@ -6,78 +6,70 @@ import {
   onCloseRequest,
   onKey,
   pasteText,
+  render,
+  scheme,
   setScheme,
-  untrack,
 } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import {
   dialogOpen,
   duration,
   IconButton,
   panelInset,
-  showMessage,
   t,
   textFocused,
   WindowControls,
   WindowDragRegion,
   WindowFrame,
 } from "@lantharos/kontur";
+import {
+	giveClipboard,
+	onClipboardAsked,
+	onCommandFinished,
+	onCopied,
+	onNotified,
+	sendNotice,
+	settings,
+	shades,
+} from "./commands.ts";
 import { followModifiers } from "./pane/input.ts";
 import { Panes } from "./pane/panes.tsx";
 import { openPreferences } from "./preferences/index.tsx";
-import { settings, shades } from "./preferences/settings.ts";
 import { TabList, Tabs } from "./tabs.tsx";
 import { closeWindow } from "./workspace/actions.tsx";
 import { shortcut } from "./workspace/shortcuts.ts";
-import { begin, current, find, ready } from "./workspace/workspace.ts";
+import { begin, current, find } from "./workspace/workspace.ts";
 
 /** The narrowest window with room for tabs on the side. */
 const ROOMY = 640;
 
-interface Finished {
-  id: number;
-  text: string;
-  took: number;
-  failed: boolean;
-}
-
-/** Runs once for every thing that happens on a topic. */
-function onTold<T>(topic: string, run: (told: T) => void) {
-  const told = feed<T>(topic);
+/** Draws in the colors of the terminals, which can be set apart from the rest of the desktop. */
+function followShades() {
   createEffect(() => {
-    const now = told();
-    if (now !== undefined) untrack(() => run(now));
+    const own = shades().dark ? "dark" : "light";
+    if (scheme() !== own) setScheme(own);
   });
 }
 
-function follow() {
-  const desktop = feed<{ scheme: string }>("adler.look");
-  createEffect(() => {
-    desktop();
-    setScheme(shades().dark ? "dark" : "light");
+function followTerminals() {
+  const show = () => t("terminal-notice-show");
+  onCopied(copyText);
+  onClipboardAsked((id) => pasteText((text) => void giveClipboard(id, text)));
+  onNotified(({ id, title, body }) => {
+    void sendNotice({ id, app: t("terminal-desktop-app-name"), title, body, show: show() });
   });
-  onTold<{ text: string }>("terminal.copied", ({ text }) => copyText(text));
-  onTold<{ id: number }>("terminal.clipboard-asked", ({ id }) =>
-    pasteText((text) => post("terminal.clipboard", { id, text })),
-  );
-  onTold<{ reason: string }>("terminal.link-refused", ({ reason }) => showMessage(reason, ""));
-  onTold<Finished>("terminal.finished", ({ id, text, took, failed }) =>
-    post("terminal.notify", {
-      id,
-      title: text.split("\n", 1)[0] || t("terminal-desktop-app-name"),
-      body: t(failed ? "terminal-failed" : "terminal-finished", { duration: duration(took) }),
-    }),
-  );
-  followModifiers();
-  onCloseRequest(closeWindow);
-  onKey((key) => !dialogOpen() && !textFocused() && shortcut(key));
+  onCommandFinished(({ id, text, took, failed }) => {
+    const app = t("terminal-desktop-app-name");
+    const body = t(failed ? "terminal-failed" : "terminal-finished", { duration: duration(took) });
+    void sendNotice({ id, app, title: text.split("\n", 1)[0] || app, body, show: show() });
+  });
 }
 
 function Window() {
   const [width, resize] = createSignal(ROOMY);
   const aside = createMemo(() => settings().tabs === "side" && width() >= ROOMY);
-  follow();
-  begin();
+  followModifiers();
+  onCloseRequest(closeWindow);
+  onKey((key) => !dialogOpen() && !textFocused() && shortcut(key));
   return (
     <view class="size-full" onLayout={(width) => resize(width)}>
       {() => aside() && <TabList />}
@@ -106,6 +98,11 @@ function Window() {
   );
 }
 
-export function Main() {
-  return <WindowFrame>{() => ready() && <Window />}</WindowFrame>;
-}
+followShades();
+followTerminals();
+begin();
+render(() => (
+  <WindowFrame>
+    <Window />
+  </WindowFrame>
+));

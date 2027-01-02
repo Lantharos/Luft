@@ -3,6 +3,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use adler::Topic;
+use color::{Oklch, OpaqueColor};
 use gio::{BusType, DBusProxy, DBusProxyFlags, prelude::*};
 use libghostty_vt::terminal::CursorStyle as Shape;
 use serde::Serialize;
@@ -10,7 +12,12 @@ use serde::Serialize;
 use super::engine::Look;
 use super::engine::colors::{Colors, Rgb};
 use super::settings::{CursorStyle, SchemePreference, Settings};
-use crate::palette::surface;
+
+/// What the window is drawn in around the text.
+pub static SHADES: Topic<Shades> = Topic::new("shades").from_setup();
+
+/// The picture on the desktop.
+pub static WALLPAPER: Topic<Wallpaper> = Topic::new("wallpaper").from_setup();
 
 const APPEARANCE: &str = "com.lantharos.Roof.Appearance";
 const APPEARANCE_PATH: &str = "/com/lantharos/Roof/Appearance";
@@ -66,6 +73,7 @@ impl Desktop {
         Colors::new(dark, &colors)
     }
 
+    /// What Roof made of the wallpaper.
     fn following(&self, property: &str) -> HashMap<String, String> {
         self.wallpaper
             .as_ref()
@@ -90,8 +98,19 @@ impl Desktop {
     }
 }
 
+/// The colour behind an app's content.
+fn surface(colors: &HashMap<String, String>, dark: bool) -> Option<&String> {
+    let surface = colors.get("surface")?;
+    let black = surface.parse::<OpaqueColor<Oklch>>().ok()?.components[0] == 0.0;
+    if dark && !black {
+        colors.get("surfaceContainer")
+    } else {
+        Some(surface)
+    }
+}
+
 /// The picture on the desktop, for each style, to show how much of it terminals let through.
-#[derive(Serialize)]
+#[derive(Serialize, adler::Type)]
 pub struct Wallpaper {
     light: Option<String>,
     dark: Option<String>,
@@ -112,7 +131,7 @@ impl Wallpaper {
 }
 
 /// The colours around the text, for the window to draw in.
-#[derive(Serialize)]
+#[derive(Serialize, adler::Type)]
 pub struct Shades {
     dark: bool,
     background: String,

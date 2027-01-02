@@ -1,6 +1,16 @@
-import { batch, createEffect, createMemo, createSignal, quit, untrack, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { ended, request, status, type Launch } from "../sessions.ts";
+import {
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  keep,
+  quit,
+  restored,
+  untrack,
+  type Accessor,
+} from "@lantharos/adler";
+import { closeTerminal, firstOpening, onNoticeClicked, onOpened, type Opening } from "../commands.ts";
+import { ended, status } from "../sessions.ts";
 import { beside, moved, panesOf, place, split, without, type Box, type Layout } from "./layout.ts";
 
 export interface Tab {
@@ -15,25 +25,18 @@ export interface Tab {
 /** What a tab comes back with: a folder for every pane. */
 type Kept = { directory: string | null } | { split: "row" | "column"; at: number; first: Kept; second: Kept };
 
-const known = feed<{ home: string; shells: string[]; defaultShell: string }>("terminal.system");
-export const system = () => known()!;
-
-const launches = feed<(Launch & { count: number })[]>("terminal.launches");
-/** Whether everything that is needed to show terminals is here. */
-export const ready = createMemo(() => launches() !== undefined);
-
 const [tabs, setTabs] = createSignal<readonly Tab[]>([]);
 const [current, setCurrent] = createSignal<Tab | undefined>(undefined);
 const [finding, find] = createSignal<number | null>(null);
 const [room, setRoom] = createSignal<Box>({ x: 0, y: 0, width: 0, height: 0 });
 export { current, find, finding, setRoom, tabs };
 
-const starts = new Map<number, Launch>();
+const starts = new Map<number, Opening>();
 let last = 0;
 
-function pane(launch: Launch) {
+function pane(opening: Opening) {
   const id = ++last;
-  starts.set(id, launch);
+  starts.set(id, opening);
   return id;
 }
 
@@ -52,13 +55,13 @@ function createTab(layout: Layout): Tab {
   return { key: ++last, layout: shown, arrange, pane: focused, focus };
 }
 
-const here = (): Launch => {
+const here = (): Opening => {
   const tab = current();
   return { directory: tab ? directory(tab.pane()) : null, command: null };
 };
 
-export function openTab(launch = here()) {
-  const tab = createTab({ id: pane(launch) });
+export function openTab(opening = here()) {
+  const tab = createTab({ id: pane(opening) });
   batch(() => {
     setTabs((all) => all.toSpliced(all.indexOf(current()!) + 1 || all.length, 0, tab));
     setCurrent(tab);
@@ -118,10 +121,11 @@ export function show(id: number) {
   });
 }
 
-function closeNow(ids: number[]) {
+/** Closes terminals, whatever runs in them, and the window with the last one. */
+export function close(ids: number[]) {
   batch(() => {
     for (const id of ids) {
-      post("terminal.close", id);
+      void closeTerminal(id);
       starts.delete(id);
       if (finding() === id) find(null);
       const tab = tabs().find((tab) => panesOf(tab.layout()).includes(id));
@@ -141,20 +145,6 @@ function closeNow(ids: number[]) {
   if (!tabs().length) quit();
 }
 
-const busy = feed<{ count: number; programs: string[] }>("terminal.busy");
-let asked = 0;
-let answer: ((programs: string[]) => void) | undefined;
-createEffect(() => {
-  const reply = busy();
-  if (reply?.count === asked) untrack(() => answer?.(reply.programs));
-});
-
-/** Closes terminals, after asking when programs still run in them. */
-export function close(ids: number[], ask: (programs: string[], close: () => void) => void) {
-  answer = (programs) => (programs.length ? ask(programs, () => closeNow(ids)) : closeNow(ids));
-  post("terminal.closing", { count: ++asked, ids });
-}
-
 export const everyPane = () => tabs().flatMap((tab) => panesOf(tab.layout()));
 
 function kept(layout: Layout): Kept {
@@ -167,42 +157,19 @@ function again(kept: Kept): Layout {
   return { key: ++last, split: kept.split, at: kept.at, first: again(kept.first), second: again(kept.second) };
 }
 
-/** Opens what was open before or what was asked for, now and whenever something else asks for more. */
+/** Opens what was open before or what was asked for, and whatever else is asked for from then on. */
 export function begin() {
-  const restored = feed<{ tabs: Kept[]; active: number }>("window.restored")();
-  let opened = 0;
-  if (restored?.tabs.length) {
-    const all = restored.tabs.map((tab) => createTab(again(tab)));
+  const before = restored<{ tabs: Kept[]; active: number }>();
+  if (before?.tabs.length) {
+    const all = before.tabs.map((tab) => createTab(again(tab)));
     setTabs(all);
-    setCurrent(all[restored.active] ?? all[0]);
-    opened = 1;
-  }
-  createEffect(() => {
-    const asked = launches()!.filter(({ count }) => count > opened);
-    untrack(() => {
-      for (const { count, ...launch } of asked) {
-        opened = count;
-        openTab(launch);
-      }
-    });
-  });
+    setCurrent(all[before.active] ?? all[0]);
+  } else openTab(firstOpening());
+  onOpened(openTab);
+  onNoticeClicked(show);
   createEffect(() => {
     const over = ended();
-    if (over.length) untrack(() => closeNow(over));
+    if (over.length) untrack(() => close(over));
   });
-  createEffect(() => {
-    const all = tabs();
-    if (all.length)
-      post("window.keep", { tabs: all.map((tab) => kept(tab.layout())), active: all.indexOf(current()!) });
-  });
-  const shown = feed<{ id: number }>("terminal.show");
-  createEffect(() => {
-    const id = shown()?.id;
-    if (id !== undefined) untrack(() => show(id));
-  });
-}
-
-/** Sends something to the terminal that is typed in. */
-export function tell(kind: string, rest?: object) {
-  request(current()!.pane(), kind, rest);
+  keep(() => ({ tabs: tabs().map((tab) => kept(tab.layout())), active: tabs().indexOf(current()!) }));
 }

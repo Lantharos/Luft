@@ -1,6 +1,6 @@
-import { t } from "@lantharos/kontur";
+import { t, type PlainMessageId } from "@lantharos/kontur";
 
-const RISKS: [RegExp, string][] = [
+const RISKS: [RegExp, PlainMessageId][] = [
   [/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/, "terminal-paste-control"],
   [/\b(sudo|doas|pkexec|su)\s/, "terminal-paste-administrator"],
   [/\brm\s+-[a-zA-Z]*[rf]|\bmkfs\b|\bdd\s+[^|]*\bof=|>\s*\/dev\/(sd|nvme|hd|vd)/, "terminal-paste-destructive"],

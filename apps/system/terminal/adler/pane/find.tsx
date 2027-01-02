@@ -1,6 +1,7 @@
 import { createEffect, createSignal, onCleanup, onKey, untrack } from "@lantharos/adler";
 import { colors, focus, focused, IconButton, t, TextField } from "@lantharos/kontur";
-import { request, status } from "../sessions.ts";
+import { findNext, findText, stopFinding } from "../commands.ts";
+import { status } from "../sessions.ts";
 import { find } from "../workspace/workspace.ts";
 
 export function Find({ id }: { id: number }) {
@@ -9,9 +10,9 @@ export function Find({ id }: { id: number }) {
   const [matchCase, setMatchCase] = createSignal(false);
   const [regex, setRegex] = createSignal(false);
   const found = status(id, "found");
-  createEffect(() => request(id, "find", { query: query(), matchCase: matchCase(), regex: regex() }));
-  onCleanup(() => request(id, "stopFinding"));
-  const step = (back: boolean) => request(id, "findNext", { back });
+  createEffect(() => void findText(id, query(), matchCase(), regex()));
+  onCleanup(() => void stopFinding(id));
+  const step = (back: boolean) => void findNext(id, back);
   onKey((key) => {
     if (focused() !== field) return;
     if (key.key === "Return" || key.key === "KP_Enter") step(!key.shift);

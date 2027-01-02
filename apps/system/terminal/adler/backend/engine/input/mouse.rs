@@ -9,12 +9,12 @@ use libghostty_vt::selection::gesture::{
 use libghostty_vt::terminal::ScrollViewport;
 use serde::Deserialize;
 
+use super::super::{Size, Terminal};
 use super::keys::Held;
-use super::{Size, Terminal};
 
 const REPEATED_CLICK: Duration = Duration::from_millis(500);
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Copy, Deserialize, PartialEq, adler::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum PointerAction {
     Move,
@@ -23,7 +23,7 @@ pub enum PointerAction {
     Cancel,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Copy, Deserialize, PartialEq, adler::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum PointerButton {
     Left,
@@ -31,7 +31,7 @@ pub enum PointerButton {
     Right,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Deserialize, adler::Type)]
 pub struct Pointer {
     pub action: PointerAction,
     pub button: Option<PointerButton>,

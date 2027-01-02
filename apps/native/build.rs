@@ -1,7 +1,7 @@
 use adler_build::{App, Build};
 
 /// The apps whose Rust side still talks to its interface through `bridge.rs`.
-const BRIDGED: [(&str, &str); 2] = [("schelf", "Schelf"), ("terminal", "Terminal")];
+const BRIDGED: [(&str, &str); 1] = [("schelf", "Schelf")];
 
 fn main() {
     let mut build = Build::new()
@@ -33,6 +33,7 @@ fn main() {
             App::from_toml("../system/setup/App.toml")
                 .messages("../../packages/web/organization/locales"),
         )
+        .app("terminal", App::from_toml("../system/terminal/App.toml"))
         .app("terrarium", App::from_toml("../system/terrarium/App.toml"));
     for (app, name) in BRIDGED {
         let id = format!("com.lantharos.{app}");

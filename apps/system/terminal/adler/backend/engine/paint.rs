@@ -1,6 +1,6 @@
 //! Turns what Ghostty says changed into rows for Adler to draw.
 
-use adler::shell::{
+use adler::grid::{
     CellLook, Decoration, GridCell, GridCursor, GridCursorShape, GridLine, GridRow, GridUpdate,
 };
 use libghostty_vt::color::Rgb as Shade;

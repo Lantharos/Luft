@@ -1,5 +1,8 @@
 //! What the person types, pastes, points at and selects.
 
+pub mod keys;
+pub mod mouse;
+
 use libghostty_vt::effect::ClipboardMime;
 use libghostty_vt::error::Result;
 use libghostty_vt::focus;
@@ -10,10 +13,10 @@ use libghostty_vt::terminal::ScrollViewport;
 
 use super::heard::PLAIN_TEXT;
 use super::history::text_of;
-use super::keys::Stroke;
 use super::link::{self, Link};
-use super::mouse::{Pointer, PointerAction, PointerButton};
 use super::{Engine, Happening};
+use keys::Stroke;
+use mouse::{Pointer, PointerAction, PointerButton};
 
 const LONGEST_SEARCH: usize = 200;
 

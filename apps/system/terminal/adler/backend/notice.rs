@@ -5,83 +5,79 @@ use std::future::ready;
 use std::num::NonZeroUsize;
 use std::time::Duration;
 
+use adler::{App, Event, command};
 use futures_util::StreamExt;
-use luft_app::dbus::{self, failed};
-use luft_i18n::t;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use zbus::message::Type;
-use zbus::{MatchRule, MessageStream, Variant};
+use zbus::{Connection, MatchRule, MessageStream, Variant};
 
-use super::TERMINAL;
-use crate::Sender;
+/// Someone wants to see the terminal that a notification was about.
+pub static NOTICE_CLICKED: Event<u32> = Event::new("notice-clicked");
 
 const SERVICE: &str = "org.freedesktop.Notifications";
 const PATH: &str = "/org/freedesktop/Notifications";
-const APP: &str = "com.lantharos.terminal";
 const WAIT_FOR_CLICK: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// What a notification says, in the words of the window.
-#[derive(Deserialize)]
+#[derive(Deserialize, adler::Type)]
 pub struct Notice {
-    pub id: u32,
-    pub title: String,
-    pub body: String,
-}
-
-#[derive(Serialize)]
-struct Shown {
+    /// The terminal it is about.
     id: u32,
-    notice: u32,
+    app: String,
+    title: String,
+    body: String,
+    /// What to call the button that shows the terminal.
+    show: String,
 }
 
-pub fn send(out: Sender, notice: Notice) {
-    luft_app::spawn(async move {
-        match notify(&notice).await {
+#[command]
+pub fn send_notice(app: App, notice: Notice) -> adler::Result {
+    let bus = app.bus().ok_or("there is no session bus")?.clone();
+    adler::spawn(async move {
+        match notify(&bus, app.id(), &notice).await {
             Ok((signals, shown)) => {
                 let click = clicked(signals, shown);
                 if let Ok(Some(token)) = tokio::time::timeout(WAIT_FOR_CLICK, click).await {
-                    let id = notice.id;
-                    out.send("terminal.show", &Shown { id, notice: shown });
-                    out.present(Some(token));
+                    app.emit(&NOTICE_CLICKED, notice.id);
+                    app.present_with(Some(token));
                 }
             }
             Err(error) => eprintln!("Couldn't show a notification: {error}"),
         }
     });
+    Ok(())
 }
 
-async fn notify(notice: &Notice) -> Result<(MessageStream, u32), String> {
-    let connection = dbus::session().await?;
+async fn notify(
+    bus: &Connection,
+    app: &str,
+    notice: &Notice,
+) -> zbus::Result<(MessageStream, u32)> {
     let rule = MatchRule::builder()
         .msg_type(Type::Signal)
         .interface(SERVICE)
-        .build()
-        .map_err(failed)?;
-    let signals = MessageStream::for_match_rule(rule, connection, NonZeroUsize::new(16))
-        .await
-        .map_err(failed)?;
-    let hints: HashMap<&str, Variant> = HashMap::from([("desktop-entry", Variant::from(APP))]);
-    let shown = connection
+        .build()?;
+    let signals = MessageStream::for_match_rule(rule, bus, NonZeroUsize::new(16)).await?;
+    let hints: HashMap<&str, Variant> = HashMap::from([("desktop-entry", Variant::from(app))]);
+    let reply = bus
         .call_method(
             Some(SERVICE),
             PATH,
             Some(SERVICE),
             "Notify",
             &(
-                t!(TERMINAL, "terminal-desktop-app-name"),
+                &notice.app,
                 0_u32,
-                APP,
+                app,
                 &notice.title,
                 &notice.body,
-                vec!["default".to_owned(), t!(TERMINAL, "terminal-notice-show")],
+                ["default", &notice.show],
                 hints,
                 -1_i32,
             ),
         )
-        .await
-        .and_then(|reply| reply.body().deserialize())
-        .map_err(failed)?;
-    Ok((signals, shown))
+        .await?;
+    Ok((signals, reply.body().deserialize()?))
 }
 
 /// Waits until a notification is clicked, and gives the token to come forward with.

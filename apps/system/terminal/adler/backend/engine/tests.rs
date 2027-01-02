@@ -4,8 +4,8 @@ use std::sync::Arc;
 use libghostty_vt::terminal::CursorStyle;
 
 use super::colors::Colors;
-use super::keys::Held;
-use super::mouse::{Pointer, PointerAction, PointerButton};
+use super::input::keys::Held;
+use super::input::mouse::{Pointer, PointerAction, PointerButton};
 use super::{Engine, Happening, Look, Size};
 
 fn engine(copied: Option<&'static str>) -> Engine {

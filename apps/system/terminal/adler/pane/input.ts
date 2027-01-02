@@ -8,8 +8,9 @@ import {
   type Key,
   type PointerInput,
 } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
-import { request, status } from "../sessions.ts";
+import { showMessage, t } from "@lantharos/kontur";
+import { followLink, point, press, turnWheel } from "../commands.ts";
+import { status } from "../sessions.ts";
 import { shortcut } from "../workspace/shortcuts.ts";
 
 /** Keys that change what others do, and nothing on their own. */
@@ -22,16 +23,21 @@ export function followModifiers() {
   onModifiers(hold);
 }
 
-export function press(id: number, key: Key) {
+export function pressKey(id: number, key: Key) {
   if (shortcut(key)) return;
   const { code, text, base, pressed, repeat, shift, ctrl, alt, logo } = key;
-  request(id, "key", { code, text, base, pressed, repeat, shift, ctrl, alt, logo });
+  void press(id, { code, text, base, pressed, repeat, shift, ctrl, alt, logo });
 }
 
 export const changesOthers = (key: Key) => MODIFIERS.test(key.key);
 
 export function sendReleases(id: number) {
-  onKeyRelease((key) => press(id, key));
+  onKeyRelease((key) => pressKey(id, key));
+}
+
+async function openLink(address: string) {
+  const refusal = await followLink(address);
+  if (refusal) showMessage(t(`terminal-desktop-link-${refusal}`), "");
 }
 
 interface Mouse {
@@ -51,7 +57,7 @@ export function mouse({ id, origin: [left, top], openMenu, focus }: Mouse) {
   let ctrl = false;
 
   const send = (action: PointerInput["action"], button?: PointerInput["button"]) =>
-    request(id, "pointer", { action, button: button ?? null, ...last, ...held() });
+    void point(id, { action, button: button ?? null, ...last, ...held() });
 
   createEffect(() => {
     if (!over()) return;
@@ -78,16 +84,14 @@ export function mouse({ id, origin: [left, top], openMenu, focus }: Mouse) {
       }
       const address = link();
       if (address && button === "left" && held().ctrl) {
-        if (action === "press") post("activate:terminal.link", { address });
+        if (action === "press") void openLink(address);
         return;
       }
       send(action, button);
     },
     scroll(rows: number, notches: number) {
-      request(id, "wheel", {
-        rows: takes() && !held().shift && notches ? notches : rows,
-        at: { action: "move", button: null, ...last, ...held() },
-      });
+      const turned = takes() && !held().shift && notches ? notches : rows;
+      void turnWheel(id, turned, { action: "move", button: null, ...last, ...held() });
     },
   };
 }

@@ -1,4 +1,5 @@
 import { shortcutKey, type Key } from "@lantharos/adler";
+import { clear, copySelection, scrollTo, scrollToCommand, selectAll } from "../commands.ts";
 import { openPreferences } from "../preferences/index.tsx";
 import { zoom } from "../preferences/settings.ts";
 import { closePane, pasteInto } from "./actions.tsx";
@@ -13,7 +14,6 @@ import {
   splitPane,
   stepTab,
   tabs,
-  tell,
 } from "./workspace.ts";
 
 const pane = () => current()!.pane();
@@ -24,19 +24,19 @@ const ACTIONS: Record<string, () => void> = {
   "ctrl+shift+d": () => splitPane("row"),
   "ctrl+shift+e": () => splitPane("column"),
   "ctrl+shift+f": () => find(pane()),
-  "ctrl+shift+c": () => tell("copy"),
+  "ctrl+shift+c": () => copySelection(pane()),
   "ctrl+shift+v": () => pasteInto(pane()),
   "shift+Insert": () => pasteInto(pane()),
-  "ctrl+shift+a": () => tell("selectAll"),
-  "ctrl+shift+k": () => tell("clear"),
+  "ctrl+shift+a": () => selectAll(pane()),
+  "ctrl+shift+k": () => clear(pane()),
   "ctrl+Prior": () => stepTab(-1),
   "ctrl+Next": () => stepTab(1),
   "ctrl+shift+Prior": () => shiftTab(-1),
   "ctrl+shift+Next": () => shiftTab(1),
-  "ctrl+shift+Up": () => tell("command", { forwards: false }),
-  "ctrl+shift+Down": () => tell("command", { forwards: true }),
-  "ctrl+shift+Home": () => tell("scrollTo", { row: 0 }),
-  "ctrl+shift+End": () => tell("scrollTo", { row: null }),
+  "ctrl+shift+Up": () => scrollToCommand(pane(), false),
+  "ctrl+shift+Down": () => scrollToCommand(pane(), true),
+  "ctrl+shift+Home": () => scrollTo(pane(), 0),
+  "ctrl+shift+End": () => scrollTo(pane()),
   "ctrl+equal": () => zoom(1),
   "ctrl+plus": () => zoom(1),
   "ctrl+shift+plus": () => zoom(1),

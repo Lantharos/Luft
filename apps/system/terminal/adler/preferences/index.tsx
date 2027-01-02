@@ -11,9 +11,9 @@ import {
   Tiles,
   ToggleTile,
 } from "@lantharos/kontur";
-import { system } from "../workspace/workspace.ts";
+import { settings, system, type SchemePreference, type TabPlace } from "../commands.ts";
 import { Cursor, Preview } from "./preview.tsx";
-import { change, settings, TEXT_SIZES, type Settings } from "./settings.ts";
+import { change, TEXT_SIZES } from "./settings.ts";
 
 const HISTORY = [1_000, 10_000, 100_000];
 const CLEAREST = 0.8;
@@ -23,7 +23,7 @@ const INKS = { light: ["#1f6bb0", "#33793a", "#2a2a27"], dark: ["#73aceb", "#7ab
 
 const name = (path: string) => path.split("/").at(-1)!;
 
-function Mini({ scheme }: { scheme: Settings["scheme"] }) {
+function Mini({ scheme }: { scheme: SchemePreference }) {
   const half = (side: "light" | "dark") => (
     <view class="grow w-0 h-full flex-col gap-[5px] pt-[9px] pl-2 overflow-hidden" style={{ background: SHADES[side] }}>
       {[22, 30, 15].map((width, index) => (
@@ -41,7 +41,7 @@ function Mini({ scheme }: { scheme: Settings["scheme"] }) {
 }
 
 /** A small window with its tabs where they would be. */
-function Miniature({ tabs, chosen }: { tabs: Settings["tabs"]; chosen: Accessor<boolean> }) {
+function Miniature({ tabs, chosen }: { tabs: TabPlace; chosen: Accessor<boolean> }) {
   const aside = tabs === "side";
   return (
     <view

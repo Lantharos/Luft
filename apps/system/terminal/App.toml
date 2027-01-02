@@ -1,0 +1,13 @@
+[app]
+id = "com.lantharos.terminal"
+name = "Terminal"
+
+[window]
+width = 960
+height = 620
+
+[interface]
+entry = "adler/main.tsx"
+
+[bindings]
+path = "adler/commands.ts"

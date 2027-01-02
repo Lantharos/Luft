@@ -15,8 +15,10 @@ bun run preview terminal
 
 | Folder in `adler` | Holds |
 | --- | --- |
-| `engine` | One terminal: what it shows, and what keys, the mouse and the shell do to it |
-| `shell` | Starting shells, with prompt hooks for bash and zsh that leave their configuration files alone |
+| `backend` | The Rust side: what the interface can ask for, settings, colours, links and notifications |
+| `backend/session` | The terminals that are open, and the shells running in them |
+| `backend/engine` | One terminal: what it shows, and what keys, the mouse and the shell do to it |
+| `backend/shell` | Starting shells, with prompt hooks for bash and zsh that leave their configuration files alone |
 | `pane` | A terminal in the window, its find bar and the command on top |
 | `workspace` | Tabs, split panes and shortcuts |
 | `preferences` | The Preferences dialog |

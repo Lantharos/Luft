@@ -1,14 +1,12 @@
 import { textScale, type Style, type TextSpan } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
-import { backdrop, LINE_HEIGHT, settings, shades, type Settings } from "./settings.ts";
+import { settings, shades, wallpaper, type CursorStyle } from "../commands.ts";
+import { backdrop, LINE_HEIGHT } from "./settings.ts";
 
 /** How wide a letter is in the terminal’s font, next to its size. */
 const LETTER = 0.6;
 const PROMPT = "~/Pictures";
 
-const wallpaper = feed<{ light: string | null; dark: string | null }>("terminal.wallpaper");
-
-export function Cursor({ shape, size, color }: { shape: Settings["cursorStyle"]; size: number; color: string }) {
+export function Cursor({ shape, size, color }: { shape: CursorStyle; size: number; color: string }) {
   const width = size * LETTER;
   const height = size * LINE_HEIGHT;
   return (
@@ -49,7 +47,7 @@ export function Preview() {
   return (
     <view class="rounded-group overflow-hidden shrink-0" style={{ height: 142 }}>
       {() => {
-        const picture = wallpaper()?.[shades().dark ? "dark" : "light"];
+        const picture = wallpaper()[shades().dark ? "dark" : "light"];
         return picture && <image class="absolute inset-0 size-full" fit="cover" src={picture} />;
       }}
       <view class="grow flex-col justify-center m-3 pl-4 rounded-small" style={() => ({ background: backdrop() })}>

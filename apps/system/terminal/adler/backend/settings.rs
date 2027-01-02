@@ -1,35 +1,42 @@
+use adler::{State, Topic, command};
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+use super::terminals::Terminals;
+
+/// What the person set for every terminal.
+pub static SETTINGS: Topic<Settings> = Topic::new("settings").from_setup();
+
+#[adler::data]
+#[derive(Clone, Copy)]
 pub enum CursorStyle {
     Block,
     Bar,
     Underline,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+#[adler::data]
+#[derive(Clone, Copy)]
 pub enum SchemePreference {
     System,
     Dark,
     Light,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+#[adler::data]
+#[derive(Clone, Copy)]
 pub enum TabPlace {
     Top,
     Side,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, adler::Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub font_size: u32,
     pub scrollback: u32,
     pub cursor_style: CursorStyle,
     pub cursor_blink: bool,
+    /// How much of the desktop shows behind the text, from 0 to 1.
     pub see_through: f32,
     pub scheme: SchemePreference,
     pub tabs: TabPlace,
@@ -65,4 +72,9 @@ impl Settings {
     pub fn save(&self) -> Result<(), String> {
         luft_app::settings::save(FILE, self)
     }
+}
+
+#[command]
+pub fn change_settings(terminals: State<Terminals>, settings: Settings) -> Result<(), String> {
+    terminals.change(settings)
 }

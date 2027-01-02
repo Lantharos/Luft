@@ -5,9 +5,7 @@ mod find;
 mod heard;
 mod history;
 mod input;
-mod keys;
 mod link;
-mod mouse;
 mod paint;
 pub mod pictures;
 
@@ -17,7 +15,7 @@ mod tests;
 use std::sync::Arc;
 use std::time::Instant;
 
-use adler::shell::GridUpdate;
+use adler::grid::GridUpdate;
 use libghostty_vt::color::Palette;
 use libghostty_vt::error::Result;
 use libghostty_vt::mode::Mode;
@@ -32,11 +30,11 @@ pub use heard::Progress;
 use heard::{Heard, Mark, scheme, words};
 use history::History;
 pub use history::{Finished, Pinned};
-use keys::Keys;
-pub use keys::Stroke;
+use input::keys::Keys;
+pub use input::keys::Stroke;
+pub use input::mouse::Pointer;
+use input::mouse::{Reports, Selecting};
 use link::Link;
-pub use mouse::Pointer;
-use mouse::{Reports, Selecting};
 use paint::Painter;
 
 /// Asks the window for the text on the clipboard, and waits for it a little.
@@ -44,7 +42,8 @@ pub type Clipboard = Box<dyn FnMut() -> Option<String>>;
 
 pub type Terminal = libghostty_vt::Terminal<'static>;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[adler::data]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Size {
     pub columns: u16,
     pub rows: u16,

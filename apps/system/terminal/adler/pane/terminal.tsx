@@ -11,11 +11,11 @@ import {
   textScale,
   untrack,
   windowFocused,
+  windowShown,
   type Accessor,
   type AdlerNode,
   type GridFit,
 } from "@lantharos/adler";
-import { displaysOn, post } from "@lantharos/adler/shell";
 import {
   colors,
   createContextMenu,
@@ -26,13 +26,27 @@ import {
   textFocused,
   type Scroller,
 } from "@lantharos/kontur";
-import { backdrop, LINE_HEIGHT, settings, shades } from "../preferences/settings.ts";
-import { request, status } from "../sessions.ts";
-import { closePane, paste, pasteInto } from "../workspace/actions.tsx";
+import {
+  clear,
+  compose,
+  copySelection,
+  fit,
+  openTerminal,
+  scrollTo,
+  selectAll,
+  setSight,
+  settings,
+  shades,
+  typeText,
+  type Size,
+} from "../commands.ts";
+import { backdrop, LINE_HEIGHT } from "../preferences/settings.ts";
+import { status } from "../sessions.ts";
+import { closePane, pasteInto, pasteSafely } from "../workspace/actions.tsx";
 import { shellWords } from "../workspace/paste.ts";
 import { find, finding, show, splitPane, start } from "../workspace/workspace.ts";
 import { Find } from "./find.tsx";
-import { changesOthers, mouse, press, sendReleases } from "./input.ts";
+import { changesOthers, mouse, pressKey, sendReleases } from "./input.ts";
 import { Pinned } from "./pinned.tsx";
 
 const LEFT = 18;
@@ -65,14 +79,14 @@ function menuOf(id: number) {
         icon: "copy",
         trailing: key("C"),
         disabled: selected() === null,
-        onClick: () => request(id, "copy"),
+        onClick: () => copySelection(id),
       },
       { label: t("terminal-menu-paste"), icon: "clipboard-paste", trailing: key("V"), onClick: () => pasteInto(id) },
       {
         label: t("terminal-menu-select-all"),
         icon: "square-dashed-text",
         trailing: key("A"),
-        onClick: () => request(id, "selectAll"),
+        onClick: () => selectAll(id),
       },
       { label: t("terminal-menu-find"), icon: "search", trailing: key("F"), onClick: () => find(id) },
     ],
@@ -91,7 +105,7 @@ function menuOf(id: number) {
       },
     ],
     [
-      { label: t("terminal-menu-clear"), icon: "eraser", trailing: key("K"), onClick: () => request(id, "clear") },
+      { label: t("terminal-menu-clear"), icon: "eraser", trailing: key("K"), onClick: () => clear(id) },
       { label: t("terminal-menu-close"), icon: "x", trailing: key("W"), onClick: () => closePane(id) },
     ],
   ]);
@@ -110,25 +124,22 @@ export function Terminal({ id, active, alone }: TerminalProps) {
   const error = status(id, "error");
   const context = menuOf(id);
 
-  function fit({ columns, rows, cellWidth, cellHeight, scale }: GridFit) {
+  const look = () => void setSight(id, { visible: true, focused: typing(), seen: windowFocused() });
+  function onFit({ columns, rows, cellWidth, cellHeight, scale }: GridFit) {
     setCell(cellHeight);
-    const size = { columns, rows, cell: [cellWidth, cellHeight].map((side) => Math.round(side * scale)), scale };
-    if (running.has(id)) return request(id, "fit", size);
+    const size: Size = { columns, rows, cell: [Math.round(cellWidth * scale), Math.round(cellHeight * scale)], scale };
+    if (running.has(id)) return void fit(id, size);
     running.add(id);
-    post("terminal.open", { id, ...untrack(() => start(id)), ...size });
-    look();
+    void openTerminal(id, start(id), size);
+    untrack(look);
   }
-  const look = () => untrack(() => tellLook(true));
-  function tellLook(visible: boolean) {
-    request(id, "look", { visible, focused: typing(), seen: visible && windowFocused() });
-  }
-  createEffect(() => tellLook(true));
-  onCleanup(() => request(id, "look", { visible: false, focused: false, seen: false }));
+  createEffect(look);
+  onCleanup(() => void setSight(id, { visible: false, focused: false, seen: false }));
 
   createEffect(() => {
     pressed();
     light(true);
-    if (!typing() || !blinks() || !displaysOn()) return;
+    if (!typing() || !blinks() || !windowShown()) return;
     let left = BLINKS;
     const stop = every(BLINK, () => {
       light((on) => !on);
@@ -153,7 +164,7 @@ export function Terminal({ id, active, alone }: TerminalProps) {
   const to = (top: number) => {
     const [, shown, total] = rows();
     const row = Math.round(top / cell());
-    request(id, "scrollTo", { row: row >= total - shown ? null : Math.max(0, row) });
+    void scrollTo(id, row >= total - shown ? null : Math.max(0, row));
   };
   const scroller: Pick<Scroller, "offset" | "end" | "visible" | "content" | "to" | "by"> = {
     offset: () => rows()[0] * cell(),
@@ -176,7 +187,7 @@ export function Terminal({ id, active, alone }: TerminalProps) {
         lineHeight: LINE_HEIGHT,
         caret: !typing() ? "hollow" : lit() ? "solid" : "hidden",
       })}
-      onFit={fit}
+      onFit={onFit}
     />
   ) as AdlerNode;
   const pane = (
@@ -192,7 +203,7 @@ export function Terminal({ id, active, alone }: TerminalProps) {
       onFocusKey={(key) => {
         if (changesOthers(key)) return false;
         note((count) => count + 1);
-        press(id, key);
+        pressKey(id, key);
         return true;
       }}
       onHover={(over) => {
@@ -217,8 +228,8 @@ export function Terminal({ id, active, alone }: TerminalProps) {
           show(id);
           const paths = uris
             .filter((uri) => uri.startsWith("file://"))
-            .map((uri) => decodeURIComponent(new URL(uri).pathname));
-          if (paths.length) paste(id, shellWords(paths) + " ");
+            .map((uri) => decodeURIComponent(uri.slice(uri.indexOf("/", "file://".length))));
+          if (paths.length) pasteSafely(id, shellWords(paths) + " ");
         },
       }}
     >
@@ -255,8 +266,8 @@ export function Terminal({ id, active, alone }: TerminalProps) {
       grid,
       () => ({ text: "", caret: 0, anchor: 0 }),
       ({ commit, preedit }) => {
-        if (commit) request(id, "type", { text: commit });
-        request(id, "compose", { text: preedit });
+        if (commit) void typeText(id, commit);
+        void compose(id, preedit);
       },
     );
     onCleanup(() => blurNode(pane));

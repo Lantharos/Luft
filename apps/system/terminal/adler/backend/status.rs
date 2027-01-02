@@ -4,30 +4,45 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
+use adler::{App, Event, Topic};
 use libghostty_vt::error::Result;
 use serde::Serialize;
 
 use super::engine::{Engine, Finished, Happening, Pinned, Progress};
-use super::notice::{self, Notice};
-use crate::Sender;
+
+/// What every terminal says about itself.
+pub static STATUSES: Topic<BTreeMap<u32, Entry>> = Topic::new("statuses").from_setup();
+
+/// Text for the clipboard.
+pub static COPIED: Event<String> = Event::new("copied");
+
+/// A terminal needs the text on the clipboard.
+pub static CLIPBOARD_ASKED: Event<u32> = Event::new("clipboard-asked");
+
+/// A command that ran for long came to its end while nobody watched.
+pub static COMMAND_FINISHED: Event<CommandFinished> = Event::new("command-finished");
+
+/// A program had something to say while nobody watched.
+pub static NOTIFIED: Event<Notified> = Event::new("notified");
 
 /// How long a command runs before its end is worth a mark on its tab.
 const NOTABLE: Duration = Duration::from_secs(3);
 /// How long a command runs before its end is worth a notification.
 const LONG: Duration = Duration::from_secs(10);
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Serialize, adler::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Alert {
     Done,
     Failed,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize, adler::Type)]
 pub struct Command {
     text: String,
-    /// When it started, in milliseconds, and how many it took once it's done.
+    /// When it started, in milliseconds.
     started: u64,
+    /// How many milliseconds it took, once it's done.
     took: Option<u64>,
 }
 
@@ -46,7 +61,7 @@ impl From<Pinned> for Command {
 }
 
 /// What a terminal says about itself.
-#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[derive(Clone, Default, PartialEq, Serialize, adler::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     title: String,
@@ -57,8 +72,10 @@ pub struct Status {
     takes_mouse: bool,
     bracketed: bool,
     blinks: bool,
+    /// What is selected, or nothing at all when that is too much to look for.
     selected: Option<String>,
     link: Option<String>,
+    /// Which match is the current one, and out of how many.
     found: Option<(usize, usize)>,
     /// The row on top, how many are in sight, and how many there are.
     scroll: (u32, u32, u32),
@@ -106,8 +123,9 @@ impl Status {
     }
 }
 
-#[derive(Clone, Default, Serialize)]
-struct Entry {
+/// What the window knows about a terminal.
+#[derive(Default, Serialize, adler::Type)]
+pub struct Entry {
     #[serde(flatten)]
     status: Status,
     alert: Option<Alert>,
@@ -119,35 +137,8 @@ struct Entry {
     seen: bool,
 }
 
-#[derive(Default)]
-struct Told {
-    terminals: BTreeMap<u32, Entry>,
-    /// How many things that happen once were told, so that none looks like the one before it.
-    count: u64,
-}
-
-impl Told {
-    fn next(&mut self) -> u64 {
-        self.count += 1;
-        self.count
-    }
-}
-
-#[derive(Serialize)]
-struct Copied<'a> {
-    count: u64,
-    text: &'a str,
-}
-
-#[derive(Serialize)]
-struct Asked {
-    count: u64,
-    id: u32,
-}
-
-#[derive(Serialize)]
-struct Ended {
-    count: u64,
+#[derive(Serialize, adler::Type)]
+pub struct CommandFinished {
     id: u32,
     text: String,
     /// How long it took, in seconds.
@@ -155,31 +146,39 @@ struct Ended {
     failed: bool,
 }
 
+#[derive(Serialize, adler::Type)]
+pub struct Notified {
+    id: u32,
+    title: String,
+    body: String,
+}
+
 /// Tells the window what goes on in every terminal.
 #[derive(Clone)]
 pub struct Report {
-    out: Sender,
-    told: Arc<Mutex<Told>>,
+    app: App,
+    terminals: Arc<Mutex<BTreeMap<u32, Entry>>>,
 }
 
 impl Report {
-    pub fn new(out: Sender) -> Self {
+    pub fn new(app: App) -> Self {
+        app.send(&STATUSES, &BTreeMap::new());
         Self {
-            out,
-            told: Arc::default(),
+            app,
+            terminals: Arc::default(),
         }
     }
 
     pub fn add(&self, id: u32) {
-        let mut told = self.told.lock().unwrap();
-        told.terminals.insert(id, Entry::default());
-        self.publish(&told);
+        let mut terminals = self.terminals.lock().unwrap();
+        terminals.insert(id, Entry::default());
+        self.app.send(&STATUSES, &terminals);
     }
 
     pub fn forget(&self, id: u32) {
-        let mut told = self.told.lock().unwrap();
-        told.terminals.remove(&id);
-        self.publish(&told);
+        let mut terminals = self.terminals.lock().unwrap();
+        terminals.remove(&id);
+        self.app.send(&STATUSES, &terminals);
     }
 
     pub fn failed(&self, id: u32, error: String) {
@@ -213,20 +212,14 @@ impl Report {
                 }
             }),
             Happening::Finished(finished) => self.finished(id, finished),
-            Happening::Copied(text) => {
-                let count = self.told.lock().unwrap().next();
-                self.out
-                    .send("terminal.copied", &Copied { count, text: &text });
-            }
+            Happening::Copied(text) => self.app.emit(&COPIED, text),
             Happening::Notified { title, body } => self.notified(id, title, body),
         }
     }
 
     /// Asks the window for the text on the clipboard.
     pub fn ask_clipboard(&self, id: u32) {
-        let count = self.told.lock().unwrap().next();
-        self.out
-            .send("terminal.clipboard-asked", &Asked { count, id });
+        self.app.emit(&CLIPBOARD_ASKED, id);
     }
 
     fn notified(&self, id: u32, title: String, body: String) {
@@ -243,7 +236,7 @@ impl Report {
             } else {
                 (title, body)
             };
-            notice::send(self.out.clone(), Notice { id, title, body });
+            self.app.emit(&NOTIFIED, Notified { id, title, body });
         }
     }
 
@@ -258,10 +251,9 @@ impl Report {
             }
         });
         if !seen && finished.took >= LONG {
-            self.out.send(
-                "terminal.finished",
-                &Ended {
-                    count: self.told.lock().unwrap().next(),
+            self.app.emit(
+                &COMMAND_FINISHED,
+                CommandFinished {
                     id,
                     text: finished.text,
                     took: finished.took.as_secs(),
@@ -272,14 +264,10 @@ impl Report {
     }
 
     fn change(&self, id: u32, change: impl FnOnce(&mut Entry)) {
-        let mut told = self.told.lock().unwrap();
-        if let Some(entry) = told.terminals.get_mut(&id) {
+        let mut terminals = self.terminals.lock().unwrap();
+        if let Some(entry) = terminals.get_mut(&id) {
             change(entry);
-            self.publish(&told);
+            self.app.send(&STATUSES, &terminals);
         }
-    }
-
-    fn publish(&self, told: &Told) {
-        self.out.send("terminal.sessions", &told.terminals);
     }
 }

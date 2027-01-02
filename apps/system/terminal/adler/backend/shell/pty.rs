@@ -11,8 +11,8 @@ use rustix::process::{Pid, PidfdFlags, pidfd_open};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{Winsize, tcgetpgrp, tcsetwinsize};
 
+use super::super::engine::Size;
 use super::scope;
-use crate::apps::terminal::backend::engine::Size;
 
 /// Signals that would stay without effect in the shell if whoever started Terminal ignored them.
 const STOPPING: [i32; 8] = [

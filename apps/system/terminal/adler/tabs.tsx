@@ -1,8 +1,9 @@
 import { createMemo, createSignal, For, motion, untrack, type Accessor } from "@lantharos/adler";
 import { colors, Icon, IconButton, Ring, Scroll, Spinner, t, WindowDragRegion } from "@lantharos/kontur";
+import { system } from "./commands.ts";
 import { status } from "./sessions.ts";
 import { closeTab } from "./workspace/actions.tsx";
-import { current, directory, moveTab, openTab, selectTab, system, tabs, type Tab } from "./workspace/workspace.ts";
+import { current, directory, moveTab, openTab, selectTab, tabs, type Tab } from "./workspace/workspace.ts";
 import { panesOf } from "./workspace/layout.ts";
 
 const GAP = 4;

@@ -1,22 +1,16 @@
-//! A terminal on a thread of its own, between the program in it and the window.
-
-use std::io;
 use std::os::fd::{AsFd, OwnedFd};
-use std::process::Command;
-use std::sync::Arc;
-use std::sync::mpsc::{self, Receiver, Sender as Queue, SyncSender};
-use std::thread;
+use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
+use adler::App;
+use adler::grid::GridUpdate;
 use libghostty_vt::error::Result;
-use libghostty_vt::terminal::ScrollViewport;
-use rustix::event::{EventfdFlags, PollFd, PollFlags, Timespec, eventfd, poll};
-use serde::Deserialize;
+use rustix::event::{PollFd, PollFlags, Timespec, poll};
 
-use super::engine::{Engine, Look, Pointer, Size, Stroke};
-use super::shell::pty::{Foreground, Pty};
-use super::status::{Report, Status};
-use crate::Sender;
+use super::super::engine::{Engine, Size};
+use super::super::shell::pty::Pty;
+use super::super::status::{Report, Status};
+use super::{Message, Sight};
 
 /// How often output is shown while more of it keeps coming.
 const FRAME: Duration = Duration::from_millis(8);
@@ -24,152 +18,17 @@ const FRAME: Duration = Duration::from_millis(8);
 const PATIENCE: Duration = Duration::from_millis(200);
 /// How often to tell that there is more to scroll back to, while more keeps coming.
 const GROWTH: Duration = Duration::from_millis(150);
-/// How long a program waits for the clipboard, which the window has to get from another one.
-const CLIPBOARD: Duration = Duration::from_secs(1);
 const QUIET: Duration = Duration::from_millis(300);
 const EDGE_SCROLL: Duration = Duration::from_millis(40);
 const COMPRESSION: Duration = Duration::from_millis(20);
 const READ_BYTES: usize = 128 * 1024;
 
-#[derive(Debug, Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
-pub enum Request {
-    Fit {
-        columns: u16,
-        rows: u16,
-        cell: [u32; 2],
-        scale: f32,
-    },
-    Look {
-        visible: bool,
-        focused: bool,
-        seen: bool,
-    },
-    Key(Stroke),
-    Type {
-        text: String,
-    },
-    Compose {
-        text: String,
-    },
-    Paste {
-        text: String,
-    },
-    Pointer(Pointer),
-    Wheel {
-        rows: f32,
-        at: Pointer,
-    },
-    ScrollTo {
-        row: Option<u32>,
-    },
-    Command {
-        forwards: bool,
-    },
-    Find {
-        query: String,
-        match_case: bool,
-        regex: bool,
-    },
-    FindNext {
-        back: bool,
-    },
-    StopFinding,
-    SelectAll,
-    Copy,
-    Clear,
-}
-
-enum Message {
-    Request(Request),
-    Dress(Arc<Look>),
-    Close,
-}
-
-pub struct Session {
-    queue: Queue<Message>,
-    clipboard: SyncSender<String>,
-    wake: Arc<OwnedFd>,
-    pub foreground: Foreground,
-}
-
-impl Session {
-    pub fn start(
-        id: u32,
-        command: Command,
-        size: Size,
-        look: Arc<Look>,
-        out: Sender,
-        report: Report,
-    ) -> io::Result<Self> {
-        let pty = Pty::start(command, size)?;
-        let foreground = pty.foreground();
-        let wake = Arc::new(eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK)?);
-        let (queue, messages) = mpsc::channel();
-        let (clipboard, given) = mpsc::sync_channel(1);
-        let woken = wake.clone();
-        thread::Builder::new()
-            .name(format!("terminal {id}"))
-            .spawn(move || {
-                let asked = report.clone();
-                let read_clipboard = Box::new(move || {
-                    while given.try_recv().is_ok() {}
-                    asked.ask_clipboard(id);
-                    given.recv_timeout(CLIPBOARD).ok()
-                });
-                let ran = Engine::new(size, look, read_clipboard).and_then(|engine| {
-                    let mut running = Running::new(id, pty, engine, out, report);
-                    let ran = running.run(&woken, &messages);
-                    running.end();
-                    ran
-                });
-                if let Err(error) = ran {
-                    eprintln!("Terminal {id} stopped: {error}");
-                }
-            })?;
-        Ok(Self {
-            queue,
-            clipboard,
-            wake,
-            foreground,
-        })
-    }
-
-    pub fn request(&self, request: Request) {
-        self.send(Message::Request(request));
-    }
-
-    /// Hands over the text on the clipboard, unless nobody waits for it any more.
-    pub fn give_clipboard(&self, text: String) {
-        let _ = self.clipboard.try_send(text);
-    }
-
-    pub fn dress(&self, look: Arc<Look>) {
-        self.send(Message::Dress(look));
-    }
-
-    fn send(&self, message: Message) {
-        if self.queue.send(message).is_ok() {
-            let _ = rustix::io::write(&*self.wake, &1_u64.to_ne_bytes());
-        }
-    }
-}
-
-impl Drop for Session {
-    fn drop(&mut self) {
-        self.send(Message::Close);
-    }
-}
-
-struct Running {
+/// A terminal at work, on its own thread.
+pub struct Running {
     id: u32,
     pty: Pty,
-    engine: Engine,
-    out: Sender,
+    pub engine: Engine,
+    app: App,
     report: Report,
     visible: bool,
     told: Option<Status>,
@@ -186,13 +45,13 @@ struct Running {
 }
 
 impl Running {
-    fn new(id: u32, pty: Pty, engine: Engine, out: Sender, report: Report) -> Self {
+    pub fn new(id: u32, pty: Pty, engine: Engine, app: App, report: Report) -> Self {
         let now = Instant::now();
         Self {
             id,
             pty,
             engine,
-            out,
+            app,
             report,
             visible: false,
             told: None,
@@ -207,7 +66,7 @@ impl Running {
         }
     }
 
-    fn run(&mut self, wake: &OwnedFd, messages: &Receiver<Message>) -> Result<()> {
+    pub fn run(&mut self, wake: &OwnedFd, messages: &Receiver<Message>) -> Result<()> {
         let mut buffer = vec![0; READ_BYTES];
         loop {
             let wait = self.next_due()?.map(|due| {
@@ -233,10 +92,10 @@ impl Running {
                 let _ = rustix::io::read(wake, &mut [0; 8]);
                 while let Ok(message) = messages.try_recv() {
                     match message {
-                        Message::Request(request) => self.handle(request)?,
-                        Message::Dress(look) => self.engine.dress(look)?,
+                        Message::Ask(ask) => ask(self)?,
                         Message::Close => return Ok(()),
                     }
+                    self.answer();
                     self.dirty = true;
                 }
             }
@@ -354,7 +213,7 @@ impl Running {
         let mut blinks = false;
         if self.visible {
             let (update, blinking) = self.engine.paint(self.id)?;
-            self.out.grid(update);
+            self.app.grid(update);
             blinks = blinking;
         }
         let status = Status::of(&self.engine, blinks)?;
@@ -369,8 +228,8 @@ impl Running {
         Ok(())
     }
 
-    fn end(self) {
-        self.out.grid(adler::shell::GridUpdate {
+    pub fn end(self) {
+        self.app.grid(GridUpdate {
             grid: self.id,
             rows: 0,
             changed: Vec::new(),
@@ -381,61 +240,21 @@ impl Running {
         self.pty.collect();
     }
 
-    fn handle(&mut self, request: Request) -> Result<()> {
-        let engine = &mut self.engine;
-        match request {
-            Request::Fit {
-                columns,
-                rows,
-                cell,
-                scale,
-            } => {
-                let size = Size {
-                    columns,
-                    rows,
-                    cell,
-                    scale,
-                };
-                if engine.size() != size {
-                    engine.resize(size)?;
-                    let _ = self.pty.resize(size);
-                }
-            }
-            Request::Look {
-                visible,
-                focused,
-                seen,
-            } => {
-                if visible && !self.visible {
-                    engine.repaint();
-                }
-                self.visible = visible;
-                self.report.seen(self.id, seen);
-                engine.focus(focused)?;
-            }
-            Request::Key(stroke) => engine.press(stroke)?,
-            Request::Type { text } => engine.write(&text)?,
-            Request::Compose { text } => engine.compose(text),
-            Request::Paste { text } => engine.paste(&text)?,
-            Request::Pointer(pointer) => engine.point(pointer)?,
-            Request::Wheel { rows, at } => engine.wheel(rows, at)?,
-            Request::ScrollTo { row } => engine.scroll_to(match row {
-                Some(row) => ScrollViewport::Row(row as usize),
-                None => ScrollViewport::Bottom,
-            })?,
-            Request::Command { forwards } => engine.scroll_to_command(forwards)?,
-            Request::Find {
-                query,
-                match_case,
-                regex,
-            } => engine.find(&query, match_case, regex)?,
-            Request::FindNext { back } => engine.find_next(back)?,
-            Request::StopFinding => engine.stop_finding()?,
-            Request::SelectAll => engine.select_all()?,
-            Request::Copy => engine.copy()?,
-            Request::Clear => engine.clear()?,
+    /// Takes on another size, unless it has it already.
+    pub fn fit(&mut self, size: Size) -> Result<()> {
+        if self.engine.size() != size {
+            self.engine.resize(size)?;
+            let _ = self.pty.resize(size);
         }
-        self.answer();
         Ok(())
+    }
+
+    pub fn look(&mut self, sight: Sight) -> Result<()> {
+        if sight.visible && !self.visible {
+            self.engine.repaint();
+        }
+        self.visible = sight.visible;
+        self.report.seen(self.id, sight.seen);
+        self.engine.focus(sight.focused)
     }
 }

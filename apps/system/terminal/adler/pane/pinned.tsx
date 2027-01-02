@@ -1,6 +1,7 @@
 import { createEffect, createSignal, every, onCleanup, type Accessor } from "@lantharos/adler";
 import { colors, Icon, duration } from "@lantharos/kontur";
-import { request, status } from "../sessions.ts";
+import { scrollToCommand } from "../commands.ts";
+import { status } from "../sessions.ts";
 
 const EDGE = 6;
 const LEAST_TIME = 1000;
@@ -30,7 +31,7 @@ export function Pinned({ id, end }: { id: number; end: Accessor<number> }) {
           accessibility={{ role: "button", label: text }}
           focusable={false}
           onPointer={({ action, button }) => {
-            if (action === "press" && button === "left") request(id, "command", { forwards: false });
+            if (action === "press" && button === "left") void scrollToCommand(id, false);
           }}
         >
           <Icon name="go-up" size={14} color={colors.muted} />

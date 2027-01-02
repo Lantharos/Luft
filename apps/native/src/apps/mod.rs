@@ -2,6 +2,7 @@ pub mod barometer;
 pub mod disks;
 pub mod draft;
 pub mod keyboards;
+pub mod magpie;
 pub mod rover;
 pub mod schelf;
 pub mod settings;

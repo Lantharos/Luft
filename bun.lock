@@ -103,27 +103,6 @@
         "vite": "^8.4.6",
       },
     },
-    "apps/store/magpie": {
-      "name": "magpie",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.127",
-        "pdfjs-dist": "^6.5.438",
-      },
-      "devDependencies": {
-        "@luft/i18n": "workspace:*",
-        "@luft/symbols": "workspace:*",
-        "@luft/ui": "workspace:*",
-        "@sveltejs/vite-plugin-svelte": "^7.4.0",
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^26.6.12",
-        "svelte": "^5.63.0",
-        "svelte-check": "^4.8.2",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "vite": "^8.4.6",
-      },
-    },
     "apps/store/mailman": {
       "name": "mailman",
       "version": "0.1.0",
@@ -1289,8 +1268,6 @@
     "magic-string": ["magic-string@1.5.3", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w=="],
 
     "magicast": ["magicast@0.5.5", "", { "dependencies": { "@babel/parser": "^7.29.7", "@babel/types": "^7.29.7", "source-map-js": "^1.2.1" } }, "sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA=="],
-
-    "magpie": ["magpie@workspace:apps/store/magpie"],
 
     "mailman": ["mailman@workspace:apps/store/mailman"],
 

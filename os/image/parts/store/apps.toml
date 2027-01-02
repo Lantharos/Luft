@@ -3,10 +3,6 @@ id = "com.lantharos.flatbed"
 replaces = "app-flatbed"
 
 [[preinstall]]
-id = "com.lantharos.magpie"
-replaces = "app-magpie"
-
-[[preinstall]]
 id = "com.lantharos.mailman"
 replaces = "app-mailman"
 

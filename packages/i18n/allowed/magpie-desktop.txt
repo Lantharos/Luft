@@ -1,7 +1,7 @@
-apps/store/magpie/desktop/src/lib.rs	Magpie
-apps/store/magpie/desktop/src/media/video/matroska/mod.rs	Dolby Digital
-apps/store/magpie/desktop/src/media/video/matroska/mod.rs	Dolby Digital Plus
-apps/store/magpie/desktop/src/media/video/matroska/mod.rs	Dolby TrueHD
-apps/store/magpie/desktop/src/media/video/mp4.rs	Dolby Digital
-apps/store/magpie/desktop/src/media/video/mp4.rs	Dolby Digital Plus
-apps/store/magpie/desktop/src/media/video/mp4.rs	Dolby Vision
+apps/system/magpie/desktop/src/lib.rs	Magpie
+apps/system/magpie/desktop/src/media/video/matroska/mod.rs	Dolby Digital
+apps/system/magpie/desktop/src/media/video/matroska/mod.rs	Dolby Digital Plus
+apps/system/magpie/desktop/src/media/video/matroska/mod.rs	Dolby TrueHD
+apps/system/magpie/desktop/src/media/video/mp4.rs	Dolby Digital
+apps/system/magpie/desktop/src/media/video/mp4.rs	Dolby Digital Plus
+apps/system/magpie/desktop/src/media/video/mp4.rs	Dolby Vision

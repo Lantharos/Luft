@@ -3,7 +3,7 @@ title: Building with Adler
 description: "Write native shells and apps with Adler in TSX: nodes, styles and motion, input, windows and layer surfaces, and what shells can ask the compositor."
 ---
 
-[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover, Schelf, Terminal, Barometer, Disks, Draft, Keyboards, Terrarium and Install Luft.
+[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover, Schelf, Terminal, Barometer, Disks, Draft, Keyboards, Magpie, Terrarium and Install Luft.
 
 Apps need a Vulkan 1.4 driver and a compositor with `linux-dmabuf` 4 and `linux-drm-syncobj`, since Adler hands its frames over as dmabufs with explicit sync.
 

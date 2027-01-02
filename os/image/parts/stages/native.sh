@@ -23,7 +23,7 @@ ln -sfn "$work/ghostty" "$luft/packages/ghostty/out"
 )
 apps="$destdir/usr/lib/luft/apps"
 stage_programs "usr/lib/luft/apps" luft-apps
-for app in settings rover schelf terminal barometer disks draft keyboards setup; do
+for app in settings rover schelf terminal barometer disks draft keyboards magpie setup; do
   mkdir "$apps/com.lantharos.$app"
   ln "$apps/luft-apps" "$apps/com.lantharos.$app/$app"
 done

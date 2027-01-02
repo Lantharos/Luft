@@ -123,7 +123,7 @@ files = ["apps/store/easel/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Magpie"
-files = ["apps/store/magpie/**/locales/{lang}/*.ftl"]
+files = ["apps/system/magpie/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Mailman"

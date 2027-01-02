@@ -23,7 +23,8 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	terminal: ['ui'],
 	barometer: ['ui', 'barometer-desktop'],
 	disks: ['ui', 'disks-desktop', 'luft-disks'],
-	keyboards: ['ui', 'keyboards-desktop']
+	keyboards: ['ui', 'keyboards-desktop'],
+	magpie: ['ui', 'magpie-desktop']
 };
 const APP_CODE: Record<string, string[]> = {
 	settings: ['apps/system/settings/desktop/src', 'services', 'packages/system'],
@@ -32,6 +33,7 @@ const APP_CODE: Record<string, string[]> = {
 	barometer: ['apps/system/barometer/desktop/src'],
 	disks: ['apps/system/disks/desktop/src'],
 	keyboards: ['apps/system/keyboards/desktop/src'],
+	magpie: ['apps/system/magpie/desktop/src'],
 	setup: ['apps/system/setup/desktop/src']
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;

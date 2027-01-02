@@ -16,6 +16,7 @@ fn main() {
         .app("disks", App::from_toml("../system/disks/App.toml"))
         .app("draft", App::from_toml("../system/draft/App.toml"))
         .app("keyboards", App::from_toml("../system/keyboards/App.toml"))
+        .app("magpie", App::from_toml("../system/magpie/App.toml"))
         .app(
             "rover",
             App::from_toml("../system/rover/App.toml").messages("../system/rover/desktop/locales"),

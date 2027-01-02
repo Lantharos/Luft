@@ -1,5 +1,5 @@
 use luft_native::apps::{
-    barometer, disks, draft, keyboards, rover, schelf, settings, setup, terminal,
+    barometer, disks, draft, keyboards, magpie, rover, schelf, settings, setup, terminal,
 };
 
 /// The apps ship as one program under each app's name.
@@ -14,6 +14,7 @@ fn main() -> Result<(), adler::shell::Error> {
         Some("disks") => disks::main(),
         Some("draft") => draft::main(),
         Some("keyboards") => keyboards::main(),
+        Some("magpie") => magpie::main(),
         Some("setup") => setup::main(),
         _ => {
             eprintln!("{} isn't named after an app", program.display());

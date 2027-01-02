@@ -1,0 +1,4 @@
+{
+	"extends": "../../native/tsconfig.json",
+	"include": ["app"]
+}

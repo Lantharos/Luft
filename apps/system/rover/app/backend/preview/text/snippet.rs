@@ -5,7 +5,7 @@ use gio::{File, prelude::*};
 use rover_lib::{FileDetails, vaults};
 use serde::{Deserialize, Serialize};
 
-use super::super::{document, player};
+use super::super::player;
 use super::Text;
 
 const FRAME: &str = "snippet";
@@ -61,7 +61,7 @@ fn look(uri: &str, of: SnippetOf) -> Option<(Snippet, Option<Image>)> {
     let mut text = None;
     if meta.is_file() {
         match of {
-            SnippetOf::Pdf => media.image = document::cover(&path, 360.),
+            SnippetOf::Pdf => media.image = crate::pictures::cover(&path, 360.),
             SnippetOf::Video | SnippetOf::Audio => {
                 media = player::probe(uri, matches!(of, SnippetOf::Video)).unwrap_or_default();
             }

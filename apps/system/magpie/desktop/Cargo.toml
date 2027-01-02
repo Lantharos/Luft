@@ -1,0 +1,40 @@
+[package]
+name = "magpie"
+version = "0.1.0"
+description = "Folders, photos, songs and fonts, for Magpie"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "magpie_lib"
+
+[dependencies]
+dirs.workspace = true
+gio.workspace = true
+gio-unix.workspace = true
+glycin = { workspace = true, features = ["tokio"] }
+image = { workspace = true, features = ["bmp", "gif", "ico", "jpeg", "pnm", "qoi", "tga", "tiff", "webp"] }
+imagesize.workspace = true
+kamadak-exif.workspace = true
+lofty.workspace = true
+luft-app = { workspace = true, features = ["apps", "folders", "fonts", "launch", "thumbnails", "watch"] }
+luft-i18n.workspace = true
+luft-dbus-macros.workspace = true
+moxcms.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+resvg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+skrifa.workspace = true
+specta.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "sync"] }
+walkdir.workspace = true
+write-fonts.workspace = true
+wuff.workspace = true
+zbus = { workspace = true, features = ["service", "tokio"] }
+
+[lints]
+workspace = true

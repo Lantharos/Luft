@@ -124,13 +124,14 @@ async fn give_access(
 }
 
 fn install_appimage(
+    id: &str,
     release: &Release,
     full_access: bool,
     previous: Option<&Installed>,
     file: &Path,
     task: Task,
 ) -> Result<String, String> {
-    let installed = appimage::install(file, task)?;
+    let installed = appimage::install(file, Some(id), task)?;
     if appimage::sandboxed() {
         block_on(give_access(
             &installed.app.id,
@@ -172,7 +173,8 @@ fn remove_installed(installed: &Installed) -> Result<(), String> {
 
 /// Installs `file`, the artifact of the release on offer, and records it with the
 /// access it was installed with. When the app moved to another packaging,
-/// such as from Sabine to an AppImage, the new one replaces the old.
+/// such as from Sabine to an AppImage, the old one goes first, since both
+/// have the same launcher.
 fn place(
     listing: &Listing,
     release: &Release,
@@ -182,11 +184,26 @@ fn place(
     task: Task,
 ) -> Result<(), String> {
     let previous = record::get(&listing.id);
-    let earlier = previous
-        .as_ref()
-        .filter(|previous| previous.format == format);
+    if format == Format::Appimage {
+        appimage::inspect(file)?;
+    }
+    let previous = match previous {
+        Some(moved) if moved.format != format => {
+            remove_installed(&moved)?;
+            record::forget(&listing.id)?;
+            None
+        }
+        previous => previous,
+    };
     let local = match format {
-        Format::Appimage => install_appimage(release, full_access, earlier, file, task),
+        Format::Appimage => install_appimage(
+            &listing.id,
+            release,
+            full_access,
+            previous.as_ref(),
+            file,
+            task,
+        ),
         Format::Sabine => install_sabine(&listing.id, file, task),
         Format::LuftExtension => extensions::install(&listing.id, &listing.document, file, task),
     }?;
@@ -205,9 +222,7 @@ fn place(
         },
     )?;
     match previous {
-        Some(previous) if previous.format != format || left_behind(&previous, &local) => {
-            remove_installed(&previous)
-        }
+        Some(previous) if left_behind(&previous, &local) => remove_installed(&previous),
         _ => Ok(()),
     }
 }
@@ -255,6 +270,19 @@ struct Downloaded {
     full_access: bool,
 }
 
+impl Downloaded {
+    fn place(&self, task: Task) -> Result<(), String> {
+        place(
+            &self.listing,
+            &self.release,
+            self.format,
+            &self.file,
+            self.full_access,
+            task,
+        )
+    }
+}
+
 impl Drop for Downloaded {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.file);
@@ -274,14 +302,7 @@ pub struct Fetched {
 impl Fetched {
     pub fn place(self, task: Task) -> Result<(), String> {
         if let Some(download) = &self.download {
-            place(
-                &download.listing,
-                &download.release,
-                download.format,
-                &download.file,
-                download.full_access,
-                task,
-            )?;
+            download.place(task)?;
         }
         match &self.replaces {
             Some(id) => remove(id),
@@ -394,20 +415,20 @@ pub fn install_shipped(path: &Path, task: Task) -> Result<(), String> {
     let offer = listing
         .shipped()
         .ok_or_else(|| t!(L10N, "core-store-no-file", name = listing.name()))?;
-    let file = download::shipped(path, offer.artifact)?;
-    let full_access = offer
-        .release
+    let (release, format) = (offer.release.clone(), offer.format);
+    let file = download::shipped(path, &listing.id, offer.artifact)?;
+    let full_access = release
         .permissions
         .as_ref()
         .is_none_or(|declared| declared.unsandboxed.is_some());
-    place(
-        &listing,
-        offer.release,
-        offer.format,
-        &file,
+    let download = Downloaded {
+        listing,
+        release,
+        format,
+        file,
         full_access,
-        task,
-    )
+    };
+    download.place(task)
 }
 
 pub fn remove(id: &str) -> Result<(), String> {

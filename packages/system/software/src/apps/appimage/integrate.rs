@@ -59,7 +59,8 @@ pub struct Placement {
     pub path: PathBuf,
 }
 
-pub fn placement(source: &Path, bundle: &Bundle) -> Placement {
+/// Where an AppImage goes and the id it gets. Only one a store vouches for may use an id of Luft's.
+pub fn placement(source: &Path, bundle: &Bundle, vouched: Option<&str>) -> Placement {
     let name = bundle
         .entry
         .get("Name")
@@ -78,7 +79,9 @@ pub fn placement(source: &Path, bundle: &Bundle) -> Placement {
     let id = [bundle.desktop_id.clone(), stem]
         .into_iter()
         .flatten()
-        .find(|id| is_app_id(id) && library::desktop_id_free(id, &path))
+        .find(|id| {
+            (is_app_id(id) || vouched == Some(id.as_str())) && library::desktop_id_free(id, &path)
+        })
         .unwrap_or_else(|| generated_id(&slug));
     Placement { id, path }
 }
@@ -126,18 +129,23 @@ pub struct Installed {
     pub declaration: Option<Declaration>,
 }
 
-pub fn install(source: &Path, task: Task) -> Result<Installed, String> {
-    add(source, Transfer::Move, task)
+pub fn install(source: &Path, vouched: Option<&str>, task: Task) -> Result<Installed, String> {
+    add(source, vouched, Transfer::Move, task)
 }
 
 pub fn install_link(source: &Path, task: Task) -> Result<Installed, String> {
-    add(source, Transfer::Link, task)
+    add(source, None, Transfer::Link, task)
 }
 
-fn add(source: &Path, transfer: Transfer, task: Task) -> Result<Installed, String> {
+fn add(
+    source: &Path,
+    vouched: Option<&str>,
+    transfer: Transfer,
+    task: Task,
+) -> Result<Installed, String> {
     task.progress(Stage::Preparing, None);
     let bundle = bundle::read(source)?;
-    let Placement { id, path } = placement(source, &bundle);
+    let Placement { id, path } = placement(source, &bundle, vouched);
     claim(&id, &path)?;
     fs::create_dir_all(library::folder()).map_err(failed)?;
     if source != path {

@@ -50,12 +50,17 @@ pub struct Published<'a> {
     pub sha256: &'a str,
 }
 
-const SHIPPED: &str = "/usr/share/luft/preinstall";
+/// The store apps in the image, each as its listing next to its file.
+pub const SHIPPED: &str = "/usr/share/luft/preinstall/store";
 
 fn folder(name: &str) -> Result<PathBuf, String> {
     let folder = cache::folder().join("store").join(name);
     fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
     Ok(folder)
+}
+
+fn downloading(id: &str) -> Result<PathBuf, String> {
+    Ok(folder("downloads")?.join(format!("{id}.download")))
 }
 
 /// Where a release of Luft's own apps waits, downloaded ahead, for the
@@ -90,7 +95,7 @@ pub fn published_file(
     query: &str,
     task: Task,
 ) -> Result<PathBuf, String> {
-    let path = folder("downloads")?.join(format!("{id}.download"));
+    let path = downloading(id)?;
     save(file, query, &path, task)?;
     Ok(path)
 }
@@ -122,7 +127,7 @@ pub fn verified(
     let Some(copy) = at_hand_copy(artifact) else {
         return published_file(id, &artifact.published(), &format!("reason={reason}"), task);
     };
-    let path = folder("downloads")?.join(format!("{id}.download"));
+    let path = downloading(id)?;
     if copy.starts_with(ahead_folder()) {
         fs::rename(&copy, &path)
     } else {
@@ -148,11 +153,10 @@ pub fn forget_ahead() {
     let _ = fs::remove_dir_all(ahead_folder());
 }
 
-/// The artifact's file shipped with the system next to `listing`'s copy,
-/// when it's exactly the file the store signed for.
-pub fn shipped(listing: &Path, artifact: &Artifact) -> Result<PathBuf, String> {
-    let name = artifact.url.rsplit('/').next().unwrap_or_default();
-    let path = listing.with_file_name(name);
+/// A copy of the artifact's file shipped with the system next to `listing`'s
+/// copy, when it's exactly the file the store signed for.
+pub fn shipped(listing: &Path, id: &str, artifact: &Artifact) -> Result<PathBuf, String> {
+    let path = listing.with_file_name(artifact.name());
     if !matches(&path, &artifact.published())? {
         return Err(t!(
             L10N,
@@ -160,7 +164,9 @@ pub fn shipped(listing: &Path, artifact: &Artifact) -> Result<PathBuf, String> {
             path = path.display().to_string()
         ));
     }
-    Ok(path)
+    let copy = downloading(id)?;
+    fs::copy(&path, &copy).map_err(|error| error.to_string())?;
+    Ok(copy)
 }
 
 fn matches(path: &Path, file: &Published) -> Result<bool, String> {

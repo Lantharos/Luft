@@ -3,7 +3,7 @@ set -euo pipefail
 shopt -s nullglob
 
 applications="$1"
-preinstall=/usr/share/luft/preinstall
+store=/usr/share/luft/preinstall/store
 browser_types=(x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml)
 
 types_of() {
@@ -11,15 +11,15 @@ types_of() {
 }
 
 claimed_types() {
-  local entry archive
-  for entry in "$applications"/com.lantharos.*.desktop; do
+  local unpacked
+  unpacked="$(mktemp -d)"
+  "$(dirname "$0")/unpack.sh" "$store" "$unpacked"
+  for folder in "$applications" "$unpacked"; do
+    find "$folder" -path '*/applications/com.lantharos.*.desktop' -type f | LC_ALL=C sort
+  done | while read -r entry; do
     types_of "${entry##*/}" <"$entry"
   done
-  for archive in "$preinstall"/*.tar.*; do
-    tar --list --file "$archive" --wildcards '*/usr/share/applications/com.lantharos.*.desktop' | while read -r entry; do
-      tar --extract --to-stdout --file "$archive" "$entry" | types_of "${entry##*/}"
-    done
-  done
+  rm -r "$unpacked"
   printf '%s=net.imput.helium.desktop;\n' "${browser_types[@]}"
 }
 

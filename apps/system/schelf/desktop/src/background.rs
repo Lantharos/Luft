@@ -13,6 +13,7 @@ use luft_software::task::{Cancel, Task};
 use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
+use schelf_core::store::install::download::SHIPPED;
 use schelf_core::store::updates::Unchecked;
 use schelf_core::updates::installed;
 
@@ -78,15 +79,19 @@ fn is_store_listing(path: &Path) -> bool {
         .is_some_and(|extension| extension == "json")
 }
 
-fn seeds() -> Vec<PathBuf> {
-    let Ok(entries) = fs::read_dir(SEEDS) else {
-        return Vec::new();
-    };
-    let mut seeds: Vec<PathBuf> = entries
+fn files(folder: &str, wanted: fn(&Path) -> bool) -> Vec<PathBuf> {
+    fs::read_dir(folder)
+        .into_iter()
+        .flatten()
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| appimage::is_appimage(path) || is_store_listing(path))
-        .collect();
+        .filter(|path| wanted(path))
+        .collect()
+}
+
+fn seeds() -> Vec<PathBuf> {
+    let mut seeds = files(SEEDS, appimage::is_appimage);
+    seeds.extend(files(SHIPPED, is_store_listing));
     seeds.sort();
     seeds
 }
@@ -177,7 +182,7 @@ fn install_seed(seed: &Path) -> Result<(), String> {
         return quietly(|task| store::install::install_shipped(seed, task));
     }
     let bundle = appimage::inspect(seed)?;
-    let Placement { id, path } = appimage::placement(seed, &bundle);
+    let Placement { id, path } = appimage::placement(seed, &bundle, None);
     if appimage::list()
         .iter()
         .any(|app| app.id == id || app.path == path)

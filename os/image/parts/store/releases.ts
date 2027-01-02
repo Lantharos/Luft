@@ -10,7 +10,9 @@ type Preinstall = { id: string; replaces?: string };
 
 const INDEX = 'https://dl.schelf.store/index/v1/apps';
 const PLATFORM = 'linux-x86_64';
-const PREINSTALL = '/usr/share/luft/preinstall';
+const PREINSTALL = '/usr/share/luft/preinstall/store';
+/** The kinds of file Schelf installs, and the mode each has in the image: an AppImage unpacks itself. */
+const MODES: Record<string, number> = { archive: 0o644, appimage: 0o755 };
 
 async function listing(id: string): Promise<Listing | undefined> {
   const response = await fetch(`${INDEX}/${id}.json`);
@@ -20,7 +22,7 @@ async function listing(id: string): Promise<Listing | undefined> {
 }
 
 const artifact = (release: Release) =>
-  release.artifacts.find((artifact) => artifact.platform === PLATFORM && artifact.kind === 'archive');
+  release.artifacts.find((artifact) => artifact.platform === PLATFORM && artifact.kind in MODES);
 
 const newest = (runs: (release: Release) => boolean, listing?: Listing) =>
   listing?.releases.filter((release) => artifact(release) && runs(release)).sort((a, b) => b.published.localeCompare(a.published))[0];
@@ -47,7 +49,7 @@ async function stage(destdir: string, versions: string) {
     if (bytes.length !== file.size || createHash('sha256').update(bytes).digest('hex') !== file.sha256) {
       throw new Error(`${file.url} isn't the file schelf.store published for ${id} ${version}`);
     }
-    writeFileSync(join(folder, file.url.split('/').at(-1)!), bytes);
+    writeFileSync(join(folder, file.url.split('/').at(-1)!), bytes, { mode: MODES[file.kind] });
     writeFileSync(join(folder, `${id}.json`), JSON.stringify({ ...found, releases: [release] }));
   }
 }

@@ -214,9 +214,9 @@ FROM builder AS store-build
 ARG STORE
 COPY os/image/parts/store /src/os/image/parts/store
 COPY os/image/parts/stages/needed.sh /src/os/image/parts/stages/needed.sh
+COPY os/image/stages/unpack.sh /src/os/image/stages/unpack.sh
 RUN bun /src/os/image/parts/store/releases.ts stage /stage "${STORE}" && \
-    mkdir /var/tmp/store && \
-    for file in /stage/usr/share/luft/preinstall/*.tar.*; do tar -xf "$file" -C /var/tmp/store; done && \
+    /src/os/image/stages/unpack.sh /stage/usr/share/luft/preinstall/store /var/tmp/store && \
     /src/os/image/parts/stages/needed.sh /var/tmp/store /out && \
     rm -rf /var/tmp/store
 

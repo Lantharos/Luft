@@ -314,7 +314,7 @@ impl Job {
                 flatpak::add_remote(Installation::User, name, path)
             }
             Self::InstallAppImage { path, full_access } => {
-                let installed = appimage::install(path, task)?;
+                let installed = appimage::install(path, None, task)?;
                 if !appimage::sandboxed() {
                     return Ok(());
                 }

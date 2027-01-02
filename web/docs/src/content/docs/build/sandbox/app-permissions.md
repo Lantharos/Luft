@@ -9,7 +9,7 @@ A sandbox is only as tight as what the app was given. Luft keeps every permissio
 
 ## What an app declares
 
-A Sabine app says what it needs in `App.toml`, in Flatpak's words:
+A [Sabine](https://github.com/Lantharos/Sabine) or [Adler](/build/adler/) app says what it needs in `App.toml`, in Flatpak's words:
 
 ```toml
 [sandbox]
@@ -45,7 +45,7 @@ unsandboxed = true
 reason = "It manages the containers Podman runs for you."
 ```
 
-`sabine bundle` checks the declaration and writes it into every bundle, where a store or the system can read it without starting the app. Sabine's [implementation guide](https://github.com/Lantharos/Sabine/blob/main/docs/implementation-guide.md#app-sandbox) has the reference. An AppImage without a declaration gets the network, Downloads, Wayland, sound playback and the graphics card, and nothing else.
+`sabine bundle` and `adler bundle` check the declaration and write it into every bundle, where a store or the system can read it without starting the app. Sabine's [implementation guide](https://github.com/Lantharos/Sabine/blob/main/docs/implementation-guide.md#app-sandbox) has the reference. An AppImage without a declaration gets the network, Downloads, Wayland, sound playback and the graphics card, and nothing else.
 
 ## Schelf decides
 

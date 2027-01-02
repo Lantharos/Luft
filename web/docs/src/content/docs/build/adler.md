@@ -5,22 +5,24 @@ description: "Write native shells and apps with Adler in TSX: nodes, styles and 
 
 [Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it, and so are Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards and Terrarium.
 
-Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. Adler takes its Wayland protocols from a Kestrel checkout next to it. The `counter` example is the smallest TSX app:
+Apps need a Vulkan 1.4 driver and a compositor with `linux-dmabuf` 4 and `linux-drm-syncobj`, since Adler hands its frames over as dmabufs with explicit sync.
+
+Start one with [the adler command](/build/adler/command-line/), which makes it, shows changes while you work and [packs it](/build/adler/packaging/) for people to install:
 
 ```sh
-git clone https://github.com/Lantharos/Kestrel ../kestrel
-bun install && cargo run -p counter
+cargo install --git https://github.com/Lantharos/Adler adler-cli
+adler new notes
+cd notes
+adler dev
 ```
 
-Interfaces import from `@lantharos/adler`, in `packages/adler`.
-
-The program's build script bundles the interface with Bun, then calls `adler_engine::compile` so V8's work on it is done at build time instead of at every start. `run_script` takes the result as `adler::interface!("main")`.
+Interfaces import from `@lantharos/adler`. They're bundled and compiled for V8 while the app is built, so none of that is left to do when it starts.
 
 ## Nodes and styles
 
 Static `class` names and `tw("…")` calls are compiled from Tailwind at build time, so a `class` is a string written out on one line. For one that changes, return `tw("…")` calls from `style`. A node can have both a `class` and a `style`, and the style wins where they overlap.
 
-`tailwind({ colors, text, radii })` names an app's own colours, text sizes and corner radii. With `text` or `radii` set, classes can't use any other size or radius, and the build fails on one that isn't in the list.
+`tailwind: { colors, text, radii }` in `adler.config.ts` names an app's own colours, text sizes and corner radii. With `text` or `radii` set, classes can't use any other size or radius, and the build fails on one that isn't in the list.
 
 | Node or option | What it does |
 | --- | --- |

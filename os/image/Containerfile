@@ -31,9 +31,8 @@ COPY --from=parts keys/pcr-keys/ /usr/lib/luft/pcr-keys/
 ARG MAJOR
 ARG BASE
 ARG EARLY=""
-ARG STABLE_RELEASED=""
 RUN --mount=type=bind,source=os/image/stages,target=/run/luft/stages \
-    /run/luft/stages/finalize.sh luft "${MAJOR}" "${BASE}" "${EARLY}" "${STABLE_RELEASED}"
+    /run/luft/stages/finalize.sh luft "${MAJOR}" "${BASE}" "${EARLY}"
 RUN --mount=type=bind,source=os,target=/run/luft/os \
     cd /run/luft/os && mkdir -p /usr/share/luft/organization && \
     cp -r --parents versions.env org image/seal.sh image/throwaway-keys.sh image/startup \

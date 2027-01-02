@@ -1,11 +1,10 @@
 const FACTS: &str = "/usr/share/luft/release";
 
 /// What the image's build wrote about where Luft is: whether it's still early, which the
-/// owner decides, and whether a stable version was out when the image was built.
+/// owner decides.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ReleaseFacts {
     pub early: bool,
-    pub stable_released: bool,
 }
 
 impl ReleaseFacts {
@@ -14,13 +13,8 @@ impl ReleaseFacts {
     }
 
     fn parse(text: &str) -> Self {
-        let on = |key: &str| {
-            text.lines()
-                .any(|line| line.trim().split_once('=') == Some((key, "true")))
-        };
         Self {
-            early: on("early"),
-            stable_released: on("stable-released"),
+            early: text.lines().any(|line| line.trim() == "early=true"),
         }
     }
 }

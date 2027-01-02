@@ -45,12 +45,8 @@ write_base_image() {
   echo "$base" | install -Dm644 /dev/stdin /usr/share/luft/base-image
 }
 
-said() {
-  if [[ "$1" == 1 ]]; then echo true; else echo false; fi
-}
-
 write_release_facts() {
-  printf 'early=%s\nstable-released=%s\n' "$(said "$early")" "$(said "$stable_released")" |
+  if [[ "$early" == 1 ]]; then echo early=true; else echo early=false; fi |
     install -Dm644 /dev/stdin /usr/share/luft/release
 }
 
@@ -158,7 +154,6 @@ variant="$1"
 major="$2"
 base="$3"
 early="$4"
-stable_released="$5"
 write_os_release
 write_base_image
 write_release_facts

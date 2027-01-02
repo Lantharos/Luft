@@ -73,9 +73,8 @@ those apps ship from the store instead of being built into the image. upstream
 prints the newest versions Fedora has of the packages Luft rebuilds and of GCC, and RPM Fusion of
 NVIDIA's driver, as NAME=VERSION (LUFT_UPSTREAM).
 
-The image says Luft is still early when os/versions.env sets EARLY=1, and that a
-stable version is out when LUFT_STABLE_RELEASED=1, which the nightly sets once
-there's a v$MAJOR.N tag; both land in /usr/share/luft/release.
+The image says Luft is still early in /usr/share/luft/release when os/versions.env
+sets EARLY=1.
 
 Signs with the keys named by LUFT_SECUREBOOT_KEY, LUFT_SECUREBOOT_CERT (PEM)
 and, for the TPM policy, LUFT_PCR_KEY_<generation> for each generation in
@@ -440,7 +439,7 @@ build_system() {
   shift 2
   podman build "${retries[@]}" --layers --no-hosts --no-hostname --security-opt label=disable --target "$target" --file "$image/Containerfile" \
     --build-context "parts=$state/parts" --build-arg "BASE=$base" --build-arg "MAJOR=$MAJOR" --build-arg "CEF=$cef" \
-    --build-arg "STORE=$store" --build-arg "BOOT_MENU_KEYS=$(boot_menu_keys)" --build-arg "EARLY=${EARLY:-}" --build-arg "STABLE_RELEASED=${LUFT_STABLE_RELEASED:-}" "$@" \
+    --build-arg "STORE=$store" --build-arg "BOOT_MENU_KEYS=$(boot_menu_keys)" --build-arg "EARLY=${EARLY:-}" "$@" \
     "${podman_options[@]}" --tag "$tag" "$luft"
 }
 

@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, OptionTile, t, Tiles } from "@luft/kontur";
+import { Button, OptionTile, t, Tiles } from "@lantharos/kontur";
 import { Neighbours } from "../drawings/network.tsx";
 import { Page } from "../frame.tsx";
 import { next } from "../state/flow.ts";

@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
-import { colors, DialogSurface, Icon, IconButton, openDialog, Spinner, Strip, t } from "@luft/kontur";
+import { colors, DialogSurface, Icon, IconButton, openDialog, Spinner, Strip, t } from "@lantharos/kontur";
 import type { Screenshot } from "../store/data.ts";
 import { picture } from "../store/media/pictures.ts";
 

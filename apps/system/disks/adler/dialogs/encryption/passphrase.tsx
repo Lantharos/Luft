@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Labelled, openDialog, PasswordField, t } from "@luft/kontur";
+import { Labelled, openDialog, PasswordField, t } from "@lantharos/kontur";
 import { volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";

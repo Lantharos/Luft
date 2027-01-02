@@ -1,5 +1,5 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { createContextMenu, Icon, colors, t } from "@luft/kontur";
+import { createContextMenu, Icon, colors, t } from "@lantharos/kontur";
 import { defaults, type Column } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { folderCount } from "../preview/pictures/thumbnails.ts";

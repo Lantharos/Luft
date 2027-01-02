@@ -14,7 +14,7 @@ import {
   Section,
   Sections,
   t,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { Navigation } from "../pages";
 import type { Release } from "./types";
 import { computer } from "../shared/system";
@@ -39,7 +39,7 @@ function showNotes({ version, released, notes }: Release) {
       {!!released && (
         <view class="text-body text-muted">
           {t("settings-updates-released", {
-            when: new Date(released * 1000).toLocaleDateString(language, { dateStyle: "long" }),
+            when: new Date(released * 1000).toLocaleDateString(language(), { dateStyle: "long" }),
           })}
         </view>
       )}

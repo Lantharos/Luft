@@ -1,4 +1,4 @@
-import { Button, Dialog, Labelled, openDialog, t } from "@luft/kontur";
+import { Button, Dialog, Labelled, openDialog, t } from "@lantharos/kontur";
 import { Committed } from "../../editor/committed.tsx";
 import { place } from "../../editor/edits.ts";
 import { limits, neighbours } from "../../editor/limits.ts";

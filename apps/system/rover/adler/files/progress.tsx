@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, For, post } from "@lantharos/adler";
-import { bytes, IconButton, Spinner, colors, t, formats, Toast, type ToastMessage } from "@luft/kontur";
+import { bytes, IconButton, localized, Spinner, colors, t, Toast, type ToastMessage } from "@lantharos/kontur";
 import type { Command, Completed, Job, Transfer } from "./jobs.ts";
 import type { Browser } from "../model.ts";
 
@@ -82,10 +82,10 @@ function Running({ job }: { job: Job }) {
             if (seconds < 1) return t("rover-operation-bytes-rate", value);
             const left =
               seconds >= 3600
-                ? hours.format(Math.ceil(seconds / 3600))
+                ? hours().format(Math.ceil(seconds / 3600))
                 : seconds >= 60
-                  ? minutes.format(Math.ceil(seconds / 60))
-                  : secs.format(Math.ceil(seconds));
+                  ? minutes().format(Math.ceil(seconds / 60))
+                  : secs().format(Math.ceil(seconds));
             return t("rover-operation-bytes-left", { ...value, left });
           }}
         </view>
@@ -104,7 +104,8 @@ function Running({ job }: { job: Job }) {
   );
 }
 
-const unit = (unit: string) => new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "short" });
+const unit = (unit: string) =>
+  localized((formats) => new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "short" }));
 const secs = unit("second"),
   minutes = unit("minute"),
   hours = unit("hour");
@@ -179,7 +180,7 @@ export function Progress({ app }: { app: Browser }) {
         : op?.status === "Completed" && op.totalItems
           ? t("rover-status-items", { count: op.totalItems })
           : action?.detail;
-    const actions = [];
+    const actions: ToastMessage["actions"] = [];
     if (action) {
       actions.push({
         label: t(action.redo ? "rover-history-redo" : "rover-history-undo"),

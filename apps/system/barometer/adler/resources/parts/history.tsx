@@ -1,5 +1,5 @@
 import { type Color, type DrawnLine } from "@lantharos/adler";
-import { ceilingOf, colors, Graph, peakOf } from "@luft/kontur";
+import { ceilingOf, colors, Graph, peakOf } from "@lantharos/kontur";
 import { count, points, ticks } from "../../monitor/monitor.ts";
 import { settings } from "../../monitor/settings.ts";
 import type { Tick } from "../../monitor/types.ts";

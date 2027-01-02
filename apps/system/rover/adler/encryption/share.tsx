@@ -12,7 +12,7 @@ import {
   t,
   TextField,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import { Padlock } from "../listing/padlock.tsx";
 import type { Browser, Entry } from "../model.ts";

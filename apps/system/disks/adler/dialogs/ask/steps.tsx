@@ -1,8 +1,8 @@
 import type { Accessor } from "@lantharos/adler";
-import { colors, Icon, Spinner } from "@luft/kontur";
+import { colors, Icon, Spinner, type IconName } from "@lantharos/kontur";
 
 export interface Step {
-  icon: string;
+  icon: IconName;
   label: string;
   /** What stands at the end, such as a size. */
   value?: string;

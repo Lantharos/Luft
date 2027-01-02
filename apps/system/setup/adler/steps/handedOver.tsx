@@ -1,4 +1,4 @@
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 import { Present } from "../drawings/laptop.tsx";
 import { Page } from "../frame.tsx";
 

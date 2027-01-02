@@ -1,5 +1,5 @@
 import { app, apps, feed, post } from "@lantharos/adler";
-import { AppIcon, Button, Empty, Group, IconButton, LinkRow, Loading, Section, Sections, SwitchRow, t } from "@luft/kontur";
+import { AppIcon, Button, Empty, Group, IconButton, LinkRow, Loading, Section, Sections, SwitchRow, t } from "@lantharos/kontur";
 import { computer } from "../shared/system";
 import { chooseApp } from "./choose";
 

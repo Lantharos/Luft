@@ -1,5 +1,5 @@
 import { createMemo, createSignal, feed, onKey, post, type Accessor } from "@lantharos/adler";
-import { colors, dialogOpen, Icon, t, textFocused } from "@luft/kontur";
+import { colors, dialogOpen, Icon, t, textFocused } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { read } from "../shared/controls";
 import type { DisplayState } from "../displays/model";

@@ -10,7 +10,7 @@ import {
   SwitchRow,
   t,
   showMessage,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask } from "../../shared/bridge";
 import { SystemSwitch } from "../../shared/controls";
 import { field } from "../../shared/form";

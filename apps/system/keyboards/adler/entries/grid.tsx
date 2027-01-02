@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, For, untrack, type Accessor, type Child } from "@lantharos/adler";
-import { Attached, attachedGap, beside, colors, createScroller, createTooltip, enter, graphemes, picked, Scrollbar } from "@luft/kontur";
+import { Attached, attachedGap, beside, colors, createScroller, createTooltip, enter, graphemes, picked, Scrollbar } from "@lantharos/kontur";
 
 const GAP = 8;
 const TILE = 56;

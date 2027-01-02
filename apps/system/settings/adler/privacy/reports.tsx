@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Dialog, NavTile, openDialog, Section, SelectTile, t, Tiles } from "@luft/kontur";
+import { Dialog, NavTile, openDialog, Section, SelectTile, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { SystemTile, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";

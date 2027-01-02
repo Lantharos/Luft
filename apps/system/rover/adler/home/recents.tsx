@@ -1,5 +1,5 @@
 import { createSignal, feed, onCleanup, post } from "@lantharos/adler";
-import { colors, createContextMenu, Icon, t } from "@luft/kontur";
+import { colors, createContextMenu, Icon, t } from "@lantharos/kontur";
 import { Art } from "../listing/art.tsx";
 import { when, type Browser, type Entry } from "../model.ts";
 import { isPhoto } from "../preview/pictures/shapes.ts";

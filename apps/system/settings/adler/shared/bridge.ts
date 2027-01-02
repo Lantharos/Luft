@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
-import { showMessage, t } from "@luft/kontur";
+import { showMessage, t } from "@lantharos/kontur";
 
 type Reply = { id: number; result: { Ok: unknown } | { Err: string } };
 const pending = new Map<number, (reply: Reply["result"]) => void>();

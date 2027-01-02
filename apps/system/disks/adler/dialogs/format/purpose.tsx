@@ -1,12 +1,12 @@
 import type { Accessor } from "@lantharos/adler";
-import { colors, Icon, PictureTile, Select, t } from "@luft/kontur";
+import { colors, Icon, PictureTile, Select, t, type IconName } from "@lantharos/kontur";
 import { filesystemLabel, FILESYSTEMS } from "../../format.ts";
 import { support } from "../../state/drives.ts";
 import type { Filesystem } from "../../state/types.ts";
 
 export type Use = "everywhere" | "linux" | "other";
 
-const pictures: Record<Use, string[]> = {
+const pictures: Record<Use, IconName[]> = {
   everywhere: ["monitor", "camera", "tv"],
   linux: ["hard-drive"],
   other: ["sliders-horizontal"],

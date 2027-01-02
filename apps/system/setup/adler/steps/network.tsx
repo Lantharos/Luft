@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, openDialog, PasswordField, Spinner, t, Tiles } from "@luft/kontur";
+import { Button, colors, Dialog, Icon, openDialog, PasswordField, Spinner, t, Tiles } from "@lantharos/kontur";
 import { Page } from "../frame.tsx";
 import { next } from "../state/flow.ts";
 import { networks } from "../state/sample.ts";

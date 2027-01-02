@@ -1,5 +1,5 @@
 import { createMemo, feed, outputs } from "@lantharos/adler";
-import { percent, Sections, SliderTile, Spread, t, Tiles } from "@luft/kontur";
+import { percent, Sections, SliderTile, Spread, t, Tiles } from "@lantharos/kontur";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import { Screen, Shade } from "../shared/screen";
 import { timeTile } from "../language/time";

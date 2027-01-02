@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, openDialog, Segmented, SliderTile, t } from "@luft/kontur";
+import { Button, Dialog, openDialog, Segmented, SliderTile, t } from "@lantharos/kontur";
 import { decimal } from "../format.ts";
 import { request } from "../monitor/request.ts";
 import { notify, type Task } from "./actions.tsx";

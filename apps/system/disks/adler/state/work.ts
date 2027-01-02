@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
-import type { ToastMessage } from "@luft/kontur";
+import type { ToastMessage } from "@lantharos/kontur";
 import { reasonFor } from "./request.ts";
 import type { ImageProgress, MoveProgress } from "./types.ts";
 

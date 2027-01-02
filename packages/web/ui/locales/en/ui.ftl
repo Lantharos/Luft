@@ -5,7 +5,6 @@ ui-window-maximize = Maximize
 ui-window-restore = Restore
 # Closes the window
 ui-window-close = Close
-ui-window-sidebar = Show sidebar
 
 ## Text editing context menu
 
@@ -13,7 +12,6 @@ ui-edit-undo = Undo
 ui-edit-redo = Redo
 ui-edit-cut = Cut
 ui-edit-copy = Copy
-ui-edit-copy-link = Copy link
 ui-edit-paste = Paste
 ui-edit-select-all = Select all
 # Stops marking the misspelled word that was right-clicked
@@ -35,27 +33,19 @@ ui-select-placeholder = Choose
 ui-password-show = Show password
 ui-password-hide = Hide password
 # Button that empties a search field (screen-reader label)
-ui-search-clear = Clear search
 
 ## Picking from a long list
 
-ui-picker-search = Search
-ui-picker-empty = No matches
 # Button that closes a notification bubble (screen-reader label)
 ui-toast-dismiss = Dismiss
 # Button on a notification bubble that opens the full explanation
 ui-toast-details = Details
 
 # Buttons beside a number that lower or raise it (screen-reader labels)
-ui-stepper-less = Less
-ui-stepper-more = More
 # Button under a message that something couldn’t be loaded
-ui-retry = Try again
 # Opens what the system said about it
 ui-details = Details
 # Arrows that move a row of pictures
-ui-strip-previous = Previous
-ui-strip-next = Next
 
 ## Media playback controls
 
@@ -226,15 +216,6 @@ ui-sign-in-failed = That didn’t work. Try again.
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Use at least { $count } character
-   *[other] Use at least { $count } characters
-}
-ui-password-strength-weak = Weak. Longer passwords with a mix of words are harder to guess.
-ui-password-strength-fair = Fair. Adding a few more characters makes it stronger.
-ui-password-strength-strong = Strong
 
 ## Color picker
 
-ui-color-hue = Hue
-ui-color-lightness = Lightness

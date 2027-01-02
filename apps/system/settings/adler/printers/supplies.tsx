@@ -1,4 +1,4 @@
-import { colors, Icon, percentPoints, t } from "@luft/kontur";
+import { colors, Icon, percentPoints, t } from "@lantharos/kontur";
 import type { Printer } from "./types";
 
 const SOME_LEFT = -3;

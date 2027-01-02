@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, DialogLayer, t } from "@luft/kontur";
+import { Button, ConfirmDialog, Dialog, DialogLayer, t } from "@lantharos/kontur";
 import { QuickLook } from "../details/quicklook.tsx";
 import type { DialogState } from "../files/state.ts";
 import type { Browser } from "../model.ts";

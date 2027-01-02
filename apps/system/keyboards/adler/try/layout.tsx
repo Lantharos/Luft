@@ -1,5 +1,5 @@
 import { onKeyRelease, type Key } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { NAMES, types } from "../board/codes.ts";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { jobOf } from "../layout/jobs.ts";

@@ -1,10 +1,15 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
-import { colors, dialogOpen, formats, t, textFocused } from "@luft/kontur";
+import { colors, dialogOpen, localized, t, textFocused } from "@lantharos/kontur";
 import { path, type Day } from "../scale.ts";
 
-export const count = new Intl.NumberFormat(formats).format;
-const shortCount = new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 }).format;
-const date = new Intl.DateTimeFormat(formats, { month: "short", day: "numeric", timeZone: "UTC" }).format;
+const counts = localized((formats) => new Intl.NumberFormat(formats));
+export const count = (value: number) => counts().format(value);
+const shortCount = localized(
+  (formats) => new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 }),
+);
+const date = localized(
+  (formats) => new Intl.DateTimeFormat(formats, { month: "short", day: "numeric", timeZone: "UTC" }),
+);
 const series = [
   { key: "installs", color: colors.text },
   { key: "updates", color: colors.tertiary },
@@ -39,7 +44,7 @@ export function DailyChart({
   const last = days.length - 1;
   const x = (index: number) => gutter + (index / last) * (width() - gutter - pad);
   const y = (value: number) => pad + height * (1 - value / maximum);
-  const dayLabel = (index: number) => date(Date.parse(days[index]!.day));
+  const dayLabel = (index: number) => date().format(Date.parse(days[index]!.day));
   const currentDate = createMemo(() => dayLabel(active() ?? last));
   const selected = () => days[active() ?? last]!;
   const at = (index: number) => select(Math.max(0, Math.min(last, index)));
@@ -89,7 +94,7 @@ export function DailyChart({
         {ticks.map((tick) => (
           <view class="absolute w-full h-4 items-center" style={{ y: y(tick) - pad }}>
             <view class="text-right text-caption text-muted tabular-nums pr-2" style={{ width: gutter }}>
-              {shortCount(tick)}
+              {shortCount().format(tick)}
             </view>
             <view class="h-px bg-line grow mr-2" />
           </view>

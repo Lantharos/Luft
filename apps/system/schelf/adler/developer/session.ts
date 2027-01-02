@@ -1,5 +1,5 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { focusSearch } from "@luft/kontur";
+import { focusSearch } from "@lantharos/kontur";
 import type { Account, DashboardPublisher } from "./types.ts";
 import { profile } from "../store/account.tsx";
 import { forgetChanges } from "./change.tsx";

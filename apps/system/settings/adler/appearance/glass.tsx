@@ -1,4 +1,4 @@
-import { Icon, percent, Sections, Tiles } from "@luft/kontur";
+import { Icon, percent, Sections, Tiles } from "@lantharos/kontur";
 import { read, slideTile, toggleTile } from "../shared/controls";
 import { sample } from "./sample";
 

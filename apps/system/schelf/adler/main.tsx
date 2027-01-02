@@ -13,7 +13,7 @@ import {
   textFocused,
   ToolbarButton,
   t,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";

@@ -12,7 +12,7 @@ import {
   Section,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";

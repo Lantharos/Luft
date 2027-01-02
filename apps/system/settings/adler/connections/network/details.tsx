@@ -12,7 +12,8 @@ import {
   Row,
   t,
   ValueRow,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { Action } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
 import type { Details, Network, WifiNetwork, Wired } from "../types";
@@ -22,7 +23,7 @@ import { channelOf } from "./channel";
 const BARS = [10, 35, 60, 80];
 
 export function speed(value: number) {
-  return new Intl.NumberFormat(formats, {
+  return new Intl.NumberFormat(formats(), {
     style: "unit",
     unit: value >= 1000 ? "gigabit-per-second" : "megabit-per-second",
   }).format(value >= 1000 ? value / 1000 : value);
@@ -69,11 +70,12 @@ function Addresses({ title, values }: { title: string; values: string[] }) {
 }
 
 function Route({ ipv4, ipv6, gateway, dns }: Details) {
-  const stops = [
+  const route: { icon: IconName; title: string; values: string[] }[] = [
     { icon: "laptop", title: t("settings-network-this-computer"), values: ipv4.length ? ipv4 : ipv6 },
     { icon: "radio-tower", title: t("settings-network-detail-router"), values: gateway ? [gateway] : [] },
     { icon: "globe", title: t("settings-network-detail-dns"), values: dns },
-  ].filter(({ values }) => values.length);
+  ];
+  const stops = route.filter(({ values }) => values.length);
   return (
     stops.length > 0 && (
       <view class="items-start rounded-group p-4 bg-raised">
@@ -130,7 +132,7 @@ function facts(link: WifiNetwork | Wired) {
     );
     if (radio) {
       const { band, channel } = channelOf(radio.frequency);
-      fact("band", new Intl.NumberFormat(formats).format(band) + " " + t("settings-network-band-channel", { channel }));
+      fact("band", new Intl.NumberFormat(formats()).format(band) + " " + t("settings-network-band-channel", { channel }));
       if (radio.bssid) fact("access-point", radio.bssid);
     }
   }

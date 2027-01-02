@@ -1,4 +1,4 @@
-import { colors, OptionTile, percent, PictureTile, t, Tiles } from "@luft/kontur";
+import { colors, OptionTile, percent, PictureTile, t, Tiles } from "@lantharos/kontur";
 import { chooseColor, EditColor, OwnSwatch, Swatch } from "../shared/color";
 import { change, pictures, read, slideTile } from "../shared/controls";
 import { faces, type Face } from "./options";

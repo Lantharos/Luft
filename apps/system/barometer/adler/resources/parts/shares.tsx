@@ -1,5 +1,5 @@
 import type { Accessor, Child, Style } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors } from "@lantharos/kontur";
 
 export interface Share {
   label: string;

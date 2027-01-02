@@ -1,5 +1,5 @@
 import { type Accessor, type Child } from "@lantharos/adler";
-import { createNewPassword, IconButton, NavTile, t } from "@luft/kontur";
+import { createNewPassword, IconButton, NavTile, t } from "@lantharos/kontur";
 import { Cover, overview } from "../details/overview.tsx";
 import { Art } from "../listing/art.tsx";
 import { Padlock } from "../listing/padlock.tsx";

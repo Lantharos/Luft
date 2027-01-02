@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
-import { Button, createSelection, Dialog, IconButton, List, openDialog, SearchField, t, TextField } from "@luft/kontur";
+import { Button, createSelection, Dialog, IconButton, List, openDialog, SearchField, t, TextField } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { guessGeometry } from "../board/geometry.ts";
 import { shapeOf } from "../layout/shape.ts";

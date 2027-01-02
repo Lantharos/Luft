@@ -1,5 +1,5 @@
 import { createEffect, feed, untrack } from "@lantharos/adler";
-import { Dialog, Group, IconButton, Row, Select, t } from "@luft/kontur";
+import { Dialog, Group, IconButton, Row, Select, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
 import type { Network, NetworkType } from "../types";

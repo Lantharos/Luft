@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { bytes, Meter, t } from "@luft/kontur";
+import { bytes, Meter, t } from "@lantharos/kontur";
 import type { MoveProgress } from "../../state/types.ts";
 
 /** How much of a partition has been copied to its new place. */

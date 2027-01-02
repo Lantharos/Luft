@@ -10,7 +10,7 @@ import {
   type Child,
   type Key,
 } from "@lantharos/adler";
-import { colors, createScroller, createSelection, Icon, List, Loading, t } from "@luft/kontur";
+import { colors, createScroller, createSelection, Icon, List, Loading, t } from "@lantharos/kontur";
 import { listing } from "../files.tsx";
 import type { Listings } from "../folder/listings.ts";
 import { Art } from "../listing/art.tsx";

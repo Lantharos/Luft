@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { Sidebar, SidebarItem, t } from "@luft/kontur";
+import { Sidebar, SidebarItem, t } from "@lantharos/kontur";
 import { label, type Place } from "../model.ts";
 import { folderTint } from "../listing/types.ts";
 import { places } from "../sidebar/places.tsx";

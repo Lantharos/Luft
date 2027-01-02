@@ -1,5 +1,5 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
-import { Button, colors, Select, t, TextField } from "@luft/kontur";
+import { Button, colors, Select, t, TextField } from "@lantharos/kontur";
 import { Art } from "../listing/art.tsx";
 import { IconSize } from "../listing/size.tsx";
 import type { Browser, Entry } from "../model.ts";

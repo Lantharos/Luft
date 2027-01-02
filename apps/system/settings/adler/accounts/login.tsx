@@ -13,7 +13,7 @@ import {
   Spread,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask, run } from "../shared/bridge";
 import { SystemTile } from "../shared/controls";
 import { Cover } from "../shared/screen";

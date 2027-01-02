@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, IconButton, NavTile, Section, t, Tiles, ToggleTile } from "@luft/kontur";
+import { Button, IconButton, NavTile, Section, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";

@@ -12,7 +12,7 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { change, read } from "../shared/controls";
 import { computer } from "../shared/system";
 import {

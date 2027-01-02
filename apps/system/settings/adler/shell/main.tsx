@@ -1,5 +1,5 @@
 import { createEffect, createMemo, feed, post, untrack } from "@lantharos/adler";
-import { closeDialogs, dialogOpen, HistoryButtons, PageBody, PageTitle, Scroll, Shell, t } from "@luft/kontur";
+import { closeDialogs, dialogOpen, HistoryButtons, PageBody, PageTitle, Scroll, Shell, t } from "@lantharos/kontur";
 import { useDevices } from "../shared/bridge";
 import { ProfileEditor } from "../connections/network/profile";
 import { Notices } from "../shared/dialogs";

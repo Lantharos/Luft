@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Labelled, LinkRow, Group, openDialog, SelectRow, t, TextField } from "@luft/kontur";
+import { Button, Dialog, Labelled, LinkRow, Group, openDialog, SelectRow, t, TextField } from "@lantharos/kontur";
 import { change, read } from "../../shared/controls";
 import { edit } from "../../shared/dialogs";
 import { list } from "../../shared/form";

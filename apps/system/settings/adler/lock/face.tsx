@@ -1,5 +1,5 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
-import { formats, Icon, percent, percentPoints } from "@luft/kontur";
+import { formats, Icon, percent, percentPoints } from "@lantharos/kontur";
 import type { Widget } from "./options";
 import { read } from "../shared/controls";
 import { power } from "../power/page";
@@ -30,13 +30,13 @@ export function WidgetFace({ name, size, now }: { name: Widget; size: number; no
       case "digital-clock": {
         const clock = createMemo(
           () =>
-            new Intl.DateTimeFormat(formats, {
+            new Intl.DateTimeFormat(formats(), {
               hour: "numeric",
               minute: "2-digit",
               hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
             }),
         );
-        const day = new Intl.DateTimeFormat(formats, { month: "short", day: "numeric" });
+        const day = new Intl.DateTimeFormat(formats(), { month: "short", day: "numeric" });
         return (
           <>
             <view class="font-semibold text-white" style={{ fontSize }}>
@@ -52,7 +52,7 @@ export function WidgetFace({ name, size, now }: { name: Widget; size: number; no
         return <Analog now={now} size={size} />;
       case "world-clocks":
         return ["Europe/Berlin", "America/New_York", "Asia/Tokyo"].map((timeZone) => {
-          const clock = new Intl.DateTimeFormat(formats, { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+          const clock = new Intl.DateTimeFormat(formats(), { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
           return (
             <view class="text-white tabular-nums" style={{ fontSize: fontSize * 0.82 }}>
               {() => clock.format(now())}

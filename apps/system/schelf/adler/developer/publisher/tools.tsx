@@ -1,5 +1,5 @@
 import { copyText } from "@lantharos/adler";
-import { Button, Empty, t } from "@luft/kontur";
+import { Button, Empty, t } from "@lantharos/kontur";
 import { Line } from "../dashboard.tsx";
 import type { ProjectTool, PublisherTool } from "../types.ts";
 

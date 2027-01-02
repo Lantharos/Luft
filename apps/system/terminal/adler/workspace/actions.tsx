@@ -1,5 +1,5 @@
 import { pasteText, quit } from "@lantharos/adler";
-import { openDialog } from "@luft/kontur";
+import { openDialog } from "@lantharos/kontur";
 import { CloseDialog, PasteDialog } from "../dialogs.tsx";
 import { request, status } from "../sessions.ts";
 import { dangers } from "./paste.ts";

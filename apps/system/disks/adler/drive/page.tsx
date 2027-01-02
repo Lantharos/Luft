@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { colors, Icon, Spinner, t } from "@luft/kontur";
+import { colors, Icon, Spinner, t } from "@lantharos/kontur";
 import { openHealth } from "../dialogs/details/health.tsx";
 import { DrivePicture } from "../drawings/drive.tsx";
 import { driveSummary, jobText } from "../format.ts";

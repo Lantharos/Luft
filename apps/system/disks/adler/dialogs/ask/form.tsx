@@ -1,5 +1,5 @@
 import { createEffect, untrack, type Accessor, type Child } from "@lantharos/adler";
-import { Button, Dialog, t } from "@luft/kontur";
+import { Button, Dialog, t } from "@lantharos/kontur";
 import type { Job } from "../../state/work.ts";
 
 interface FormProps {

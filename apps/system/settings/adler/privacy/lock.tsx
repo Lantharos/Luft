@@ -1,15 +1,17 @@
-import { formats, Icon, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
+import { Icon, localized, NavTile, Section, Select, t, Tiles } from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import { ManagedTile } from "../shared/managed";
 import { duration } from "../power/duration";
 import { policy } from "../shell/visibility";
 
 const DELAYS = [0, 30, 60, 120, 180, 300, 1800, 3600];
-const second = new Intl.NumberFormat(formats, { style: "unit", unit: "second", unitDisplay: "long" });
+const second = localized(
+  (formats) => new Intl.NumberFormat(formats, { style: "unit", unit: "second", unitDisplay: "long" }),
+);
 
 function wait(seconds: number) {
   if (!seconds) return t("settings-privacy-lock-immediately");
-  return seconds < 60 ? second.format(seconds) : duration(seconds);
+  return seconds < 60 ? second().format(seconds) : duration(seconds);
 }
 
 /** When the screen locks, and what it shows then. */

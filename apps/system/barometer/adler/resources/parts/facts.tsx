@@ -1,4 +1,4 @@
-import { Dialog, Group, openDialog, Selectable, t, ToolbarButton } from "@luft/kontur";
+import { Dialog, Group, openDialog, Selectable, t, ToolbarButton } from "@lantharos/kontur";
 
 export type Fact = readonly [label: string, value: string | 0 | null | undefined | false];
 

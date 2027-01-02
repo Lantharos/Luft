@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, t } from "@luft/kontur";
+import { Button, Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, t } from "@lantharos/kontur";
 import { createTask, run } from "../shared/bridge";
 import { field } from "../shared/form";
 import type { PrinterDevice, PrinterDriver, PrintersState } from "./types";

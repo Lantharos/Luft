@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Button, colors, formats, Icon, t } from "@luft/kontur";
+import { Button, colors, Icon, localized, t, type IconName } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
@@ -9,10 +9,10 @@ import { channelTitle, chooseChannel } from "./channel.tsx";
 import { needed } from "../store/access.ts";
 import type { Product } from "./model.ts";
 
-const sentence = new Intl.ListFormat(formats, { type: "conjunction" });
+const sentence = localized((formats) => new Intl.ListFormat(formats, { type: "conjunction" }));
 
 interface NoticeProps {
-  icon: string;
+  icon: IconName;
   title: string;
   detail?: string;
   action?: Child;
@@ -71,7 +71,7 @@ function availability(product: Product, show: (item: Item) => void) {
       <Notice
         icon="hourglass"
         title={t("app-needs-review")}
-        detail={t("app-needs-review-lacks", { needs: sentence.format(needsReview.map(needed)) })}
+        detail={t("app-needs-review-lacks", { needs: sentence().format(needsReview.map(needed)) })}
       />
     ),
     endedChannel && channel && (

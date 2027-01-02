@@ -1,4 +1,4 @@
-import { Button, Group, Loading, Meter, openDialog, ConfirmDialog, percent, Row, Spinner, t } from "@luft/kontur";
+import { Button, Group, Loading, Meter, openDialog, ConfirmDialog, percent, Row, Spinner, t } from "@lantharos/kontur";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";

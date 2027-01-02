@@ -1,4 +1,4 @@
-import { NavTile, Sections, t, Tiles } from "@luft/kontur";
+import { NavTile, Sections, t, Tiles } from "@lantharos/kontur";
 import type { Navigation } from "../pages";
 import { tint } from "../shared/tints";
 import { OnlineAccountList } from "./online/accounts";

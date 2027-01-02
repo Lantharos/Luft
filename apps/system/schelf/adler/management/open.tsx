@@ -1,5 +1,5 @@
 import { createEffect, createSignal, launch, post, quit, requestClose, untrack } from "@lantharos/adler";
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 import { preview, type Installed } from "../store/data.ts";
 import { opened } from "./activity.tsx";
 

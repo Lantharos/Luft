@@ -24,7 +24,7 @@ import {
   textFocused,
   WindowControls,
   WindowDragRegion,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { followModifiers } from "./pane/input.ts";
 import { Panes } from "./pane/panes.tsx";
 import { openPreferences } from "./preferences/index.tsx";

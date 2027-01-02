@@ -10,7 +10,7 @@ import {
   t,
   textFocused,
   type Selection,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { Listings } from "../folder/listings.ts";
 import { fields, Head } from "../listing/fields.tsx";
 import { Grid } from "../listing/grid.tsx";
@@ -21,7 +21,7 @@ import { preferences, type Arranged } from "../navigation/preferences.ts";
 import type { Folder } from "./main.tsx";
 
 const MARGIN = 20;
-const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
+const views = { list: "view-list", grid: "view-grid", columns: "columns-3" } as const;
 
 /** How the folder is shown, which it has in common with Rover’s windows. */
 export function layout(app: Omit<Arranged, "mode" | "show" | "special">) {

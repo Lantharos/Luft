@@ -25,7 +25,7 @@ Luft itself ships a `sabine` command at `/usr/bin/sabine`, the version its apps 
 
 ## Kestrel
 
-Keep [Kestrel](https://github.com/Lantharos/Kestrel), [Adler](https://github.com/Lantharos/Adler), [Roof](https://github.com/Lantharos/Roof) and Luft in sibling folders named `kestrel`, `adler`, `roof` and `luft`. They build against each other’s checkouts: Kestrel takes a few shared crates from Luft, Adler takes the Wayland protocols from Kestrel, and Roof uses all three.
+Keep [Kestrel](https://github.com/Lantharos/Kestrel), [Adler](https://github.com/Lantharos/Adler), [Roof](https://github.com/Lantharos/Roof), [Kontur](https://github.com/Lantharos/Kontur) and Luft in sibling folders named `kestrel`, `adler`, `roof`, `kontur` and `luft`. They build against each other’s checkouts: Kestrel takes a few shared crates from Luft, Adler takes the Wayland protocols from Kestrel, Roof uses those three, and the apps in `apps/native` are built with Adler and Kontur.
 
 From the Luft checkout, build the compositor and shell and try them in a window on a private session bus.
 

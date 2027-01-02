@@ -1,5 +1,5 @@
 import { createEffect, createSignal, post, untrack } from "@lantharos/adler";
-import { Button, Choices, Dialog, openDialog, t } from "@luft/kontur";
+import { Button, Choices, Dialog, openDialog, t } from "@lantharos/kontur";
 import { check } from "../store/actions.ts";
 import { channelName } from "../store/channels.ts";
 import { details, preview, type Product as Page } from "../store/data.ts";

@@ -6,15 +6,15 @@ import {
   Button,
   colors,
   createScroller,
-  formats,
   Icon,
   IconButton,
+  localized,
   picked as pickedColor,
   Scrollbar,
   Spinner,
   t,
   type Placed,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { askDeleteSnapshot, askFork, askRestore } from "../dialogs/ask.tsx";
 import { pictureOf } from "../state/machines.ts";
 import { open } from "../state/open.ts";
@@ -31,7 +31,9 @@ const CONTROLS = 412;
 const shape = { width: WIDTH, padding: [PADDING, PADDING, PADDING, PADDING] as [number, number, number, number] };
 
 /** A snapshot is called after when it was taken. */
-const moment = new Intl.DateTimeFormat(formats, { weekday: "short", hour: "numeric", minute: "numeric" });
+const moment = localized(
+  (formats) => new Intl.DateTimeFormat(formats, { weekday: "short", hour: "numeric", minute: "numeric" }),
+);
 
 export const snapshotKey = (machine: string, snapshot: string) => `${machine}/${snapshot}`;
 
@@ -67,7 +69,7 @@ function TakeSnapshot() {
   const run = () => {
     if (taking()) return;
     take(true);
-    ask("snapshot", { id: open()!.id, name: moment.format(Date.now()) })
+    ask("snapshot", { id: open()!.id, name: moment().format(Date.now()) })
       .catch(complain)
       .finally(() => take(false));
   };

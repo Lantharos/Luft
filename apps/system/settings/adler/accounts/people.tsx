@@ -1,5 +1,5 @@
 import { createSignal, feed, forgetImage } from "@lantharos/adler";
-import { Avatar, Group, Icon, openDialog, PromptDialog, Row, Section, Spinner, t } from "@luft/kontur";
+import { Avatar, Group, Icon, openDialog, PromptDialog, Row, Section, Spinner, t } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { administration } from "../encryption/homes";
 import { needsRecovery, security } from "../encryption/state";

@@ -1,5 +1,5 @@
 import { batch, createEffect, createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
-import type { Transition } from "@luft/kontur";
+import type { Transition } from "@lantharos/kontur";
 import type { Item, Page, Section } from "./catalog.ts";
 
 const KEPT = 32;

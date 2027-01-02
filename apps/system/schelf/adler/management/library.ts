@@ -1,5 +1,5 @@
 import { batch, createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { bytes, t } from "@luft/kontur";
+import { bytes, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { inventory } from "../store/data.ts";
 import { extensionNames } from "./extensions.tsx";

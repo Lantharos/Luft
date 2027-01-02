@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { standardName } from "../layout/table.ts";
 import { nameOf } from "../state/characters.ts";
 import type { DeadKey, Sign } from "../types.ts";

@@ -1,4 +1,4 @@
-import { bytes, t } from "@luft/kontur";
+import { bytes, t } from "@lantharos/kontur";
 import { ask } from "../../state/request.ts";
 import type { Outcome } from "../../state/types.ts";
 import { notify } from "../../state/work.ts";

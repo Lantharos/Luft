@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { bytes, colors, Icon, NavTile, Spinner, t, Tiles } from "@luft/kontur";
+import { bytes, colors, Icon, NavTile, Spinner, t, Tiles } from "@lantharos/kontur";
 import { filesystemName, folderName, inner, isLocked, isProtected, volumeName } from "../../format.ts";
 import { holdsLuft, isEncrypted } from "../../state/drives.ts";
 import { isLuftStorage, typeName } from "../../state/partitionTypes.ts";

@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { enter, Section, Sections, Segmented, t, Tiles } from "@luft/kontur";
+import { enter, Section, Sections, Segmented, t, Tiles } from "@lantharos/kontur";
 import { read, toggleTile } from "../shared/controls";
 import { Background } from "./background";
 import { Clock } from "./clock";

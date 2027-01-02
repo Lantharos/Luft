@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { Devices } from "../monitor/types.ts";
 import { battery } from "./battery.tsx";
 import { drive } from "./drive.tsx";

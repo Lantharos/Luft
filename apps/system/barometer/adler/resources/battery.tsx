@@ -1,4 +1,4 @@
-import { colors, duration, FigureTile, Icon, t, Tiles } from "@luft/kontur";
+import { colors, duration, FigureTile, Icon, t, Tiles } from "@lantharos/kontur";
 import { count, decimal, percent, share, wattHours, watts } from "../format.ts";
 import { byId, latest } from "../monitor/monitor.ts";
 import type { BatteryInfo, BatterySample } from "../monitor/types.ts";

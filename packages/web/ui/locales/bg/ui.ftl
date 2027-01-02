@@ -118,14 +118,6 @@ ui-encryption-checking = Проверка
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Използвайте поне { $count } знак
-   *[other] Използвайте поне { $count } знака
-}
-ui-password-strength-weak = Слаба. По-дългите пароли от няколко думи се отгатват по-трудно.
-ui-password-strength-fair = Средна. Още няколко знака ще я направят по-силна.
-ui-password-strength-strong = Силна
 
 ## Color picker
 
-ui-color-lightness = Светлота

@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, post, type Child } from "@lantharos/adler";
-import { Failure, Icon, Loading, Section, Sections, t } from "@luft/kontur";
+import { Failure, Icon, Loading, Section, Sections, t } from "@lantharos/kontur";
 import { Pictures, Products } from "../browse/tiles.tsx";
 import type { Item, Section as Place } from "../catalog.ts";
 import { catalogAge, discovery, inventory } from "../store/data.ts";

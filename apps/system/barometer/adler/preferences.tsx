@@ -1,4 +1,4 @@
-import { Dialog, duration, openDialog, PictureTile, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
+import { Dialog, duration, openDialog, PictureTile, SelectTile, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { change, settings } from "./monitor/settings.ts";
 
 const SPEEDS = [

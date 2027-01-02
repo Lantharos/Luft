@@ -1,5 +1,5 @@
 import { createSignal, post } from "@lantharos/adler";
-import { Button, Checkbox, Dialog, Labelled, PasswordField, Segmented, t, TextField } from "@luft/kontur";
+import { Button, Checkbox, Dialog, Labelled, PasswordField, Segmented, t, TextField } from "@lantharos/kontur";
 import { stopConnecting } from "./state.tsx";
 
 interface Password {

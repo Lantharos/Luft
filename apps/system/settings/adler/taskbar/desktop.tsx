@@ -1,5 +1,5 @@
 import { app, createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon } from "@luft/kontur";
+import { colors, Icon, type IconName } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,
   EDGES,
@@ -55,7 +55,7 @@ export function Desktop({ children, editor }: { editor?: Editor; children?: Chil
   );
 }
 
-const glyphs: Record<string, string> = { gust: "layout-grid", dock: "windows", clock: "clock", tray: "chevron-up" };
+const glyphs: Record<string, IconName> = { gust: "layout-grid", dock: "windows", clock: "clock", tray: "chevron-up" };
 
 function Taskbars({ editor }: { editor?: Editor }) {
   const [screen, setScreen] = createSignal({ width: 0, height: 0 });

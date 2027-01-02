@@ -1,5 +1,5 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { t, Tiles, ToggleTile } from "@luft/kontur";
+import { t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Traffic } from "../connections/network/traffic";
 import { change, read } from "../shared/controls";

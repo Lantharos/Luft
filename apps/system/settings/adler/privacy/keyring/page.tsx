@@ -1,5 +1,5 @@
 import { createEffect, createMemo } from "@lantharos/adler";
-import { closeDialogs, Empty, Loading, NavTile, Sections, Spread, t } from "@luft/kontur";
+import { closeDialogs, Empty, Loading, NavTile, Sections, Spread, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { SystemTile } from "../../shared/controls";
 import { Action } from "../../shared/dialogs";

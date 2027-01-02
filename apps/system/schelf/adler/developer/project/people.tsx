@@ -1,4 +1,4 @@
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 import { day } from "../../store/data.ts";
 import { change } from "../change.tsx";
 import { Heading, Line } from "../dashboard.tsx";

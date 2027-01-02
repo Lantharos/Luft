@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, Keys, MenuButton, t, ToolbarButton, type MenuItem } from "@luft/kontur";
+import { Button, Keys, MenuButton, t, ToolbarButton, type MenuGroups } from "@lantharos/kontur";
 import { openAccents } from "../dialogs/accents.tsx";
 import { openDeadDetails } from "../dialogs/deadKey.tsx";
 import { openResults } from "../dialogs/results.tsx";
@@ -8,14 +8,18 @@ import type { LayoutEditor } from "./editor.ts";
 import { examplesOf } from "./letters.ts";
 import { chord, placesOf } from "./table.ts";
 
-const deadMenu = (editor: LayoutEditor, dead: DeadKey, placed: boolean): MenuItem[][] => [
+const deadMenu = (editor: LayoutEditor, dead: DeadKey, placed: boolean): MenuGroups => [
   [
-    ...(editor.own(dead.keysym)
-      ? [{ label: t("keyboards-details"), icon: "pencil", run: () => openDeadDetails(editor, dead.keysym) }]
-      : []),
-    ...(placed
-      ? [{ label: t("keyboards-dead-place-again"), icon: "keyboard", run: () => editor.place(dead.keysym) }]
-      : []),
+    editor.own(dead.keysym) && {
+      label: t("keyboards-details"),
+      icon: "pencil",
+      run: () => openDeadDetails(editor, dead.keysym),
+    },
+    placed && {
+      label: t("keyboards-dead-place-again"),
+      icon: "keyboard",
+      run: () => editor.place(dead.keysym),
+    },
     { label: t("keyboards-dead-add-capitals"), icon: "case-sensitive", run: () => void editor.addCapitals(dead) },
   ],
   [

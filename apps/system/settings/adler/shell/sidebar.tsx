@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Sidebar, SidebarItem, t } from "@luft/kontur";
+import { Sidebar, SidebarItem, t } from "@lantharos/kontur";
 import { pages, type Destination } from "../pages";
 import { hardware } from "../shared/system";
 import { tint } from "../shared/tints";

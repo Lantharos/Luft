@@ -1,5 +1,15 @@
 import { createMemo, createSignal, onKey } from "@lantharos/adler";
-import { bytes, dialogOpen, Empty, Loading, Segmented, Spinner, t, textFocused, ToolbarButton } from "@luft/kontur";
+import {
+  bytes,
+  dialogOpen,
+  Empty,
+  Loading,
+  Segmented,
+  Spinner,
+  t,
+  textFocused,
+  ToolbarButton,
+} from "@lantharos/kontur";
 import { SizeList } from "./list.tsx";
 import { Reclaiming } from "./reclaim.tsx";
 import { measured, parts, path, refresh, up, view } from "./state.ts";

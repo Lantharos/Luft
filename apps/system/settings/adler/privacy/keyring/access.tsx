@@ -1,4 +1,4 @@
-import { Button, Dialog, Group, openDialog, Row, Section, Sections } from "@luft/kontur";
+import { Button, Dialog, Group, openDialog, Row, Section, Sections } from "@lantharos/kontur";
 import { confirm } from "../../shared/dialogs";
 import { timestamp } from "../../shared/time";
 import type { Access } from "../types";

@@ -12,10 +12,10 @@
 	},
 	"dependencies": {
 		"@lantharos/adler": "workspace:*",
-		"@luft/kontur": "workspace:*"
+		"@lantharos/kontur": "workspace:*"
 	},
 	"workspaces": [
 		"../../../adler/packages/adler",
-		"../../packages/kontur"
+		"../../../kontur"
 	]
 }

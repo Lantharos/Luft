@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import type { ToastMessage } from "@luft/kontur";
+import type { ToastMessage } from "@lantharos/kontur";
 
 export const [notice, notify] = createSignal<ToastMessage | null>(null);
 

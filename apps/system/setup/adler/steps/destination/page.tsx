@@ -12,7 +12,7 @@ import {
   Segmented,
   t,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { DrivePicture } from "../../../../disks/adler/drawings/drive.tsx";
 import { Page, setInstalling } from "../../frame.tsx";
 import { next } from "../../state/flow.ts";

@@ -1,5 +1,5 @@
 import { createSignal, feed, type Accessor } from "@lantharos/adler";
-import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Spread, t, ToggleTile } from "@luft/kontur";
+import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Spread, t, ToggleTile } from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { toggleTile } from "../shared/controls";
 import { computer } from "../shared/system";
@@ -118,7 +118,7 @@ function Health({ battery: { capacity, cycles } }: { battery: Battery }) {
     cycles.length > 0 &&
     t("settings-power-cycles", {
       count: cycles.at(-1)!,
-      cycles: new Intl.ListFormat(language).format(cycles.map((count) => count.toLocaleString(formats))),
+      cycles: new Intl.ListFormat(language()).format(cycles.map((count) => count.toLocaleString(formats()))),
     });
   if (!capacity) return <FigureTile icon="heart" label={t("settings-power-health")} value={counted || ""} />;
   const wear = t("settings-power-capacity", { full: wattHours(capacity.full), design: wattHours(capacity.design) });

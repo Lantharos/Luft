@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { enter } from "@luft/kontur";
+import { enter } from "@lantharos/kontur";
 import { path } from "../store/media/pictures.ts";
 
 const spread = [

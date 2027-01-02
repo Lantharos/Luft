@@ -1,4 +1,4 @@
-import { Slider, t } from "@luft/kontur";
+import { Slider, t } from "@lantharos/kontur";
 import { sizes, type Sizing } from "../navigation/preferences.ts";
 
 /** How large the icons in a grid are. */

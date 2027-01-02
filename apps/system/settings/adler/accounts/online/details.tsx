@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, Row, t, ValueRow } from "@luft/kontur";
+import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, Row, t, ValueRow } from "@lantharos/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { Account, Drive, Removal } from "../types";

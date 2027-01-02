@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { pages, type Destination } from "../pages";
 import { hardware } from "../shared/system";
 import type { Row } from "./rows";

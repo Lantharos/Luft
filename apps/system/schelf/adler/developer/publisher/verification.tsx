@@ -1,11 +1,11 @@
 import { open } from "@lantharos/adler";
-import { Button, Icon, Tiles, colors, t } from "@luft/kontur";
+import { Button, Icon, Tiles, colors, t } from "@lantharos/kontur";
 import { day } from "../../store/data.ts";
 import { Heading, Line } from "../dashboard.tsx";
 import type { DashboardPublisher, Namespaces, VerificationState } from "../types.ts";
 
 const PAGE = "https://schelf.store/dashboard/settings/verification";
-const gives = { mark: "badge-check", short: "square-terminal", extensions: "puzzle", domain: "globe" };
+const gives = { mark: "badge-check", short: "square-terminal", extensions: "puzzle", domain: "globe" } as const;
 
 export function Verification({
   state,

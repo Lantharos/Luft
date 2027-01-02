@@ -2,8 +2,8 @@ import { open as openUri } from "@lantharos/adler";
 import {
   bytes,
   FigureTile,
-  formats,
   Loading,
+  localized,
   NavTile,
   openDialog,
   PromptDialog,
@@ -11,7 +11,7 @@ import {
   Spread,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { About, Storage } from "./types";
 import { toggleTile } from "../shared/controls";
 import { Header } from "../shared/header";
@@ -27,7 +27,9 @@ import { Diagnostics } from "./diagnostics";
 import { managedTile, Management } from "./management";
 import { problemsTile } from "./problems";
 
-const gigabytes = new Intl.NumberFormat(formats, { style: "unit", unit: "gigabyte", maximumFractionDigits: 0 });
+const gigabytes = localized(
+  (formats) => new Intl.NumberFormat(formats, { style: "unit", unit: "gigabyte", maximumFractionDigits: 0 }),
+);
 
 const deviceName = () => about()?.deviceName || computer().name;
 
@@ -70,7 +72,7 @@ function Specs({ processor, graphics, memory, storage }: About) {
       <NavTile
         icon="memory-stick"
         label={t("settings-about-memory")}
-        detail={gigabytes.format(memory / 1024 ** 3)}
+        detail={gigabytes().format(memory / 1024 ** 3)}
       />
     ),
   ];

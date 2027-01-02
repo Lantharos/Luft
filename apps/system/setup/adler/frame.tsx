@@ -1,5 +1,5 @@
 import { createSignal, type Child } from "@lantharos/adler";
-import { Button, colors, enter, frameRadius, Meter, panelInset, percent, t } from "@luft/kontur";
+import { Button, colors, enter, frameRadius, Meter, panelInset, percent, t } from "@lantharos/kontur";
 import { back, canGoBack, step } from "./state/flow.ts";
 import { progress } from "./state/sample.ts";
 

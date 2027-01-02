@@ -1,5 +1,5 @@
 import { createMemo, createSignal, open, post } from "@lantharos/adler";
-import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@luft/kontur";
+import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@lantharos/kontur";
 import { type Browser, isPlace, label } from "../model.ts";
 import { sidebar, type Pin } from "../navigation/address.tsx";
 import { folderTint } from "../listing/types.ts";
@@ -81,9 +81,9 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     const trash: MenuItem[] = [
       { label: t("rover-empty-trash"), icon: "trash", destructive: true, run: () => post("rover.trashed", null) },
     ];
-    return [opening, row, hiddenPlaces(), key === "trash" ? trash : []].filter((group) => group.length > 0);
+    return [opening, row, hiddenPlaces(), key === "trash" ? trash : []];
   }
-  const rest = createContextMenu(() => [hiddenPlaces()].filter((group) => group.length > 0));
+  const rest = createContextMenu(() => [hiddenPlaces()]);
   function add(uris: string[]) {
     receive(false);
     const { rows, hidden } = list();

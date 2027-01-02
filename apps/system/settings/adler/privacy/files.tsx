@@ -1,4 +1,4 @@
-import { formats, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
+import { formats, NavTile, Section, Select, t, Tiles } from "@lantharos/kontur";
 import { amount, change, read, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
@@ -7,7 +7,7 @@ const FOREVER = -1;
 const days = (count: number) =>
   count === FOREVER
     ? t("settings-privacy-keep-forever")
-    : new Intl.NumberFormat(formats, { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
+    : new Intl.NumberFormat(formats(), { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
 
 const age = () => read<number>("privacy.recent-files-max-age");
 

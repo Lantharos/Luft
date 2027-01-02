@@ -1,5 +1,5 @@
 import type { Child, Color } from "@lantharos/adler";
-import { ColorDialog, colors, Icon, IconButton, openDialog, t } from "@luft/kontur";
+import { ColorDialog, colors, Icon, IconButton, openDialog, t } from "@lantharos/kontur";
 
 export function chooseColor(title: string, color: string, choose: (color: string) => void) {
   openDialog((close) => <ColorDialog title={title} color={color} onChoose={choose} onClose={close} />);

@@ -14,6 +14,8 @@ type Package = {
 const MODULE = /\.(?:[cm]?[jt]sx?|svelte|astro)$/;
 const SOURCE = /\.(?:[cm]?[jt]sx?|svelte|astro|css)$/;
 const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+(?:url\()?)["'](\.\.?\/[^"'?]+)/g;
+/** Reads Kontur's drawings, so native.sh checks it, where Kontur is checked out. */
+const READS_KONTUR = 'packages/symbols';
 const INSTALL_FILES = new Set(['package.json', 'bun.lock', '.npmrc']);
 
 export function buildWeb(graph: Graph, files: string[]): string[] {
@@ -44,7 +46,7 @@ export function buildWeb(graph: Graph, files: string[]): string[] {
 		}
 	}
 
-	return [...packages].filter(([, pkg]) => pkg.scripts?.check && !pkg.workspaces).map(([dir]) => dir);
+	return [...packages].filter(([dir, pkg]) => dir !== READS_KONTUR && pkg.scripts?.check && !pkg.workspaces).map(([dir]) => dir);
 }
 
 export const touchesInstall = (changed: string[]) => changed.some((file) => INSTALL_FILES.has(file));

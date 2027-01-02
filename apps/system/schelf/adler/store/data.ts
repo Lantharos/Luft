@@ -1,4 +1,4 @@
-import { formats, t } from "@luft/kontur";
+import { localized, t } from "@lantharos/kontur";
 import type { Access } from "./access.ts";
 import { after, createEffect, createSignal, displaysOn, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import type { Item } from "../catalog.ts";
@@ -115,9 +115,9 @@ export function desktop(record: Installed) {
   return record.desktop?.replace(/\.desktop$/, "") ?? record.listing ?? record.id;
 }
 
-const calendar = new Intl.DateTimeFormat(formats, { dateStyle: "medium" });
+const calendar = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium" }));
 export function day(timestamp: string | number) {
-  return calendar.format(typeof timestamp === "number" ? timestamp : Date.parse(timestamp));
+  return calendar().format(typeof timestamp === "number" ? timestamp : Date.parse(timestamp));
 }
 
 export function sourceName(record: Installed) {

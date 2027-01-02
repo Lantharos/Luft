@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, tw } from "@lantharos/adler";
-import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type MenuItem } from "@luft/kontur";
+import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type IconName, type MenuItem } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { Choice } from "./types";
@@ -22,8 +22,8 @@ const balance = (value: number) =>
 interface MuteProps {
   name: () => string;
   muted: () => boolean;
-  icon: string;
-  mutedIcon: string;
+  icon: IconName;
+  mutedIcon: IconName;
   toggle: () => void;
 }
 

@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Key } from "@lantharos/adler";
-import { List, Loading, t } from "@luft/kontur";
+import { List, Loading, t } from "@lantharos/kontur";
 import { Recents } from "./home/recents.tsx";
 import { EmptyFolder } from "./listing/empty.tsx";
 import { fields, Head } from "./listing/fields.tsx";

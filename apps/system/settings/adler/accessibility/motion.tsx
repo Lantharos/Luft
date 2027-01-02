@@ -1,9 +1,9 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { Icon, Row, Section, Showcase, t } from "@luft/kontur";
+import { Icon, Row, Section, Showcase, t } from "@lantharos/kontur";
 import { change, read } from "../shared/controls";
 import { Backdrop } from "../wallpaper/current";
 
-const modes = { full: "sparkles", reduced: "move-horizontal", off: "pause" };
+const modes = { full: "sparkles", reduced: "move-horizontal", off: "pause" } as const;
 const trail = { full: 4, reduced: 1, off: 0 };
 type Mode = keyof typeof modes;
 

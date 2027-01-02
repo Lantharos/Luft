@@ -10,7 +10,7 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/cargo}"
 source "$luft/os/image/parts/stages/programs.sh"
 
 "$luft/desktop/stack/checkout.sh" "$work"
-ln -sfn "$work/adler" "$work/kestrel" "$(dirname "$luft")"
+ln -sfn "$work/adler" "$work/kestrel" "$work/kontur" "$(dirname "$luft")"
 "$luft/os/image/parts/stages/packages.sh" "$luft"
 "$luft/os/image/parts/stages/packages.sh" "$luft/apps/native"
 mkdir -p "$work/ghostty"

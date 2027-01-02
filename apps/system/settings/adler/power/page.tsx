@@ -11,7 +11,8 @@ import {
   SliderTile,
   t,
   Tiles,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { ManagedTile } from "../shared/managed";
 import { amount, change, optionsTile, read, toggleTile } from "../shared/controls";
@@ -25,7 +26,7 @@ import { policy } from "../shell/visibility";
 const SCREEN_OFF = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 0];
 const SLEEP = [5, 10, 15, 20, 30, 45, 60, 90, 120, 0];
 
-const profiles: Record<string, { name: string; icon: string }> = {
+const profiles: Record<string, { name: string; icon: IconName }> = {
   "power-saver": { name: "settings-power-profile-saver", icon: "leaf" },
   balanced: { name: "settings-power-profile-balanced", icon: "gauge" },
   performance: { name: "settings-power-profile-performance", icon: "zap" },
@@ -59,7 +60,7 @@ function Mode({ active, available, degraded }: Profiles) {
   );
 }
 
-const kinds: Record<string, string> = {
+const kinds: Record<string, IconName> = {
   mouse: "mouse",
   keyboard: "keyboard",
   gamepad: "gamepad-2",
@@ -163,7 +164,7 @@ function Asleep({ plugged }: { plugged: boolean }) {
         <view style={{ fontSize: 13, y: -3 }}>z</view>
       </view>
       <view class="absolute" style={{ inset: [null, 5, 4, null] }}>
-        <Icon name={plugged ? "plug" : "battery-medium"} size={12} color="#ffffff90" />
+        <Icon name={plugged ? "battery-charging" : "battery-medium"} size={12} color="#ffffff90" />
       </view>
     </Screen>
   );

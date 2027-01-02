@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
-import { bytes, colors, Button, Dialog, Icon, IconButton, openDialog, Spinner, percent, t } from "@luft/kontur";
+import { bytes, colors, Button, Dialog, Icon, IconButton, openDialog, Spinner, percent, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import type { Response } from "../store/data.ts";
 

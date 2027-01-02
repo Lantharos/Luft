@@ -1,5 +1,5 @@
 import { createSignal, untrack } from "@lantharos/adler";
-import { openDialog, percent, t } from "@luft/kontur";
+import { openDialog, percent, t, type IconName } from "@lantharos/kontur";
 import { carryOut } from "../../editor/apply.ts";
 import type { Step } from "../../editor/model.ts";
 import { described, forget, resealed, steps } from "../../editor/plan.ts";
@@ -10,7 +10,7 @@ import { Form } from "../ask/form.tsx";
 import { Steps, type StepState } from "../ask/steps.tsx";
 import { createOpenings } from "./openings.tsx";
 
-const icons: Record<Step["kind"], string> = {
+const icons: Record<Step["kind"], IconName> = {
   create: "plus",
   delete: "trash-2",
   place: "move-horizontal",

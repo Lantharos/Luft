@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, bytes, Meter, t } from "@luft/kontur";
+import { Button, bytes, Meter, t } from "@lantharos/kontur";
 import { drive, volumesOf } from "../state/drives.ts";
 import { ask } from "../state/request.ts";
 import type { ImageProgress } from "../state/types.ts";

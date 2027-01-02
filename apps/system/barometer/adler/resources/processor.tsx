@@ -1,4 +1,4 @@
-import { duration, FigureTile, t, Tiles } from "@luft/kontur";
+import { duration, FigureTile, t, Tiles } from "@lantharos/kontur";
 import { count, decimal, frequency, memory, percent, temperature } from "../format.ts";
 import { latest, ticks } from "../monitor/monitor.ts";
 import type { CpuInfo, Tick } from "../monitor/types.ts";

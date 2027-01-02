@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { colors, NavTile, OptionTile, PictureTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { colors, NavTile, OptionTile, PictureTile, Section, Sections, t, Tiles } from "@lantharos/kontur";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { Miniature } from "./miniature";

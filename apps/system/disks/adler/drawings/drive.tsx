@@ -1,4 +1,4 @@
-import { Icon, materials } from "@luft/kontur";
+import { Icon, materials } from "@lantharos/kontur";
 import type { DriveKind } from "../state/types.ts";
 
 const { dark, edge, hole, metal, paper, shadow, shell } = materials;

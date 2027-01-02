@@ -1,5 +1,5 @@
 import { tone, type Accessor, type Color } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors } from "@lantharos/kontur";
 
 const LOWER =
   "M119.718 130.99C159.986 113.061 161.602 43.9304 179.53 84.1989C197.459 124.467 179.349 171.645 139.081 189.574C98.8128 207.503 51.6341 189.393 33.7053 149.125C15.7766 108.856 79.4495 148.919 119.718 130.99Z";

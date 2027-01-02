@@ -1,4 +1,4 @@
-import { colors, NavTile, t } from "@luft/kontur";
+import { colors, NavTile, t } from "@lantharos/kontur";
 
 const READ = 4;
 const WRITE = 2;

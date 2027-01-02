@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { Process } from "../monitor/rows.ts";
 import { settings } from "../monitor/settings.ts";
 import { entries, owners, processes } from "../monitor/tasks.ts";

@@ -1,5 +1,5 @@
 import { batch, createSignal } from "@lantharos/adler";
-import { FieldRow, SelectRow, t } from "@luft/kontur";
+import { FieldRow, SelectRow, t } from "@lantharos/kontur";
 import { createTask } from "../../shared/bridge";
 import type { Profile, Security, Wireless } from "../types";
 import { field } from "../../shared/form";

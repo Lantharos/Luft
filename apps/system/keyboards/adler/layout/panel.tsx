@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { colors, createTooltip, IconButton, t } from "@luft/kontur";
+import { colors, createTooltip, IconButton, t } from "@lantharos/kontur";
 import { Glyph } from "../board/cap.tsx";
 import { describe, describeLevel, levelName } from "../board/describe.ts";
 import { EMPTY, type AltGr, type Sign } from "../types.ts";

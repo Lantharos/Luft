@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { Icon, materials } from "@luft/kontur";
+import { Icon, materials } from "@lantharos/kontur";
 import { hardware } from "../shared/system";
 import { currentWallpaper } from "../wallpaper/current";
 

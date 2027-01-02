@@ -1,4 +1,4 @@
-import { focusSearch, t, type MenuItem } from "@luft/kontur";
+import { focusSearch, t, type IconName, type MenuGroups, type MenuItem } from "@lantharos/kontur";
 import { post } from "@lantharos/adler";
 import { fileActions, openIn } from "../connections/apps.tsx";
 import { connectionItems, isCloudDocument } from "../connections/index.ts";
@@ -15,14 +15,12 @@ const ctrl = t("rover-key-ctrl");
 const alt = t("rover-key-alt");
 const shift = t("rover-key-shift");
 
-const item = (label: string, icon: string, run: () => void, hint?: string): MenuItem => ({
+const item = (label: string, icon: IconName, run: () => void, hint?: string): MenuItem => ({
   label: t(label),
   icon,
   run,
   hint,
 });
-const given = (groups: (MenuItem | false | undefined)[][]) =>
-  groups.map((group) => group.filter((item) => !!item)).filter((group) => group.length > 0);
 
 const history = (app: Browser) => [
   app.canUndo() && item("ui-edit-undo", "undo-2", app.undo, `${ctrl}+Z`),
@@ -38,7 +36,7 @@ const refresh = (app: Browser) => item("rover-more-refresh", "refresh-cw", app.r
 
 function trashed(app: Browser, entries: Entry[]) {
   const [only, ...others] = entries;
-  return given([
+  return [
     [app.trash() && item("rover-trash-restore", "archive-restore", app.recover)],
     [
       !others.length && !only!.directory && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
@@ -50,7 +48,7 @@ function trashed(app: Browser, entries: Entry[]) {
         destructive: true,
       },
     ],
-  ]);
+  ];
 }
 
 /** Opens every file, and every folder in a tab of its own. */
@@ -64,7 +62,7 @@ export function openSeveral(app: Browser, tabs: Tabs, entries: Entry[]) {
 }
 
 /** What can be done with the selected files. */
-export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[][] {
+export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups {
   if (entries.some(isCloudDocument)) return connectionItems(app, entries);
   if (app.inTrash()) return trashed(app, entries);
   const [first, ...others] = entries;
@@ -74,7 +72,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
   const inside = only?.directory && !only.locked ? only : undefined;
   const place = !!only && !!app.places()?.some((place) => place.uri === only.uri);
   const pinned = !!only && !!pins()?.some((pin) => pin.uri === only.uri);
-  const more = given([
+  const more: MenuGroups = [
     fileActions(entries),
     [
       {
@@ -97,8 +95,8 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
       real && !!inside && item("rover-menu-open-in-terminal", "terminal", () => post("rover.terminal", inside.uri)),
     ],
     ...connectionItems(app, entries),
-  ]);
-  return given([
+  ];
+  return [
     [
       !!only && item("rover-open", only.directory ? "folder-open" : "external-link", () => app.activate(only), "↵"),
       !only && item("rover-open", "external-link", () => openSeveral(app, tabs, entries), "↵"),
@@ -139,14 +137,14 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
         destructive: true,
       },
     ],
-  ]);
+  ];
 }
 
 /** What can be done with the folder itself. */
-export function folderMenu(app: Browser): MenuItem[][] {
+export function folderMenu(app: Browser): MenuGroups {
   const real = !app.virtual();
   const here = app.location()!;
-  return given([
+  return [
     [
       real && item("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`),
       real && item("rover-new-file", "file-plus", () => app.create("file")),
@@ -170,12 +168,12 @@ export function folderMenu(app: Browser): MenuItem[][] {
       real && here !== "file:///" && item("rover-menu-properties", "info", () => about(here, "properties")),
     ],
     ...connectionItems(app, []),
-  ]);
+  ];
 }
 
 /** The toolbar’s last button. */
-export function moreMenu(app: Browser): MenuItem[][] {
-  return given([
+export function moreMenu(app: Browser): MenuGroups {
+  return [
     [emptyTrash(app)],
     history(app),
     [!app.virtual() && showHidden(app), refresh(app)],
@@ -184,5 +182,5 @@ export function moreMenu(app: Browser): MenuItem[][] {
       item("rover-my-key-title", "key-round", showOwnKey),
       ...connectionItems(app, []).flat(),
     ],
-  ]);
+  ];
 }

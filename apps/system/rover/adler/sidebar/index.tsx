@@ -31,7 +31,7 @@ import {
   colors,
   t,
   type MenuItem,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
@@ -294,7 +294,7 @@ function Servers({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return () => {
     const connected = devices()?.filter(({ icon }) => icon === "server") ?? [];
     const kept = (servers()?.[1] ?? []).map(({ uri }) => {
-      const place = { uri, name: addressName(uri), icon: "server" };
+      const place: Place = { uri, name: addressName(uri), icon: "server" };
       const device = connected.find((device) => keptAt(device.uri)?.uri === uri);
       return device ? { ...device, name: place.name } : place;
     });

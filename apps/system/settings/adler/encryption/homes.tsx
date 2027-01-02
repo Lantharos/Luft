@@ -1,4 +1,4 @@
-import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles } from "@luft/kontur";
+import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles, type IconName } from "@lantharos/kontur";
 import type { User, Users } from "../accounts/types";
 import { change, type Operation, type Target } from "./change";
 import type { Disk } from "./state";
@@ -20,7 +20,7 @@ const labels: Record<Operation, string> = {
   retire: "settings-homes-retire-open",
 };
 
-const icons: Partial<Record<Operation, string>> = {
+const icons: Partial<Record<Operation, IconName>> = {
   reset: "key-round",
   retire: "user-round",
   restore: "archive-restore",

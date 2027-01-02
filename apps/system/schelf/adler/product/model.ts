@@ -1,5 +1,5 @@
 import { createMemo, post, scheme, untrack } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { installedRecord, launcher } from "../management/launcher.ts";
 import type { Access } from "../store/access.ts";

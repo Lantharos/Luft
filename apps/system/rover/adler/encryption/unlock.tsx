@@ -1,5 +1,5 @@
 import { createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, Dialog, Labelled, openDialog, PasswordField, SecurityKeyTile, Segmented, t } from "@luft/kontur";
+import { Button, Dialog, Labelled, openDialog, PasswordField, SecurityKeyTile, Segmented, t } from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";
 import { Beside, Problem, Sealed } from "./sealed.tsx";

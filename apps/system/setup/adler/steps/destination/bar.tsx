@@ -1,5 +1,5 @@
 import { createSignal, untrack } from "@lantharos/adler";
-import { bytes, colors, Icon, Meter, t } from "@luft/kontur";
+import { bytes, colors, Icon, Meter, t } from "@lantharos/kontur";
 import { Mark } from "../../drawings/mark.tsx";
 import { drive, erasing, luft, resize } from "./state.ts";
 

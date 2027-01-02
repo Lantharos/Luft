@@ -14,8 +14,8 @@ import {
   Sections,
   t,
   Tiles,
-  type MenuItem,
-} from "@luft/kontur";
+  type MenuGroups,
+} from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { confirm, edit, notify } from "../shared/dialogs";
 import { setThemeFiles, themeFiles } from "../shell/launch";
@@ -61,17 +61,13 @@ export function Themes() {
       const added = catalog()?.library.themes.find((theme) => theme.id === id);
       if (added) notify({ title: t("settings-themes-added", { name: added.name }), icon: "check" });
     });
-  const menu = ({ id, name, user }: Theme): MenuItem[][] => [
+  const menu = ({ id, name, user }: Theme): MenuGroups => [
     [
-      ...(user
-        ? [
-            {
-              label: t("settings-themes-rename"),
-              icon: "pencil",
-              run: () => edit(t("settings-themes-rename"), name, (name) => perform("rename", { id, name })),
-            },
-          ]
-        : []),
+      user && {
+        label: t("settings-themes-rename"),
+        icon: "pencil",
+        run: () => edit(t("settings-themes-rename"), name, (name) => perform("rename", { id, name })),
+      },
       { label: t("settings-themes-duplicate"), icon: "copy", run: () => perform("duplicate", id) },
       {
         label: t("settings-themes-export"),
@@ -186,7 +182,7 @@ export function Themes() {
                       <MenuButton
                         icon="ellipsis"
                         label={t("settings-themes-more", { name: theme.name })}
-                        groups={() => menu(theme).filter((group) => group.length)}
+                        groups={() => menu(theme)}
                       />
                     )
                   }

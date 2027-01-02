@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { Button, Dialog, KeepKey, openDialog, Selectable, t, type Keeping } from "@luft/kontur";
+import { Button, Dialog, KeepKey, openDialog, Selectable, t, type Keeping } from "@lantharos/kontur";
 import { ask } from "../../state/request.ts";
 import { createJob } from "../../state/work.ts";
 import { Problem } from "../ask/form.tsx";

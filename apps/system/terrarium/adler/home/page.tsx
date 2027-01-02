@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, textScale } from "@lantharos/adler";
-import { Failure, Scroll, t, Tiles } from "@luft/kontur";
+import { Failure, Scroll, t, Tiles } from "@lantharos/kontur";
 import { openNewMachine } from "../dialogs/newMachine.tsx";
 import { kinds, KindTile } from "../dialogs/kind.tsx";
 import { agentOf, failure, machines, retry } from "../state/machines.ts";

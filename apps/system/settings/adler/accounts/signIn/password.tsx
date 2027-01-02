@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, createNewPassword, Dialog, openDialog, t } from "@luft/kontur";
+import { Button, createNewPassword, Dialog, openDialog, t } from "@lantharos/kontur";
 import { createTask } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { PasswordOutcome, User } from "../types";

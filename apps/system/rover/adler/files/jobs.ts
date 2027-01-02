@@ -1,5 +1,5 @@
 import { after, batch, createEffect, createSignal, feed, post, untrack, type Accessor } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 
 export type Command =
   | { action: "renameMany"; entries: [string, string][] }

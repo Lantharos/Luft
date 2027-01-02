@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, onCleanup, untrack, type Child } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@luft/kontur";
+import { Button, ConfirmDialog, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@lantharos/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../types";

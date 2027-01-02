@@ -1,4 +1,4 @@
-import { Button, Icon, NavTile, SecurityKeyPicture, t, Tiles } from "@luft/kontur";
+import { Button, Icon, NavTile, SecurityKeyPicture, t, Tiles } from "@lantharos/kontur";
 import { Page } from "../frame.tsx";
 import { next } from "../state/flow.ts";
 

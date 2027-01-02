@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { NavTile, percentPoints, t, Tiles } from "@luft/kontur";
+import { NavTile, percentPoints, t, Tiles } from "@lantharos/kontur";
 import { mainEdge, presetIn } from "@luft/taskbar";
 import { read } from "../shared/controls";
 import { Cover } from "../shared/screen";

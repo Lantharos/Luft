@@ -1,5 +1,15 @@
 import { createSignal, untrack } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, NavTile, openDialog, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  NavTile,
+  openDialog,
+  SelectTile,
+  t,
+  Tiles,
+  ToggleTile,
+} from "@lantharos/kontur";
 import { host, refreshHost } from "../state/machines.ts";
 import { open, leave } from "../state/open.ts";
 import { ask } from "../state/request.ts";

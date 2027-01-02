@@ -1,4 +1,4 @@
-import { Segmented, Select, Switch, t } from "@luft/kontur";
+import { Segmented, Select, Switch, t } from "@lantharos/kontur";
 import { symbols } from "../listing/types.ts";
 import { kinds, periods, sizes, type Kind, type Period, type Search, type Size } from "./find.ts";
 

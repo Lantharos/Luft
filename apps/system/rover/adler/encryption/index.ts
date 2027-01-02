@@ -1,4 +1,4 @@
-import { t, type MenuItem } from "@luft/kontur";
+import { t, type MenuItem } from "@lantharos/kontur";
 import { holding } from "../connections/drives.tsx";
 import { folders, item, path, uri } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";

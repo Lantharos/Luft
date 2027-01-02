@@ -11,7 +11,7 @@ import {
   untrack,
   type AdlerNode,
 } from "@lantharos/adler";
-import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t, windowDrag } from "@luft/kontur";
+import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t, windowDrag, type IconName } from "@lantharos/kontur";
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";
 import { Formatted, type Block } from "../product/formatted.tsx";
@@ -297,7 +297,7 @@ export function FileDetails() {
   );
 }
 
-function line(icon: string, text: string, warning = false) {
+function line(icon: IconName, text: string, warning = false) {
   const color = warning ? { light: "#af322d", dark: "#ff9992" } : colors.muted;
   return (
     <view class="gap-2.5">

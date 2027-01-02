@@ -118,14 +118,6 @@ ui-encryption-checking = Ellenőrzés
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Legalább { $count } karaktert használjon
-   *[other] Legalább { $count } karaktert használjon
-}
-ui-password-strength-weak = Gyenge. A több szóból álló, hosszabb jelszavakat nehezebb kitalálni.
-ui-password-strength-fair = Közepes. Néhány további karakterrel erősebb lesz.
-ui-password-strength-strong = Erős
 
 ## Color picker
 
-ui-color-lightness = Világosság

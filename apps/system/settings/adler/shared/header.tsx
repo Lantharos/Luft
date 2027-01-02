@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { IconButton } from "@luft/kontur";
+import { IconButton } from "@lantharos/kontur";
 
 interface HeaderProps {
   /** A drawing of what the page is about, as it stands now. */

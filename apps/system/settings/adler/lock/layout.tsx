@@ -1,5 +1,5 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, t, Tiles } from "@luft/kontur";
+import { colors, t, Tiles } from "@lantharos/kontur";
 import { change } from "../shared/controls";
 import { parts, type Part, type Place } from "./options";
 import { placeKey, placement } from "./preview";

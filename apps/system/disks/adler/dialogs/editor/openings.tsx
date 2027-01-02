@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Labelled, PasswordField, t } from "@luft/kontur";
+import { Labelled, PasswordField, t } from "@lantharos/kontur";
 import type { Part } from "../../editor/model.ts";
 import { encryptionOf, volumeOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";

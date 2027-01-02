@@ -1,5 +1,5 @@
 import { createMemo, createSignal, untrack, type Key } from "@lantharos/adler";
-import { colors, enter, t } from "@luft/kontur";
+import { colors, enter, t } from "@lantharos/kontur";
 import type { MethodEditor } from "../method/editor.ts";
 import { ask } from "../state/request.ts";
 import { createField, TryField } from "./field.tsx";

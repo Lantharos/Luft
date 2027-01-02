@@ -1,4 +1,5 @@
 import type { Child } from "@lantharos/adler";
+import type { IconName } from "@lantharos/kontur";
 import type { Tick } from "../monitor/types.ts";
 import type { Fact } from "./parts/facts.tsx";
 import type { HistoryProps } from "./parts/history.tsx";
@@ -7,7 +8,7 @@ import type { HistoryProps } from "./parts/history.tsx";
 export interface Resource {
   id: string;
   title: string;
-  icon: string;
+  icon: IconName;
   /** How it’s doing, short enough for the sidebar. */
   summary: (tick: Tick) => string;
   history: Omit<HistoryProps, "label">;

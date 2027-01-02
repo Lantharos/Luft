@@ -1,4 +1,4 @@
-import { bytes, language, t } from "@luft/kontur";
+import { bytes, localized, t } from "@lantharos/kontur";
 import { filesystemLabel } from "../format.ts";
 import type { Copied } from "../state/copied.ts";
 import { typeName } from "../state/partitionTypes.ts";
@@ -11,7 +11,7 @@ export interface Described {
 	moves: boolean;
 }
 
-const list = new Intl.ListFormat(language, { type: "unit", style: "short" });
+const list = localized((_, language) => new Intl.ListFormat(language, { type: "unit", style: "short" }));
 
 function amount(from: number, to: number) {
 	return bytes(Math.abs(to - from));
@@ -50,7 +50,7 @@ function changed(part: Part, step: Extract<Step, { kind: 'change' }>) {
 	if (step.name !== undefined && step.name !== part.name) changes.push(step.name ? t('disks-plan-change-name', { name: step.name }) : t('disks-plan-change-name-clear'));
 	if (step.type !== undefined && step.type !== part.type) changes.push(t('disks-plan-change-type', { type: typeName(step.type) ?? step.type }));
 	if (step.flags !== undefined) changes.push(t('disks-plan-change-flags'));
-	return t('disks-plan-change', { name: part.title, changes: list.format(changes) });
+	return t('disks-plan-change', { name: part.title, changes: list().format(changes) });
 }
 
 function erased(part: Part) {

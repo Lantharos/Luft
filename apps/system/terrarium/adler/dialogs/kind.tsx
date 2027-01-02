@@ -1,5 +1,5 @@
 import { scheme } from "@lantharos/adler";
-import { Icon, OptionTile, t } from "@luft/kontur";
+import { Icon, OptionTile, t } from "@lantharos/kontur";
 import { machines, pictureOf } from "../state/machines.ts";
 import type { Kind } from "../types.ts";
 

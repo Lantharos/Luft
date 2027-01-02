@@ -1,5 +1,5 @@
 import { batch, createSignal } from "@lantharos/adler";
-import { colors, Icon, Row, SelectRow, t } from "@luft/kontur";
+import { colors, Icon, Row, SelectRow, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import { field } from "../../shared/form";

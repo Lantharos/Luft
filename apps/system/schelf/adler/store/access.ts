@@ -1,4 +1,4 @@
-import { formats, t } from "@luft/kontur";
+import { localized, t, type IconName } from "@lantharos/kontur";
 import { permissionRows, type Permissions } from "../permissions/rows.ts";
 
 export interface Extension {
@@ -27,16 +27,16 @@ export interface Access {
 }
 
 export interface Ability {
-  icon: string;
+  icon: IconName;
   title: string;
   /** How far it goes, such as whether a folder can be changed. */
   reach?: string;
   hint?: string;
 }
 
-const places = ["folder", "folder-open", "hard-drive"];
+const places: IconName[] = ["folder", "folder-open", "hard-drive"];
 
-const extensionIcons: Record<string, string> = {
+const extensionIcons: Record<string, IconName> = {
   wallpaper: "image",
   "quick-settings": "toggle-right",
   taskbar: "panel-bottom",
@@ -63,8 +63,8 @@ const extensionIcons: Record<string, string> = {
 export const needed = (name: string) =>
   name === "listen" || extensionIcons[name] ? t(`extension-access-${name}.needs`) : name;
 
-const list = new Intl.ListFormat(formats, { type: "conjunction" });
-function extensionAccess(extension: Extension) {
+const list = localized((formats) => new Intl.ListFormat(formats, { type: "conjunction" }));
+function extensionAccess(extension: Extension): Ability[] {
   const { permissions, network, listen, helper } = extension;
   const rows: Ability[] = permissions.map((name) => ({
     icon: extensionIcons[name] ?? "shield-check",
@@ -74,7 +74,7 @@ function extensionAccess(extension: Extension) {
     rows.push({
       icon: "globe",
       title: t("extension-access-internet"),
-      reach: list.format(network),
+      reach: list().format(network),
       hint: network.length > 1 ? network.join("\n") : undefined,
     });
   if (listen.length)
@@ -83,7 +83,7 @@ function extensionAccess(extension: Extension) {
       title: t("extension-access-devices"),
       reach: t("extension-access-ports", {
         count: listen.length,
-        ports: list.format(listen.map((item) => item.port + "/" + item.protocol)),
+        ports: list().format(listen.map((item) => item.port + "/" + item.protocol)),
       }),
     });
   if (helper) rows.push({ icon: "cpu", title: t("extension-access-helper") });

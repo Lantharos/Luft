@@ -10,7 +10,7 @@ import {
   SidebarItem,
   t,
   Toast,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { Actions } from "./actions.tsx";
 import { openNewLayout } from "./dialogs/newLayout.tsx";
 import { openNewMethod } from "./dialogs/newMethod.tsx";

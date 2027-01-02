@@ -4,7 +4,7 @@ import {
   Dialog,
   Group,
   IconButton,
-  language,
+  localized,
   openDialog,
   Row,
   Section,
@@ -12,7 +12,7 @@ import {
   SwitchRow,
   t,
   ValueRow,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "./types";
@@ -22,7 +22,7 @@ export const grants = feed<AppAccess[] | null>("settings.grants");
 const switches: Switchable[] = ["location", "camera", "clipboard"];
 const sandbox: SandboxSwitch[] = ["microphone", "camera", "downloads", "internet", "x11"];
 const devices: SandboxDevice[] = ["usb", "serial"];
-const list = new Intl.ListFormat(language);
+const list = localized((_, language) => new Intl.ListFormat(language));
 
 /** Asks the system for a change, and shows what went wrong in the dialog that asked. */
 export type Change = (op: string, data: object) => void;
@@ -37,7 +37,7 @@ export function summary(app: AppAccess) {
   if (folders) granted.push(t("settings-apps-folders-count", { count: folders }));
   for (const device of devices) if (app.devices.includes(device)) granted.push(t("settings-apps-" + device));
   if (app.services.length) granted.push(t("settings-apps-services-count", { count: app.services.length }));
-  return granted.length ? list.format(granted) : t("settings-apps-sandbox-only");
+  return granted.length ? list().format(granted) : t("settings-apps-sandbox-only");
 }
 
 export function showAccess({ id, name }: AppAccess) {

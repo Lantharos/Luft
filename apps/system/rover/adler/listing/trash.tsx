@@ -1,4 +1,4 @@
-import { Segmented, Select, t } from "@luft/kontur";
+import { Segmented, Select, t } from "@lantharos/kontur";
 import { devices } from "../sidebar/index.tsx";
 import type { Browser } from "../model.ts";
 

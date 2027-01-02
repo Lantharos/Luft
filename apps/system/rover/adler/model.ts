@@ -18,19 +18,45 @@ import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.ts";
 import { selection } from "./files/state.ts";
 import { trashes } from "./files/trash.ts";
-import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/kontur";
+import type { Look } from "./listing/types.ts";
+import { focusSearch, localized, searchFocused, textFocused, dialogOpen, t, formats } from "@lantharos/kontur";
+
+/** What the folders, drives and files Rover lists are drawn with. */
+export type PlaceIcon =
+  | "folder"
+  | "folder-documents"
+  | "folder-download"
+  | "folder-music"
+  | "folder-pictures"
+  | "folder-videos"
+  | "user-home"
+  | "user-trash"
+  | "document-open-recent"
+  | "drive-harddisk"
+  | "media-removable"
+  | "network-workgroup"
+  | "server"
+  | "cloud"
+  | "lock-open"
+  | "smartphone"
+  | "camera"
+  | "text-x-generic"
+  | "image-x-generic"
+  | "audio-x-generic"
+  | "video-x-generic"
+  | "package-x-generic";
 
 export interface Place {
   uri: string;
   name: string;
-  icon: string;
+  icon: PlaceIcon;
 }
 
 export interface Entry extends Place {
   directory: boolean;
   archive?: boolean;
   mimeType?: string | null;
-  look?: { icon: string | null; color: string | null };
+  look?: Look;
   locked: boolean;
   /** An encrypted folder that’s open. */
   unlocked?: true;
@@ -100,10 +126,12 @@ export function label(place: Place) {
   return place.name;
 }
 
-const clock = new Intl.DateTimeFormat(formats, { timeStyle: "short" }).format;
-const weekday = new Intl.DateTimeFormat(formats, { weekday: "long", hour: "numeric", minute: "numeric" }).format;
-const day = new Intl.DateTimeFormat(formats, { month: "short", day: "numeric" }).format;
-const date = new Intl.DateTimeFormat(formats, { dateStyle: "medium" }).format;
+const clock = localized((formats) => new Intl.DateTimeFormat(formats, { timeStyle: "short" }));
+const weekday = localized(
+  (formats) => new Intl.DateTimeFormat(formats, { weekday: "long", hour: "numeric", minute: "numeric" }),
+);
+const day = localized((formats) => new Intl.DateTimeFormat(formats, { month: "short", day: "numeric" }));
+const date = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium" }));
 
 /** A moment as precisely as it still matters: the time today, the date once it’s older. */
 export function when(seconds: number) {
@@ -111,10 +139,10 @@ export function when(seconds: number) {
   const now = new Date();
   const midnight = (moment: Date) => new Date(moment).setHours(0, 0, 0, 0);
   const days = Math.round((midnight(now) - midnight(then)) / 86_400_000);
-  if (days <= 0) return clock(then);
-  if (days === 1) return t("ui-time-yesterday", { time: clock(then) });
-  if (days < 7) return weekday(then);
-  return (then.getFullYear() === now.getFullYear() ? day : date)(then);
+  if (days <= 0) return clock().format(then);
+  if (days === 1) return t("ui-time-yesterday", { time: clock().format(then) });
+  if (days < 7) return weekday().format(then);
+  return (then.getFullYear() === now.getFullYear() ? day : date)().format(then);
 }
 
 export function kind(entry: Entry) {
@@ -124,6 +152,8 @@ export function kind(entry: Entry) {
 function listedTime(entry: Entry) {
   return entry.trash ? (entry.trash.deleted ?? 0) : entry.timestamp;
 }
+
+const collator = localized((_, language) => new Intl.Collator(language, { numeric: true }));
 
 export function fileOrder(special = () => false) {
   type Field = "name" | "kind" | "size" | "modified";
@@ -135,12 +165,12 @@ export function fileOrder(special = () => false) {
   const sort = () => (special() ? specialField() : normalField());
   const sortBy = (field: Field) => (special() ? setSpecialField : setNormalField)(field);
   const reverse = (value: boolean) => (special() ? setSpecialDirection : setNormalDirection)(value);
-  const compare = new Intl.Collator(language, { numeric: true });
   function order(entries: Entry[]) {
     const field = sort();
     const direction = descending() ? -1 : 1;
     const byDate = special();
     if (byDate ? field === "modified" && direction === -1 : field === "name" && direction === 1) return entries;
+    const compare = collator();
     return entries.slice().sort((a, b) => {
       if (!byDate && a.directory !== b.directory) return a.directory ? -1 : 1;
       const primary =
@@ -163,7 +193,7 @@ export function fileOrder(special = () => false) {
       (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
       (entry) => listedTime(entry) || null,
       t,
-      (seconds) => new Date(seconds * 1000).toLocaleString(formats, { month: "long" }),
+      (seconds) => new Date(seconds * 1000).toLocaleString(formats(), { month: "long" }),
     );
   }
   const folderSort = {

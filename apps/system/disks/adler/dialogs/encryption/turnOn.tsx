@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, openDialog, Spinner, t, ToggleTile } from "@luft/kontur";
+import { Button, colors, Dialog, Icon, openDialog, Spinner, t, ToggleTile } from "@lantharos/kontur";
 import { labelLimit, place, volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
 import { ask, reasonFor } from "../../state/request.ts";

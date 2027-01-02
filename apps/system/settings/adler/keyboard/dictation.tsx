@@ -19,7 +19,8 @@ import {
   t,
   Tiles,
   showMessage,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { appLeading } from "../apps/choose";
 import { change, read, toggleTile } from "../shared/controls";
 import { Action } from "../shared/dialogs";
@@ -28,7 +29,7 @@ import type { Model, Overview } from "./types";
 import { assign, collision, dictate, editable, keys, replace, shown } from "./bindings";
 import { record } from "./shortcuts";
 
-const PRESSES: Record<string, string> = { search: "search", app: "app-window", nothing: "x" };
+const PRESSES: Record<string, IconName> = { search: "search", app: "app-window", nothing: "x" };
 const HOLD = "<Super><Alt>";
 const engines = { whisper: "Whisper", parakeet: "Parakeet" };
 const info = feed<Overview | null>("settings.dictation");

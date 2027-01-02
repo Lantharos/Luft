@@ -1,4 +1,4 @@
-import { colors, Icon } from "@luft/kontur";
+import { colors, Icon } from "@lantharos/kontur";
 import type { Provider } from "../types";
 import { paths } from "./marks";
 

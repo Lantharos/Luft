@@ -4,15 +4,15 @@ import {
   Dialog,
   Empty,
   Failure,
-  formats,
   Loading,
+  localized,
   NavTile,
   openDialog,
   Selectable,
   TextField,
   Tiles,
   t,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { ActivityFor } from "./activity.tsx";
 import { confirm } from "../store/review.tsx";
@@ -29,7 +29,7 @@ interface Checked {
   added: boolean;
   described: { file: string; sources: { name: string; url: string }[]; keys: { fingerprint: string; user: string }[] };
 }
-const list = new Intl.ListFormat(formats);
+const list = localized((formats) => new Intl.ListFormat(formats));
 const added = feed<Response<Source[]>>("schelf.sources");
 const inspected = feed<Response<Checked>>("schelf.inspected");
 const trusted = feed<Response<null>>("schelf.trusted");
@@ -56,7 +56,7 @@ const inspect = ({ name, url, packages }: Source) =>
   ));
 
 const came = (packages: string[]) =>
-  packages.length ? t("sources-installed-from", { packages: list.format(packages) }) : t("sources-remove-nothing");
+  packages.length ? t("sources-installed-from", { packages: list().format(packages) }) : t("sources-remove-nothing");
 
 export function AddSource() {
   if (sourceLocked() || unavailable()) return null;
@@ -93,7 +93,7 @@ export function Sources() {
               <NavTile
                 icon="layers"
                 label={source.name}
-                value={source.packages.length ? list.format(source.packages) : came([])}
+                value={source.packages.length ? list().format(source.packages) : came([])}
                 onClick={() => inspect(source)}
                 trailing={
                   <ActivityFor

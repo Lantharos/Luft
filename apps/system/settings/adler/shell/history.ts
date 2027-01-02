@@ -1,5 +1,5 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { closeDialogs } from "@luft/kontur";
+import { closeDialogs } from "@lantharos/kontur";
 import type { Destination } from "../pages";
 import { requestSection } from "./launch";
 import { firstSection, missing, sectionOf } from "./sections";

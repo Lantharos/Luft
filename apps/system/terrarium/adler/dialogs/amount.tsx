@@ -1,5 +1,5 @@
 import { createSignal, type Accessor, type Child } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors } from "@lantharos/kontur";
 
 const Head = ({ label, value }: { label: string; value: () => string }) => (
   <view class="items-center">

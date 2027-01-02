@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Labelled, PasswordField, t } from "@luft/kontur";
+import { Labelled, PasswordField, t } from "@lantharos/kontur";
 
 interface Options {
   label: string;

@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { openDialog, t } from "@luft/kontur";
+import { openDialog, t } from "@lantharos/kontur";
 import { ask } from "../../state/request.ts";
 import type { Drive, InterruptedMove } from "../../state/types.ts";
 import { createJob, followMove } from "../../state/work.ts";

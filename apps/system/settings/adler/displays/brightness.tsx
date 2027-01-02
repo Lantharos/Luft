@@ -1,5 +1,5 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { colors, Icon, NavTile, percent, SliderTile, Section, t, Tiles } from "@luft/kontur";
+import { colors, Icon, NavTile, percent, SliderTile, Section, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { Brightness as State } from "./types";

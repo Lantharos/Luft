@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, onKey, untrack } from "@lantharos/adler";
-import { colors, focus, focused, IconButton, t, TextField } from "@luft/kontur";
+import { colors, focus, focused, IconButton, t, TextField } from "@lantharos/kontur";
 import { request, status } from "../sessions.ts";
 import { find } from "../workspace/workspace.ts";
 

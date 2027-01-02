@@ -1,4 +1,4 @@
-import { bytes, t, type MenuItem } from "@luft/kontur";
+import { bytes, t, type IconName, type MenuItem } from "@lantharos/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
 import type { Part, PartKind, SpaceItem, SpaceView } from "../state/types.ts";
 import { go, path, show, trash } from "./state.ts";
@@ -14,12 +14,12 @@ export interface Tile {
   /** The sizes of the largest things in a folder. */
   inner: number[];
   tone: number;
-  icon: string;
+  icon: IconName;
   /** Whether it’s done measuring and can go to the trash. */
   removable: boolean;
 }
 
-const partIcons: Record<PartKind, string> = {
+const partIcons: Record<PartKind, IconName> = {
   files: "house",
   apps: "app-window",
   luft: "layers",
@@ -111,7 +111,7 @@ export function openTile({ kind, name }: Tile) {
 export function tileMenu({ name, size, kind, removable }: Tile): MenuItem[][] {
   if (!name) return [];
   const item = [...path(), name];
-  const shown = [{ label: t("disks-space-show"), icon: "folder-open", run: () => show(item) }];
+  const shown: MenuItem[] = [{ label: t("disks-space-show"), icon: "folder-open", run: () => show(item) }];
   if (!removable) return [shown];
   const run = () => askToTrash(item, size, kind === "dir" ? "folder" : "file");
   return [shown, [{ label: t("disks-space-trash"), icon: "trash-2", destructive: true, run }]];

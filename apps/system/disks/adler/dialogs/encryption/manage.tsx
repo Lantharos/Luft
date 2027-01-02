@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, Dialog, Meter, NavTile, openDialog, t, ToggleTile } from "@luft/kontur";
+import { Button, Dialog, Meter, NavTile, openDialog, t, ToggleTile } from "@lantharos/kontur";
 import { place, volumeName } from "../../format.ts";
 import { encryptionOf, isEncrypted, protection, volumeOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";

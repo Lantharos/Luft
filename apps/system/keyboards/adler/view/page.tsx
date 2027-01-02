@@ -1,5 +1,5 @@
 import { createEffect, createMemo, onKey, onKeyRelease, windowFocused } from "@lantharos/adler";
-import { colors, createTooltip, dialogOpen, PageBody, Scroll, t } from "@luft/kontur";
+import { colors, createTooltip, dialogOpen, PageBody, Scroll, t } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { Glyph } from "../board/cap.tsx";
 import { NAMES, types } from "../board/codes.ts";

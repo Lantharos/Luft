@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors } from "@lantharos/kontur";
 import { read } from "../shared/controls";
 import { Backdrop } from "../wallpaper/current";
 import { GAPS, type TilingLayout, type TilingMode } from "./options";

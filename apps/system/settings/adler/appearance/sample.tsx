@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { OptionTile, t } from "@luft/kontur";
+import { OptionTile, t } from "@lantharos/kontur";
 import { change, read } from "../shared/controls";
 import { Backdrop } from "../wallpaper/current";
 

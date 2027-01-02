@@ -1,8 +1,8 @@
 import { createSignal, untrack } from "@lantharos/adler";
-import { bytes, Button, Checkbox, colors, Dialog, t } from "@luft/kontur";
+import { bytes, Button, Checkbox, colors, Dialog, t } from "@lantharos/kontur";
 import { uri } from "../connections/state.tsx";
 import type { ConflictItem, Job, Resolution } from "../files/jobs.ts";
-import { Art } from "../listing/art.tsx";
+import { Art, type Drawn } from "../listing/art.tsx";
 import { when, type Browser } from "../model.ts";
 
 const PICTURE = 116;
@@ -15,7 +15,7 @@ interface SideProps {
 }
 
 function Side({ app, item, heading, newer }: SideProps) {
-  const entry = {
+  const entry: Drawn = {
     uri: uri(item.path),
     name: item.name,
     mimeType: item.mimeType,

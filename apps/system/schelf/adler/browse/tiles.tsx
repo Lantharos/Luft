@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { colors, createTooltip, Icon, washOf } from "@luft/kontur";
+import { colors, createTooltip, Icon, washOf } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { launcher } from "../management/launcher.ts";
 import { cover, path, tint } from "../store/media/pictures.ts";

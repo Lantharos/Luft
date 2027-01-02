@@ -1,5 +1,5 @@
 import { post } from "@lantharos/adler";
-import { t, type MenuItem } from "@luft/kontur";
+import { t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
 import { askDelete, askFork, askRename, askTurnOff } from "./dialogs/ask.tsx";
 import { openSettings } from "./dialogs/settings.tsx";
 import { isOn, isResting } from "./state/machines.ts";
@@ -56,23 +56,31 @@ function popOut({ id, name }: Machine) {
   post("activate:terrarium.popOut", { id, name });
 }
 
-export function machineMenu(machine: Machine): MenuItem[][] {
+export function machineMenu(machine: Machine): MenuGroups {
   const { state, graphics } = machine;
   const showing = open()?.id === machine.id;
   const settled = isOn(state) || isResting(state);
   return [
     [
-      ...(showing && !alone() && isOn(state)
-        ? [{ label: t("terrarium-pop-out"), icon: "picture-in-picture-2", run: () => popOut(machine) }]
-        : []),
-      ...(!showing && settled && graphics !== "accelerated"
-        ? [{ label: t("terrarium-snapshots-open"), icon: "camera", run: () => openSnapshots(machine) }]
-        : []),
+      showing &&
+        !alone() &&
+        isOn(state) && {
+          label: t("terrarium-pop-out"),
+          icon: "picture-in-picture-2",
+          run: () => popOut(machine),
+        },
+      !showing &&
+        settled &&
+        graphics !== "accelerated" && {
+          label: t("terrarium-snapshots-open"),
+          icon: "camera",
+          run: () => openSnapshots(machine),
+        },
       { label: t("terrarium-settings"), icon: "settings", run: () => openSettings(machine.id) },
     ],
     [
       { label: t("terrarium-rename"), icon: "pencil", run: () => askRename(machine) },
-      ...(settled ? [{ label: t("terrarium-fork"), icon: "copy-plus", run: () => askFork(machine) }] : []),
+      settled && { label: t("terrarium-fork"), icon: "copy-plus", run: () => askFork(machine) },
     ],
     [{ label: t("terrarium-delete"), icon: "trash-2", destructive: true, run: () => askDelete(machine) }],
   ];

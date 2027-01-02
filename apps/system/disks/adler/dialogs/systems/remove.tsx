@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
-import { Button, bytes, Dialog, openDialog, t } from "@luft/kontur";
+import { Button, bytes, Dialog, openDialog, t } from "@lantharos/kontur";
 import { createAt } from "../../editor/edits.ts";
 import { inner } from "../../format.ts";
 import { driveOf, openPart, volumeOf } from "../../state/drives.ts";
@@ -74,7 +74,7 @@ function RemoveDialog({ system, close }: { system: OtherSystem; close: () => voi
   const [growing, grow] = createSignal(false);
   const steps = createMemo(() => [
     ...whatGoes(system),
-    ...(growing() ? [{ key: "grow", icon: "expand", label: t("disks-system-step-grow") }] : []),
+    ...(growing() ? [{ key: "grow", icon: "expand" as const, label: t("disks-system-step-grow") }] : []),
   ]);
   const at = () => steps().findIndex(({ key }) => key === step());
   const failed = () => !!step() && !job.working();

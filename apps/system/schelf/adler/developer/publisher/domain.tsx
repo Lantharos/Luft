@@ -1,5 +1,5 @@
 import { copyText, createSignal } from "@lantharos/adler";
-import { ago, Button, showMessage, t } from "@luft/kontur";
+import { ago, Button, showMessage, t } from "@lantharos/kontur";
 import { change } from "../change.tsx";
 import { Line } from "../dashboard.tsx";
 import { listen, reload, send, type Query } from "../resources.ts";

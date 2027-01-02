@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Labelled, NavTile, openDialog, t, TextField } from "@luft/kontur";
+import { Labelled, NavTile, openDialog, t, TextField } from "@lantharos/kontur";
 import { folderName } from "../../format.ts";
 import { ask, reasonFor } from "../../state/request.ts";
 import { createJob } from "../../state/work.ts";

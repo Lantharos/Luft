@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, Dialog, Group, LinkRow, Loading, openDialog, Row, Section, Spinner, t } from "@luft/kontur";
+import { Button, Dialog, Group, LinkRow, Loading, openDialog, Row, Section, Spinner, t } from "@lantharos/kontur";
 import { onSection } from "../../shell/launch";
 import { computer } from "../../shared/system";
 import type { Account, Drive, OnlineAccounts, Provider } from "../types";

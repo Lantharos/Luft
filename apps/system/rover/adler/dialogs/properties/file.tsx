@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, bytes, Dialog, NavTile, Spinner, t, Tiles, ToggleTile } from "@luft/kontur";
+import { Button, bytes, Dialog, NavTile, Spinner, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { defaultAppTile } from "../../connections/apps.tsx";
 import { path } from "../../connections/state.tsx";
 import { Art } from "../../listing/art.tsx";

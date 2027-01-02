@@ -1,5 +1,5 @@
 import { after, createEffect, createSignal, untrack } from "@lantharos/adler";
-import { bytes, Dialog, openDialog, percent, t, Tiles, ToggleTile } from "@luft/kontur";
+import { bytes, Dialog, openDialog, percent, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { host, machineOf, refreshHost } from "../state/machines.ts";
 import { ask, attempt, complain } from "../state/request.ts";
 import type { Change, Limits, Memory } from "../types.ts";

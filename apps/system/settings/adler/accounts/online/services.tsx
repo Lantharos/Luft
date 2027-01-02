@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Group, SwitchRow, t } from "@luft/kontur";
+import { Group, SwitchRow, t } from "@lantharos/kontur";
 import type { Provider, Service } from "../types";
 
 export const names: Record<Provider, string> = {

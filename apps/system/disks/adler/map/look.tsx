@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, bytes, MenuButton, t } from "@luft/kontur";
+import { Button, bytes, MenuButton, t } from "@lantharos/kontur";
 import { advancing, brief, changing } from "../dialogs/encryption/progress.ts";
 import { resume } from "../dialogs/encryption/manage.tsx";
 import { openUnlock } from "../dialogs/encryption/unlock.tsx";

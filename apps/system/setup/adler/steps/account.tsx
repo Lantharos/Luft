@@ -10,7 +10,7 @@ import {
   t,
   TextField,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { WALLPAPER } from "../drawings/laptop.tsx";
 import { Page } from "../frame.tsx";
 import { next } from "../state/flow.ts";

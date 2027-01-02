@@ -13,7 +13,7 @@ import {
   picked,
   t,
   type Placed,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { place } from "../editor/edits.ts";
 import { limits, limitsOf, type Limits } from "../editor/limits.ts";
 import { draft, layout, setDraft } from "../editor/plan.ts";

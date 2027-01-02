@@ -13,8 +13,9 @@ import {
   Showcase,
   t,
   TextField,
-  type MenuItem,
-} from "@luft/kontur";
+  type IconName,
+  type MenuGroups,
+} from "@lantharos/kontur";
 import { change, read } from "../shared/controls";
 import { computer } from "../shared/system";
 import type { InputMethod, Layout } from "./types";
@@ -57,7 +58,7 @@ export function InputSources() {
     const used = new Set(sources().map(([type, id]) => keyOf(type, id)));
     return [...catalog().values()].filter(({ type, id }) => !used.has(keyOf(type, id)));
   });
-  const actions = (index: number, link?: string | null): MenuItem[][] => {
+  const actions = (index: number, link?: string | null): MenuGroups => {
     const items = sources();
     const move = (by: number) => {
       const next = [...items];
@@ -85,7 +86,7 @@ export function InputSources() {
             },
           ]
         : [],
-    ].filter((group) => group.length);
+    ];
   };
   const switching = () => {
     const binding = sources().length > 1 && allowedPath("input/shortcuts") && bindings().find(({ id }) => id === SWITCH);
@@ -113,10 +114,10 @@ export function InputSources() {
           sources().map(([type, id], index) => {
             const source = catalog().get(keyOf(type, id));
             const name = source?.name ?? id;
-            const groups = () => actions(index, source?.link);
+            const changeable = sources().length > 1 || (source?.link && editorInstalled());
             return (
               <Row icon={type === "ibus" ? "languages" : "keyboard"} label={name}>
-                {groups().length > 0 && <MenuButton icon="ellipsis" label={name} groups={groups} />}
+                {changeable && <MenuButton icon="ellipsis" label={name} groups={() => actions(index, source?.link)} />}
               </Row>
             );
           })
@@ -132,7 +133,7 @@ export function InputSources() {
 
 export function OwnLayouts() {
   const layout = () => sources().find(([type]) => type === "xkb")?.[1] ?? "us";
-  const row = (id: string, icon: string, link: () => string) => (
+  const row = (id: string, icon: IconName, link: () => string) => (
     <LinkRow icon={icon} label={t("settings-keyboard-own-" + id)} onClick={() => open(link())} />
   );
   return () =>

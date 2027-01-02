@@ -1,5 +1,5 @@
 import { after, createEffect, createSignal, onCleanup, open, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, SidebarItem, Spinner, colors, t } from "@luft/kontur";
+import { Button, Dialog, Icon, SidebarItem, Spinner, colors, t } from "@lantharos/kontur";
 import { listen, reload, send } from "./resources.ts";
 import type { Approval } from "./types.ts";
 

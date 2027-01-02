@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { AppIcon, colors, FigureTile, Icon, percentPoints, Section, t, Tiles } from "@luft/kontur";
+import { AppIcon, colors, FigureTile, Icon, percentPoints, Section, t, Tiles, type IconName } from "@lantharos/kontur";
 import { percent, rate, size, temperature } from "../format.ts";
 import { byId, latest, ticks, waits } from "../monitor/monitor.ts";
 import type { DriveInfo, DriveSample, Tick, Wait } from "../monitor/types.ts";
@@ -9,7 +9,7 @@ import { Shares } from "./parts/shares.tsx";
 import type { Resource } from "./resource.ts";
 
 const RECENT = 10_000;
-const icons: Partial<Record<DriveInfo["kind"], string>> = {
+const icons: Partial<Record<DriveInfo["kind"], IconName>> = {
   usb: "usb",
   optical: "disc-3",
   loop: "file-box",

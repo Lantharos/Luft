@@ -5,18 +5,18 @@ import {
   colors,
   Empty,
   Failure,
-  formats,
   Group,
   Icon,
   IconButton,
   Loading,
+  localized,
   openDialog,
   PickerDialog,
   Row,
   SearchField,
   Segmented,
   t,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import type { InstallState, Order, StoreItem, StorePage } from "../types";
 import { cursorTheme, cursorThemes, useCursors } from "./page";
@@ -24,8 +24,12 @@ import { cursorTheme, cursorThemes, useCursors } from "./page";
 const archive = /\.(tar\.(gz|bz2|xz)|tgz|tbz2?|txz|tar|zip)$/i;
 const orders = ["popular", "rating", "newest"] as const;
 const progress = feed<[number, InstallState]>("settings.cursorProgress");
-const compact = new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 });
-const rating = new Intl.NumberFormat(formats, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const compact = localized(
+  (formats) => new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 }),
+);
+const rating = localized(
+  (formats) => new Intl.NumberFormat(formats, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+);
 const label = (id: string) => t("settings-cursors-" + id);
 
 function Entry({ item }: { item: StoreItem }) {
@@ -71,8 +75,8 @@ function Entry({ item }: { item: StoreItem }) {
       label={item.name}
       detail={[
         item.author,
-        item.rating ? "★ " + rating.format(item.rating) : "",
-        t("settings-cursors-downloads", { count: item.downloads, downloads: compact.format(item.downloads) }),
+        item.rating ? "★ " + rating().format(item.rating) : "",
+        t("settings-cursors-downloads", { count: item.downloads, downloads: compact().format(item.downloads) }),
       ]
         .filter(Boolean)
         .join(" · ")}

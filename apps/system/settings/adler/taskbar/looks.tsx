@@ -1,4 +1,4 @@
-import { PictureTile, t } from "@luft/kontur";
+import { PictureTile, t } from "@lantharos/kontur";
 import type { Edge, Look } from "@luft/taskbar";
 import { Swatch } from "../shared/color";
 import { change, read } from "../shared/controls";

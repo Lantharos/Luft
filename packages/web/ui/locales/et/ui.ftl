@@ -131,15 +131,6 @@ ui-recovery-key-check = Sisesta { $first }., { $second }. ja { $third }. sõna o
 
 ## Password strength
 
-ui-password-strength-minimum =
-    { $count ->
-        [one] Kasuta vähemalt { $count } märki
-       *[other] Kasuta vähemalt { $count } märki
-    }
-ui-password-strength-weak = Nõrk. Pikemaid ja mitmest sõnast koosnevaid salasõnu on raskem ära arvata.
-ui-password-strength-fair = Rahuldav. Mõne märgi lisamine muudab selle tugevamaks.
-ui-password-strength-strong = Tugev
 
 ## Color picker
 
-ui-color-lightness = Heledus

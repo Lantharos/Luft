@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, KeepKey, materials, openDialog, t, type Keeping } from "@luft/kontur";
+import { Button, Dialog, KeepKey, materials, openDialog, t, type Keeping } from "@lantharos/kontur";
 import { task } from "../connections/state.tsx";
 import { Characters, Problem } from "./sealed.tsx";
 

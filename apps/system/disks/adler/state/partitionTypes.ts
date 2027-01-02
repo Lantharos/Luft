@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { PartitionTable, Volume } from "./types.ts";
 
 type Role = 'firmware' | 'boot' | 'reserved' | 'swap' | 'data';

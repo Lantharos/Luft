@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 
 const RISKS: [RegExp, string][] = [
   [/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/, "terminal-paste-control"],

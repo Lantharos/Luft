@@ -6,7 +6,7 @@
       "name": "luft-native",
       "dependencies": {
         "@lantharos/adler": "workspace:*",
-        "@luft/kontur": "workspace:*",
+        "@lantharos/kontur": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -17,17 +17,31 @@
       "name": "@lantharos/adler",
       "version": "0.1.0",
     },
-    "../../packages/kontur": {
-      "name": "@luft/kontur",
+    "../../../kontur": {
+      "name": "@lantharos/kontur",
+      "version": "0.1.0",
+      "dependencies": {
+        "@fluent/bundle": "^0.19.1",
+      },
+      "devDependencies": {
+        "@fluent/syntax": "^0.19.0",
+        "@lantharos/adler": "workspace:*",
+        "@types/bun": "latest",
+        "typescript": "latest",
+      },
       "peerDependencies": {
         "@lantharos/adler": "*",
       },
     },
   },
   "packages": {
+    "@fluent/bundle": ["@fluent/bundle@0.19.1", "", {}, "sha512-SWJLZrPamDPsJlFFOW1nkgN0j0rbPbmSdmK0XAoXlyqKieLtMVl4vzng3aR5pwKoUx0scug8+YY2oct3fdfy9A=="],
+
+    "@fluent/syntax": ["@fluent/syntax@0.19.0", "", {}, "sha512-5D2qVpZrgpjtqU4eNOcWGp1gnUCgjfM+vKGE2y03kKN6z5EBhtx0qdRFbg8QuNNj8wXNoX93KJoYb+NqoxswmQ=="],
+
     "@lantharos/adler": ["@lantharos/adler@workspace:../../../adler/packages/adler"],
 
-    "@luft/kontur": ["@luft/kontur@workspace:../../packages/kontur"],
+    "@lantharos/kontur": ["@lantharos/kontur@workspace:../../../kontur"],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

@@ -4,8 +4,6 @@ sources = [
     "desktop/stack/checkout.sh",
     "packages/ghostty",
     "packages/i18n",
-    "packages/kontur",
-    "packages/symbols",
     "packages/web/network/signal.ts",
     "packages/web/organization/locales",
     "packages/web/organization/managed.ts",

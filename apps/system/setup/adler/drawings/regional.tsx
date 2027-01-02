@@ -1,5 +1,5 @@
 import { createMemo, tone, type Accessor } from "@lantharos/adler";
-import { colors, enter } from "@luft/kontur";
+import { colors, enter } from "@lantharos/kontur";
 
 /** A word of greeting in the language. */
 export function Greeting({ word }: { word: Accessor<string> }) {

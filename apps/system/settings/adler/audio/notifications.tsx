@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { AppIcon, Empty, Group, Loading, Row, SearchField, Select, t } from "@luft/kontur";
+import { AppIcon, Empty, Group, Loading, Row, SearchField, Select, t } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { AppSound } from "./types";

@@ -118,14 +118,6 @@ ui-encryption-checking = Controleren
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Gebruik minstens { $count } teken
-   *[other] Gebruik minstens { $count } tekens
-}
-ui-password-strength-weak = Zwak. Langere wachtwoorden met een mix van woorden zijn moeilijker te raden.
-ui-password-strength-fair = Redelijk. Met een paar tekens meer wordt het sterker.
-ui-password-strength-strong = Sterk
 
 ## Color picker
 
-ui-color-lightness = Helderheid

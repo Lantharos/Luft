@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, Dialog, t } from "@luft/kontur";
+import { Button, ConfirmDialog, Dialog, t } from "@lantharos/kontur";
 import { field } from "../shared/form";
 import { perform, step, task } from "../system/action";
 import { showKey } from "./key";

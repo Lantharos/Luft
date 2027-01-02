@@ -26,7 +26,7 @@ import {
   t,
   textFocused,
   type Scroller,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { backdrop, LINE_HEIGHT, settings, shades } from "../preferences/settings.ts";
 import { request, status } from "../sessions.ts";
 import { closePane, paste, pasteInto } from "../workspace/actions.tsx";

@@ -1,5 +1,5 @@
 import { apps, createMemo, untrack, type Accessor } from "@lantharos/adler";
-import { Button, colors, Empty, Failure, Loading, t } from "@luft/kontur";
+import { Button, colors, Empty, Failure, Loading, t } from "@lantharos/kontur";
 import { installedItems, matching, searchesInstalled, type Item, type Section } from "../catalog.ts";
 import { launcher } from "../management/launcher.ts";
 import { inPackages } from "../management/library.ts";

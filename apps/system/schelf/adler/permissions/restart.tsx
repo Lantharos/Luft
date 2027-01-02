@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 
 interface RestartProps {
   name: string;

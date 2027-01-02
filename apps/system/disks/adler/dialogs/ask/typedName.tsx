@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { t, TextField } from "@luft/kontur";
+import { t, TextField } from "@lantharos/kontur";
 
 const alike = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 

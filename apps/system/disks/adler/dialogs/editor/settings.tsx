@@ -1,12 +1,12 @@
 import { untrack } from "@lantharos/adler";
-import { Button, Dialog, Labelled, openDialog, Select, t, ToggleTile } from "@luft/kontur";
+import { Button, Dialog, Labelled, openDialog, Select, t, ToggleTile, type IconName } from "@lantharos/kontur";
 import { Committed } from "../../editor/committed.tsx";
 import { renamePartition, retype, setFlag } from "../../editor/edits.ts";
 import type { Part } from "../../editor/model.ts";
 import { layout } from "../../editor/plan.ts";
 import { FLAGS, typeFor, typeOptions } from "../../state/partitionTypes.ts";
 
-const icons: Record<number, string> = { 0: "cpu", 2: "power", 7: "power", 62: "eye-off", 63: "eject" };
+const icons: Record<number, IconName> = { 0: "cpu", 2: "power", 7: "power", 62: "eye-off", 63: "eject" };
 
 /** What the partition table says about the partition that’s picked. */
 function SettingsDialog({ part: first, close }: { part: Part; close: () => void }) {

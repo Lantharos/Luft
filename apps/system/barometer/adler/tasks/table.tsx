@@ -13,7 +13,7 @@ import {
   Scrollbar,
   Spinner,
   t,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { change, settings } from "../monitor/settings.ts";
 import { shown, sortedBy, type Column } from "./columns.ts";
 import { columnsMenu, taskMenu } from "./menus.ts";

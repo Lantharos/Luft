@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { current } from "../map/pieces.ts";
 import { support } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";

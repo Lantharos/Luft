@@ -1,4 +1,4 @@
-import type { Placed } from "@luft/kontur";
+import type { Placed } from "@lantharos/kontur";
 
 export interface Fitted {
 	placed: Placed[];

@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Loading, NavTile, Sections, t } from "@luft/kontur";
+import { Loading, NavTile, Sections, t } from "@lantharos/kontur";
 import { Homes } from "../../encryption/homes";
 import { needsRecovery, security } from "../../encryption/state";
 import type { Navigation } from "../../pages";

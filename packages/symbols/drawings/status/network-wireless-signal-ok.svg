@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-	<g class="ink">
-		<circle cx="8" cy="13.2" r="1.75"/>
-		<path d="M4.46 9.66A5 5 0 0 1 11.54 9.66" fill="none" stroke-width="2.4"/>
-	</g>
-	<g class="shade">
-		<path d="M1.21 6.41A9.6 9.6 0 0 1 14.79 6.41" fill="none" stroke-width="2.4"/>
-	</g>
-</svg>

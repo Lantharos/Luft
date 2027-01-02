@@ -14,7 +14,7 @@ import {
   Spinner,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { change, read, toggleTile } from "../../shared/controls";
 import { Action, edit } from "../../shared/dialogs";
@@ -25,7 +25,7 @@ import type { Firewall } from "../types";
 
 type Guarded = Firewall["networks"][number];
 
-const audience = { "no-one": "eye-off", "your-devices": "users-round", everyone: "globe" };
+const audience = { "no-one": "eye-off", "your-devices": "users-round", everyone: "globe" } as const;
 const visibility = () => read<string>("post.visibility");
 const devices = () => read<[id: string, name: string][]>("post.devices");
 const shownName = () => read<string>("post.name") || computer().name;

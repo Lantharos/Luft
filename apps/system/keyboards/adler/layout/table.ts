@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { US_LABELS } from "../board/codes.ts";
 import { ALTGR, SHIFT } from "../board/levels.ts";
 import { EMPTY, type DeadKey, type Keys, type Levels, type Pair, type Sign } from "../types.ts";

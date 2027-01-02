@@ -1,5 +1,5 @@
 import { createSignal, feed, onKey, post } from "@lantharos/adler";
-import { bytes, Button, DialogSurface, enter, IconButton, Spinner, t } from "@luft/kontur";
+import { bytes, Button, DialogSurface, enter, IconButton, Spinner, t } from "@lantharos/kontur";
 import { Art, SymbolArt } from "../listing/art.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";
 import { Reading } from "../preview/text/reading.tsx";

@@ -12,7 +12,7 @@ import {
   Spinner,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
@@ -24,7 +24,7 @@ import { updateAll, updates, type UpdateGroup } from "./model.ts";
 import { iconOf, UpdateRow } from "./row.tsx";
 
 const failure = feed<{ revision: number; error: string }>("schelf.updateError");
-const list = (names: string[]) => new Intl.ListFormat(formats).format(names);
+const list = (names: string[]) => new Intl.ListFormat(formats()).format(names);
 
 function Disc({ children, plain }: { children: Child; plain?: boolean }) {
   return (

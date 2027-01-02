@@ -10,7 +10,7 @@ import {
   tw,
   type Child,
 } from "@lantharos/adler";
-import { Button, Icon, Scroll, Selectable, Spinner, colors, t } from "@luft/kontur";
+import { Button, Icon, Scroll, Selectable, Spinner, colors, t } from "@lantharos/kontur";
 
 import type { Pager } from "../view.tsx";
 

@@ -21,7 +21,8 @@ function stackCommits(revision: string): Commit[] {
 	const before = git('show', `${revision}:${PINS}`);
 	const after = git('show', `HEAD:${PINS}`);
 	if (!before || !after) return [];
-	return ['Kestrel', 'Adler', 'Roof'].flatMap((name) => {
+	return ['Kestrel', 'Adler', 'Roof', 'Kontur'].flatMap((name) => {
+		if (!before.includes(`${name.toUpperCase()}_REV=`)) return [];
 		const [from, to] = [pinned(before, name), pinned(after, name)];
 		return from === to ? [] : commits(`${from}..${to}`, stackPlace, '-C', repository(name, to, 'history'));
 	});

@@ -1,5 +1,5 @@
 import { tw } from "@lantharos/adler";
-import { RichText, Selectable, type TextPart } from "@luft/kontur";
+import { RichText, Selectable, type TextPart } from "@lantharos/kontur";
 
 export interface Block {
   kind: "heading" | "paragraph" | "item" | "code" | "quote";

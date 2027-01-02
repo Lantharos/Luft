@@ -1,5 +1,5 @@
 import { copyText, createMemo, type Accessor } from "@lantharos/adler";
-import { colors, FigureTile, IconButton, t, Tiles } from "@luft/kontur";
+import { colors, FigureTile, IconButton, t, Tiles, type IconName } from "@lantharos/kontur";
 import { count, linkSpeed, networkRate, size } from "../format.ts";
 import { byId, latest } from "../monitor/monitor.ts";
 import type { NetworkInfo, NetworkSample, Tick } from "../monitor/types.ts";
@@ -7,7 +7,7 @@ import { Hero } from "./parts/hero.tsx";
 import type { Resource } from "./resource.ts";
 
 const FLOOR = 64_000;
-const icons: Partial<Record<NetworkInfo["kind"], string>> = {
+const icons: Partial<Record<NetworkInfo["kind"], IconName>> = {
   wifi: "wifi",
   ethernet: "ethernet-port",
   vpn: "shield",

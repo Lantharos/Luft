@@ -1,4 +1,4 @@
-import { bytes, enter, Icon, t } from "@luft/kontur";
+import { bytes, enter, Icon, t, type IconName } from "@lantharos/kontur";
 import type { FileKind } from "../files/classify.ts";
 import type { Entry } from "../model.ts";
 import { thumbnail } from "../preview/pictures/thumbnails.ts";
@@ -40,7 +40,7 @@ export function overview(entries: Entry[]) {
   };
 }
 
-export function Cover({ photos, icon, samples }: { photos: Entry[]; icon: string; samples: Entry[] }) {
+export function Cover({ photos, icon, samples }: { photos: Entry[]; icon: IconName; samples: Entry[] }) {
   const sources = photos.map((photo) => thumbnail(photo));
   const empty = () => (
     <FolderIcon name={icon} size={108} color={icon === "files" ? fileColor : undefined} samples={() => samples} />

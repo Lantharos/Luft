@@ -1,5 +1,5 @@
 import { createMemo, feed, post } from "@lantharos/adler";
-import { AppIcon, Dialog, Icon, NavTile, openDialog, PickerDialog, t, type MenuItem } from "@luft/kontur";
+import { AppIcon, Dialog, Icon, NavTile, openDialog, PickerDialog, t, type MenuItem } from "@lantharos/kontur";
 import { printableType } from "../files/classify";
 import { isPlace, type Entry } from "../model.ts";
 
@@ -182,12 +182,7 @@ export function openIn(uri: string): MenuItem {
       if (!asked) post("rover.applications", uri);
       asked = true;
       const apps = suggestedApps(uri);
-      return (
-        apps &&
-        [apps.map(row), [{ label: t("rover-open-in-other"), icon: "ellipsis", submenu: others }]].filter(
-          (group) => group.length > 0,
-        )
-      );
+      return apps && [apps.map(row), [{ label: t("rover-open-in-other"), icon: "ellipsis", submenu: others }]];
     },
   };
 }

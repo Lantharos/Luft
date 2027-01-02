@@ -1,5 +1,5 @@
 import { createEffect, feed, onCleanup, post } from "@lantharos/adler";
-import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@luft/kontur";
+import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@lantharos/kontur";
 import type { Joining, Member, Policy, Stick } from "@luft/organization/types";
 import { describe } from "@luft/organization/managed";
 import { field } from "../shared/form";
@@ -19,8 +19,8 @@ const managed = describe(t, (seconds) => {
   ] as const;
   const units = parts
     .filter(([, n]) => n > 0)
-    .map(([unit, n]) => new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "long" }).format(n));
-  return new Intl.ListFormat(formats, { type: "unit" }).format(units);
+    .map(([unit, n]) => new Intl.NumberFormat(formats(), { style: "unit", unit, unitDisplay: "long" }).format(n));
+  return new Intl.ListFormat(formats(), { type: "unit" }).format(units);
 });
 
 function decisions(policy: Policy, empty: string) {

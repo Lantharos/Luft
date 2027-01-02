@@ -1,5 +1,5 @@
 import { app, apps } from "@lantharos/adler";
-import { Button, Group, IconButton, percentPoints, Row, Section, SliderTile, t, Tiles } from "@luft/kontur";
+import { Button, Group, IconButton, percentPoints, Row, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
 import { appLeading, chooseApp } from "../apps/choose";
 import { change, read, toggleTile } from "../shared/controls";
 

@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { Button, ConfirmDialog, openDialog, PromptDialog, t, Toast, type ToastMessage } from "@luft/kontur";
+import { Button, ConfirmDialog, openDialog, PromptDialog, t, Toast, type ToastMessage } from "@lantharos/kontur";
 import { createTask } from "./bridge";
 
 const [notice, notify] = createSignal<ToastMessage | null>(null);

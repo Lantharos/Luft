@@ -12,7 +12,7 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm, notify } from "../shared/dialogs";
 import { Managed } from "../shared/managed";

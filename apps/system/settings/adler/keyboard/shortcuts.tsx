@@ -13,7 +13,7 @@ import {
   Sections,
   t,
   showMessage,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { field } from "../shared/form";
 import { assign, bindings, capture, collision, editable, replace, shown, type Binding } from "./bindings";

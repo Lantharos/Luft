@@ -10,7 +10,8 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
-import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/kontur";
+import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@lantharos/kontur";
+import type { Look } from "../listing/types.ts";
 import { isPlace, label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 import { LocationInput } from "./completion.tsx";
@@ -19,7 +20,7 @@ export type Pin = Place & {
   key: string;
   directory: boolean;
   locked: boolean;
-  look: { icon: string | null; color: string | null } | null;
+  look: Look | null;
 };
 export const sidebar = feed<{ keys: string[]; pins: Pin[] }>("rover.sidebar");
 export const pins = () => sidebar()?.pins;

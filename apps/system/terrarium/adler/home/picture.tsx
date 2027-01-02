@@ -1,8 +1,8 @@
-import { Icon, Ring, Spinner, colors, t } from "@luft/kontur";
+import { Icon, Ring, Spinner, colors, t, type IconName } from "@lantharos/kontur";
 import { machineOf, pictureOf } from "../state/machines.ts";
 import type { Kind } from "../types.ts";
 
-export const kindIcons: Record<Kind, string> = { luft: "monitor", windows: "windows", disc: "disc-3" };
+export const kindIcons: Record<Kind, IconName> = { luft: "monitor", windows: "windows", disc: "disc-3" };
 
 const DIM = 0.38;
 

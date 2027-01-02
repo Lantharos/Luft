@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, motion, untrack, type Accessor } from "@lantharos/adler";
-import { colors, Icon, IconButton, Ring, Scroll, Spinner, t, WindowDragRegion } from "@luft/kontur";
+import { colors, Icon, IconButton, Ring, Scroll, Spinner, t, WindowDragRegion } from "@lantharos/kontur";
 import { status } from "./sessions.ts";
 import { closeTab } from "./workspace/actions.tsx";
 import { current, directory, moveTab, openTab, selectTab, system, tabs, type Tab } from "./workspace/workspace.ts";

@@ -1,5 +1,16 @@
 import { feed } from "@lantharos/adler";
-import { Dialog, Group, LinkRow, Loading, NavTile, openDialog, PickerDialog, Section, t, Tiles } from "@luft/kontur";
+import {
+  Dialog,
+  Group,
+  LinkRow,
+  Loading,
+  NavTile,
+  openDialog,
+  PickerDialog,
+  Section,
+  t,
+  Tiles,
+} from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Action } from "../shared/dialogs";
 import { computer } from "../shared/system";

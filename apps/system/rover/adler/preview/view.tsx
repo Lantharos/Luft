@@ -9,7 +9,7 @@ import {
   post,
   untrack,
 } from "@lantharos/adler";
-import { colors, enter, Icon, IconButton, Spinner, t } from "@luft/kontur";
+import { colors, enter, Icon, IconButton, Spinner, t } from "@lantharos/kontur";
 import { embedded, sourceUri, thumbnail } from "./pictures/thumbnails.ts";
 import { isPlace, type Entry } from "../model.ts";
 

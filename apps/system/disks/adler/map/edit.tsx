@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { Button, bytes, colors, createTooltip, Icon, IconButton, Select, t } from "@luft/kontur";
+import { Button, bytes, colors, createTooltip, Icon, IconButton, Select, t } from "@lantharos/kontur";
 import { openExact } from "../dialogs/editor/exact.tsx";
 import { openSettings } from "../dialogs/editor/settings.tsx";
 import { tooBig } from "../editor/clipboard.ts";

@@ -1,4 +1,4 @@
-import { bytes, t } from "@luft/kontur";
+import { bytes, t } from "@lantharos/kontur";
 import type { Drive } from "../../state/types.ts";
 import { openFacts } from "./facts.tsx";
 

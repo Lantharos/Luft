@@ -1,5 +1,5 @@
 import { copyText, createSignal } from "@lantharos/adler";
-import { Button, Dialog, Group, IconButton, LinkRow, openDialog, Row, Section, Segmented, SwitchRow, t } from "@luft/kontur";
+import { Button, Dialog, Group, IconButton, LinkRow, openDialog, Row, Section, Segmented, SwitchRow, t } from "@lantharos/kontur";
 import { SystemSwitch } from "../../shared/controls";
 import { Action, confirm } from "../../shared/dialogs";
 import { field } from "../../shared/form";

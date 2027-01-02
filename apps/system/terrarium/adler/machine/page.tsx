@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, post } from "@lantharos/adler";
-import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@luft/kontur";
+import { colors, frameRadius, Icon, panelInset, Spinner, squeeze, t } from "@lantharos/kontur";
 import { screenId } from "../home/tile.tsx";
 import { ScreenPicture } from "../home/picture.tsx";
 import { isOn, isResting } from "../state/machines.ts";

@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { language, t } from "@luft/kontur";
+import { localized, t } from "@lantharos/kontur";
 import { count, memory, percent, processorTime, rate, size } from "../format.ts";
 import { devices, latest } from "../monitor/monitor.ts";
 import type { Usage } from "../monitor/rows.ts";
@@ -41,7 +41,7 @@ const states: Record<string, string> = {
 const BUSY_DRIVE = 100e6;
 const cores = () => devices()?.cpu.logical ?? 1;
 const quiet = (value: number, format: (value: number) => string) => (value > 0 ? format(value) : "");
-const clock = new Intl.DateTimeFormat(language, { timeStyle: "short" });
+const clock = localized((_, language) => new Intl.DateTimeFormat(language, { timeStyle: "short" }));
 const heavy = (value: number, much: number) => Math.min(1, value / much);
 
 /** How much of the processor something uses, of one core or all of them. */
@@ -124,7 +124,7 @@ const defined: (Omit<Column, "label"> & { name?: string })[] = [
     width: 92,
     own: true,
     value: (row) => row.started ?? 0,
-    text: (row) => (row.started ? clock.format(row.started * 1000) : ""),
+    text: (row) => (row.started ? clock().format(row.started * 1000) : ""),
   },
   {
     id: "command",
@@ -148,11 +148,12 @@ export function toggleColumn(id: string) {
 
 export const shown = createMemo(() => (ready() ? all.filter(({ id }) => settings().columns.includes(id)) : []));
 
-const collator = new Intl.Collator(language, { numeric: true, sensitivity: "base" });
+const collators = localized((_, language) => new Intl.Collator(language, { numeric: true, sensitivity: "base" }));
 
 export function compare({ column: id, direction }: Sort) {
   const column = all.find((column) => column.id === id);
   const turn = direction === "ascending" ? 1 : -1;
+  const collator = collators();
   return (a: Row, b: Row) => {
     const byName = collator.compare(a.name, b.name);
     if (!column) return byName * turn;

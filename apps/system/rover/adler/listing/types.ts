@@ -1,4 +1,5 @@
-import { colors } from "@luft/kontur";
+import type { Color } from "@lantharos/adler";
+import { colors, type IconName } from "@lantharos/kontur";
 import { fileKind, type FileKind } from "../files/classify.ts";
 
 /** The colours a folder can take. */
@@ -12,6 +13,65 @@ export const palette: Record<string, string> = {
   purple: "#9771ca",
   pink: "#d16e9e",
 };
+
+/** The symbols a folder can carry on its front. */
+export const folderMarks = [
+  "folder",
+  "star",
+  "heart",
+  "bookmark",
+  "file-text",
+  "download",
+  "image",
+  "video",
+  "music",
+  "monitor",
+  "briefcase",
+  "graduation-cap",
+  "book-open",
+  "code",
+  "terminal",
+  "flask-conical",
+  "lightbulb",
+  "palette",
+  "pen-tool",
+  "camera",
+  "film",
+  "headphones",
+  "gamepad-2",
+  "trophy",
+  "dumbbell",
+  "plane",
+  "map",
+  "mountain",
+  "car",
+  "house",
+  "building-2",
+  "wallet",
+  "receipt",
+  "shopping-bag",
+  "gift",
+  "calendar",
+  "users",
+  "baby",
+  "dog",
+  "cat",
+  "leaf",
+  "sun",
+  "coffee",
+  "utensils",
+  "rocket",
+  "cloud",
+  "archive",
+  "lock",
+] as const;
+export type FolderMark = (typeof folderMarks)[number];
+
+/** How someone wants a folder to look. */
+export interface Look {
+  icon: FolderMark | null;
+  color: string | null;
+}
 
 export const folderTint = (name?: string | null) => (name ? palette[name] : undefined);
 
@@ -33,7 +93,13 @@ export function classify(directory: boolean, mime: string | null | undefined) {
   return fileKind({ isDir: directory, mimeType: mime ?? null });
 }
 
-export function fileMark(name: string) {
+interface Mark {
+  icon: IconName;
+  color?: Color;
+}
+
+/** What files of a few well-known formats are drawn with. */
+export function fileMark(name: string): Mark | undefined {
   if (/\.(csv|tsv|xls[mx]?|ods)$/i.test(name)) return { icon: "x-office-spreadsheet", color: folderTint("green") };
   if (/\.(ppt[mx]?|ppsx|odp)$/i.test(name)) return { icon: "x-office-presentation", color: folderTint("orange") };
   if (/\.(doc[mx]?|odt|rtf)$/i.test(name)) return { icon: "x-office-document", color: folderTint("blue") };
@@ -41,7 +107,7 @@ export function fileMark(name: string) {
   if (/\.(md|mdx|markdown)$/i.test(name)) return { icon: "x-office-document", color: fileTints.document };
 }
 
-export const symbols: Record<FileKind, string> = {
+export const symbols: Record<FileKind, IconName> = {
   folder: "folder",
   image: "image",
   video: "video",

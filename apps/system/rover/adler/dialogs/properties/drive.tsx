@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, bytes, Dialog, FigureTile, t, Tiles } from "@luft/kontur";
+import { Button, bytes, Dialog, FigureTile, t, Tiles } from "@lantharos/kontur";
 import { DrivePicture } from "./picture.tsx";
 import { label, type Browser, type Place } from "../../model.ts";
 import { capacity, devices } from "../../sidebar/index.tsx";

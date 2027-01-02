@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { colors, OptionTile, PictureTile, Sections, t, Tiles } from "@luft/kontur";
+import { colors, OptionTile, PictureTile, Sections, t, Tiles } from "@lantharos/kontur";
 import { chooseColor, EditColor, OwnSwatch, Swatch } from "../shared/color";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import { timeTile } from "../language/time";

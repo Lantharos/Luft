@@ -120,16 +120,6 @@ ui-encryption-checking = Preverjanje
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Uporabite vsaj { $count } znak
-    [two] Uporabite vsaj { $count } znaka
-    [few] Uporabite vsaj { $count } znake
-   *[other] Uporabite vsaj { $count } znakov
-}
-ui-password-strength-weak = Šibko. Daljša gesla iz več besed je težje uganiti.
-ui-password-strength-fair = Zadovoljivo. Z nekaj dodatnimi znaki bo močnejše.
-ui-password-strength-strong = Močno
 
 ## Color picker
 
-ui-color-lightness = Svetlost

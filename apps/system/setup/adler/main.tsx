@@ -1,5 +1,5 @@
 import { type Child } from "@lantharos/adler";
-import { colors, Dialogs, frameRadius, PageTransition, WindowDragRegion } from "@luft/kontur";
+import { colors, Dialogs, frameRadius, PageTransition, WindowDragRegion } from "@lantharos/kontur";
 import { index, step, type Step } from "./state/flow.ts";
 import { Account } from "./steps/account.tsx";
 import { Destination } from "./steps/destination/page.tsx";

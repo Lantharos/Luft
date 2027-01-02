@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, colors, Dialog, formats, NavTile, openDialog, Segmented, Stepper, t } from "@luft/kontur";
+import { Button, colors, Dialog, formats, NavTile, openDialog, Segmented, Stepper, t } from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { change, read } from "../shared/controls";
 import { Calendar } from "./calendar";
@@ -61,7 +61,7 @@ export function timeTile(key: string, id: string) {
   const minutes = () => Math.round(read<number>(key) * 60) % DAY;
   const format = createMemo(
     () =>
-      new Intl.DateTimeFormat(formats, {
+      new Intl.DateTimeFormat(formats(), {
         hour: hour12() ? "numeric" : "2-digit",
         minute: "2-digit",
         hourCycle: hourCycle(),
@@ -81,7 +81,7 @@ export function timeTile(key: string, id: string) {
             hour={() => Math.floor(time() / 60)}
             minute={() => time() % 60}
             set={(hour, minute) => set(hour * 60 + minute)}
-            locale={formats}
+            locale={formats()}
           />
         </Dialog>
       );

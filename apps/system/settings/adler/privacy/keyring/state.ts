@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { Keyring } from "../types";
 
 export const keyring = feed<Keyring | null>("settings.keyring");

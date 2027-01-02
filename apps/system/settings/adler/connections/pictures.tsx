@@ -1,4 +1,4 @@
-import { colors, Icon, materials } from "@luft/kontur";
+import { colors, Icon, materials, type IconName } from "@lantharos/kontur";
 import { ComputerPicture } from "../system/computer";
 
 const { dark, metal, shell } = materials;
@@ -98,7 +98,7 @@ export function Route({ strength, wired }: RouterProps) {
   );
 }
 
-function Joined({ on, name, before }: { on: () => boolean; name: string; before: boolean }) {
+function Joined({ on, name, before }: { on: () => boolean; name: IconName; before: boolean }) {
   const device = (
     <view class="size-14 rounded-full items-center justify-center" style={() => lit(on())}>
       <Icon name={name} size={28} color={() => (on() ? colors.accentText : colors.muted)} />
@@ -115,7 +115,7 @@ function Joined({ on, name, before }: { on: () => boolean; name: string; before:
 }
 
 /** This computer among the devices joined to it. */
-export function Gathering({ on, icons }: { on: () => boolean; icons: () => string[] }) {
+export function Gathering({ on, icons }: { on: () => boolean; icons: () => IconName[] }) {
   const side = (first: number) => (
     <view class="flex-col gap-3 justify-center">
       {() =>

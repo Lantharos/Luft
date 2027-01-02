@@ -1,5 +1,5 @@
 import { createMemo, tone, type Accessor } from "@lantharos/adler";
-import { colors, graphemes, picked } from "@luft/kontur";
+import { colors, graphemes, picked } from "@lantharos/kontur";
 import type { Levels, Sign } from "../types.ts";
 import { ALTGR, glyph, isLetter, SHIFT, typedLevel } from "./levels.ts";
 

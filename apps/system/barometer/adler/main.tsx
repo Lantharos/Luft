@@ -14,7 +14,7 @@ import {
   t,
   Toast,
   ToolbarButton,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { devices, latest } from "./monitor/monitor.ts";
 import { change, ready, settings } from "./monitor/settings.ts";
 import { open, page, TASKS } from "./page.ts";

@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, IconButton, Keys, MenuButton, t } from "@luft/kontur";
+import { Button, IconButton, Keys, MenuButton, t } from "@lantharos/kontur";
 import { machineMenu, powerMenu } from "../actions.ts";
 import { agentOf, isOn, isResting } from "../state/machines.ts";
 import { alone, inside, leave, open, showsSnapshots, showSnapshots } from "../state/open.ts";

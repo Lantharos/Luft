@@ -9,7 +9,7 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import { computer, hardware } from "../shared/system";
 import { MouseBody, Pad } from "./drawings";

@@ -1,4 +1,4 @@
-import { colors, formats, Icon, PictureTile, Section, Sections, Segmented, Spread, t, Tiles, ToggleTile } from "@luft/kontur";
+import { colors, Icon, localized, PictureTile, Section, Sections, Segmented, Spread, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { amount, change, read, toggleTile } from "../shared/controls";
 import { TypingAssists } from "../keyboard/page";
 import { CURSOR_SIZES } from "../input/cursors/sizes";
@@ -7,17 +7,20 @@ import { Motion } from "./motion";
 
 const LARGE_TEXT = 1.25;
 
-const seconds = new Intl.NumberFormat(formats, {
-  style: "unit",
-  unit: "second",
-  unitDisplay: "narrow",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-}).format;
+const seconds = localized(
+  (formats) =>
+    new Intl.NumberFormat(formats, {
+      style: "unit",
+      unit: "second",
+      unitDisplay: "narrow",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+);
 
 /** How long to wait, inside the tile that turns waiting on. */
 const wait = (name: string, id: string, min: number) => () =>
-  amount(name, t(id), { min, max: 3, step: 0.1, format: seconds });
+  amount(name, t(id), { min, max: 3, step: 0.1, format: seconds().format });
 
 const factor = () => read<number>("magnifier.mag-factor");
 

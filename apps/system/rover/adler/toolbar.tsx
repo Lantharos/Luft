@@ -1,11 +1,11 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, HistoryButtons, MenuButton, Segmented, ToolbarButton, t, type MenuItem } from "@luft/kontur";
+import { Button, HistoryButtons, MenuButton, Segmented, ToolbarButton, t, type MenuItem } from "@lantharos/kontur";
 import { moreMenu } from "./menus/files.ts";
 import { sortMenu } from "./menus/sort.ts";
 import type { Browser } from "./model.ts";
 import type { Tabs } from "./navigation/tabs.tsx";
 
-const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
+const views = { list: "view-list", grid: "view-grid", columns: "columns-3" } as const;
 type View = keyof typeof views;
 
 export function History({ app }: { app: Browser }) {
@@ -31,7 +31,7 @@ export function History({ app }: { app: Browser }) {
 
 function newMenu(app: Browser, tabs: Tabs): MenuItem[][] {
   const ctrl = t("rover-key-ctrl");
-  const tab = [{ label: t("rover-new-tab"), icon: "windows", run: () => tabs.add(), hint: `${ctrl}+T` }];
+  const tab: MenuItem[] = [{ label: t("rover-new-tab"), icon: "windows", run: () => tabs.add(), hint: `${ctrl}+T` }];
   if (app.virtual()) return [tab];
   return [
     [

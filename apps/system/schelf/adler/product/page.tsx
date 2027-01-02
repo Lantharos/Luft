@@ -1,4 +1,4 @@
-import { Failure, t } from "@luft/kontur";
+import { Failure, t } from "@lantharos/kontur";
 import type { Item, Section } from "../catalog.ts";
 import { About } from "./about.tsx";
 import { Header } from "./header.tsx";

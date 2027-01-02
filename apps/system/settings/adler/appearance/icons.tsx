@@ -1,5 +1,5 @@
 import { app, createMemo, type Color } from "@lantharos/adler";
-import { colors, Icon, Sections, t, Tiles } from "@luft/kontur";
+import { colors, Icon, Sections, t, Tiles } from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import { sample } from "./sample";
 

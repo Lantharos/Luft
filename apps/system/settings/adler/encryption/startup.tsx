@@ -1,4 +1,4 @@
-import { Button, NavTile, Section, t, Tiles } from "@luft/kontur";
+import { Button, NavTile, Section, t, Tiles } from "@lantharos/kontur";
 import { confirm, perform, restart } from "../system/action";
 import { enroll, removeKeys } from "./secureBoot";
 import type { Trust } from "./types";

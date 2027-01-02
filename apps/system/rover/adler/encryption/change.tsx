@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Loading, NavTile, openDialog, t, Tiles } from "@luft/kontur";
+import { Button, Dialog, IconButton, Loading, NavTile, openDialog, t, Tiles } from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";
 import { addKey } from "./addKey.tsx";

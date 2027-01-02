@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, IconButton, openDialog, PickerDialog, Section, t, Tiles } from "@luft/kontur";
+import { Button, IconButton, openDialog, PickerDialog, Section, t, Tiles } from "@lantharos/kontur";
 import { change, read } from "../shared/controls";
 import { ticker } from "../language/clock";
 import { WidgetFace } from "./face";

@@ -23,7 +23,7 @@ import {
   Selectable,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { categories, type Section } from "../catalog.ts";
 import { AccessDialog } from "../permissions/abilities.tsx";
 import { permissions } from "../store/access.ts";
@@ -99,7 +99,9 @@ function Permissions({ product }: { product: Product }) {
     return (
       <NavTile
         label={t("store-permissions")}
-        value={access.fullAccess ? t("app-full-access") : new Intl.ListFormat(formats, { type: "unit" }).format(names)}
+        value={
+          access.fullAccess ? t("app-full-access") : new Intl.ListFormat(formats(), { type: "unit" }).format(names)
+        }
         trailing={
           <view class="shrink-0 items-center gap-2.5">
             {icons.map((icon) => (

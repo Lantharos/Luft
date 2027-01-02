@@ -1,5 +1,16 @@
 import { createEffect, createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Failure, openDialog, SelectTile, Spinner, t, Tiles, ToggleTile } from "@luft/kontur";
+import {
+  Button,
+  Dialog,
+  Failure,
+  openDialog,
+  SelectTile,
+  Spinner,
+  t,
+  Tiles,
+  ToggleTile,
+  type IconName,
+} from "@lantharos/kontur";
 import { Abilities } from "../permissions/abilities.tsx";
 import { Restart } from "../permissions/restart.tsx";
 import { permissions, type Access } from "../store/access.ts";
@@ -56,7 +67,7 @@ function unlisted({ access, ...state }: State): Access {
 interface SettingProps {
   of: Settings;
   setting: string;
-  icon: string;
+  icon: IconName;
   label: string;
   detail?: string;
   tall?: boolean;
@@ -77,7 +88,7 @@ function Setting({ of, setting, off, ...tile }: SettingProps) {
 function Alerts({ of }: { of: Settings }) {
   const hidden = !untrack(of.state).lockEnabled;
   const silent = () => !of.value("allow");
-  const choice = (setting: "sound" | "dnd", icon: string, options: string[]) => (
+  const choice = (setting: "sound" | "dnd", icon: IconName, options: string[]) => (
     <SelectTile
       icon={icon}
       label={t(`app-notifications-${setting}`)}

@@ -1,9 +1,6 @@
+import { kontur } from "@lantharos/kontur/plugin";
 import { rows } from "../system/settings/adler/shell/rows";
 import { Catalog } from "../../packages/i18n/src/core";
-import { tailwind } from "@lantharos/adler/tailwind";
-import { colors } from "@luft/kontur/colors";
-import { radii, text } from "@luft/kontur/scale";
-import { symbols } from "../../packages/symbols/src/adler.ts";
 
 const [outdir, ...apps] = process.argv.slice(2);
 async function searchRows() {
@@ -17,23 +14,20 @@ async function searchRows() {
   return (await rows()).map((row) => ({ ...row, english: english.format(row.title) }));
 }
 
-const result = await Bun.build({
-  entrypoints: apps.map((app) => `src/${app}.ts`),
-  root: "src",
-  outdir,
-  target: "browser",
-  format: "iife",
-  minify: true,
-  tsconfig: "./tsconfig.json",
-  jsx: { development: false, runtime: "automatic", importSource: "@lantharos/adler" },
-  define: {
-    settingsRows: JSON.stringify(await searchRows()),
-    mochi: JSON.stringify(await symbols()),
-  },
-  plugins: [tailwind({ colors, text, radii })],
-});
-
-if (!result.success) {
-  for (const log of result.logs) console.error(log);
-  process.exit(1);
-}
+const settingsRows = JSON.stringify(await searchRows());
+await Promise.all(
+  apps.map((app) =>
+    Bun.build({
+      entrypoints: [`src/${app}.ts`],
+      root: "src",
+      outdir,
+      target: "browser",
+      format: "iife",
+      minify: true,
+      tsconfig: "./tsconfig.json",
+      jsx: { development: false, runtime: "automatic", importSource: "@lantharos/adler" },
+      define: { settingsRows },
+      plugins: [kontur()],
+    }),
+  ),
+);

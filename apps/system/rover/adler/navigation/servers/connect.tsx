@@ -12,7 +12,7 @@ import {
   t,
   TextField,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { connect, connecting, forget, name, nearby, problem, servers, type Server } from "./state.tsx";
 
 /** The kinds of server there are, with an address that shows what each one looks like. */

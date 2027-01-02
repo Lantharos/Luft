@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, colors, Icon, NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { Button, colors, Icon, NavTile, Section, Sections, t, Tiles } from "@lantharos/kontur";
 import { toggleTile } from "../shared/controls";
 import { withoutKey } from "../encryption/state";
 import { Header } from "../shared/header";

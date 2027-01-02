@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { FieldRow, Labelled, PasswordField, SwitchRow, t, TextField } from "@luft/kontur";
+import { FieldRow, Labelled, PasswordField, SwitchRow, t, TextField } from "@lantharos/kontur";
 
 export type Wrong = string | [id: string, values: Record<string, string>] | false;
 

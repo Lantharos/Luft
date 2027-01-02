@@ -1,4 +1,4 @@
-import { Button, t, ToolbarButton } from "@luft/kontur";
+import { Button, t, ToolbarButton } from "@lantharos/kontur";
 import { openApply } from "../dialogs/editor/apply.tsx";
 import { leaveEditor } from "../dialogs/editor/discard.tsx";
 import { steps, undo } from "./plan.ts";

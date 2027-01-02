@@ -1,4 +1,4 @@
-import { bytes, Dialog, t } from "@luft/kontur";
+import { bytes, Dialog, t } from "@lantharos/kontur";
 import { Contents, Cover, overview } from "../../details/overview.tsx";
 import type { Browser, Entry } from "../../model.ts";
 import { Hero } from "./hero.tsx";

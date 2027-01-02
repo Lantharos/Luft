@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
-import { t, type MenuItem } from "@luft/kontur";
+import { t, type IconName, type MenuItem } from "@lantharos/kontur";
 import type { Browser, Entry } from "../model.ts";
 
 interface Response {
@@ -21,7 +21,7 @@ createEffect(() => {
   untrack(() => answer(latest));
 });
 
-export const item = (key: string, icon: string, run: () => void): MenuItem => ({ label: t(key), icon, run });
+export const item = (key: string, icon: IconName, run: () => void): MenuItem => ({ label: t(key), icon, run });
 export function uri(path: string) {
   return "file://" + path.split("/").map(encodeURIComponent).join("/");
 }

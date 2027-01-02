@@ -1,4 +1,4 @@
-import { percent, t } from "@luft/kontur";
+import { percent, t } from "@lantharos/kontur";
 import type { DriveEncryption } from "../../state/types.ts";
 
 export const changing = (encryption: DriveEncryption | null) => !!encryption?.change;

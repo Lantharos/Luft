@@ -1,5 +1,5 @@
 import { onKey, untrack, type Key } from "@lantharos/adler";
-import { dialogOpen, t, textFocused } from "@luft/kontur";
+import { dialogOpen, t, textFocused } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { NAMES, types } from "../board/codes.ts";
 import { beyond, caps, type Cap } from "../board/geometry.ts";

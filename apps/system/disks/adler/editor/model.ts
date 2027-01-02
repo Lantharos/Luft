@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import type { Copied } from "../state/copied.ts";
 import { encryptionOf } from "../state/drives.ts";
 import type { Drive, PartitionTable, Volume } from "../state/types.ts";

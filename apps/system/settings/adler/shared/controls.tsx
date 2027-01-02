@@ -1,6 +1,7 @@
 import { feed, post, type Child } from "@lantharos/adler";
 import {
   PictureTile,
+  type IconName,
   type RowProps,
   SelectTile,
   SliderTile,
@@ -11,7 +12,7 @@ import {
   t,
   ToggleTile,
   type ToggleTileProps,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask } from "./bridge";
 
 type Scalar = boolean | number | string;
@@ -37,7 +38,7 @@ interface TileExtras extends Pick<ToggleTileProps, "detail" | "extra" | "action"
 export function toggleTile(
   name: string,
   id: string,
-  icon: string,
+  icon: IconName,
   { on = true, off = false, managed, ...extras }: TileExtras = {},
 ) {
   return (
@@ -119,7 +120,7 @@ export function SystemTile(props: SystemTileProps) {
 }
 
 /** A setting with a few values. */
-export function optionsTile<T extends Scalar>(name: string, id: string, icon: string, choices: [value: T, label: string][]) {
+export function optionsTile<T extends Scalar>(name: string, id: string, icon: IconName, choices: [value: T, label: string][]) {
   return (
     <SelectTile
       icon={icon}

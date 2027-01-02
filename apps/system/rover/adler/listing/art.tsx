@@ -1,5 +1,5 @@
 import { untrack } from "@lantharos/adler";
-import { enter, Icon, t } from "@luft/kontur";
+import { enter, Icon, t } from "@lantharos/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { documentPage, folderSamples, thumbnail } from "../preview/pictures/thumbnails.ts";
 import { FolderIcon } from "./folder.tsx";
@@ -11,7 +11,7 @@ const SMALLEST_BADGE = 40;
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 /** What it takes to draw a file. */
-type Drawn = Pick<Entry, "uri" | "name" | "mimeType" | "timestamp" | "directory" | "icon"> & Partial<Entry>;
+export type Drawn = Pick<Entry, "uri" | "name" | "mimeType" | "timestamp" | "directory" | "icon"> & Partial<Entry>;
 
 interface SymbolProps {
   entry: Drawn;

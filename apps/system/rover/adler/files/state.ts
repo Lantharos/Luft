@@ -14,7 +14,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { createSelection, focusSearch } from "@luft/kontur";
+import { createSelection, focusSearch } from "@lantharos/kontur";
 import { completedTitle, createJobs, subject, type Command, type Completed } from "./jobs.ts";
 import { isPlace, parentOf, type Place, type Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";

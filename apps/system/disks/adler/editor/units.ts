@@ -1,4 +1,4 @@
-import { formats } from "@luft/kontur";
+import { localized } from "@lantharos/kontur";
 import { MiB } from "./model.ts";
 
 const UNITS: Record<string, number> = {
@@ -17,8 +17,8 @@ const UNITS: Record<string, number> = {
 	tib: 1024 ** 4
 };
 
-const whole = new Intl.NumberFormat(formats);
-export const mebibytes = (bytes: number) => whole.format(Math.round(bytes / MiB));
+const whole = localized((formats) => new Intl.NumberFormat(formats));
+export const mebibytes = (bytes: number) => whole().format(Math.round(bytes / MiB));
 
 export function unitOf(shown: string) {
 	return UNITS[shown.split(' ').at(-1)?.toLowerCase() ?? ''] ?? MiB;

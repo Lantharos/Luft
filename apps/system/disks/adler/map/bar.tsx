@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Spinner } from "@luft/kontur";
+import { Spinner } from "@lantharos/kontur";
 
 interface BarProps {
   text?: string;

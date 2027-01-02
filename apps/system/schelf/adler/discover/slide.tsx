@@ -1,5 +1,5 @@
 import { createMemo, feed, textScale, type Accessor } from "@lantharos/adler";
-import { deepOf, enter, t } from "@luft/kontur";
+import { deepOf, enter, t } from "@lantharos/kontur";
 import { Artwork, saying, SCREEN } from "../browse/tiles.tsx";
 import type { Item } from "../catalog.ts";
 import { cover, picture, tint } from "../store/media/pictures.ts";

@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/kontur";
+import { Button, Dialog, TextField, t } from "@lantharos/kontur";
 import { follow, forgetApprovals } from "./approval.tsx";
 import { listen, reload, send, type Query } from "./resources.ts";
 import type { Approval } from "./types.ts";

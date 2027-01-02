@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Button, NavTile, openDialog, PickerDialog, t, Tiles } from "@luft/kontur";
+import { Button, NavTile, openDialog, PickerDialog, t, Tiles } from "@lantharos/kontur";
 import { Clock, Greeting, Keycaps } from "../drawings/regional.tsx";
 import { Page } from "../frame.tsx";
 import { next } from "../state/flow.ts";

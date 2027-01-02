@@ -1,5 +1,16 @@
 import { createSignal, createEffect, feed, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavTile, openDialog, SidebarItem, Spinner, Tiles, bytes, t } from "@luft/kontur";
+import {
+  Button,
+  Dialog,
+  IconButton,
+  NavTile,
+  openDialog,
+  SidebarItem,
+  Spinner,
+  Tiles,
+  bytes,
+  t,
+} from "@lantharos/kontur";
 import type { Browser } from "../model.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { cloudAction, path, task, uri } from "./state.tsx";

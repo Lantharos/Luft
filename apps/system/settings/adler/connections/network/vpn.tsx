@@ -12,7 +12,7 @@ import {
   Sections,
   t,
   ValueRow,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { Action, confirm } from "../../shared/dialogs";
 import { computer } from "../../shared/system";

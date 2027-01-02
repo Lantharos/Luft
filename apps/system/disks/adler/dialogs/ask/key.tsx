@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Labelled, openDialog, PasswordField, t } from "@luft/kontur";
+import { Labelled, openDialog, PasswordField, t } from "@lantharos/kontur";
 import { createJob, during } from "../../state/work.ts";
 import type { Outcome } from "../../state/types.ts";
 import { Form } from "./form.tsx";

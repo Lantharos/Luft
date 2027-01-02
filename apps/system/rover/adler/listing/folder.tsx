@@ -1,9 +1,9 @@
-import { colors, enter, Icon } from "@luft/kontur";
+import { colors, enter, Icon, type IconName } from "@lantharos/kontur";
 import type { Accessor, Color } from "@lantharos/adler";
 import { thumbnail, type Sample } from "../preview/pictures/thumbnails";
 import { classify, folderColor, symbols } from "./types";
 
-const marks: Record<string, string> = {
+const marks: Partial<Record<IconName, IconName>> = {
   "folder-documents": "file-text",
   "folder-download": "download",
   "folder-music": "music",
@@ -48,11 +48,11 @@ export function FolderIcon({
   stamp,
   samples,
 }: {
-  name: string;
+  name: IconName;
   size: number;
   color?: Color;
   /** An icon that was chosen for it, shown on its front. */
-  stamp?: string | null;
+  stamp?: IconName | null;
   samples?: Accessor<Sample[] | undefined>;
 }) {
   const mark = stamp ?? marks[name];

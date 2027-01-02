@@ -17,7 +17,8 @@ import {
   textFocused,
   Toast,
   ToolbarButton,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { leaveEditor } from "./dialogs/editor/discard.tsx";
 import { DrivePage } from "./drive/page.tsx";
 import { EditorActions } from "./editor/actions.tsx";
@@ -34,7 +35,7 @@ import { ask } from "./state/request.ts";
 import type { Drive } from "./state/types.ts";
 import { busy, image, notice, notify, run, stoppable, working } from "./state/work.ts";
 
-const icons: Partial<Record<Drive["kind"], string>> = {
+const icons: Partial<Record<Drive["kind"], IconName>> = {
   usb: "usb",
   card: "memory-stick",
   optical: "disc-3",

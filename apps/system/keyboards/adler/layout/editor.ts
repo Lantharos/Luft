@@ -4,7 +4,7 @@ import { createDocument } from "../state/document.ts";
 import { ask } from "../state/request.ts";
 import { guessGeometry, type Geometry } from "../board/geometry.ts";
 import { usesAltGr } from "../board/levels.ts";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { NOTHING, type DeadKey, type Layout, type Levels, type Options, type Pair, type Sign } from "../types.ts";
 import { issuesOf, pairProblems, typeable } from "./issues.ts";
 import { lettersOf, wantedAt } from "./letters.ts";

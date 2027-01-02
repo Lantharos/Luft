@@ -1,6 +1,6 @@
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./search/index.tsx";
-import { bytes, ConfirmDialog, openDialog, PageTransition, SidePanel, Shell, Spinner, t } from "@luft/kontur";
+import { bytes, ConfirmDialog, openDialog, PageTransition, SidePanel, Shell, Spinner, t } from "@lantharos/kontur";
 import { FileDialogs } from "./dialogs/index.tsx";
 import { Progress } from "./files/progress.tsx";
 import { DetailsPane } from "./details/pane.tsx";

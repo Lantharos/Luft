@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Dialog, Empty, IconButton, MenuButton, openDialog, SearchField, t, TextField, type MenuItem } from "@luft/kontur";
+import { Dialog, Empty, IconButton, MenuButton, openDialog, SearchField, t, TextField, type MenuGroups } from "@lantharos/kontur";
 import { EntryGrid } from "../entries/grid.tsx";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { complain } from "../state/notice.ts";
@@ -50,7 +50,7 @@ function Results({ editor, close }: { editor: LayoutEditor; close: () => void })
   }
   const nextOf = ({ next }: Pair) => (next ? editor.own(next) : undefined);
 
-  const menu = ({ pair, index }: Result): MenuItem[][] => [
+  const menu = ({ pair, index }: Result): MenuGroups => [
     [
       ...editor
         .layout()
@@ -59,10 +59,10 @@ function Results({ editor, close }: { editor: LayoutEditor; close: () => void })
           label: t("keyboards-pair-lead-into", { name }),
           run: () => update(index, { next: keysym, text: "" }),
         })),
-      ...(pair.next ? [{ label: t("keyboards-pair-make-text"), run: () => update(index, { next: undefined }) }] : []),
+      !!pair.next && { label: t("keyboards-pair-make-text"), run: () => update(index, { next: undefined }) },
     ],
     [{ label: t("keyboards-remove"), icon: "trash-2", destructive: true, run: () => remove(index) }],
-  ].filter((group) => group.length);
+  ];
 
   const fields = (result: () => Result) => {
     const { pair, index } = result();

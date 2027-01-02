@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
-import { Button, createSelection, createTooltip, Dialog, List, openDialog, SearchField, t } from "@luft/kontur";
+import { Button, createSelection, createTooltip, Dialog, List, openDialog, SearchField, t } from "@lantharos/kontur";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { standardTables } from "../layout/standard.ts";
 import { signOf } from "../layout/table.ts";

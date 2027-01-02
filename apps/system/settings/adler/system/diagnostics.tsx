@@ -11,7 +11,7 @@ import {
   t,
   Tiles,
   ValueRow,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { OtherSystem } from "./types";
 import { about, systemName } from "./about";
 import { confirm, perform, step } from "./action";
@@ -106,7 +106,7 @@ export function Diagnostics() {
         const built =
           !!data.built &&
           t("settings-about-built", {
-            date: new Date(data.built * 1000).toLocaleDateString(formats, { dateStyle: "long" }),
+            date: new Date(data.built * 1000).toLocaleDateString(formats(), { dateStyle: "long" }),
           });
         return (
           <Section title={t("settings-about-software")}>

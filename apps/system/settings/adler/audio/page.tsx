@@ -1,5 +1,5 @@
 import { createEffect, createMemo, displaysOn } from "@lantharos/adler";
-import { Empty, Loading, NavTile, Section, Sections, SelectTile, Spread, t, Tiles } from "@luft/kontur";
+import { Empty, Loading, NavTile, Section, Sections, SelectTile, Spread, t, Tiles } from "@lantharos/kontur";
 import { read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";

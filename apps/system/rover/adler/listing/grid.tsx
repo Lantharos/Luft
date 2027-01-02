@@ -1,5 +1,5 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
-import { List, type ListProps } from "@luft/kontur";
+import { List, type ListProps } from "@lantharos/kontur";
 import type { Browser, Entry } from "../model.ts";
 import type { Sizing } from "../navigation/preferences.ts";
 import { fills, measure, shape } from "../preview/pictures/shapes.ts";

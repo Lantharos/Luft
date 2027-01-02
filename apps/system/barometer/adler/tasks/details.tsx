@@ -6,12 +6,12 @@ import {
   duration,
   Failure,
   FigureTile,
-  formats,
   Loading,
+  localized,
   openDialog,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { Facts, type Fact } from "../resources/parts/facts.tsx";
 import { count, memory, processorTime, rate } from "../format.ts";
 import { request, type Answer } from "../monitor/request.ts";
@@ -20,7 +20,7 @@ import type { Details } from "../monitor/types.ts";
 import { end, type Task } from "./actions.tsx";
 import { processorUse } from "./columns.ts";
 
-const date = new Intl.DateTimeFormat(formats, { dateStyle: "medium", timeStyle: "short" });
+const date = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium", timeStyle: "short" }));
 const states: Record<string, string> = {
   R: "running",
   S: "sleeping",
@@ -43,7 +43,7 @@ function factsOf(details: Details): Fact[] {
     [
       t("barometer-column-started"),
       t("barometer-details-started", {
-        date: date.format(started * 1000),
+        date: date().format(started * 1000),
         duration: duration(Date.now() / 1000 - started),
       }),
     ],

@@ -26,7 +26,7 @@ import {
   textFocused,
   t,
   type MenuItem,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { completeName, filterMatcher } from "./filter.ts";
 import { createListings } from "../folder/listings.ts";
 import { fileOrder, type Place, type Entry } from "../model.ts";

@@ -15,7 +15,8 @@ import {
   sidebarOpen,
   t,
   textFocused,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
 import { path } from "../store/media/pictures.ts";
 import { SidebarProgress } from "../management/activity.tsx";
@@ -24,7 +25,7 @@ import { SidebarApprovals } from "./approval.tsx";
 import { reload, resource } from "./resources.ts";
 import type { DeveloperSession } from "./session.ts";
 
-const sections = {
+const sections: Record<"tools" | "members" | "verification" | "domain", IconName> = {
   tools: "square-terminal",
   members: "users-round",
   verification: "shield-check",
@@ -43,7 +44,7 @@ function projectIcon(app: DashboardApp) {
   return app.kind === "extension" ? "puzzle" : app.format === "files" ? "package" : "app-window";
 }
 
-function Mark({ url, icon, size }: { url: string; icon: string; size: number }) {
+function Mark({ url, icon, size }: { url: string; icon: IconName; size: number }) {
   const src = path(url);
   return () =>
     src() ? (

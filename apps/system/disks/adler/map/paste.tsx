@@ -1,4 +1,4 @@
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 import { fits, paste, sourceFor } from "../editor/clipboard.ts";
 import type { Span } from "../editor/model.ts";
 import { copied } from "../state/copied.ts";

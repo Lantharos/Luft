@@ -1,5 +1,5 @@
 import { createEffect, createSignal, untrack, type Accessor, type Child } from "@lantharos/adler";
-import { focused, TextField } from "@luft/kontur";
+import { focused, TextField } from "@lantharos/kontur";
 
 interface CommittedProps {
   label: string;

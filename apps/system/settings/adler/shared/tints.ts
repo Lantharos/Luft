@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { paletteColor } from "@luft/kontur";
+import { paletteColor } from "@lantharos/kontur";
 
 export type Tint = "home" | "connections" | "devices" | "look" | "protection" | "system";
 export const [activeTint, setActiveTint] = createSignal<Tint>("home");

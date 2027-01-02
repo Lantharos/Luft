@@ -1,5 +1,5 @@
 import { requestClose } from "@lantharos/adler";
-import { AppIcon, Button, colors, t } from "@luft/kontur";
+import { AppIcon, Button, colors, t } from "@lantharos/kontur";
 import { WALLPAPER } from "../drawings/laptop.tsx";
 import { StartMark } from "../drawings/start.tsx";
 import { Page } from "../frame.tsx";

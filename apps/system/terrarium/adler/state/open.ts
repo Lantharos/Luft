@@ -11,7 +11,7 @@ import {
   untrack,
   windowShown,
 } from "@lantharos/adler";
-import { dialogOpen } from "@luft/kontur";
+import { dialogOpen } from "@lantharos/kontur";
 import type { Machine } from "../types.ts";
 import { isOn, isResting, machineOf, machines } from "./machines.ts";
 import { ask, complain, onTold } from "./request.ts";

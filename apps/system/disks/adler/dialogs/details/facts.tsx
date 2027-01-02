@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Button, Dialog, openDialog, Selectable, t } from "@luft/kontur";
+import { Button, Dialog, openDialog, Selectable, t } from "@lantharos/kontur";
 
 export type Fact = [label: string, value: string] | false | "" | null;
 

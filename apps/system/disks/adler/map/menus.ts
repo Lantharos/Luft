@@ -1,4 +1,4 @@
-import { bytes, t, type MenuItem } from "@luft/kontur";
+import { bytes, t, type IconName, type MenuGroups, type MenuItem } from "@lantharos/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
 import { openDriveDetails } from "../dialogs/details/drive.ts";
 import { openVolumeDetails } from "../dialogs/details/volume.tsx";
@@ -18,7 +18,7 @@ import { ask, askToOpen } from "../state/request.ts";
 import type { Drive, Volume } from "../state/types.ts";
 import { imaging, run } from "../state/work.ts";
 
-const item = (id: string, icon: string, run: () => void, more: Partial<MenuItem> = {}): MenuItem => ({
+const item = (id: string, icon: IconName, run: () => void, more: Partial<MenuItem> = {}): MenuItem => ({
   label: t("disks-action-" + id),
   icon,
   run,
@@ -39,13 +39,13 @@ const erasePartition = (drive: Drive, volume: Volume) =>
     work: () => ask("volumes", "delete", { block: volume.block }),
   });
 
-function encryptionItems(drive: Drive, volume: Volume) {
-  if (isEncrypted(volume)) return [item("encryption", "lock", () => openManage(drive, volume))];
+function encryptionItem(drive: Drive, volume: Volume) {
+  if (isEncrypted(volume)) return item("encryption", "lock", () => openManage(drive, volume));
   const possible = protection().available && (volume.usage === "filesystem" || !volume.usage);
-  return possible ? [item("encrypt", "lock", () => openTurnOn(drive, volume))] : [];
+  return possible && item("encrypt", "lock", () => openTurnOn(drive, volume));
 }
 
-export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
+export function volumeMenu(drive: Drive, volume: Volume): MenuGroups {
   const { block, mountPoints, usage } = inner(volume);
   const details = item("details", "info", () => openVolumeDetails(drive, volume));
   const fixed = isProtected(volume);
@@ -54,41 +54,38 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuItem[][] {
     run(volume.block, () => ask(about, kind, { block }));
   const show = () => run(volume.block, () => askToOpen("volumes", "open", { path: mountPoints[0] }));
   if (fixed || drive.readOnly)
-    return [[...(mountPoints.length && !own ? [item("open", "folder-open", show)] : []), details]];
+    return [[mountPoints.length > 0 && !own && item("open", "folder-open", show), details]];
   const filesystem = usage === "filesystem";
   const steady = !advancing(encryptionOf(volume));
   const encrypted = isEncrypted(volume);
-  return [
+  const use = [
     [
       details,
-      ...(filesystem ? [item("rename", "pencil", () => openRename(volume))] : []),
-      ...encryptionItems(drive, volume),
+      filesystem && item("rename", "pencil", () => openRename(volume)),
+      encryptionItem(drive, volume),
     ],
     [
-      ...(filesystem && mountPoints.length ? [item("unmount", "eject", act("volumes", "unmount", block))] : []),
-      ...(steady && encrypted && !isLocked(volume) ? [item("lock", "lock", act("encryption", "lock", volume.block))] : []),
+      filesystem && mountPoints.length > 0 && item("unmount", "eject", act("volumes", "unmount", block)),
+      steady && encrypted && !isLocked(volume) && item("lock", "lock", act("encryption", "lock", volume.block)),
     ],
-    ...(steady
-      ? [
-          [
-            ...(copyable(volume)
-              ? [item("copy", "copy", () => copy(drive, volume), { hint: `${t("disks-key-ctrl")}+C` })]
-              : []),
-            ...imageItems(drive, { block: volume.block, name: volumeName(volume) }),
-          ],
-          [
-            ...(usage ? [item("format", "eraser", () => openFormat(drive, volume), { destructive: true })] : []),
-            ...(volume.number === null
-              ? []
-              : [item("delete", "trash-2", () => erasePartition(drive, volume), { destructive: true })]),
-          ],
-        ]
-      : []),
-  ].filter((group) => group.length);
+  ];
+  if (!steady) return use;
+  return [
+    ...use,
+    [
+      copyable(volume) && item("copy", "copy", () => copy(drive, volume), { hint: `${t("disks-key-ctrl")}+C` }),
+      ...imageItems(drive, { block: volume.block, name: volumeName(volume) }),
+    ],
+    [
+      !!usage && item("format", "eraser", () => openFormat(drive, volume), { destructive: true }),
+      volume.number !== null &&
+        item("delete", "trash-2", () => erasePartition(drive, volume), { destructive: true }),
+    ],
+  ];
 }
 
-export function driveMenu(drive: Drive): MenuItem[][] {
-  const leftovers = systems()
+export function driveMenu(drive: Drive): MenuGroups {
+  const leftovers: MenuItem[] = systems()
     .filter((system) => system.drive === drive.id && !system.parts.length)
     .map((system) => ({
       label: t("disks-remove-system", { name: system.name }),

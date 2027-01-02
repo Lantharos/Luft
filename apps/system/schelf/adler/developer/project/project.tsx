@@ -1,5 +1,5 @@
 import { copyText, open } from "@lantharos/adler";
-import { Button, Segmented, formats, t } from "@luft/kontur";
+import { Button, Segmented, formats, t } from "@lantharos/kontur";
 import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "../types.ts";
 import { channelName } from "../../store/channels.ts";
 import { Heading, Line, Loaded, type DashboardPage } from "../dashboard.tsx";
@@ -181,7 +181,7 @@ export function ProjectPage({
                 )}
               </Line>
               <Line title={t("developer-overview-installs-week")}>
-                <view class="text-body">{app.installs_7d.toLocaleString(formats)}</view>
+                <view class="text-body">{app.installs_7d.toLocaleString(formats())}</view>
               </Line>
               <Line title={t("developer-overview-visibility")}>
                 <view class="text-body">{t("developer-overview-" + app.visibility)}</view>
@@ -238,7 +238,7 @@ export function ProjectPage({
 function Files({ project }: { project: Project }) {
   const { app, links, tools } = project;
   const parts = Object.entries(app.parts);
-  const list = new Intl.ListFormat(formats);
+  const list = new Intl.ListFormat(formats());
   const systems = (platforms: Platform[]) => list.format([...new Set(platforms.map(platformName))]);
   const downloads = [
     { title: t("developer-files-newest"), url: links.latest },

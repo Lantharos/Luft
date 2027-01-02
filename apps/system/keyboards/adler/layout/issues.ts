@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { caps, type Geometry } from "../board/geometry.ts";
 import { altGrKey, composeKey } from "./jobs.ts";
 import type { DeadKey, Layout } from "../types.ts";

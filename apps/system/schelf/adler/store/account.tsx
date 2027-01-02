@@ -1,5 +1,5 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, dialogOpen, t } from "@luft/kontur";
+import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, dialogOpen, t } from "@lantharos/kontur";
 import { channelName } from "./channels.ts";
 import { preview, type Response } from "./data.ts";
 import type { DeveloperSession } from "../developer/session.ts";

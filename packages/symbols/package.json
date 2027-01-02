@@ -10,15 +10,13 @@
 	},
 	"scripts": {
 		"build": "bun src/build.ts",
-		"check": "tsc --noEmit && bun src/build.ts --check",
-		"preview": "bun src/preview.ts"
+		"check": "tsc --noEmit && bun src/build.ts --check"
 	},
 	"peerDependencies": {
 		"svelte": "^5.63.0"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.5.0",
-		"canvaskit-wasm": "0.42.0",
 		"typescript": "^7.1.2",
 		"svelte": "^5.63.0"
 	}

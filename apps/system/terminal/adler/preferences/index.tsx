@@ -10,7 +10,7 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { system } from "../workspace/workspace.ts";
 import { Cursor, Preview } from "./preview.tsx";
 import { change, settings, TEXT_SIZES, type Settings } from "./settings.ts";

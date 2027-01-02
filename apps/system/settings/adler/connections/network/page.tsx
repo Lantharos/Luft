@@ -19,7 +19,7 @@ import {
   Tiles,
   ToggleTile,
   showMessage,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { signalLevel } from "@luft/network";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";

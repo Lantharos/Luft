@@ -1,5 +1,5 @@
 import { createSignal, untrack } from "@lantharos/adler";
-import { enter, Icon } from "@luft/kontur";
+import { enter, Icon } from "@lantharos/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { thumbnail } from "../preview/pictures/thumbnails.ts";
 import { SymbolArt } from "./art.tsx";

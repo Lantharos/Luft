@@ -9,7 +9,7 @@ import {
   Select,
   t,
   type MenuItem,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { installedItems, type Item } from "../catalog.ts";
 import { extensionStatus, watchExtensions } from "../extensions/state.tsx";
 import { ActivityFor } from "../management/activity.tsx";

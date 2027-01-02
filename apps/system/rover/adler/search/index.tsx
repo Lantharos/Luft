@@ -1,5 +1,5 @@
 import { onKey, shortcutKey, type Accessor, type Key } from "@lantharos/adler";
-import { Button, colors, Empty, focusSearch, Icon, List, searchFocused, dialogOpen, t } from "@luft/kontur";
+import { Button, colors, Empty, focusSearch, Icon, List, searchFocused, dialogOpen, t } from "@lantharos/kontur";
 import { listing } from "../files.tsx";
 import { Art } from "../listing/art.tsx";
 import { EntryName } from "../listing/name.tsx";

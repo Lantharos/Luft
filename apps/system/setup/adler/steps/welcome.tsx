@@ -1,4 +1,4 @@
-import { Button, enter, t } from "@luft/kontur";
+import { Button, enter, t } from "@lantharos/kontur";
 import { Mark } from "../drawings/mark.tsx";
 import { Frame } from "../frame.tsx";
 import { next } from "../state/flow.ts";

@@ -22,19 +22,27 @@ import {
   Tiles,
   ToggleTile,
   ValueRow,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { createTask, run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
-import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "./types";
+import type { Bluetooth, BluetoothDevice, BluetoothDeviceKind, PairingRequest, WindowsDevice } from "./types";
 import { policy } from "../shell/visibility";
 import { Gathering } from "./pictures";
 
-const icons: Record<string, string> = {
+const icons: Record<BluetoothDeviceKind, IconName> = {
+  headphones: "headphones",
+  speaker: "speaker",
+  mouse: "mouse",
+  keyboard: "keyboard",
   gamepad: "gamepad-2",
   phone: "smartphone",
   computer: "laptop",
+  tablet: "tablet",
   display: "monitor",
+  printer: "printer",
+  camera: "camera",
   other: "bluetooth",
 };
 type Adapter = NonNullable<Bluetooth["adapter"]>;
@@ -128,7 +136,7 @@ function Paired({ device, powered }: { device: BluetoothDevice; powered: boolean
   return (
     <ToggleTile
       tall
-      icon={icons[kind] ?? kind}
+      icon={icons[kind]}
       label={name || address}
       detail={connected && t("settings-bluetooth-connected")}
       checked={() => connected}
@@ -155,7 +163,7 @@ function Paired({ device, powered }: { device: BluetoothDevice; powered: boolean
 
 function Nearby({ device: { kind, name, address, path, battery } }: { device: BluetoothDevice }) {
   return (
-    <Row icon={icons[kind] ?? kind} label={name || address} detail={battery !== null && percentPoints(battery)}>
+    <Row icon={icons[kind]} label={name || address} detail={battery !== null && percentPoints(battery)}>
       {!computer().preview && <Action label={t("settings-bluetooth-pair")} op="pair" data={() => path} />}
     </Row>
   );
@@ -238,11 +246,9 @@ export function BluetoothPage() {
   const powered = createMemo(() => !!adapter()?.powered);
   const discoverable = createMemo(() => !!adapter()?.discoverable);
   const blocked = createMemo(() => !!state()?.hardwareBlocked);
-  const joined = createMemo(() => {
+  const joined = createMemo<IconName[]>(() => {
     const devices = state()?.paired.filter(({ connected }) => connected) ?? [];
-    return devices.length
-      ? devices.slice(0, MOST).map(({ kind }) => icons[kind] ?? kind)
-      : ["smartphone", "headphones"];
+    return devices.length ? devices.slice(0, MOST).map(({ kind }) => icons[kind]) : ["smartphone", "headphones"];
   });
   const off = t("settings-bluetooth-hardware-off");
   return () => {

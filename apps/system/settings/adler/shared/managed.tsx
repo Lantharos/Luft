@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Icon, NavTile, t } from "@luft/kontur";
+import { Icon, NavTile, t, type IconName } from "@lantharos/kontur";
 
 /** Says that an organization decided this. */
 export const Managed = () => (
@@ -10,6 +10,6 @@ export const Managed = () => (
 );
 
 /** A choice an organization made. */
-export const ManagedTile = (tile: { icon?: string; label: string; value?: Child; picture?: Child }) => (
+export const ManagedTile = (tile: { icon?: IconName; label: string; value?: Child; picture?: Child }) => (
   <NavTile {...tile} detail={t("ui-row-managed")} />
 );

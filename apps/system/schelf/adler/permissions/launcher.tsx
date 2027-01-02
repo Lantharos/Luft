@@ -1,5 +1,5 @@
 import { app, createSignal, type Child } from "@lantharos/adler";
-import { AppIcon, Button, colors, Icon, NavTile, t, TextField, Tiles } from "@luft/kontur";
+import { AppIcon, Button, colors, Icon, NavTile, t, TextField, Tiles } from "@lantharos/kontur";
 import { preview } from "../store/data.ts";
 import type { Send } from "./panel.tsx";
 

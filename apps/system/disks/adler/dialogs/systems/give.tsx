@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, bytes, Dialog, openDialog, t } from "@luft/kontur";
+import { Button, bytes, Dialog, openDialog, t } from "@lantharos/kontur";
 import { createAt } from "../../editor/edits.ts";
 import { ask, cancelled, reasonFor } from "../../state/request.ts";
 import type { Drive, Gift, Given, Span } from "../../state/types.ts";

@@ -1,5 +1,5 @@
 import { type AppInfo } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 
 import { desktop, type Installed } from "./store/data.ts";
 
@@ -8,7 +8,7 @@ export const primary = {
   installed: "drive-harddisk",
   updates: "view-refresh",
   extensions: "application-x-addon",
-};
+} as const;
 
 export const categories = {
   office: "briefcase",
@@ -21,7 +21,7 @@ export const categories = {
   network: "web-browser",
   utility: "wrench",
   system: "preferences-system",
-};
+} as const;
 
 export type Section =
   keyof typeof primary | keyof typeof categories | "popular" | "updated" | "apps" | "sources" | "files";

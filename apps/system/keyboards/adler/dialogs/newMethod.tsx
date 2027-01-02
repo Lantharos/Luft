@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, openDialog, t, TextField } from "@luft/kontur";
+import { Button, Dialog, openDialog, t, TextField } from "@lantharos/kontur";
 import { complain } from "../state/notice.ts";
 import { openPage } from "../state/page.ts";
 import { ask } from "../state/request.ts";

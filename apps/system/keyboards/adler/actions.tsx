@@ -8,8 +8,9 @@ import {
   t,
   textFocused,
   ToolbarButton,
+  type MenuGroups,
   type MenuItem,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { geometries, type Geometry } from "./board/geometry.ts";
 import { openLayoutDetails, openMethodDetails } from "./dialogs/details.tsx";
 import { openNewLayout } from "./dialogs/newLayout.tsx";
@@ -71,18 +72,20 @@ function exports(open: Editable): MenuItem {
 
 const use = (made: Made, used: boolean) => void addToSources(made, used).catch(complain);
 
-function more(open: Editable): MenuItem[][] {
+function more(open: Editable): MenuGroups {
   const { kind } = open;
   const details = () => (open.kind === "layout" ? openLayoutDetails(open.editor) : openMethodDetails(open.editor));
   return [
     [
       { label: t("keyboards-details"), icon: "pencil", run: details },
       exports(open),
-      ...(inSources(open)
-        ? [{ label: t("keyboards-remove-from-sources"), icon: "minus", run: () => use(open, false) }]
-        : []),
+      inSources(open) && {
+        label: t("keyboards-remove-from-sources"),
+        icon: "minus",
+        run: () => use(open, false),
+      },
     ],
-    ...(open.kind === "layout" ? [shapes(open.editor.shape(), open.editor.setShape)] : []),
+    open.kind === "layout" ? shapes(open.editor.shape(), open.editor.setShape) : [],
     [{ label: t("keyboards-delete", { kind }), icon: "trash-2", destructive: true, run: () => openDelete(open) }],
   ];
 }

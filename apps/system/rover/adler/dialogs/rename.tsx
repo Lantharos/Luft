@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal } from "@lantharos/adler";
-import { Button, Checkbox, Dialog, Icon, Segmented, TextField, colors, t } from "@luft/kontur";
+import { Button, Checkbox, Dialog, Icon, Segmented, TextField, colors, t } from "@lantharos/kontur";
 import { parentOf, type Browser, type Entry } from "../model.ts";
 
 export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] }) {

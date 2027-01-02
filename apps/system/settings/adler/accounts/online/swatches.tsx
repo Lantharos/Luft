@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { Icon, t } from "@luft/kontur";
+import { Icon, t } from "@lantharos/kontur";
 import { NAMED } from "./calendar";
 
 interface SwatchesProps {

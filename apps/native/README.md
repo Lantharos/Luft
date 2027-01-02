@@ -1,8 +1,8 @@
 # Luft apps on Adler
 
-Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards and Terrarium are written with Adler. Each app keeps its interface and backend in its own `adler` directory, and this workspace builds them. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
+Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards and Terrarium are written with Adler. Each app keeps its interface and backend in its own `adler` directory, and this workspace builds them. [Kontur](https://github.com/Lantharos/Kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
 
-Use sibling checkouts of [Adler](https://github.com/Lantharos/Adler), [Kestrel](https://github.com/Lantharos/Kestrel) and Luft. Install the dependencies at the Luft root and in this directory, and build [Ghostty’s terminal](../../packages/ghostty) once for Terminal.
+Use sibling checkouts of [Adler](https://github.com/Lantharos/Adler), [Kontur](https://github.com/Lantharos/Kontur), [Kestrel](https://github.com/Lantharos/Kestrel) and Luft. Install the dependencies at the Luft root and in this directory, and build [Ghostty’s terminal](../../packages/ghostty) once for Terminal.
 
 ```sh
 packages/ghostty/build.sh

@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 import { locked } from "../permissions/policy.tsx";
 import type { Access } from "../store/access.ts";
 import { checking, enqueue, found } from "../store/actions.ts";

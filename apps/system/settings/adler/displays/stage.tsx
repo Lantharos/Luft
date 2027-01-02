@@ -1,5 +1,5 @@
 import { createSignal, type Accessor, type Child } from "@lantharos/adler";
-import { colors, t } from "@luft/kontur";
+import { colors, t } from "@lantharos/kontur";
 import { Backdrop } from "../wallpaper/current";
 import { normalized, snap } from "./layout";
 import { bounds, type Display } from "./model";

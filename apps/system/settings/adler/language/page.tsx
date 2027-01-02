@@ -2,6 +2,7 @@ import { createMemo, feed, post } from "@lantharos/adler";
 import {
   formats as written,
   language as spoken,
+  localized,
   NavTile,
   openDialog,
   PictureTile,
@@ -12,7 +13,7 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { bcp47, LANGUAGES } from "@luft/i18n/locales";
 import { run } from "../shared/bridge";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
@@ -25,8 +26,8 @@ import { FORMATS, formatsSample } from "./formats";
 import { hour12, hourCycle, SetTime } from "./time";
 import { city, offsetLabel, offsetMinutes } from "./wall";
 
-const regions = new Intl.DisplayNames(spoken, { type: "region" });
-const languages = new Intl.DisplayNames(spoken, { type: "language" });
+const regions = localized((_, language) => new Intl.DisplayNames(language, { type: "region" }));
+const languages = localized((_, language) => new Intl.DisplayNames(language, { type: "language" }));
 
 interface ZoneProps {
   clock: Clock | null;
@@ -39,14 +40,14 @@ function ZoneTile({ clock, zone, minute }: ZoneProps) {
   const choices = createMemo(() =>
     (zones() ?? [])
       .map(({ id, country }) => {
-        const place = [city(id), country && regions.of(country)].filter(Boolean).join(", ");
+        const place = [city(id), country && regions().of(country)].filter(Boolean).join(", ");
         return [id, id === "UTC" ? t("settings-datetime-utc") : place] as const;
       })
       .sort(([, a], [, b]) => a.localeCompare(b)),
   );
   const time = createMemo(
     () =>
-      new Intl.DateTimeFormat(written, {
+      new Intl.DateTimeFormat(written(), {
         hour: hour12() ? "numeric" : "2-digit",
         minute: "2-digit",
         hourCycle: hourCycle(),
@@ -58,10 +59,10 @@ function ZoneTile({ clock, zone, minute }: ZoneProps) {
     const country = zones()?.find(({ id }) => id === zone())?.country;
     const label = offsetLabel(offset(zone()));
     return country
-      ? t("settings-datetime-zone-description", { place: regions.of(country) ?? country, offset: label })
+      ? t("settings-datetime-zone-description", { place: regions().of(country) ?? country, offset: label })
       : label;
   };
-  const tile = { icon: "globe", label: t("settings-datetime-zone") };
+  const tile = { icon: "globe" as const, label: t("settings-datetime-zone") };
   return () => {
     if (policy()!.region["time-zone"] !== null) return <ManagedTile {...tile} value={() => city(zone())} />;
     return !computer().preview && clock && choices().length > 0 ? (
@@ -171,14 +172,17 @@ function Language({ selected, updated }: { selected: () => string; updated: () =
 export function LanguageAndTime() {
   const updated = feed<string>("settings.language");
   const clock = feed<Clock | null>("settings.clock");
-  const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat(written).resolvedOptions().timeZone);
+  const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat(written()).resolvedOptions().timeZone);
   const selected = () =>
-    policy()!.region.language ?? updated() ?? LANGUAGES.find(({ tag }) => tag === spoken)?.posix ?? LANGUAGES[0]!.posix;
+    policy()!.region.language ??
+    updated() ??
+    LANGUAGES.find(({ tag }) => tag === spoken())?.posix ??
+    LANGUAGES[0]!.posix;
   const region = () => read<string>("locale.region");
-  const locale = createMemo(() => bcp47(region() || selected()) ?? spoken);
+  const locale = createMemo(() => bcp47(region() || selected()) ?? spoken());
   const now = ticker();
   const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
-  const regionFormats = FORMATS.map((id) => [id, languages.of(bcp47(id)!) ?? id] as const).sort(([, a], [, b]) =>
+  const regionFormats = FORMATS.map((id) => [id, languages().of(bcp47(id)!) ?? id] as const).sort(([, a], [, b]) =>
     a.localeCompare(b),
   );
   return (

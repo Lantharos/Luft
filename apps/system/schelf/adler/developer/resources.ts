@@ -1,5 +1,5 @@
 import { createEffect, createSignal, displaysOn, feed, post, untrack, windowFocused } from "@lantharos/adler";
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 
 export type Query = {
   view: string;

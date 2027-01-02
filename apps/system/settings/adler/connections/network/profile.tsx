@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Empty, FieldRow, Group, Loading, Section, Sections, SelectRow, t } from "@luft/kontur";
+import { Button, Empty, FieldRow, Group, Loading, Section, Sections, SelectRow, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import type { Ip, Profile } from "../types";

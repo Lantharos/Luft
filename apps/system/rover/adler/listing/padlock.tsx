@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { colors, materials } from "@luft/kontur";
+import { colors, materials } from "@lantharos/kontur";
 
 const WIDTH = 46;
 const LIFT = 10;

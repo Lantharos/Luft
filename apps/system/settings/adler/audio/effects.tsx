@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { IconButton, NavTile, percent, Section, Sections, t, Tiles } from "@luft/kontur";
+import { IconButton, NavTile, percent, Section, Sections, t, Tiles } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { read, slideTile, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";

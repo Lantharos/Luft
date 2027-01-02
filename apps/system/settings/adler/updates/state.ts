@@ -1,5 +1,5 @@
 import { createMemo, feed, post } from "@lantharos/adler";
-import { ago, bytes, t } from "@luft/kontur";
+import { ago, bytes, t } from "@lantharos/kontur";
 import type {
   Channel,
   ChannelChoice,

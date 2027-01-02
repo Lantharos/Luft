@@ -40,5 +40,5 @@ export function place(path: string): Place | undefined {
 }
 
 export function stackPlace(path: string): Place | undefined {
-	return /^(app|crates|locales|packages|protocols)\//.test(path) && !UNSEEN.some((pattern) => pattern.test(path)) ? DESKTOP : undefined;
+	return /^(app|crates|icons|locales|packages|protocols|src)\//.test(path) && !UNSEEN.some((pattern) => pattern.test(path)) ? DESKTOP : undefined;
 }

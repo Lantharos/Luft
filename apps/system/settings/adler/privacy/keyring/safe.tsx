@@ -1,4 +1,4 @@
-import { colors, Icon, materials } from "@luft/kontur";
+import { colors, Icon, materials, type IconName } from "@lantharos/kontur";
 
 const { dark, metal, shell } = materials;
 
@@ -8,7 +8,7 @@ const FRAME = 10;
 const DOOR = WIDTH - FRAME * 2;
 const AJAR = 34;
 
-const keys = ["key-round", "key-round", "key-round", "key-round", "fingerprint", "key-round"];
+const keys: IconName[] = ["key-round", "key-round", "key-round", "key-round", "fingerprint", "key-round"];
 
 function Dial() {
   return (

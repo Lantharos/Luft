@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { colors, IconButton, t } from "@luft/kontur";
+import { colors, IconButton, t } from "@lantharos/kontur";
 import { read } from "../shared/controls";
 
 const DAYS = Array.from({ length: 7 }, (_, i) => i);

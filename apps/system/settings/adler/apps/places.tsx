@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, bytes, Dialog, Group, IconButton, openDialog, Row, Section, SwitchRow, t } from "@luft/kontur";
+import { Button, bytes, Dialog, Group, IconButton, openDialog, Row, Section, SwitchRow, t } from "@lantharos/kontur";
 import type { AppAccess, PluggedDrive } from "./types";
 import type { Change } from "./access";
 

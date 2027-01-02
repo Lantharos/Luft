@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, OptionTile, PictureTile, Section, Sections, Segmented, SliderTile, t, Tiles } from "@luft/kontur";
+import { colors, OptionTile, PictureTile, Section, Sections, Segmented, SliderTile, t, Tiles } from "@lantharos/kontur";
 import {
   EDGES,
   edgesIn,

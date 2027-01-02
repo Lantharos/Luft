@@ -118,14 +118,6 @@ ui-encryption-checking = Verificando
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [one] Use pelo menos { $count } caractere
-   *[other] Use pelo menos { $count } caracteres
-}
-ui-password-strength-weak = Fraca. Senhas mais longas, com várias palavras, são mais difíceis de adivinhar.
-ui-password-strength-fair = Razoável. Mais alguns caracteres a deixam mais forte.
-ui-password-strength-strong = Forte
 
 ## Color picker
 
-ui-color-lightness = Luminosidade

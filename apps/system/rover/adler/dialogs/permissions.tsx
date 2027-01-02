@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, squeeze, t } from "@luft/kontur";
+import { Button, colors, Dialog, Icon, squeeze, t, type IconName } from "@lantharos/kontur";
 import type { DialogState } from "../files/state.ts";
 import type { Browser } from "../model.ts";
 
@@ -12,7 +12,7 @@ const people = [
 export function Permissions({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "permissions" }> }) {
   const { entry, identity, owner, group } = edit;
   const [mode, change] = createSignal(edit.mode);
-  const rights = [
+  const rights: { right: string; icon: IconName }[] = [
     { right: "read", icon: "eye" },
     { right: "write", icon: "pencil" },
     entry.directory ? { right: "open", icon: "folder-open" } : { right: "run", icon: "play" },

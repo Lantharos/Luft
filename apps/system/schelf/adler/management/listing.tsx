@@ -1,5 +1,5 @@
 import { app, feed } from "@lantharos/adler";
-import { Button, t } from "@luft/kontur";
+import { Button, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { confirm } from "../store/review.tsx";

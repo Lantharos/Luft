@@ -1,5 +1,5 @@
 import { open } from "@lantharos/adler";
-import { Button, bytes, percentPoints, t } from "@luft/kontur";
+import { Button, bytes, percentPoints, t } from "@lantharos/kontur";
 import type { Release, ReleaseSummary } from "../types.ts";
 import { channelName } from "../../store/channels.ts";
 import { platformName } from "../stats/stats.tsx";

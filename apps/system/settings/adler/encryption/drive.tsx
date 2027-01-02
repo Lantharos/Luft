@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { colors, materials } from "@luft/kontur";
+import { colors, materials } from "@lantharos/kontur";
 
 const { dark, shell } = materials;
 

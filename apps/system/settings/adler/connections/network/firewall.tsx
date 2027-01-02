@@ -14,7 +14,7 @@ import {
   Select,
   t,
   ValueRow,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import type { Firewall, FirewallApp } from "../types";
@@ -85,7 +85,7 @@ function openPort(anywhere: boolean, reload: () => void) {
 function Rules({ rules, extensions, reload }: State & { rules: Firewall; reload: () => void }) {
   const { "home-networks": home, "public-access": anywhere } = policy()!.firewall;
   const choices = (anywhere ? ["home", "anywhere", "blocked"] : ["home", "blocked"]) as Access[];
-  const ports = new Intl.ListFormat(formats);
+  const ports = new Intl.ListFormat(formats());
   const listening = extensions?.filter(({ enabled, listen }) => enabled && listen.length) ?? [];
   return (
     <Sections>

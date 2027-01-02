@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import type { ToastMessage } from "@luft/kontur";
+import type { ToastMessage } from "@lantharos/kontur";
 
 interface Answer {
   ticket: number;

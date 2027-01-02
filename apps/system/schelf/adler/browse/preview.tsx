@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { colors, enter } from "@luft/kontur";
+import { colors, enter } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { Actions } from "../product/header.tsx";
 import { createProduct } from "../product/model.ts";

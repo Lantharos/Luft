@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, post, createMemo, createSignal, type Accessor, type Style } from "@lantharos/adler";
-import { Icon, formats } from "@luft/kontur";
+import { Icon, formats } from "@lantharos/kontur";
 import {
   faces,
   type Face,
@@ -44,10 +44,10 @@ export function LockPicture({ signIn = () => false }: { signIn?: Accessor<boolea
     post("settings.lock", path() ? { picture: path(), material: material(), dark: dark() } : null);
   });
   onCleanup(() => post("settings.lock", null));
-  const date = new Intl.DateTimeFormat(formats, { weekday: "long", month: "long", day: "numeric" });
+  const date = new Intl.DateTimeFormat(formats(), { weekday: "long", month: "long", day: "numeric" });
   const clock = createMemo(
     () =>
-      new Intl.DateTimeFormat(formats, {
+      new Intl.DateTimeFormat(formats(), {
         hour: face() === "stacked" ? "2-digit" : "numeric",
         minute: "2-digit",
         second: face() !== "stacked" && read("interface.clock-show-seconds") ? "2-digit" : undefined,

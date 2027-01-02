@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { IconButton, showMessage, Spinner, Switch, t, ToggleTile } from "@luft/kontur";
+import { IconButton, showMessage, Spinner, Switch, t, ToggleTile } from "@lantharos/kontur";
 import { Columns } from "../browse/columns.tsx";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
 import { inventory, preview } from "../store/data.ts";

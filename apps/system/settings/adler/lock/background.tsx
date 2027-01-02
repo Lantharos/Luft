@@ -1,5 +1,5 @@
 import { createEffect, createMemo, onCleanup, post } from "@lantharos/adler";
-import { colors, Icon, OptionTile, Section, Spinner, t, Tiles } from "@luft/kontur";
+import { colors, Icon, OptionTile, Section, Spinner, t, Tiles } from "@lantharos/kontur";
 import { createTask } from "../shared/bridge";
 import { change, optionsTile, read } from "../shared/controls";
 import { computer } from "../shared/system";

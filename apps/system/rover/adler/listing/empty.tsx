@@ -1,4 +1,4 @@
-import { Button, Empty, t } from "@luft/kontur";
+import { Button, Empty, t } from "@lantharos/kontur";
 import type { Browser } from "../model.ts";
 import { about } from "../sidebar/about.ts";
 

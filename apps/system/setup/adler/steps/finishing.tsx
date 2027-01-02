@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { Button, colors, percent, t, Tiles } from "@luft/kontur";
+import { Button, colors, percent, t, Tiles } from "@lantharos/kontur";
 import { BlueScreen } from "../drawings/blueScreen.tsx";
 import { Mark } from "../drawings/mark.tsx";
 import { Page } from "../frame.tsx";

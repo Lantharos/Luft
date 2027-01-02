@@ -69,7 +69,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 | Where | How |
 | --- | --- |
 | Svelte apps | `import { t, i18n } from '@luft/i18n'`, then `t('id', { count })`. `t` is reactive. Use `i18n.formats` as the locale of every `Intl` formatter |
-| Adler apps | Import `t` and `formats` from `@luft/kontur`. Reuse the app’s Fluent IDs and the shared UI messages. Use `formats` for dates and numbers, and `language` for sorting and language names. |
+| Adler apps | Import `t` from `@lantharos/kontur`. Reuse the app’s Fluent IDs and the shared UI messages. `formats()` is the locale for dates and numbers, and `language()` the one for sorting and language names. Make formatters with `localized`, so each is built once per language, when it’s first used |
 | Kestrel | An `i18n::Localizer` that includes each language's file from `crates/kestrel/locales` |
 | Website | `const { t } = localize(Astro)` from `web/site/src/i18n/pages`, then `t('id')`. A message with a link holds the `<a>` itself, with its address as a variable, and goes into the page with `set:html` |
 | Roof | `t('id', { count })` from Roof's `app/i18n`. Text that stays on screen reads it in a function child, `{() => t('id')}`, or another reactive scope, so it follows a change of language, and `formats()` is the locale for `Intl`. Each part's `main.rs` names its files with `localizer!("../../locales", ["taskbar", "shell"])`, and its Rust code uses `t!(crate::L10N, "id")` |
@@ -90,6 +90,8 @@ New strings go into the English file only; translators add the rest.
 `bun run check` in `packages/i18n` runs the checker, and the checks workflow runs it on every pull request. It fails on messages that don't parse, IDs the code uses that English doesn't define, English messages nothing uses, translations of messages English no longer has, variables or tags a translation adds or drops, Latin Serbian files that aren't the transliteration of the Cyrillic ones (`bun run transliterate` rewrites them), and interface text written straight into the code. Text that looks like interface text but has to stay as it is, such as a font name, goes in `packages/i18n/allowed/<component>.txt`: the path, a tab and the string, one per line. Removing an English message therefore means removing it from every language in the same change.
 
 Roof keeps its messages in its own repository, in `locales/<tag>/<area>.ftl`, with one file per area of the shell such as `taskbar`, `start`, `quick-settings`, `lock` or `prompt`, and its message IDs are the same as Luft's for the same text. Babblebird shows them as areas of the Luft project, named in Luft's `babblebird.toml` with `repo = "Lantharos/Roof"`, and sends their translations back to Roof. `bun run check` in Roof runs its own checker with the same rules, and its exceptions go in `tools/i18n/allowed.txt`.
+
+Kontur keeps the few messages it shows itself, such as **Show password**, in `locales/<tag>/kontur.ftl` in its own repository, which is another area of the project on Babblebird. Apps written with Adler embed them next to their own.
 
 Builds give each language its own file: apps load one chunk per language on demand, with English filling the gaps, and Roof loads only the language in use and English.
 

@@ -119,15 +119,6 @@ ui-encryption-checking = Notiek pārbaude
 
 ## Password strength
 
-ui-password-strength-minimum = { $count ->
-    [zero] Izmantojiet vismaz { $count } rakstzīmes
-    [one] Izmantojiet vismaz { $count } rakstzīmi
-   *[other] Izmantojiet vismaz { $count } rakstzīmes
-}
-ui-password-strength-weak = Vāja. Garākas paroles ar vairākiem vārdiem ir grūtāk uzminēt.
-ui-password-strength-fair = Pieņemama. Dažas papildu rakstzīmes to padarīs stiprāku.
-ui-password-strength-strong = Stipra
 
 ## Color picker
 
-ui-color-lightness = Gaišums

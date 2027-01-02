@@ -11,7 +11,7 @@ import {
   Sections,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { change, read, toggleTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";

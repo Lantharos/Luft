@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { colors, Group, Icon, PictureTile, Row, Section, t } from "@luft/kontur";
+import { colors, Group, Icon, PictureTile, Row, Section, t, type IconName } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { Managed } from "../shared/managed";
@@ -8,7 +8,7 @@ import type { UsbMode, UsbProtection } from "./types";
 import { policy } from "../shell/visibility";
 
 const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];
-const icons: Record<UsbMode, string> = {
+const icons: Record<UsbMode, IconName> = {
   off: "shield-off",
   "while-locked": "lock",
   "no-drives": "hard-drive",

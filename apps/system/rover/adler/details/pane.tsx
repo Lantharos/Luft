@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, IconButton, Scroll, t } from "@luft/kontur";
+import { Button, IconButton, Scroll, t } from "@lantharos/kontur";
 import { OpenWith } from "../connections/apps.tsx";
 import { Art } from "../listing/art.tsx";
 import { isPlace, kind, label, when, type Browser, type Entry, type Place } from "../model.ts";

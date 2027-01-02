@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, closeDialogs, Dialog, KeepKey, type Keeping, Labelled, PasswordField, t } from "@luft/kontur";
+import { Button, closeDialogs, Dialog, KeepKey, type Keeping, Labelled, PasswordField, t } from "@lantharos/kontur";
 import { step, task } from "../system/action";
 
 const WORDS = 12;

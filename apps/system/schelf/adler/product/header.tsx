@@ -1,5 +1,5 @@
 import { createMemo, createSignal, open, textScale } from "@lantharos/adler";
-import { Button, Spinner, t } from "@luft/kontur";
+import { Button, Spinner, t } from "@lantharos/kontur";
 import { Artwork } from "../browse/tiles.tsx";
 import { ActivityFor } from "../management/activity.tsx";
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";

@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Group, IconButton, Row, Section, Sections, t } from "@luft/kontur";
+import { Button, Group, IconButton, Row, Section, Sections, t } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
 import type { SoundSet } from "./types";

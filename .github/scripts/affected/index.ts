@@ -20,7 +20,7 @@ const STACK = ['.github/scripts/desktop.sh', 'desktop/stack', ...loadComponent('
 const PERMISSIONS = ['packages/extension-api/v1.d.ts', '.github/scripts/store/permissions.ts'];
 
 const files = git('ls-files')!.split('\n');
-const NATIVE = ['.github/scripts/native.sh', ...partSources(checkoutTree('.', files), 'native')];
+const NATIVE = ['.github/scripts/native.sh', 'packages/symbols', ...partSources(checkoutTree('.', files), 'native')];
 const graph = new Graph();
 const crates = buildRust(graph, files);
 const webTargets = buildWeb(graph, files);

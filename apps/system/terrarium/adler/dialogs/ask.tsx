@@ -1,4 +1,4 @@
-import { ConfirmDialog, openDialog, PromptDialog, t } from "@luft/kontur";
+import { ConfirmDialog, openDialog, PromptDialog, t } from "@lantharos/kontur";
 import { ask } from "../state/request.ts";
 import type { Machine, Snapshot } from "../types.ts";
 

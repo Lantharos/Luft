@@ -16,7 +16,8 @@ import {
   t,
   Tiles,
   ToggleTile,
-} from "@luft/kontur";
+  type IconName,
+} from "@lantharos/kontur";
 import { change, pictures, read } from "../shared/controls";
 import type { DisplayState } from "../displays/model";
 import { accelerator, keys } from "../keyboard/bindings";
@@ -110,7 +111,7 @@ function Paper() {
   );
 }
 
-function PenButton({ name, title, icon }: { name: string; title: string; icon: string }) {
+function PenButton({ name, title, icon }: { name: string; title: string; icon: IconName }) {
   const key = "pen." + name;
   const binding = key + "-keybinding";
   const eraser = name === "eraser-button";

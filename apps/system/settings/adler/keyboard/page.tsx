@@ -1,4 +1,4 @@
-import { formats, NavTile, percent, Section, Sections, SelectTile, SliderTile, t, Tiles } from "@luft/kontur";
+import { localized, NavTile, percent, Section, Sections, SelectTile, SliderTile, t, Tiles, type IconName } from "@lantharos/kontur";
 import { amount, change, read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { Keycap } from "../input/drawings";
@@ -16,7 +16,7 @@ const capsActions = [
   ["caps:swapescape", "settings-keyboard-caps-lock-swap-escape", "settings-keys-escape"],
   ["caps:none", "settings-keyboard-caps-lock-nothing"],
 ];
-const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
+const delay = localized((formats) => new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }));
 
 function CapsLock() {
   const keys = () => read<string[]>("sources.xkb-options");
@@ -38,9 +38,9 @@ function CapsLock() {
 
 /** Settings that make typing easier, for this page and Accessibility. */
 export function TypingAssists() {
-  const assist = (setting: string, id: string, icon: string) =>
+  const assist = (setting: string, id: string, icon: IconName) =>
     toggleTile(`typing.${setting}-enable`, id, icon, {
-      extra: () => amount(`typing.${setting}-delay`, t(id + "-delay"), { min: 100, max: 2000, step: 100, format: delay }),
+      extra: () => amount(`typing.${setting}-delay`, t(id + "-delay"), { min: 100, max: 2000, step: 100, format: delay().format }),
     });
   return (
     <Section title={t("settings-accessibility-typing-assist")}>
@@ -70,7 +70,7 @@ function Typing() {
           current={() => read<number>("keyboard.delay")}
           apply={(value) => change({ "keyboard.delay": value })}
           disabled={still}
-          format={delay}
+          format={delay().format}
         />
         <SliderTile
           label={t("settings-keyboard-repeat-speed")}

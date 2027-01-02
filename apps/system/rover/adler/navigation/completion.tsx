@@ -9,10 +9,10 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { MenuPopup, colors, dialogOpen, focused, Icon, language, t, TextField } from "@luft/kontur";
+import { localized, MenuPopup, colors, dialogOpen, focused, Icon, t, TextField } from "@lantharos/kontur";
 import type { Browser } from "../model.ts";
 
-const compare = new Intl.Collator(language, { sensitivity: "base", numeric: true }).compare;
+const compare = localized((_, language) => new Intl.Collator(language, { sensitivity: "base", numeric: true }).compare);
 const replies = feed<[number, string[]]>("rover.completions");
 let serial = 0;
 const rows = 7;
@@ -68,7 +68,7 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
     const hidden = app.hidden() || part.startsWith(".");
     const matches = folders
       .filter((folder) => (hidden || !folder.startsWith(".")) && folder.toLowerCase().startsWith(part))
-      .sort(compare);
+      .sort(compare());
     if (!matches.length) return;
     if (matches.length === 1) return replace(base + matches[0] + "/");
     setChoices(matches);

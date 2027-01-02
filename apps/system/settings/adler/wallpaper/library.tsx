@@ -1,5 +1,5 @@
 import { createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
-import { Button, colors, ContextMenu, Icon, Section, Select, t, Tiles } from "@luft/kontur";
+import { Button, colors, ContextMenu, Icon, Section, Select, t, Tiles } from "@lantharos/kontur";
 import { computer } from "../shared/system";
 import { themeFromWallpaper } from "../themes/page";
 import type { Wallpaper, WallpaperGroup } from "./types";

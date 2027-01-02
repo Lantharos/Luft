@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Dialog, Labelled, openDialog, Segmented, Select, Switch, t, TextField } from "@luft/kontur";
+import { Dialog, Labelled, openDialog, Segmented, Select, Switch, t, TextField } from "@lantharos/kontur";
 import type { Detail, LayoutEditor } from "../layout/editor.ts";
 import { composePlaces } from "../layout/jobs.ts";
 import type { MethodEditor } from "../method/editor.ts";

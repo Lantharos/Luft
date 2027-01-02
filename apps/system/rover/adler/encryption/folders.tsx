@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, NavTile, openDialog, SliderTile, t } from "@luft/kontur";
+import { Dialog, NavTile, openDialog, SliderTile, t } from "@lantharos/kontur";
 import { path, task, uri } from "../connections/state.tsx";
 import type { Browser } from "../model.ts";
 import { Problem } from "./sealed.tsx";

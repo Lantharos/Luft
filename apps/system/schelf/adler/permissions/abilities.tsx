@@ -1,4 +1,4 @@
-import { Dialog, NavTile, t, Tiles } from "@luft/kontur";
+import { Dialog, NavTile, t, Tiles } from "@lantharos/kontur";
 import { permissions, type Ability, type Access } from "../store/access.ts";
 
 export function Abilities({ rows }: { rows: Ability[] }) {

@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { NavTile, Tiles, t } from "@luft/kontur";
+import { NavTile, Tiles, t } from "@lantharos/kontur";
 import { ExtensionTile } from "../management/extensions.tsx";
 import { openPreferences, reviewAccess } from "../management/preferences.tsx";
 import { openOptions } from "../permissions/panel.tsx";

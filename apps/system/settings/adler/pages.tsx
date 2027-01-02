@@ -1,4 +1,5 @@
 import type { Child } from "@lantharos/adler";
+import type { IconName } from "@lantharos/kontur";
 import { Accessibility } from "./accessibility/page";
 import { Login } from "./accounts/login";
 import { Accounts } from "./accounts/page";
@@ -103,7 +104,7 @@ export interface Navigation {
 
 interface Page {
   title: string;
-  icon: string;
+  icon: IconName;
   body(navigation: Navigation): Child;
   /** The section in the sidebar it belongs to, unless it’s one itself. */
   within?: Section;

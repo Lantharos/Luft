@@ -1,5 +1,5 @@
 import { type Child, tw } from "@lantharos/adler";
-import { Button, Icon, Spinner, t } from "@luft/kontur";
+import { Button, Icon, Spinner, t } from "@lantharos/kontur";
 import type {
   DashboardPublisher,
   Members,

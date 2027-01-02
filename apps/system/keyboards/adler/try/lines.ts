@@ -1,5 +1,5 @@
 import { measureText, type Style } from "@lantharos/adler";
-import { graphemes } from "@luft/kontur";
+import { graphemes } from "@lantharos/kontur";
 
 export interface Line {
   from: number;

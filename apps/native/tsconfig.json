@@ -9,7 +9,7 @@
 			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
 			"@lantharos/adler": ["../../../adler/packages/adler/src/index.ts"],
 			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
-			"@luft/kontur": ["../../packages/kontur/index.ts"],
+			"@lantharos/kontur": ["../../../kontur/src/index.ts"],
 			"@luft/i18n/locales": ["../../packages/i18n/src/locales.ts"],
 			"@luft/network": ["../../packages/web/network/signal.ts"],
 			"@luft/organization/types": ["../../packages/web/organization/types.ts"],
@@ -17,5 +17,5 @@
 			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"]
 		}
 	},
-	"include": ["*.ts", "src/*.ts", "../../packages/kontur", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler", "../system/terminal/adler", "../system/barometer/adler", "../system/disks/adler"]
+	"include": ["*.ts", "src/*.ts", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler", "../system/terminal/adler", "../system/barometer/adler", "../system/disks/adler"]
 }

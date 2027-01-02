@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, focusNode, type Accessor, type AdlerNode, type Child, type Key } from "@lantharos/adler";
-import { Attached, attachedGap, beside, colors, enter, t } from "@luft/kontur";
+import { Attached, attachedGap, beside, colors, enter, t } from "@lantharos/kontur";
 import type { Levels } from "../types.ts";
 import { capColor, Face, TallEnter } from "./cap.tsx";
 import { caps, HEIGHT, WIDTH, type Cap, type Geometry } from "./geometry.ts";

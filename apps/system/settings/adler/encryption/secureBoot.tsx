@@ -1,4 +1,4 @@
-import { Button, closeDialogs, Dialog, t } from "@luft/kontur";
+import { Button, closeDialogs, Dialog, t } from "@lantharos/kontur";
 import { restart, step, task } from "../system/action";
 import type { Trust } from "./types";
 import { withoutKey } from "./state";

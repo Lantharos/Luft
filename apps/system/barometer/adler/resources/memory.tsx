@@ -1,4 +1,4 @@
-import { FigureTile, Spread, t, Tiles } from "@luft/kontur";
+import { FigureTile, Spread, t, Tiles } from "@lantharos/kontur";
 import { decimal, memory as text, percent, share } from "../format.ts";
 import { latest } from "../monitor/monitor.ts";
 import type { MemorySample, Tick } from "../monitor/types.ts";

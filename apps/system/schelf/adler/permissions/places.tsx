@@ -1,5 +1,17 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { Button, bytes, Dialog, IconButton, NavTile, openDialog, Section, Sections, t, ToggleTile } from "@luft/kontur";
+import {
+  Button,
+  bytes,
+  Dialog,
+  IconButton,
+  NavTile,
+  openDialog,
+  Section,
+  Sections,
+  t,
+  ToggleTile,
+  type IconName,
+} from "@lantharos/kontur";
 import { preview, type Response } from "../store/data.ts";
 import type { Send } from "./panel.tsx";
 
@@ -70,7 +82,7 @@ interface LocationsProps {
 /** The drives and folders an app was given on top of what its sandbox allows. */
 export function Locations({ name, data, available, send }: LocationsProps) {
   const off = () => !!preview();
-  const place = (icon: string, label: string, notes: (string | false)[], stop: () => void) => (
+  const place = (icon: IconName, label: string, notes: (string | false)[], stop: () => void) => (
     <NavTile
       icon={icon}
       label={label}

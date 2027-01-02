@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { bytes, Checkbox, Labelled, openDialog, t, TextField, Tiles, ToggleTile } from "@luft/kontur";
+import { bytes, Checkbox, Labelled, openDialog, t, TextField, Tiles, ToggleTile } from "@lantharos/kontur";
 import { DrivePicture } from "../../drawings/drive.tsx";
 import { builtIn, inner, tooLong, volumeName } from "../../format.ts";
 import { available, driveOf, volumeOf } from "../../state/drives.ts";

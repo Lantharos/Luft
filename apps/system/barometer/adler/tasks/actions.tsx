@@ -1,5 +1,5 @@
 import { after, createSignal } from "@lantharos/adler";
-import { ConfirmDialog, openDialog, t, type ToastMessage } from "@luft/kontur";
+import { ConfirmDialog, openDialog, t, type ToastMessage } from "@lantharos/kontur";
 import { request, type Target } from "../monitor/request.ts";
 import { entryOf, processOf } from "../monitor/tasks.ts";
 import type { Signal } from "../monitor/types.ts";

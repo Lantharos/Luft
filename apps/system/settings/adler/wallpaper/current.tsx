@@ -1,5 +1,5 @@
 import { createMemo, tw } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/kontur";
+import { colors, Icon, t } from "@lantharos/kontur";
 import { read } from "../shared/controls";
 
 export function currentWallpaper() {

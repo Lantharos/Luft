@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { colors, Icon, openDialog, PickerDialog, PromptDialog, t } from "@luft/kontur";
+import { colors, Icon, openDialog, PickerDialog, PromptDialog, t } from "@lantharos/kontur";
 
 export function Group({ children }: { children: Child }) {
   return <view class="flex-col bg-raised rounded-group p-1">{children}</view>;

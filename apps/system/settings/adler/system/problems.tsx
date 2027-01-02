@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { closeDialogs, Dialog, formats, Group, LinkRow, NavTile, Section, t, ValueRow } from "@luft/kontur";
+import { closeDialogs, Dialog, formats, Group, LinkRow, NavTile, Section, t, ValueRow } from "@lantharos/kontur";
 import { tint } from "../shared/tints";
 import { confirm, step } from "./action";
 
@@ -12,7 +12,7 @@ interface Problem {
 }
 
 const problems = feed<Problem[]>("settings.problems");
-const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats);
+const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats());
 
 const openFirmware = () =>
   confirm(

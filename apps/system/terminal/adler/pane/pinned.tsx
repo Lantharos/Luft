@@ -1,5 +1,5 @@
 import { createEffect, createSignal, every, onCleanup, type Accessor } from "@lantharos/adler";
-import { colors, Icon, duration } from "@luft/kontur";
+import { colors, Icon, duration } from "@lantharos/kontur";
 import { request, status } from "../sessions.ts";
 
 const EDGE = 6;

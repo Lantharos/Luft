@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, Empty, Group, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@luft/kontur";
+import { Button, Empty, Group, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@lantharos/kontur";
 import { SystemTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
 import { ManagedTile } from "../../shared/managed";

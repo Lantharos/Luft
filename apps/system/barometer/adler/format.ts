@@ -1,21 +1,21 @@
-import { formats, t } from "@luft/kontur";
+import { formats, localized, t } from "@lantharos/kontur";
 import { settings } from "./monitor/settings.ts";
 
 const NONE = "–";
 const MEMORY = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"];
 const BITS = ["bit", "kilobit", "megabit", "gigabit"];
-const made = new Map<string, Intl.NumberFormat>();
+const made = localized(() => new Map<string, Intl.NumberFormat>());
 
 function format(value: number, digits: number, options: Intl.NumberFormatOptions = {}) {
   const key = `${digits}${options.style}${options.unit}`;
-  let formatter = made.get(key);
+  let formatter = made().get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(formats, {
+    formatter = new Intl.NumberFormat(formats(), {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
       ...options,
     });
-    made.set(key, formatter);
+    made().set(key, formatter);
   }
   return formatter.format(value);
 }

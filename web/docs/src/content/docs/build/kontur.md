@@ -3,7 +3,7 @@ title: Kontur
 description: "The interface kit for Luft's apps on Adler: windows, rows, controls, dialogs and menus that look and behave the same everywhere."
 ---
 
-Kontur is the interface kit for Luft's apps written with [Adler](/build/adler/). It decides sizes, spacing, colours, motion and keyboard behaviour, so an app only says what it wants to show. Import everything from `@luft/kontur`.
+Kontur is the interface kit for Luft's apps written with [Adler](/build/adler/). It decides sizes, spacing, colours, motion and keyboard behaviour, so an app only says what it wants to show. Import everything from `@lantharos/kontur`.
 
 See every part, in light and dark, with square corners, high contrast or larger text:
 
@@ -137,7 +137,7 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `Graph` | Lines through values that keep arriving, such as network traffic. `ceilingOf` and `peakOf` pick a round number for its top. |
 | `Meter`, `Ring`, `Spinner` | How full something is, progress around an icon, and work with no known end |
 
-Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Luft/tree/main/packages/symbols) names.
+Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Kontur/tree/main/icons) names.
 
 ## Dialogs, menus and messages
 

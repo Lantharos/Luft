@@ -1,5 +1,5 @@
 import { createEffect, createMemo, untrack } from "@lantharos/adler";
-import { Button, colors, createTooltip, Dialog, FigureTile, Icon, Meter, openDialog, percent, t, Tiles } from "@luft/kontur";
+import { Button, colors, createTooltip, Dialog, FigureTile, Icon, Meter, openDialog, percent, t, Tiles } from "@lantharos/kontur";
 import { running, temperature } from "../../format.ts";
 import { driveOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";

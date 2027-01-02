@@ -1,11 +1,11 @@
 import { tw } from "@lantharos/adler";
-import { colors, Dialog, Icon, openDialog, Selectable, t } from "@luft/kontur";
+import { colors, Dialog, Icon, openDialog, Selectable, t } from "@lantharos/kontur";
 import { byConcern, readable, suggestedFix } from "../findings.ts";
 import type { CheckResult } from "../types.ts";
 import type { ReleaseDetails } from "./release.tsx";
 import { Heading, Line } from "../dashboard.tsx";
 
-const icons = { passed: "circle-check", warning: "triangle-alert", failed: "circle-x" };
+const icons = { passed: "circle-check", warning: "triangle-alert", failed: "circle-x" } as const;
 
 export function Checks({ release }: { release: ReleaseDetails }) {
   if (!release.checks.length) return null;

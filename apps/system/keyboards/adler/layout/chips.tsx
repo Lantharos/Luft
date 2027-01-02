@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors } from "@lantharos/kontur";
 
 interface ChipsProps<T> {
   label: string;

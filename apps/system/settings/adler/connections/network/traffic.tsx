@@ -1,5 +1,5 @@
 import { batch, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
-import { colors, formats, Graph, peakOf, t } from "@luft/kontur";
+import { colors, formats, Graph, peakOf, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 
 type Counters = { received: number; sent: number };
@@ -9,7 +9,7 @@ const SLIDING = 4;
 const rate = (bytes: number) => {
   const bits = bytes * 8;
   const scale = bits >= 1e9 ? 1e9 : bits >= 1e6 ? 1e6 : 1000;
-  return new Intl.NumberFormat(formats, {
+  return new Intl.NumberFormat(formats(), {
     style: "unit",
     unit: scale === 1e9 ? "gigabit-per-second" : scale === 1e6 ? "megabit-per-second" : "kilobit-per-second",
     maximumFractionDigits: bits >= 1e6 && bits < 1e8 ? 1 : 0,

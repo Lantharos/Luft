@@ -1,5 +1,6 @@
 import { tone, type Child, type Color } from "@lantharos/adler";
-import { colors, Icon, materials } from "@luft/kontur";
+import { colors, Icon, materials } from "@lantharos/kontur";
+import type { PlaceIcon } from "../../model.ts";
 import type { capacity } from "../../sidebar/index.tsx";
 
 const HEIGHT = 76;
@@ -30,7 +31,7 @@ function Plug() {
 }
 
 interface CaseProps {
-  icon: string;
+  icon: PlaceIcon;
   children: Child;
 }
 
@@ -62,7 +63,7 @@ function Case({ icon, children }: CaseProps) {
 }
 
 interface DriveProps {
-  icon: string;
+  icon: PlaceIcon;
   name: string;
   space: () => ReturnType<typeof capacity>;
 }

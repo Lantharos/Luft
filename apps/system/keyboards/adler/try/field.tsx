@@ -17,7 +17,7 @@ import {
   type Child,
   type Key,
 } from "@lantharos/adler";
-import { colors, createEditor, focus, focused, graphemes, IconButton, t } from "@luft/kontur";
+import { colors, createEditor, focus, focused, graphemes, IconButton, t } from "@lantharos/kontur";
 import { linesOf } from "./lines.ts";
 
 const font = { fontSize: 20, fontWeight: 500 };

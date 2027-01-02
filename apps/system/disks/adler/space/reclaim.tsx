@@ -1,4 +1,4 @@
-import { Button, bytes, colors, Icon, IconButton, Section, Spinner, t, Tiles } from "@luft/kontur";
+import { Button, bytes, colors, Icon, IconButton, Section, Spinner, t, Tiles } from "@lantharos/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
 import type { Amount, Reclaim } from "../state/types.ts";
 import { clean, show } from "./state.ts";

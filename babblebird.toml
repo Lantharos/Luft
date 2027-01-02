@@ -40,6 +40,11 @@ name = "App toolkit"
 files = ["packages/web/ui/locales/{lang}/ui.ftl", "packages/system/trust/locales/{lang}/trust.ftl", "packages/system/disks/locales/{lang}/disks.ftl"]
 
 [[areas]]
+name = "Kontur"
+repo = "Lantharos/Kontur"
+files = ["locales/{lang}/kontur.ftl"]
+
+[[areas]]
 name = "Settings"
 files = [
   "apps/system/settings/locales/{lang}/settings.ftl",

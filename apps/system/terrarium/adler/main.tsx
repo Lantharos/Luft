@@ -11,7 +11,7 @@ import {
   Toast,
   WindowControls,
   WindowDragRegion,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { askRename } from "./dialogs/ask.tsx";
 import { openNewMachine } from "./dialogs/newMachine.tsx";
 import { Home } from "./home/page.tsx";

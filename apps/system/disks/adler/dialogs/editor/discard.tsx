@@ -1,5 +1,5 @@
 import { untrack } from "@lantharos/adler";
-import { ConfirmDialog, openDialog, t } from "@luft/kontur";
+import { ConfirmDialog, openDialog, t } from "@lantharos/kontur";
 import { steps } from "../../editor/plan.ts";
 import { edit } from "../../state/drives.ts";
 

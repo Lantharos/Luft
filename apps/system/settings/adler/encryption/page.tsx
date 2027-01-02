@@ -1,4 +1,4 @@
-import { Empty, Loading, NavTile, percentPoints, Section, Sections, t } from "@luft/kontur";
+import { Empty, Loading, NavTile, percentPoints, Section, Sections, t } from "@lantharos/kontur";
 import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";

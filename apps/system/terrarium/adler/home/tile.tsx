@@ -1,5 +1,5 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { createContextMenu, MenuButton, showMessage, squeeze, t } from "@luft/kontur";
+import { createContextMenu, MenuButton, showMessage, squeeze, t } from "@lantharos/kontur";
 import { machineMenu, restMenu } from "../actions.ts";
 import { askDelete, askRename } from "../dialogs/ask.tsx";
 import { machineOf } from "../state/machines.ts";

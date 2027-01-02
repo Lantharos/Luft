@@ -1,4 +1,4 @@
-import { t } from "@luft/kontur";
+import { t } from "@lantharos/kontur";
 
 export function duration(seconds: number) {
   const minutes = Math.round(seconds / 60);

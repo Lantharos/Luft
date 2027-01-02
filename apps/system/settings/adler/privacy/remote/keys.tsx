@@ -1,5 +1,5 @@
 import { copyText } from "@lantharos/adler";
-import { Button, Dialog, Group, IconButton, openDialog, Row, Section, t } from "@luft/kontur";
+import { Button, Dialog, Group, IconButton, openDialog, Row, Section, t } from "@lantharos/kontur";
 import { Action, confirm } from "../../shared/dialogs";
 import { field } from "../../shared/form";
 import type { AuthorizedKey, RemoteLogin } from "../types";

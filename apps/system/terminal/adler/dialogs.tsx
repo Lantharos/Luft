@@ -1,4 +1,4 @@
-import { Button, colors, ConfirmDialog, Dialog, formats, Scroll, t } from "@luft/kontur";
+import { Button, colors, ConfirmDialog, Dialog, formats, Scroll, t } from "@lantharos/kontur";
 import type { Danger } from "./workspace/paste.ts";
 
 const LONGEST = 4000;
@@ -78,7 +78,7 @@ export function CloseDialog({ programs, onConfirm, onClose }: CloseProps) {
       title={t("terminal-close-title")}
       detail={t("terminal-close-description", {
         count: names.length,
-        programs: new Intl.ListFormat(formats, { type: "conjunction" }).format(names),
+        programs: new Intl.ListFormat(formats(), { type: "conjunction" }).format(names),
       })}
       action={t("terminal-close-confirm")}
       cancel={t("terminal-close-cancel")}

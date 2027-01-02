@@ -1,4 +1,4 @@
-import { t, type MenuItem } from "@luft/kontur";
+import { t, type MenuItem } from "@lantharos/kontur";
 import type { Browser } from "../model.ts";
 
 type Order = Pick<Browser, "sort" | "groupBy" | "descending" | "sortBy" | "setGroup" | "reverse">;

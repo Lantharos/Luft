@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, Icon, Section, Sections, Switch, t, Tiles } from "@luft/kontur";
+import { colors, Icon, Section, Sections, Switch, t, Tiles } from "@lantharos/kontur";
 import { change, optionsTile, pictures, read, toggleTile } from "../shared/controls";
 import { Desktop } from "../taskbar/desktop";
 

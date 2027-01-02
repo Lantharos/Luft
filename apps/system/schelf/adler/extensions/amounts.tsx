@@ -1,5 +1,5 @@
 import type { Accessor } from "@lantharos/adler";
-import { formats, percent, Slider, Stepper } from "@luft/kontur";
+import { formats, percent, Slider, Stepper } from "@lantharos/kontur";
 import type { Extension, PageItem, PageSection } from "./types";
 import { preview } from "../store/data.ts";
 import { row } from "./rows.tsx";
@@ -53,7 +53,7 @@ interface AmountProps {
 
 /** A slider between two ends, or steps up and down when one of them is open. */
 export function Amount({ title, value, min, max, step, unit, set }: AmountProps) {
-  const number = (amount: number) => amount.toLocaleString(formats) + (unit ?? "");
+  const number = (amount: number) => amount.toLocaleString(formats()) + (unit ?? "");
   if (min === null || max === null || max <= min) {
     const by = step ?? (Number.isInteger(value()) ? 1 : 0.1);
     return row(

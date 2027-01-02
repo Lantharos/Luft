@@ -3,6 +3,7 @@ import {
   ConfirmDialog,
   Dialog,
   Icon,
+  localized,
   NavTile,
   openDialog,
   PromptDialog,
@@ -10,9 +11,8 @@ import {
   Tiles,
   colors,
   t,
-  language,
   type MenuItem,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { addAccount, drives, holding } from "./drives.tsx";
 import { cloudAction, item, path, uri } from "./state.tsx";
@@ -30,7 +30,7 @@ const listing = feed<{ folder: string; states: Record<string, "online" | "local"
 );
 const documents = new WeakMap<Entry, Document>();
 export const isCloudDocument = (entry: Entry) => documents.has(entry);
-const compare = new Intl.Collator(language, { numeric: true });
+const compare = localized((_, language) => new Intl.Collator(language, { numeric: true }));
 type Mark = "online" | "local" | "syncing";
 const marks = new WeakMap<Entry, Mark>();
 const state = (entry: Entry) => marks.get(entry);
@@ -77,7 +77,7 @@ export function cloudListing(entries: Entry[], location: string | undefined): En
     files.push(entry);
   }
   if (current.documents.length)
-    files.sort((a, b) => Number(b.directory) - Number(a.directory) || compare.compare(a.name, b.name));
+    files.sort((a, b) => Number(b.directory) - Number(a.directory) || compare().compare(a.name, b.name));
   return files;
 }
 

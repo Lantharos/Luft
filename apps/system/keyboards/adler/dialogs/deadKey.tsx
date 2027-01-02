@@ -1,4 +1,4 @@
-import { Dialog, Labelled, openDialog, t, TextField } from "@luft/kontur";
+import { Dialog, Labelled, openDialog, t, TextField } from "@lantharos/kontur";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { complain } from "../state/notice.ts";
 

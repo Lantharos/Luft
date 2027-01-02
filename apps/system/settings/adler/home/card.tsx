@@ -1,11 +1,11 @@
 import type { Accessor, Child } from "@lantharos/adler";
-import { colors, Icon, Meter } from "@luft/kontur";
+import { colors, Icon, Meter, type IconName } from "@lantharos/kontur";
 import type { Destination } from "../pages";
 import { tint, type Tint } from "../shared/tints";
 
 export interface CardProps {
   id: Destination;
-  icon: string;
+  icon: IconName;
   plate: Tint;
   title: string;
   detail?: string;

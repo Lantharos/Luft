@@ -1,5 +1,5 @@
 import { apps, createMemo, untrack } from "@lantharos/adler";
-import { AppIcon, MenuButton, percent, Section, SliderTile, t, Tiles } from "@luft/kontur";
+import { AppIcon, MenuButton, percent, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
 import { computer } from "../shared/system";
 import { Mute } from "./devices";
 import { audio, loudest, sound } from "./state";

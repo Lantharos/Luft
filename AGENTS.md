@@ -4,10 +4,10 @@ Luft is a desktop operating system built from this repository as one signed boot
 
 | Path | Holds |
 | --- | --- |
-| `desktop` | Desktop session glue, launchers, schemas, assets, compositor wrapper and pinned stack revisions (`Kestrel`, `Roof`, `Adler`) |
+| `desktop` | Desktop session glue, launchers, schemas, assets, compositor wrapper and pinned stack revisions (`Kestrel`, `Roof`, `Adler`, `Kontur`) |
 | `apps` | Luft's apps, `system` in the image and `store` on schelf.store |
 | `services`, `security` | The D-Bus services, portals, greeter, keyring and system daemons apps reach the system through, `trustd` among them |
-| `packages` | Shared Rust crates, web packages, cursors, Mochi symbols and translations in `i18n` |
+| `packages` | Shared Rust crates, web packages, cursors, the Mochi icon theme and translations in `i18n` |
 | `extensions` | Luft's own desktop extensions |
 | `sushi` | The boot splash and SushiBoot |
 | `os` | The image, the USB stick, VMs and the development layer |
@@ -35,7 +35,7 @@ Luft is a desktop operating system built from this repository as one signed boot
 ## Interface
 
 - Apps and Kestrel follow [Desktop conventions](https://docs.luft.computer/build/conventions/) strictly: the cursor, ellipses, selection, keyboard, menus, dialogs and feedback.
-- Icons are Mochi, from `packages/symbols` (`@luft/symbols` in apps). Draw a missing one there rather than using another set.
+- Icons are Mochi, drawn in [Kontur](https://github.com/Lantharos/Kontur) and imported from `@luft/symbols` in Svelte apps. Draw a missing one there rather than using another set.
 - Text uses the system font through `@luft/ui`; apps load no fonts of their own.
 - Controls are Luft's own, never the browser's: no native selects, checkboxes, file inputs or date pickers.
 - Follow the existing colours and surfaces in `@luft/ui` and Kestrel's theme. No gradients, badges, eyebrows (small text above a heading), uppercase letter-spaced text, or borders and cards around everything.

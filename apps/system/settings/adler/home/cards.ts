@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { signalLevel } from "@luft/network";
-import { bytes, formats, percent, percentPoints, t } from "@luft/kontur";
+import { bytes, formats, percent, percentPoints, t } from "@lantharos/kontur";
 import { power } from "../power/page";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
@@ -32,7 +32,7 @@ const levels = { excellent: "excellent", good: "good", ok: "fair", weak: "weak",
 
 function speed(megabits: number) {
   const giga = megabits >= 1000;
-  return new Intl.NumberFormat(formats, {
+  return new Intl.NumberFormat(formats(), {
     style: "unit",
     unit: giga ? "gigabit-per-second" : "megabit-per-second",
   }).format(giga ? megabits / 1000 : megabits);

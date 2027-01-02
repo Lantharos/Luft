@@ -1,5 +1,5 @@
 import { textScale } from "@lantharos/adler";
-import { percentPoints, Sections, SliderTile, Spread, t } from "@luft/kontur";
+import { percentPoints, Sections, SliderTile, Spread, t } from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import { Fonts } from "./fonts";
 

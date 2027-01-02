@@ -17,7 +17,7 @@ import {
   SwitchRow,
   t,
   Tiles,
-} from "@luft/kontur";
+} from "@lantharos/kontur";
 import { change, read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
@@ -38,7 +38,7 @@ const categories = {
   "text-editor": "file-text",
   files: "folder",
   archives: "archive",
-};
+} as const;
 
 interface Handler {
   key: keyof typeof categories;

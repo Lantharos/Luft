@@ -1,5 +1,5 @@
 import { copyText } from "@lantharos/adler";
-import { IconButton, t } from "@luft/kontur";
+import { IconButton, t } from "@lantharos/kontur";
 
 /** What to type on another computer to reach this one, as it looks there. */
 export function Command({ text }: { text: string }) {

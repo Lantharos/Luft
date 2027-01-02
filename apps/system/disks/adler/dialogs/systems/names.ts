@@ -1,4 +1,4 @@
-import { bytes, t } from "@luft/kontur";
+import { bytes, t } from "@lantharos/kontur";
 import type { OtherSystem, RemovalStep, SystemPart } from "../../state/types.ts";
 import type { Step } from "../ask/steps.tsx";
 
@@ -33,7 +33,7 @@ export function whatGoes(system: OtherSystem): (Step & { key: string })[] {
     { key: "startup", icon: "power", label: startupName(system) },
     ...parts.map((part) => ({
       key: part.block,
-      icon: "hard-drive",
+      icon: "hard-drive" as const,
       label: partName(system, part),
       value: bytes(part.size),
     })),

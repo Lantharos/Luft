@@ -1,4 +1,4 @@
-import { openDialog } from "@luft/kontur";
+import { openDialog } from "@lantharos/kontur";
 import { createJob } from "../../state/work.ts";
 import { Form } from "./form.tsx";
 import { createTypedName } from "./typedName.tsx";

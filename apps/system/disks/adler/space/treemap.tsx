@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { colors, createContextMenu, createTooltip, Icon } from "@luft/kontur";
+import { colors, createContextMenu, createTooltip, Icon } from "@lantharos/kontur";
 import { squarify, type Rect } from "./squarify.ts";
 import { openTile, tileMenu, type Tile } from "./tiles.ts";
 

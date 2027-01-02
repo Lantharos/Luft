@@ -1,4 +1,4 @@
-import { bytes, formats, percent, t } from "@luft/kontur";
+import { bytes, formats, localized, percent, t } from "@lantharos/kontur";
 import { isEfiSystem, isLuftStorage, partitionType, typeLabel } from "./state/partitionTypes.ts";
 import type { Drive, Filesystem, Health, Job, Segment, Volume } from "./state/types.ts";
 
@@ -28,8 +28,10 @@ export const tooLong = (label: string, filesystem: string) => {
   return label.length > limit && t("disks-name-limit", { limit });
 };
 
-const celsius = new Intl.NumberFormat(formats, { style: "unit", unit: "celsius", maximumFractionDigits: 0 });
-export const temperature = (degrees: number) => celsius.format(degrees);
+const celsius = localized(
+  (formats) => new Intl.NumberFormat(formats, { style: "unit", unit: "celsius", maximumFractionDigits: 0 }),
+);
+export const temperature = (degrees: number) => celsius().format(degrees);
 
 export function filesystemLabel(filesystem: string) {
   if (filesystem === "swap") return t("disks-filesystem-swap");
@@ -112,7 +114,7 @@ export function jobText({ operation: id, progress }: Job) {
 /** How long a drive has run, in the one unit that says it best. */
 export function running(hours: number) {
   const say = (value: number, unit: string, digits = 0) =>
-    new Intl.NumberFormat(formats, {
+    new Intl.NumberFormat(formats(), {
       style: "unit",
       unit,
       unitDisplay: "long",

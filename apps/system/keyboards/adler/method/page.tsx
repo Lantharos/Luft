@@ -1,5 +1,5 @@
 import { createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, Empty, IconButton, SearchField, Segmented, Select, t, TextField, ToolbarButton } from "@luft/kontur";
+import { Button, Empty, IconButton, SearchField, Segmented, Select, t, TextField, ToolbarButton } from "@lantharos/kontur";
 import { EntryGrid } from "../entries/grid.tsx";
 import { TryMethod } from "../try/method.tsx";
 import type { Rule } from "../types.ts";

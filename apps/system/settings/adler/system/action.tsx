@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { closeDialogs, ConfirmDialog, Dialog, openDialog, Spinner, t } from "@luft/kontur";
+import { closeDialogs, ConfirmDialog, Dialog, openDialog, Spinner, t } from "@lantharos/kontur";
 
 interface Reply {
   id: number;

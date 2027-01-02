@@ -39,7 +39,7 @@ Every command works from any folder inside the app, and takes the app's folder i
 
 | You save | What happens |
 | --- | --- |
-| The interface or `adler.config.ts` | The open window shows it, usually within 50 ms. The Rust side keeps running, so the app's data stays as it was. |
+| The interface or `adler.config.ts` | The open window shows it, within a fraction of a second. The Rust side keeps running, so the app's data stays as it was. |
 | A text in `locales` | The open window shows it, and `app/commands.ts` knows about new messages |
 | Rust code, `App.toml` or `Cargo.toml` | The app is built again and restarts |
 | The icon | The menu shows it, if the app is [in the menu](#put-it-in-the-menu) |

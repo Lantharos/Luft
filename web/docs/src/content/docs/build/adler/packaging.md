@@ -3,7 +3,7 @@ title: Packaging Adler apps
 description: "Make an AppImage, deb, rpm or archive of an Adler app, build them on GitHub, publish on Schelf and say where updates are."
 ---
 
-`adler bundle` builds the app and packs it. Each package holds the whole app in one program, with the interface, the icons and the script engine inside, so there is nothing to install next to it.
+`adler bundle` builds the app and packs it. Each package holds the whole app, with its interface and the engine that runs it, so there is nothing to install next to it.
 
 ```sh
 adler bundle
@@ -14,12 +14,14 @@ Packages go to `target/release/bundle`, or to the folder `--out` names. `--json`
 
 | Target | For | To make one you need |
 | --- | --- | --- |
-| `appimage` | Any distribution, and [Schelf](#publish-on-schelf). The default. | An internet connection the first time |
+| `appimage` | Any distribution, and [Schelf](#publish-on-schelf). The default. | Nothing |
 | `deb` | Debian, Ubuntu and their relatives | `dpkg-deb`, and a `maintainer` in App.toml |
-| `rpm` | Fedora, openSUSE and their relatives | `rpmbuild` |
+| `rpm` | Fedora, openSUSE and their relatives | `rpmbuild`, and a `license` in App.toml |
 | `tar` | Unpacking into `~/.local` or `/usr/local` | Nothing |
 
-The to-do list that `adler new` makes is a 22 MB AppImage. Most of it is V8, which runs the interface.
+The first time, `adler bundle` fetches the tool that makes AppImages and the language data, and keeps them for later.
+
+The to-do list that `adler new` makes is a 24 MB AppImage. Most of it is V8, which runs the interface.
 
 ## Describe the app
 
@@ -31,16 +33,19 @@ id = "io.github.ada.Notes"
 name = "Notes"
 version = "1.2.0"
 description = "Write things down"
+homepage = "https://example.org/notes"
+publisher = "Ada Lovelace"
 icon = "icon.svg"
 categories = ["Office"]
+license = "MIT"
 maintainer = "Ada Lovelace <ada@example.org>"
 ```
 
-One icon is enough, as an SVG or a PNG of at least 512 pixels. Every size the system wants is drawn from it. Packages also carry a desktop entry, file types and AppStream metadata, all of them written from this file.
+One icon is enough, as an SVG or a PNG of at least 512 pixels. Every size the system wants is drawn from it. Packages also carry a desktop entry, the file types the app opens and, once it names a `homepage`, the AppStream metadata that software centers read. All of it is written from this file.
 
 ## Where it runs
 
-Apps need a graphics driver with Vulkan 1.4 and a Wayland desktop with explicit sync, which GNOME has since 46 and KDE Plasma since 6.1. They also use the system's Fontconfig and C library, and both are on every desktop. Dates and numbers follow the person's language wherever the app runs, because the language data is part of the app.
+Apps need a graphics driver with Vulkan 1.4 and a Wayland desktop with explicit sync, which GNOME has since 46 and KDE Plasma since 6.1. They also use the system's Fontconfig and C library, and both are on every desktop. Dates, numbers and sorting follow the person's language wherever the app runs, because every package has the data for all of them.
 
 An app runs on systems whose C library is at least as new as the one it was built with. Built on Ubuntu 24.04, it runs there and on everything newer, such as Debian 13 and Fedora 40. `adler bundle` says so when your computer is newer than that, and the workflow below builds on Ubuntu 24.04 for you.
 

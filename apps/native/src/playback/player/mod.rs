@@ -47,6 +47,8 @@ struct Playing {
     uri: RefCell<String>,
     pipeline: RefCell<gst::Element>,
     bus: Cell<Option<Task>>,
+    /// Counts the pipelines, as one that is done still has things to say.
+    turn: Cell<u32>,
     frames: Option<Frames>,
     /// Whether frames may stay on the graphics card.
     card: Cell<bool>,
@@ -68,6 +70,10 @@ struct Playing {
     /// Where it is going, and where to go after that.
     going: Cell<Option<u64>>,
     then: Cell<Option<u64>>,
+    /// Whether places come quicker than it gets to them, as when a timeline is dragged.
+    hurried: Cell<bool>,
+    /// Where it only got close to.
+    rough: Cell<Option<u64>>,
     last: Cell<u64>,
 
     clock: Cell<Option<Task>>,
@@ -139,6 +145,8 @@ impl Playing {
         self.last.set(at);
         self.astray.set(false);
         self.going.set(None);
+        self.rough.set(None);
+        self.hurried.set(false);
         self.then
             .set((at > 0 || self.rate.get() != 1.0).then_some(at));
         self.follow(&pipeline);
@@ -147,14 +155,20 @@ impl Playing {
         Ok(())
     }
 
+    fn next_turn(&self) -> u32 {
+        self.turn.update(|turn| turn.wrapping_add(1));
+        self.turn.get()
+    }
+
     fn follow(&self, pipeline: &gst::Element) {
         let mut messages = pipeline.bus().expect("pipelines have a bus").stream();
         let playing = self.me.clone();
+        let turn = self.next_turn();
         self.bus.set(Some(Task::new(async move {
-            while let Some(message) = messages.next().await {
-                let Some(playing) = playing.upgrade() else {
-                    break;
-                };
+            while let Some(message) = messages.next().await
+                && let Some(playing) = playing.upgrade()
+                && playing.turn.get() == turn
+            {
                 playing.hear(&message);
             }
         })));
@@ -195,19 +209,20 @@ impl Playing {
     fn seek(&self, millis: u64) {
         self.ended.set(false);
         if !self.ready.get() || self.going.get().is_some() {
-            self.then.set(Some(millis));
+            let overtaken = self.then.replace(Some(millis)).is_some();
+            self.hurried.set(overtaken && self.ready.get());
         } else {
-            self.jump(millis);
+            self.jump(millis, SeekFlags::ACCURATE);
         }
     }
 
     /// Says whether the file lets it.
-    fn jump(&self, millis: u64) -> bool {
+    fn jump(&self, millis: u64, how: SeekFlags) -> bool {
         let jumped = self
             .pipeline()
             .seek(
                 self.rate.get(),
-                SeekFlags::FLUSH | SeekFlags::ACCURATE,
+                SeekFlags::FLUSH | how,
                 SeekType::Set,
                 ClockTime::from_mseconds(millis),
                 SeekType::None,
@@ -219,6 +234,7 @@ impl Playing {
     }
 
     fn fail(&self) {
+        self.next_turn();
         let _ = self.pipeline().set_state(State::Null);
         self.ready.set(false);
         self.wanted.set(false);
@@ -252,6 +268,7 @@ impl Player {
             uri: RefCell::new(uri.to_owned()),
             pipeline: RefCell::new(gst::Pipeline::new().upcast()),
             bus: Cell::default(),
+            turn: Cell::default(),
             frames: opening.video.then(|| Frames::new(app.clone(), frame)),
             card: Cell::new(true),
             tap: Tap::default(),
@@ -268,6 +285,8 @@ impl Player {
             astray: Cell::default(),
             going: Cell::default(),
             then: Cell::default(),
+            hurried: Cell::default(),
+            rough: Cell::default(),
             last: Cell::default(),
             clock: Cell::default(),
             listening: Cell::default(),

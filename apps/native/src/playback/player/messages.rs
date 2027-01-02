@@ -1,5 +1,5 @@
 use gstreamer as gst;
-use gstreamer::{MessageView, State, prelude::*};
+use gstreamer::{MessageView, SeekFlags, State, prelude::*};
 
 use super::super::frames::refused;
 use super::super::streams::Streams;
@@ -52,7 +52,15 @@ impl Playing {
 
     /// Goes on to where it was sent meanwhile.
     fn go_further(&self) -> bool {
-        self.then.take().is_some_and(|then| self.jump(then))
+        let rough = self.rough.take();
+        match self.then.take() {
+            Some(then) if self.hurried.take() => {
+                self.rough.set(Some(then));
+                self.jump(then, SeekFlags::KEY_UNIT)
+            }
+            Some(then) => self.jump(then, SeekFlags::ACCURATE),
+            None => rough.is_some_and(|there| self.jump(there, SeekFlags::ACCURATE)),
+        }
     }
 
     fn settle(&self) {

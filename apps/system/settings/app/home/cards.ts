@@ -17,7 +17,7 @@ import { versionName } from "../system/computer/about";
 import { fraction, work } from "../system/updates/state";
 import type { CardProps } from "./card";
 
-export type CardInfo = Omit<CardProps, "onClick" | "children" | "large" | "picture">;
+export type CardInfo = Omit<CardProps, "onClick" | "children" | "large">;
 
 const levels = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" } as const;
 

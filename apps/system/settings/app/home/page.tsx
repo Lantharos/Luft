@@ -1,10 +1,11 @@
 import { createMemo } from "@lantharos/adler";
-import { t, Tiles, ToggleTile } from "@lantharos/kontur";
+import { NavTile, t, Tiles, ToggleTile } from "@lantharos/kontur";
 import { bluetooth, computer, network, setBluetooth, setWifi } from "../commands";
 import { Traffic } from "../connections/network/traffic";
 import type { Navigation } from "../pages";
-import { currentWallpaper, wallpaperName } from "../personalization/wallpaper/current";
+import { Backdrop, wallpaperName } from "../personalization/wallpaper/current";
 import { change, read } from "../shared/settings";
+import { tint } from "../shared/tints";
 import { allowedPath } from "../shell/visibility";
 import { Card } from "./card";
 import { connection, overview } from "./cards";
@@ -22,14 +23,13 @@ function Connection({ onClick }: { onClick: () => void }) {
 
 function Wallpaper({ onClick }: { onClick: () => void }) {
   return () => (
-    <Card
-      large
-      id="wallpaper"
-      plate="look"
+    <NavTile
+      plate={tint("look")}
       icon="image"
-      title={wallpaperName()}
-      detail={t(read("interface.color-scheme") === "prefer-dark" ? "settings-home-dark" : "settings-home-light")}
-      picture={currentWallpaper()}
+      label={wallpaperName()}
+      value={t(read("interface.color-scheme") === "prefer-dark" ? "settings-home-dark" : "settings-home-light")}
+      picture={<Backdrop />}
+      trailing={false}
       onClick={onClick}
     />
   );

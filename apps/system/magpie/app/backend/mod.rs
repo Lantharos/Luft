@@ -15,8 +15,12 @@ pub fn backend(app: Builder) -> Builder {
     app.plugin(files)
         .plugin(pictures)
         .plugin(writing)
-        .commands(commands![settings::change_looks])
+        .commands(commands![settings::change_looks, window::keep_awake])
         .topics(topics![settings::LOOKS])
+        .setup(|app| {
+            app.manage(window::Awake::default());
+            Ok(())
+        })
 }
 
 /// Files, and where they are.

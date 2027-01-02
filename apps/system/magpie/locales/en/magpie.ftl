@@ -8,10 +8,7 @@ magpie-header-items = { $count ->
 # Which song, photo or font of the folder this is; $position counts from 1
 magpie-header-position = { $position } of { $count }
 magpie-header-page = Page { $page } of { $pages }
-magpie-header-show-sidebar = Show sidebar
-magpie-header-hide-sidebar = Hide sidebar
-magpie-header-back = Back to folder
-magpie-header-enclosing = Enclosing folder
+magpie-header-back = Back
 
 ## Shared buttons and menus
 
@@ -49,7 +46,12 @@ magpie-place-videos = Videos
 magpie-place-music = Music
 magpie-place-documents = Documents
 magpie-open-folder = Open folder…
-magpie-gallery-empty = There's nothing here to look at.
+magpie-gallery-empty = There's nothing here to look at
+magpie-library = Library
+magpie-search = Search
+magpie-search-nothing = Nothing found
+# The kinds of files offered when choosing one to open
+magpie-dialog-filter = Photos, videos, music, documents and fonts
 magpie-sidebar-songs = { $count ->
     [one] { $count } song
    *[other] { $count } songs
@@ -83,6 +85,8 @@ magpie-sidebar-photos-videos = { $photos ->
 magpie-photo-rotate-left = Rotate left
 magpie-photo-rotate-right = Rotate right
 magpie-photo-details = Details
+# Shows the other photos of the folder along the bottom
+magpie-photo-strip = Photos beside it
 magpie-photo-slideshow = Slideshow
 magpie-photo-copy = Copy
 magpie-photo-copy-failed = This image couldn't be copied
@@ -101,28 +105,19 @@ magpie-zoom-percent = { $percent }%
 
 ## Photo details
 
-magpie-details-dimensions = Dimensions
-# $megapixels is the photo's size in millions of pixels
-magpie-details-dimensions-value = { $width } × { $height } ({ $megapixels } MP)
-magpie-details-size = Size
-# The kind of file, such as JPEG
-magpie-details-type = Type
-# When the photo was taken
-magpie-details-taken = Taken
-magpie-details-modified = Modified
-magpie-details-camera = Camera
-magpie-details-lens = Lens
-magpie-details-exposure = Exposure
+magpie-details-dimensions-value = { $width } × { $height }
+# $file is the kind and size of the file, such as "JPEG, 11.8 MB"; $megapixels is the photo's size in millions of pixels
+magpie-details-file = { $file }, { $megapixels } MP
+magpie-details-aperture-label = Aperture
+magpie-details-shutter = Shutter
 # The aperture, such as ƒ/2.8
 magpie-details-aperture = ƒ/{ $aperture }
 # The shutter speed in seconds, such as 1.5 s
 magpie-details-seconds = { $seconds } s
 # The shutter speed as a fraction of a second, such as 1/250 s
 magpie-details-fraction = 1/{ $denominator } s
-magpie-details-iso = ISO { $iso }
 magpie-details-focal-length = Focal length
 magpie-details-millimetres = { $length } mm
-magpie-details-location = Location
 # $latitude and $longitude come from the four messages below
 magpie-details-coordinates = { $latitude }, { $longitude }
 # $degrees is a number of degrees

@@ -1,4 +1,6 @@
-use adler::Launch;
+use std::cell::RefCell;
+
+use adler::{App, Launch, State, command};
 use magpie_lib::folder::kinds::{Kind, kind};
 use magpie_lib::photo;
 
@@ -20,4 +22,18 @@ pub fn shape(launch: &Launch) -> Option<(u32, u32)> {
         .min(1.0);
     let side = |axis: usize| (natural[axis] * scale).max(SMALLEST[axis]) + AROUND[axis];
     Some((side(0).round() as u32, side(1).round() as u32))
+}
+
+/// Keeps the screen on while something is watched.
+#[derive(Default)]
+pub struct Awake(RefCell<Option<adler::SleepBlocker>>);
+
+#[command]
+pub async fn keep_awake(app: App, awake: State<Awake>, on: bool) -> adler::Result {
+    let blocker = match on {
+        true => Some(app.keep_screen_on("Something is being watched").await?),
+        false => None,
+    };
+    *awake.0.borrow_mut() = blocker;
+    Ok(())
 }

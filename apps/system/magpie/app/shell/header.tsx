@@ -1,0 +1,129 @@
+import { windowFullscreen, type Child } from "@lantharos/adler";
+import { colors, IconButton, MenuButton, Segmented, t, WindowControls, WindowDragRegion } from "@lantharos/kontur";
+import { looks, changeLooks } from "../commands.ts";
+import { detailed, showDetails } from "../photo/details.tsx";
+import { viewport } from "../photo/view.tsx";
+import { searching, SearchBar, startSearch } from "../library/search.tsx";
+import { goTo, section } from "../library/section.ts";
+import { chooseToBrowse } from "./files.ts";
+import { controls } from "./fullscreen.ts";
+import { basename } from "./kinds.ts";
+import { createMore } from "./menu.ts";
+import { browsed, browse, close, group, open, siblings, standalone } from "./viewer.ts";
+
+function Title({ children }: { children: Child }) {
+  return <view class="grow min-w-0 truncate text-label font-semibold px-2">{children}</view>;
+}
+
+function Back({ onClick }: { onClick: () => void }) {
+  return <IconButton icon="go-previous" size={16} label={t("magpie-header-back")} onClick={onClick} />;
+}
+
+function PhotoActions() {
+  return (
+    <>
+      {() =>
+        siblings().length > 1 && (
+          <IconButton
+            icon="gallery-horizontal-end"
+            size={16}
+            label={t("magpie-photo-strip")}
+            selected={() => looks().strip}
+            onClick={() => void changeLooks({ ...looks(), strip: !looks().strip })}
+          />
+        )
+      }
+      <IconButton
+        icon="rotate-cw"
+        size={16}
+        label={t("magpie-photo-rotate-right")}
+        disabled={() => !viewport()}
+        onClick={() => viewport()!.turn(1)}
+      />
+      <IconButton
+        icon="info"
+        size={16}
+        label={t("magpie-photo-details")}
+        selected={detailed}
+        onClick={() => showDetails(!detailed())}
+      />
+    </>
+  );
+}
+
+function OfFile() {
+  const more = createMore();
+  return (
+    <>
+      {() => !standalone() && <Back onClick={close} />}
+      <Title>{() => open()?.name}</Title>
+      {() => open()?.kind === "image" && <PhotoActions />}
+      <MenuButton icon="ellipsis" label={t("magpie-more")} groups={more} />
+    </>
+  );
+}
+
+function OfLibrary() {
+  return () => {
+    const folder = browsed();
+    if (folder)
+      return (
+        <>
+          <Back onClick={() => void browse(null)} />
+          <Title>{basename(folder)}</Title>
+        </>
+      );
+    return (
+      <>
+        {() =>
+          searching() ? (
+            <SearchBar />
+          ) : (
+            <Segmented
+              label={t("magpie-library")}
+              value={section}
+              options={[
+                ["pictures", t("magpie-place-pictures")],
+                ["videos", t("magpie-place-videos")],
+                ["music", t("magpie-place-music")],
+                ["documents", t("magpie-place-documents")],
+              ]}
+              onChange={goTo}
+            />
+          )
+        }
+        <view class="grow" />
+        {() => !searching() && <IconButton icon="search" size={16} label={t("magpie-search")} onClick={startSearch} />}
+        <IconButton icon="folder-open" size={16} label={t("magpie-open-folder")} onClick={() => void chooseToBrowse()} />
+      </>
+    );
+  };
+}
+
+export const HEADER = 48;
+
+/** The top of the window: what's shown, and what can be done with it. */
+export function Header() {
+  return (
+    <view
+      class="absolute items-center pl-2 pr-3 gap-1"
+      style={() => ({
+        height: HEADER,
+        ...(windowFullscreen()
+          ? {
+              inset: [12, 12, null, 12],
+              radius: 18,
+              background: colors.popup,
+              opacity: controls() ? 1 : 0,
+              y: controls() ? 0 : -12,
+              settle: "smooth",
+            }
+          : { inset: [0, 0, null, 0] }),
+      })}
+    >
+      <WindowDragRegion />
+      {() => (group() ? <OfFile /> : <OfLibrary />)}
+      {() => !windowFullscreen() && <WindowControls />}
+    </view>
+  );
+}

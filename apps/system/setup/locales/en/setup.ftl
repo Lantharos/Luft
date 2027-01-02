@@ -409,3 +409,82 @@ setup-sign-in-finger = Add a fingerprint
 setup-sign-in-key = Add a security key
 setup-ready-super = Everything starts here
 setup-handed-over-detail = They pick their language, account and password when they start it.
+setup-restart-failed = Couldn’t restart
+setup-shut-down-failed = Couldn’t shut down
+# $organization is the organization's name, such as "Acme"
+setup-owner-joins = Joins { $organization }
+# Shown where Luft can't be installed for someone else, as only the owner can keep the recovery key
+setup-owner-needs-key = Only they can keep its recovery key
+setup-network-cable-short = Cable
+setup-network-all = Networks
+setup-network-turn-on = Turn on Wi-Fi
+setup-network-turn-off = Turn off Wi-Fi
+setup-network-none = Plug in a cable, or connect later
+# The computer has a switch of its own that turns Wi-Fi off
+setup-network-switch = Turn on Wi-Fi with your computer’s switch
+# Opens a dialog that asks for the name of a network that hides it
+setup-network-hidden-open = Hidden network…
+setup-network-hidden = Hidden network
+setup-network-name = Name
+# $organization is the organization's name, such as "Acme"
+setup-organization-decides = { $organization } decides these, and keeps them up to date.
+setup-drive-parts = { $count ->
+    [one] { $count } partition
+   *[other] { $count } partitions
+}
+setup-destination-free = Free space
+# $size is a size like "120 GB"
+setup-destination-free-space = { $size } of free space
+# The room Meet Luft made for Luft on a drive of its own
+setup-destination-room-made = Meet Luft’s room
+setup-destination-failed = Your drives couldn’t be read
+setup-drives-none-short = Luft can’t use any drive here
+setup-drive-running = Luft runs from it
+setup-drive-read-only = Read only
+setup-drive-too-small = Too small
+setup-disks-failed = Disks couldn’t be opened
+# Why Windows can't make room for Luft
+setup-stuck-bitlocker = BitLocker keeps Windows’ drive locked
+setup-stuck-hibernated = Windows is only asleep
+setup-stuck-dirty = Windows has to check its drive
+setup-stuck-full = Windows fills its drive
+# Button that opens what to do about it
+setup-stuck-help = What to do…
+## The steps in the dialog behind that button, one after the other
+
+setup-stuck-start-windows = Start Windows
+setup-stuck-bitlocker-do = Turn off device encryption
+setup-stuck-hibernated-do = Hold Shift and choose Shut down
+setup-stuck-dirty-do = Restart it once
+# $size is how much space to free, like "12 GB"
+setup-stuck-full-do = Free up about { $size }
+setup-stuck-start-luft = Start Luft again
+setup-stuck-bitlocker-or = Or shrink the drive in Disk Management, and pick the free space here.
+
+## Unpacking, the account and its recovery key
+
+setup-box-ask = Unpack your things from Windows?
+# $size is a size like "4.2 GB"
+setup-box-unpacked = { $size } from Windows, unpacked into your account
+setup-account-recovery-required = This computer needs one
+setup-recovery-title = Your recovery key
+setup-protect-plug-in = Plug in a USB drive
+# $drive is the name of a USB drive
+setup-protect-usb-on = On { $drive }
+setup-protect-usb-rest = Nothing else on it changes
+setup-protect-print-short = Print
+setup-protect-print-away = Keep the page away from this computer
+
+## Once it’s installed, or wasn’t
+
+setup-finishing-take-out = Take out the USB stick once Luft has started.
+setup-failed-safe = Your computer still starts the way it did before.
+setup-failed-erased = The drive is already erased, so try again before you restart.
+setup-secure-boot-why = Until then, Luft starts without its boot menu.
+setup-secure-boot-no-code = Couldn’t get a code
+setup-network-type-failed = The network couldn’t be changed
+setup-fingerprint-other = Another finger
+setup-fingerprint-add-another = Add another
+setup-ready-restart-title = Restart once more
+setup-ready-secure-boot-left = Finish Secure Boot any time in Settings, under Security.
+setup-ready-failed = Setup couldn’t finish

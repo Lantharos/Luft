@@ -1,31 +1,63 @@
-import { createMemo, createSignal } from "@lantharos/adler";
 import { Button, NavTile, openDialog, PickerDialog, t, Tiles } from "@lantharos/kontur";
 import { Clock, Greeting, Keycaps } from "../drawings/regional.tsx";
 import { Page } from "../frame.tsx";
+import { greeting } from "../regional/greetings.ts";
+import { LANGUAGES } from "../regional/languages.ts";
 import { next } from "../state/flow.ts";
-import { keyboards, languages, zones } from "../state/sample.ts";
+import {
+  catalog,
+  chooseKeyboard,
+  chooseLanguage,
+  chooseZone,
+  city,
+  keyboard,
+  keyboardId,
+  keyboardName,
+  language,
+  letters,
+  zone,
+  zones,
+} from "../state/regional.ts";
 
-const [language, setLanguage] = createSignal<string>("de");
-const [keyboard, setKeyboard] = createSignal<string>("de");
-const [zone, setZone] = createSignal<string>("Europe/Berlin");
-
-const pick = (
-  title: string,
-  current: () => string,
-  options: readonly (readonly [string, string])[],
-  choose: (value: string) => void,
-) =>
+const pickLanguage = () =>
   openDialog((close) => (
-    <PickerDialog title={title} current={current} options={options} choose={choose} onClose={close} />
+    <PickerDialog
+      title={t("setup-region-language")}
+      current={() => language().locale}
+      options={LANGUAGES.map(({ locale, name }) => [locale, name] as const)}
+      choose={(locale) => chooseLanguage(LANGUAGES.find((language) => language.locale === locale)!)}
+      onClose={close}
+    />
   ));
 
-const named = (all: readonly (readonly [string, string, ...unknown[]])[]) => all.map(([id, name]) => [id, name] as const);
+const pickKeyboard = () =>
+  openDialog((close) => (
+    <PickerDialog
+      title={t("setup-region-keyboard")}
+      current={() => keyboardId(keyboard())}
+      options={catalog().keyboards.map((entry) => [keyboardId(entry), entry.name] as const)}
+      choose={(id) => chooseKeyboard(catalog().keyboards.find((entry) => keyboardId(entry) === id)!)}
+      onClose={close}
+    />
+  ));
+
+const pickZone = () =>
+  openDialog((close) => (
+    <PickerDialog
+      title={t("setup-region-time-zone")}
+      current={zone}
+      options={zones().map(({ id, city }) => [id, city] as const)}
+      terms={(id) => zones().find((zone) => zone.id === id)!.country}
+      trailing={(id) => (
+        <view class="text-body text-muted">{zones().find((zone) => zone.id === id)!.country}</view>
+      )}
+      choose={(id) => chooseZone(id)}
+      onClose={close}
+    />
+  ));
 
 /** What the computer speaks, types and goes by. */
 export function Region() {
-  const speaks = createMemo(() => languages.find(([id]) => id === language())!);
-  const types = createMemo(() => keyboards.find(([id]) => id === keyboard())!);
-  const lives = createMemo(() => zones.find(([id]) => id === zone())!);
   return (
     <Page
       title={t("setup-region-title")}
@@ -34,25 +66,25 @@ export function Region() {
       <Tiles columns={3} narrowest={180}>
         <NavTile
           label={t("setup-region-language")}
-          value={() => speaks()[1]}
+          value={() => language().name}
           picture={
             <view class="items-center justify-center" style={{ height: 232 }}>
-              <Greeting word={() => speaks()[2]} />
+              <Greeting word={() => greeting(language())} />
             </view>
           }
-          onClick={() => pick(t("setup-region-language"), language, named(languages), setLanguage)}
+          onClick={pickLanguage}
         />
         <NavTile
           label={t("setup-region-keyboard")}
-          value={() => types()[1]}
-          picture={<Keycaps letters={() => types()[2]} />}
-          onClick={() => pick(t("setup-region-keyboard"), keyboard, named(keyboards), setKeyboard)}
+          value={keyboardName}
+          picture={<Keycaps letters={letters} />}
+          onClick={pickKeyboard}
         />
         <NavTile
           label={t("setup-region-time-zone")}
-          value={() => lives()[1]}
-          picture={<Clock offset={() => lives()[2]} />}
-          onClick={() => pick(t("setup-region-time-zone"), zone, named(zones), setZone)}
+          value={city}
+          picture={<Clock zone={zone} />}
+          onClick={pickZone}
         />
       </Tiles>
     </Page>

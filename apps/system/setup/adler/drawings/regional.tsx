@@ -1,4 +1,4 @@
-import { createMemo, tone, type Accessor } from "@lantharos/adler";
+import { after, createEffect, createMemo, createSignal, onCleanup, tone, type Accessor } from "@lantharos/adler";
 import { colors, enter } from "@lantharos/kontur";
 
 /** A word of greeting in the language. */
@@ -52,13 +52,20 @@ function face(hours: number, minutes: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}"><circle cx="${middle}" cy="${middle}" r="${middle}" fill="${ink}" fill-opacity="0.08"/>${ticks}${hand((hours % 12) * 30 + minutes / 2, 24, 4.5)}${hand(minutes * 6, 35, 3)}<circle cx="${middle}" cy="${middle}" r="4" fill="${ink}"/></svg>`;
 }
 
+const MINUTE = 60_000;
+
 /** What time it is there. */
-export function Clock({ offset }: { offset: Accessor<number> }) {
-  const now = new Date();
-  return (
-    <image
-      style={{ width: SIZE, height: SIZE }}
-      src={() => face(now.getUTCHours() + offset() + 24, now.getUTCMinutes())}
-    />
+export function Clock({ zone }: { zone: Accessor<string> }) {
+  const [now, tick] = createSignal(Date.now());
+  createEffect(() => onCleanup(after(MINUTE - (now() % MINUTE), () => tick(Date.now()))));
+  const reading = createMemo(
+    () => new Intl.DateTimeFormat("en", { timeZone: zone(), hour: "numeric", minute: "numeric", hourCycle: "h23" }),
   );
+  const part = (type: "hour" | "minute") =>
+    Number(
+      reading()
+        .formatToParts(now())
+        .find((part) => part.type === type)!.value,
+    );
+  return <image style={{ width: SIZE, height: SIZE }} src={() => face(part("hour"), part("minute"))} />;
 }

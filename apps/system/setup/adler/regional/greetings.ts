@@ -1,0 +1,45 @@
+import { match } from "@luft/i18n/locales";
+import { languageTag, type Language } from "./languages.ts";
+
+const GREETINGS: Record<string, string> = {
+  en: "Hello",
+  bs: "Zdravo",
+  ca: "Hola",
+  cs: "Ahoj",
+  da: "Hej",
+  de: "Hallo",
+  et: "Tere",
+  es: "Hola",
+  fr: "Bonjour",
+  ga: "Dia duit",
+  hr: "Bok",
+  is: "Halló",
+  it: "Ciao",
+  lv: "Sveiki",
+  lt: "Labas",
+  hu: "Szia",
+  mt: "Bonġu",
+  nl: "Hallo",
+  nb: "Hei",
+  nn: "Hei",
+  pl: "Cześć",
+  "pt-BR": "Olá",
+  pt: "Olá",
+  ro: "Bună",
+  sq: "Përshëndetje",
+  sk: "Ahoj",
+  sl: "Živjo",
+  "sr-Latn": "Zdravo",
+  fi: "Hei",
+  sv: "Hej",
+  tr: "Merhaba",
+  el: "Γεια",
+  bg: "Здравей",
+  mk: "Здраво",
+  ru: "Привет",
+  sr: "Здраво",
+  uk: "Привіт",
+};
+
+/** A word of greeting in the language. */
+export const greeting = (language: Language) => GREETINGS[match(languageTag(language))!]!;

@@ -1,22 +1,21 @@
-import { createSignal, type Child } from "@lantharos/adler";
+import type { Accessor, Child } from "@lantharos/adler";
 import { Button, colors, enter, frameRadius, Meter, panelInset, percent, t } from "@lantharos/kontur";
 import { back, canGoBack, step } from "./state/flow.ts";
-import { progress } from "./state/sample.ts";
-
-const [installing, setInstalling] = createSignal(false);
-export { setInstalling };
+import { installing, progress } from "./state/install.ts";
 
 interface FrameProps {
   actions?: Child;
+  /** Holds on to this step while its work runs. */
+  busy?: Accessor<boolean>;
   children?: Child;
 }
 
 interface PageProps extends FrameProps {
-  title: string;
+  title: Child;
   /** What the title and the picture can’t say. */
   detail?: Child;
   /** What’s good to know meanwhile, at the foot of the panel. */
-  note?: string;
+  note?: Child;
 }
 
 function Installing() {
@@ -31,7 +30,7 @@ function Installing() {
 }
 
 /** The panel every step sits on, and where to go from there under it. */
-export function Frame({ actions, children }: FrameProps) {
+export function Frame({ actions, busy, children }: FrameProps) {
   return (
     <view class="size-full flex-col">
       <view
@@ -47,7 +46,7 @@ export function Frame({ actions, children }: FrameProps) {
       </view>
       {actions && (
         <view class="shrink-0 items-center px-4" style={{ height: 64 }}>
-          <view class="grow w-0">{() => canGoBack() && <Button label={t("setup-back")} onClick={back} />}</view>
+          <view class="grow w-0">{() => canGoBack() && <Button label={t("setup-back")} disabled={busy} onClick={back} />}</view>
           {() => installing() && step() !== "finishing" && <Installing />}
           <view class="grow w-0 items-center justify-end gap-2" style={{ color: colors.text }}>
             {actions}
@@ -59,9 +58,9 @@ export function Frame({ actions, children }: FrameProps) {
 }
 
 /** One step: what it’s about at the top, and its picture or form under it. */
-export function Page({ title, detail, actions, note, children }: PageProps) {
+export function Page({ title, detail, actions, busy, note, children }: PageProps) {
   return (
-    <Frame actions={actions}>
+    <Frame actions={actions} busy={busy}>
       <view class="flex-col items-center gap-2 shrink-0">
         <view
           class="font-semibold text-center"

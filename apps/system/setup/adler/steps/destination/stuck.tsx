@@ -1,0 +1,35 @@
+import { Button, bytes, Dialog, Icon, openDialog, t, Tiles } from "@lantharos/kontur";
+import type { Drive, WindowsVolume } from "../../commands.ts";
+import { missing } from "../../state/destination.ts";
+
+type Why = NonNullable<WindowsVolume["blocked"]>;
+
+const ICONS: Record<Why, string> = { bitlocker: "lock-open", hibernated: "power", dirty: "rotate-cw", full: "trash" };
+
+/** What to do in Windows so that it can make room, one thing after the other. */
+export const explain = (why: Why, drive: Drive) =>
+  openDialog((close) => {
+    const steps = [
+      ["windows", t("setup-stuck-start-windows")],
+      [ICONS[why], t("setup-stuck-" + why + "-do", { size: bytes(missing(drive)) })],
+      ["refresh-cw", t("setup-stuck-start-luft")],
+    ] as const;
+    return (
+      <Dialog
+        title={t("setup-stuck-" + why)}
+        size="medium"
+        onClose={close}
+        actions={<Button primary label={t("setup-done")} onClick={close} />}
+      >
+        <Tiles columns={3} narrowest={130}>
+          {steps.map(([icon, label]) => (
+            <view class="grow flex-col justify-between gap-5 p-4 rounded-group bg-raised" style={{ minHeight: 138 }}>
+              <Icon name={icon} size={26} />
+              <view class="text-body font-medium">{label}</view>
+            </view>
+          ))}
+        </Tiles>
+        {why === "bitlocker" && <view class="text-body text-muted">{t("setup-stuck-bitlocker-or")}</view>}
+      </Dialog>
+    );
+  });

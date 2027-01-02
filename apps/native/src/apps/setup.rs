@@ -1,12 +1,15 @@
-use luft_i18n::{Localizer, t};
+use luft_i18n::{Localizer, localizer, t};
 
 use crate::{App, run};
 
 #[path = "../../../system/setup/adler/backend.rs"]
 mod backend;
 
+static ORGANIZATION: Localizer =
+    localizer!("../../packages/web/organization/locales", ["organization"]);
+
 pub fn main() -> Result<(), adler::Error> {
-    static CATALOGS: &[&Localizer] = &[&backend::SETUP];
+    static CATALOGS: &[&Localizer] = &[&backend::SETUP, &ORGANIZATION];
     run(
         App {
             slug: "setup",

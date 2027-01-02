@@ -1,14 +1,29 @@
-import { createMemo, type Child } from "@lantharos/adler";
-import { Button, colors, percent, t, Tiles } from "@lantharos/kontur";
-import { BlueScreen } from "../drawings/blueScreen.tsx";
+import { createMemo, requestClose, untrack } from "@lantharos/adler";
+import { Button, colors, percent, showMessage, t } from "@lantharos/kontur";
+import { computer, installer, onBattery } from "../commands.ts";
+import { Laptop, Present } from "../drawings/laptop.tsx";
 import { Mark } from "../drawings/mark.tsx";
 import { Page } from "../frame.tsx";
-import { code, progress } from "../state/sample.ts";
+import { failed, finished, forSomeoneElse, progress, tryAgain } from "../state/install.ts";
+import { BlueScreens, RestartButton } from "./blueScreens.tsx";
+
+const { portable, fromWindows } = untrack(computer);
 
 function Copying() {
+  const meanwhile = () => {
+    if (portable && onBattery()) return t("setup-finishing-plug-in");
+    return installer()?.early && t("setup-early-report-short");
+  };
   return (
-    <Page title={t("setup-finishing-installing-title")} note={t("setup-early-report-short")}>
-      <view class="flex-col items-center gap-7">
+    <Page title={t("setup-finishing-installing-title")} note={meanwhile}>
+      <view
+        class="flex-col items-center gap-7"
+        accessibility={() => ({
+          role: "progress",
+          label: t("setup-stage-" + (installer()?.stage ?? "idle")),
+          value: percent(progress()),
+        })}
+      >
         <Mark height={196} fraction={progress} />
         <view class="font-semibold tabular-nums" style={{ fontSize: 24, lineHeight: 1.25 }}>
           {() => percent(progress())}
@@ -18,66 +33,74 @@ function Copying() {
   );
 }
 
-function Captioned({ at, label, children }: { at: number; label: string; children: Child }) {
-  return (
-    <view class="flex-col gap-1.5 pb-2">
-      {children}
-      <view class="items-start gap-1.5 px-1 text-body">
-        <view class="font-semibold tabular-nums">{`${at}`}</view>
-        <view class="grow w-0 min-w-0 text-muted">{label}</view>
-      </view>
-    </view>
-  );
-}
-
 function Installed() {
+  const { secureBootCode } = untrack(installer)!;
+  const note = fromWindows ? undefined : t("setup-finishing-take-out");
+  if (secureBootCode)
+    return (
+      <BlueScreens
+        title={t(forSomeoneElse() ? "setup-secure-boot-finish-title" : "setup-finishing-installed-title")}
+        code={secureBootCode}
+        note={note}
+        actions={<RestartButton />}
+      />
+    );
   return (
     <Page
       title={t("setup-finishing-installed-title")}
-      detail={t("setup-enroll-photo")}
-      actions={<Button primary label={t("setup-restart-now")} onClick={() => {}} />}
+      detail={forSomeoneElse() && t("setup-handover-restart")}
+      note={note}
+      actions={<RestartButton />}
     >
-      <Tiles columns={3} narrowest={180}>
-        <Captioned at={1} label={t("setup-enroll-any-key")}>
-          <BlueScreen heading="Shim UEFI key management" prompt="Press any key" />
-        </Captioned>
-        <Captioned at={2} label={t("setup-enroll-pick", { option: "Enroll MOK" })}>
-          <BlueScreen
-            heading="Perform MOK management"
-            items={["Continue boot", "Enroll MOK", "Enroll key from disk"]}
-            choose="Enroll MOK"
-          />
-        </Captioned>
-        <Captioned at={3} label={t("setup-enroll-pick", { option: "Continue" })}>
-          <BlueScreen heading="[Enroll MOK]" items={["View key 0", "Continue"]} choose="Continue" />
-        </Captioned>
-        <Captioned at={4} label={t("setup-enroll-pick", { option: "Yes" })}>
-          <BlueScreen heading="Enroll the key(s)?" items={["No", "Yes"]} choose="Yes" />
-        </Captioned>
-        <Captioned at={5} label={t("setup-enroll-code")}>
-          <BlueScreen heading="Enroll the key(s)?" prompt="Password:" />
-        </Captioned>
-        <view
-          class="flex-col items-center justify-center rounded-row"
-          style={{ height: 112, background: colors.accent, color: colors.accentText }}
-        >
-          <view
-            class="font-semibold tabular-nums"
-            style={{ family: "mono", fontSize: 32, lineHeight: 1.25, }}
-            accessibility={{ role: "label", label: code }}
-          >
-            {code.slice(0, 4)}
-            <view style={{ width: 14 }} />
-            {code.slice(4)}
-          </view>
+      <view class="items-center justify-center">
+        <view style={{ scale: 1.35 }}>
+          {forSomeoneElse() ? (
+            <Present />
+          ) : (
+            <Laptop>
+              <Mark height={44} ink="#ffffff" />
+            </Laptop>
+          )}
         </view>
-      </Tiles>
+      </view>
+    </Page>
+  );
+}
+
+function Failed() {
+  const { erased, error } = untrack(installer)!;
+  return (
+    <Page
+      title={t("setup-finishing-failed-title")}
+      detail={t(erased ? "setup-failed-erased" : "setup-failed-safe")}
+      actions={
+        <>
+          {error && (
+            <Button
+              label={t("setup-finishing-details")}
+              onClick={() => showMessage(t("setup-finishing-details-title"), error)}
+            />
+          )}
+          <Button
+            label={t(fromWindows ? "setup-finishing-keep-trying" : "setup-finishing-use-stick")}
+            onClick={requestClose}
+          />
+          <Button primary label={t("setup-finishing-try-again")} onClick={tryAgain} />
+        </>
+      }
+    >
+      <view class="items-center justify-center">
+        <Mark height={196} ink={colors.danger} fraction={progress} />
+      </view>
     </Page>
   );
 }
 
 /** Installing, and what’s left to do once it’s done. */
 export function Finishing() {
-  const done = createMemo(() => progress() === 1);
-  return () => (done() ? <Installed /> : <Copying />);
+  const standing = createMemo(() => (failed() ? Failed : finished() ? Installed : Copying));
+  return () => {
+    const View = standing();
+    return <View />;
+  };
 }

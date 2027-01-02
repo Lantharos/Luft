@@ -55,8 +55,6 @@ export const changeSettings = (settings: Settings) => command<void>("change_sett
 /** Opens a link in the app that is there for it, or says why it doesn't. */
 export const followLink = (address: string) => command<Refusal | null>("follow_link", { address });
 
-export const sendNotice = (notice: Notice) => command<void>("send_notice", { notice });
-
 /** What every terminal says about itself. */
 export const statuses = topicFromSetup<{ [key in number]: Entry }>("statuses");
 
@@ -90,55 +88,8 @@ export const onCommandFinished = event<CommandFinished>("command-finished");
 /** A program had something to say while nobody watched. */
 export const onNotified = event<Notified>("notified");
 
-/** Someone wants to see the terminal that a notification was about. */
-export const onNoticeClicked = event<number>("notice-clicked");
-
 declare module "@lantharos/adler" {
   interface AppMessages {
-    "kontur-color-hue": {};
-    "kontur-color-lightness": {};
-    "kontur-details": {};
-    "kontur-dialog-cancel": {};
-    "kontur-dialog-close": {};
-    "kontur-dialog-done": {};
-    "kontur-edit-copy": {};
-    "kontur-edit-copy-link": {};
-    "kontur-edit-cut": {};
-    "kontur-edit-paste": {};
-    "kontur-edit-redo": {};
-    "kontur-edit-select-all": {};
-    "kontur-edit-undo": {};
-    "kontur-key-ctrl": {};
-    "kontur-password-hide": {};
-    "kontur-password-show": {};
-    "kontur-password-strength-fair": {};
-    "kontur-password-strength-minimum": { "count": MessageValue };
-    "kontur-password-strength-strong": {};
-    "kontur-password-strength-weak": {};
-    "kontur-picker-empty": {};
-    "kontur-picker-search": {};
-    "kontur-recovery-key-copied": {};
-    "kontur-recovery-key-copy": {};
-    "kontur-recovery-key-print": {};
-    "kontur-recovery-key-printing": {};
-    "kontur-recovery-key-save": {};
-    "kontur-recovery-key-saved": {};
-    "kontur-retry": {};
-    "kontur-search-clear": {};
-    "kontur-select-placeholder": {};
-    "kontur-stepper-less": {};
-    "kontur-stepper-more": {};
-    "kontur-strip-next": {};
-    "kontur-strip-previous": {};
-    "kontur-time-just-now": {};
-    "kontur-toast-dismiss": {};
-    "kontur-window-back": {};
-    "kontur-window-close": {};
-    "kontur-window-forward": {};
-    "kontur-window-maximize": {};
-    "kontur-window-minimize": {};
-    "kontur-window-restore": {};
-    "kontur-window-sidebar": {};
     "terminal-clipboard-reads": {};
     "terminal-close-cancel": {};
     "terminal-close-confirm": {};
@@ -167,7 +118,6 @@ declare module "@lantharos/adler" {
     "terminal-menu-select-all": {};
     "terminal-menu-split-down": {};
     "terminal-menu-split-right": {};
-    "terminal-notice-show": {};
     "terminal-paste-administrator": {};
     "terminal-paste-cancel": {};
     "terminal-paste-confirm": {};
@@ -360,17 +310,6 @@ export type Held = {
   ctrl: boolean,
   alt: boolean,
   logo: boolean,
-};
-
-/** What a notification says, in the words of the window. */
-export type Notice = {
-  /** The terminal it is about. */
-  id: number,
-  app: string,
-  title: string,
-  body: string,
-  /** What to call the button that shows the terminal. */
-  show: string,
 };
 
 export type Notified = {

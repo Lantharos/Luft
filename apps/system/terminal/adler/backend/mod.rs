@@ -2,7 +2,6 @@ mod engine;
 mod input;
 mod links;
 mod look;
-mod notice;
 mod opening;
 mod session;
 mod settings;
@@ -47,7 +46,6 @@ pub fn backend(app: Builder) -> Builder {
         input::give_clipboard,
         settings::change_settings,
         links::follow_link,
-        notice::send_notice,
     ])
     .topics(topics![
         status::STATUSES,
@@ -63,7 +61,6 @@ pub fn backend(app: Builder) -> Builder {
         status::CLIPBOARD_ASKED,
         status::COMMAND_FINISHED,
         status::NOTIFIED,
-        notice::NOTICE_CLICKED,
     ])
     .executor(|app| MainContext::new().block_on(app))
     .setup(|app| {

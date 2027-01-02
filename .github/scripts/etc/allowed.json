@@ -39,7 +39,7 @@
 	"apps/system/setup/installer/src/unclaimed.rs": {
 		"/etc": "Reads whose fingerprints to take off the reader before the computer is erased"
 	},
-	"apps/system/terminal/adler/shell/mod.rs": {
+	"apps/system/terminal/adler/backend/shell/mod.rs": {
 		"/etc/shells": "Reads the shells people can pick"
 	},
 	"desktop/data/session/luft-greeter.in": {

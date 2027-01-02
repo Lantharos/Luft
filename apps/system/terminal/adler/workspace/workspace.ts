@@ -9,7 +9,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { closeTerminal, firstOpening, onNoticeClicked, onOpened, type Opening } from "../commands.ts";
+import { closeTerminal, firstOpening, onOpened, type Opening } from "../commands.ts";
 import { ended, status } from "../sessions.ts";
 import { beside, moved, panesOf, place, split, without, type Box, type Layout } from "./layout.ts";
 
@@ -166,7 +166,6 @@ export function begin() {
     setCurrent(all[before.active] ?? all[0]);
   } else openTab(firstOpening());
   onOpened(openTab);
-  onNoticeClicked(show);
   createEffect(() => {
     const over = ended();
     if (over.length) untrack(() => close(over));

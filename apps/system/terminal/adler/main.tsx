@@ -3,6 +3,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  notification,
   onCloseRequest,
   onKey,
   pasteText,
@@ -22,14 +23,13 @@ import {
   WindowFrame,
 } from "@lantharos/kontur";
 import {
-	giveClipboard,
-	onClipboardAsked,
-	onCommandFinished,
-	onCopied,
-	onNotified,
-	sendNotice,
-	settings,
-	shades,
+  giveClipboard,
+  onClipboardAsked,
+  onCommandFinished,
+  onCopied,
+  onNotified,
+  settings,
+  shades,
 } from "./commands.ts";
 import { followModifiers } from "./pane/input.ts";
 import { Panes } from "./pane/panes.tsx";
@@ -37,7 +37,7 @@ import { openPreferences } from "./preferences/index.tsx";
 import { TabList, Tabs } from "./tabs.tsx";
 import { closeWindow } from "./workspace/actions.tsx";
 import { shortcut } from "./workspace/shortcuts.ts";
-import { begin, current, find } from "./workspace/workspace.ts";
+import { begin, current, find, show } from "./workspace/workspace.ts";
 
 /** The narrowest window with room for tabs on the side. */
 const ROOMY = 640;
@@ -51,16 +51,15 @@ function followShades() {
 }
 
 function followTerminals() {
-  const show = () => t("terminal-notice-show");
   onCopied(copyText);
   onClipboardAsked((id) => pasteText((text) => void giveClipboard(id, text)));
-  onNotified(({ id, title, body }) => {
-    void sendNotice({ id, app: t("terminal-desktop-app-name"), title, body, show: show() });
-  });
+  onNotified(({ id, title, body }) => notification({ title, body, onClick: () => show(id) }));
   onCommandFinished(({ id, text, took, failed }) => {
-    const app = t("terminal-desktop-app-name");
-    const body = t(failed ? "terminal-failed" : "terminal-finished", { duration: duration(took) });
-    void sendNotice({ id, app, title: text.split("\n", 1)[0] || app, body, show: show() });
+    notification({
+      title: text.split("\n", 1)[0] || t("terminal-desktop-app-name"),
+      body: t(failed ? "terminal-failed" : "terminal-finished", { duration: duration(took) }),
+      onClick: () => show(id),
+    });
   });
 }
 

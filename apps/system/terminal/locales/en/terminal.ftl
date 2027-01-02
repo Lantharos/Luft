@@ -62,7 +62,6 @@ terminal-paste-confirm = Paste
 terminal-finished = Finished in { $duration }
 terminal-failed = Failed after { $duration }
 # The button that shows the tab the command ran in
-terminal-notice-show = Show
 
 ## Preferences
 

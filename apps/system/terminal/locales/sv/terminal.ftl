@@ -39,7 +39,6 @@ terminal-paste-cancel = Avbryt
 terminal-paste-confirm = Klistra in
 terminal-finished = Slutfört efter { $duration }
 terminal-failed = Misslyckades efter { $duration }
-terminal-notice-show = Visa
 terminal-style = Stil
 terminal-style-desktop = Skrivbord
 terminal-style-light = Ljust

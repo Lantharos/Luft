@@ -1,7 +1,7 @@
 import { requestClose } from "@lantharos/adler";
 import { AppIcon, Button, colors, t } from "@luft/kontur";
 import { WALLPAPER } from "../drawings/laptop.tsx";
-import { Mark } from "../drawings/mark.tsx";
+import { StartMark } from "../drawings/start.tsx";
 import { Page } from "../frame.tsx";
 
 const APPS = ["rover", "schelf", "settings", "terminal"];
@@ -23,8 +23,8 @@ export function Ready() {
             class="w-full items-center justify-center gap-2.5"
             style={{ height: 52, background: { light: "#fbf9f4d8", dark: "#131313b8" } }}
           >
-            <view class="size-9 items-center justify-center rounded-row" style={{ background: colors.accent }}>
-              <Mark height={22} ink={colors.accentText} />
+            <view class="size-9 items-center justify-center rounded-row">
+              <StartMark size={22} />
               <view class="absolute justify-center" style={{ inset: [-54, -120, null, -120] }}>
                 <view
                   class="items-center rounded-full px-4 h-9 text-body font-semibold"

@@ -4,7 +4,6 @@ use std::path::PathBuf;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-use super::BATCH;
 use crate::cache;
 use crate::folder::Item;
 
@@ -43,6 +42,7 @@ impl<T: Clone + Serialize + DeserializeOwned> Index<T> {
     pub(super) fn go_through(
         mut self,
         items: Vec<Item>,
+        batch: usize,
         read: impl Fn(&[Item]) -> Vec<T>,
         give: impl Fn(Vec<(Item, T)>),
     ) {
@@ -62,7 +62,7 @@ impl<T: Clone + Serialize + DeserializeOwned> Index<T> {
         let changed = !unread.is_empty() || kept.len() != before;
         give(ready);
         while !unread.is_empty() {
-            let rest = unread.split_off(unread.len().min(BATCH));
+            let rest = unread.split_off(unread.len().min(batch));
             let batch = std::mem::replace(&mut unread, rest);
             let values = read(&batch);
             for (item, value) in batch.iter().zip(&values) {

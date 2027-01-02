@@ -49,6 +49,79 @@ export const makeThumbnails = (paths: string[]) => command<void>("make_thumbnail
 /** Makes larger thumbnails, instead of the ones asked for before. */
 export const makePhotos = (paths: string[]) => command<void>("make_photos", { paths });
 
+/** Opens a video or a song instead of the one before. A video shows in the image `frame:film`. */
+export const openPlayer = (which: Plays, path: string, start: Start, heard: (value: Heard) => void) => command<void>("open_player", { which, path, start, heard });
+
+export const closePlayer = (which: Plays) => command<void>("close_player", { which });
+
+export const play = (which: Plays, playing: boolean) => command<void>("play", { which, playing });
+
+export const seek = (which: Plays, to: number) => command<void>("seek", { which, to });
+
+export const playAtRate = (which: Plays, rate: number) => command<void>("play_at_rate", { which, rate });
+
+/** Shows subtitles that the open video came with, or none. */
+export const pickSubtitles = (track?: string | null) => command<void>("pick_subtitles", { track });
+
+/** Shows the subtitles of a file over the open video. */
+export const readSubtitles = (path: string) => command<void>("read_subtitles", { path });
+
+/** Whether the song tells how loud each pitch is as it plays. */
+export const listen = (on: boolean) => command<void>("listen", { on });
+
+/** What plays after the song without a gap, or nothing. */
+export const queueSong = (path?: string | null) => command<void>("queue_song", { path });
+
+/** The loudest moments of a song from start to end, `count` of them from 0 to 1. */
+export const waveform = (path: string, count: number) => command<number[] | null>("waveform", { path, count });
+
+/** Tells the desktop what plays. */
+export const reportPlayback = (playback: Playback) => command<void>("report_playback", { playback });
+
+/** Takes the media controls away. */
+export const endPlayback = () => command<void>("end_playback");
+
+/**
+ * Draws moments of a film from its start to its end in the images `frame:<name>/<number>`, and says
+ * how many there are so far. What a name showed before is kept when it's the same.
+ */
+export const drawStrip = (name: string, path: string, length: number, count: number, height: number, drawn: (value: number) => void) => command<void>("draw_strip", { name, path, length, count, height, drawn });
+
+/** Draws a moment of a film in the image `frame:ahead`, unless another one is asked for meanwhile. */
+export const lookAhead = (path: string, at: number, height: number) => command<boolean>("look_ahead", { path, at, height });
+
+/** Forgets the film of [`look_ahead`]. */
+export const stopLookingAhead = () => command<void>("stop_looking_ahead");
+
+/** How long films are, in seconds, told as soon as it is known. */
+export const filmLengths = (films: Item[], found: (value: ([string, number])[]) => void) => command<void>("film_lengths", { films, found });
+
+/** Subtitles in files beside a video. */
+export const subtitleFiles = (path: string) => command<SubtitleFile[]>("subtitle_files", { path });
+
+export const rememberPosition = (path: string, size: number, at: number, length: number) => command<void>("remember_position", { path, size, at, length });
+
+export const changeVolume = (volume: Volume) => command<void>("change_volume", { volume });
+
+/** What songs say about themselves, in the same order. */
+export const readTags = (paths: string[]) => command<Tags[]>("read_tags", { paths });
+
+/** Opens a PDF under a number until [`close_document`], and says how wide and tall its pages are. */
+export const openDocument = (id: number, path: string) => command<([number, number])[]>("open_document", { id, path });
+
+export const closeDocument = (id: number) => command<void>("close_document", { id });
+
+/** Draws a part of a page in the image `frame:<name>`, and says whether it did. */
+export const drawPage = (id: number, page: number, name: string, scale: number, cut: Cut) => command<boolean>("draw_page", { id, page, name, scale, cut });
+
+/** Lets go of what [`draw_page`] drew. */
+export const forgetPages = (names: string[]) => command<void>("forget_pages", { names });
+
+export const readPage = (id: number, page: number) => command<Contents>("read_page", { id, page });
+
+/** Where words are, page by page from the start. */
+export const findInDocument = (id: number, words: string, pages: number, found: (value: [number, Match[]]) => void) => command<void>("find_in_document", { id, words, pages, found });
+
 /** Reads what a font file says about its faces. */
 export const readFont = (path: string) => command<FontFile>("read_font", { path });
 
@@ -74,9 +147,18 @@ export const useFont = (path: string, role: Role) => command<FontStatus>("use_fo
 
 export const changeLooks = (looks: Looks) => command<void>("change_looks", { looks });
 
+export const changeVisualizer = (visualizer: Visualizer) => command<void>("change_visualizer", { visualizer });
+
 export const keepAwake = (on: boolean) => command<void>("keep_awake", { on });
 
+/** Where videos were left, the last one first. */
+export const positions = topicFromSetup<Position[]>("positions");
+
+export const volume = topicFromSetup<Volume>("volume");
+
 export const looks = topicFromSetup<Looks>("looks");
+
+export const visualizer = topicFromSetup<Visualizer>("visualizer");
 
 /** The open folder, once something in it changed. */
 export const onFolder = event<Listing>("folder");
@@ -89,6 +171,9 @@ export const onThumbnails = event<ThumbnailBatch>("thumbnails");
 
 /** Thumbnails for what is shown larger than in a grid. */
 export const onPhotos = event<ThumbnailBatch>("photos");
+
+/** What the media controls of the desktop ask for. */
+export const onMedia = event<MediaAction>("media");
 
 declare module "@lantharos/adler" {
   interface AppMessages {
@@ -356,10 +441,24 @@ export type App = {
   icon: string | null,
 };
 
+/** What a page says and where it leads, measured from its top left corner. */
+export type Contents = {
+  lines: Line[],
+  links: Link[],
+};
+
 export type Coordinates = {
   latitude: number,
   longitude: number,
   altitude: number | null,
+};
+
+/** A part of a page, in pixels at the scale it is drawn at. */
+export type Cut = {
+  x: number,
+  y: number,
+  width: number,
+  height: number,
 };
 
 export type Folder = {
@@ -414,6 +513,9 @@ export type FontStatus = "missing" | "system" | "user";
 
 export type Found = ({ shots: Shot[] }) & { files?: never; songs?: never } | ({ songs: Tags[] }) & { files?: never; shots?: never } | ({ files: Item[] }) & { shots?: never; songs?: never };
 
+/** What's heard from a player. Times are in seconds. */
+export type Heard = { what: "opened"; duration: number | null; size: [number, number] | null; subtitles: Track[]; seekable: boolean } | { what: "state"; position: number; duration: number | null; playing: boolean } | { what: "subtitle"; text: string | null } | { what: "bands"; bands: number[]; energy: [number, number, number] } | { what: "next" } | { what: "ended" } | { what: "failed"; codecs: string[] };
+
 export type ImageDetails = {
   width: number | null,
   height: number | null,
@@ -438,6 +540,20 @@ export type Item = {
 
 export type Kind = "image" | "video" | "audio" | "document" | "font";
 
+/** Letters that follow each other, and where each of them is. */
+export type Line = {
+  text: string,
+  /** The left, top, right and bottom of every letter. */
+  boxes: ([number, number, number, number])[],
+};
+
+/** Somewhere on a page that leads elsewhere. */
+export type Link = {
+  /** Its left, top, right and bottom. */
+  area: [number, number, number, number],
+  to: Target,
+};
+
 export type Listing = {
   folder: string,
   items: Item[],
@@ -451,6 +567,11 @@ export type Looks = {
   /** How tall the rows of the library are. */
   wall: number,
 };
+
+/** Where something that was searched for is, which is more than one place when it runs over lines. */
+export type Match = ([number, number, number, number])[];
+
+export type MediaAction = { action: "play" } | { action: "pause" } | { action: "toggle" } | { action: "stop" } | { action: "next" } | { action: "previous" } | { action: "seek"; value: number } | { action: "position"; value: number } | { action: "raise" } | { action: "shuffle"; value: boolean } | { action: "repeat"; value: Repeat } | { action: "volume"; value: number } | { action: "rate"; value: number };
 
 /** A part of a photo, which an image with the source `frame:<name>` shows. */
 export type Part = {
@@ -469,11 +590,45 @@ export type Photo = {
   drawing: boolean,
 };
 
+export type Playback = {
+  track: number,
+  status: PlaybackStatus,
+  title?: string | null,
+  artist?: string | null,
+  album?: string | null,
+  art?: string | null,
+  path?: string | null,
+  length?: number | null,
+  position: number,
+  rate: number,
+  volume: number,
+  shuffle: boolean,
+  repeat: Repeat,
+  canNext: boolean,
+  canPrevious: boolean,
+};
+
+export type PlaybackStatus = "Playing" | "Paused" | "Stopped";
+
+export type Plays = "film" | "song";
+
+/** Where someone left a video. Times are in seconds. */
+export type Position = {
+  path: string,
+  size: number,
+  at: number,
+  length: number,
+  /** When it was watched last, since 1970. */
+  seen: number,
+};
+
 export type Ready = {
   path: string,
   thumbnail: string | null,
   modified: number,
 };
+
+export type Repeat = "None" | "Track" | "Playlist";
 
 export type Role = "interface" | "monospace";
 
@@ -485,6 +640,25 @@ export type Shot = {
   /** When it was taken, in milliseconds since 1970. */
   at: number,
 } & Item;
+
+/** How something starts to play. Times are in seconds. */
+export type Start = {
+  at: number,
+  playing: boolean,
+  volume: number,
+  muted: boolean,
+  rate: number,
+};
+
+export type Style = "spectrum" | "ring" | "fields";
+
+/** Subtitles in a file of their own, beside the video. */
+export type SubtitleFile = {
+  path: string,
+  /** Its code, such as `de`. */
+  language: string | null,
+  title: string,
+};
 
 export type Tags = {
   path: string,
@@ -501,8 +675,33 @@ export type Tags = {
   art: string | null,
 };
 
+export type Target = ({ address: string }) & { page?: never } |
+/** Another page, counted from 0. */
+({ page: number }) & { address?: never };
+
 export type ThumbnailBatch = {
   items: Ready[],
+};
+
+/** Subtitles inside a video. */
+export type Track = {
+  id: string,
+  /** Its code, such as `de`. */
+  language: string | null,
+  title: string | null,
+};
+
+/** What moves with the music. */
+export type Visualizer = {
+  on: boolean,
+  style: Style,
+};
+
+/** How loud Magpie is. */
+export type Volume = {
+  /** From 0 to 1. */
+  level: number,
+  muted: boolean,
 };
 
 export type WallpaperStyle = "light" | "dark";

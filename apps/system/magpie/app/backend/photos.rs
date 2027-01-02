@@ -5,7 +5,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use adler::{App, Image, State, Type, command};
-use magpie_lib::photo::{self, Animation, Drawing, ImageDetails, Opened, Pixels, Playing, WallpaperStyle};
+use magpie_lib::photo::{
+    self, Animation, Drawing, ImageDetails, Opened, Pixels, Playing, WallpaperStyle,
+};
 use serde::Serialize;
 
 /// The most pixels along a side that every graphics card shows at once.
@@ -164,11 +166,20 @@ pub async fn open_photo(
 
 /// Draws a photo that is sharp at any size again, with this many pixels along its longer side.
 #[command]
-pub async fn draw_photo(app: App, photos: State<Photos>, id: u32, longest: f32) -> Result<(), String> {
-    let found = photos.0.borrow().get(&id).and_then(|open| match &open.shows {
-        Shows::Drawing(drawing) => Some((drawing.clone(), open.left.clone())),
-        _ => None,
-    });
+pub async fn draw_photo(
+    app: App,
+    photos: State<Photos>,
+    id: u32,
+    longest: f32,
+) -> Result<(), String> {
+    let found = photos
+        .0
+        .borrow()
+        .get(&id)
+        .and_then(|open| match &open.shows {
+            Shows::Drawing(drawing) => Some((drawing.clone(), open.left.clone())),
+            _ => None,
+        });
     let Some((drawing, left)) = found else {
         return Ok(());
     };
@@ -187,9 +198,8 @@ pub fn move_photo(app: App, photos: State<Photos>, id: u32, on: bool) {
         ..
     }) = photos.0.borrow_mut().get_mut(&id)
     {
-        *playing = on.then(|| {
-            animation.play(move |pixels| app.frame(name(id, 0), Some(image(pixels))))
-        });
+        *playing =
+            on.then(|| animation.play(move |pixels| app.frame(name(id, 0), Some(image(pixels)))));
     }
 }
 

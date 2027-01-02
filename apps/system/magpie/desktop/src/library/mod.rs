@@ -75,10 +75,15 @@ impl Section {
         };
         let mut folders = BTreeSet::from([folder.clone()]);
         let mut items = Vec::new();
-        for entry in WalkDir::new(&folder).into_iter().filter_entry(wanted).flatten() {
+        for entry in WalkDir::new(&folder)
+            .into_iter()
+            .filter_entry(wanted)
+            .flatten()
+        {
             if entry.file_type().is_dir() {
                 folders.insert(entry.into_path());
-            } else if let Some(item) = folder::item(entry.path()).filter(|item| self.holds(item.kind))
+            } else if let Some(item) =
+                folder::item(entry.path()).filter(|item| self.holds(item.kind))
             {
                 items.push(item);
             }
@@ -116,8 +121,10 @@ fn shots(items: Vec<Item>, found: &impl Fn(Found)) {
             .map(|item| photo::facts(Path::new(&item.path)))
             .collect()
     };
-    Index::open("pictures").go_through(pictures, read, |items| {
-        let shots = items.into_iter().map(|(item, facts)| shot(item, Some(facts)));
+    Index::open("pictures").go_through(pictures, BATCH, read, |items| {
+        let shots = items
+            .into_iter()
+            .map(|(item, facts)| shot(item, Some(facts)));
         found(Found::Shots(shots.collect()));
     });
 }
@@ -129,7 +136,32 @@ fn songs(items: Vec<Item>, found: &impl Fn(Found)) {
     };
     let mut index = Index::open("songs");
     index.keep(|tags: &Tags| tags.art.as_ref().is_none_or(|art| Path::new(art).exists()));
-    index.go_through(items, read, |items| {
-        found(Found::Songs(items.into_iter().map(|(_, tags)| tags).collect()));
+    index.go_through(items, BATCH, read, |items| {
+        found(Found::Songs(
+            items.into_iter().map(|(_, tags)| tags).collect(),
+        ));
+    });
+}
+
+/// Hands out how long films are, in seconds, this many at a time as they are looked at.
+pub fn lengths(
+    films: Vec<Item>,
+    batch: usize,
+    length: impl Fn(&Path) -> Option<f64> + Sync,
+    found: impl Fn(Vec<(String, f64)>),
+) {
+    let read = |items: &[Item]| {
+        items
+            .par_iter()
+            .map(|item| length(Path::new(&item.path)))
+            .collect()
+    };
+    Index::open("films").go_through(films, batch, read, |items| {
+        let known = items.into_iter();
+        found(
+            known
+                .filter_map(|(item, length)| Some((item.path, length?)))
+                .collect(),
+        );
     });
 }

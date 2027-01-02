@@ -53,7 +53,10 @@ pub async fn show_face(
             font.axis(tag, value)
         });
     app.font(name.clone(), Some(font));
-    faces.0.borrow_mut().insert(name, Face { path, index, data });
+    faces
+        .0
+        .borrow_mut()
+        .insert(name, Face { path, index, data });
     Ok(())
 }
 

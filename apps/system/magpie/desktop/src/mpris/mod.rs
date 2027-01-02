@@ -12,8 +12,8 @@ use zbus::object_server::SignalEmitter;
 
 pub use interfaces::MediaAction;
 use interfaces::{Act, Player, Root, Shared};
-pub use playback::{Playback, PlaybackStatus, Repeat};
 use playback::Reported;
+pub use playback::{Playback, PlaybackStatus, Repeat};
 
 const BUS_NAME: &str = "org.mpris.MediaPlayer2.magpie";
 const PATH: &str = "/org/mpris/MediaPlayer2";

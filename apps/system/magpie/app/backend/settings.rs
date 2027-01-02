@@ -26,3 +26,28 @@ pub static LOOKS: Saved<Looks> = Saved::new("looks");
 pub fn change_looks(app: App, looks: Looks) {
     app.change(&LOOKS, |kept| *kept = looks);
 }
+
+#[adler::data]
+#[derive(Clone, Copy, Default)]
+pub enum Style {
+    #[default]
+    Spectrum,
+    Ring,
+    Fields,
+}
+
+/// What moves with the music.
+#[adler::data]
+#[derive(Clone, Copy, Default)]
+#[serde(default)]
+pub struct Visualizer {
+    pub on: bool,
+    pub style: Style,
+}
+
+pub static VISUALIZER: Saved<Visualizer> = Saved::new("visualizer");
+
+#[command]
+pub fn change_visualizer(app: App, visualizer: Visualizer) {
+    app.change(&VISUALIZER, |kept| *kept = visualizer);
+}

@@ -67,7 +67,10 @@ fn common(path: &Path, format: ImageFormat) -> Result<Opened, String> {
             let mut frames = GifDecoder::new(file()?).map_err(failed)?.into_frames();
             let first = frames.next().ok_or("empty")?.map_err(failed)?;
             return Ok(if frames.next().is_some() {
-                Opened::Moving(from_rgba(first.into_buffer()), Animation::common(path, format))
+                Opened::Moving(
+                    from_rgba(first.into_buffer()),
+                    Animation::common(path, format),
+                )
             } else {
                 Opened::Picture(from_rgba(first.into_buffer()))
             });
@@ -173,7 +176,9 @@ pub fn as_png(path: &Path) -> Result<PathBuf, String> {
     }
     let mut pixels = match open(path)? {
         Opened::Picture(pixels) | Opened::Moving(pixels, _) => pixels,
-        Opened::Drawing(drawing) => drawing.render(drawing.width.max(drawing.height).max(2048.0))?,
+        Opened::Drawing(drawing) => {
+            drawing.render(drawing.width.max(drawing.height).max(2048.0))?
+        }
     };
     divide(&mut pixels);
     let mut png = Vec::new();

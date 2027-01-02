@@ -1,8 +1,16 @@
+pub mod folder;
+pub mod library;
+pub mod thumbnails;
+
 use std::path::{Path, PathBuf};
 
 use adler::{App, command};
 use luft_app::{file_manager, share};
-use magpie_lib::{apps, folder::kinds};
+use magpie_lib::{
+    apps,
+    folder::kinds,
+    music::{self, Tags},
+};
 
 /// What the names of everything Magpie opens end in.
 #[command]
@@ -30,4 +38,10 @@ pub async fn show_in_folder(app: App, path: PathBuf) -> Result<(), String> {
 #[command]
 pub async fn send_file(path: PathBuf) -> Result<(), String> {
     share::send(&[Path::new(&path)]).await
+}
+
+/// What songs say about themselves, in the same order.
+#[command]
+pub async fn read_tags(paths: Vec<String>) -> Vec<Tags> {
+    adler::blocking(move || music::read_all(&paths)).await
 }

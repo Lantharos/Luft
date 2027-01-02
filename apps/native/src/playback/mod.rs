@@ -1,6 +1,7 @@
 //! Plays videos and songs for the apps, into a frame of their interface.
 
 mod codecs;
+mod facts;
 mod frames;
 mod peaks;
 mod player;
@@ -11,6 +12,7 @@ mod subtitles;
 
 use serde::Serialize;
 
+pub use facts::{Facts, facts};
 pub use peaks::peaks;
 pub use player::Player;
 pub use stills::Stills;

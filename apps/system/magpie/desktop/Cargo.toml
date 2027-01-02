@@ -15,6 +15,7 @@ dirs.workspace = true
 gio.workspace = true
 gio-unix.workspace = true
 glycin = { workspace = true, features = ["tokio"] }
+hayro.workspace = true
 image = { workspace = true, features = ["bmp", "gif", "ico", "jpeg", "pnm", "qoi", "tga", "tiff", "webp"] }
 imagesize.workspace = true
 kamadak-exif.workspace = true
@@ -30,6 +31,7 @@ serde.workspace = true
 serde_json.workspace = true
 skrifa.workspace = true
 specta.workspace = true
+unicode-normalization = "0.1.26"
 tokio = { workspace = true, features = ["rt-multi-thread", "sync"] }
 walkdir.workspace = true
 write-fonts.workspace = true

@@ -4,12 +4,12 @@ use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use kinds::Kind;
 
-#[derive(Clone, Serialize, Type)]
+#[derive(Clone, Deserialize, Serialize, Type)]
 pub struct Item {
     pub path: String,
     name: String,

@@ -70,8 +70,7 @@ impl Animation {
                     }
                 }
                 show(pixels);
-                due = due.max(Instant::now() - USUAL)
-                    + if delay < FASTEST { USUAL } else { delay };
+                due = due.max(Instant::now() - USUAL) + if delay < FASTEST { USUAL } else { delay };
                 !stopped.load(Ordering::Relaxed)
             };
             while match reader {
@@ -87,7 +86,11 @@ impl Animation {
 }
 
 /// Goes through an animation once. False when it shouldn't start over.
-fn common(path: &Path, format: ImageFormat, each: &mut dyn FnMut(Pixels, Duration) -> bool) -> bool {
+fn common(
+    path: &Path,
+    format: ImageFormat,
+    each: &mut dyn FnMut(Pixels, Duration) -> bool,
+) -> bool {
     let Ok(frames) = read(path, format) else {
         return false;
     };

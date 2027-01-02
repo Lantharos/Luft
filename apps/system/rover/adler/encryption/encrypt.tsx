@@ -1,32 +1,27 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Dialog, openDialog, Problem, t, Tiles } from "@lantharos/kontur";
-import { path, task } from "../connections/state.tsx";
-import type { Browser, Entry } from "../model.ts";
+import { encrypt as encryptFiles, refresh, type Entry, type SecurityKey } from "../commands.ts";
+import { path } from "../folder/entries.ts";
 import { addKey } from "./addKey.tsx";
 import { showRecovery } from "./recovery.tsx";
 import { AddTile, Beside, KeyTile, newPassword, Sealed } from "./sealed.tsx";
-import type { SecurityKey } from "./types.ts";
 
-export const encrypt = (app: Browser, entries: Entry[]) =>
-  openDialog((close) => <Encrypt app={app} entries={entries} close={close} />);
+export const encrypt = (entries: Entry[]) => openDialog((close) => <Encrypt entries={entries} close={close} />);
 
-function Encrypt({ app, entries, close }: { app: Browser; entries: Entry[]; close: () => void }) {
+function Encrypt({ entries, close }: { entries: Entry[]; close: () => void }) {
   const count = entries.length;
-  const job = task("vault");
   const password = newPassword();
   const [keys, change] = createSignal<SecurityKey[]>([]);
   const ready = () => password.ready() || (!password.value() && keys().length > 0);
   const paths = entries.map(path);
+  const job = createTask(async () => {
+    const recovery = await encryptFiles(paths, password.value() || null, keys());
+    close();
+    void refresh();
+    if (recovery) showRecovery(recovery, paths);
+  });
   const submit = () => {
-    if (!ready() || job.busy()) return;
-    job.run<string | null>(
-      { action: "encrypt", paths, password: password.value() || null, keys: keys() },
-      (recovery) => {
-        close();
-        app.reload();
-        if (recovery) showRecovery(recovery, paths);
-      },
-    );
+    if (ready() && !job.busy()) void job.run();
   };
   return (
     <Dialog
@@ -42,7 +37,7 @@ function Encrypt({ app, entries, close }: { app: Browser; entries: Entry[]; clos
         </>
       }
     >
-      <Beside picture={<Sealed app={app} entries={entries} locked={ready} />}>{password.fields(submit, true)}</Beside>
+      <Beside picture={<Sealed entries={entries} locked={ready} />}>{password.fields(submit, true)}</Beside>
       {() => (
         <Tiles fill>
           {[
@@ -53,7 +48,7 @@ function Encrypt({ app, entries, close }: { app: Browser; entries: Entry[]; clos
           ]}
         </Tiles>
       )}
-      <Problem text={job.error} />
+      <Problem text={() => job.error()?.message} />
     </Dialog>
   );
 }

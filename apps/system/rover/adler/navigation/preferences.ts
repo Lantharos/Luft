@@ -1,29 +1,27 @@
 import { batch, createEffect, createSignal, untrack, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import {
+  folderViews,
+  keepFolderView,
+  keepLayout,
+  layout,
+  places,
+  type Column,
+  type Entry,
+  type Layout,
+  type Place,
+  type View,
+} from "../commands.ts";
 import { mostlyMedia } from "../listing/gallery.ts";
-import type { Browser, Entry, Place, View } from "../model.ts";
+import type { Browser } from "../model.ts";
 
-type Order = "name" | "type" | "date" | "size";
 const orders = { name: "name", type: "kind", date: "modified", size: "size" } as const;
 const saved = { name: "name", kind: "type", modified: "date", size: "size" } as const;
 export const sizes = [56, 72, 88, 112, 136, 168, 208];
-export type Column = { id: "date" | "size" | "kind"; width: number; visible: boolean };
 export const defaults: Column[] = [
   { id: "date", width: 150, visible: true },
   { id: "size", width: 84, visible: true },
   { id: "kind", width: 132, visible: true },
 ];
-interface Layout {
-  groupBy: "none" | "kind" | "date" | null;
-  listColumns: Column[] | null;
-  detailsOpen: boolean | null;
-  folderViewModes: Record<string, View> | null;
-  gridSize: number | null;
-  showHidden: boolean | null;
-  sortBy: Order | null;
-  sortAsc: boolean | null;
-}
-
 export function defaultView(uri: string, entries: Entry[], places: Place[]): View {
   const place = places.find((place) => place.uri === uri);
   const pictured = ["user-home", "folder-pictures", "folder-videos"].includes(place?.icon ?? "");
@@ -36,7 +34,6 @@ export type Arranged = Pick<
   | "location"
   | "loaded"
   | "entries"
-  | "places"
   | "special"
   | "mode"
   | "show"
@@ -50,41 +47,35 @@ export type Arranged = Pick<
 > & { folder: Accessor<{ address: string } | undefined> };
 
 export function preferences(app: Arranged) {
-  const initial = feed<Layout>("rover.layout");
-  const [fields, setFields] = createSignal(defaults);
+  const kept = untrack(layout);
+  const views = untrack(folderViews);
+  const [fields, setFields] = createSignal(kept.listColumns?.length ? kept.listColumns : defaults);
   const sizing = gridSize();
   const modes = new Map<string, View>();
-  createEffect(() => {
-    const data = initial();
-    if (!data) return;
-    batch(() => {
-      app.setGroup(data.groupBy ?? "none");
-      app.showDetails(data.detailsOpen ?? false);
-      if (data.listColumns?.length) setFields(data.listColumns);
-      app.showHidden(data.showHidden ?? false);
-      app.folderSort.sortBy(orders[data.sortBy ?? "name"]);
-      app.folderSort.reverse(data.sortAsc === false);
-      if (data.gridSize && sizes.includes(data.gridSize)) sizing.setGrid(data.gridSize);
-    });
+  batch(() => {
+    app.setGroup(kept.groupBy ?? "none");
+    app.showDetails(kept.detailsOpen ?? false);
+    app.showHidden(kept.showHidden ?? false);
+    app.folderSort.sortBy(orders[kept.sortBy ?? "name"]);
+    app.folderSort.reverse(kept.sortAsc === false);
+    if (kept.gridSize && sizes.includes(kept.gridSize)) sizing.setGrid(kept.gridSize);
   });
   createEffect(() => {
-    const uri = app.location(),
-      layout = initial(),
-      loaded = app.loaded();
-    if (!uri || !layout) return;
-    const places = app.places();
-    if (!places || app.special()) return;
+    const uri = app.location();
+    const loaded = app.loaded();
+    const named = places();
+    if (!uri || app.special()) return;
     untrack(() => {
       if (app.mode() === "columns") return;
       const { address } = app.folder()!;
-      const known = modes.get(address) ?? layout.folderViewModes?.[address];
-      if (known || loaded) app.show(known ?? defaultView(uri, app.entries(), places));
+      const known = modes.get(address) ?? views[address];
+      if (known || loaded) app.show(known ?? defaultView(uri, app.entries(), named));
     });
   });
   let last = "";
   createEffect(() => {
-    if (!initial() || !app.location()) return;
-    const value = {
+    if (!app.location()) return;
+    const value: Layout = {
       groupBy: app.groupBy(),
       listColumns: fields(),
       detailsOpen: app.details(),
@@ -94,7 +85,7 @@ export function preferences(app: Arranged) {
       sortAsc: !app.folderSort.descending(),
     };
     const next = JSON.stringify(value);
-    if (last && last !== next) post("rover.layout", value);
+    if (last && last !== next) void keepLayout(value);
     last = next;
   });
   function view(mode: View) {
@@ -102,7 +93,7 @@ export function preferences(app: Arranged) {
     if (!path || app.special()) return;
     app.show(mode);
     modes.set(path, mode);
-    post("rover.mode", [path, mode]);
+    void keepFolderView(path, mode);
   }
   const { grid, setGrid, zoom, zoomKey } = sizing;
   return { view, grid, setGrid, zoom, zoomKey, fields, setFields };

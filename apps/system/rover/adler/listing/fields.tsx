@@ -1,9 +1,11 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
 import { createContextMenu, Icon, colors, t } from "@lantharos/kontur";
-import { defaults, type Column } from "../navigation/preferences.ts";
+import type { Column, Entry } from "../commands.ts";
+import { kind, when } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
+import { defaults } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { folderCount } from "../preview/pictures/thumbnails.ts";
-import { kind, when, type Browser, type Entry } from "../model.ts";
 
 const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
 export function fields(
@@ -16,7 +18,7 @@ export function fields(
     const uri = location?.();
     if (uri === "trash:///" && field === "modified") return t("rover-list-deleted");
     if ((uri === "trash:///" || uri === "recent:///") && field === "kind") return t("rover-list-location");
-    return t("rover-sort-" + field);
+    return t(`rover-sort-${field}`);
   }
   const visible = createMemo(() => {
     let room = width() - 164;

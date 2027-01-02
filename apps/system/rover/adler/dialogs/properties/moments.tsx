@@ -1,13 +1,10 @@
 import { colors, localized, t } from "@lantharos/kontur";
+import type { Metadata } from "../../commands.ts";
 
 const day = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium" }));
 const clock = localized((formats) => new Intl.DateTimeFormat(formats, { timeStyle: "short" }));
 
-export interface Times {
-  created: number | null;
-  modified: number | null;
-  opened: number | null;
-}
+type Times = Pick<Metadata, "created" | "modified" | "opened">;
 
 /** What has happened to a file, in the order it happened. */
 export function Moments({ times }: { times: Times }) {
@@ -25,7 +22,7 @@ export function Moments({ times }: { times: Times }) {
               <view class="size-2.5 shrink-0 rounded-full" style={{ round: true, background: colors.accent }} />
               {index < moments.length - 1 && <view class="grow h-0.5 bg-selected" />}
             </view>
-            <view class="text-caption text-muted">{t("rover-properties-" + name)}</view>
+            <view class="text-caption text-muted">{t(`rover-properties-${name}`)}</view>
             <view class="text-body font-medium tabular-nums truncate">{day().format(at)}</view>
             <view class="text-caption text-muted tabular-nums">{clock().format(at)}</view>
           </view>

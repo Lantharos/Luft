@@ -11,14 +11,14 @@ import {
   textFocused,
   type Selection,
 } from "@lantharos/kontur";
-import type { Listings } from "../folder/listings.ts";
+import type { fileOrder } from "../folder/order.ts";
 import { fields, Head } from "../listing/fields.tsx";
 import { Grid } from "../listing/grid.tsx";
 import { Row } from "../listing/items.tsx";
-import type { fileOrder, Browser, Entry, Place, View } from "../model.ts";
+import type { Browser } from "../model.ts";
 import { ColumnStrip, columnRow } from "../navigation/columns.tsx";
 import { preferences, type Arranged } from "../navigation/preferences.ts";
-import type { Folder } from "./main.tsx";
+import { pickedFrom as folder, type Entry, type View } from "./commands.ts";
 
 const MARGIN = 20;
 const views = { list: "view-list", grid: "view-grid", columns: "columns-3" } as const;
@@ -36,7 +36,7 @@ export function layout(app: Omit<Arranged, "mode" | "show" | "special">) {
     if (key.key === "3") arranged.view("columns");
     if (view() === "grid") arranged.zoomKey(key.key);
   });
-  const options = (Object.keys(views) as View[]).map((value) => [value, t("rover-view-" + value)] as const);
+  const options = (Object.keys(views) as View[]).map((value) => [value, t(`rover-view-${value}`)] as const);
   const controls = () =>
     !recent() && (
       <Segmented
@@ -51,14 +51,11 @@ export function layout(app: Omit<Arranged, "mode" | "show" | "special">) {
 }
 
 interface ListingProps {
-  folder: Accessor<Folder | undefined>;
-  listings: Listings;
   loaded: Accessor<boolean>;
   arrange: (entries: Entry[]) => Entry[];
   reveal: (folder: string, uri: string) => void;
   rows: Accessor<Entry[]>;
   location: Accessor<string | undefined>;
-  places: Accessor<Place[]>;
   view: Accessor<View>;
   arranged: ReturnType<typeof preferences>;
   hidden: Accessor<boolean>;
@@ -76,11 +73,10 @@ interface ListingProps {
 }
 
 export function Listing(props: ListingProps) {
-  const { folder, rows, location, view, hidden, allows, selection, open, visit, up, preview, sections } = props;
+  const { rows, location, view, hidden, allows, selection, open, visit, up, preview, sections } = props;
   const [width, resize] = createSignal(0);
   const room = () => Math.max(0, width() - 2 * MARGIN);
   const layout = fields(props.arranged, room, hidden, location);
-  const app = { places: props.places };
 
   function empty() {
     if (!folder()) return;
@@ -134,8 +130,6 @@ export function Listing(props: ListingProps) {
         if (view() === "columns")
           return (
             <ColumnStrip
-              app={app}
-              listings={props.listings}
               path={() => folder()?.trail ?? []}
               ahead={ahead}
               arrange={props.arrange}
@@ -146,7 +140,7 @@ export function Listing(props: ListingProps) {
               {() =>
                 props.loaded() ? (
                   <List {...shared} rowHeight={36} margin={10}>
-                    {columnRow(app)}
+                    {columnRow()}
                   </List>
                 ) : (
                   waiting()
@@ -155,12 +149,12 @@ export function Listing(props: ListingProps) {
             </ColumnStrip>
           );
         if (!props.loaded()) return waiting();
-        if (view() === "grid") return <Grid {...shared} app={app} sizing={props.arranged} sections={sections} />;
+        if (view() === "grid") return <Grid {...shared} sizing={props.arranged} sections={sections} />;
         return (
           <>
             <Head app={props.order} fields={layout} />
             <List {...shared} sections={sections} rowHeight={40}>
-              {(item) => () => <Row app={app} entry={item()} layout={layout} />}
+              {(item) => () => <Row entry={item()} layout={layout} />}
             </List>
           </>
         );

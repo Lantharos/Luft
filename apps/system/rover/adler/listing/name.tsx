@@ -1,11 +1,12 @@
 import { createEffect, createMemo, createSignal, onCleanup, onKey, type Child } from "@lantharos/adler";
 import { focused, t, TextField } from "@lantharos/kontur";
-import type { Browser, Entry } from "../model.ts";
+import type { Entry } from "../commands.ts";
+import type { Browser } from "../model.ts";
 
-type Props = { app: Browser | Pick<Browser, "places">; entry: Entry; children: () => Child };
+type Props = { app?: Browser; entry: Entry; children: () => Child };
 
 export function EntryName({ app, entry, children }: Props) {
-  if (!("editing" in app)) return children();
+  if (!app) return children();
   const active = createMemo(() => app.editing() === entry.uri);
   return () => (active() ? <Rename app={app} entry={entry} /> : children());
 }
@@ -20,7 +21,7 @@ function Rename({ app, entry }: { app: Browser; entry: Entry }) {
     if (!name || name === entry.name) return cancel();
     if (name === "." || name === ".." || name.includes("/")) return;
     cancel();
-    app.execute({ action: "rename", original: entry.name, uri: entry.uri, name });
+    void app.execute({ action: "rename", uri: entry.uri, name });
   }
   const field = (
     <TextField

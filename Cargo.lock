@@ -10362,6 +10362,7 @@ dependencies = [
  "serde_json",
  "sevenz-rust2",
  "sha2",
+ "specta",
  "tar",
  "tempfile",
  "tokio",

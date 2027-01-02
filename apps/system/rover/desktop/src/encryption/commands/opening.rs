@@ -2,7 +2,8 @@ use std::fs::{OpenOptions, Permissions};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
+use specta::Type;
 
 use crate::encryption::files::{self, failed};
 use crate::encryption::hold::{self, Claim, Claimed, StoredStanza};
@@ -13,14 +14,8 @@ use crate::encryption::vault;
 const PRIVATE: u32 = 0o600;
 const READ_ONLY: u32 = 0o400;
 
-#[derive(Deserialize)]
-pub struct Opening {
-    path: String,
-    unlocking: Unlocking,
-    token: Option<String>,
-}
-
-#[derive(Serialize)]
+/// What was opened: a file in its app, or a folder that is there now.
+#[derive(Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Opened {
     File,
@@ -28,11 +23,9 @@ pub enum Opened {
 }
 
 pub async fn open(
-    Opening {
-        path,
-        unlocking,
-        token,
-    }: Opening,
+    path: String,
+    unlocking: Unlocking,
+    token: Option<String>,
 ) -> Result<Opened, String> {
     crate::encryption::keep_from_dumps();
     let opener = Opener::new(unlocking).await?;

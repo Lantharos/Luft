@@ -1,5 +1,6 @@
 import {
   after,
+  batch,
   copyFiles,
   pasteFiles,
   canPasteFiles,
@@ -9,14 +10,13 @@ import {
   createSignal,
   onCleanup,
   onModifiers,
-  untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import { createSelection, focusSearch } from "@lantharos/kontur";
-import { completedTitle, createJobs, subject, type Command, type Completed } from "./jobs.ts";
-import { isPlace, parentOf, type Place, type Entry } from "../model.ts";
+import { history, offerApps, openFile, paths, settle, type Command, type Entry, type Place } from "../commands.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
+import { isPlace, parentOf } from "../folder/entries.ts";
+import { completed, createJobs, type Completed } from "./jobs.ts";
 
 export type DialogState =
   | { type: "multiple"; entries: Entry[] }
@@ -37,11 +37,6 @@ export type DialogState =
   | { type: "empty"; uris: string[]; all?: boolean }
   /** Deletes files where there is no trash. */
   | { type: "delete"; uris: string[] };
-/** Something to say about work that isn’t a file operation. */
-export interface Said {
-  title: string;
-  busy?: boolean;
-}
 
 export function selection(
   files: Accessor<Entry[]>,
@@ -61,15 +56,10 @@ export function selection(
   const inTrash = () => location()?.startsWith("trash:") ?? false;
   const virtual = () => !isPlace(location());
   const find = (uri: string) => files().find((entry) => entry.uri === uri);
-  const extract = feed<[string]>("rover.extract");
-  createEffect(() => {
-    const uri = extract()?.[0];
-    if (!uri) return;
-    untrack(() => {
-      const entry = find(uri);
-      if (entry?.archive && !entry.locked) execute({ action: "extract", uris: [uri] });
-    });
-  });
+  /** Opens a file with one of its apps. Archives that Rover itself opens are extracted beside them. */
+  async function openWith({ uri }: Entry, app?: string) {
+    if (await openFile(uri, app)) await execute({ action: "extract", uris: [uri] });
+  }
   const selectedEntries = chosen.items;
   const selected = createMemo(() => files()[chosen.index()]);
   const contains = (entry: Entry) => chosen.has(entry.uri);
@@ -100,50 +90,42 @@ export function selection(
     focusSearch(false);
     setDialog(state);
   }
-  const history = feed<[boolean, boolean]>("operation.history");
-  const canUndo = () => history()?.[0] ?? false;
-  const canRedo = () => history()?.[1] ?? false;
+  const canUndo = () => history().undo;
+  const canRedo = () => history().redo;
   const undo = () => {
-    if (canUndo()) execute({ action: "undo" });
+    if (canUndo()) void execute({ action: "undo" });
   };
   const redo = () => {
-    if (canRedo()) execute({ action: "redo" });
+    if (canRedo()) void execute({ action: "redo" });
   };
-  const paths = feed<string[]>("rover.paths");
-  createEffect(() => {
-    const list = paths();
-    if (list?.length) copyText(list.join("\n"));
-  });
-  const [completed, complete] = createSignal<Completed | null>(null);
-  const [said, say] = createSignal<Said | null>(null);
+  const [notice, tell] = createSignal<Completed | null>(null);
+  /** What is going on besides work on files. */
+  const [busy, setBusy] = createSignal<string | null>(null);
   const [failures, setFailures] = createSignal<string[]>([]);
-  const fail = (message: string) => setFailures([...failures(), message]);
   const forgetFailure = () => setFailures(failures().slice(1));
-  function execute(command: Command) {
+  async function execute(command: Command) {
     close();
     const origin = location();
     const before = chosen.marked();
-    const pasted = command.action === "transfer" && command.clipboard && command.cut ? command.uris : undefined;
-    complete(null);
-    start(command, (made, error, reversible, job) => {
-      if (reversible)
-        complete({ job, title: completedTitle(command), detail: subject(command), redo: command.action === "undo" });
-      if (error === "trashless" && "uris" in command) ask({ type: "delete", uris: command.uris });
-      else if (error) fail(error);
+    const original = command.action === "rename" ? find(command.uri)!.name : "";
+    if (notice()?.offer) tell(null);
+    const done = await start(command);
+    if (!done) return;
+    const { made, error, trashless } = done;
+    batch(() => {
+      const told = completed(command, done, original);
+      if (told) tell(told);
+      if (trashless && "uris" in command) ask({ type: "delete", uris: command.uris });
+      else if (error) setFailures([...failures(), error]);
       else if (origin === location() && before === chosen.marked()) {
         const elsewhere = command.action === "transfer" && command.destination && command.destination !== origin;
         if (made.length && !elsewhere) choose(made);
         else select(null);
       }
-      if (pasted && !error && made.length) {
-        markCut(new Set());
-        pasteFiles((offered, cut) => {
-          if (cut && offered.length === pasted.length && offered.every((uri, i) => uri === pasted[i]))
-            copyFiles(made, false);
-        });
-      }
-      if (origin === location()) post("folder.settled", null);
     });
+    if (origin === location()) void settle();
+    if (command.action === "extract" && made.length) void offerApps(made);
+    return done;
   }
   function create(type: "file" | "folder") {
     if (!virtual()) ask({ type });
@@ -165,25 +147,37 @@ export function selection(
     copyFiles(outermost(), cut);
     markCut(new Set(cut ? uris() : []));
   }
-  function copyPaths() {
+  async function copyPaths() {
     if (!uris().length) return;
-    post("rover.paths", uris());
+    const list = await paths(uris());
+    if (list.length) copyText(list.join("\n"));
     markCut(new Set());
   }
   function paste(destination?: string) {
     const here = location();
     if (virtual() || !canPasteFiles()) return;
     pasteFiles((uris, cut) => {
-      if (location() === here && !dialog()) execute({ action: "transfer", cut, uris, destination, clipboard: true });
+      if (location() === here && !dialog()) void place(uris, cut, destination);
+    });
+  }
+  /** Puts down what was on the clipboard, which then holds cut files where they are now. */
+  async function place(uris: string[], cut: boolean, destination: string | null = null) {
+    const done = await execute({ action: "transfer", cut, uris, destination });
+    if (!cut || !done?.made.length || done.error) return;
+    markCut(new Set());
+    pasteFiles((offered, cut) => {
+      if (cut && offered.length === uris.length && offered.every((uri, i) => uri === uris[i]))
+        copyFiles(done.made, false);
     });
   }
   function duplicate() {
-    if (!virtual() && besides()) execute({ action: "transfer", uris: uris(), destination: besides(), cut: false });
+    const destination = besides();
+    if (!virtual() && destination) void execute({ action: "transfer", uris: uris(), destination, cut: false });
   }
   /** Moves files to the trash, or asks to delete them where there is none. */
   function discard(uris: string[]) {
     if (erases()) ask({ type: "delete", uris });
-    else execute({ action: "trash", uris });
+    else void execute({ action: "trash", uris });
   }
   function remove() {
     if (!uris().length) return;
@@ -191,7 +185,7 @@ export function selection(
     else if (!virtual()) discard(outermost());
   }
   function recover() {
-    if (location() === "trash:///" && uris().length) execute({ action: "restore", uris: uris() });
+    if (location() === "trash:///" && uris().length) void execute({ action: "restore", uris: uris() });
   }
   function dropTarget(
     destination?: string | Accessor<string | undefined>,
@@ -226,11 +220,11 @@ export function selection(
         )
           return;
         if (dest === "trash:///") {
-          if (!uris.some((uri) => uri.startsWith("trash:"))) execute({ action: "trash", uris });
+          if (!uris.some((uri) => uri.startsWith("trash:"))) void execute({ action: "trash", uris });
           return;
         }
         const cut = internal ? !modifiers.ctrl : modifiers.shift;
-        execute({ action: "transfer", uris, destination: dest, cut });
+        void execute({ action: "transfer", uris, destination: dest, cut });
       },
     };
   }
@@ -251,9 +245,11 @@ export function selection(
     selected,
     inTrash,
     virtual,
-    completed,
-    said,
-    say,
+    notice,
+    tell,
+    busy,
+    setBusy,
+    openWith,
     canUndo,
     canRedo,
     undo,
@@ -276,7 +272,6 @@ export function selection(
     execute,
     jobs,
     failures,
-    fail,
     forgetFailure,
   };
 }

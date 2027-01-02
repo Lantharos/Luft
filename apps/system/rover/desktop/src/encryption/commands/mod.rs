@@ -6,13 +6,14 @@ use std::path::{Path, PathBuf};
 use age::secrecy::ExposeSecret;
 use luft_i18n::t;
 use serde::Deserialize;
+use specta::Type;
 use zeroize::Zeroizing;
 
-pub use opening::{Opening, lock, open};
-pub use sharing::{Sharing, my_key, print_recovery_key, save_recovery_key, share};
+pub use opening::{Opened, lock, open};
+pub use sharing::{SavedKey, ShareTo, my_key, print_recovery_key, save_recovery_key, share};
 
 use super::files;
-use super::keys::{self};
+use super::keys;
 use super::lock::seeds::{self, Seed};
 use super::lock::{Key, RecoveryIdentity, Sealer, SecurityKey, Unlocked, Ways};
 use super::unlocking::{Opener, Unlocking};
@@ -20,38 +21,13 @@ use super::vault;
 use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::l10n::L10N;
 
-#[derive(Deserialize)]
-pub struct Encrypting {
-    paths: Vec<String>,
-    password: Option<String>,
-    keys: Vec<SecurityKey>,
-}
-
-#[derive(Deserialize)]
-pub struct Decrypting {
-    paths: Vec<String>,
-    unlocking: Unlocking,
-}
-
-#[derive(Deserialize)]
+/// What becomes of the password that opens something.
+#[derive(Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum PasswordChange {
     Keep,
     Set { password: String },
     Remove,
-}
-
-#[derive(Deserialize)]
-pub struct Changing {
-    path: String,
-    unlocking: Unlocking,
-    password: PasswordChange,
-    keys: Vec<SecurityKey>,
-}
-
-#[derive(Deserialize)]
-pub struct Enrolling {
-    pin: Option<String>,
 }
 
 pub fn ways(path: &str) -> Result<Ways, String> {
@@ -63,9 +39,10 @@ pub fn ways(path: &str) -> Result<Ways, String> {
     }
 }
 
+/// Sets up the security key plugged in, where `touched` hears each touch it asks for.
 pub async fn enroll(
+    pin: Option<String>,
     touched: impl Fn(u8) + Send + 'static,
-    Enrolling { pin }: Enrolling,
 ) -> Result<SecurityKey, String> {
     super::keep_from_dumps();
     tokio::task::spawn_blocking(move || {
@@ -80,11 +57,9 @@ pub async fn enroll(
 /// Encrypts each item and answers the recovery key that opens them, or
 /// nothing when it was cancelled before any was done.
 pub async fn encrypt(
-    Encrypting {
-        paths,
-        password,
-        keys,
-    }: Encrypting,
+    paths: Vec<String>,
+    password: Option<String>,
+    keys: Vec<SecurityKey>,
 ) -> Result<Option<String>, String> {
     super::keep_from_dumps();
     if password.is_none() && keys.is_empty() {
@@ -144,7 +119,7 @@ fn enrolled(keys: Vec<SecurityKey>, kept: &[Key]) -> Result<Vec<(SecurityKey, Se
         .collect()
 }
 
-pub async fn decrypt(Decrypting { paths, unlocking }: Decrypting) -> Result<(), String> {
+pub async fn decrypt(paths: Vec<String>, unlocking: Unlocking) -> Result<(), String> {
     super::keep_from_dumps();
     let opener = Opener::new(unlocking).await?;
     let queue = OperationsQueue::new(|_| {});
@@ -222,12 +197,10 @@ fn size(path: &Path) -> vault::Size {
 }
 
 pub async fn change(
-    Changing {
-        path,
-        unlocking,
-        password,
-        keys,
-    }: Changing,
+    path: String,
+    unlocking: Unlocking,
+    password: PasswordChange,
+    keys: Vec<SecurityKey>,
 ) -> Result<(), String> {
     super::keep_from_dumps();
     let opener = Opener::new(unlocking).await?;

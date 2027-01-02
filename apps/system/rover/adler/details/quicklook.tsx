@@ -1,20 +1,19 @@
-import { createSignal, onKey } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createResource, createSignal, onKey } from "@lantharos/adler";
 import { bytes, Button, DialogSurface, enter, IconButton, Spinner, t } from "@lantharos/kontur";
-import { Art, SymbolArt } from "../listing/art.tsx";
-import { kind, type Browser, type Entry } from "../model.ts";
-import { Reading } from "../preview/text/reading.tsx";
+import { inspect, type Entry } from "../commands.ts";
+import { kind } from "../folder/entries.ts";
+import { Art, SymbolArt } from "../listing/art/entry.tsx";
+import type { Browser } from "../model.ts";
 import { documentPage, formatted, office, sourceUri } from "../preview/pictures/thumbnails.ts";
+import { Reading } from "../preview/text/reading.tsx";
 import { pagination, Preview, previewKind } from "../preview/view.tsx";
-import type { InspectionResult } from "../dialogs/properties/file.tsx";
 
-type PickerPreview = Pick<Browser, "files" | "selectedIndex" | "places" | "close"> & {
+type PickerPreview = Pick<Browser, "files" | "selectedIndex" | "close"> & {
   previewAt: (index: number) => void;
 };
 
 export function QuickLook({ app, entry }: { app: Browser | PickerPreview; entry: Entry }) {
   const browser = "previewAt" in app ? undefined : app;
-  const result = feed<InspectionResult>("rover.metadata");
   const media = previewKind(entry);
   const uri = sourceUri(entry);
   const text = (!entry.thumbnail || documentPage(entry)) && !entry.directory && !media && !entry.locked;
@@ -34,12 +33,13 @@ export function QuickLook({ app, entry }: { app: Browser | PickerPreview; entry:
     app.ask({ type: "inspect", entry: next, preview: true });
   };
   const [raw, setRaw] = createSignal(false);
-  const document = feed<InspectionResult>("rover.formatted");
-  if (text) post("rover.inspect", [uri, true, formatted(entry)]);
+  const document = createResource(
+    () => text && { formatted: formatted(entry) && !raw() },
+    ({ formatted }) => inspect(uri, true, formatted),
+  );
   function toggleSource() {
     pager.reset();
     setRaw(!raw());
-    post("rover.inspect", [uri, true, !raw()]);
   }
   onKey((key) => {
     if (key.key === "space" && !key.repeat) app.close();
@@ -55,7 +55,7 @@ export function QuickLook({ app, entry }: { app: Browser | PickerPreview; entry:
       onClose={app.close}
     >
       <view class="items-center gap-3 h-[60px] shrink-0 pl-[18px] pr-3">
-        <SymbolArt entry={entry} size={28} app={app} />
+        <SymbolArt entry={entry} size={28} />
         <view class="grow min-w-0 flex-col gap-0.5">
           <view class="text-body font-medium truncate-middle">{entry.name}</view>
           <view class="text-caption text-muted truncate">
@@ -81,14 +81,14 @@ export function QuickLook({ app, entry }: { app: Browser | PickerPreview; entry:
         {() => {
           if (media) return <Preview entry={entry} kind={media} pager={pager} />;
           if (text) {
-            const data = formatted(entry) && !raw() ? document() : result();
-            if (!data || data[0] !== uri || !data[1]) return <Spinner />;
-            if (data[2]?.text) return <Reading text={data[2].text} pager={pager} />;
+            if (document.loading()) return <Spinner />;
+            const shown = document()?.text;
+            if (shown) return <Reading text={shown} pager={pager} />;
             if (office(entry)) return <Preview entry={entry} kind="image" pager={pager} />;
           }
           return (
             <view class="items-center justify-center w-[290px]">
-              <Art app={app} entry={entry} height={250} size={144} />
+              <Art entry={entry} height={250} size={144} />
             </view>
           );
         }}

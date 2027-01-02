@@ -1,28 +1,9 @@
-import { createEffect, createSignal, forgetImage, onCleanup, open, tone, tw, type Child } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createSignal, forgetImage, onCleanup, open, tone, tw, type Child, type Color } from "@lantharos/adler";
 import { Button, Icon, Scroll, Selectable, Spinner, colors, t } from "@lantharos/kontur";
-
+import { forgetPictures, loadPictures, type Shade, type Text } from "../../commands.ts";
 import type { Pager } from "../view.tsx";
 
-type Block = [
-  (
-    | "empty-archive"
-    | "file"
-    | "folder"
-    | "plain"
-    | "body"
-    | "row"
-    | "slide"
-    | "title"
-    | "heading"
-    | "code"
-    | "link"
-    | "picture"
-    | "remote"
-  ),
-  string,
-];
-const ink = {
+const ink: Record<Shade, Color> = {
   text: colors.text,
   comment: colors.muted,
   keyword: { light: "#98406b", dark: "#f0a2c3" },
@@ -31,8 +12,8 @@ const ink = {
   function: { light: "#385f95", dark: "#91bff5" },
   type: colors.accent,
 };
-type Line = [keyof typeof ink, string][];
-export type Text = { blocks: Block[]; truncated: boolean; lines: Line[] };
+type Block = Text["blocks"][number];
+type Line = Text["lines"][number];
 
 const code = (lines: Line[]) => (
   <view
@@ -43,9 +24,6 @@ const code = (lines: Line[]) => (
     ])}
   />
 );
-
-let serial = 0;
-const received = feed<[number, number, string | null]>("preview.picture");
 
 function paragraphs(blocks: Block[]) {
   if (blocks[0]?.[0] === "row") {
@@ -77,15 +55,14 @@ function paragraphs(blocks: Block[]) {
   const urls = [...new Set(blocks.filter(([kind]) => kind === "remote").map(([, url]) => url))];
   if (!urls.length) return blocks.map((block) => paragraph(block));
   const [visible, show] = createSignal(false);
-  const id = ++serial;
   const results = urls.map(() => createSignal<string | null | undefined>(undefined));
-  createEffect(() => {
-    const data = received();
-    if (data?.[0] === id) results[data[1]][1](data[2]);
-  });
+  function load() {
+    show(true);
+    void loadPictures(urls, ({ index, path }) => results[index]![1](path));
+  }
   onCleanup(() => {
     if (!visible()) return;
-    post("rover.preview", { action: "pictures", id, urls: [] });
+    void forgetPictures();
     for (const [path] of results) if (path()) forgetImage(path()!);
   });
   return (
@@ -94,13 +71,7 @@ function paragraphs(blocks: Block[]) {
         !visible() && (
           <view class="items-center gap-3">
             <view class="grow text-body text-muted">{t("ui-remote-images-hidden")}</view>
-            <Button
-              label={t("ui-remote-images-show")}
-              onClick={() => {
-                show(true);
-                post("rover.preview", { action: "pictures", id, urls });
-              }}
-            />
+            <Button label={t("ui-remote-images-show")} onClick={load} />
           </view>
         )
       }

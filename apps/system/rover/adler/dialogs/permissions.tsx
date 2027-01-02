@@ -12,7 +12,7 @@ const people = [
 export function Permissions({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "permissions" }> }) {
   const { entry, identity, owner, group } = edit;
   const [mode, change] = createSignal(edit.mode);
-  const rights: { right: string; icon: IconName }[] = [
+  const rights: { right: "read" | "write" | "open" | "run"; icon: IconName }[] = [
     { right: "read", icon: "eye" },
     { right: "write", icon: "pencil" },
     entry.directory ? { right: "open", icon: "folder-open" } : { right: "run", icon: "play" },
@@ -31,7 +31,7 @@ export function Permissions({ app, edit }: { app: Browser; edit: Extract<DialogS
               primary
               label={t("rover-apply-mode")}
               disabled={() => mode() === edit.mode}
-              onClick={() => app.execute({ action: "permissions", uri: entry.uri, mode: mode(), identity })}
+              onClick={() => void app.execute({ action: "permissions", uri: entry.uri, mode: mode(), identity })}
             />
           </>
         ) : undefined
@@ -41,11 +41,11 @@ export function Permissions({ app, edit }: { app: Browser; edit: Extract<DialogS
         {people.map(({ who, icon }, i) => (
           <view
             class="grow w-0 flex-col gap-3 rounded-group bg-raised p-2"
-            accessibility={{ role: "group", label: t("rover-permissions-" + who) }}
+            accessibility={{ role: "group", label: t(`rover-permissions-${who}`) }}
           >
             <view class="flex-col items-center gap-0.5 pt-2.5">
               <Icon name={icon} size={26} color={colors.soft} />
-              <view class="text-body font-medium pt-1.5">{t("rover-permissions-" + who)}</view>
+              <view class="text-body font-medium pt-1.5">{t(`rover-permissions-${who}`)}</view>
               <view class="text-caption text-muted truncate">{names[who] ?? " "}</view>
             </view>
             <view class="flex-col gap-1">
@@ -71,7 +71,7 @@ export function Permissions({ app, edit }: { app: Browser; edit: Extract<DialogS
                     onClick={() => identity && change((mode) => mode ^ bit)}
                   >
                     <Icon name={icon} size={15} color={() => (given() ? colors.accentText : colors.muted)} />
-                    <view class="grow min-w-0 text-body font-medium truncate">{t("rover-permissions-" + right)}</view>
+                    <view class="grow min-w-0 text-body font-medium truncate">{t(`rover-permissions-${right}`)}</view>
                   </view>
                 );
               })}

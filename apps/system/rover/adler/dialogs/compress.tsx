@@ -1,7 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, colors, Dialog, materials, OptionTile, t, TextField, Tiles } from "@lantharos/kontur";
 import type { DialogState } from "../files/state.ts";
-import { fileTints } from "../listing/types.ts";
+import { fileTints } from "../listing/art/types.ts";
 import type { Browser } from "../model.ts";
 
 /** A bag with its zip done up. */

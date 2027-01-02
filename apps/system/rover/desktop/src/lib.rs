@@ -7,14 +7,14 @@ mod integration;
 mod l10n;
 mod locations;
 
-pub use archives::{archive_listing, is_archive, offer_app, unpack_archive};
+pub use archives::{archive_listing, holds_app, is_archive, offer_app, unpack_archive};
 pub use details::inspect::{
     details::{FileDetails, inspect as file_details},
     open_with,
 };
 pub use details::look::{FolderLook, read as folder_look, set as set_folder_look};
 pub use details::properties::{
-    Measurements, program_allowed, set_default_app, set_program_allowed,
+    Measurement, measure, program_allowed, set_default_app, set_program_allowed,
 };
 pub use encryption::hold::{HOLD_FILE, HOLD_VAULT, hold_file, hold_vault};
 pub use encryption::native as vaults;
@@ -38,7 +38,7 @@ pub use integration::{
 };
 pub use locations::cloud::is_cloud;
 pub use locations::drives::{
-    belongs_to_someone_else, can_manage as can_manage_drives, closed_windows,
+    WindowsDrive, belongs_to_someone_else, can_manage as can_manage_drives, closed_windows,
     explore as explore_space, manage as manage_drive, open_windows, usage as drive_usage,
 };
 pub use locations::network as servers;

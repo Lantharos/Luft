@@ -1,4 +1,4 @@
-import { createMemo, createSignal, untrack } from "@lantharos/adler";
+import { createMemo, createResource, createSignal, createTask, untrack } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -10,51 +10,62 @@ import {
   Segmented,
   t,
 } from "@lantharos/kontur";
-import { path, task } from "../connections/state.tsx";
-import type { Browser, Entry } from "../model.ts";
+import { cancelKey, ways as waysOf, type Entry, type Unlocking, type Ways } from "../commands.ts";
+import { path } from "../folder/entries.ts";
+import { pluggedKey } from "./key.ts";
 import { Beside, Sealed } from "./sealed.tsx";
-import { cancelKey, pluggedKey, type Unlocked, type Unlocking, type Ways } from "./types.ts";
 
 type Way = "password" | "key" | "recovery";
 
 interface UnlockProps {
-  app: Browser;
   entries: Entry[];
   title: string;
   action: string;
-  /** Gets what opens it, and closes the dialog once that has worked. */
-  run: (close: () => void) => Unlocked;
+  /** Gets what opens it. The dialog closes once that has worked, unless this gives false. */
+  run: (unlocking: Unlocking) => Promise<false | void>;
 }
+
+const offered = (found: Ways) =>
+  [
+    (found.password || found.sharedPassword) && ("password" as const),
+    found.keys.length > 0 && ("key" as const),
+    found.recovery && ("recovery" as const),
+  ].filter((way) => way !== false);
 
 /** Asks for whatever opens something that’s encrypted. */
 export const unlock = (props: UnlockProps) => openDialog((close) => <Unlock {...props} close={close} />);
 
-function Unlock({ app, entries, title, action, run, close }: UnlockProps & { close: () => void }) {
-  const job = task("vault");
-  const open = run(close);
-  const [ways, learn] = createSignal<Ways | null>(null);
+function Unlock({ entries, title, action, run, close }: UnlockProps & { close: () => void }) {
+  const ways = createResource(
+    () => path(entries[0]!),
+    async (path) => {
+      const found = await waysOf(path);
+      const [first] = offered(found);
+      if (first) choose(first);
+      if (found.sharedKey) void open({ kind: "mine" });
+      return found;
+    },
+  );
+  const job = createTask(async (unlocking: Unlocking) => {
+    if ((await run(unlocking)) !== false) close();
+  });
+  /** How it was last tried, whose problem is the one to show. */
+  const [tried, remember] = createSignal<Way | undefined>(undefined);
+  const open = (unlocking: Unlocking) => {
+    remember(way());
+    return job.run(unlocking);
+  };
+  const problem = () => (tried() === way() ? job.error()?.message : undefined);
+  const unopenable = () => {
+    const found = ways();
+    return found && !found.sharedKey && !offered(found).length ? t("rover-encrypted-not-yours") : ways.error()?.message;
+  };
   const [way, choose] = createSignal<Way>("password");
   const [secret, write] = createSignal("");
   const key = pluggedKey(() => way() === "key" && !job.busy());
   const asksPin = createMemo(
     () => way() === "key" && !!key() && !key()!.verifiesByItself && !!ways()?.keys.some((known) => known.pin),
   );
-
-  const offered = (found: Ways) =>
-    [
-      (found.password || found.sharedPassword) && ("password" as const),
-      found.keys.length > 0 && ("key" as const),
-      found.recovery && ("recovery" as const),
-    ].filter((way) => way !== false);
-
-  const looking = task("vault");
-  looking.run<Ways>({ action: "ways", path: path(entries[0]!) }, (found) => {
-    const [first] = offered(found);
-    if (first) choose(first);
-    learn(found);
-    if (found.sharedKey) open({ kind: "mine" }, job);
-    else if (!first) looking.fail(t("rover-encrypted-not-yours"));
-  });
 
   const ready = () => {
     const found = ways();
@@ -69,12 +80,12 @@ function Unlock({ app, entries, title, action, run, close }: UnlockProps & { clo
     return way() === "recovery" ? { kind: "recovery", key: secret().trim() } : { kind: "password", password: secret() };
   };
   const submit = () => {
-    if (ready() && !job.busy()) open(unlocking(), job);
+    if (ready() && !job.busy()) void open(unlocking());
   };
   const leave = () => {
     if (job.busy()) {
       if (way() !== "key") return;
-      cancelKey();
+      void cancelKey();
     }
     close();
   };
@@ -107,11 +118,11 @@ function Unlock({ app, entries, title, action, run, close }: UnlockProps & { clo
           choices.length > 1 && (
             <Segmented
               label={t("rover-unlock-with")}
-              options={choices.map((way) => [way, t("rover-unlock-" + way)] as const)}
+              options={choices.map((way) => [way, t(`rover-unlock-${way}`)] as const)}
               value={way}
               onChange={(chosen) => {
                 write("");
-                job.fail("");
+                remember(undefined);
                 choose(chosen);
               }}
             />
@@ -123,16 +134,16 @@ function Unlock({ app, entries, title, action, run, close }: UnlockProps & { clo
           <>
             <SecurityKeyTile state={() => (touching() ? "touch" : key() ? "in" : "out")}>{keyWords}</SecurityKeyTile>
             {() => asksPin() && field(t("rover-key-pin"))}
-            <Problem text={job.error} />
+            <Problem text={problem} />
           </>
         ) : (
-          <Beside picture={<Sealed app={app} entries={entries} />}>
+          <Beside picture={<Sealed entries={entries} />}>
             {() => {
               const found = ways();
               if (!found || !untrack(() => offered(found).length)) return null;
-              return field(t("rover-unlock-" + way()));
+              return field(t(`rover-unlock-${way()}`));
             }}
-            <Problem text={() => job.error() || looking.error()} />
+            <Problem text={() => problem() || unopenable()} />
           </Beside>
         )
       }

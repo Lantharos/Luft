@@ -1,2 +1,0 @@
-mod recent;
-mod trash;

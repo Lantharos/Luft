@@ -1,5 +1,4 @@
 import { copyText, open, shortcutKey, type Key } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import {
   ConfirmDialog,
   Dialog,
@@ -14,40 +13,46 @@ import {
   t,
   type MenuItem,
 } from "@lantharos/kontur";
-import type { Browser, Entry } from "../model.ts";
-import { addAccount, drives, holding } from "./drives.tsx";
-import { cloudAction, item, path, uri } from "./state.tsx";
+import {
+  cloudDrives,
+  cloudFolder,
+  exportDocument,
+  freeUp,
+  keepOnDevice,
+  renameDocument,
+  shareLink,
+  trashDocuments,
+  webAddress,
+  type Document,
+  type Entry,
+  type FileState,
+} from "../commands.ts";
+import { path, uri } from "../folder/entries.ts";
+import { item } from "../menus/item.ts";
+import type { Browser } from "../model.ts";
+import { cloudAction } from "./action.ts";
+import { addAccount, holding } from "./drives.tsx";
+
 export { CloudDrives } from "./drives.tsx";
 
-interface Document {
-  name: string;
-  kind: string;
-  modified: number;
-  link: string;
-  formats: string[];
-}
-const listing = feed<{ folder: string; states: Record<string, "online" | "local" | "syncing">; documents: Document[] }>(
-  "rover.cloudFolder",
-);
 const documents = new WeakMap<Entry, Document>();
 export const isCloudDocument = (entry: Entry) => documents.has(entry);
 const compare = localized((_, language) => new Intl.Collator(language, { numeric: true }));
-type Mark = "online" | "local" | "syncing";
-const marks = new WeakMap<Entry, Mark>();
+const marks = new WeakMap<Entry, FileState>();
 const state = (entry: Entry) => marks.get(entry);
 export function CloudMark({ entry }: { entry: Entry }) {
   const mark = state(entry);
   if (!mark) return null;
   const icon = mark === "online" ? "cloud" : mark === "syncing" ? "refresh-cw" : "check";
   return (
-    <view class="shrink-0" accessibility={{ role: "label", label: t("rover-cloud-mark-" + mark) }}>
+    <view class="shrink-0" accessibility={{ role: "label", label: t(`rover-cloud-mark-${mark}`) }}>
       <Icon name={icon} size={14} color={colors.muted} />
     </view>
   );
 }
 
 export function cloudListing(entries: Entry[], location: string | undefined): Entry[] {
-  const current = listing();
+  const current = cloudFolder();
   if (!current || !location || path({ uri: location }) !== current.folder || !holding(current.folder)) return entries;
   const names = new Set(entries.map((e) => e.name));
   const files = entries.map((entry) => {
@@ -65,7 +70,9 @@ export function cloudListing(entries: Entry[], location: string | undefined): En
       icon: "text-x-generic",
       directory: false,
       locked: false,
+      archive: false,
       hidden: false,
+      mimeType: null,
       thumbnail: null,
       kind: t("rover-cloud-online-document"),
       timestamp: doc.modified,
@@ -101,13 +108,13 @@ function rename(app: Browser, entry: Entry) {
       value={entry.name}
       confirm={t("rover-rename-confirm")}
       valid={(name) => !!name && !name.includes("/") && name !== entry.name}
-      onConfirm={(name) => cloudAction(app, { action: "rename", path: path(entry), name })}
+      onConfirm={(name) => cloudAction(app, renameDocument(path(entry), name))}
       onClose={close}
     />
   ));
 }
 
-function trashDocuments(app: Browser, entries: Entry[]) {
+function askToTrash(app: Browser, entries: Entry[]) {
   openDialog((close) => (
     <ConfirmDialog
       title={
@@ -118,7 +125,7 @@ function trashDocuments(app: Browser, entries: Entry[]) {
       confirm={t("rover-document-trash")}
       onConfirm={() => {
         close();
-        cloudAction(app, { action: "trash", paths: entries.map(path) });
+        void cloudAction(app, trashDocuments(entries.map(path)));
       }}
       onClose={close}
     />
@@ -136,11 +143,9 @@ function saveAs(app: Browser, entry: Entry, { kind, formats }: Document) {
             trailing={<view />}
             onClick={() => {
               close();
-              cloudAction(
-                app,
-                { action: "export", path: path(entry), format },
-                { doing: t("rover-document-saving", { name: entry.name }) },
-              );
+              void cloudAction(app, exportDocument(path(entry), format), {
+                doing: t("rover-document-saving", { name: entry.name }),
+              });
             }}
           />
         ))}
@@ -151,18 +156,18 @@ function saveAs(app: Browser, entry: Entry, { kind, formats }: Document) {
 
 function copyLinks(app: Browser, entries: Entry[]) {
   copyText(entries.map((e) => documents.get(e)!.link).join("\n"));
-  app.say({ title: t("rover-cloud-link-copied") });
+  app.tell({ title: t("rover-cloud-link-copied") });
 }
 
 export function documentShortcut(app: Browser, key: Key, entries: Entry[]) {
   if (key.repeat || !entries.every(isCloudDocument)) return;
   if (key.key === "F2" && entries.length === 1) rename(app, entries[0]!);
-  if (key.key === "Delete") trashDocuments(app, entries);
+  if (key.key === "Delete") askToTrash(app, entries);
   if ((key.logo || key.ctrl) && shortcutKey(key) === "c") copyLinks(app, entries);
 }
 
 const removal = (app: Browser, entries: Entry[]): MenuItem => ({
-  ...item("rover-document-trash", "trash", () => trashDocuments(app, entries)),
+  ...item("rover-document-trash", "trash", () => askToTrash(app, entries)),
   destructive: true,
 });
 
@@ -178,7 +183,7 @@ const documentItems = (app: Browser, entry: Entry, doc: Document): MenuItem[][] 
 
 export function cloudItems(app: Browser, entries: Entry[]): MenuItem[][] {
   if (!entries.length)
-    return drives() && !app.virtual() ? [[item("rover-cloud-add-account", "cloud", addAccount)]] : [];
+    return cloudDrives() && !app.virtual() ? [[item("rover-cloud-add-account", "cloud", addAccount)]] : [];
   const first = entries[0]!;
   const doc = documents.get(first);
   if (doc && entries.length === 1) return documentItems(app, first, doc);
@@ -191,26 +196,24 @@ export function cloudItems(app: Browser, entries: Entry[]): MenuItem[][] {
       : [];
   const result: MenuItem[] = [];
   if (!entries.every((e) => state(e) === "local"))
-    result.push(
-      item("rover-menu-keep-on-device", "hard-drive-download", () => cloudAction(app, { action: "keep", paths })),
-    );
+    result.push(item("rover-menu-keep-on-device", "hard-drive-download", () => cloudAction(app, keepOnDevice(paths))));
   if (entries.some((e) => state(e) !== "online"))
     result.push(
       item("rover-free-up-space", "cloud", () =>
-        cloudAction(app, { action: "free", paths }, { doing: t("rover-cloud-freeing"), done: t("rover-cloud-freed") }),
+        cloudAction(app, freeUp(paths), { doing: t("rover-cloud-freeing"), done: t("rover-cloud-freed") }),
       ),
     );
   if (entries.length === 1) {
     if (drive.shareLinks)
       result.push(
-        item("rover-menu-copy-share-link", "copy", () =>
-          cloudAction(app, { action: "share", path: paths[0] }, { done: t("rover-cloud-link-copied") }, copyText),
+        item("rover-menu-copy-share-link", "copy", async () =>
+          copyText(await cloudAction(app, shareLink(paths[0]!), { done: t("rover-cloud-link-copied") })),
         ),
       );
     if (drive.web)
       result.push(
-        item("rover-menu-open-in-browser", "external-link", () =>
-          cloudAction(app, { action: "browser", path: paths[0] }, {}, open),
+        item("rover-menu-open-in-browser", "external-link", async () =>
+          open(await cloudAction(app, webAddress(paths[0]!))),
         ),
       );
   }

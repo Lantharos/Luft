@@ -1,25 +1,23 @@
-import { type Accessor, type Child } from "@lantharos/adler";
+import type { Accessor, Child } from "@lantharos/adler";
 import { createNewPassword, IconButton, NavTile, t } from "@lantharos/kontur";
+import type { Entry, SecurityKey } from "../commands.ts";
 import { Cover, overview } from "../details/overview.tsx";
-import { Art } from "../listing/art.tsx";
-import { Padlock } from "../listing/padlock.tsx";
-import type { Browser, Entry } from "../model.ts";
-import type { SecurityKey } from "./types.ts";
+import { Art } from "../listing/art/entry.tsx";
+import { Padlock } from "../listing/art/padlock.tsx";
 
 interface SealedProps {
-  app: Pick<Browser, "places">;
   entries: Entry[];
   locked?: Accessor<boolean>;
 }
 
 /** What a dialog is about to lock or open, with a padlock on it. */
-export function Sealed({ app, entries, locked }: SealedProps) {
+export function Sealed({ entries, locked }: SealedProps) {
   const [entry] = entries;
   return (
     <view class="shrink-0 items-center justify-center rounded-group bg-raised w-[164px] min-h-[176px]">
       <view class="items-center justify-center w-[116px] h-[100px]">
         {entries.length === 1 ? (
-          <Art entry={{ ...entry!, locked: false, thumbnail: null }} app={app} size={92} height={92} />
+          <Art entry={{ ...entry!, locked: false, thumbnail: null }} size={92} height={92} />
         ) : (
           <view class="w-[156px] h-[116px]" style={{ scale: 0.8 }}>
             <Cover

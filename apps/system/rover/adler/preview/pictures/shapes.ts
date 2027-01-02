@@ -1,7 +1,6 @@
 import { createEffect, createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { path } from "../../connections/state.tsx";
-import type { Entry } from "../../model.ts";
+import { findShapes, onShapes, type Entry } from "../../commands.ts";
+import { path } from "../../folder/entries.ts";
 
 type Size = [width: number, height: number] | null;
 
@@ -13,15 +12,14 @@ const PHOTO = 3 / 2;
 /** About as many as a window shows before scrolling. */
 const FIRST = 40;
 
-const found = feed<[string, Size][]>("preview.shapes");
 const known = new Map<string, { modified: number; size?: Size }>();
 const [version, change] = createSignal(0);
-createEffect(() => {
-  for (const [file, size] of found() ?? []) {
+onShapes((shapes) => {
+  for (const [file, size] of shapes) {
     const picture = known.get(file);
     if (picture) picture.size = size;
   }
-  untrack(() => change(version() + 1));
+  change((version) => version + 1);
 });
 
 export const isPhoto = ({ directory, locked, mimeType }: Entry) =>
@@ -64,7 +62,7 @@ export function measure(entries: Accessor<readonly Entry[]>): Accessor<boolean> 
         known.set(file, { modified: entry.timestamp });
         return file;
       });
-    if (files.length) post("rover.preview", { action: "shapes", paths: files });
+    if (files.length) void findShapes(files);
   });
   return createMemo(() => {
     version();

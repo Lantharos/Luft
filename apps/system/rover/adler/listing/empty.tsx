@@ -1,6 +1,7 @@
 import { Button, Empty, t } from "@lantharos/kontur";
+import { about, places, refresh } from "../commands.ts";
+import { openEncrypted } from "../encryption/index.ts";
 import type { Browser } from "../model.ts";
-import { about } from "../sidebar/about.ts";
 
 export function FolderFailure({ app }: { app: Browser }) {
   const error = app.error()!;
@@ -10,7 +11,7 @@ export function FolderFailure({ app }: { app: Browser }) {
         icon="server"
         title={t("rover-empty-disconnected-title")}
         detail={error.message || undefined}
-        action={<Button primary label={t("rover-connect")} onClick={app.reload} />}
+        action={<Button primary label={t("rover-connect")} onClick={refresh} />}
       />
     );
   if (error.kind === "locked")
@@ -18,7 +19,13 @@ export function FolderFailure({ app }: { app: Browser }) {
       <Empty
         icon="lock"
         title={t("rover-empty-locked-title")}
-        action={<Button primary label={t("rover-unlock")} onClick={() => about(error.message, "unlock")} />}
+        action={
+          <Button
+            primary
+            label={t("rover-unlock")}
+            onClick={async () => openEncrypted(app, await about(error.message))}
+          />
+        }
       />
     );
   if (error.kind === "other")
@@ -27,16 +34,16 @@ export function FolderFailure({ app }: { app: Browser }) {
         icon="circle-alert"
         title={t("rover-empty-failed-title")}
         detail={error.message}
-        action={<Button label={t("rover-more-refresh")} onClick={app.reload} />}
+        action={<Button label={t("rover-more-refresh")} onClick={refresh} />}
       />
     );
-  const home = app.places()?.find((place) => place.icon === "user-home");
+  const home = places().find((place) => place.icon === "user-home");
   const denied = error.kind === "denied";
   const action = app.previous().length
     ? { label: t("rover-empty-go-back"), onClick: app.back }
     : home && home.uri !== app.location()
       ? { label: t("rover-empty-go-home"), onClick: () => app.visit(home.uri) }
-      : { label: t("rover-more-refresh"), onClick: app.reload };
+      : { label: t("rover-more-refresh"), onClick: refresh };
   return (
     <Empty
       icon={denied ? "lock" : "folder-x"}

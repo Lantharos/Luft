@@ -5,8 +5,8 @@ mod session;
 use std::path::Path;
 use std::sync::OnceLock;
 
-pub use discover::browse;
-pub use session::{mount, respond};
+pub use discover::{NetworkPlace, browse};
+pub use session::{Answer, NetworkAsk, mount, respond};
 
 static FUSE_ROOT: OnceLock<String> = OnceLock::new();
 

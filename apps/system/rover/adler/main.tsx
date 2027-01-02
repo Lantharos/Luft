@@ -1,19 +1,18 @@
-import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
-import { searchShortcut, SearchResults } from "./search/index.tsx";
+import { createEffect, createSignal, onCloseRequest, quit, render } from "@lantharos/adler";
 import { bytes, ConfirmDialog, openDialog, PageTransition, SidePanel, Shell, Spinner, t } from "@lantharos/kontur";
-import { followDialogs } from "./dialogs/index.tsx";
-import { Progress } from "./files/progress.tsx";
 import { DetailsPane } from "./details/pane.tsx";
-import { Actions, History } from "./toolbar.tsx";
+import { followDialogs } from "./dialogs/index.tsx";
 import { Files } from "./files.tsx";
+import { Progress } from "./files/progress.tsx";
 import { IconSize } from "./listing/size.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
-import { followPlaces } from "./sidebar/about.ts";
-import { DriveNotice, Sidebar } from "./sidebar/index.tsx";
-import { followServers } from "./navigation/servers/state.tsx";
+import { answerServers } from "./navigation/servers/state.tsx";
 import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
+import { searchShortcut, SearchResults } from "./search/index.tsx";
+import { DriveNotice, Sidebar } from "./sidebar/index.tsx";
+import { Actions, History } from "./toolbar.tsx";
 
 function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
@@ -46,10 +45,9 @@ function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
   );
 }
 
-export function Main() {
+function Main() {
   const app = browser();
-  followServers(app);
-  followPlaces(app);
+  answerServers();
   let stay: (() => void) | undefined;
   onCloseRequest(() => {
     if (!app.jobs().length) return quit();
@@ -119,3 +117,5 @@ export function Main() {
     </Shell>
   );
 }
+
+render(Main);

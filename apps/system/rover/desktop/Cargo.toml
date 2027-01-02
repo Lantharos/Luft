@@ -39,6 +39,7 @@ luft-app = { workspace = true, features = ["apps", "launch", "recovery", "settin
 gio.workspace = true
 gio-unix.workspace = true
 imagesize.workspace = true
+specta.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 futures-util.workspace = true
 url.workspace = true

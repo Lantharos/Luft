@@ -1,17 +1,14 @@
 import { createEffect, createSignal, onKey, shortcutKey, type Accessor } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
 import { focus, focused, textFocused, dialogOpen, HistoryButtons, ToolbarButton, t } from "@lantharos/kontur";
 import { Breadcrumbs } from "../navigation/address.tsx";
 import { LocationInput } from "../navigation/completion.tsx";
-import type { Folder } from "./main.tsx";
+import { goTo, pickedFrom as folder } from "./commands.ts";
 
 export function locationBar({
-  folder,
   hidden,
   visit,
   up,
 }: {
-  folder: Accessor<Folder | undefined>;
   hidden: Accessor<boolean>;
   visit: (uri: string) => void;
   up: () => void;
@@ -32,7 +29,7 @@ export function locationBar({
   };
   const finish = () => focus(null);
   const submit = () => {
-    if (address().trim()) post("chooser", { action: "address", path: address() });
+    if (address().trim()) void goTo(address());
     finish();
   };
   createEffect(() => {

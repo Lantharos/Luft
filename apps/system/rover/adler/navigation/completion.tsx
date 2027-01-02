@@ -1,11 +1,9 @@
-import { batch, createEffect, createMemo, createSignal, onKey, untrack, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { batch, createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
 import { localized, MenuPopup, colors, dialogOpen, focused, Icon, t, TextField } from "@lantharos/kontur";
+import { foldersIn } from "../commands.ts";
 import type { Browser } from "../model.ts";
 
 const compare = localized((_, language) => new Intl.Collator(language, { sensitivity: "base", numeric: true }).compare);
-const replies = feed<[number, string[]]>("rover.completions");
-let serial = 0;
 const rows = 7;
 
 function prefix(names: string[]) {
@@ -34,11 +32,12 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
   const [first, scroll] = createSignal(0);
   const showing = createMemo(() => choices().length > 0);
   let base = "";
-  let request: { id: number; draft: string; backwards: boolean } | undefined;
+  /** The text that is being completed. */
+  let asked: string | undefined;
   let cached: { base: string; folders: string[] } | undefined;
 
   function clear() {
-    request = undefined;
+    asked = undefined;
     if (showing()) setChoices([]);
     select(-1);
     scroll(0);
@@ -67,28 +66,23 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
     if (common.length > part.length) change(base + common);
     else cycle(backwards);
   }
-  function complete(backwards: boolean) {
+  async function complete(backwards: boolean) {
     if (showing()) return cycle(backwards);
     const draft = value();
-    if (request?.draft === draft || draft.includes("://")) return;
+    if (asked === draft || draft.includes("://")) return;
     base = draft.slice(0, draft.lastIndexOf("/") + 1);
     if (cached?.base === base) return offer(cached.folders, backwards);
-    request = { id: ++serial, draft, backwards };
-    post("rover.complete", [request.id, app.location(), base || "."]);
+    asked = draft;
+    const folders = await foldersIn(app.location()!, base || ".");
+    if (asked !== draft || value() !== draft) return;
+    asked = undefined;
+    cached = { base, folders };
+    batch(() => offer(folders, backwards));
   }
-  createEffect(() => {
-    const reply = replies();
-    const pending = request;
-    if (!reply || !pending || reply[0] !== pending.id) return;
-    request = undefined;
-    if (pending.draft !== untrack(value)) return;
-    cached = { base, folders: reply[1] };
-    untrack(() => batch(() => offer(reply[1], pending.backwards)));
-  });
   onKey((key) => {
     if (focused() !== id || key.ctrl || key.logo || key.alt || dialogOpen()) return;
     if (key.key !== "Tab" && key.key !== "ISO_Left_Tab") return;
-    batch(() => complete(key.shift || key.key === "ISO_Left_Tab"));
+    void complete(key.shift || key.key === "ISO_Left_Tab");
     return true;
   });
   return (

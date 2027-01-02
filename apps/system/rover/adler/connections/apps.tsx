@@ -1,5 +1,4 @@
-import { createMemo } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createMemo, createResource, createSignal, type Accessor } from "@lantharos/adler";
 import {
   AppIcon,
   Dialog,
@@ -11,38 +10,25 @@ import {
   type MenuGroups,
   type MenuItem,
 } from "@lantharos/kontur";
-import { printableType } from "../files/classify";
-import { isPlace, type Entry } from "../model.ts";
+import {
+  appsFor,
+  convert,
+  convertible,
+  extensionOpened,
+  extensions,
+  fileApps,
+  print as printFiles,
+  runExtension,
+  setDefaultApp,
+  type App,
+  type Entry,
+  type FileAction,
+} from "../commands.ts";
+import { printableType } from "../files/classify.ts";
+import { isPlace } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
 
-interface App {
-  id: string;
-  name: string;
-  icon: string | null;
-}
-interface Choice {
-  kind: "choice" | "separator";
-  label: string;
-  key: string;
-  icon: string | null;
-  disabled: boolean;
-  keepsMenuOpen: boolean;
-}
-interface Action {
-  id: string;
-  label: string;
-  icon: string | null;
-  multiple: boolean;
-  kind: "files" | "folders" | "any";
-  types: string[];
-  extensions: string[];
-  items: Choice[] | null;
-}
-const extensions = feed<Action[]>("rover.extensions");
-const convertible = feed<boolean>("rover.convertible");
-const applications = feed<[string, { default: App | null; others: App[] }]>("rover.applications");
-const fileApps = feed<App[]>("rover.fileApps");
-
-function matches(action: Action, entry: Entry) {
+function matches(action: FileAction, entry: Entry) {
   if (entry.directory) return action.kind !== "files";
   if (action.kind === "folders") return false;
   if (!action.types.length && !action.extensions.length) return true;
@@ -62,11 +48,7 @@ export function printAction(entries: Entry[]): MenuItem | undefined {
     label: t("rover-menu-print"),
     icon: "printer",
     trailing: `${t("rover-key-ctrl")}+P`,
-    onClick: () =>
-      post(
-        "rover.print",
-        entries.map((entry) => entry.uri),
-      ),
+    onClick: () => printFiles(entries.map((entry) => entry.uri)),
   };
 }
 export function fileActions(entries: Entry[]) {
@@ -76,15 +58,15 @@ export function fileActions(entries: Entry[]) {
   const print = printAction(entries);
   if (print) items.push(print);
   if (convertible() && entries.every((e) => !e.directory))
-    items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", onClick: () => post("rover.convert", uris) });
+    items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", onClick: () => convert(uris) });
   for (const action of extensions() ?? []) {
     if ((entries.length > 1 && !action.multiple) || !entries.every((e) => matches(action, e))) continue;
     items.push({
       label: action.label,
       icon: "puzzle",
       onClick: () => {
-        if (!action.items) return post("rover.extension", [action.id, "", uris]);
-        post("rover.actionOpened", action.id);
+        if (!action.items) return runExtension(action.id, uris);
+        void extensionOpened(action.id);
         openDialog((close) => <ExtensionDialog id={action.id} uris={uris} close={close} />);
       },
     });
@@ -116,13 +98,27 @@ function Item({
     </view>
   );
 }
+/** The apps that suit a file, its usual one first, looked up while it's wanted. */
+function createSuggestions(uri: string, wanted: Accessor<boolean> = () => true) {
+  const found = createResource(() => wanted() && uri, appsFor);
+  const all = () => {
+    const suited = found();
+    return suited && (suited.default ? [suited.default, ...suited.others] : suited.others);
+  };
+  return { all, usual: () => found()?.default, reload: found.reload };
+}
+
 /** Says which app opens a file like this one, and lets another take over. Missing while nothing can. */
 export function defaultAppTile(uri: string) {
-  post("rover.applications", uri);
+  const suggested = createSuggestions(uri);
+  async function choose(id: string) {
+    await setDefaultApp(uri, id);
+    suggested.reload();
+  }
   return () => {
-    const apps = suggestedApps(uri);
+    const apps = suggested.all();
     if (!apps?.length) return;
-    const current = applications()![1].default;
+    const current = suggested.usual();
     return (
       <NavTile
         label={t("rover-properties-opens-with")}
@@ -135,7 +131,7 @@ export function defaultAppTile(uri: string) {
               value={() => current?.id ?? null}
               options={apps.map(({ id, name }) => [id, name] as const)}
               leading={(id) => <AppIcon src={apps.find((app) => app.id === id)!.icon} size={26} />}
-              onChange={(id) => post("rover.defaultApp", [uri, id])}
+              onChange={choose}
               onClose={close}
             />
           ))
@@ -146,43 +142,38 @@ export function defaultAppTile(uri: string) {
 }
 
 /** The apps that suit a file best, its usual one first. */
-export function OpenWith({ uri }: { uri: string }) {
-  post("rover.applications", uri);
+export function OpenWith({ app, entry }: { app: Browser; entry: Entry }) {
+  const suggested = createSuggestions(entry.uri);
   return () => {
-    const apps = suggestedApps(uri)?.slice(0, 3);
+    const apps = suggested.all()?.slice(0, 3);
     if (!apps?.length) return;
     return (
       <view class="flex-col" style={{ margin: [0, -8, 0, -8] }}>
         <view class="text-caption text-muted px-2 pb-1">{t("rover-open-with")}</view>
-        {apps.map((app) => (
-          <Item icon={app.icon} label={app.name} run={() => post("rover.launchWith", [uri, app.id])} />
+        {apps.map(({ id, name, icon }) => (
+          <Item icon={icon} label={name} run={() => app.openWith(entry, id)} />
         ))}
       </view>
     );
   };
 }
-function suggestedApps(uri: string) {
-  const result = applications();
-  if (result?.[0] !== uri) return null;
-  const { default: preferred, others } = result[1];
-  return preferred ? [preferred, ...others] : others;
-}
 
 /** The apps that could open a file, those that suit it first and the others in a menu of their own. */
-export function openIn(uri: string): MenuItem {
-  let asked = false;
-  let askedAll = false;
-  const row = (app: App): MenuItem => ({
-    label: app.name,
-    leading: () => <AppIcon src={() => app.icon} size={18} />,
-    trailing: app.id === applications()?.[1].default?.id ? t("rover-open-in-default") : undefined,
-    onClick: () => post("rover.launchWith", [uri, app.id]),
+export function openIn(app: Browser, entry: Entry): MenuItem {
+  const [opened, open] = createSignal(false);
+  const [openedOthers, openOthers] = createSignal(false);
+  const suggested = createSuggestions(entry.uri, opened);
+  const everything = createResource(openedOthers, fileApps);
+  const row = ({ id, name, icon }: App): MenuItem => ({
+    label: name,
+    leading: () => <AppIcon src={() => icon} size={18} />,
+    trailing: id === suggested.usual()?.id ? t("rover-open-in-default") : undefined,
+    onClick: () => app.openWith(entry, id),
   });
   function others(): MenuGroups | null {
-    if (!askedAll) post("rover.fileApps", null);
-    askedAll = true;
-    const suited = new Set(suggestedApps(uri)?.map((app) => app.id));
-    const rest = fileApps()?.filter((app) => !suited.has(app.id));
+    openOthers(true);
+    const suited = new Set(suggested.all()?.map((app) => app.id));
+    const rest = everything()?.filter((app) => !suited.has(app.id));
     if (!rest) return null;
     return [rest.length ? rest.map(row) : [{ label: t("rover-open-in-none"), disabled: true }]];
   }
@@ -190,10 +181,9 @@ export function openIn(uri: string): MenuItem {
     label: t("rover-menu-open-in"),
     icon: "app-window",
     submenu: () => {
-      if (!asked) post("rover.applications", uri);
-      asked = true;
-      const apps = suggestedApps(uri);
-      return apps && [apps.map(row), [{ label: t("rover-open-in-other"), icon: "ellipsis", submenu: others }]];
+      open(true);
+      const apps = suggested.all();
+      return apps ? [apps.map(row), [{ label: t("rover-open-in-other"), icon: "ellipsis", submenu: others }]] : null;
     },
   };
 }
@@ -216,7 +206,7 @@ function ExtensionDialog({ id, uris, close }: { id: string; uris: string[]; clos
                 disabled={item.disabled}
                 run={() => {
                   if (!item.keepsMenuOpen) close();
-                  post("rover.extension", [id, item.key, uris]);
+                  void runExtension(id, uris, item.key);
                 }}
               />
             ),

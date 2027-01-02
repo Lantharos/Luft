@@ -1,10 +1,4 @@
-import { forget, keep, keptAt, name as addressName, servers } from "../navigation/servers/state.tsx";
-import { CloudDrives } from "../connections/index.ts";
-import { holding, quota, quotas } from "../connections/drives.tsx";
-import { path, uri } from "../connections/state.tsx";
-import { lockFolder, openFolderItems } from "../encryption/index.ts";
 import { after, copyText, createEffect, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import {
   Button,
   ConfirmDialog,
@@ -23,29 +17,39 @@ import {
   t,
   type MenuItem,
 } from "@lantharos/kontur";
-import { type Browser, type Place, label } from "../model.ts";
-import { Places } from "./places.tsx";
+import {
+  detach as detachDrive,
+  devices,
+  disksInstalled,
+  exploreSpace,
+  forgetServer,
+  keepServer,
+  manageDrive,
+  openWindows,
+  places,
+  quotas,
+  servers,
+  systemSpace,
+  windows,
+  type Device,
+  type Place,
+  type Removal,
+  type WindowsDrive,
+} from "../commands.ts";
+import { holding, quota } from "../connections/drives.tsx";
+import { CloudDrives } from "../connections/index.ts";
+import { lockFolder, openFolderItems } from "../encryption/index.ts";
+import { path, uri, label } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
+import { keptAt, name as addressName } from "../navigation/servers/state.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
+import { Places } from "./places.tsx";
 
 const NEARLY_FULL = 0.9;
-
-interface Space {
-  fraction: number;
-  free: string;
-  total: string;
-}
-
-export interface Device extends Place {
-  space: Space | null;
-  action: "unmount" | "eject" | "disconnect" | null;
-  foreign: boolean;
-  disk: boolean;
-}
 
 /** An encrypted folder that’s open, which mounts like a drive does. */
 const isUnlocked = (place: Place) => place.icon === "lock-open";
 
-export const devices = feed<Device[]>("rover.devices");
 export function MountedDrives({
   visit,
   children,
@@ -66,8 +70,6 @@ export function MountedDrives({
   );
 }
 
-const systemSpace = feed<Space | null>("rover.systemSpace");
-
 export function capacity(mount?: Device) {
   if (mount?.icon === "cloud") return quota(quotas()?.[mount.uri]);
   const space = mount ? mount.space : systemSpace();
@@ -76,8 +78,6 @@ export function capacity(mount?: Device) {
   return { fraction, total, label: t("rover-drive-summary", { free, total }), low: fraction >= NEARLY_FULL };
 }
 
-const manageable = feed<boolean>("rover.manageable");
-const detached = feed<[string, string | null]>("rover.detached");
 const [removing, update] = createSignal(new Set<string>());
 
 function contains(root: string, path?: string) {
@@ -120,14 +120,22 @@ export function DriveNotice({ app }: { app: Browser }) {
   };
 }
 
-function detach(mount: Device) {
-  if (removing().has(mount.uri)) return;
-  update(new Set(removing()).add(mount.uri));
-  post("rover.detach", mount.uri);
+async function detach({ uri }: Device) {
+  if (removing().has(uri)) return;
+  update((all) => new Set(all).add(uri));
+  try {
+    await detachDrive(uri);
+  } finally {
+    update((all) => new Set([...all].filter((other) => other !== uri)));
+  }
 }
 
-const actionKey = (mount: Device) =>
-  mount.action === "disconnect" ? "rover-network-disconnect" : "rover-drive-" + mount.action;
+const removals = {
+  disconnect: "rover-network-disconnect",
+  eject: "rover-drive-eject",
+  unmount: "rover-drive-unmount",
+} as const;
+const removalOf = (action: Removal, name: string) => t(`${removals[action]}-named`, { name });
 
 export function Remove({ mount }: { mount: Device }) {
   const busy = () => removing().has(mount.uri);
@@ -144,7 +152,7 @@ export function Remove({ mount }: { mount: Device }) {
     ) : (
       <IconButton
         icon="media-eject"
-        label={t(actionKey(mount) + "-named", { name: mount.name })}
+        label={removalOf(mount.action!, mount.name)}
         disabled={busy}
         onClick={() => detach(mount)}
       />
@@ -163,17 +171,17 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][
   if (isUnlocked(drive)) return [...groups, openFolderItems(app, path(drive))];
   if (drive.uri.startsWith("file:") && drive.icon !== "cloud") {
     const about: MenuItem[] = [];
-    if (manageable()) {
+    if (disksInstalled()) {
       about.push({
         label: t("rover-menu-explore-space"),
         icon: "chart-pie",
-        onClick: () => post("rover.space", drive.uri),
+        onClick: () => exploreSpace(drive.uri),
       });
       if (!("disk" in drive) || drive.disk)
         about.push({
           label: t("rover-drive-manage"),
           icon: "drive-harddisk",
-          onClick: () => post("rover.manageDrive", drive.uri),
+          onClick: () => manageDrive(drive.uri),
         });
     }
     about.push({ label: t("rover-menu-properties"), icon: "info", onClick: () => app.ask({ type: "drive", drive }) });
@@ -183,44 +191,30 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][
     const kept = keptAt(drive.uri);
     groups.push([
       kept
-        ? { label: t("rover-menu-remove-from-sidebar"), icon: "minus", onClick: () => forget(kept.uri, true) }
-        : { label: t("rover-connect-keep"), icon: "bookmark", onClick: () => keep(drive.uri) },
+        ? { label: t("rover-menu-remove-from-sidebar"), icon: "minus", onClick: () => forgetServer(kept.uri, true) }
+        : { label: t("rover-connect-keep"), icon: "bookmark", onClick: () => keepServer(drive.uri) },
     ]);
   }
   if ("action" in drive && drive.action)
-    groups.push([{ label: t(actionKey(drive)), icon: "media-eject", onClick: () => detach(drive) }]);
+    groups.push([{ label: t(removals[drive.action]), icon: "media-eject", onClick: () => detach(drive) }]);
   return groups;
 }
 
-interface WindowsDrive {
-  device: string;
-  name: string;
-  hibernated: boolean;
-}
-
 function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
-  const drives = feed<WindowsDrive[]>("rover.windows");
-  const opened = feed<[string, { Ok: string } | { Err: string }]>("rover.windowsOpened");
-  const [pending, setPending] = createSignal(new Map<string, string>());
-  createEffect(() => {
-    const response = opened();
-    if (!response) return;
-    const [device, result] = response;
-    const active = new Map(untrack(pending));
-    const name = active.get(device);
-    if (name === undefined) return;
-    active.delete(device);
-    setPending(active);
-    if ("Ok" in result) return untrack(() => visit(uri(result.Ok)));
-    showMessage(t("rover-windows-failed", { name }), result.Err);
-  });
-  function request({ device, hibernated, name }: WindowsDrive) {
-    if (pending().has(device)) return;
-    const open = () => {
-      setPending(new Map(pending()).set(device, name));
-      post("rover.openWindows", [device, hibernated]);
-    };
-    if (!hibernated) return open();
+  const [pending, setPending] = createSignal<ReadonlySet<string>>(new Set());
+  async function open({ device, hibernated, name }: WindowsDrive) {
+    setPending((all) => new Set(all).add(device));
+    try {
+      visit(uri(await openWindows(device, hibernated)));
+    } catch (error) {
+      showMessage(t("rover-windows-failed", { name }), (error as Error).message);
+    } finally {
+      setPending((all) => new Set([...all].filter((other) => other !== device)));
+    }
+  }
+  function request(drive: WindowsDrive) {
+    if (pending().has(drive.device)) return;
+    if (!drive.hibernated) return void open(drive);
     openDialog((close) => (
       <ConfirmDialog
         title={t("rover-windows-asleep-title")}
@@ -229,14 +223,14 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
         destructive={false}
         onConfirm={() => {
           close();
-          open();
+          void open(drive);
         }}
         onClose={close}
       />
     ));
   }
   return () =>
-    drives()?.map((drive) => (
+    windows()?.map((drive) => (
       <SidebarItem
         icon="drive-harddisk"
         label={drive.name}
@@ -284,7 +278,7 @@ function Mounted({ app, tabs, mount }: { app: Browser; tabs: Tabs; mount: Place 
 function Servers({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return () => {
     const connected = devices()?.filter(({ icon }) => icon === "server") ?? [];
-    const kept = (servers()?.[1] ?? []).map(({ uri }) => {
+    const kept = servers().saved.map(({ uri }) => {
       const place: Place = { uri, name: addressName(uri), icon: "server" };
       const device = connected.find((device) => keptAt(device.uri)?.uri === uri);
       return device ? { ...device, name: place.name } : place;
@@ -296,17 +290,6 @@ function Servers({ app, tabs }: { app: Browser; tabs: Tabs }) {
 }
 
 export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
-  createEffect(() => {
-    const response = detached();
-    if (!response) return;
-    const [root, error] = response;
-    untrack(() => {
-      const active = new Set(removing());
-      if (!active.delete(root)) return;
-      update(active);
-      if (error) app.fail(error);
-    });
-  });
   let around: Device | undefined;
   createEffect(() => {
     const here = app.location();
@@ -314,7 +297,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
     if (!mounts) return;
     const gone = around && contains(around.uri, here) && !mounts.some(({ uri }) => uri === around!.uri);
     around = mounts.find(({ uri }) => contains(uri, here));
-    const home = gone && app.places()?.find((place) => place.icon === "user-home");
+    const home = gone && places().find((place) => place.icon === "user-home");
     if (home) untrack(() => app.visit(home.uri));
   });
   return (
@@ -322,7 +305,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
       <Places app={app} tabs={tabs} />
       <view class="flex-col shrink-0 pt-3">
         {() => {
-          const root = app.places()?.find((place) => place.icon === "drive-harddisk");
+          const root = places().find((place) => place.icon === "drive-harddisk");
           if (!root) return;
           const menu = createContextMenu(() => driveMenu(app, tabs, root));
           return (

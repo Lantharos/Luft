@@ -4,8 +4,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use gio::prelude::*;
 use serde::{Deserialize, Serialize};
+use specta::Type;
+use tokio::sync::oneshot;
 
-use super::mounts::{self};
+use super::mounts;
 
 static NEXT_REQUEST: AtomicU32 = AtomicU32::new(1);
 
@@ -13,7 +15,8 @@ thread_local! {
     static WAITING: RefCell<HashMap<u32, gio::MountOperation>> = RefCell::new(HashMap::new());
 }
 
-#[derive(Serialize)]
+/// What a server wants to know before it lets anyone in.
+#[derive(Serialize, Type)]
 #[serde(
     rename_all = "camelCase",
     rename_all_fields = "camelCase",
@@ -36,12 +39,11 @@ pub enum NetworkAsk {
         message: String,
         choices: Vec<String>,
     },
-    Done {
-        id: u32,
-    },
+    /// Nothing more.
+    Done { id: u32 },
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Answer {
     id: u32,
@@ -83,32 +85,34 @@ pub fn respond(answer: Answer) {
     operation.reply(gio::MountOperationResult::Handled);
 }
 
-pub fn mount(
-    uri: String,
-    cancel: Option<&gio::Cancellable>,
+/// Connects to the server a folder is on. Gives whether that worked, and not an error when whoever
+/// was asked something didn't want to answer.
+pub async fn mount(
+    folder: &gio::File,
+    cancel: &gio::Cancellable,
     ask: impl Fn(NetworkAsk) + Clone + 'static,
-    reply: impl FnOnce(Result<gio::File, String>) + 'static,
-) {
-    let file = gio::File::for_uri(&uri);
+) -> Result<bool, String> {
     let id = NEXT_REQUEST.fetch_add(1, Ordering::Relaxed);
     let operation = operation(id, ask.clone());
     WAITING.with_borrow_mut(|waiting| waiting.insert(id, operation.clone()));
-    let target = file.clone();
-    file.mount_enclosing_volume(
+    let (done, mounted) = oneshot::channel();
+    folder.mount_enclosing_volume(
         gio::MountMountFlags::NONE,
         Some(&operation),
-        cancel,
+        Some(cancel),
         move |result| {
             WAITING.with_borrow_mut(|waiting| waiting.remove(&id));
             ask(NetworkAsk::Done { id });
-            reply(match result {
-                Err(error) if !error.matches(gio::IOErrorEnum::AlreadyMounted) => {
-                    Err(mounts::explain_connect(&uri, &error))
-                }
-                _ => Ok(target),
-            });
+            let _ = done.send(result);
         },
     );
+    match mounted.await.expect("mounting always ends") {
+        Err(error) if error.matches(gio::IOErrorEnum::FailedHandled) => Ok(false),
+        Err(error) if !error.matches(gio::IOErrorEnum::AlreadyMounted) => {
+            Err(mounts::explain(folder, &error))
+        }
+        _ => Ok(true),
+    }
 }
 
 /// Keeps GIO from turning a question down before someone has seen it.

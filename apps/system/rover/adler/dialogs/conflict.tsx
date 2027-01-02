@@ -1,20 +1,19 @@
 import { createSignal, untrack } from "@lantharos/adler";
 import { bytes, Button, Checkbox, colors, Dialog, t } from "@lantharos/kontur";
-import { uri } from "../connections/state.tsx";
-import type { ConflictItem, Job, Resolution } from "../files/jobs.ts";
-import { Art, type Drawn } from "../listing/art.tsx";
-import { when, type Browser } from "../model.ts";
+import type { ConflictItem, Resolution } from "../commands.ts";
+import type { Job } from "../files/jobs.ts";
+import { uri, when } from "../folder/entries.ts";
+import { Art, type Drawn } from "../listing/art/entry.tsx";
 
 const PICTURE = 116;
 
 interface SideProps {
-  app: Browser;
   item: ConflictItem;
   heading: string;
   newer: boolean;
 }
 
-function Side({ app, item, heading, newer }: SideProps) {
+function Side({ item, heading, newer }: SideProps) {
   const entry: Drawn = {
     uri: uri(item.path),
     name: item.name,
@@ -26,7 +25,7 @@ function Side({ app, item, heading, newer }: SideProps) {
   return (
     <view class="grow w-0 flex-col gap-3 rounded-group bg-raised p-3.5">
       <view class="items-center justify-center" style={{ height: PICTURE }}>
-        <Art grid app={app} entry={entry} size={92} height={PICTURE} />
+        <Art grid entry={entry} size={92} height={PICTURE} />
       </view>
       <view class="flex-col gap-0.5">
         <view class="text-body font-medium truncate">{heading}</view>
@@ -44,7 +43,7 @@ function Side({ app, item, heading, newer }: SideProps) {
   );
 }
 
-export function Conflict({ app, job }: { app: Browser; job: Job }) {
+export function Conflict({ job }: { job: Job }) {
   const { opType, conflict } = untrack(job.transfer)!;
   const { source, target } = conflict!;
   const merge = source.isDir && target.isDir;
@@ -75,16 +74,10 @@ export function Conflict({ app, job }: { app: Browser; job: Job }) {
         {t(merge ? "rover-conflict-merge-description" : "rover-conflict-replace-description")}
       </view>
       <view class="gap-2">
+        <Side item={target} heading={t("rover-conflict-existing")} newer={changed(target) > changed(source)} />
         <Side
-          app={app}
-          item={target}
-          heading={t("rover-conflict-existing")}
-          newer={changed(target) > changed(source)}
-        />
-        <Side
-          app={app}
           item={source}
-          heading={t(opType === "Move" ? "rover-conflict-moving" : "rover-conflict-copying")}
+          heading={t(opType === "move" ? "rover-conflict-moving" : "rover-conflict-copying")}
           newer={changed(source) > changed(target)}
         />
       </view>

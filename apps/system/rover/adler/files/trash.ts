@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
-import type { Entry } from "../model.ts";
+import type { Entry } from "../commands.ts";
 
 /** Each drive has its own trash. Shows one of them, starting with the first that holds something. */
 export function trashes(trash: Accessor<boolean>, entries: Accessor<Entry[] | undefined>) {

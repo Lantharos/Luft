@@ -1,24 +1,24 @@
 import type { Accessor } from "@lantharos/adler";
 import { Sidebar, SidebarItem, t } from "@lantharos/kontur";
-import { label, type Place } from "../model.ts";
-import { folderTint } from "../listing/types.ts";
-import { places } from "../sidebar/places.tsx";
+import { label } from "../folder/entries.ts";
+import { folderMark, folderTint } from "../listing/art/types.ts";
 import { capacity, MountedDrives } from "../sidebar/index.tsx";
+import { listed } from "../sidebar/places.tsx";
+import { places } from "./commands.ts";
 
 export function PickerSidebar(props: {
-  places: Place[];
   location: Accessor<string | undefined>;
   query: Accessor<string>;
   search: (value: string) => void;
   pin?: (uri: string) => void;
   visit: (uri: string) => void;
 }) {
-  const computer = props.places.find((place) => place.icon === "drive-harddisk");
+  const computer = places().find((place) => place.icon === "drive-harddisk");
   return (
     <Sidebar search={{ label: t("rover-filter-folder"), value: props.query, onChange: props.search }}>
       {() => {
         if (!computer)
-          return props.places.map((place) => (
+          return places().map((place) => (
             <SidebarItem
               icon={place.icon}
               label={place.name}
@@ -26,12 +26,10 @@ export function PickerSidebar(props: {
               onClick={() => props.visit(place.uri)}
             />
           ));
-        const rows = places({ places: () => props.places }).rows.filter(
-          (place) => place.key !== "trash" && (place.directory || !!props.pin),
-        );
+        const rows = listed().rows.filter((place) => place.key !== "trash" && (place.directory || !!props.pin));
         return rows.map((place, i) => (
           <SidebarItem
-            icon={place.look?.icon || place.icon}
+            icon={folderMark(place.look) ?? place.icon}
             tint={folderTint(place.look?.color)}
             label={label(place)}
             groupStart={i > 0 && rows[i - 1]!.key.includes("/") !== place.key.includes("/")}

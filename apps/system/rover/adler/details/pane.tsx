@@ -1,15 +1,17 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, IconButton, Scroll, t } from "@lantharos/kontur";
+import { places, type Entry, type Place } from "../commands.ts";
 import { OpenWith } from "../connections/apps.tsx";
-import { Art } from "../listing/art.tsx";
-import { isPlace, kind, label, when, type Browser, type Entry, type Place } from "../model.ts";
+import { isPlace, kind, label, when } from "../folder/entries.ts";
+import { Art } from "../listing/art/entry.tsx";
+import type { Browser } from "../model.ts";
 import { Details, loadSnippet, Snippet } from "../preview/text/snippet.tsx";
 import { Attribute } from "./attribute.tsx";
 import { Contents, Cover, overview } from "./overview.tsx";
 
 const PICTURE = 150;
 
-type Model = Pick<Browser, "files" | "current" | "selectedEntries" | "places" | "inspect"> & {
+type Model = Pick<Browser, "files" | "current" | "selectedEntries" | "inspect"> & {
   folder: () => { path: Place[] } | undefined;
 };
 
@@ -26,7 +28,7 @@ function One({ app, entry, folder }: { app: Browser | Model; entry: Entry; folde
         accessibility={readable ? { role: "button", label: t("rover-menu-quick-look") } : undefined}
       >
         <Snippet data={snippet}>
-          <Art grid app={app} entry={entry} height={PICTURE} size={108} />
+          <Art grid entry={entry} height={PICTURE} size={108} />
         </Snippet>
       </view>
       <Title title={entry.name} detail={kind(entry)} />
@@ -43,14 +45,14 @@ function One({ app, entry, folder }: { app: Browser | Model; entry: Entry; folde
         {entry.timestamp > 0 && <Attribute name={t("rover-sort-modified")} value={when(entry.timestamp)} />}
         <Attribute name={t("rover-details-where")} value={entry.original ?? label(folder)} />
       </view>
-      {browser && readable && !browser.inTrash() && isPlace(entry.uri) && <OpenWith uri={entry.uri} />}
+      {browser && readable && !browser.inTrash() && isPlace(entry.uri) && <OpenWith app={browser} entry={entry} />}
     </>
   );
 }
 
 function Several({ app, entries, folder }: { app: Browser | Model; entries: Entry[]; folder?: Place }) {
   const { photos, types, size, summary } = overview(entries);
-  const icon = folder ? (app.places()?.find((place) => place.uri === folder.uri)?.icon ?? folder.icon) : "files";
+  const icon = folder ? (places().find((place) => place.uri === folder.uri)?.icon ?? folder.icon) : "files";
   const browser = "recover" in app ? app : undefined;
   return (
     <>

@@ -1,28 +1,30 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Dialog, type Keeping, KeepKey, materials, openDialog, Problem, t } from "@lantharos/kontur";
-import { task } from "../connections/state.tsx";
+import { printRecoveryKey, saveRecoveryKey } from "../commands.ts";
 import { Characters } from "./sealed.tsx";
 
 /** Shows the only thing that opens files once their password and keys are lost. */
 export const showRecovery = (key: string, opens: string[]) =>
   openDialog((close) => {
-    const job = task("vault");
-    const [running, start] = createSignal<Keeping | null>(null);
     const [kept, keep] = createSignal<Keeping | null>(null);
-    const save = (how: Keeping) => {
+    const [hint, remind] = createSignal("");
+    const [running, start] = createSignal<Keeping | null>(null);
+    const job = createTask(async (how: Keeping) => {
       start(how);
-      if (how === "print") job.run<boolean>({ action: "print", key }, (printed) => printed && keep(how));
-      else
-        job.run<{ saved: boolean; besideWhatItOpens: boolean }>({ action: "save", key, opens }, (result) => {
-          if (result.besideWhatItOpens) job.fail(t("rover-recovery-beside"));
-          else if (result.saved) keep(how);
-        });
-    };
+      remind("");
+      if (how === "print") {
+        if (await printRecoveryKey(key)) keep(how);
+        return;
+      }
+      const { saved, besideWhatItOpens } = await saveRecoveryKey(key, opens);
+      if (besideWhatItOpens) remind(t("rover-recovery-beside"));
+      else if (saved) keep(how);
+    });
     return (
       <Dialog
         size="medium"
         title={t("rover-recovery-title")}
-        onClose={() => (kept() ? !job.busy() && close() : job.fail(t("rover-vault-confirm-recovery")))}
+        onClose={() => (kept() ? !job.busy() && close() : remind(t("rover-vault-confirm-recovery")))}
         actions={<Button primary label={t("rover-vault-recovery-safe")} disabled={job.busy} onClick={close} />}
       >
         <view class="flex-col items-center rounded-group bg-raised pt-7 px-10 overflow-hidden">
@@ -45,8 +47,13 @@ export const showRecovery = (key: string, opens: string[]) =>
           </view>
         </view>
         <view class="text-body text-muted">{t("rover-recovery-description")}</view>
-        <KeepKey secret={key} running={() => (job.busy() ? running() : null)} kept={kept} onKeep={save} />
-        <Problem text={job.error} />
+        <KeepKey
+          secret={key}
+          running={() => (job.busy() ? running() : null)}
+          kept={kept}
+          onKeep={(how) => void job.run(how)}
+        />
+        <Problem text={() => hint() || job.error()?.message} />
       </Dialog>
     );
   });

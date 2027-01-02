@@ -19,5 +19,5 @@
 			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"]
 		}
 	},
-	"include": ["adler.config.ts", "src/*.ts", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler", "../system/terminal/adler", "../system/barometer/adler", "../system/disks/adler", "../system/keyboards/adler", "../system/terrarium/adler"]
+	"include": ["adler.config.ts", "src/*.ts", "../system/settings/adler", "../system/schelf/adler", "../system/terminal/adler", "../system/barometer/adler", "../system/disks/adler", "../system/keyboards/adler", "../system/terrarium/adler"]
 }

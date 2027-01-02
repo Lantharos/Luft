@@ -1,4 +1,4 @@
-import { batch, createSignal } from "@lantharos/adler";
+import { batch, createResource, createSignal } from "@lantharos/adler";
 import {
   Button,
   Checkbox,
@@ -13,7 +13,8 @@ import {
   TextField,
   Tiles,
 } from "@lantharos/kontur";
-import { connect, connecting, forget, name, nearby, problem, servers, type Server } from "./state.tsx";
+import { forgetServer, nearbyServers, servers, type NetworkPlace } from "../../commands.ts";
+import { name, type Connection } from "./state.tsx";
 
 /** The kinds of server there are, with an address that shows what each one looks like. */
 const kinds = [
@@ -44,7 +45,8 @@ const kinds = [
 type Kind = (typeof kinds)[number]["kind"];
 const kindOf = (scheme: string) => kinds.find(({ schemes }) => (schemes as readonly string[]).includes(scheme))?.kind;
 
-export function ConnectDialog({ close }: { close: () => void }) {
+export function ConnectDialog({ connection, close }: { connection: Connection; close: () => void }) {
+  const nearby = createResource(() => true, nearbyServers);
   const [scheme, setScheme] = createSignal("smb");
   const [address, setAddress] = createSignal("");
   const [keep, setKeep] = createSignal(false);
@@ -73,38 +75,46 @@ export function ConnectDialog({ close }: { close: () => void }) {
   };
   const submit = () => {
     const typed = address().trim();
-    if (typed) connect(typed.includes("://") ? typed : `${scheme()}://${typed}`, keep());
+    if (typed) connection.connect(typed.includes("://") ? typed : `${scheme()}://${typed}`, keep());
   };
-  const tile = ({ name, uri }: Server, recent: boolean) => (
+  const tile = ({ name, uri }: NetworkPlace, recent: boolean) => (
     <NavTile
       icon="server"
       label={name}
       value={uri}
-      disabled={() => !!connecting() && connecting() !== uri}
+      disabled={() => !!connection.address() && connection.address() !== uri}
       trailing={() =>
-        connecting() === uri ? (
+        connection.address() === uri ? (
           <Spinner />
         ) : recent ? (
-          <IconButton icon="x" label={t("rover-connect-forget", { address: uri })} onClick={() => forget(uri, false)} />
+          <IconButton
+            icon="x"
+            label={t("rover-connect-forget", { address: uri })}
+            onClick={() => forgetServer(uri, false)}
+          />
         ) : (
           <view />
         )
       }
-      onClick={() => connect(uri, keep())}
+      onClick={() => connection.connect(uri, keep())}
     />
   );
+  const leave = () => {
+    connection.stop();
+    close();
+  };
   return (
     <Dialog
       size="medium"
       title={t("rover-connect-title")}
-      onClose={close}
+      onClose={leave}
       actions={
         <>
-          <Button label={t("ui-dialog-cancel")} onClick={close} />
+          <Button label={t("ui-dialog-cancel")} onClick={leave} />
           <Button
             primary
             label={t("rover-connect")}
-            busy={() => !!connecting()}
+            busy={() => !!connection.address()}
             disabled={() => !address().trim()}
             onClick={submit}
           />
@@ -128,13 +138,13 @@ export function ConnectDialog({ close }: { close: () => void }) {
           onChange={type}
           onSubmit={submit}
         />
-        {() => problem() && <view class="text-body text-danger px-4">{problem()}</view>}
+        {() => connection.problem() && <view class="text-body text-danger px-4">{connection.problem()}</view>}
         <view class="pl-4">
           <Checkbox label={t("rover-connect-keep")} checked={keep} onChange={setKeep} />
         </view>
       </view>
       {() => {
-        const recent = servers()?.[0] ?? [];
+        const { recent } = servers();
         return (
           recent.length > 0 && (
             <Section title={t("rover-connect-recent")}>

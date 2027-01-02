@@ -1,6 +1,11 @@
 import { createEffect, createMemo, createSignal } from "@lantharos/adler";
 import { Button, Checkbox, Dialog, Icon, Segmented, TextField, colors, t } from "@lantharos/kontur";
-import { parentOf, type Browser, type Entry } from "../model.ts";
+import type { Entry } from "../commands.ts";
+import { parentOf } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
+
+/** What keeps files from being renamed. */
+type Problem = "empty" | "slash" | "repeated" | "taken";
 
 export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] }) {
   const modes = ["replace", "number", "case"] as const;
@@ -67,7 +72,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
     });
     const existing = taken();
     return next.map(({ entry, name }) => {
-      const problem =
+      const problem: Problem | null =
         !name.trim() || name === "." || name === ".."
           ? "empty"
           : name.includes("/")
@@ -122,7 +127,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
         <Segmented
           label={t("rover-rename-how")}
           value={mode}
-          options={modes.map((value) => [value, t("rover-rename-mode-" + value)] as const)}
+          options={modes.map((value) => [value, t(`rover-rename-mode-${value}`)] as const)}
           onChange={setMode}
         />
       </view>
@@ -185,7 +190,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
             <Segmented
               label={t("rover-rename-case")}
               value={casing}
-              options={cases.map((value) => [value, t("rover-rename-case-" + value)] as const)}
+              options={cases.map((value) => [value, t(`rover-rename-case-${value}`)] as const)}
               onChange={setCasing}
             />
           </view>
@@ -209,7 +214,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
                 class="text-body truncate grow min-w-0 w-0"
                 style={{ color: problem ? { dark: "#ff9785", light: "#aa3b2c" } : colors.text }}
               >
-                {problem ? t("rover-rename-problem-" + problem) : name}
+                {problem ? t(`rover-rename-problem-${problem}`) : name}
               </view>
             </view>
           ))

@@ -10,6 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use luft_i18n::t;
 use parking_lot::{Condvar, Mutex, RwLock};
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 use crate::l10n::L10N;
 use awake::Awake;
@@ -18,7 +19,8 @@ pub use progress::Progress;
 const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(100);
 const FINISHED_RETENTION_MS: i64 = 30_000;
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
 pub enum OperationType {
     Copy,
     Move,
@@ -30,7 +32,8 @@ pub enum OperationType {
     Decrypt,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
 pub enum OperationStatus {
     InProgress,
     Paused,
@@ -39,7 +42,8 @@ pub enum OperationStatus {
     Cancelled,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
 pub enum OperationPhase {
     Preparing,
     Copying,
@@ -54,7 +58,7 @@ pub enum OperationPhase {
     SafeToEject,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ConflictItem {
     pub path: String,
@@ -65,13 +69,13 @@ pub struct ConflictItem {
     pub modified: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Type)]
 pub struct Conflict {
     pub source: ConflictItem,
     pub target: ConflictItem,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Resolution {
     Replace,
@@ -86,9 +90,10 @@ pub struct Decision {
     pub apply_to_all: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Operation {
+    #[serde(skip)]
     pub id: String,
     pub op_type: OperationType,
     pub status: OperationStatus,
@@ -102,12 +107,17 @@ pub struct Operation {
     pub items_processed: usize,
     pub total_items: usize,
     pub conflict: Option<Conflict>,
+    #[serde(skip)]
     pub error: Option<String>,
+    #[serde(skip)]
     pub full: Option<String>,
+    #[serde(skip)]
     pub created: Vec<String>,
+    #[serde(skip)]
     pub left_out: usize,
     pub stoppable: bool,
     pub started_at: i64,
+    #[serde(skip)]
     pub completed_at: Option<i64>,
 }
 

@@ -3,6 +3,7 @@ mod appearance;
 pub mod apps;
 mod bridge;
 mod locale;
+mod luft;
 mod palette;
 mod session;
 pub mod text;
@@ -13,6 +14,7 @@ use adler::shell::{AppOptions, Interface, Role};
 use bridge::Bridge;
 pub use bridge::Sender;
 pub use locale::App;
+pub use luft::luft;
 
 pub use activation::run;
 

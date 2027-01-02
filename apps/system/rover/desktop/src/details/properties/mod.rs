@@ -9,7 +9,7 @@ use luft_software::apps::program;
 
 use crate::l10n::L10N;
 
-pub use measure::Measurements;
+pub use measure::{Measurement, measure};
 
 /// Whether a program file may run, or nothing when the file isn't a program.
 pub fn program_allowed(path: &str) -> Option<bool> {

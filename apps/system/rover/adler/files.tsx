@@ -1,5 +1,6 @@
 import { createMemo, createSignal, type Key } from "@lantharos/adler";
 import { List, Loading, t } from "@lantharos/kontur";
+import type { Entry } from "./commands.ts";
 import { Recents } from "./home/recents.tsx";
 import { EmptyFolder } from "./listing/empty.tsx";
 import { fields, Head } from "./listing/fields.tsx";
@@ -7,7 +8,7 @@ import { Grid } from "./listing/grid.tsx";
 import { Row } from "./listing/items.tsx";
 import { TrashDrives } from "./listing/trash.tsx";
 import { fileMenu, folderMenu, openSeveral } from "./menus/files.ts";
-import type { Browser, Entry } from "./model.ts";
+import type { Browser } from "./model.ts";
 import type { Tabs } from "./navigation/tabs.tsx";
 
 const MARGIN = 20;

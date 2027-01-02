@@ -1,6 +1,8 @@
+import type { Entry } from "../commands.ts";
 import { encryptionItems, openEncrypted } from "../encryption/index.ts";
-import type { Browser, Entry } from "../model.ts";
+import type { Browser } from "../model.ts";
 import { cloudItems, openCloud } from "./cloud.tsx";
+
 export { CloudDrives, cloudListing, isCloudDocument, documentShortcut, CloudMark } from "./cloud.tsx";
 
 /** Opens what an app can’t open by itself, and says whether it did. */

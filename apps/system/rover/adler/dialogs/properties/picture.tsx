@@ -1,6 +1,6 @@
 import { tone, type Child, type Color } from "@lantharos/adler";
 import { colors, Icon, materials } from "@lantharos/kontur";
-import type { PlaceIcon } from "../../model.ts";
+import type { PlaceIcon } from "../../commands.ts";
 import type { capacity } from "../../sidebar/index.tsx";
 
 const HEIGHT = 76;

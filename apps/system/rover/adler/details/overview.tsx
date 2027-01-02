@@ -1,9 +1,9 @@
 import { bytes, enter, Icon, t, type IconName } from "@lantharos/kontur";
+import type { Entry } from "../commands.ts";
 import type { FileKind } from "../files/classify.ts";
-import type { Entry } from "../model.ts";
+import { FolderIcon } from "../listing/art/folder.tsx";
+import { classify, fileTints, symbols, fileColor } from "../listing/art/types.ts";
 import { thumbnail } from "../preview/pictures/thumbnails.ts";
-import { FolderIcon } from "../listing/folder.tsx";
-import { classify, fileTints, symbols, fileColor } from "../listing/types.ts";
 
 export function overview(entries: Entry[]) {
   const photos: Entry[] = [];
@@ -87,7 +87,7 @@ export function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) 
         {types.map(([type, count]) => (
           <view class="items-center gap-2.5">
             <Icon name={symbols[type]} size={15} color={fileTints[type]} />
-            <view class="grow min-w-0 truncate text-caption">{t("rover-group-" + type)}</view>
+            <view class="grow min-w-0 truncate text-caption">{t(`rover-group-${type}`)}</view>
             <view class="text-caption tabular-nums text-muted">{count}</view>
           </view>
         ))}

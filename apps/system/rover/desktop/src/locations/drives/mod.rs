@@ -1,6 +1,5 @@
 mod mount_table;
 mod mounts;
-mod watch;
 mod windows;
 
 use std::collections::HashMap;
@@ -20,7 +19,7 @@ use crate::l10n::L10N;
 #[cfg(test)]
 pub(crate) use mount_table::parse_mountinfo;
 pub(crate) use mount_table::{MountEntry, mount_table};
-pub use windows::{closed_windows, open_windows};
+pub use windows::{WindowsDrive, closed_windows, open_windows};
 
 const DISKS: &str = "com.lantharos.disks.desktop";
 const GIB: u64 = 1024 * 1024 * 1024;

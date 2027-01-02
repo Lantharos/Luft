@@ -2,12 +2,14 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 
 use super::{Step, Steps, revert};
-use crate::files::operations::{Decision, OperationPhase, OperationsQueue};
+use crate::files::operations::{Decision, OperationsQueue};
 use crate::files::{transfer, trash};
 use crate::l10n::L10N;
 use luft_i18n::t;
 
-pub use crate::files::operations::{Conflict, ConflictItem, Operation, OperationType, Resolution};
+pub use crate::files::operations::{
+    Conflict, ConflictItem, Operation, OperationPhase, OperationStatus, OperationType, Resolution,
+};
 
 #[derive(Clone)]
 pub struct Control(OperationsQueue);

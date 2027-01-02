@@ -1,38 +1,23 @@
-import {
-  createEffect,
-  createSignal,
-  measureText,
-  onKey,
-  shortcutKey,
-  untrack,
-  type Accessor,
-  type Child,
-} from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createSignal, measureText, onKey, shortcutKey, type Accessor, type Child } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@lantharos/kontur";
-import type { Look } from "../listing/types.ts";
-import { isPlace, label, type Browser, type Place } from "../model.ts";
-import type { Tabs } from "./tabs.tsx";
+import { places, sidebar, togglePin, type Place } from "../commands.ts";
+import { isPlace, label } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
 import { LocationInput } from "./completion.tsx";
+import { goTo } from "./servers/state.tsx";
+import type { Tabs } from "./tabs.tsx";
 
-export type Pin = Place & {
-  key: string;
-  directory: boolean;
-  locked: boolean;
-  look: Look | null;
-};
-export const sidebar = feed<{ keys: string[]; pins: Pin[] }>("rover.sidebar");
-export const pins = () => sidebar()?.pins;
+/** What is kept in the sidebar. */
+export const pins = () => sidebar().pins;
+
 export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tabs }) {
   const [address, update] = createSignal("");
   let selectPath = true;
   const editing = () => focused() === id;
 
-  const result = feed<[string]>("rover.destination");
-  const error = feed<[string]>("rover.locationError");
-  const saved = () => pins()?.some((place) => place.uri === app.location()) ?? false;
-  const canPin = () => isPlace(app.location()) && !app.places()?.some((place) => place.uri === app.location());
-  const pin = () => post("rover.pin", app.location());
+  const saved = () => pins().some((place) => place.uri === app.location()) ?? false;
+  const canPin = () => isPlace(app.location()) && !places().some((place) => place.uri === app.location());
+  const pin = () => togglePin(app.location()!);
   const start = () => {
     if (!app.location()) return;
     selectPath = true;
@@ -43,21 +28,13 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
     focus(null);
   };
   const go = () => {
-    if (address().trim()) post("rover.address", [app.location(), address()]);
+    if (address().trim()) void goTo(app, address());
     finish();
   };
-  createEffect(() => {
-    const uri = result()?.[0];
-    if (uri) untrack(() => app.visit(uri));
-  });
-  createEffect(() => {
-    const message = error()?.[0];
-    if (message !== undefined) untrack(() => app.fail(message || t("rover-connect-invalid-address")));
-  });
   onKey((key) => {
     if (dialogOpen()) return;
     if (key.ctrl && shortcutKey(key) === "l") start();
-    else if (!textFocused() && key.ctrl && !key.shift && shortcutKey(key) === "d" && canPin()) pin();
+    else if (!textFocused() && key.ctrl && !key.shift && shortcutKey(key) === "d" && canPin()) void pin();
     else if (!textFocused() && key.key === "slash") {
       selectPath = false;
       update("/");

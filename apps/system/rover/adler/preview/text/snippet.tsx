@@ -1,31 +1,14 @@
-import { after, onCleanup, type Child } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { after, createSignal, onCleanup, type Accessor, type Child } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
-import { isText } from "../../files/classify";
-import { when, type Entry } from "../../model";
-import type { Text } from "./reading.tsx";
+import { forgetSnippet, snippet, type Entry, type Snippet as Look, type SnippetOf } from "../../commands.ts";
+import { isText } from "../../files/classify.ts";
+import { when } from "../../folder/entries.ts";
 import { formatted, office, sourceUri } from "../pictures/thumbnails.ts";
 import { time } from "../view.tsx";
 
-interface Result {
-  id: number;
-  picture: boolean;
-  text: Text | null;
-  duration: number | null;
-  dimensions: [number, number] | null;
-  details: {
-    created: number | null;
-    dimensions: [number, number] | null;
-    itemCount: number | null;
-    linkTarget: string | null;
-  };
-}
+type Data = Accessor<Look | undefined>;
 
-let serial = 0;
-const snippet = feed<Result>("rover.snippet");
-type Data = () => Result | undefined;
-
-function source(entry: Entry) {
+function source(entry: Entry): SnippetOf {
   const mime = entry.mimeType ?? "";
   if (mime.startsWith("video/")) return "video";
   if (mime.startsWith("audio/")) return "audio";
@@ -35,22 +18,27 @@ function source(entry: Entry) {
   return isText(mime) ? "text" : "details";
 }
 
+/** Takes a look at a file once it has been selected for a moment. */
 export function loadSnippet(entry: Entry | null | undefined): Data {
   if (!entry || entry.locked || !sourceUri(entry).startsWith("file:")) return () => undefined;
-  const id = ++serial;
-  const kind = source(entry);
-  const cancel = after(180, () => post("rover.preview", { action: "snippet", id, uri: sourceUri(entry), kind }));
-  onCleanup(() => {
-    cancel();
-    post("rover.preview", { action: "clearSnippet" });
+  const [look, show] = createSignal<Look | undefined>(undefined);
+  let wanted = true;
+  const cancel = after(180, async () => {
+    const found = await snippet(sourceUri(entry), source(entry));
+    if (wanted && found) show(found);
   });
-  return () => (snippet()?.id === id ? snippet() : undefined);
+  onCleanup(() => {
+    wanted = false;
+    cancel();
+    void forgetSnippet();
+  });
+  return look;
 }
 
 export function Snippet({ data, children }: { data: Data; children: Child }) {
   return () => {
     const result = data();
-    if (result?.picture) return <image class="w-full h-full" src="frame:rover.snippet" fit="contain" />;
+    if (result?.picture) return <image class="w-full h-full" src="frame:snippet" fit="contain" />;
     if (!result?.text) return children;
     return (
       <view class="w-full h-full flex-col overflow-hidden rounded-small bg-recess p-3" style={{ scrollFade: [0, 24] }}>

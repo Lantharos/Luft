@@ -5,13 +5,14 @@ use std::path::Path;
 
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 use crate::l10n::L10N;
 
 const ATTRIBUTE: &CStr = c"user.luft.look";
 const LONGEST: usize = 64;
 
-#[derive(PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize, Type)]
 pub struct FolderLook {
     pub icon: Option<String>,
     pub color: Option<String>,

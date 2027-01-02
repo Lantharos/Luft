@@ -3,7 +3,6 @@ pub mod folders;
 pub mod identity;
 pub mod operations;
 pub mod privileged;
-pub mod rename;
 pub mod text;
 pub mod transfer;
 pub mod trash;

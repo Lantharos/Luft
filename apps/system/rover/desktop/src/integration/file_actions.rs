@@ -1,6 +1,7 @@
 use futures_util::{StreamExt, stream};
 use luft_dbus_macros::introspect;
 use serde::Serialize;
+use specta::Type;
 use zbus::{Connection, DeserializeDict, proxy};
 
 #[introspect]
@@ -44,7 +45,7 @@ struct ListedAction {
     items: Option<Vec<ListedChoice>>,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Type)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",
@@ -61,7 +62,7 @@ pub enum FileActionChoice {
     Separator,
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum FileActionTargets {
     Files,
@@ -69,7 +70,7 @@ pub enum FileActionTargets {
     Any,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FileAction {
     id: String,

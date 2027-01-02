@@ -1,16 +1,21 @@
-import { createEffect, createMemo, createSignal, onCleanup, onKey, untrack } from "@lantharos/adler";
-import { displaysOn, feed, post } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createSignal, onCleanup, onKey, untrack, type Accessor } from "@lantharos/adler";
+import { displaysOn } from "@lantharos/adler/shell";
 import { colors, enter, Icon, IconButton, Spinner, t } from "@lantharos/kontur";
+import {
+  closePreview,
+  mute as mutePlayer,
+  openPreview,
+  play,
+  seek as seekTo,
+  showPage,
+  type Entry,
+  type PreviewOf,
+  type Shown,
+} from "../commands.ts";
+import { isPlace } from "../folder/entries.ts";
 import { embedded, sourceUri, thumbnail } from "./pictures/thumbnails.ts";
-import { isPlace, type Entry } from "../model.ts";
 
-let serial = 0;
-const error = feed<number>("preview.error");
-const playback = feed<[number, number, number, boolean, boolean]>("preview.playback");
-const page = feed<[number, number, number]>("preview.page");
-const send = (action: string, values: object = {}) => post("rover.preview", { action, ...values });
-
-export function previewKind(entry: Entry) {
+export function previewKind(entry: Entry): PreviewOf | undefined {
   if (entry.directory || entry.locked || !isPlace(sourceUri(entry))) return;
   const mime = entry.mimeType;
   if (mime === "application/pdf" || /\.pdf$/i.test(entry.name)) return "pdf";
@@ -18,8 +23,6 @@ export function previewKind(entry: Entry) {
   if (mime?.startsWith("video/")) return "video";
   if (mime?.startsWith("audio/")) return "audio";
 }
-
-type Kind = NonNullable<ReturnType<typeof previewKind>>;
 
 export function pagination() {
   const [index, select] = createSignal(0);
@@ -63,35 +66,47 @@ export function pagination() {
 }
 export type Pager = ReturnType<typeof pagination>;
 
-export function Preview({ entry, kind, pager }: { entry: Entry; kind: Kind; pager: Pager }) {
-  const id = ++serial;
-  if (kind === "image" && entry.thumbnail) return <Pages id={id} src={entry.thumbnail} pager={pager} />;
-  send("open", { kind, uri: sourceUri(entry), id });
-  onCleanup(() => send("close"));
+/** A file in full, as far as it can be shown here. */
+export function Preview({ entry, kind, pager }: { entry: Entry; kind: PreviewOf; pager: Pager }) {
+  if (kind === "image" && entry.thumbnail) return <Pages src={entry.thumbnail} pager={pager} />;
+  const [shown, show] = createSignal<Shown | undefined>(undefined);
+  openPreview(sourceUri(entry), kind, show).catch(() => show({ kind: "failed" }));
+  onCleanup(() => void closePreview());
+  const failed = createMemo(() => shown()?.kind === "failed");
   return () =>
-    error() === id ? (
+    failed() ? (
       <view class="h-[190px] items-center justify-center text-muted text-body">{t("rover-preview-unavailable")}</view>
     ) : kind === "video" || kind === "audio" ? (
-      <Player id={id} video={kind === "video"} cover={kind === "audio" ? thumbnail(entry) : undefined} />
+      <Player shown={shown} video={kind === "video"} cover={kind === "audio" ? thumbnail(entry) : undefined} />
     ) : (
-      <Pages id={id} pager={pager} />
+      <Pages shown={shown} pager={pager} />
     );
 }
 
-function Pages({ id, pager, src }: { id: number; pager: Pager; src?: string }) {
-  const ready = () => page()?.[0] === id;
-  createEffect(() => pager.total(ready() ? page()![2] : 0));
+interface PagesProps {
+  pager: Pager;
+  shown?: Accessor<Shown | undefined>;
+  /** A picture to show instead of the pages of a file. */
+  src?: string;
+}
+
+function Pages({ pager, shown, src }: PagesProps) {
+  const page = () => {
+    const now = shown?.();
+    return now?.kind === "page" ? now : undefined;
+  };
+  createEffect(() => pager.total(page()?.count ?? 0));
   const [zoom, setZoom] = createSignal(1);
   const [position, move] = createSignal({ x: 0, y: 0 });
   let original = position();
   const [size, measure] = createSignal({ width: 0, height: 0 });
-  let shown = 0;
+  let last = 0;
   createEffect(() => {
     const index = pager.index();
-    if (shown === index) return;
-    shown = index;
+    if (last === index) return;
+    last = index;
     move({ x: 0, y: 0 });
-    send("page", { index });
+    void showPage(index);
   });
   function resize(by: number) {
     setZoom(Math.min(3, Math.max(1, zoom() + by)));
@@ -120,7 +135,7 @@ function Pages({ id, pager, src }: { id: number; pager: Pager; src?: string }) {
       onClick={() => resize(zoom() === 1 ? 1 : -2)}
     >
       <image
-        src={src ?? "frame:rover.preview"}
+        src={src ?? "frame:preview"}
         fit="contain"
         class="absolute"
         style={() => ({
@@ -130,7 +145,7 @@ function Pages({ id, pager, src }: { id: number; pager: Pager; src?: string }) {
           y: position().y,
         })}
       />
-      {() => !src && (!ready() || page()?.[1] !== pager.index()) && <Spinner />}
+      {() => !src && page()?.index !== pager.index() && <Spinner />}
     </view>
   );
 }
@@ -140,38 +155,46 @@ export function time(ms: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
-function Player({ id, video, cover }: { id: number; video: boolean; cover?: () => string | null | undefined }) {
-  const state = createMemo(() => (playback()?.[0] === id ? playback() : undefined));
-  const playing = createMemo(() => state()?.[3] ?? false);
-  const muted = createMemo(() => state()?.[4] ?? false);
-  const duration = () => state()?.[2] ?? 0;
+interface PlayerProps {
+  shown: Accessor<Shown | undefined>;
+  video: boolean;
+  cover?: () => string | null | undefined;
+}
+
+function Player({ shown, video, cover }: PlayerProps) {
+  const state = createMemo(() => {
+    const now = shown();
+    return now?.kind === "playback" ? now : undefined;
+  });
+  const playing = createMemo(() => state()?.playing ?? false);
+  const muted = createMemo(() => state()?.muted ?? false);
+  const duration = () => state()?.duration ?? 0;
   const [draft, setDraft] = createSignal<number | null>(null);
   const [hover, point] = createSignal(false);
   const controlsVisible = createMemo(() => !video || hover() || !playing() || draft() !== null);
-  const fraction = () => draft() ?? Math.min(1, (state()?.[1] ?? 0) / (duration() || 1));
-  const play = (playing: boolean) => send("play", { playing });
+  const fraction = () => draft() ?? Math.min(1, (state()?.position ?? 0) / (duration() || 1));
   const toggle = () => play(!playing());
-  const mute = () => send("mute", { muted: !muted() });
+  const mute = () => mutePlayer(!muted());
   let origin = 0,
     x = 0,
     resume = false;
   const [width, setWidth] = createSignal(1);
   const at = (n: number) => Math.min(1, Math.max(0, n / width()));
-  const seek = (value: number) => send("seek", { millis: Math.round(duration() * value) });
+  const seek = (value: number) => seekTo(Math.round(duration() * value));
   createEffect(() => {
     if (!displaysOn()) {
       resume = untrack(playing);
-      play(false);
+      void play(false);
     } else if (resume) {
-      play(true);
+      void play(true);
       resume = false;
     }
   });
   onKey((key) => {
-    if (key.key === "m" && !key.repeat) mute();
-    if (key.key === "k" && !key.repeat) toggle();
+    if (key.key === "m" && !key.repeat) void mute();
+    if (key.key === "k" && !key.repeat) void toggle();
     if (key.key === "Right" || key.key === "Left")
-      seek(Math.max(0, Math.min(1, fraction() + (key.key === "Right" ? 5000 : -5000) / (duration() || 1))));
+      void seek(Math.max(0, Math.min(1, fraction() + (key.key === "Right" ? 5000 : -5000) / (duration() || 1))));
   });
   return (
     <view class="w-full h-full flex-col items-center justify-center gap-3" onHover={video ? point : undefined}>
@@ -182,7 +205,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
         onClick={toggle}
       >
         {video ? (
-          <image src="frame:rover.preview" class="w-full h-full" fit="contain" />
+          <image src="frame:preview" class="w-full h-full" fit="contain" />
         ) : (
           () =>
             cover?.() ? (
@@ -239,7 +262,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
                 },
                 move: (dx) => setDraft(at(origin + dx)),
                 end: () => {
-                  seek(fraction());
+                  void seek(fraction());
                   setDraft(null);
                 },
                 cancel: () => setDraft(null),

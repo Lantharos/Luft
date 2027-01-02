@@ -1,7 +1,4 @@
-interface ChooserFilter {
-  patterns: string[];
-  mimeTypes: string[];
-}
+import type { ChooserFilter } from "./commands.ts";
 
 const EXTENSION = /^\*(\.[\w+-]+)+$/;
 const SPECIAL = /[.+^${}()|\\]/g;

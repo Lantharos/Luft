@@ -1,8 +1,8 @@
-import { createEffect, createMemo, createSignal, For } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createMemo, For } from "@lantharos/adler";
 import { bytes, IconButton, localized, Spinner, colors, t, Toast, type ToastMessage } from "@lantharos/kontur";
-import type { Command, Completed, Job, Transfer } from "./jobs.ts";
+import { exploreSpace, type Command } from "../commands.ts";
 import type { Browser } from "../model.ts";
+import type { Job } from "./jobs.ts";
 
 /** How many jobs show at once. The rest follow as these finish. */
 const SHOWN = 4;
@@ -27,21 +27,21 @@ function Running({ job }: { job: Job }) {
   const { transfer: operation, step } = job;
   const operating = verb(job.command);
   const title = operating ? t("rover-operation-running", { operation: operating }) : t("rover-operation-preparing");
-  const paused = createMemo(() => operation()?.status === "Paused");
+  const paused = createMemo(() => operation()?.status === "paused");
   const stopped = createMemo(() => operation()?.stoppable === false);
   const canPause = createMemo(() => !!operation() && !stopped());
   const fraction = createMemo(() => {
     const op = operation();
-    if (!op) return step()?.[1] ?? null;
+    if (!op) return step()?.fraction ?? null;
     return op.totalBytes || op.itemsProcessed || op.progress ? op.progress : null;
   });
   const determinate = createMemo(() => fraction() != null);
   const status = createMemo(() => {
     const op = operation();
-    if (!op) return step()?.[0] ?? "";
-    if (op.phase === "Finalizing")
+    if (!op) return step()?.name ?? "";
+    if (op.phase === "finalizing")
       return t(op.destinationIsRemovable ? "rover-operation-finalizing-unplug" : "rover-operation-finalizing");
-    if (op.phase === "Preparing") return t("rover-operation-preparing");
+    if (op.phase === "preparing") return t("rover-operation-preparing");
     return op.currentFile?.split("/").at(-1) || op.destinationLabel || "";
   });
   return (
@@ -73,10 +73,10 @@ function Running({ job }: { job: Job }) {
         <view class="text-caption truncate tabular-nums" style={{ color: colors.soft }}>
           {() => {
             const op = operation();
-            if (!op || op.phase === "Finalizing") return "";
+            if (!op || op.phase === "finalizing") return "";
             if (!op.totalBytes) return t("rover-operation-items", { done: op.itemsProcessed, count: op.totalItems });
             const amount = { done: bytes(op.bytesProcessed), total: bytes(op.totalBytes) };
-            if (op.status !== "InProgress" || !op.bytesProcessed) return t("rover-operation-bytes", amount);
+            if (op.status !== "inProgress" || !op.bytesProcessed) return t("rover-operation-bytes", amount);
             const rate = op.bytesProcessed / Math.max(0.75, (Date.now() - op.startedAt) / 1000);
             const seconds = (op.totalBytes - op.bytesProcessed) / rate;
             const value = { ...amount, rate: bytes(rate) };
@@ -110,56 +110,16 @@ const unit = (unit: string) =>
 const secs = unit("second"),
   minutes = unit("minute"),
   hours = unit("hour");
-interface Finished extends Pick<Transfer, "status" | "phase" | "opType" | "destinationLabel" | "totalItems"> {
-  leftOut: number;
-  duration: number;
-  full: string | null;
-}
 
 export function Progress({ app }: { app: Browser }) {
-  const finished = feed<[number, Finished]>("operation.finished");
-  const [notice, show] = createSignal<{
-    title: string;
-    job?: number;
-    transfer?: Finished;
-    action?: Completed;
-  } | null>(null);
-  createEffect(() => {
-    const [job, op] = finished() ?? [];
-    if (!op || (!op.full && op.status === "Failed")) return;
-    if (op.phase !== "SafeToEject" && !op.leftOut && !op.full && op.duration < 650) return;
-    const title = op.full
-      ? t("rover-operation-failed")
-      : op.status === "Cancelled"
-        ? t("rover-operation-cancelled")
-        : op.phase === "SafeToEject"
-          ? t("rover-operation-safe-to-eject")
-          : t("rover-operation-done", { operation: op.opType.toLowerCase() });
-    show({ job, transfer: op, title });
-  });
-  createEffect(() => {
-    const action = app.completed();
-    show((current) => {
-      if (!action) return current?.action ? null : current;
-      return current?.job === action.job ? { ...current, action } : { title: action.title, action };
-    });
-  });
-  createEffect(() => {
-    const said = app.said();
-    show(said && !said.busy ? said : null);
-  });
   const slow = createMemo(() => app.jobs().filter((job) => job.slow()));
-  const telling = () => {
-    const said = app.said();
-    return (
-      said?.busy && (
-        <view class="items-center gap-3 px-4 py-3">
-          <Spinner />
-          <view class="text-body truncate">{said.title}</view>
-        </view>
-      )
+  const telling = () =>
+    app.busy() && (
+      <view class="items-center gap-3 px-4 py-3">
+        <Spinner />
+        <view class="text-body truncate">{app.busy()}</view>
+      </view>
     );
-  };
   const working = () => (
     <>
       <For each={() => slow().slice(0, SHOWN)} by={(job) => job.id}>
@@ -168,35 +128,32 @@ export function Progress({ app }: { app: Browser }) {
       {telling}
     </>
   );
-  const active = createMemo(() => slow().length > 0 || !!app.said()?.busy);
+  const active = createMemo(() => slow().length > 0 || !!app.busy());
   const activity = createMemo(() => (active() ? working : null));
   const current = createMemo<ToastMessage | null>(() => {
-    const message = notice();
-    if (!message) return null;
-    const { title, transfer: op, action } = message;
-    const detail = op?.leftOut
-      ? t("rover-operation-left-out", { count: op.leftOut })
-      : op?.full || op?.phase === "SafeToEject"
-        ? (op.destinationLabel ?? undefined)
-        : op?.status === "Completed" && op.totalItems
-          ? t("rover-status-items", { count: op.totalItems })
-          : action?.detail;
+    const notice = app.notice();
+    if (!notice) return null;
+    const { title, finished, offer } = notice;
+    const ejectable = finished?.phase === "safeToEject";
+    const detail = finished?.leftOut
+      ? t("rover-operation-left-out", { count: finished.leftOut })
+      : finished?.full || ejectable
+        ? (finished?.destinationLabel ?? undefined)
+        : finished?.status === "completed" && finished.totalItems
+          ? t("rover-status-items", { count: finished.totalItems })
+          : notice.detail;
     const actions: ToastMessage["actions"] = [];
-    if (action) {
-      actions.push({
-        label: t(action.redo ? "rover-history-redo" : "rover-history-undo"),
-        icon: action.redo ? "redo-2" : "undo-2",
-        onClick: action.redo ? app.redo : app.undo,
-      });
-    }
-    if (op?.full) actions.push({ label: t("rover-free-up-space"), onClick: () => post("rover.space", op.full) });
+    if (offer === "redo") actions.push({ label: t("rover-history-redo"), icon: "redo-2", onClick: app.redo });
+    if (offer === "undo") actions.push({ label: t("rover-history-undo"), icon: "undo-2", onClick: app.undo });
+    const full = finished?.full;
+    if (full) actions.push({ label: t("rover-free-up-space"), onClick: () => exploreSpace(full) });
     return {
       title,
       detail,
       actions,
-      icon: op?.leftOut || (op && op.status !== "Completed") ? "info" : undefined,
-      timeout: op?.full || op?.leftOut ? 20000 : op?.phase === "SafeToEject" ? 8000 : action ? 6000 : 2500,
+      icon: finished?.leftOut || (finished && finished.status !== "completed") ? "info" : undefined,
+      timeout: full || finished?.leftOut ? 20000 : ejectable ? 8000 : offer ? 6000 : 2500,
     };
   });
-  return <Toast message={current} onDismiss={() => show(null)} activity={activity} />;
+  return <Toast message={current} onDismiss={() => app.tell(null)} activity={activity} />;
 }

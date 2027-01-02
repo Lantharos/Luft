@@ -1,30 +1,38 @@
-import { after, batch, createEffect, createSignal, untrack, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { after, batch, createSignal, type Accessor } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
+import {
+  cancelJob,
+  operate,
+  pauseJob,
+  resolveConflict,
+  type Command,
+  type Done,
+  type Finished,
+  type Operation,
+  type Resolution,
+} from "../commands.ts";
 
-export type Command =
-  | { action: "renameMany"; entries: [string, string][] }
-  | { action: "undo" | "redo" }
-  | { action: "permissions"; uri: string; identity: string; mode: number }
-  | { action: "compress"; uris: string[]; name: string; zip: boolean }
-  | { action: "extract"; uris: string[] }
-  | { action: "folder" | "file"; name: string }
-  | { action: "rename"; original: string; name: string; uri: string }
-  | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
-  | { action: "trash" | "delete" | "restore" | "empty"; uris: string[] };
+/** How long work takes before it says how it ended although nobody can undo it, in milliseconds. */
+const WORTH_TELLING = 650;
 
-/** Something that was done, and what to offer for it: undoing it, or redoing it. */
-export type Completed = { job: number; title: string; detail?: string; redo: boolean };
+/** Something that was done, and what to offer for it. */
+export interface Completed {
+  title: string;
+  detail?: string;
+  /** Whether it can be undone, or done again. */
+  offer?: "undo" | "redo";
+  finished?: Finished;
+}
 
 /** What a command was about: its only file, or how many there were. */
-export function subject(command: Command) {
+function subject(command: Command) {
   if (!("uris" in command) || !command.uris.length || command.action === "restore") return;
   const [uri] = command.uris;
   if (command.uris.length > 1) return t("rover-status-items", { count: command.uris.length });
   return decodeURIComponent(uri!.slice(uri!.lastIndexOf("/") + 1));
 }
 
-export function completedTitle(command: Command) {
+function commandTitle(command: Command, original: string) {
   switch (command.action) {
     case "undo":
       return t("rover-history-undone");
@@ -36,7 +44,7 @@ export function completedTitle(command: Command) {
     case "folder":
       return t("rover-history-created", { name: command.name });
     case "rename":
-      return t("rover-history-renamed", { from: command.original, to: command.name });
+      return t("rover-history-renamed", { from: original, to: command.name });
     case "renameMany":
       return t("rover-history-renamed-many", { count: command.entries.length });
     case "restore":
@@ -48,56 +56,45 @@ export function completedTitle(command: Command) {
   }
 }
 
-export interface ConflictItem {
-  name: string;
-  path: string;
-  isDir: boolean;
-  mimeType: string | null;
-  modified: number | null;
-  size: number;
+function finishedTitle({ full, status, phase, opType }: Finished) {
+  if (full) return t("rover-operation-failed");
+  if (status === "cancelled") return t("rover-operation-cancelled");
+  if (phase === "safeToEject") return t("rover-operation-safe-to-eject");
+  return t("rover-operation-done", { operation: opType });
 }
 
-export interface Transfer {
-  opType: "Move" | "Copy" | "Compress" | "Extract" | "Trash" | "Delete";
-  phase: string;
-  status: string;
-  destinationLabel: string | null;
-  destinationIsRemovable: boolean;
-  stoppable: boolean;
-  currentFile: string | null;
-  progress: number;
-  itemsProcessed: number;
-  totalItems: number;
-  bytesProcessed: number;
-  totalBytes: number;
-  startedAt: number;
-  conflict: { source: ConflictItem; target: ConflictItem } | null;
+const noteworthy = ({ full, status, phase, leftOut, duration }: Finished) =>
+  !!full || (status !== "failed" && (phase === "safeToEject" || leftOut > 0 || duration >= WORTH_TELLING));
+
+/** What to say about a command that ended, if anything. `original` is what a renamed file was called. */
+export function completed(command: Command, done: Done, original: string): Completed | undefined {
+  const finished = done.finished && noteworthy(done.finished) ? done.finished : undefined;
+  if (!finished && !done.reversible) return;
+  return {
+    title: finished ? finishedTitle(finished) : commandTitle(command, original),
+    detail: done.reversible ? subject(command) : undefined,
+    offer: done.reversible ? (command.action === "undo" ? "redo" : "undo") : undefined,
+    finished,
+  };
 }
 
 /** The file being worked on and how far along that is, for work without a transfer. */
-type Step = [name: string | null, fraction: number | null];
-
-export type Resolution = "merge" | "replace" | "skip" | "keepBoth";
+interface Step {
+  name: string | null;
+  fraction: number | null;
+}
 
 /** Something being done to files. Several can go on at once. */
 export interface Job {
   id: number;
   command: Command;
-  transfer: Accessor<Transfer | null>;
+  transfer: Accessor<Operation | null>;
   step: Accessor<Step | null>;
   /** Whether it has taken long enough to show. */
   slow: Accessor<boolean>;
   cancel(): void;
   pause(on: boolean): void;
   resolve(resolution: Resolution, all: boolean): void;
-}
-
-type Settle = (made: string[], error: string | null, reversible: boolean, job: number) => void;
-
-interface Running extends Job {
-  report(transfer: Transfer): void;
-  advance(step: Step): void;
-  settle: Settle;
 }
 
 /** The files a command takes away from where they are. */
@@ -119,55 +116,40 @@ function taken(command: Command): string[] {
   }
 }
 
-export function createJobs() {
-  const [jobs, setJobs] = createSignal<Running[]>([]);
-  let last = 0;
-  const following = <T extends unknown[]>(topic: string, tell: (job: Running, ...news: T) => void) => {
-    const news = feed<[number, ...T]>(topic);
-    createEffect(() => {
-      const [id, ...rest] = news() ?? [];
-      const job = running.get(id!);
-      if (job) untrack(() => tell(job, ...(rest as unknown as T)));
-    });
-  };
-  const running = new Map<number, Running>();
-  following<[Transfer]>("operation.transfer", (job, transfer) => job.report(transfer));
-  following<Step>("operation.step", (job, ...step) => job.advance(step));
-  following<[made: string[], error: string | null, reversible: boolean]>("operation.done", (job, ...result) => {
-    running.delete(job.id);
-    batch(() => {
-      setJobs([...running.values()]);
-      job.settle(...result, job.id);
-    });
-  });
+let last = 0;
 
-  /** Starts a command, unless its files are already on their way somewhere. */
-  function start(command: Command, settle: Settle) {
-    const gone = new Set([...running.values()].flatMap((job) => taken(job.command)));
+export function createJobs() {
+  const [jobs, setJobs] = createSignal<Job[]>([]);
+
+  /** Does what a command says, unless its files are already on their way somewhere. */
+  async function start(command: Command) {
+    const gone = new Set(jobs().flatMap((job) => taken(job.command)));
     if (taken(command).some((uri) => gone.has(uri))) return;
     const id = ++last;
-    const [transfer, report] = createSignal<Transfer | null>(null);
+    const [transfer, report] = createSignal<Operation | null>(null);
     const [step, advance] = createSignal<Step | null>(null);
     const [slow, linger] = createSignal(false);
     const stop = after(250, () => linger(true));
-    running.set(id, {
+    const job: Job = {
       id,
       command,
       transfer,
       step,
       slow,
-      report,
-      advance,
-      settle(...result) {
-        stop();
-        settle(...result);
-      },
-      cancel: () => post("operation.cancel", id),
-      pause: (on) => post("operation.pause", [id, on]),
-      resolve: (resolution, all) => post("operation.resolve", [id, resolution, all]),
+      cancel: () => cancelJob(id),
+      pause: (on) => pauseJob(id, on),
+      resolve: (resolution, all) => resolveConflict(id, resolution, all),
+    };
+    setJobs([...jobs(), job]);
+    const done = await operate(id, command, (news) => {
+      if (news.kind === "transfer") report(news.transfer);
+      else advance(news);
     });
-    setJobs([...running.values()]);
-    post("operation", [id, command]);
+    batch(() => {
+      stop();
+      setJobs(jobs().filter((other) => other !== job));
+    });
+    return done;
   }
-  return { jobs: jobs as Accessor<Job[]>, start };
+  return { jobs, start };
 }

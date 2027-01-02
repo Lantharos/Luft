@@ -1,6 +1,7 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
 import { List, type ListProps } from "@lantharos/kontur";
-import type { Browser, Entry } from "../model.ts";
+import type { Entry } from "../commands.ts";
+import type { Browser } from "../model.ts";
 import type { Sizing } from "../navigation/preferences.ts";
 import { fills, measure, shape } from "../preview/pictures/shapes.ts";
 import { mostlyMedia } from "./gallery.ts";
@@ -8,7 +9,7 @@ import { Tile } from "./items.tsx";
 import { Photo } from "./photo.tsx";
 
 type Props = Omit<ListProps<Entry, string>, "children" | "rowHeight"> & {
-  app: Browser | Pick<Browser, "places">;
+  app?: Browser;
   sizing: Pick<Sizing, "grid" | "zoom">;
 };
 

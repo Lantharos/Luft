@@ -1,13 +1,18 @@
-import { createSignal } from "@lantharos/adler";
+import { createResource, createSignal } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Loading, NavTile, openDialog, Problem, t, Tiles } from "@lantharos/kontur";
-import { path, task } from "../connections/state.tsx";
-import type { Browser, Entry } from "../model.ts";
+import {
+  changeLock,
+  refresh,
+  ways as waysOf,
+  type Entry,
+  type PasswordChange,
+  type SecurityKey,
+  type Ways,
+} from "../commands.ts";
+import { path } from "../folder/entries.ts";
 import { addKey } from "./addKey.tsx";
 import { AddTile, KeyTile, newPassword } from "./sealed.tsx";
-import type { SecurityKey, Ways } from "./types.ts";
 import { unlock } from "./unlock.tsx";
-
-type PasswordChange = { kind: "keep" } | { kind: "set"; password: string } | { kind: "remove" };
 
 const choosePassword = (title: string, choose: (password: string) => void) =>
   openDialog((close) => {
@@ -33,23 +38,21 @@ const choosePassword = (title: string, choose: (password: string) => void) =>
     );
   });
 
-export const changeWays = (app: Browser, entry: Entry) =>
+export const changeWays = (entry: Entry) =>
   openDialog((close) => {
-    const job = task("vault");
-    const [ways, learn] = createSignal<Ways | null>(null);
-    job.run<Ways>({ action: "ways", path: path(entry) }, learn);
+    const ways = createResource(() => path(entry), waysOf);
     return () => {
       const known = ways();
-      if (known) return <Change app={app} entry={entry} ways={known} close={close} />;
+      if (known) return <Change entry={entry} ways={known} close={close} />;
       return (
         <Dialog title={t("rover-change-lock-title", { name: entry.name })} size="medium" onClose={close}>
-          {() => (job.error() ? <Problem text={job.error} /> : <Loading label={entry.name} />)}
+          {() => (ways.error() ? <Problem text={ways.error()!.message} /> : <Loading label={entry.name} />)}
         </Dialog>
       );
     };
   });
 
-function Change({ app, entry, ways, close }: { app: Browser; entry: Entry; ways: Ways; close: () => void }) {
+function Change({ entry, ways, close }: { entry: Entry; ways: Ways; close: () => void }) {
   const title = t("rover-change-lock-title", { name: entry.name });
   const [password, setPassword] = createSignal<PasswordChange>({ kind: "keep" });
   const [keys, setKeys] = createSignal(ways.keys);
@@ -61,16 +64,14 @@ function Change({ app, entry, ways, close }: { app: Browser; entry: Entry; ways:
   const ready = () => changed() && (hasPassword() || keys().length > 0);
   const save = () =>
     unlock({
-      app,
       entries: [entry],
       title: t("rover-unlock-title", { name: entry.name }),
       action: t("rover-change-save"),
-      run: (done) => (unlocking, job) =>
-        job.run({ action: "change", path: path(entry), unlocking, password: password(), keys: keys() }, () => {
-          done();
-          close();
-          app.reload();
-        }),
+      run: async (unlocking) => {
+        await changeLock(path(entry), unlocking, password(), keys());
+        close();
+        void refresh();
+      },
     });
   const set = (label: string) => choosePassword(label, (password) => setPassword({ kind: "set", password }));
   const passwordTile = () =>

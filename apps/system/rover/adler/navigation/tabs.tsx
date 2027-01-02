@@ -1,24 +1,34 @@
-import { preferences } from "./preferences.ts";
 import {
   For,
   batch,
   createEffect,
   createMemo,
   createSignal,
+  keep,
   motion,
   onKey,
   requestClose,
+  restored,
   shortcutKey,
   untrack,
 } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@lantharos/kontur";
-import { type Browser, type Place, type Spot, type View, label } from "../model.ts";
+import { onOpened, openedFor, places, type Mode, type Opening, type Place, type View } from "../commands.ts";
+import { label } from "../folder/entries.ts";
+import type { Browser, Spot } from "../model.ts";
+import { preferences } from "./preferences.ts";
 
-type Launch = [[Place, string[]][], "open" | "reveal" | "properties"];
+/** Addresses that may hold a password, which are not kept. */
+const PRIVATE = /^[^:]+:\/\/[^/]*:[^/]*@|[?#]/;
+
+/** The tabs a window comes back with. */
+interface Kept {
+  tabs: Place[];
+  active: number;
+}
 
 interface Tab {
-  reveal?: { uris: string[]; mode: Launch[1] };
+  reveal?: { uris: string[]; mode: Mode };
   place: Place;
   spot: Spot;
   back: Spot[];
@@ -28,12 +38,10 @@ interface Tab {
 }
 
 export function tabs(app: Browser) {
-  const restored = feed<{ tabs: Place[]; active: number }>("window.restored")();
+  const before = restored<Kept>();
   const [items, setItems] = createSignal<Tab[]>([]);
-  const [current, setCurrent] = createSignal(restored?.tabs[restored.active] ? restored.active : 0);
+  const [current, setCurrent] = createSignal(before?.tabs[before.active] ? before.active : 0);
   const layout = preferences(app);
-  const launch = feed<Launch>("rover.launch");
-  const activation = feed<Launch>("rover.activate");
   const closed: Tab[] = [];
   let pending: string | null = null;
   const fresh = (place: Place): Tab => ({
@@ -52,37 +60,34 @@ export function tabs(app: Browser) {
     view: app.mode(),
     query: app.query(),
   });
-  const targets = ([places, mode]: Launch) =>
-    places.map(([place, uris]): Tab => ({
-      ...fresh(place),
+  const opening = ({ targets, mode }: Opening) =>
+    targets.map(({ folder, uris }): Tab => ({
+      ...fresh(folder),
       reveal: uris.length ? { uris, mode } : undefined,
     }));
   createEffect(() => {
     const place = app.current();
     if (!place || items().length) return;
-    const first = launch();
     untrack(() => {
+      const first = openedFor();
       if (first) {
         setCurrent(0);
-        setItems(targets(first));
+        setItems(opening(first));
       } else {
-        const tabs = restored?.tabs.length ? restored.tabs : [place];
+        const tabs = before?.tabs.length ? before.tabs : [place];
         setItems(tabs.map(fresh));
       }
     });
   });
-  const waiting: Launch[] = [];
-  let handled: Launch | undefined;
+  const [waiting, wait] = createSignal<Opening[]>([]);
+  onOpened((request) => wait([...waiting(), request]));
   createEffect(() => {
-    const request = activation();
-    if (request && request !== handled) {
-      waiting.push(request);
-      handled = request;
-    }
-    if (!waiting.length || !items().length || dialogOpen()) return;
+    const requests = waiting();
+    if (!requests.length || !items().length || dialogOpen()) return;
     untrack(() => {
       const list = saved();
-      show([...list, ...waiting.splice(0).flatMap(targets)], list.length);
+      wait([]);
+      show([...list, ...requests.flatMap(opening)], list.length);
     });
   });
   createEffect(() => {
@@ -105,23 +110,21 @@ export function tabs(app: Browser) {
       if (mode === "properties") app.inspect(false, entries);
       if (mode === "open") {
         const archives = entries.filter((entry) => entry.archive && !entry.locked).map((entry) => entry.uri);
-        if (archives.length) app.execute({ action: "extract", uris: archives });
+        if (archives.length) void app.execute({ action: "extract", uris: archives });
       }
     });
   });
-  createEffect(() => {
-    const list = items();
-    const active = current();
-    if (!app.location() || !list.length) return;
+  keep((): Kept => {
     const tabs: Place[] = [];
-    let index = 0;
-    list.forEach((tab, i) => {
-      const { uri, name, icon } = i === active && !pending ? untrack(app.current)! : tab.place;
-      if (/^[^:]+:\/\/[^/]*:[^/]*@|[?#]/.test(uri)) return;
-      if (i === active) index = tabs.length;
+    let active = 0;
+    items().forEach((tab, i) => {
+      const here = i === current() && !pending && app.current();
+      const { uri, name, icon } = here || tab.place;
+      if (PRIVATE.test(uri)) return;
+      if (i === current()) active = tabs.length;
       tabs.push({ uri, name, icon });
     });
-    post("window.keep", { tabs, active: index });
+    return { tabs, active };
   });
   function saved() {
     const list = items().slice();
@@ -240,9 +243,7 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
                 }
                 {() => {
                   const target = place();
-                  const icon = query()
-                    ? "search"
-                    : (app.places()?.find((p) => p.uri === target.uri)?.icon ?? target.icon);
+                  const icon = query() ? "search" : (places().find((p) => p.uri === target.uri)?.icon ?? target.icon);
                   return <Icon name={icon} size={15} color={selected() ? colors.text : colors.muted} />;
                 }}
                 <view

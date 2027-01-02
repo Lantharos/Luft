@@ -1,12 +1,12 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Icon, TextField, t } from "@lantharos/kontur";
 import type { DialogState } from "../files/state.ts";
-import { fileColor, folderColor } from "../listing/types.ts";
+import { fileColor, folderColor } from "../listing/art/types.ts";
 import type { Browser } from "../model.ts";
 
 export function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "file" | "folder" }> }) {
-  const [value, setValue] = createSignal(t("rover-default-" + edit.type + "-name"));
-  const title = t("rover-new-" + edit.type);
+  const [value, setValue] = createSignal(t(`rover-default-${edit.type}-name`));
+  const title = t(`rover-new-${edit.type}`);
   const invalid = () => !value().trim() || [".", ".."].includes(value()) || value().includes("/");
   function submit() {
     if (!invalid()) app.execute({ action: edit.type, name: value() });

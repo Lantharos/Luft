@@ -1,10 +1,9 @@
-import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
+import { createMemo, createSignal, quit, untrack, type Accessor } from "@lantharos/adler";
 import { Button, colors, Select, t, TextField } from "@lantharos/kontur";
-import { Art } from "../listing/art.tsx";
+import { Art } from "../listing/art/entry.tsx";
 import { IconSize } from "../listing/size.tsx";
-import type { Browser, Entry } from "../model.ts";
 import type { Sizing } from "../navigation/preferences.ts";
-import type { Config, Folder } from "./main.tsx";
+import { pickedFrom as folder, wanted, type Entry } from "./commands.ts";
 
 const SHOWN = 3;
 const PICTURE = 38;
@@ -31,7 +30,7 @@ function Stripes() {
 }
 
 /** The first few of the files that were picked. */
-function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Accessor<Entry[]> }) {
+function Picked({ entries }: { entries: Accessor<Entry[]> }) {
   return () => {
     const shown = entries().slice(0, SHOWN);
     return (
@@ -39,7 +38,7 @@ function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Acces
         <view class="shrink-0 items-center gap-1">
           {shown.map((entry) => (
             <view class="items-center justify-center" style={{ width: PICTURE, height: PICTURE }}>
-              <Art entry={entry} app={app} size={28} height={PICTURE} />
+              <Art entry={entry} size={28} height={PICTURE} />
             </view>
           ))}
         </view>
@@ -49,11 +48,8 @@ function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Acces
 }
 
 interface BarProps {
-  config: Config;
-  folder: Accessor<Folder | undefined>;
   /** Set while icons are showing. */
   sizing: Accessor<Sizing | false>;
-  app: Pick<Browser, "places">;
   chosen: Accessor<Entry[]>;
   name: Accessor<string>;
   rename: (value: string) => void;
@@ -65,11 +61,12 @@ interface BarProps {
 }
 
 export function ChooserBar(props: BarProps) {
-  const { config, folder, chosen } = props;
+  const { chosen } = props;
+  const config = untrack(wanted);
   const count = () => chosen().length;
   const title = config.title.trim();
   const save = config.mode === "save";
-  const directory = config.directory || config.mode === "save_files";
+  const directory = config.directory || config.mode === "saveFiles";
   const [room, resize] = createSignal(748);
   const spare = createMemo(() => room() - 420 - (save ? 175 : 0) - (config.filters.length ? 120 : 0));
   const stacked = createMemo(() => spare() < 0);
@@ -77,14 +74,14 @@ export function ChooserBar(props: BarProps) {
   const detail = createMemo(() => {
     if (config.mode !== "open" && folder()?.writable === false && !count()) return t("rover-chooser-no-save");
     if (save) return title ? "" : t("rover-chooser-save-as");
-    if (config.mode === "save_files") return t("rover-chooser-files", { count: config.files.length });
+    if (config.mode === "saveFiles") return t("rover-chooser-files", { count: config.files.length });
     if (count()) return t("rover-chooser-selected", { count: count() });
     if (directory && folder()) return folder()!.trail.at(-1)?.name || folder()!.address;
     return t(directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
   });
   const heading = () => (
     <view class="grow min-w-0 items-center gap-3">
-      <Picked app={props.app} entries={chosen} />
+      <Picked entries={chosen} />
       <view class="min-w-0 flex-col gap-0.5">
         <view class="text-body font-medium truncate">{title || detail}</view>
         {() =>

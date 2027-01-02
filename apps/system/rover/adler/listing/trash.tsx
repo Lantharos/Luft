@@ -1,5 +1,5 @@
 import { Segmented, Select, t } from "@lantharos/kontur";
-import { devices } from "../sidebar/index.tsx";
+import { devices } from "../commands.ts";
 import type { Browser } from "../model.ts";
 
 function driveName(uri: string) {

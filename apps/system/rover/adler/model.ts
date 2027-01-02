@@ -1,6 +1,3 @@
-import { group } from "./listing/grouping.ts";
-import { createListings } from "./folder/listings.ts";
-import { fileKind } from "./files/classify.ts";
 import {
   batch,
   createEffect,
@@ -12,65 +9,15 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { dialogOpen, focusSearch, searchFocused, textFocused } from "@lantharos/kontur";
+import { folder, places, refresh, survey as surveyed, visit as openFolder, type Entry, type View } from "./commands.ts";
 import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.ts";
 import { selection } from "./files/state.ts";
 import { trashes } from "./files/trash.ts";
-import type { Look } from "./listing/types.ts";
-import { focusSearch, localized, searchFocused, textFocused, dialogOpen, t, formats } from "@lantharos/kontur";
-
-/** What the folders, drives and files Rover lists are drawn with. */
-export type PlaceIcon =
-  | "folder"
-  | "folder-documents"
-  | "folder-download"
-  | "folder-music"
-  | "folder-pictures"
-  | "folder-videos"
-  | "user-home"
-  | "user-trash"
-  | "document-open-recent"
-  | "drive-harddisk"
-  | "media-removable"
-  | "network-workgroup"
-  | "server"
-  | "cloud"
-  | "lock-open"
-  | "smartphone"
-  | "camera"
-  | "text-x-generic"
-  | "image-x-generic"
-  | "audio-x-generic"
-  | "video-x-generic"
-  | "package-x-generic";
-
-export interface Place {
-  uri: string;
-  name: string;
-  icon: PlaceIcon;
-}
-
-export interface Entry extends Place {
-  directory: boolean;
-  archive?: boolean;
-  mimeType?: string | null;
-  look?: Look;
-  locked: boolean;
-  /** An encrypted folder that’s open. */
-  unlocked?: true;
-  hidden: boolean;
-  kind: string;
-  thumbnail: string | null;
-  size: string | null;
-  bytes: number;
-  timestamp: number;
-  original: string | null;
-  location?: string;
-  trash?: { uri: string; root: string; deleted: number | null };
-}
-
-export type View = "list" | "grid" | "columns";
+import { isPlace } from "./folder/entries.ts";
+import { keepListings, listingOf } from "./folder/listings.ts";
+import { fileOrder } from "./folder/order.ts";
 
 /** Where someone was in a folder. */
 export interface Spot {
@@ -87,135 +34,20 @@ export interface Found {
   cut: Accessor<boolean>;
 }
 
-/** The folder something is in. */
-export function parentOf(uri: string) {
-  const folder = uri.slice(0, uri.lastIndexOf("/"));
-  return folder.endsWith("/") ? folder + "/" : folder;
-}
-
-/** Whether something is a file or folder of its own, and not somewhere that gathers others, like the trash. */
-export const isPlace = (uri: string | undefined) => !!uri && !/^(trash|recent|network):/.test(uri);
-
 /** What in a folder leads to something further down in it. */
 function towards(folder: string, uri: string) {
   const inside = folder.replace(/\/?$/, "/");
   if (uri.length > inside.length && uri.startsWith(inside)) return inside + uri.slice(inside.length).split("/")[0];
 }
 
-interface Folder {
-  address: string;
-  path: Place[];
-  parent: string | null;
-  /** The file it was opened for. */
-  reveal: string | null;
-}
-
-interface Survey {
-  uri: string;
-  free: string | null;
-  /** Whether what’s deleted here is gone for good. */
-  trashless: boolean;
-}
-
-export function label(place: Place) {
-  if (place.icon === "user-trash") return t("rover-place-trash");
-  if (place.uri === "recent:///") return t("rover-place-recent");
-  if (place.icon === "user-home") return t("rover-place-home");
-  if (place.icon === "drive-harddisk") return t("rover-place-computer");
-  return place.name;
-}
-
-const clock = localized((formats) => new Intl.DateTimeFormat(formats, { timeStyle: "short" }));
-const weekday = localized(
-  (formats) => new Intl.DateTimeFormat(formats, { weekday: "long", hour: "numeric", minute: "numeric" }),
-);
-const day = localized((formats) => new Intl.DateTimeFormat(formats, { month: "short", day: "numeric" }));
-const date = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "medium" }));
-
-/** A moment as precisely as it still matters: the time today, the date once it’s older. */
-export function when(seconds: number) {
-  const then = new Date(seconds * 1000);
-  const now = new Date();
-  const midnight = (moment: Date) => new Date(moment).setHours(0, 0, 0, 0);
-  const days = Math.round((midnight(now) - midnight(then)) / 86_400_000);
-  if (days <= 0) return clock().format(then);
-  if (days === 1) return t("ui-time-yesterday", { time: clock().format(then) });
-  if (days < 7) return weekday().format(then);
-  return (then.getFullYear() === now.getFullYear() ? day : date)().format(then);
-}
-
-export function kind(entry: Entry) {
-  return entry.directory ? t("rover-kind-folder") : entry.kind;
-}
-
-function listedTime(entry: Entry) {
-  return entry.trash ? (entry.trash.deleted ?? 0) : entry.timestamp;
-}
-
-const collator = localized((_, language) => new Intl.Collator(language, { numeric: true }));
-
-export function fileOrder(special = () => false) {
-  type Field = "name" | "kind" | "size" | "modified";
-  const [normalField, setNormalField] = createSignal<Field>("name");
-  const [specialField, setSpecialField] = createSignal<Field>("modified");
-  const [normalDirection, setNormalDirection] = createSignal(false);
-  const [specialDirection, setSpecialDirection] = createSignal(true);
-  const descending = () => (special() ? specialDirection() : normalDirection());
-  const sort = () => (special() ? specialField() : normalField());
-  const sortBy = (field: Field) => (special() ? setSpecialField : setNormalField)(field);
-  const reverse = (value: boolean) => (special() ? setSpecialDirection : setNormalDirection)(value);
-  function order(entries: Entry[]) {
-    const field = sort();
-    const direction = descending() ? -1 : 1;
-    const byDate = special();
-    if (byDate ? field === "modified" && direction === -1 : field === "name" && direction === 1) return entries;
-    const compare = collator();
-    return entries.slice().sort((a, b) => {
-      if (!byDate && a.directory !== b.directory) return a.directory ? -1 : 1;
-      const primary =
-        field === "kind"
-          ? compare.compare(a.location ?? kind(a), b.location ?? kind(b))
-          : field === "size"
-            ? a.bytes - b.bytes
-            : field === "modified"
-              ? listedTime(a) - listedTime(b)
-              : 0;
-      return direction * (primary || compare.compare(a.name, b.name));
-    });
-  }
-  const [groupBy, setGroup] = createSignal<"none" | "kind" | "date">("none");
-  function grouped(filtered: Entry[], enabled = true) {
-    return group(
-      filtered,
-      enabled ? groupBy() : "none",
-      sort() === "modified" && !descending(),
-      (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
-      (entry) => listedTime(entry) || null,
-      t,
-      (seconds) => new Date(seconds * 1000).toLocaleString(formats(), { month: "long" }),
-    );
-  }
-  const folderSort = {
-    sort: normalField,
-    sortBy: setNormalField,
-    descending: normalDirection,
-    reverse: setNormalDirection,
-  };
-  return { order, grouped, sort, sortBy, descending, reverse, groupBy, setGroup, folderSort };
-}
-
 export function browser() {
-  const folder = feed<Folder>("folder");
-  const places = feed<Place[]>("places");
-  const listings = createListings();
   const current = createMemo(() => folder()?.path.at(-1));
   const location = createMemo(() => current()?.uri);
-  const listing = createMemo(() => listings.of(location()));
+  const listing = createMemo(() => listingOf(location()));
   const loaded = createMemo(() => !!listing());
   const entries = createMemo(() => listing()?.entries ?? []);
-  const surveyed = feed<Survey>("folder.survey");
   const survey = createMemo(() => (surveyed()?.uri === location() ? surveyed() : undefined));
-  const home = createMemo(() => !!location() && places()?.find(({ icon }) => icon === "user-home")?.uri === location());
+  const home = createMemo(() => !!location() && places().find(({ icon }) => icon === "user-home")?.uri === location());
   const [query, search] = createSignal("");
   const [hidden, showHidden] = createSignal(false);
   const trash = createMemo(() => location() === "trash:///");
@@ -270,7 +102,7 @@ export function browser() {
   const spot = (): Spot => ({ uri: location()!, scroll, marked: [...chosen.selection.marked()] });
   function go(to: Spot) {
     arrival = { to, from: location() };
-    post("visit", to.uri);
+    openFolder(to.uri);
   }
   function arrive(here: string | undefined) {
     const { to, from } = arrival?.to.uri === here ? arrival! : {};
@@ -295,7 +127,7 @@ export function browser() {
   }
   createEffect(() => {
     const path = folder()?.path;
-    if (path) untrack(() => listings.keep(path.map(({ uri }) => uri)));
+    if (path) untrack(() => keepListings(path.map(({ uri }) => uri)));
   });
   let shown: string | undefined;
   let cleared = false;
@@ -358,14 +190,11 @@ export function browser() {
     if (parent) visit(parent);
   }
 
-  const reload = () => post("folder.refresh", null);
-
   function activate(entry: Entry) {
     if (trash()) return;
     if (openLocked(app, entry)) return;
     if (entry.directory) visit(entry.uri);
-    else if (entry.archive && isPlace(location()) && chosen.find(entry.uri))
-      post("rover.launchWith", [entry.uri, null]);
+    else if (entry.archive && isPlace(location()) && chosen.find(entry.uri)) void chosen.openWith(entry);
     else open(entry.uri);
   }
 
@@ -384,13 +213,11 @@ export function browser() {
     setGroup,
     sections,
     folder,
-    listings,
     arrange,
     entries,
     loaded,
     error: () => listing()?.error,
     survey,
-    reload,
     places,
     current,
     location,
@@ -451,7 +278,7 @@ export function browser() {
           if (key.shift && !app.searching()) app.create("folder");
           return;
         case "c":
-          return key.shift ? app.copyPaths() : app.copy(false);
+          return key.shift ? void app.copyPaths() : app.copy(false);
         case "z":
           return key.shift ? app.redo() : app.undo();
         case "y":
@@ -468,7 +295,7 @@ export function browser() {
       if (shortcutKey(key) === "h") app.showHidden(!app.hidden());
       return;
     }
-    if (key.key === "F5") reload();
+    if (key.key === "F5") void refresh();
     if (!key.repeat && key.key === "F2") return app.rename();
     if (!key.repeat && key.key === "Delete") return app.remove();
   });

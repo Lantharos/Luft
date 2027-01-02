@@ -1,12 +1,14 @@
-import { onKey, shortcutKey, type Accessor, type Key } from "@lantharos/adler";
+import { onKey, shortcutKey, type Key } from "@lantharos/adler";
 import { Button, colors, Empty, focusSearch, Icon, List, searchFocused, dialogOpen, t } from "@lantharos/kontur";
+import type { Hit } from "../commands.ts";
 import { listing } from "../files.tsx";
-import { Art } from "../listing/art.tsx";
+import { kind, label, parentOf, when } from "../folder/entries.ts";
+import { Art } from "../listing/art/entry.tsx";
 import { EntryName } from "../listing/name.tsx";
-import { kind, label, parentOf, when, type Browser } from "../model.ts";
+import type { Browser } from "../model.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { Filters } from "./filters.tsx";
-import { find, type Hit } from "./find.ts";
+import { find } from "./find.ts";
 
 export function searchShortcut() {
   onKey((key) => {
@@ -19,7 +21,7 @@ function Result({ app, hit }: { app: Browser; hit: Hit }) {
   return (
     <view class="w-full px-2.5 items-center gap-3">
       <view class="size-9 shrink-0 items-center justify-center">
-        <Art entry={hit} app={app} size={30} height={36} />
+        <Art entry={hit} size={30} height={36} />
       </view>
       <EntryName app={app} entry={hit}>
         {() => (
@@ -80,7 +82,7 @@ export function SearchResults({ app, tabs }: { app: Browser; tabs: Tabs }) {
         label={title}
         start={undefined}
         onOffset={undefined}
-        items={app.files as Accessor<Hit[]>}
+        items={app.files}
         rowHeight={54}
         onKey={press}
         menu={(entries) => (entries.length ? shared.menu(entries) : [])}

@@ -1,11 +1,12 @@
 import { createMemo, createSignal, open } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
 import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@lantharos/kontur";
-import { type Browser, isPlace, label } from "../model.ts";
-import { sidebar, type Pin } from "../navigation/address.tsx";
-import { folderTint } from "../listing/types.ts";
+import { about, editSidebar, places, sidebar, trashed, type Pin } from "../commands.ts";
+import { openEncrypted } from "../encryption/index.ts";
+import { isPlace, label } from "../folder/entries.ts";
+import { folderMark, folderTint } from "../listing/art/types.ts";
+import type { Browser } from "../model.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
-import { about } from "./about.ts";
+import { customize } from "./look.tsx";
 
 const keys: Record<string, string> = {
   "user-home": "home",
@@ -17,7 +18,8 @@ const keys: Record<string, string> = {
   "user-trash": "trash",
 };
 
-export function places(app: Pick<Browser, "places">) {
+/** What the sidebar lists, and the usual places it leaves out. */
+export function listed() {
   const builtins = new Map<string, Pin>();
   builtins.set("recent", {
     key: "recent",
@@ -28,15 +30,15 @@ export function places(app: Pick<Browser, "places">) {
     locked: false,
     look: null,
   });
-  for (const place of app.places() ?? []) {
+  for (const place of places()) {
     const key = keys[place.icon];
     if (key) builtins.set(key, { ...place, key, directory: true, locked: false, look: null });
   }
   const available = new Map(builtins);
-  const data = sidebar();
-  for (const entry of data?.pins ?? []) available.set(entry.key, entry);
+  const { keys: order, pins } = sidebar();
+  for (const entry of pins) available.set(entry.key, entry);
   const rows: Pin[] = [];
-  for (const key of data?.keys ?? []) {
+  for (const key of order) {
     const entry = available.get(key);
     if (entry) rows.push(entry);
     builtins.delete(key);
@@ -44,15 +46,26 @@ export function places(app: Pick<Browser, "places">) {
   return { rows, hidden: [...builtins.values()] };
 }
 
-function visit(app: Browser, { uri, directory, locked }: Pin) {
+/** Shows the properties of something that isn’t among the files on screen. */
+export const showProperties = async (app: Browser, uri: string) =>
+  app.ask({ type: "inspect", entry: await about(uri), preview: false });
+
+/** Empties the trash of every drive, or shows it when there’s nothing in it. */
+async function emptyTrash(app: Browser) {
+  const uris = await trashed();
+  if (uris.length) app.ask({ type: "empty", uris, all: true });
+  else app.visit("trash:///");
+}
+
+async function visit(app: Browser, { uri, directory, locked }: Pin) {
   if (directory) app.visit(uri);
-  else if (locked) about(uri, "unlock");
+  else if (locked) openEncrypted(app, await about(uri));
   else open(uri);
 }
-const restore = (key: string) => post("rover.sidebar", { action: "show", key });
+const restore = (key: string) => editSidebar({ action: "show", key });
 
 export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
-  const list = createMemo(() => places(app));
+  const list = createMemo(listed);
   const [receiving, receive] = createSignal(false);
   const [insertion, insert] = createSignal<number | null>(null);
   let heights: number[] = [];
@@ -69,18 +82,22 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     if (directory)
       opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", onClick: () => tabs.add(place) });
     if (isPlace(uri))
-      opening.push({ label: t("rover-menu-properties"), icon: "info", onClick: () => about(uri, "properties") });
+      opening.push({ label: t("rover-menu-properties"), icon: "info", onClick: () => showProperties(app, uri) });
     const row: MenuItem[] = [
       {
         label: t("rover-menu-remove-from-sidebar"),
         icon: "minus",
-        onClick: () => post("rover.sidebar", { action: "remove", key }),
+        onClick: () => editSidebar({ action: "remove", key }),
       },
     ];
     if (directory && key.includes("/"))
-      row.unshift({ label: t("rover-menu-change-icon"), icon: "palette", onClick: () => about(uri, "look") });
+      row.unshift({
+        label: t("rover-menu-change-icon"),
+        icon: "palette",
+        onClick: async () => customize([await about(uri)]),
+      });
     const trash: MenuItem[] = [
-      { label: t("rover-empty-trash"), icon: "trash", destructive: true, onClick: () => post("rover.trashed", null) },
+      { label: t("rover-empty-trash"), icon: "trash", destructive: true, onClick: () => emptyTrash(app) },
     ];
     return [opening, row, hiddenPlaces(), key === "trash" ? trash : []];
   }
@@ -92,10 +109,10 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     for (const uri of uris) {
       if (!isPlace(uri) || rows.some((p) => p.uri === uri)) continue;
       const place = hidden.find((p) => p.uri === uri);
-      if (place) restore(place.key);
+      if (place) void restore(place.key);
       else fresh.push(uri);
     }
-    if (fresh.length) post("rover.sidebar", { action: "add", uris: fresh });
+    if (fresh.length) void editSidebar({ action: "add", uris: fresh });
   }
   function row(place: Pin, i: number, rows: Pin[]) {
     const prev = rows[i - 1];
@@ -126,8 +143,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
           end: () => {
             const slot = insertion();
             insert(null);
-            if (slot !== null)
-              post("rover.sidebar", { action: "move", key: place.key, before: rows[slot]?.key ?? null });
+            if (slot !== null) void editSidebar({ action: "move", key: place.key, before: rows[slot]?.key ?? null });
           },
           cancel: () => insert(null),
         }}
@@ -135,7 +151,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
         {() => over() && <view class="absolute inset-0 bg-selected rounded-row" />}
         <SidebarItem
           groupStart={groupStart}
-          icon={place.look?.icon || place.icon}
+          icon={folderMark(place.look) ?? place.icon}
           tint={folderTint(place.look?.color)}
           label={label(place)}
           selected={() => app.location() === place.uri}

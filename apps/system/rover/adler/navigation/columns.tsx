@@ -9,16 +9,15 @@ import {
   type Child,
   type Key,
 } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
 import { colors, createScroller, createSelection, Icon, List, Loading, t } from "@lantharos/kontur";
+import { followBeside, type Entry, type Place } from "../commands.ts";
 import { listing } from "../files.tsx";
-import type { Listings } from "../folder/listings.ts";
-import { Art } from "../listing/art.tsx";
+import { label } from "../folder/entries.ts";
+import { listingOf } from "../folder/listings.ts";
+import { Art } from "../listing/art/entry.tsx";
 import { EntryName } from "../listing/name.tsx";
-import { label, type Browser, type Entry, type Place } from "../model.ts";
+import type { Browser } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
-
-type App = Pick<Browser, "places">;
 
 /** How narrow a column gets before the ones furthest up scroll out of sight. */
 const NARROWEST = 220;
@@ -35,12 +34,12 @@ function Column({ folder, count, children }: { folder: Accessor<Place>; count: (
   );
 }
 
-export const columnRow = (app: App) => (item: Accessor<Entry>) => () => {
+export const columnRow = (app?: Browser) => (item: Accessor<Entry>) => () => {
   const entry = item();
   return (
     <view class="w-full items-center gap-2.5 px-2.5">
       <view class="size-[23px] shrink-0 items-center justify-center">
-        <Art app={app} entry={entry} size={18} height={23} />
+        <Art entry={entry} size={18} height={23} />
       </view>
       <EntryName app={app} entry={entry}>
         {() => <view class="text-body grow min-w-0 truncate-middle">{entry.name}</view>}
@@ -51,8 +50,7 @@ export const columnRow = (app: App) => (item: Accessor<Entry>) => () => {
 };
 
 interface StripProps {
-  app: App;
-  listings: Listings;
+  app?: Browser;
   /** The folders from the top down to the one that’s open. */
   path: Accessor<Place[]>;
   /** The selected folder, which shows what’s in it beside it. */
@@ -68,7 +66,7 @@ interface StripProps {
 
 /** Every folder on the way to this one, side by side. */
 export function ColumnStrip(props: StripProps) {
-  const { app, listings, path, ahead, arrange, open, reveal, count } = props;
+  const { app, path, ahead, arrange, open, reveal, count } = props;
   const places = createMemo(() => {
     const next = ahead();
     return next ? [...path(), next] : path();
@@ -79,9 +77,9 @@ export function ColumnStrip(props: StripProps) {
     const beside = places()
       .map(({ uri }) => uri)
       .filter((uri) => uri !== open);
-    post("folder.beside", beside);
+    void followBeside(beside);
   });
-  onCleanup(() => post("folder.beside", []));
+  onCleanup(() => void followBeside([]));
 
   const [content, measure] = createSignal(0);
   const scroller = createScroller(content);
@@ -100,7 +98,7 @@ export function ColumnStrip(props: StripProps) {
   });
 
   function Neighbours({ folder, next }: { folder: string; next: Accessor<string | undefined> }) {
-    const known = createMemo(() => listings.of(folder));
+    const known = createMemo(() => listingOf(folder));
     const items = createMemo(() => arrange(known()?.entries ?? [], folder));
     const selection = createSelection(items, ({ uri }) => uri, { multiple: false });
     createEffect(() => {
@@ -189,7 +187,6 @@ export function Columns({ app, tabs }: { app: Browser; tabs: Tabs }) {
     <view class="w-0 grow min-h-0 pt-2">
       <ColumnStrip
         app={app}
-        listings={app.listings}
         path={() => app.folder()?.path ?? []}
         ahead={ahead}
         arrange={app.arrange}

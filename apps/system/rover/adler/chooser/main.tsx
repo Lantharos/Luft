@@ -1,12 +1,10 @@
-import { createEffect, createMemo, createSignal, onKey, quit, shortcutKey, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createSignal, onKey, quit, render, shortcutKey, untrack } from "@lantharos/adler";
 import {
   ConfirmDialog,
   createSelection,
   MenuButton,
   openDialog,
   PromptDialog,
-  showMessage,
   ToolbarButton,
   Shell,
   sidebarOpen,
@@ -18,60 +16,36 @@ import {
   t,
   type MenuItem,
 } from "@lantharos/kontur";
-import { completeName, filterMatcher } from "./filter.ts";
-import { createListings } from "../folder/listings.ts";
-import { fileOrder, type Place, type Entry } from "../model.ts";
 import { DetailsPane } from "../details/pane.tsx";
 import { QuickLook } from "../details/quicklook.tsx";
+import { keepListings, listingOf } from "../folder/listings.ts";
+import { fileOrder } from "../folder/order.ts";
 import { sortMenu } from "../menus/sort.ts";
-import { PickerSidebar } from "./sidebar.tsx";
 import { ChooserBar } from "./bar.tsx";
-import { locationBar } from "./location.tsx";
+import {
+  createFolder,
+  pick,
+  pickedFrom as folder,
+  pickPinned,
+  refresh,
+  replace,
+  visit as openFolder,
+  wanted,
+  type Entry,
+} from "./commands.ts";
+import { completeName, filterMatcher } from "./filter.ts";
 import { Listing, layout } from "./listing.tsx";
+import { locationBar } from "./location.tsx";
+import { PickerSidebar } from "./sidebar.tsx";
 
-export interface Config {
-  files: string[];
-  mode: "open" | "save" | "save_files";
-  title: string;
-  directory: boolean;
-  multiple: boolean;
-  acceptLabel: string;
-  currentName: string | null;
-  filters: { name: string; patterns: string[]; mimeTypes: string[] }[];
-  filter: number | null;
-}
-export interface Folder {
-  trail: Place[];
-  address: string;
-  uri: string;
-  parent: Place | null;
-  writable: boolean;
-}
-
-export function Main() {
-  const request = feed<[Config, Place[]]>("chooser.config");
-  return (
-    <view class="w-full h-full">
-      {() => {
-        const data = request();
-        return data && untrack(() => picker(...data));
-      }}
-    </view>
-  );
-}
-
-function picker(config: Config, places: Place[]) {
-  const folder = feed<Folder>("chooser.folder");
-  const listings = createListings();
-  const finished = feed<boolean>("chooser.finished");
-  const collision = feed<string[]>("chooser.replace");
-  const error = feed<string>("chooser.error");
+function Main() {
+  const config = untrack(wanted);
   const [query, search] = createSignal("");
   const [name, rename] = createSignal(config.currentName ?? "");
   const [hidden, showHidden] = createSignal(false);
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const location = createMemo(() => folder()?.uri);
-  const listing = createMemo(() => listings.of(location()));
+  const listing = createMemo(() => listingOf(location()));
   const entries = () => listing()?.entries;
   const [details, showDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
@@ -83,7 +57,6 @@ function picker(config: Config, places: Place[]) {
     folder,
     loaded: () => !!listing(),
     entries: () => entries() ?? [],
-    places: () => places,
     details,
     showDetails,
     hidden,
@@ -94,7 +67,7 @@ function picker(config: Config, places: Place[]) {
   });
   const [preview, inspect] = createSignal<number | null>(null);
   const save = config.mode === "save";
-  const directory = config.directory || config.mode === "save_files";
+  const directory = config.directory || config.mode === "saveFiles";
   const matchers = config.filters.map(filterMatcher);
   function shows({ name, hidden: tucked, directory, mimeType }: Entry) {
     const index = filter();
@@ -121,19 +94,35 @@ function picker(config: Config, places: Place[]) {
     (location() === "recent:///"
       ? !chosen().length
       : config.mode !== "open" && !folder()?.writable && !chosen().some((e) => e.directory));
-  const command = (action: string, payload: object = {}) => post("chooser", { action, ...payload });
   function visit(uri: string) {
     focusSearch(false);
-    command("visit", { uri });
+    void openFolder(uri);
   }
-  let wanted: string | undefined;
+  let awaited: string | undefined;
   function reveal(folder: string, uri: string) {
-    wanted = uri;
+    awaited = uri;
     visit(folder);
   }
   function up() {
     const parent = folder()?.parent;
     if (parent) visit(parent.uri);
+  }
+  /** Picks something, after asking whether it may take the place of what it has the name of. */
+  async function finish(picking: Promise<string[]>) {
+    const names = await picking;
+    if (!names.length) return;
+    openDialog((close) => (
+      <ConfirmDialog
+        title={t("rover-chooser-replace-title", { count: names.length, name: names[0]! })}
+        detail={t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
+        confirm={t("rover-chooser-replace")}
+        onConfirm={() => {
+          close();
+          void replace();
+        }}
+        onClose={close}
+      />
+    ));
   }
   function accept() {
     if (disabled()) return;
@@ -141,7 +130,8 @@ function picker(config: Config, places: Place[]) {
     const typed = name().trim(),
       index = filter();
     const completed = index === null ? typed : completeName(typed, config.filters[index]!, config.filters);
-    command("accept", { uris: chosen().map((e) => e.uri), typed, completed, filter: index });
+    const uris = chosen().map((entry) => entry.uri);
+    void finish(pick(uris, typed, completed, index));
   }
   const create = () => {
     openDialog((close) => (
@@ -150,7 +140,7 @@ function picker(config: Config, places: Place[]) {
         value={t("rover-default-folder-name")}
         confirm={t("rover-create")}
         valid={(name) => !!name && !name.includes("/")}
-        onConfirm={(name) => command("create", { name })}
+        onConfirm={createFolder}
         onClose={close}
       />
     ));
@@ -158,40 +148,12 @@ function picker(config: Config, places: Place[]) {
   const action =
     config.acceptLabel.replace(/_(?=.)/g, "") ||
     t(save ? "rover-chooser-save" : directory ? "rover-chooser-select" : "rover-open");
-  const title =
-    config.title ||
-    t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
-  createEffect(() => {
-    if (finished()) quit();
-  });
-  createEffect(() => {
-    const names = collision();
-    if (names)
-      openDialog((close) => (
-        <ConfirmDialog
-          title={t("rover-chooser-replace-title", { count: names.length, name: names[0]! })}
-          detail={t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
-          confirm={t("rover-chooser-replace")}
-          onConfirm={() => {
-            close();
-            command("replace");
-          }}
-          onClose={close}
-        />
-      ));
-  });
-  createEffect(() => {
-    const message = error();
-    if (!message) return;
-    inspect(null);
-    showMessage(title, message);
-  });
   createEffect(() => {
     const trail = folder()?.trail;
     if (!trail) return;
     untrack(() => {
       search("");
-      listings.keep(trail.map(({ uri }) => uri));
+      keepListings(trail.map(({ uri }) => uri));
     });
   });
   createEffect(() => {
@@ -201,8 +163,8 @@ function picker(config: Config, places: Place[]) {
     hidden();
     const loaded = !!listing();
     untrack(() => {
-      selection.select(wanted ?? null);
-      if (loaded) wanted = undefined;
+      selection.select(awaited ?? null);
+      if (loaded) awaited = undefined;
     });
   });
   createEffect(() => {
@@ -219,13 +181,12 @@ function picker(config: Config, places: Place[]) {
     if (!save && chosen().length <= 1) selection.select(entry.uri);
     inspect(index);
   }
-  const refresh = () => post("folder.refresh", null);
   const quickLook = () => previewAt(Math.max(0, selection.index()));
   onKey((key) => {
     if (dialogOpen() || sidebarOpen()) return;
     const primary = key.ctrl || key.logo;
     if (primary && key.shift && shortcutKey(key) === "n" && folder()?.writable) return create();
-    if (key.key === "F5") return refresh();
+    if (key.key === "F5") return void refresh();
     if (textFocused()) return;
     if (key.key === "Escape") return quit();
     if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat && selection.index() === -1) return accept();
@@ -263,27 +224,21 @@ function picker(config: Config, places: Place[]) {
     const entry = index === null ? undefined : rows()[index];
     const close = () => inspect(null);
     return (
-      entry && (
-        <QuickLook
-          entry={entry}
-          app={{ places: () => places, files: rows, selectedIndex: () => preview() ?? -1, close, previewAt }}
-        />
-      )
+      entry && <QuickLook entry={entry} app={{ files: rows, selectedIndex: () => preview() ?? -1, close, previewAt }} />
     );
   };
-  const bar = locationBar({ folder, hidden, visit, up });
+  const bar = locationBar({ hidden, visit, up });
   return (
     <Shell
       locationBar={bar.id}
       closeOnly
       sidebar={
         <PickerSidebar
-          places={places}
           location={location}
           query={query}
           search={search}
           visit={visit}
-          pin={directory ? undefined : (uri) => command("pin", { uri, filter: filter() })}
+          pin={directory ? undefined : (uri) => void finish(pickPinned(uri, filter()))}
         />
       }
       leading={bar.leading}
@@ -317,8 +272,6 @@ function picker(config: Config, places: Place[]) {
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
         <PageTransition page={location} view={view} depth={bar.depth}>
           <Listing
-            folder={folder}
-            listings={listings}
             loaded={() => !!listing()}
             arrange={(entries) => order.order(entries.filter(shows))}
             reveal={reveal}
@@ -326,7 +279,6 @@ function picker(config: Config, places: Place[]) {
             order={order}
             sections={() => grouped().sections}
             location={location}
-            places={() => places}
             view={view}
             arranged={arranged}
             hidden={hidden}
@@ -348,7 +300,6 @@ function picker(config: Config, places: Place[]) {
                 current: () => folder()?.trail.at(-1),
                 folder: () => ({ path: folder()?.trail ?? [] }),
                 files: rows,
-                places: () => places,
                 selectedEntries: chosen,
                 inspect: quickLook,
               }}
@@ -357,10 +308,7 @@ function picker(config: Config, places: Place[]) {
         </SidePanel>
       </view>
       <ChooserBar
-        config={config}
-        folder={folder}
         sizing={() => view() === "grid" && arranged}
-        app={{ places: () => places }}
         chosen={chosen}
         name={name}
         rename={(value) => {
@@ -376,3 +324,5 @@ function picker(config: Config, places: Place[]) {
     </Shell>
   );
 }
+
+render(Main);

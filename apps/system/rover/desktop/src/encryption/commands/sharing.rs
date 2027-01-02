@@ -6,6 +6,7 @@ use luft_app::portal::{FileChooser, uri_path};
 use luft_app::recovery::Sheet;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use zeroize::Zeroizing;
 
 use crate::encryption::files::{self, failed};
@@ -13,26 +14,17 @@ use crate::encryption::unlocking::{Opener, Unlocking};
 use crate::encryption::{identity, vault};
 use crate::l10n::L10N;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ShareTo {
     Password { password: String },
     Person { recipient: String },
 }
 
-#[derive(Deserialize)]
-pub struct Sharing {
+pub async fn share(
     path: String,
     unlocking: Option<Unlocking>,
     to: ShareTo,
-}
-
-pub async fn share(
-    Sharing {
-        path,
-        unlocking,
-        to,
-    }: Sharing,
 ) -> Result<bool, String> {
     crate::encryption::keep_from_dumps();
     let opener = match unlocking {
@@ -94,12 +86,14 @@ fn recipient(to: ShareTo) -> Result<Box<dyn Recipient + Send>, String> {
     }
 }
 
+/// The key other people encrypt files to for whoever is signed in.
 pub async fn my_key() -> Result<String, String> {
+    crate::encryption::keep_from_dumps();
     identity::recipient().await
 }
 
 /// Where a recovery key went, and whether that's beside what it opens.
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SavedKey {
     saved: bool,
@@ -118,6 +112,7 @@ fn sheet(key: &str) -> Sheet<'_> {
 /// Saves a recovery key, starting in Documents, and says when the place
 /// chosen is beside or inside what the key opens, where it protects nothing.
 pub async fn save_recovery_key(key: String, opens: Vec<String>) -> Result<SavedKey, String> {
+    crate::encryption::keep_from_dumps();
     let key = Zeroizing::new(key);
     let start = dirs::document_dir().or_else(dirs::home_dir);
     let saved = sheet(&key)
@@ -147,6 +142,7 @@ fn beside(saved: &Path, opens: &[String]) -> bool {
 }
 
 pub async fn print_recovery_key(key: String) -> Result<bool, String> {
+    crate::encryption::keep_from_dumps();
     let key = Zeroizing::new(key);
     sheet(&key)
         .print(&t!(L10N, "rover-recovery-not-printed"))

@@ -1,4 +1,4 @@
-import { copyText, createSignal } from "@lantharos/adler";
+import { copyText, createResource, createSignal, createTask } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -14,20 +14,24 @@ import {
   TextField,
   Tiles,
 } from "@lantharos/kontur";
-import { path, task } from "../connections/state.tsx";
-import { Padlock } from "../listing/padlock.tsx";
-import type { Browser, Entry } from "../model.ts";
+import {
+  ownKey,
+  refresh,
+  shareEncrypted as shareEncryptedFile,
+  type Entry,
+  type ShareTo,
+  type Unlocking,
+} from "../commands.ts";
+import { path } from "../folder/entries.ts";
+import { Padlock } from "../listing/art/padlock.tsx";
 import { Characters, newPassword } from "./sealed.tsx";
-import type { Unlocked } from "./types.ts";
 import { unlock } from "./unlock.tsx";
 
 /** The key other people encrypt files to for whoever is signed in. */
 export const showOwnKey = () =>
   openDialog((close) => {
-    const job = task("vault");
-    const [key, show] = createSignal("");
+    const key = createResource(() => true, ownKey);
     const [copied, copy] = createSignal(false);
-    job.run<string>({ action: "mine" }, show);
     return (
       <Dialog
         size="medium"
@@ -39,22 +43,22 @@ export const showOwnKey = () =>
             label={t(copied() ? "rover-my-key-copied" : "rover-my-key-copy")}
             disabled={() => !key()}
             onClick={() => {
-              copyText(key());
+              copyText(key()!);
               copy(true);
             }}
           />
         )}
       >
         <view class="text-body text-muted">{t("rover-my-key-description")}</view>
-        <Problem text={job.error} />
+        <Problem text={() => key.error()?.message} />
         {() =>
-          !job.error() && (
+          !key.error() && (
             <view class="flex-col rounded-group bg-raised h-40 overflow-hidden">
               {() =>
                 key() ? (
                   <Scroll>
                     <view class="p-4">
-                      <Characters text={key()} size={8} />
+                      <Characters text={key()!} size={8} />
                     </view>
                   </Scroll>
                 ) : (
@@ -68,43 +72,33 @@ export const showOwnKey = () =>
     );
   });
 
-export const shareEncrypted = (app: Browser, entry: Entry) =>
-  openDialog((close) => <Share app={app} entry={entry} close={close} />);
+export const shareEncrypted = (entry: Entry) => openDialog((close) => <Share entry={entry} close={close} />);
 
-function Share({ app, entry, close }: { app: Browser; entry: Entry; close: () => void }) {
-  const job = task("vault");
+function Share({ entry, close }: { entry: Entry; close: () => void }) {
   const password = newPassword();
   const [toPerson, choose] = createSignal(false);
   const [recipient, write] = createSignal("");
   const ready = () => (toPerson() ? !!recipient().trim() : password.ready());
-  const submit = () => {
-    if (!ready() || job.busy()) return;
-    const to = toPerson()
+  /** Saves the copy, and gives whether a place for it was picked. */
+  async function save(unlocking: Unlocking | null = null) {
+    const to: ShareTo = toPerson()
       ? { kind: "person", recipient: recipient().trim() }
       : { kind: "password", password: password.value() };
-    const save =
-      (done: () => void): Unlocked =>
-      (unlocking, job) =>
-        job.run<boolean>({ action: "share", path: path(entry), unlocking, to }, (saved) => {
-          if (!saved) return;
-          done();
-          close();
-          app.reload();
-        });
-    if (entry.locked)
-      unlock({
-        app,
-        entries: [entry],
-        title: t("rover-unlock-title", { name: entry.name }),
-        action: t("rover-share-save"),
-        run: save,
-      });
-    else
-      job.run<boolean>({ action: "share", path: path(entry), unlocking: null, to }, (saved) => {
-        if (!saved) return;
-        close();
-        app.reload();
-      });
+    const saved = await shareEncryptedFile(path(entry), unlocking, to);
+    if (!saved) return false;
+    close();
+    void refresh();
+  }
+  const job = createTask(save);
+  const submit = () => {
+    if (!ready() || job.busy()) return;
+    if (!entry.locked) return void job.run();
+    unlock({
+      entries: [entry],
+      title: t("rover-unlock-title", { name: entry.name }),
+      action: t("rover-share-save"),
+      run: save,
+    });
   };
   return (
     <Dialog
@@ -150,7 +144,7 @@ function Share({ app, entry, close }: { app: Browser; entry: Entry; close: () =>
           password.fields(submit, true)
         )
       }
-      <Problem text={job.error} />
+      <Problem text={() => job.error()?.message} />
     </Dialog>
   );
 }

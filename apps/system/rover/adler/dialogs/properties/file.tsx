@@ -1,46 +1,31 @@
-import { feed, post } from "@lantharos/adler/shell";
+import { createResource, createSignal } from "@lantharos/adler";
 import { Button, bytes, Dialog, NavTile, Spinner, t, Tiles, ToggleTile } from "@lantharos/kontur";
+import { allowProgram, inspect, places, type Entry, type Metadata } from "../../commands.ts";
 import { defaultAppTile } from "../../connections/apps.tsx";
-import { path } from "../../connections/state.tsx";
-import { Art } from "../../listing/art.tsx";
-import { isPlace, kind, type Browser, type Entry } from "../../model.ts";
-import type { Text } from "../../preview/text/reading.tsx";
+import { path, isPlace, kind } from "../../folder/entries.ts";
+import { Art } from "../../listing/art/entry.tsx";
+import type { Browser } from "../../model.ts";
 import { Hero } from "./hero.tsx";
 import { measurable, measured } from "./measured.ts";
-import { Moments, type Times } from "./moments.tsx";
+import { Moments } from "./moments.tsx";
 import { RightsTile } from "./rights.tsx";
 
 /** Below this, the size already says how many bytes there are. */
 const ROUNDED = 1000;
 
-export type InspectionResult = [string, boolean, Metadata | null, string | null];
-interface Metadata extends Times {
-  allowed: boolean | null;
-  dimensions: [number, number] | null;
-  location: string;
-  identity: string | null;
-  owner: string | null;
-  group: string | null;
-  mode: number | null;
-  target: string | null;
-  text: Text | null;
-}
-
-const metadata = feed<InspectionResult>("rover.metadata");
-
-function Size({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata }) {
-  const art = <Art grid app={app} entry={entry} height={124} size={108} />;
+function Size({ entry, info }: { entry: Entry; info: Metadata }) {
+  const art = <Art grid entry={entry} height={124} size={108} />;
   if (entry.directory) {
-    const totals = measurable([entry]) ? measured([entry]) : undefined;
+    const inside = measurable([entry]) ? measured([entry]) : undefined;
     return (
       <Hero
         art={art}
-        figure={totals ? () => bytes(totals()?.bytes ?? 0) : kind(entry)}
-        busy={totals && (() => !totals()?.done)}
+        figure={inside ? () => bytes(inside.totals()?.bytes ?? 0) : kind(entry)}
+        busy={inside && (() => !inside.done())}
         details={[
-          totals &&
+          inside &&
             (() => {
-              const { files = 0, folders = 0 } = totals() ?? {};
+              const { files = 0, folders = 0 } = inside.totals() ?? {};
               return t(folders ? "rover-properties-inside" : "rover-properties-kind-files", { files, folders });
             }),
         ]}
@@ -65,23 +50,30 @@ function Size({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata
 }
 
 /** Where a file is, with your home folder left out. */
-function placeOf(app: Browser, entry: Entry) {
+function placeOf(entry: Entry) {
   const folder = entry.uri.slice(0, entry.uri.lastIndexOf("/"));
   if (entry.original) return { text: entry.original };
   if (!isPlace(folder)) return;
   if (!folder.startsWith("file:")) return { text: decodeURIComponent(folder), folder };
   const full = path({ uri: folder });
-  const home = path(app.places()?.find((place) => place.icon === "user-home") ?? { uri: "" });
+  const home = path(places().find((place) => place.icon === "user-home") ?? { uri: "" });
   const inside = home && (full === home || full.startsWith(home + "/"));
   return { text: inside ? "~" + full.slice(home.length) : full || "/", folder };
 }
 
-function Facts({ app, entry, info }: { app: Browser; entry: Entry; info: Metadata }) {
+interface FactsProps {
+  app: Browser;
+  entry: Entry;
+  info: Metadata;
+  update: (info: Metadata) => void;
+}
+
+function Facts({ app, entry, info, update }: FactsProps) {
   const local = isPlace(entry.uri) && !app.virtual() && !entry.locked;
   const own =
     !app.virtual() && (app.selected()?.uri === entry.uri || app.entries().some((item) => item.uri === entry.uri));
   const identity = own ? info.identity : null;
-  const place = placeOf(app, entry);
+  const place = placeOf(entry);
   const opensWith = local && !entry.directory ? defaultAppTile(entry.uri) : undefined;
   return () => (
     <Tiles fill>
@@ -122,7 +114,7 @@ function Facts({ app, entry, info }: { app: Browser; entry: Entry; info: Metadat
             icon="play"
             label={t("rover-properties-allow-running")}
             checked={() => info.allowed!}
-            onChange={(allow) => post("rover.allow", [entry.uri, identity, allow])}
+            onChange={async (allowed) => update(await allowProgram(entry.uri, identity, allowed))}
           />
         ),
       ]}
@@ -131,7 +123,11 @@ function Facts({ app, entry, info }: { app: Browser; entry: Entry; info: Metadat
 }
 
 export function File({ app, entry }: { app: Browser; entry: Entry }) {
-  post("rover.inspect", [entry.uri, false, false]);
+  const metadata = createResource(
+    () => entry.uri,
+    (uri) => inspect(uri, false, false),
+  );
+  const [changed, change] = createSignal<Metadata | undefined>(undefined);
   return (
     <Dialog
       size="medium"
@@ -151,21 +147,21 @@ export function File({ app, entry }: { app: Browser; entry: Entry }) {
       }
     >
       {() => {
-        const result = metadata();
-        if (!result || result[0] !== entry.uri || result[1])
+        const error = metadata.error();
+        if (error) return <view class="text-body text-muted">{error.message}</view>;
+        const info = changed() ?? metadata();
+        if (!info)
           return (
             <view class="h-40 items-center justify-center">
               <Spinner />
             </view>
           );
-        const [, , info, error] = result;
-        if (!info) return <view class="text-body text-muted">{error}</view>;
         return (
           <view class="flex-col gap-4">
-            <Size app={app} entry={entry} info={info} />
+            <Size entry={entry} info={info} />
             <view class="flex-col gap-2">
               <Moments times={info} />
-              <Facts app={app} entry={entry} info={info} />
+              <Facts app={app} entry={entry} info={info} update={change} />
             </view>
           </view>
         );

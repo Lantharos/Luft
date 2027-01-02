@@ -19,7 +19,7 @@ function Failed({ message, onClose }: { message: string; onClose: () => void }) 
       onClose={onClose}
       actions={<Button primary label={t("ui-dialog-done")} onClick={onClose} />}
     >
-      <view class="text-body text-muted">{message.startsWith("rover-") ? t(message) : message}</view>
+      <view class="text-body text-muted">{message}</view>
     </Dialog>
   );
 }
@@ -31,7 +31,7 @@ export function followDialogs(app: Browser) {
     const state = app.dialog();
     if (state) return () => render(state);
     const job = asking();
-    if (job) return () => <Conflict app={app} job={job} />;
+    if (job) return () => <Conflict job={job} />;
     const [message] = app.failures();
     return message ? () => <Failed message={message} onClose={app.forgetFailure} /> : null;
   };

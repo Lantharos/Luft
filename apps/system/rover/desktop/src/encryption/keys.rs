@@ -4,6 +4,7 @@ use luft_fido::{Device, Error};
 use luft_i18n::t;
 use parking_lot::Mutex;
 use serde::Serialize;
+use specta::Type;
 use zeroize::Zeroizing;
 
 use super::lock::SecurityKey;
@@ -64,7 +65,7 @@ impl From<Error> for KeyProblem {
 
 /// A security key plugged in that can lock files: one that derives secrets
 /// with hmac-secret.
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PluggedKey {
     name: String,
@@ -79,6 +80,7 @@ fn capable() -> Option<(Device, String)> {
     })
 }
 
+/// The security key plugged in now, if it can lock files.
 pub fn plugged() -> Option<PluggedKey> {
     capable().map(|(device, name)| PluggedKey {
         name,

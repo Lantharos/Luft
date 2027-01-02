@@ -1,22 +1,23 @@
 import { createSignal, untrack } from "@lantharos/adler";
 import { enter, Icon } from "@lantharos/kontur";
-import type { Browser, Entry } from "../model.ts";
+import type { Entry } from "../commands.ts";
+import type { Browser } from "../model.ts";
 import { thumbnail } from "../preview/pictures/thumbnails.ts";
-import { SymbolArt } from "./art.tsx";
+import { SymbolArt } from "./art/entry.tsx";
 import { EntryName } from "./name.tsx";
 
 /** A picture that fills its place on the wall. Its name shows while the pointer is over it. */
-export function Photo({ entry, app }: { entry: Entry; app: Browser | Pick<Browser, "places"> }) {
+export function Photo({ entry, app }: { entry: Entry; app?: Browser }) {
   const [over, hover] = createSignal(false);
   const source = thumbnail(entry, true);
   const loading = untrack(() => source?.()) === undefined;
-  const renaming = () => "editing" in app && app.editing() === entry.uri;
+  const renaming = () => app?.editing() === entry.uri;
   return (
     <view class="size-full items-center justify-center bg-raised" onHover={hover}>
       {() => {
         const src = source?.();
         if (src === undefined && source) return;
-        if (!src) return <SymbolArt entry={entry} app={app} size={48} />;
+        if (!src) return <SymbolArt entry={entry} size={48} />;
         return (
           <image
             class="size-full"

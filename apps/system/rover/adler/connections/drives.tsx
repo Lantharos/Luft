@@ -1,5 +1,4 @@
-import { createSignal, createEffect, open, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createEffect, createSignal, createTask, open, untrack } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -12,12 +11,23 @@ import {
   bytes,
   t,
 } from "@lantharos/kontur";
+import {
+  cloudDrives,
+  dismissConflict,
+  lookInCloud,
+  onCloudChanged,
+  onSignInStep,
+  refresh,
+  signInToGoogle,
+  stopSigningIn,
+  type Drive,
+  type Step,
+  type Usage,
+} from "../commands.ts";
+import { path, uri } from "../folder/entries.ts";
 import type { Browser } from "../model.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
-import { cloudAction, path, task, uri } from "./state.tsx";
-
-type Usage = { used: number; total: number };
-export const quotas = feed<Record<string, Usage>>("rover.quotas");
+import { cloudAction } from "./action.ts";
 
 export function quota(usage?: Usage | null) {
   if (!usage?.total) return;
@@ -30,34 +40,8 @@ export function quota(usage?: Usage | null) {
   };
 }
 
-interface Drive {
-  account: string;
-  name: string;
-  path: string;
-  provider: string;
-  state: "ready" | "offline" | "problem" | "signInAgain" | "connecting";
-  paused: "metered" | "battery" | null;
-  problem: string | null;
-  syncing: number;
-  usage: Usage | null;
-  conflicts: { path: string; copy: string }[];
-  kept: string[];
-  web: boolean;
-  shareLinks: boolean;
-}
-interface Session {
-  session: string;
-  step:
-    | { step: "browser"; url: string }
-    | { step: "done"; account: string }
-    | { step: "failed"; message: string }
-    | { step: "working" };
-}
-export const drives = feed<Drive[] | null>("rover.drives");
-const changed = feed<string[]>("rover.cloudChanged");
-const progress = feed<Session>("rover.cloudStep");
 const [pending, waitFor] = createSignal("");
-export const holding = (file: string) => drives()?.find((d) => d.path === file || file.startsWith(d.path + "/"));
+export const holding = (file: string) => cloudDrives()?.find((d) => d.path === file || file.startsWith(d.path + "/"));
 
 export function addAccount() {
   openDialog((close) => (
@@ -85,14 +69,14 @@ export function addAccount() {
 }
 
 function GoogleSignIn({ close }: { close: () => void }) {
-  const job = task("cloud");
   const [session, setSession] = createSignal("");
   const [browser, browse] = createSignal("");
+  const [problem, report] = createSignal("");
   const cancel = () => {
-    if (session()) post("rover.cloud", [0, { action: "cancel", session: session() }]);
+    if (session()) void stopSigningIn(session());
     close();
   };
-  const follow = ({ step }: Session) => {
+  const follow = (step: Step) => {
     if (step.step === "browser" && browser() !== step.url) {
       browse(step.url);
       open(step.url);
@@ -102,31 +86,32 @@ function GoogleSignIn({ close }: { close: () => void }) {
       close();
     }
     if (step.step === "failed") {
-      job.fail(step.message);
+      report(step.message);
       setSession("");
       browse("");
     }
   };
-  createEffect(() => {
-    const update = progress();
-    if (update && session() === update.session) untrack(() => follow(update));
+  onSignInStep((update) => {
+    if (update.session === session()) follow(update.step);
   });
-  const start = () =>
-    job.run<Session>({ action: "google" }, (initial) => {
-      follow(initial);
-      setSession(initial.session);
-    });
-  start();
+  const signIn = createTask(async () => {
+    report("");
+    const { session, step } = await signInToGoogle();
+    follow(step);
+    setSession(session);
+  });
+  const wrong = () => signIn.error()?.message ?? problem();
+  void signIn.run();
   return (
     <Dialog
       title={t("rover-google-working-title")}
-      onClose={() => !job.busy() && cancel()}
+      onClose={() => !signIn.busy() && cancel()}
       actions={
         <>
-          <Button disabled={job.busy} label={t("ui-dialog-cancel")} onClick={cancel} />
+          <Button disabled={signIn.busy} label={t("ui-dialog-cancel")} onClick={cancel} />
           {() =>
-            job.error() ? (
-              <Button primary label={t("rover-cloud-try-again")} onClick={start} />
+            wrong() ? (
+              <Button primary label={t("rover-cloud-try-again")} onClick={signIn.run} />
             ) : (
               browser() && <Button primary label={t("rover-google-browser-again")} onClick={() => open(browser())} />
             )
@@ -135,8 +120,8 @@ function GoogleSignIn({ close }: { close: () => void }) {
       }
     >
       {() =>
-        job.error() ? (
-          <view class="text-body text-danger">{job.error()}</view>
+        wrong() ? (
+          <view class="text-body text-danger">{wrong()}</view>
         ) : (
           <view class="gap-3 items-center">
             <Spinner />
@@ -150,19 +135,19 @@ function GoogleSignIn({ close }: { close: () => void }) {
   );
 }
 
-function status(d: Drive) {
+function status(d: Drive): string {
   if (d.state === "offline") return t(d.kept.length ? "rover-cloud-offline-kept" : "rover-cloud-offline");
   if (d.state === "connecting") return t("rover-cloud-connecting");
   if (d.state === "signInAgain") return t("rover-cloud-sign-in-again");
   if (d.state === "problem") return d.problem ?? t("rover-cloud-not-connected");
-  if (d.paused) return t("rover-cloud-paused-" + d.paused);
+  if (d.paused) return t(`rover-cloud-paused-${d.paused}`);
   if (d.syncing) return t("rover-cloud-syncing-changes", { count: d.syncing });
   return "";
 }
 
 const showDrive = (app: Browser, drive: Drive) =>
   openDialog((close) => {
-    const current = () => drives()?.find(({ account }) => account === drive.account) ?? drive;
+    const current = () => cloudDrives()?.find(({ account }) => account === drive.account) ?? drive;
     return (
       <Dialog
         title={drive.name}
@@ -198,7 +183,7 @@ const showDrive = (app: Browser, drive: Drive) =>
                   <view class="justify-end gap-2">
                     <Button
                       label={t("ui-toast-dismiss")}
-                      onClick={() => cloudAction(app, { action: "dismiss", account: drive.account, copy })}
+                      onClick={() => cloudAction(app, dismissConflict(drive.account, copy))}
                     />
                     <Button
                       label={t("rover-cloud-conflict-show")}
@@ -219,30 +204,27 @@ const showDrive = (app: Browser, drive: Drive) =>
 
 export function CloudDrives({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const current = () => path({ uri: app.location() ?? "" });
-  const refresh = () => {
+  const look = () => {
     const folder = current();
     const drive = holding(folder);
-    if (drive) post("rover.cloudList", [folder, drive.provider === "google"]);
+    if (drive) void lookInCloud(folder, drive.provider === "google");
   };
   createEffect(() => {
     app.entries();
-    refresh();
+    look();
+  });
+  onCloudChanged((paths) => {
+    if (paths.includes(current())) void refresh();
   });
   createEffect(() => {
-    const paths = changed();
-    untrack(() => {
-      if (paths?.includes(current())) app.reload();
-    });
-  });
-  createEffect(() => {
-    const connected = drives()?.find((d) => pending() === d.account && d.state === "ready");
+    const connected = cloudDrives()?.find((d) => pending() === d.account && d.state === "ready");
     if (connected) {
       waitFor("");
       untrack(() => app.visit(uri(connected.path)));
     }
   });
   return () =>
-    drives()?.map((d) => (
+    cloudDrives()?.map((d) => (
       <view class="items-center shrink-0">
         <view
           class="grow min-w-0 flex-col"

@@ -1,14 +1,24 @@
-import { after, createEffect, createSignal, forgetImage, onCleanup } from "@lantharos/adler";
-import { displaysOn, feed, post } from "@lantharos/adler/shell";
-import { APP_BUNDLES } from "../../files/classify";
-import { path } from "../../connections/state";
-import type { Entry } from "../../model";
+import { after, createEffect, createSignal, forgetImage, onCleanup, windowShown } from "@lantharos/adler";
+import {
+  countFolders,
+  makePhotos,
+  makeThumbnails,
+  onCounted,
+  onPhotos,
+  onSamples,
+  onThumbnails,
+  sampleFolders,
+  type Entry,
+  type Sample,
+  type Ready,
+} from "../../commands.ts";
+import { APP_BUNDLES } from "../../files/classify.ts";
+import { path } from "../../folder/entries.ts";
 
-type Item = { path: string; modified: number; thumbnail: string | null };
-export type Sample = Pick<Entry, "uri" | "timestamp" | "name" | "mimeType">;
 type Source = Sample & Partial<Pick<Entry, "trash" | "thumbnail" | "locked" | "directory">>;
 
-function previews<T>(action: string, delay: number) {
+/** Has pictures made for what is on screen, a little after it stays there. */
+function previews<T>(make: (paths: string[]) => Promise<void>, delay: number) {
   type Slot = { readers: number; modified: number; result: ReturnType<typeof createSignal<T | undefined>> };
   const visible = new Map<string, Slot>();
   let scheduled = false;
@@ -19,18 +29,18 @@ function previews<T>(action: string, delay: number) {
     scheduled = true;
     after(delay, () => {
       scheduled = false;
-      const paths = [];
+      const paths: string[] = [];
       for (const [file, slot] of visible) {
         if (slot.readers === 0) visible.delete(file);
-        else if (displaysOn() && slot.result[0]() === undefined) paths.push(file);
+        else if (windowShown() && slot.result[0]() === undefined) paths.push(file);
       }
-      if (paths.length || requested) post("rover.preview", { action, paths });
+      if (paths.length || requested) void make(paths);
       requested = paths.length > 0;
     });
   }
 
   createEffect(() => {
-    displaysOn();
+    windowShown();
     if (visible.size) schedule();
   });
 
@@ -52,12 +62,11 @@ function previews<T>(action: string, delay: number) {
 }
 
 /** Thumbnails of one size, and the last few thousand of them that came. */
-function thumbnails(action: string, topic: string) {
-  const { read, visible } = previews<string | null>(action, 30);
-  const ready = feed<{ items: Item[] }>(topic);
-  const saved = new Map<string, Item>();
-  createEffect(() => {
-    for (const item of ready()?.items ?? []) {
+function thumbnails(make: (paths: string[]) => Promise<void>, onMade: typeof onThumbnails) {
+  const { read, visible } = previews<string | null>(make, 30);
+  const saved = new Map<string, Ready>();
+  onMade(({ items }) => {
+    for (const item of items) {
       const slot = visible.get(item.path);
       if (!slot || item.modified !== slot.modified) continue;
       if (saved.has(item.path) && item.thumbnail) forgetImage(item.thumbnail);
@@ -72,22 +81,12 @@ function thumbnails(action: string, topic: string) {
   };
 }
 
-const small = thumbnails("thumbnails", "preview.thumbnails");
-const large = thumbnails("photos", "preview.photos");
-const folders = previews<Sample[]>("folders", 100);
-const counts = previews<[number, number] | null>("counts", 60);
-const samples = feed<[string, Sample[]]>("preview.folder");
-const counted = feed<[string, [number, number] | null]>("preview.count");
-
-createEffect(() => {
-  const result = samples();
-  if (result) folders.visible.get(result[0])?.result[1](result[1]);
-});
-
-createEffect(() => {
-  const result = counted();
-  if (result) counts.visible.get(result[0])?.result[1](result[1]);
-});
+const small = thumbnails(makeThumbnails, onThumbnails);
+const large = thumbnails(makePhotos, onPhotos);
+const folders = previews<Sample[]>(sampleFolders, 100);
+const counts = previews<[number, number] | null>(countFolders, 60);
+onSamples(([folder, samples]) => folders.visible.get(folder)?.result[1](samples));
+onCounted(([folder, count]) => counts.visible.get(folder)?.result[1](count));
 
 /** How many items a folder shows, and how many more it hides. */
 export function folderCount(entry: Entry) {

@@ -1,8 +1,7 @@
-import { createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Dialog, Labelled, openDialog, PasswordField, Problem, SecurityKeyTile, t } from "@lantharos/kontur";
-import { task } from "../connections/state.tsx";
-import { cancelKey, pluggedKey, type SecurityKey } from "./types.ts";
+import { cancelKey, enrollKey, type SecurityKey } from "../commands.ts";
+import { pluggedKey } from "./key.ts";
 
 const SHORTEST_PIN = 4;
 const SECOND_TOUCH = 2;
@@ -20,19 +19,19 @@ export const addKey = (change: (add: (keys: SecurityKey[]) => SecurityKey[]) => 
   ));
 
 function AddKey({ added, close }: { added: (key: SecurityKey) => void; close: () => void }) {
-  const job = task("vault");
   const key = pluggedKey(() => true);
-  const step = feed<number>("rover.touch");
+  const [step, touch] = createSignal(0);
   const [pin, write] = createSignal("");
   const [again, repeat] = createSignal("");
   const choosing = () => !!key() && !key()!.hasPin && !key()!.verifiesByItself;
   const asks = () => choosing() || !!key()?.hasPin;
   const ready = () => !!key() && (!asks() || (pin().length >= SHORTEST_PIN && (!choosing() || again() === pin())));
+  const job = createTask(async () => added(await enrollKey(asks() ? pin() : null, touch)));
   const submit = () => {
-    if (ready() && !job.busy()) job.run<SecurityKey>({ action: "enroll", pin: asks() ? pin() : null }, added);
+    if (ready() && !job.busy()) void job.run();
   };
   const leave = () => {
-    if (job.busy()) cancelKey();
+    if (job.busy()) void cancelKey();
     close();
   };
   const words = () => {
@@ -71,7 +70,7 @@ function AddKey({ added, close }: { added: (key: SecurityKey) => void; close: ()
           </Labelled>
         )
       }
-      <Problem text={job.error} />
+      <Problem text={() => job.error()?.message} />
     </Dialog>
   );
 }

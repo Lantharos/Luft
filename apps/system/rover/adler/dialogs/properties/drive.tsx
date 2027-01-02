@@ -1,14 +1,14 @@
-import { feed, post } from "@lantharos/adler/shell";
+import { createResource } from "@lantharos/adler";
 import { Button, bytes, Dialog, FigureTile, t, Tiles } from "@lantharos/kontur";
+import { devices, exploreSpace, usage, type Place } from "../../commands.ts";
+import { label } from "../../folder/entries.ts";
+import type { Browser } from "../../model.ts";
+import { capacity } from "../../sidebar/index.tsx";
 import { DrivePicture } from "./picture.tsx";
-import { label, type Browser, type Place } from "../../model.ts";
-import { capacity, devices } from "../../sidebar/index.tsx";
-
-const usage = feed<[string, [used: number, free: number, total: number] | null]>("rover.usage");
 
 export function Drive({ app, drive }: { app: Browser; drive: Place }) {
   const name = drive.uri === "file:///" ? label(drive) : drive.name;
-  post("rover.usage", drive.uri);
+  const used = createResource(() => drive.uri, usage);
   return (
     <Dialog
       size="medium"
@@ -19,7 +19,7 @@ export function Drive({ app, drive }: { app: Browser; drive: Place }) {
           label={t("rover-free-up-space")}
           onClick={() => {
             app.close();
-            post("rover.space", drive.uri);
+            void exploreSpace(drive.uri);
           }}
         />
       }
@@ -29,14 +29,13 @@ export function Drive({ app, drive }: { app: Browser; drive: Place }) {
         return <DrivePicture icon={drive.icon} name={space?.total ?? name} space={() => space} />;
       }}
       {() => {
-        const result = usage();
-        if (result?.[0] !== drive.uri || !result[1]) return;
-        const [used, free] = result[1];
+        const [full, free] = used() ?? [];
+        if (full === undefined) return;
         return (
           <Tiles>
             {[
-              <FigureTile label={t("rover-properties-used")} value={bytes(used)} />,
-              <FigureTile label={t("rover-properties-free")} value={bytes(free)} />,
+              <FigureTile label={t("rover-properties-used")} value={bytes(full)} />,
+              <FigureTile label={t("rover-properties-free")} value={bytes(free!)} />,
             ]}
           </Tiles>
         );

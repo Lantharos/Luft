@@ -1,38 +1,33 @@
-import { focusSearch, t, type IconName, type MenuGroups, type MenuItem } from "@lantharos/kontur";
-import { post } from "@lantharos/adler/shell";
+import { focusSearch, t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
+import { exploreSpace, openTerminal, places, refresh, togglePin, type Entry } from "../commands.ts";
 import { fileActions, openIn } from "../connections/apps.tsx";
 import { connectionItems, isCloudDocument } from "../connections/index.ts";
 import { showOwnKey } from "../encryption/share.tsx";
-import { isPlace, parentOf, type Browser, type Entry } from "../model.ts";
+import { isPlace, parentOf } from "../folder/entries.ts";
+import type { Browser } from "../model.ts";
 import { pins } from "../navigation/address.tsx";
-import { about } from "../sidebar/about.ts";
-import { customize } from "../sidebar/look.tsx";
 import { openServer } from "../navigation/servers/state.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
+import { customize } from "../sidebar/look.tsx";
+import { showProperties } from "../sidebar/places.tsx";
+import { item } from "./item.ts";
 import { sortMenu } from "./sort.ts";
 
-const ctrl = t("rover-key-ctrl");
-const alt = t("rover-key-alt");
-const shift = t("rover-key-shift");
-
-const item = (label: string, icon: IconName, run: () => void, hint?: string): MenuItem => ({
-  label: t(label),
-  icon,
-  onClick: run,
-  trailing: hint,
-});
+const ctrl = () => t("rover-key-ctrl");
+const alt = () => t("rover-key-alt");
+const shift = () => t("rover-key-shift");
 
 const history = (app: Browser) => [
-  app.canUndo() && item("ui-edit-undo", "undo-2", app.undo, `${ctrl}+Z`),
-  app.canRedo() && item("ui-edit-redo", "redo-2", app.redo, `${ctrl}+${shift}+Z`),
+  app.canUndo() && item("ui-edit-undo", "undo-2", app.undo, `${ctrl()}+Z`),
+  app.canRedo() && item("ui-edit-redo", "redo-2", app.redo, `${ctrl()}+${shift()}+Z`),
 ];
 const showHidden = (app: Browser): MenuItem => ({
-  ...item("rover-more-show-hidden", "view-reveal", () => app.showHidden(!app.hidden()), `${ctrl}+H`),
+  ...item("rover-more-show-hidden", "view-reveal", () => app.showHidden(!app.hidden()), `${ctrl()}+H`),
   checked: app.hidden(),
 });
 const emptyTrash = (app: Browser) =>
   app.trash() && app.trashItems().length > 0 && item("rover-empty-trash", "trash", app.emptyTrash);
-const refresh = (app: Browser) => item("rover-more-refresh", "refresh-cw", app.reload, "F5");
+const reload = () => item("rover-more-refresh", "refresh-cw", refresh, "F5");
 
 function trashed(app: Browser, entries: Entry[]) {
   const [only, ...others] = entries;
@@ -40,7 +35,7 @@ function trashed(app: Browser, entries: Entry[]) {
     [app.trash() && item("rover-trash-restore", "archive-restore", app.recover)],
     [
       !others.length && !only!.directory && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
-      item("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`),
+      item("rover-menu-properties", "info", () => app.inspect(false), `${alt()}+↵`),
     ],
     [
       app.trash() && {
@@ -70,8 +65,8 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups
   const real = !app.virtual();
   const folders = entries.every((entry) => entry.directory && !entry.locked);
   const inside = only?.directory && !only.locked ? only : undefined;
-  const place = !!only && !!app.places()?.some((place) => place.uri === only.uri);
-  const pinned = !!only && !!pins()?.some((pin) => pin.uri === only.uri);
+  const place = !!only && !!places().some((place) => place.uri === only.uri);
+  const pinned = !!only && !!pins().some((pin) => pin.uri === only.uri);
   const more: MenuGroups = [
     fileActions(entries),
     [
@@ -79,20 +74,20 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups
         label: t("rover-menu-copy-paths", { count: entries.length }),
         icon: "copy",
         onClick: app.copyPaths,
-        trailing: `${ctrl}+${shift}+C`,
+        trailing: `${ctrl()}+${shift()}+C`,
       },
       real &&
         !!only &&
         !only.locked &&
         !place &&
         item(pinned ? "rover-menu-remove-from-sidebar" : "rover-menu-add-to-sidebar", "bookmark", () =>
-          post("rover.pin", only.uri),
+          togglePin(only.uri),
         ),
       real && folders && item("rover-menu-change-icon", "palette", () => customize(entries)),
     ],
     [
-      real && !!inside && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", inside.uri)),
-      real && !!inside && item("rover-menu-open-in-terminal", "terminal", () => post("rover.terminal", inside.uri)),
+      real && !!inside && item("rover-menu-explore-space", "chart-pie", () => exploreSpace(inside.uri)),
+      real && !!inside && item("rover-menu-open-in-terminal", "terminal", () => openTerminal(inside.uri)),
     ],
     ...connectionItems(app, entries),
   ];
@@ -104,17 +99,17 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups
       !!only &&
         app.searching() &&
         item("rover-menu-show-in-folder", "folder", () => app.revealIn(parentOf(only.uri), only.uri)),
-      !!only && !only.directory && !only.locked && isPlace(only.uri) && openIn(only.uri),
+      !!only && !only.directory && !only.locked && isPlace(only.uri) && openIn(app, only),
       !!only && !only.directory && !only.locked && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
     ],
     [
-      real && item("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl}+X`),
-      item("ui-edit-copy", "copy", () => app.copy(false), `${ctrl}+C`),
+      real && item("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl()}+X`),
+      item("ui-edit-copy", "copy", () => app.copy(false), `${ctrl()}+C`),
       real && !!inside && app.canPasteFiles() && item("rover-paste-into", "clipboard", () => app.paste(inside.uri)),
     ],
     [
       real && item(only ? "rover-menu-rename" : "rover-menu-rename-several", "pencil", app.rename, "F2"),
-      real && !!app.besides() && item("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl}+${shift}+D`),
+      real && !!app.besides() && item("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl()}+${shift()}+D`),
       real &&
         entries.every((entry) => entry.archive) &&
         item("rover-menu-extract-here", "archive-restore", () =>
@@ -123,7 +118,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups
       real && item("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries })),
     ],
     [
-      item("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`),
+      item("rover-menu-properties", "info", () => app.inspect(false), `${alt()}+↵`),
       more.length > 0 && { label: t("rover-menu-more"), icon: "ellipsis", submenu: () => more },
     ],
     [
@@ -146,9 +141,9 @@ export function folderMenu(app: Browser): MenuGroups {
   const here = app.location()!;
   return [
     [
-      real && item("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`),
+      real && item("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl()}+${shift()}+N`),
       real && item("rover-new-file", "file-plus", () => app.create("file")),
-      real && app.canPasteFiles() && item("ui-edit-paste", "clipboard", app.paste, `${ctrl}+V`),
+      real && app.canPasteFiles() && item("ui-edit-paste", "clipboard", app.paste, `${ctrl()}+V`),
       emptyTrash(app),
     ],
     history(app),
@@ -159,13 +154,13 @@ export function folderMenu(app: Browser): MenuGroups {
         submenu: () => sortMenu(app, app.view() !== "columns"),
       },
       real && showHidden(app),
-      refresh(app),
+      reload(),
     ],
     [
-      real && item("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl}+F`),
-      real && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", here)),
-      real && item("rover-menu-terminal-here", "terminal", () => post("rover.terminal", here)),
-      real && here !== "file:///" && item("rover-menu-properties", "info", () => about(here, "properties")),
+      real && item("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl()}+F`),
+      real && item("rover-menu-explore-space", "chart-pie", () => exploreSpace(here)),
+      real && item("rover-menu-terminal-here", "terminal", () => openTerminal(here)),
+      real && here !== "file:///" && item("rover-menu-properties", "info", () => showProperties(app, here)),
     ],
     ...connectionItems(app, []),
   ];
@@ -176,9 +171,9 @@ export function moreMenu(app: Browser): MenuGroups {
   return [
     [emptyTrash(app)],
     history(app),
-    [!app.virtual() && showHidden(app), refresh(app)],
+    [!app.virtual() && showHidden(app), reload()],
     [
-      item("rover-connect-to-server", "network-server", openServer),
+      item("rover-connect-to-server", "network-server", () => openServer(app)),
       item("rover-my-key-title", "key-round", showOwnKey),
       ...connectionItems(app, []).flat(),
     ],

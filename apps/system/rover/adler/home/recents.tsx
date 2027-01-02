@@ -1,15 +1,15 @@
 import { createSignal, onCleanup } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import { colors, createContextMenu, Icon, t } from "@lantharos/kontur";
-import { Art } from "../listing/art.tsx";
-import { when, type Browser, type Entry } from "../model.ts";
+import { followRecents, recents, type Entry } from "../commands.ts";
+import { when } from "../folder/entries.ts";
+import { Art } from "../listing/art/entry.tsx";
+import type { Browser } from "../model.ts";
 import { isPhoto } from "../preview/pictures/shapes.ts";
 import { thumbnail } from "../preview/pictures/thumbnails.ts";
 
 const GAP = 12;
 const CARD = 164;
 
-const recents = feed<Entry[]>("rover.recents");
 const parent = (uri: string) => uri.slice(0, uri.lastIndexOf("/"));
 
 function Recent({ app, entry, width, height }: { app: Browser; entry: Entry; width: number; height: number }) {
@@ -43,7 +43,7 @@ function Recent({ app, entry, width, height }: { app: Browser; entry: Entry; wid
           return src ? (
             <image class="size-full" src={src} fit="cover" style={{ radius: 12 }} />
           ) : (
-            <Art entry={entry} app={app} size={44} height={height - 24} />
+            <Art entry={entry} size={44} height={height - 24} />
           );
         }}
       </view>
@@ -58,8 +58,8 @@ function Recent({ app, entry, width, height }: { app: Browser; entry: Entry; wid
 
 /** The files used last, as many as fit beside each other. */
 export function Recents({ app }: { app: Browser }) {
-  post("rover.recents", true);
-  onCleanup(() => post("rover.recents", false));
+  void followRecents(true);
+  onCleanup(() => void followRecents(false));
   const [width, resize] = createSignal(0);
   return () =>
     !!recents()?.length && (

@@ -1,10 +1,15 @@
 use std::path::{Path, PathBuf};
 
-use serde::Deserialize;
-use serde_json::{Value, json};
-
+pub use super::commands::{
+    Opened, PasswordChange, SavedKey, ShareTo, change, decrypt, encrypt, enroll, lock, my_key,
+    open, print_recovery_key, save_recovery_key, share, ways,
+};
+pub use super::idle::{minutes as idle_minutes, set as set_idle_minutes};
 pub use super::keep_hidden_suffix;
-use super::{commands, files, idle, keys, vault};
+pub use super::keys::{PluggedKey, cancel as cancel_key, plugged as plugged_key};
+pub use super::lock::{SecurityKey, Ways};
+pub use super::unlocking::Unlocking;
+use super::{files, vault};
 
 pub fn is_locked(path: &Path, directory: bool) -> bool {
     if directory {
@@ -33,60 +38,4 @@ pub fn open_folders() -> Vec<String> {
         .into_iter()
         .filter_map(|path| path.into_os_string().into_string().ok())
         .collect()
-}
-
-pub fn cancel_key() {
-    keys::cancel();
-}
-
-/// The security key plugged in now, if it can lock files.
-pub fn plugged_key() -> Option<keys::PluggedKey> {
-    keys::plugged()
-}
-
-#[derive(Deserialize)]
-#[serde(tag = "action", rename_all = "camelCase")]
-pub enum Request {
-    Ways { path: String },
-    Encrypt(commands::Encrypting),
-    Decrypt(commands::Decrypting),
-    Open(Opening),
-    Lock { path: String },
-    Enroll(commands::Enrolling),
-    Change(commands::Changing),
-    Share(Sharing),
-    Mine,
-    Idle { minutes: Option<u32> },
-    Save { key: String, opens: Vec<String> },
-    Print { key: String },
-}
-
-use commands::{Opening, Sharing};
-
-impl Request {
-    /// `touched` hears each touch a new key asks for.
-    pub async fn run(self, touched: impl Fn(u8) + Send + 'static) -> Result<Value, String> {
-        super::keep_from_dumps();
-        match self {
-            Request::Ways { path } => Ok(json!(commands::ways(&path)?)),
-            Request::Enroll(input) => Ok(json!(commands::enroll(touched, input).await?)),
-            Request::Encrypt(input) => Ok(json!(commands::encrypt(input).await?)),
-            Request::Decrypt(input) => commands::decrypt(input).await.map(|()| Value::Null),
-            Request::Open(input) => Ok(json!(commands::open(input).await?)),
-            Request::Lock { path } => commands::lock(&path).map(|()| Value::Null),
-            Request::Change(input) => commands::change(input).await.map(|()| Value::Null),
-            Request::Share(input) => Ok(json!(commands::share(input).await?)),
-            Request::Mine => Ok(json!(commands::my_key().await?)),
-            Request::Idle { minutes } => {
-                if let Some(minutes) = minutes {
-                    idle::set(minutes)?;
-                }
-                Ok(json!(idle::minutes()))
-            }
-            Request::Save { key, opens } => {
-                Ok(json!(commands::save_recovery_key(key, opens).await?))
-            }
-            Request::Print { key } => Ok(json!(commands::print_recovery_key(key).await?)),
-        }
-    }
 }

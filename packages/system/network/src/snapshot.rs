@@ -135,7 +135,9 @@ pub struct Network {
 impl Network {
     /// Whether it’s connected by a cable.
     pub fn on_cable(&self) -> bool {
-        self.wired.iter().any(|wired| wired.state == Link::Connected)
+        self.wired
+            .iter()
+            .any(|wired| wired.state == Link::Connected)
     }
 }
 

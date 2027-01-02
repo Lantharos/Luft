@@ -58,7 +58,7 @@ export const askToJoin = (network?: WifiNetwork) =>
     const earlier = untrack(() => (network ? problemWith(network.ssid) : ""));
     const field = (label: string, value: () => string, write: (text: string) => void, first: boolean) => (
       <Labelled label={label}>
-        <TextField autoFocus={first} label={label} value={value} onChange={write} onSubmit={submit} />
+        <TextField autoFocus={first} label={label} placeholder="" value={value} onChange={write} onSubmit={submit} />
       </Labelled>
     );
     return (
@@ -84,6 +84,7 @@ export const askToJoin = (network?: WifiNetwork) =>
           <PasswordField
             autoFocus={!!network && !enterprise}
             label={t("setup-network-password")}
+            placeholder=""
             value={password}
             onChange={setPassword}
             onSubmit={submit}

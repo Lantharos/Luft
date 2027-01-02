@@ -65,13 +65,20 @@ const openNames = () =>
           <TextField
             autoFocus
             label={t("setup-account-user-name")}
+            placeholder=""
             value={typedUser}
             onChange={writeUser}
             onSubmit={save}
           />
         </Labelled>
         <Labelled label={t("setup-account-computer-name")} problem={() => typedHost() && hostProblem(typedHost())}>
-          <TextField label={t("setup-account-computer-name")} value={typedHost} onChange={writeHost} onSubmit={save} />
+          <TextField
+            label={t("setup-account-computer-name")}
+            placeholder=""
+            value={typedHost}
+            onChange={writeHost}
+            onSubmit={save}
+          />
         </Labelled>
       </Dialog>
     );

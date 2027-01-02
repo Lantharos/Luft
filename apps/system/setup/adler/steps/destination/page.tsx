@@ -9,7 +9,6 @@ import {
   erases,
   prefer,
   roomElsewhere,
-  stuck,
   target,
   way,
   ways,
@@ -18,7 +17,6 @@ import {
 import { box, lookAtDrives, survey, surveying, surveyProblem } from "../../state/install.ts";
 import { Bar } from "./bar.tsx";
 import { confirm } from "./confirm.tsx";
-import { explain } from "./stuck.tsx";
 import { DriveTile } from "./tile.tsx";
 import { WindowsButton } from "./windows.tsx";
 
@@ -41,23 +39,6 @@ const arrange = () => {
   openDisks().catch((error: Error) => showMessage(t("setup-disks-failed"), error.message));
 };
 
-/** What the picked way onto the drive does, when the bar can’t say it. */
-function Consequence() {
-  return () => {
-    const why = way() === "beside" && stuck(drive()!);
-    if (why)
-      return (
-        <>
-          <view class="text-body text-danger pl-2">{t("setup-stuck-" + why)}</view>
-          <Button label={t("setup-stuck-help")} onClick={() => explain(why, untrack(drive)!)} />
-        </>
-      );
-    return (
-      way() === "whole" && erases() && <view class="text-body text-danger pl-2">{t("setup-destination-erases")}</view>
-    );
-  };
-}
-
 function Controls() {
   return (
     <view class="w-full flex-col" style={{ padding: [PAD, PAD, PAD, PAD], gap: 12 }}>
@@ -73,7 +54,7 @@ function Controls() {
             />
           )
         }
-        <Consequence />
+        {() => erases() && <view class="text-body text-danger pl-2">{t("setup-destination-erases")}</view>}
         <view class="grow" />
         <WindowsButton />
         <Button label={t("setup-custom-open-disks")} onClick={arrange} />

@@ -1,8 +1,9 @@
-import { after, batch, createSignal, every, feed } from "@lantharos/adler";
+import { after, batch, createSignal, every, feed, untrack } from "@lantharos/adler";
 import { answer, topics } from "./data.ts";
 
 export type Progress<T> = (value: T) => void;
-const launch = feed<string[]>("setup.launch")() ?? [];
+const launch = feed<string[]>("setup.launch")()!;
+if (!launch) throw new Error("again");
 export const [phase = "live", opened = "", ...scenario] = launch;
 export const is = (name: string) => scenario.includes(name);
 const signals: Record<string, ReturnType<typeof createSignal<unknown>>> = {};
@@ -28,7 +29,7 @@ export function createTask<A extends unknown[], T>(work: (...args: A) => Promise
   const [busy, wait] = createSignal(false);
   const [error, say] = createSignal("");
   const run = (...args: A) => {
-    if (busy()) return Promise.resolve(undefined);
+    if (untrack(busy)) return Promise.resolve(undefined);
     batch(() => (wait(true), say("")));
     return work(...args).then(
       (value) => (wait(false), value as T | undefined),

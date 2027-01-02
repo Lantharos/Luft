@@ -68,7 +68,7 @@ export const addKey = (done: () => void) =>
       return t(["ui-security-key-waiting", "ui-security-key-touch", "ui-security-key-touch-again"][touch()]!);
     };
     const field = (label: string, value: () => string, write: (text: string) => void, first: boolean) => (
-      <PasswordField autoFocus={first} label={label} value={value} onChange={write} onSubmit={submit} />
+      <PasswordField autoFocus={first} label={label} placeholder="" value={value} onChange={write} onSubmit={submit} />
     );
     return (
       <Dialog

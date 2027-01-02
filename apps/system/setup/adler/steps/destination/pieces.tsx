@@ -19,15 +19,16 @@ export function contents({ windows, linux, partitions }: Drive) {
 
 interface PieceProps {
   width?: Accessor<number>;
-  children?: Child;
 }
 
 interface WindowsProps extends PieceProps {
   windows: WindowsVolume;
   size: Accessor<number>;
+  /** What keeps Windows from making room. */
+  children?: Child;
 }
 
-export function Windows({ windows, size, width }: WindowsProps) {
+export function Windows({ windows, size, width, children }: WindowsProps) {
   const name = windowsName(windows);
   return (
     <view
@@ -36,10 +37,11 @@ export function Windows({ windows, size, width }: WindowsProps) {
     >
       <view class="items-center gap-3">
         <Icon name="windows" size={20} />
-        <view class="min-w-0 flex-col">
+        <view class="grow min-w-0 flex-col">
           <view class="text-body font-semibold truncate">{name}</view>
           <view class="text-caption text-muted tabular-nums truncate">{() => bytes(size())}</view>
         </view>
+        {children}
       </view>
       <view class="h-1.5">
         <Meter label={name} fraction={() => windows.used / size()} />
@@ -116,11 +118,15 @@ export function Free({ size, width, onClick }: FreeProps) {
       onClick={onClick}
     >
       {() =>
-        width() >= NAMED && (
+        width() >= NAMED ? (
           <>
             <view class="text-body font-semibold truncate">{t("setup-destination-free")}</view>
             <view class="text-caption text-muted tabular-nums truncate">{bytes(size)}</view>
           </>
+        ) : (
+          <view class="absolute inset-0 items-center justify-center">
+            <Icon name="plus" size={16} color={colors.muted} />
+          </view>
         )
       }
     </view>

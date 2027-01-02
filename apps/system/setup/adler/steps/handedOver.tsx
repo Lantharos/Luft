@@ -14,7 +14,7 @@ export function HandedOver() {
   void leaving.run();
   return (
     <Page
-      title={t("setup-handed-over-title")}
+      title={() => t(leaving.error() ? "setup-handed-over-failed" : "setup-handed-over-title")}
       detail={() => leaving.error() || t("setup-handed-over-detail")}
       note={trust?.secureBoot === "on" && trust.key === "enrolled" && t("setup-handed-over-secure-boot")}
       actions={() =>

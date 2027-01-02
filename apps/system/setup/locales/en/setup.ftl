@@ -459,11 +459,11 @@ setup-stuck-dirty-do = Restart it once
 # $size is how much space to free, like "12 GB"
 setup-stuck-full-do = Free up about { $size }
 setup-stuck-start-luft = Start Luft again
-setup-stuck-bitlocker-or = Or shrink the drive in Disk Management, and pick the free space here.
+setup-stuck-bitlocker-or = Or shrink the drive in Disk Management, and pick its free space.
 
 ## Unpacking, the account and its recovery key
 
-setup-box-ask = Unpack your things from Windows?
+setup-box-ask = Unpack your Windows things?
 # $size is a size like "4.2 GB"
 setup-box-unpacked = { $size } from Windows, unpacked into your account
 setup-account-recovery-required = This computer needs one
@@ -487,4 +487,5 @@ setup-fingerprint-other = Another finger
 setup-fingerprint-add-another = Add another
 setup-ready-restart-title = Restart once more
 setup-ready-secure-boot-left = Finish Secure Boot any time in Settings, under Security.
+setup-handed-over-failed = Not ready for its owner yet
 setup-ready-failed = Setup couldn’t finish

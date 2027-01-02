@@ -4,6 +4,7 @@ import { fit } from "../../../../disks/adler/map/fit.ts";
 import type { Drive } from "../../commands.ts";
 import { chosenSpace, drive, freeOn, luft, pickSpot, resize, stuck, way } from "../../state/destination.ts";
 import { Free, HEIGHT, Luft, Taken, Windows } from "./pieces.tsx";
+import { Stuck } from "./stuck.tsx";
 
 const GAP = 6;
 const NARROWEST = 34;
@@ -108,7 +109,7 @@ export function Bar() {
     const onto = drive()!;
     switch (way()) {
       case "beside":
-        return stuck(onto) ? <Windows windows={onto.windows!} size={() => onto.windows!.size} /> : <Shared width={width} />;
+        return stuck(onto) ? <Stuck drive={onto} /> : <Shared width={width} />;
       case "room":
         return <Room width={width} />;
       case "free":

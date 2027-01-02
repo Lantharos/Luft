@@ -1,13 +1,14 @@
 import { Button, bytes, Dialog, Icon, openDialog, t, Tiles } from "@lantharos/kontur";
 import type { Drive, WindowsVolume } from "../../commands.ts";
-import { missing } from "../../state/destination.ts";
+import { missing, stuck } from "../../state/destination.ts";
+import { Windows } from "./pieces.tsx";
 
 type Why = NonNullable<WindowsVolume["blocked"]>;
 
 const ICONS: Record<Why, string> = { bitlocker: "lock-open", hibernated: "power", dirty: "rotate-cw", full: "trash" };
 
 /** What to do in Windows so that it can make room, one thing after the other. */
-export const explain = (why: Why, drive: Drive) =>
+const explain = (why: Why, drive: Drive) =>
   openDialog((close) => {
     const steps = [
       ["windows", t("setup-stuck-start-windows")],
@@ -33,3 +34,15 @@ export const explain = (why: Why, drive: Drive) =>
       </Dialog>
     );
   });
+
+/** Windows as it is, which can’t make room, and why. */
+export function Stuck({ drive }: { drive: Drive }) {
+  const { windows } = drive;
+  const why = stuck(drive)!;
+  return (
+    <Windows windows={windows!} size={() => windows!.size}>
+      <view class="text-body text-danger">{t("setup-stuck-" + why)}</view>
+      <Button label={t("setup-stuck-help")} onClick={() => explain(why, drive)} />
+    </Windows>
+  );
+}

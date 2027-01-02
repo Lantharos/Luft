@@ -18,40 +18,40 @@ function length(seconds: number) {
 
 const decisions = describe(t, length);
 
-function Decided({ name, lines }: { name: string; lines: string[] }) {
-  if (!lines.length)
-    return (
-      <view class="flex-col items-center gap-5">
-        <Icon name="building-2" size={92} />
-        <view class="text-label text-muted">{t("setup-organization-nothing", { organization: name })}</view>
-      </view>
-    );
-  return (
-    <Tiles columns={2}>
-      {lines.map((line) => (
-        <view class="grow items-center rounded-row bg-raised px-4 py-2.5 text-body" style={{ minHeight: 48 }}>
-          <view class="grow min-w-0">{line}</view>
-        </view>
-      ))}
-    </Tiles>
-  );
-}
+const Building = () => (
+  <view class="items-center justify-center">
+    <Icon name="building-2" size={92} />
+  </view>
+);
+
+const Decided = ({ lines }: { lines: string[] }) => (
+  <Scroll fill>
+    <view class="grow flex-col justify-center">
+      <Tiles columns={2}>
+        {lines.map((line) => (
+          <view class="grow items-center rounded-row bg-raised px-4 py-2.5 text-body" style={{ minHeight: 48 }}>
+            <view class="grow min-w-0">{line}</view>
+          </view>
+        ))}
+      </Tiles>
+    </view>
+  </Scroll>
+);
 
 /** What joining an organization means, or why its file can’t be used. */
 export function Organization() {
   const onwards = <Button primary label={t("setup-continue")} onClick={next} />;
   return () => {
     const found = joining();
+    const lines = found ? decisions(found.policy) : [];
     if (found)
       return (
         <Page
           title={t("setup-organization-title", { organization: found.name })}
-          detail={t("setup-organization-decides", { organization: found.name })}
+          detail={t(lines.length ? "setup-organization-decides" : "setup-organization-nothing", { organization: found.name })}
           actions={onwards}
         >
-          <Scroll>
-            <Decided name={found.name} lines={decisions(found.policy)} />
-          </Scroll>
+          {lines.length ? <Decided lines={lines} /> : <Building />}
         </Page>
       );
     return (
@@ -68,9 +68,7 @@ export function Organization() {
           </>
         }
       >
-        <view class="items-center justify-center">
-          <Icon name="building-2" size={92} />
-        </view>
+        <Building />
       </Page>
     );
   };

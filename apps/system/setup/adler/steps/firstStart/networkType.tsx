@@ -11,7 +11,7 @@ const [home, setHome] = createSignal(true);
 /** Whether the others on this network can be trusted. */
 export function NetworkType() {
   const { newNetworks } = untrack(computer);
-  const names = new Intl.ListFormat(language()).format(newNetworks.map(({ name }) => name));
+  const named = newNetworks.filter(({ wired }) => !wired).map(({ name }) => name);
   const saving = createTask(async () => {
     const kind = home() ? "home" : "public";
     await Promise.all(newNetworks.map(({ connection }) => setNetworkType(connection, kind))).then(
@@ -21,7 +21,11 @@ export function NetworkType() {
   });
   return (
     <Page
-      title={t("setup-network-type-ask", { network: names })}
+      title={
+        named.length > 0
+          ? t("setup-network-type-ask", { network: new Intl.ListFormat(language()).format(named) })
+          : t("setup-network-type-ask-cable")
+      }
       actions={<Button primary label={t("setup-continue")} busy={saving.busy} onClick={() => void saving.run()} />}
     >
       <Tiles columns={2}>

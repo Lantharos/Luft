@@ -189,6 +189,7 @@ pub struct GuardedNetwork {
 pub struct NewNetwork {
     connection: String,
     name: String,
+    wired: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -295,15 +296,21 @@ pub async fn read() -> Result<Option<Firewall>, String> {
         })
         .collect();
     networks.sort_by_cached_key(|network| network.name.to_lowercase());
+    let wired = |path: &str| {
+        networks
+            .iter()
+            .any(|network| network.connection == path && matches!(network.medium, Medium::Wired))
+    };
     Ok(Some(Firewall {
-        networks,
         unclassified: unclassified
             .into_iter()
             .map(|(path, name)| NewNetwork {
+                wired: wired(path.as_str()),
                 connection: path.to_string(),
                 name,
             })
             .collect(),
+        networks,
         open_ports: ports
             .into_iter()
             .filter_map(|(port, protocol, networks)| {

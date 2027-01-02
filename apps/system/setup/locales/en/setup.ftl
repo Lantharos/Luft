@@ -233,6 +233,8 @@ setup-failed-erased = The drive is already erased, so try again before you resta
 setup-network-type-home = Home
 setup-network-type-public = Public
 setup-network-type-ask = What kind of network is { $network }?
+# The same question when the computer is connected by a cable, which has no name
+setup-network-type-ask-cable = What kind of network is this?
 setup-network-type-home-short = Your devices find each other
 setup-network-type-public-short = Nobody else can reach you
 setup-network-type-failed = The network couldn’t be changed

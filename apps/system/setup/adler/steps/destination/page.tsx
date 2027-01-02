@@ -94,6 +94,7 @@ const LookAgain = () => (
 
 /** Which drive Luft goes on, and how much of it. */
 export function Destination() {
+  if (!untrack(surveying)) void lookAtDrives();
   const asked = createMemo(() => !!survey()?.meet?.movingBox);
   createEffect(() => {
     if (asked() && !untrack(box)) untrack(askForBox);

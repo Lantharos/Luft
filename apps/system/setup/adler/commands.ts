@@ -335,6 +335,7 @@ declare module "@lantharos/adler" {
     "setup-network-turn-off": {};
     "setup-network-turn-on": {};
     "setup-network-type-ask": { "network": MessageValue };
+    "setup-network-type-ask-cable": {};
     "setup-network-type-failed": {};
     "setup-network-type-home": {};
     "setup-network-type-home-short": {};
@@ -848,6 +849,7 @@ export type NetworkType = "home" | "public";
 export type NewNetwork = {
   connection: string,
   name: string,
+  wired: boolean,
 };
 
 export type OneAppPolicy = {

@@ -304,32 +304,29 @@ pub fn stats(app: &str, days: i64) -> Value {
             let growth = 1.0 + (days - ago) as f64 / days as f64 * 0.4;
             let installs = (weight as f64 * 11.0 * wave * weekend * growth).round();
             let updates = (installs * 2.6 + ((ago * 37) % 23) as f64).round();
-            json!({ "day": day(ago), "installs": installs, "updates": updates })
+            json!({ "day": day(ago), "installs": installs as u64, "updates": updates as u64 })
         })
         .collect();
-    let total = |key: &str| {
-        rows.iter()
-            .map(|row| row[key].as_f64().unwrap_or(0.0))
-            .sum::<f64>()
-    };
+    let total = |key: &str| rows.iter().filter_map(|row| row[key].as_u64()).sum::<u64>();
+    let part = |whole: u64, share: f64| (whole as f64 * share).round() as u64;
     let (installs, updates) = (total("installs"), total("updates"));
     json!({
         "days": rows,
         "versions": [
-            { "version": "latest", "installs": (installs * 0.72).round(), "updates": (updates * 0.8).round() },
-            { "version": "previous", "installs": (installs * 0.28).round(), "updates": (updates * 0.2).round() }
+            { "version": "latest", "installs": part(installs, 0.72), "updates": part(updates, 0.8) },
+            { "version": "previous", "installs": part(installs, 0.28), "updates": part(updates, 0.2) }
         ],
         "platforms": [
-            { "platform": "linux-x86_64", "installs": (installs * 0.61).round(), "updates": (updates * 0.64).round() },
-            { "platform": "linux-aarch64", "installs": (installs * 0.14).round(), "updates": (updates * 0.12).round() },
-            { "platform": "windows-x86_64", "installs": (installs * 0.17).round(), "updates": (updates * 0.16).round() },
-            { "platform": "macos-aarch64", "installs": (installs * 0.08).round(), "updates": (updates * 0.08).round() }
+            { "platform": "linux-x86_64", "installs": part(installs, 0.61), "updates": part(updates, 0.64) },
+            { "platform": "linux-aarch64", "installs": part(installs, 0.14), "updates": part(updates, 0.12) },
+            { "platform": "windows-x86_64", "installs": part(installs, 0.17), "updates": part(updates, 0.16) },
+            { "platform": "macos-aarch64", "installs": part(installs, 0.08), "updates": part(updates, 0.08) }
         ],
         "sources": [
-            { "source": "app", "installs": (installs * 0.58).round(), "updates": (updates * 0.3).round() },
-            { "source": "sabine", "installs": 0, "updates": (updates * 0.62).round() },
-            { "source": "cli", "installs": (installs * 0.09).round(), "updates": (updates * 0.08).round() },
-            { "source": "other", "installs": (installs * 0.33).round(), "updates": 0 }
+            { "source": "app", "installs": part(installs, 0.58), "updates": part(updates, 0.3) },
+            { "source": "sabine", "installs": 0, "updates": part(updates, 0.62) },
+            { "source": "cli", "installs": part(installs, 0.09), "updates": part(updates, 0.08) },
+            { "source": "other", "installs": part(installs, 0.33), "updates": 0 }
         ],
         "total": { "installs": installs, "updates": updates }
     })

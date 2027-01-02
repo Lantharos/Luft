@@ -17,7 +17,6 @@ const REMOVABLE: &str = "EFI/BOOT";
 const REMOVABLE_SHIM: &str = "BOOTX64.EFI";
 const CERTIFICATE: &str = "luft.cer";
 const ORGANIZATION_CERTIFICATE: &str = "organization.cer";
-const NEXT_CERTIFICATE: &str = "luft-next.cer";
 const SYSTEMD_BOOT: &str = "EFI/systemd";
 const BOOTCTL_FOLDERS: [&str; 3] = ["loader/keys", "loader/entries", "EFI/Linux"];
 const LUFT: Entry = Entry {
@@ -77,7 +76,6 @@ pub fn place(esp: &Esp) -> Result<bool> {
         keys::ORGANIZATION_CERTIFICATE,
         ORGANIZATION_CERTIFICATE,
     )?;
-    changed |= place_when_shipped(esp, keys::NEXT_CERTIFICATE, NEXT_CERTIFICATE)?;
     changed |= files::place_shim_after(boot_menu, &esp.file(FOLDER), SHIM)?;
     changed |= files::place_shim_after(boot_menu, &esp.file(REMOVABLE), REMOVABLE_SHIM)?;
     remove_systemd_boot(esp);

@@ -42,8 +42,6 @@ setfiles -F -r "$root" "$root/etc/selinux/targeted/contexts/files/file_contexts"
     "$root/etc" "$root/var" "$root/sysroot/luft-accounts"
 umount -R "$root"
 umount /run/target
-queued=$(bash /queue-key.sh /dev/vdc1 luft-vm)
-[[ $queued == 1 || $queued == 2 ]]
-echo "Queued keys: $queued"
+bash /queue-key.sh /dev/vdc1 luft-vm
 sync
 echo "Bootable system prepared"

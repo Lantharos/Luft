@@ -26,9 +26,6 @@ const BOOT_ID: &str = "/proc/sys/kernel/random/boot_id";
 )]
 trait Trust {
     #[zbus(property)]
-    fn secure_boot(&self) -> zbus::Result<String>;
-
-    #[zbus(property)]
     fn signing_key(&self) -> zbus::Result<HashMap<String, OwnedVariant>>;
 
     #[zbus(property)]
@@ -39,7 +36,6 @@ enum Unfinished {
     Missed,
     WaitingForRestart,
     GaveUp,
-    NewKey,
 }
 
 fn flag(map: &HashMap<String, OwnedVariant>, key: &str) -> bool {
@@ -54,7 +50,6 @@ fn text<'a>(map: &'a HashMap<String, OwnedVariant>, key: &str) -> Option<&'a str
 
 impl Unfinished {
     fn read(
-        secure_boot: &str,
         key: &HashMap<String, OwnedVariant>,
         startup: &HashMap<String, OwnedVariant>,
     ) -> Option<Self> {
@@ -64,17 +59,7 @@ impl Unfinished {
             Some("pending") if missed => Some(Self::Missed),
             Some("pending") if without_key => Some(Self::WaitingForRestart),
             Some("none") if missed => Some(Self::GaveUp),
-            Some("enrolled") if secure_boot == "on" && text(key, "NextKey") == Some("none") => {
-                Some(Self::NewKey)
-            }
             _ => None,
-        }
-    }
-
-    fn title(&self) -> String {
-        match self {
-            Self::NewKey => t!(L10N, "secure-boot-new-key-title"),
-            _ => t!(L10N, "secure-boot-unfinished-title"),
         }
     }
 
@@ -83,7 +68,6 @@ impl Unfinished {
             Self::Missed => t!(L10N, "secure-boot-missed"),
             Self::WaitingForRestart => t!(L10N, "secure-boot-waiting"),
             Self::GaveUp => t!(L10N, "secure-boot-gave-up"),
-            Self::NewKey => t!(L10N, "secure-boot-new-key"),
         }
     }
 }
@@ -112,10 +96,9 @@ fn remember(boot: &str) {
 }
 
 async fn unfinished(trust: &TrustProxy<'_>) -> zbus::Result<Option<Unfinished>> {
-    let secure_boot = trust.secure_boot().await?;
     let key = trust.signing_key().await?;
     let startup = trust.startup().await?;
-    Ok(Unfinished::read(&secure_boot, &key, &startup))
+    Ok(Unfinished::read(&key, &startup))
 }
 
 pub async fn start(context: &Context) -> zbus::Result<()> {
@@ -166,7 +149,7 @@ async fn announce(session: &Connection, unfinished: &Unfinished) -> Option<u32> 
     Notification {
         app: &t!(L10N, "secure-boot-source"),
         icon: "security-high-symbolic",
-        summary: &unfinished.title(),
+        summary: &t!(L10N, "secure-boot-unfinished-title"),
         body: &unfinished.body(),
         actions: &[(OPEN, ""), (SHOW_STEPS, &show_steps)],
         urgency: URGENCY_NORMAL,

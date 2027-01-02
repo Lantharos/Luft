@@ -2548,7 +2548,6 @@ declare module "@lantharos/adler" {
     "settings-secure-boot-missed-description": {};
     "settings-secure-boot-missed-note": {};
     "settings-secure-boot-missed-note-trusted": {};
-    "settings-secure-boot-next-title": {};
     "settings-secure-boot-none-description": {};
     "settings-secure-boot-none-title": {};
     "settings-secure-boot-not-set-up": {};
@@ -4826,7 +4825,6 @@ export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "passwor
 
 export type SigningKey = {
   state: SigningKeyState,
-  nextKey: SigningKeyState | null,
   available: boolean,
   missed: number,
   otherKeys: string[],

@@ -6,7 +6,7 @@ X509_TYPE='\xa1\x59\xc0\xa5\xe4\x94\xa7\x4a\x87\xb5\xab\x15\x5c\x2b\xf0\x72'
 SHIM_OWNER='\x50\xab\x5d\x60\x46\xe0\x00\x43\xab\xb6\x3d\xd8\x10\xdd\x8b\x23'
 esp="$1"
 code="$2"
-certificates=(/run/esp/EFI/luft/luft.cer /run/esp/EFI/luft/luft-next.cer)
+certificate=/run/esp/EFI/luft/luft.cer
 request=/run/mok-new
 auth=/run/mok-auth
 
@@ -21,15 +21,9 @@ efi_variable() {
 
 mkdir -p /run/esp
 mount -o ro "$esp" /run/esp
-queued=0
-for certificate in "${certificates[@]}"; do
-  [[ -f "$certificate" ]] || continue
-  queued=$((queued + 1))
-  size="$(stat -c %s "$certificate")"
-  { printf '%b' "$X509_TYPE"; le32 $((28 + 16 + size)); le32 0; le32 $((16 + size)); printf '%b' "$SHIM_OWNER"; cat "$certificate"; }
-done >"$request"
+size="$(stat -c %s "$certificate")"
+{ printf '%b' "$X509_TYPE"; le32 $((28 + 16 + size)); le32 0; le32 $((16 + size)); printf '%b' "$SHIM_OWNER"; cat "$certificate"; } >"$request"
 { cat "$request"; printf %s "$code" | iconv -t UTF-16LE; } | openssl dgst -sha256 -binary >"$auth"
 umount /run/esp
 efi_variable MokNew "$request"
 efi_variable MokAuth "$auth"
-echo "$queued"

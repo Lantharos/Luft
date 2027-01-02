@@ -5,7 +5,6 @@ use anyhow::{Context, Result};
 use sha2::{Digest, Sha256};
 
 use super::{generations, keys, luks, startup, volume};
-use crate::keys::mok;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
 use crate::system::firmware::{eventlog, tpm};
@@ -95,8 +94,7 @@ pub fn link_for_next_image(certificate: &[u8], policy_keys: &[(u32, PathBuf)]) -
         return Ok(false);
     };
     let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
-    let mut certificates =
-        crate::keys::measured_certificates(mok::next_key() == Some(mok::Enrollment::Enrolled));
+    let mut certificates = crate::keys::certificates();
     certificates.push(certificate.to_vec());
     let next = eventlog::secure_boot_pcr_with_keys(&now, &certificates, true)
         .context("The TPM's event log doesn't match how this computer started.")?;
@@ -107,45 +105,28 @@ pub fn link_for_next_image(certificate: &[u8], policy_keys: &[(u32, PathBuf)]) -
     Ok(true)
 }
 
-/// Gives the disk a second set of TPM keys for a start whose shim measures `certificates`,
-/// beside the ones for a start like this one. Returns whether the disk has them.
-fn seal_ahead(certificates: &[Vec<u8>]) -> Result<bool> {
-    let Some(ahead) = tpm::secure_boot_pcr()
-        .and_then(|now| eventlog::secure_boot_pcr_with_keys(&now, certificates, true))
-    else {
-        return Ok(false);
+/// Lets the TPM also unlock the disk for a start through the boot menu trustd just put on the
+/// EFI system partition, when it isn't signed with the keys this start measured. The disk keeps
+/// its keys for a start like this one.
+pub fn link_for_own_startup() -> Result<()> {
+    let Some(ahead) = settled().and_then(|now| {
+        eventlog::secure_boot_pcr_with_keys(&now, &crate::keys::certificates(), true)
+    }) else {
+        return Ok(());
     };
     if [SEALED_TO, AHEAD]
         .into_iter()
         .any(|sealed| read(sealed).as_deref() == Some(ahead.as_str()))
     {
-        return Ok(true);
+        return Ok(());
     }
     let Some((device, unlock)) = sealed_disk() else {
-        return Ok(false);
+        return Ok(());
     };
     generations::link_ahead(&device, &unlock, &ahead, &volume::state())?;
     write(AHEAD, &ahead)?;
     write_in(Path::new(paths::RUNTIME), AHEAD_THIS_START, "")?;
-    Ok(true)
-}
-
-/// Lets the TPM also unlock the disk once shim trusts the key Luft is moving to, which shim
-/// then measures as well. The disk keeps its keys for a start without it, so a blue screen
-/// left alone changes nothing. Returns whether it could.
-pub fn link_for_next_key() -> Result<bool> {
-    seal_ahead(&crate::keys::measured_certificates(true))
-}
-
-/// Lets the TPM also unlock the disk for a start through the boot menu trustd just put on the
-/// EFI system partition, when it isn't signed with the keys this start measured.
-pub fn link_for_own_startup() -> Result<bool> {
-    if settled().is_none() {
-        return Ok(false);
-    }
-    seal_ahead(&crate::keys::measured_certificates(
-        mok::next_key() == Some(mok::Enrollment::Enrolled),
-    ))
+    Ok(())
 }
 
 /// Brings the TPM's keys in line with this start once someone's sign-in opened the volume
@@ -153,12 +134,7 @@ pub fn link_for_own_startup() -> Result<bool> {
 pub fn follow_sign_in() -> Result<()> {
     follow_up()?;
     generations::follow_up()?;
-    if mok::next_key() == Some(mok::Enrollment::Pending) {
-        link_for_next_key()?;
-    } else {
-        link_for_own_startup()?;
-    }
-    Ok(())
+    link_for_own_startup()
 }
 
 fn settle_ahead(now: &str) -> Result<bool> {
@@ -166,8 +142,7 @@ fn settle_ahead(now: &str) -> Result<bool> {
         return Ok(false);
     };
     let taken = ahead == now;
-    let awaited = Path::new(paths::RUNTIME).join(AHEAD_THIS_START).exists()
-        || mok::next_key() == Some(mok::Enrollment::Pending);
+    let awaited = Path::new(paths::RUNTIME).join(AHEAD_THIS_START).exists();
     if !taken && awaited {
         return Ok(false);
     }

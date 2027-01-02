@@ -76,5 +76,3 @@ qemu-img create -q -f qcow2 "$work/install.qcow2" 48G
 export SERIAL="$work/install.log"
 os/vm/qemu.sh -no-reboot
 grep -aF 'Bootable system prepared' "$SERIAL" || { grep -a 'install\[' "$SERIAL" | tail -30; exit 1; }
-sed -nE 's/.*Queued keys: ([12]).*/\1/p' "$SERIAL" | tail -1 >"$work/queued-keys"
-[[ -s "$work/queued-keys" ]]

@@ -50,7 +50,7 @@ function showSteps(code: string, missed: PlainMessageId, removing = false) {
   ));
 }
 
-function enrollment(pending: boolean, state: string, missed: number) {
+function enrollment(pending: boolean, missed: number) {
   if (pending)
     return {
       title: "settings-secure-boot-pending-title",
@@ -58,14 +58,14 @@ function enrollment(pending: boolean, state: string, missed: number) {
       action: "settings-secure-boot-show-code",
     } as const;
   return {
-    title: state === "enrolled" ? "settings-secure-boot-next-title" : "settings-secure-boot-none-title",
+    title: "settings-secure-boot-none-title",
     detail: missed ? "settings-secure-boot-gave-up-description" : "settings-secure-boot-none-description",
     action: missed ? "settings-security-try-again" : "settings-protection-set-up",
   } as const;
 }
 
 export function enroll({ signingKey, startup, disk }: Trust, pending: boolean) {
-  const { title, detail, action } = enrollment(pending, signingKey.state, signingKey.missed);
+  const { title, detail, action } = enrollment(pending, signingKey.missed);
   const missed = disk.trusted ? "settings-secure-boot-missed-note-trusted" : "settings-secure-boot-missed-note";
   step(() => {
     const cancelling = createJob(async () => {

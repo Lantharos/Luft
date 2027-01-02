@@ -101,7 +101,6 @@ settings-secure-boot-pending-title = Slutför konfigurationen av Secure Boot
 settings-secure-boot-pending-description = Starta om och följ de här stegen på den blå skärmen
 settings-secure-boot-missed-description = Du missade den blå skärmen. Koden är densamma.
 settings-secure-boot-none-title = Konfigurera Secure Boot för Luft
-settings-secure-boot-next-title = Lägg till Lufts nya nyckel för Secure Boot
 settings-secure-boot-none-description = Kräver en omstart och en kod
 settings-secure-boot-gave-up-description = Det slutfördes inte. Försök igen när du är redo.
 settings-secure-boot-without-key = Luft startar utan startmenyn och kräver återställningsnyckeln för inloggning tills det har konfigurerats.

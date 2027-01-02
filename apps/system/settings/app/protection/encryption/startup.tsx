@@ -15,14 +15,13 @@ const install = () =>
 
 function SecureBoot(trust: Trust) {
   const { signingKey: key, secureBoot } = trust;
-  const next = key.state === "enrolled" && key.nextKey ? key.nextKey : key.state;
-  const pending = next === "pending";
+  const pending = key.state === "pending";
   const label = t("settings-security-secure-boot");
   const tile = (value: PlainMessageId, onClick?: () => void) => (
     <NavTile icon="shield-check" label={label} value={t(value)} onClick={onClick} />
   );
   if (secureBoot !== "on") return tile("settings-secure-boot-off");
-  if (next === "enrolled") return tile("settings-secure-boot-ready");
+  if (key.state === "enrolled") return tile("settings-secure-boot-ready");
   const standing = pending ? "settings-secure-boot-pending-title" : "settings-secure-boot-not-set-up";
   return tile(standing, pending || key.available ? () => enroll(trust, pending) : undefined);
 }

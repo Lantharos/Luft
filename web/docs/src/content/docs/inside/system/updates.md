@@ -54,7 +54,7 @@ Every image says in its `com.lantharos.storage-layouts` label how it expects the
 
 Every image names the certificates its files are signed with, by their SHA-256: SushiBoot's in the `com.lantharos.boot-menu-keys` label, which `os/image/build.sh` sets, and the startup image's in `com.lantharos.startup-keys`, which `os/image/seal.sh` sets as it signs it. An organization's own image keeps Luft's first label and gets its own second one.
 
-While Secure Boot is on, the updater asks `trustctl secure-boot starts` whether shim trusts at least one key from each label, and refuses an image it doesn't, whether it's offered, staged or kept from before. That's how a computer that never [added Luft's new key](/inside/system/boot/#moving-to-a-new-key) stays on a version it can start. Settings asks the same question about the version it offers, and opens its Secure Boot page instead of downloading.
+While Secure Boot is on, the updater asks `trustctl secure-boot starts` whether shim trusts at least one key from each label, and refuses an image it doesn't, whether it's offered, staged or kept from before. That's how a computer that never [added Luft's newer key](/inside/system/boot/#when-the-key-changes) stays on a version it can start. Settings asks the same question about the version it offers, and opens its Secure Boot page instead of downloading.
 
 ### The schedule
 

@@ -6,7 +6,6 @@ use super::status::{SigningKey, Startup};
 use crate::anticheat::Readiness;
 use crate::disk::DiskStatus;
 use crate::disk::login::people::Kept;
-use crate::keys::mok;
 use crate::system::firmware::tpm::Tpm;
 
 pub type Dict = HashMap<String, OwnedVariant>;
@@ -30,13 +29,6 @@ pub fn tpm(tpm: &Tpm) -> Dict {
 pub fn signing_key(key: &SigningKey) -> Dict {
     dict([
         ("State", key.enrollment.name().into()),
-        (
-            "NextKey",
-            key.next_key
-                .map(mok::Enrollment::name)
-                .unwrap_or_default()
-                .into(),
-        ),
         ("Available", key.available.into()),
         ("Reason", key.reason.as_str().into()),
         ("Missed", key.missed.into()),

@@ -130,7 +130,6 @@ settings-secure-boot-pending-title = Finish setting up Secure Boot
 settings-secure-boot-pending-description = Restart and follow these steps on the blue screen
 settings-secure-boot-missed-description = The blue screen was missed. The code stays the same
 settings-secure-boot-none-title = Set up Secure Boot for Luft
-settings-secure-boot-next-title = Add Luft’s new Secure Boot key
 settings-secure-boot-none-description = Takes one restart and a code
 settings-secure-boot-gave-up-description = It wasn’t finished. Try again whenever you’re ready
 settings-secure-boot-without-key = Until it’s set up, Luft starts without its boot menu, and signing in needs your recovery key.

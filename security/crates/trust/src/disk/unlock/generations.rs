@@ -273,7 +273,7 @@ pub fn link(device: &Path, unlock: &Secret, secure_boot_pcr: &str, state: &Path)
 }
 
 /// Adds a second key for each generation this image ships, sealed to what a start will measure
-/// once shim trusts another key of Luft's, and keeps the ones for a start as it is now.
+/// through a boot menu signed with other keys, and keeps the ones for a start as it is now.
 pub fn link_ahead(
     device: &Path,
     unlock: &Secret,

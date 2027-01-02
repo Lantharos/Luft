@@ -52,9 +52,6 @@ secure-boot-unfinished-title = Finish setting up Secure Boot
 secure-boot-missed = The blue screen shows again when you restart, with the same code Settings shows.
 secure-boot-waiting = A blue screen asks for a code the next time you restart. Open Settings to see it.
 secure-boot-gave-up = It wasn’t finished after a few restarts. You can set it up in Settings whenever you’re ready.
-# Shown at every start until Luft's new signing key is added. "Key" is right here, since Settings names it the same way
-secure-boot-new-key-title = Add Luft’s new Secure Boot key
-secure-boot-new-key = It takes a minute and a restart. Without it, this computer stops getting updates.
 # Button that opens the steps in Settings
 secure-boot-show-steps = Show steps
 

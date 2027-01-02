@@ -78,10 +78,7 @@ sets EARLY=1.
 
 Signs with the keys named by LUFT_SECUREBOOT_KEY, LUFT_SECUREBOOT_CERT (PEM)
 and, for the TPM policy, LUFT_PCR_KEY_<generation> for each generation in
-os/versions.env that the image should unlock a disk for. With
-LUFT_SECUREBOOT_NEXT_KEY and LUFT_SECUREBOOT_NEXT_CERT, the boot menu and the
-startup image are signed a second time with that key, and the image ships its
-certificate for shim to trust as well. Without
+os/versions.env that the image should unlock a disk for. Without
 any of them it signs with throwaway keys kept in ~/.local/state/luft/throwaway-keys
 (LUFT_THROWAWAY_KEYS), shared by every checkout and the VMs, which Secure Boot
 only accepts once they're enrolled.
@@ -108,12 +105,6 @@ require_keys() {
 signed_by() {
   require_keys LUFT_SECUREBOOT_CERT
   openssl x509 -in "$LUFT_SECUREBOOT_CERT" -noout -fingerprint -sha256 | tr ' ' _
-}
-
-also_signed_by() {
-  require_keys LUFT_SECUREBOOT_CERT
-  [[ -z "${LUFT_SECUREBOOT_NEXT_CERT:-}" ]] ||
-    openssl x509 -in "$LUFT_SECUREBOOT_NEXT_CERT" -noout -fingerprint -sha256 | tr ' ' _
 }
 
 is_signed() {
@@ -145,7 +136,7 @@ part_target() {
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
     sabine) echo "sabine BASE=fedora-bootc:$FEDORA" ;;
-    boot) echo "$1 SIGNED_BY=$(signed_by)$(also_signed_by)" ;;
+    boot) echo "$1 SIGNED_BY=$(signed_by)" ;;
     nvidia-core) echo "$1 BASE=fedora-bootc:$FEDORA $(upstream_versions 'GCC|NVIDIA')" ;;
     nvidia) echo "$1 SIGNED_BY=$(signed_by) $(upstream_versions 'GCC|NVIDIA')" ;;
     *) echo "$1" ;;
@@ -295,9 +286,6 @@ build_part() {
   if is_signed "$name"; then
     require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     options+=(--secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT")
-    [[ -z "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]] || options+=(
-      --secret "id=secureboot-next-key,src=$LUFT_SECUREBOOT_NEXT_KEY" --secret "id=secureboot-next-cert,src=$LUFT_SECUREBOOT_NEXT_CERT"
-    )
   fi
   [[ "$name" != assets ]] || options+=(--build-context "fido-metadata=$cache/fido-metadata")
   sources="$(mktemp -d "$(scratch_dir 2)/luft-sources.XXXXXX")"
@@ -418,8 +406,6 @@ gather_parts() {
   rm -rf "$parts/keys"
   mkdir -p "$parts/keys/pcr-keys" "$parts/keys/secure-boot"
   openssl x509 -in "$LUFT_SECUREBOOT_CERT" -outform DER -out "$parts/keys/secure-boot/luft.der"
-  [[ -z "${LUFT_SECUREBOOT_NEXT_CERT:-}" ]] ||
-    openssl x509 -in "$LUFT_SECUREBOOT_NEXT_CERT" -outform DER -out "$parts/keys/secure-boot/luft-next.der"
   while read -r generation key; do
     openssl pkey -in "$key" -pubout -out "$parts/keys/pcr-keys/$generation.pem"
     echo "$generation" > "$parts/keys/pcr-keys/current"

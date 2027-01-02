@@ -18,7 +18,7 @@ Each row below is marked one of three ways:
 | What | Algorithm | Standing |
 | --- | --- | --- |
 | Shim | RSA 2048, Microsoft's UEFI certificate authority | Classical. Microsoft's and the firmware's to change |
-| SushiBoot, startup images and NVIDIA's modules, signed with [Luft's Secure Boot key](/inside/security/keys/#the-secure-boot-key) | RSA 2048 with SHA-256, [moving to RSA 4096](/inside/system/boot/#moving-to-a-new-key) | Classical. Neither UEFI firmware, shim nor the kernel's module loader checks ML-DSA signatures |
+| SushiBoot, startup images and NVIDIA's modules, signed with [Luft's Secure Boot key](/inside/security/keys/#the-secure-boot-key) | RSA 4096 with SHA-256 | Classical. Neither UEFI firmware, shim nor the kernel's module loader checks ML-DSA signatures |
 | The [TPM policy](/inside/security/keys/#the-tpm-policy-key) behind [trusted startup](/inside/security/encryption/) | RSA 3072 with SHA-256, RSA 2048 on [TPMs that stop there](/inside/security/encryption/#a-tpm-that-cant-check-a-key) | Classical. systemd checks these in the TPM as RSA only, and TPMs with ML-DSA aren't sold yet |
 | What the TPM measures | SHA-256 | Post-quantum |
 | Every file of the system | SHA-512, through fs-verity and composefs | Post-quantum |

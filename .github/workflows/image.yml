@@ -137,7 +137,6 @@ jobs:
         id: parts
         env:
           LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
-          LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
           LUFT_REBUILD: ${{ inputs.rebuild && '1' || '' }}
         run: |
           os/image/build.sh plan luft-nvidia | tee "$RUNNER_TEMP/parts.tsv"
@@ -411,7 +410,6 @@ jobs:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
       LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
-      LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -522,10 +520,8 @@ jobs:
 
       - uses: ./.github/actions/signing-keys
         with:
-          key: ${{ secrets.LUFT_SECUREBOOT_KEY }}
-          certificate: ${{ secrets.LUFT_SECUREBOOT_CERT }}
-          next-key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
-          next-certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
+          key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
+          certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
 
       - uses: ./.github/actions/build-part
         with:
@@ -582,10 +578,8 @@ jobs:
 
       - uses: ./.github/actions/signing-keys
         with:
-          key: ${{ secrets.LUFT_SECUREBOOT_KEY }}
-          certificate: ${{ secrets.LUFT_SECUREBOOT_CERT }}
-          next-key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
-          next-certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
+          key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
+          certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
           seal: true
           pcr-key-2: ${{ secrets.LUFT_PCR_KEY_2 }}
           pcr-key-3: ${{ secrets.LUFT_PCR_KEY_3 }}

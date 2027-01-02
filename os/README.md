@@ -16,7 +16,7 @@ The image is put together from parts (Kestrel, the boot and security services, t
 
 Run `os/image/parts/prune.py` to preview older local build parts. Pass `--apply` to remove those tags from `localhost/luft-parts`. It keeps the two newest builds of each part and everything from the last 14 days. It leaves sealed images, compiler caches and other repositories alone.
 
-Builds sign SushiBoot, the startup image and NVIDIA's driver with the keys in `LUFT_SECUREBOOT_KEY`, `LUFT_SECUREBOOT_CERT` and, for the TPM policy, `LUFT_PCR_KEY_<generation>` (PEM) for each [generation](https://docs.luft.computer/inside/security/encryption/#older-signed-startup-images) in `versions.env`. `LUFT_SECUREBOOT_NEXT_KEY` and `LUFT_SECUREBOOT_NEXT_CERT` add a second signature by the key Luft is [moving to](https://docs.luft.computer/inside/system/boot/#moving-to-a-new-key). Without them they make throwaway keys that every local build and test VM shares. The public halves of the real keys are in `image/keys`.
+Builds sign SushiBoot, the startup image and NVIDIA's driver with the keys in `LUFT_SECUREBOOT_KEY`, `LUFT_SECUREBOOT_CERT` and, for the TPM policy, `LUFT_PCR_KEY_<generation>` (PEM) for each [generation](https://docs.luft.computer/inside/security/encryption/#older-signed-startup-images) in `versions.env`. Without them they make throwaway keys that every local build and test VM shares. The public halves of the real keys are in `image/keys`.
 
 | Path | Holds |
 | --- | --- |

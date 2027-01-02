@@ -31,9 +31,6 @@ pub fn status() {
     }
     let key = &status.signing_key;
     println!("Luft key           {}", key.enrollment.name());
-    if let Some(next_key) = key.next_key {
-        println!("Luft's next key    {}", next_key.name());
-    }
     if key.missed > 0 {
         println!(
             "                   not added at the last {}",

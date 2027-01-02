@@ -15,11 +15,10 @@ command line in one file) that names SYSTEM's exact root file system, signed for
 Secure Boot, with its TPM policy signed too, and checks that it names the
 system bootc installs from SEALED. The kernel comes from
 localhost/luft-kernel:$FEDORA (LUFT_IMAGE_NAME-kernel:$FEDORA), made by os/image/build.sh.
-Signs with the keys named by LUFT_SECUREBOOT_KEY and LUFT_SECUREBOOT_CERT, a
-second time with LUFT_SECUREBOOT_NEXT_KEY and LUFT_SECUREBOOT_NEXT_CERT when
-those are set, and its TPM policy with the LUFT_PCR_KEY_<generation> of each
-generation whose public half SYSTEM ships in /usr/lib/luft/pcr-keys. SEALED's
-com.lantharos.startup-keys label names the Secure Boot certificates it used.
+Signs with the key named by LUFT_SECUREBOOT_KEY and LUFT_SECUREBOOT_CERT, and
+its TPM policy with the LUFT_PCR_KEY_<generation> of each generation whose
+public half SYSTEM ships in /usr/lib/luft/pcr-keys. SEALED's
+com.lantharos.startup-keys label names the Secure Boot certificate it used.
 USAGE
 }
 
@@ -38,19 +37,7 @@ while read -r _ key; do
   cat "$key"
 done < <(pcr_keys) > "$policy_keys"
 
-fingerprint() {
-  openssl x509 -in "$1" -outform DER | sha256sum | cut -d' ' -f1
-}
-
-signed_by="$(fingerprint "$LUFT_SECUREBOOT_CERT")"
-next_signer=()
-if [[ -n "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]]; then
-  signed_by+=" $(fingerprint "$LUFT_SECUREBOOT_NEXT_CERT")"
-  next_signer=(
-    --secret "id=secureboot-next-key,src=$LUFT_SECUREBOOT_NEXT_KEY"
-    --secret "id=secureboot-next-cert,src=$LUFT_SECUREBOOT_NEXT_CERT"
-  )
-fi
+signed_by="$(openssl x509 -in "$LUFT_SECUREBOOT_CERT" -outform DER | sha256sum | cut -d' ' -f1)"
 
 scratch_dir() {
   local need_kb=$((14 * 1024 * 1024))
@@ -88,7 +75,6 @@ podman build --quiet --layers --file "$image/startup/Containerfile" \
   --build-arg "SIGNED_BY=$signed_by" --label "com.lantharos.startup-keys=$signed_by" \
   --secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" \
   --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT" \
-  "${next_signer[@]}" \
   --secret "id=pcr-keys,src=$policy_keys" \
   --tag "$sealed" "$image/startup" >/dev/null
 installed="$(installed_digest)"

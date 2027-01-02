@@ -1,7 +1,7 @@
-#[path = "../../../system/schelf/adler/backend.rs"]
+#[path = "../../../system/schelf/adler/backend/mod.rs"]
 mod backend;
 
-pub fn main() -> Result<(), adler::shell::Error> {
+pub fn main() -> adler::Result {
     if let Some(done) = backend::decoding() {
         return done;
     }

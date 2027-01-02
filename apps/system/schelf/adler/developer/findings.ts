@@ -1,6 +1,7 @@
-import type { CheckResult, Release } from "./types";
+import type { PlainMessageId } from "@lantharos/kontur";
+import type { Check, CheckName, CheckStatus, Release } from "../commands.ts";
 
-const FIXES: Partial<Record<CheckResult["name"], string>> = {
+const FIXES: Partial<Record<CheckName, PlainMessageId>> = {
   namespace: "developer-fix-namespace",
   version: "developer-fix-version",
   platforms: "developer-fix-platforms",
@@ -12,22 +13,11 @@ const FIXES: Partial<Record<CheckResult["name"], string>> = {
   licence: "developer-fix-licence",
 };
 
-export function suggestedFix(check: CheckResult, release: Pick<Release, "permissions_widened">) {
-  return check.status === "passed" && !release.permissions_widened ? undefined : FIXES[check.name];
-}
+/** What to do about a check, unless there’s nothing to do. */
+export const suggestedFix = ({ name, status }: Check, release: Release) =>
+  status === "passed" && !release.permissions_widened ? undefined : FIXES[name];
 
-const ORDER: Record<CheckResult["status"], number> = { failed: 0, warning: 1, passed: 2 };
+const ORDER: Record<CheckStatus, number> = { failed: 0, warning: 1, passed: 2 };
 
-export const byConcern = (checks: CheckResult[]) =>
+export const byConcern = (checks: Check[]) =>
   [...checks].sort((left, right) => ORDER[left.status] - ORDER[right.status]);
-
-export function readable(detail: unknown): [string, string][] | null {
-  if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
-  const pairs: [string, string][] = [];
-  for (const [key, value] of Object.entries(detail)) {
-    const flat = Array.isArray(value) ? value : [value];
-    if (flat.some((item) => item !== null && typeof item === "object")) return null;
-    pairs.push([key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " "), flat.join(", ")]);
-  }
-  return pairs;
-}

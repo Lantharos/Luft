@@ -5,12 +5,16 @@ use schelf_core::library::Source;
 use schelf_core::store;
 use schelf_core::updates::{self, AppUpdate, Found};
 use serde::Serialize;
+use specta::Type;
 
-#[derive(Serialize)]
+/// What can be updated, and what stands in the way of the rest.
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Updates {
     pub apps: Vec<AppUpdate>,
+    /// When it was looked up, in seconds since 1970.
     checked: u64,
+    /// What couldn't be looked up, in words.
     failed: Vec<String>,
     /// Luft's own apps that update when the version of Luft waiting for the
     /// next restart starts.
@@ -20,9 +24,8 @@ pub struct Updates {
     stranded: Vec<String>,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct SabineHold {
+#[derive(Serialize, Type)]
+pub struct SabineHold {
     version: String,
     apps: Vec<String>,
 }

@@ -6,6 +6,7 @@ use gio_unix::DesktopAppInfo;
 use luft_i18n::t;
 use luft_software::system::system_packages;
 use serde::Serialize;
+use specta::Type;
 
 use diagnosis::Missing;
 use schelf_core::library::Source;
@@ -23,7 +24,7 @@ pub struct Opening {
 }
 
 /// Why an app closed right after it started.
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Failure {
     crashed: bool,

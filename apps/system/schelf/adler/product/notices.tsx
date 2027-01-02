@@ -1,9 +1,9 @@
 import type { Child } from "@lantharos/adler";
 import { Button, colors, Icon, localized, t, type IconName } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
-import { beingWorkedOn } from "../management/activity.tsx";
+import { beingWorkedOn } from "../management/operations.ts";
 import { locked } from "../permissions/policy.tsx";
-import { checking } from "../store/actions.ts";
+import { checking } from "../updates/look.ts";
 import { updateFor, versions } from "../updates/model.ts";
 import { channelTitle, chooseChannel } from "./channel.tsx";
 import { needed } from "../store/access.ts";
@@ -67,7 +67,7 @@ function availability(product: Product, show: (item: Item) => void) {
         title={t(page.version ? "app-newest-needs-luft" : "app-needs-luft", { version: needsLuft })}
       />
     ),
-    !!needsReview?.length && (
+    !!needsReview.length && (
       <Notice
         icon="hourglass"
         title={t("app-needs-review")}
@@ -90,7 +90,7 @@ function availability(product: Product, show: (item: Item) => void) {
         }
         action={
           offered && (
-            <Button label={t("product-change-channel")} onClick={() => chooseChannel(product.id, page, false)} />
+            <Button label={t("product-change-channel")} onClick={() => chooseChannel(product, page)} />
           )
         }
       />

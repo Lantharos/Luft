@@ -1,15 +1,13 @@
 import { open } from "@lantharos/adler";
 import { Button, bytes, percentPoints, t } from "@lantharos/kontur";
-import type { Release, ReleaseSummary } from "../types.ts";
+import { askApproval, changeRollout, promote, type Release, type ReleaseSummary } from "../../commands.ts";
 import { channelName } from "../../store/channels.ts";
 import { platformName } from "../stats/stats.tsx";
 import { day } from "../../store/data.ts";
 import { Checks } from "./checks.tsx";
 import { change } from "../change.tsx";
-import { Formatted, type Block } from "../../product/formatted.tsx";
-import { Line, Heading, type DashboardPage } from "../dashboard.tsx";
-
-export type ReleaseDetails = Omit<Release, "notes"> & { notes: Block[] };
+import { Formatted } from "../../product/formatted.tsx";
+import { Line, Heading, type ReleasePlace } from "../dashboard.tsx";
 
 export function releaseDate(release: ReleaseSummary, withApproval = false) {
   const date = day(release.created_at);
@@ -34,8 +32,8 @@ export function rolloutText(release: ReleaseSummary) {
   });
 }
 
-export function ReleasePage({ page, release }: { page: DashboardPage; release: ReleaseDetails }) {
-  const id = page.id!;
+export function ReleasePage({ page, release }: { page: ReleasePlace; release: Release }) {
+  const { id } = page;
   const item = release.id;
   const { version, channel, status } = release;
   const paused = release.rollout_paused;
@@ -44,7 +42,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
   return (
     <>
       <view class="flex-col bg-raised rounded-group p-1">
-        <Line title={t("developer-status-" + status)} detail={release.next ?? undefined} />
+        <Line title={t(`developer-status-${status}`)} detail={release.next ?? undefined} />
         <Line
           title={t("developer-release-on", { channel: channelName(channel) })}
           detail={releaseDate(release, true)}
@@ -57,20 +55,17 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
             <Button label={t("developer-release-see-build")} onClick={() => open(release.run_url!)} />
           )}
         </Line>
-        {release.timeline.map(
-          (event) =>
-            event.kind === "review" && (
-              <Line
-                title={
-                  event.decision
-                    ? t("developer-release-reviewed", { decision: event.decision.replace(/-/g, " ") })
-                    : t("developer-release-waiting")
-                }
-                detail={event.reason ?? undefined}
-              />
-            ),
-        )}
-        {release.shell?.requestable && (
+        {release.reviews.map(({ decision, reason }) => (
+          <Line
+            title={
+              decision
+                ? t("developer-release-reviewed", { decision: decision.replace(/-/g, " ") })
+                : t("developer-release-waiting")
+            }
+            detail={reason ?? undefined}
+          />
+        ))}
+        {release.requestable && (
           <Line title={t("developer-release-inside-luft")}>
             <Button
               label={t("developer-release-ask")}
@@ -78,7 +73,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                 change({
                   title: t("developer-release-inside-luft-approval", { version }),
                   label: t("developer-release-ask"),
-                  submit: () => ({ view: "ask", action: { type: "release.inside-luft", app: id, release: item } }),
+                  submit: () => askApproval({ type: "release.inside-luft", app: id, release: item }),
                 })
               }
             />
@@ -104,7 +99,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                     change({
                       title: t("store-rollout-confirm", { action, version }),
                       label: action,
-                      submit: () => ({ view: "rollout", id, item, change: { action: paused ? "resume" : "pause" } }),
+                      submit: () => changeRollout(id, item, { action: paused ? "resume" : "pause" }),
                     })
                   }
                 />
@@ -117,12 +112,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                       field: t("developer-rollout-percentage"),
                       valid: (value) => /^[1-9][0-9]?$/.test(value),
                       label: t("ui-dialog-done"),
-                      submit: (value) => ({
-                        view: "rollout",
-                        id,
-                        item,
-                        change: { action: "set", percent: Number(value) },
-                      }),
+                      submit: (value) => changeRollout(id, item, { action: "set", percent: Number(value) }),
                     })
                   }
                 />
@@ -133,7 +123,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                       title: t("developer-rollout-everyone-title", { version }),
                       detail: t("developer-rollout-everyone-description"),
                       label: t("developer-rollout-everyone-button"),
-                      submit: () => ({ view: "rollout", id, item, change: { action: "all" } }),
+                      submit: () => changeRollout(id, item, { action: "all" }),
                     })
                   }
                 />
@@ -151,7 +141,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                 title: t("developer-rollout-roll-back-to", { version: page.previous! }),
                 detail: t("developer-rollout-stops", { version }),
                 label: t("developer-rollout-roll-back"),
-                submit: () => ({ view: "ask", action: { type: "release.rollback", app: id, release: item } }),
+                submit: () => askApproval({ type: "release.rollback", app: id, release: item }),
               })
             }
           />
@@ -160,7 +150,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
       {shipped && (
         <view class="gap-2 flex-wrap">
           {page.channels
-            ?.filter((other) => other !== channel)
+            .filter((other) => other !== channel)
             .map((channel) => {
               const label = t("store-promote", { channel: channelName(channel) });
               return (
@@ -170,7 +160,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                     change({
                       title: t("store-rollout-confirm", { action: label, version }),
                       label,
-                      submit: () => ({ view: "promote", id, item, channel }),
+                      submit: () => promote(id, item, channel),
                     })
                   }
                 />

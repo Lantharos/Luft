@@ -1,40 +1,17 @@
-export interface Permissions {
-  shared: string[];
-  sockets: string[];
-  devices: string[];
-  filesystems: string[];
-  sessionBus: string[];
-  systemBus: string[];
-}
-
-type Translate = (id: string, args?: Record<string, string | number>) => string;
+import { t, type IconName } from "@lantharos/kontur";
+import type { Permissions } from "../commands.ts";
 
 export interface PermissionRow {
-  icon:
-    | "app-window"
-    | "camera"
-    | "folder"
-    | "folder-open"
-    | "gamepad-2"
-    | "globe"
-    | "hard-drive"
-    | "key-round"
-    | "messages-square"
-    | "mic"
-    | "monitor-up"
-    | "printer"
-    | "shield-check"
-    | "square-terminal"
-    | "usb"
-    | "volume-2";
+  icon: IconName;
   title: string;
   description: string;
   /** Every folder it stands for, when there’s more than one. */
   paths?: string[];
+  /** Whether it reaches something someone may not expect. */
   notable: boolean;
 }
 
-const FOLDERS: Record<string, string> = {
+const FOLDERS = {
   "xdg-download": "permission-folder-downloads",
   "xdg-documents": "permission-folder-documents",
   "xdg-pictures": "permission-folder-pictures",
@@ -43,180 +20,113 @@ const FOLDERS: Record<string, string> = {
   "xdg-desktop": "permission-folder-desktop",
   "xdg-public-share": "permission-folder-public",
   "xdg-templates": "permission-folder-templates",
-};
+} as const;
+const HOST = ["host", "host-os", "host-etc"];
+const HOME = ["home", "~"];
+/** Places every app finds its own files in, which say nothing about it. */
+const HIDDEN = ["xdg-run", "xdg-config", "xdg-cache", "xdg-data", "/run/"];
 
-function files(filesystems: string[], t: Translate): PermissionRow[] {
-  const entries = filesystems.map((entry) => {
-    const [place, mode] = entry.split(":");
-    return { place: place.replace(/^!/, ""), readOnly: mode === "ro", denied: place.startsWith("!") };
-  });
-  const hidden = ["xdg-run", "xdg-config", "xdg-cache", "xdg-data", "/run/"];
-  const granted = entries.filter((entry) => !entry.denied && !hidden.some((prefix) => entry.place.startsWith(prefix)));
-  const mode = (readOnly: boolean) =>
-    t(readOnly ? "permission-files-read-only" : "permission-files-read-write", { count: 1 });
-  const access: PermissionRow[] = [];
-  const host = granted.find(
-    (entry) => entry.place === "host" || entry.place === "host-os" || entry.place === "host-etc",
-  );
-  if (host) {
-    access.push({
-      icon: "hard-drive",
-      title: t("permission-all-files"),
-      description: mode(host.readOnly),
-      notable: true,
+const hasName = (place: string): place is keyof typeof FOLDERS => Object.hasOwn(FOLDERS, place);
+
+function files(filesystems: string[]): PermissionRow[] {
+  const granted = filesystems
+    .filter((entry) => !entry.startsWith("!") && !HIDDEN.some((prefix) => entry.startsWith(prefix)))
+    .map((entry) => {
+      const [place, mode] = entry.split(":");
+      return { place: place!, readOnly: mode === "ro" };
     });
-    return access;
-  }
-  const home = granted.find((entry) => entry.place === "home" || entry.place === "~");
+  const mode = (readOnly: boolean) => t(readOnly ? "permission-files-read-only" : "permission-files-read-write");
+  const host = granted.find(({ place }) => HOST.includes(place));
+  if (host)
+    return [
+      { icon: "hard-drive", title: t("permission-all-files"), description: mode(host.readOnly), notable: true },
+    ];
+  const rows: PermissionRow[] = [];
+  const home = granted.find(({ place }) => HOME.includes(place));
   if (home)
-    access.push({ icon: "folder-open", title: t("permission-home"), description: mode(home.readOnly), notable: true });
+    rows.push({ icon: "folder-open", title: t("permission-home"), description: mode(home.readOnly), notable: true });
+  const paths: string[] = [];
   for (const { place, readOnly } of granted) {
-    if (FOLDERS[place])
-      access.push({ icon: "folder", title: t(FOLDERS[place]), description: mode(readOnly), notable: !readOnly });
+    if (hasName(place))
+      rows.push({ icon: "folder", title: t(FOLDERS[place]), description: mode(readOnly), notable: !readOnly });
+    else if (place !== home?.place) paths.push(place);
   }
-  const paths = granted.map((entry) => entry.place).filter((place) => place !== home?.place && !FOLDERS[place]);
   if (paths.length)
-    access.push({
+    rows.push({
       icon: "folder",
       title: t("permission-other-folders"),
       description: paths.join(", "),
       paths,
       notable: true,
     });
-  return access;
+  return rows;
 }
 
-export function permissionRows(permissions: Permissions, t: Translate): PermissionRow[] {
-  const access: PermissionRow[] = [];
-  const has = (list: string[], name: string) => list.includes(name);
-  const bus = [...permissions.sessionBus, ...permissions.systemBus];
-  if (
-    bus.includes("org.freedesktop.Flatpak") ||
-    permissions.sockets.includes("system-bus") ||
-    permissions.sockets.includes("session-bus")
-  ) {
-    access.push({
-      icon: "square-terminal",
-      title: t("permission-outside-sandbox"),
-      description: t("permission-outside-sandbox-description"),
-      notable: true,
-    });
-  }
-  access.push(...files(permissions.filesystems, t));
-  if (has(permissions.shared, "network"))
-    access.push({
-      icon: "globe",
-      title: t("permission-internet"),
-      description: t("permission-internet-description"),
-      notable: false,
-    });
-  if (has(permissions.devices, "all"))
-    access.push({
-      icon: "usb",
-      title: t("permission-all-devices"),
-      description: t("permission-all-devices-description"),
-      notable: true,
-    });
-  else {
-    if (has(permissions.devices, "usb"))
-      access.push({
-        icon: "usb",
-        title: t("permission-usb"),
-        description: t("permission-usb-description"),
-        notable: true,
-      });
-    if (has(permissions.devices, "serial"))
-      access.push({
-        icon: "usb",
-        title: t("permission-serial"),
-        description: t("permission-serial-description"),
-        notable: true,
-      });
-    if (has(permissions.devices, "input"))
-      access.push({
-        icon: "gamepad-2",
-        title: t("permission-input"),
-        description: t("permission-input-description"),
-        notable: false,
-      });
-  }
-  if (has(permissions.sockets, "x11") && !has(permissions.sockets, "fallback-x11")) {
-    access.push({
-      icon: "app-window",
-      title: t("permission-x11"),
-      description: t("permission-x11-description"),
-      notable: !has(permissions.sockets, "wayland"),
-    });
-  }
-  if (has(permissions.devices, "microphone"))
-    access.push({
-      icon: "mic",
-      title: t("permission-microphone"),
-      description: t("permission-microphone-description"),
-      notable: true,
-    });
-  if (has(permissions.devices, "camera"))
-    access.push({
-      icon: "camera",
-      title: t("permission-camera"),
-      description: t("permission-camera-description"),
-      notable: true,
-    });
-  if (has(permissions.devices, "windows"))
-    access.push({
-      icon: "monitor-up",
-      title: t("permission-windows"),
-      description: t("permission-windows-description"),
-      notable: true,
-    });
-  if (has(permissions.sockets, "pulseaudio"))
-    access.push({
-      icon: "volume-2",
-      title: t("permission-sound"),
-      description: t("permission-pulseaudio-description"),
-      notable: false,
-    });
-  if (has(permissions.sockets, "playback"))
-    access.push({
-      icon: "volume-2",
-      title: t("permission-sound"),
-      description: t("permission-playback-description"),
-      notable: false,
-    });
-  if (bus.includes("org.freedesktop.secrets"))
-    access.push({
-      icon: "key-round",
-      title: t("permission-secrets"),
-      description: t("permission-secrets-description"),
-      notable: true,
-    });
-  if (has(permissions.sockets, "ssh-auth") || has(permissions.sockets, "gpg-agent"))
-    access.push({
-      icon: "key-round",
-      title: t("permission-keys"),
-      description: t("permission-keys-description"),
-      notable: true,
-    });
-  if (has(permissions.sockets, "cups"))
-    access.push({
-      icon: "printer",
-      title: t("permission-printers"),
-      description: t("permission-printers-description"),
-      notable: false,
-    });
-  if (!access.length)
-    access.push({
-      icon: "shield-check",
-      title: t("permission-none"),
-      description: t("permission-none-description"),
-      notable: false,
-    });
-  else if (permissions.sessionBus.length > 4)
-    access.push({
+type Grant =
+  | "outside-sandbox"
+  | "internet"
+  | "all-devices"
+  | "usb"
+  | "serial"
+  | "input"
+  | "x11"
+  | "microphone"
+  | "camera"
+  | "windows"
+  | "secrets"
+  | "keys"
+  | "printers"
+  | "none";
+
+const row = (grant: Grant, icon: IconName, notable: boolean): PermissionRow => ({
+  icon,
+  title: t(`permission-${grant}`),
+  description: t(`permission-${grant}-description`),
+  notable,
+});
+
+function hardware(devices: string[]): PermissionRow[] {
+  if (devices.includes("all")) return [row("all-devices", "usb", true)];
+  const rows: PermissionRow[] = [];
+  if (devices.includes("usb")) rows.push(row("usb", "usb", true));
+  if (devices.includes("serial")) rows.push(row("serial", "usb", true));
+  if (devices.includes("input")) rows.push(row("input", "gamepad-2", false));
+  return rows;
+}
+
+/** What a sandbox opens to an app, the notable parts first. */
+export function permissionRows(permissions: Permissions): PermissionRow[] {
+  const { shared, sockets, devices, filesystems, sessionBus, systemBus } = permissions;
+  const bus = [...sessionBus, ...systemBus];
+  const sound = (description: string): PermissionRow => ({
+    icon: "volume-2",
+    title: t("permission-sound"),
+    description,
+    notable: false,
+  });
+  const rows: PermissionRow[] = [];
+  if (bus.includes("org.freedesktop.Flatpak") || sockets.includes("system-bus") || sockets.includes("session-bus"))
+    rows.push(row("outside-sandbox", "square-terminal", true));
+  rows.push(...files(filesystems));
+  if (shared.includes("network")) rows.push(row("internet", "globe", false));
+  rows.push(...hardware(devices));
+  if (sockets.includes("x11") && !sockets.includes("fallback-x11"))
+    rows.push(row("x11", "app-window", !sockets.includes("wayland")));
+  if (devices.includes("microphone")) rows.push(row("microphone", "mic", true));
+  if (devices.includes("camera")) rows.push(row("camera", "camera", true));
+  if (devices.includes("windows")) rows.push(row("windows", "monitor-up", true));
+  if (sockets.includes("pulseaudio")) rows.push(sound(t("permission-pulseaudio-description")));
+  if (sockets.includes("playback")) rows.push(sound(t("permission-playback-description")));
+  if (bus.includes("org.freedesktop.secrets")) rows.push(row("secrets", "key-round", true));
+  if (sockets.includes("ssh-auth") || sockets.includes("gpg-agent")) rows.push(row("keys", "key-round", true));
+  if (sockets.includes("cups")) rows.push(row("printers", "printer", false));
+  if (!rows.length) return [row("none", "shield-check", false)];
+  if (sessionBus.length > 4)
+    rows.push({
       icon: "messages-square",
       title: t("permission-session-bus"),
-      description: t("permission-session-bus-description", { count: permissions.sessionBus.length }),
+      description: t("permission-session-bus-description", { count: sessionBus.length }),
       notable: false,
     });
-  return access.sort((a, b) => Number(b.notable) - Number(a.notable));
+  return rows.sort((a, b) => Number(b.notable) - Number(a.notable));
 }

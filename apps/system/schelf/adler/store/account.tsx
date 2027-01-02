@@ -1,44 +1,27 @@
-import { after, createEffect, createSignal, onCleanup, open, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, dialogOpen, t } from "@lantharos/kontur";
-import { channelName } from "./channels.ts";
-import { preview, type Response } from "./data.ts";
-import type { DeveloperSession } from "../developer/session.ts";
+import { createEffect, createSignal, createTask, onCleanup, open } from "@lantharos/adler";
+import { Button, Dialog, dialogOpen, IconButton, NavItem, Scroll, Spinner, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
+import {
+  cancelSignIn,
+  dismissNotices,
+  preview,
+  profile,
+  refreshAccount,
+  signIn,
+  signOut,
+  type AccountState,
+  type Notices,
+  type SignInCode,
+} from "../commands.ts";
+import type { DeveloperSession } from "../developer/session.ts";
+import { channelName } from "./channels.ts";
 
-interface Profile {
-  notices: { ended: boolean; lost: { name: string; channel: string }[] };
-  account?: { name: string; email: string };
-  invitations: { app: string; name: string; channel: string; page: string }[];
-}
-interface Approval {
-  page: string;
-  code: string;
-  intervalMs: number;
-}
-interface Result {
-  state: "waiting" | "approved" | "declined" | "expired";
-  intervalMs: number;
-}
-export const profile = feed<Response<Profile>>("schelf.profile");
-const approval = feed<Response<Approval>>("schelf.approval");
-const result = feed<Response<Result>>("schelf.signin-state");
-
-export function observeProfile() {
-  let first = true;
-  createEffect(() => {
-    const current = profile()?.data;
-    if (!first || !current) return;
-    first = false;
-    if (current.account) post("schelf.refreshAccount", null);
-  });
-}
-
-export function AccessNotice({ open }: { open: () => void }) {
-  const [shown, show] = createSignal<Profile["notices"] | null>(null);
+/** Says once what happened to the account, such as a channel it was taken off. */
+export function AccessNotice({ signIn }: { signIn: () => void }) {
+  const [shown, show] = createSignal<Notices | null>(null);
   let dismissed = false;
   createEffect(() => {
-    const notices = profile()?.data?.notices;
+    const notices = profile()?.notices;
     if (!notices || (!notices.ended && !notices.lost.length)) {
       dismissed = false;
       show(null);
@@ -56,7 +39,7 @@ export function AccessNotice({ open }: { open: () => void }) {
     const dismiss = () => {
       dismissed = true;
       show(null);
-      post("schelf.dismiss", null);
+      void dismissNotices();
     };
     return (
       <Dialog
@@ -71,7 +54,7 @@ export function AccessNotice({ open }: { open: () => void }) {
                 label={t("account-sign-in-again")}
                 onClick={() => {
                   dismiss();
-                  open();
+                  signIn();
                 }}
               />
             )}
@@ -84,67 +67,125 @@ export function AccessNotice({ open }: { open: () => void }) {
   };
 }
 
-export function Account({ show, session }: { session: DeveloperSession; show: (item: Item) => void }) {
-  const [active, setActive] = createSignal<Approval | null>(null);
-  const [error, setError] = createSignal("");
-  const [waiting, setWaiting] = createSignal(false);
-  let cancel: undefined | (() => void);
-  const stop = () => {
-    cancel?.();
-    if (untrack(active) || untrack(waiting)) post("schelf.abort", null);
-    setActive(null);
-    setWaiting(false);
-  };
-  const poll = (ms: number) => {
-    cancel = after(ms, () => post("schelf.poll", ms));
-  };
-  const refresh = (topic: string) => {
-    setWaiting(true);
-    post(topic, null);
-  };
-  const begin = () => {
-    setError("");
-    setWaiting(true);
-    post("schelf.signin", null);
-  };
-  const previousApproval = untrack(approval);
-  const previousResult = untrack(result);
-  const previousProfile = untrack(profile);
-  createEffect(() => {
-    const response = approval();
-    if (!response || response === previousApproval || !untrack(waiting)) return;
-    setWaiting(false);
-    if (response.error) setError(response.error);
-    if (response.data) {
-      setActive(response.data);
-      if (response.data.page.startsWith("https://")) open(response.data.page);
-      poll(response.data.intervalMs);
-    }
-  });
-  createEffect(() => {
-    const response = result();
-    if (!response || response === previousResult || !untrack(active)) return;
-    if (response.data?.state === "waiting") return poll(response.data.intervalMs);
-    setActive(null);
-    if (response.error) setError(response.error);
-    else if (response.data?.state !== "approved") setError(t("account-" + response.data?.state));
-  });
-  createEffect(() => {
-    const response = profile();
-    if (response && response !== previousProfile) {
-      setWaiting(false);
-      setError(response.error ?? "");
-    }
-  });
-  if (!untrack(preview) && untrack(profile)) post("schelf.account", null);
-  onCleanup(stop);
+const isWeb = (page: string) => page.startsWith("https://");
+
+interface BelongingsProps {
+  invitations: AccountState["invitations"];
+  session: DeveloperSession;
+  show: (item: Item) => void;
+}
+
+/** The publishers someone belongs to, and the apps they were invited to. */
+function Belongings({ invitations, session, show }: BelongingsProps) {
   return () => {
-    const current = profile()?.data;
-    const pending = active();
-    const user = current?.account;
+    const publishers = session.publishers();
+    const lookup = session.lookup();
+    const count = publishers.length + invitations.length;
+    return (
+      <>
+        {lookup?.problem() && (
+          <view class="items-center gap-3">
+            <view class="grow min-w-0 text-body">{lookup.problem()}</view>
+            <Button label={t("account-try-again")} onClick={lookup.refresh} />
+          </view>
+        )}
+        {count ? (
+          <view class="flex-col" style={{ height: Math.min(270, count * 48) }}>
+            <Scroll>
+              {publishers.map((publisher) => (
+                <NavItem
+                  icon={publisher.kind === "person" ? "user-round" : "building-2"}
+                  label={publisher.name}
+                  detail={t(`developer-role-${publisher.role}`)}
+                  selected={session.active() && publisher.id === session.publisher()?.id}
+                  onClick={() => session.choose(publisher)}
+                />
+              ))}
+              {invitations.map(({ app, name, channel }) => (
+                <NavItem
+                  icon="app-window"
+                  label={name}
+                  detail={channelName(channel)}
+                  onClick={() => show({ id: app, name, summary: channel, kind: "app" })}
+                />
+              ))}
+            </Scroll>
+          </view>
+        ) : lookup?.loading() ? (
+          <Spinner />
+        ) : (
+          <view class="text-muted text-body">{t("account-no-invitations")}</view>
+        )}
+      </>
+    );
+  };
+}
+
+interface AccountDialogProps {
+  session: DeveloperSession;
+  show: (item: Item) => void;
+}
+
+export function AccountDialog({ session, show }: AccountDialogProps) {
+  const [approval, approve] = createSignal<SignInCode | null>(null);
+  const working = createTask((work: () => Promise<void>) => work());
+  const { error } = working;
+  const waiting = () => working.busy() && !approval();
+  const begin = async () => {
+    try {
+      const ended = await signIn((code) => {
+        approve(code);
+        if (isWeb(code.page)) open(code.page);
+      });
+      if (ended === "declined" || ended === "expired") throw new Error(t(`account-${ended}`));
+    } finally {
+      approve(null);
+    }
+  };
+  onCleanup(() => void cancelSignIn());
+
+  const signedIn = ({ invitations, notices }: AccountState, email: string) => (
+    <>
+      <view class="items-center gap-2">
+        <view class="grow min-w-0 text-body text-muted truncate">{email}</view>
+        <IconButton
+          icon="view-refresh"
+          label={t("store-refresh-account")}
+          disabled={waiting}
+          onClick={() => {
+            void working.run(refreshAccount);
+            session.lookup()?.refresh();
+          }}
+        />
+      </view>
+      <Belongings invitations={invitations} session={session} show={show} />
+      {notices.lost.map(({ name, channel }) => (
+        <view class="text-body text-muted">{t("account-lost", { name, channel: channelName(channel) })}</view>
+      ))}
+      {!!notices.lost.length && (
+        <Button
+          label={t("ui-toast-dismiss")}
+          disabled={waiting}
+          onClick={() => void working.run(dismissNotices)}
+        />
+      )}
+    </>
+  );
+  const signedOut = (code: SignInCode | null) => (
+    <>
+      <view class="text-muted text-body">
+        {t(preview() ? "store-preview" : code ? "account-approve-description" : "account-sign-in-description")}
+      </view>
+      {code && <view class="text-page font-semibold">{code.code}</view>}
+    </>
+  );
+  return () => {
+    const state = profile();
+    const code = approval();
+    const user = state?.account;
     const title = user
       ? user.name || user.email
-      : t(pending ? "account-approve-title" : current?.notices.ended ? "account-ended" : "account-sign-in-title");
+      : t(code ? "account-approve-title" : state?.notices.ended ? "account-ended" : "account-sign-in-title");
     return (
       <Dialog
         title={title}
@@ -152,109 +193,31 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
         actions={
           user ? (
             <>
-              <Button label={t("account-sign-out")} busy={waiting} onClick={() => refresh("schelf.signout")} />
+              <Button label={t("account-sign-out")} busy={waiting} onClick={() => void working.run(signOut)} />
               <Button label={t("account-done")} primary onClick={session.close} />
             </>
           ) : (
             <>
               <Button label={t("account-cancel")} onClick={session.close} />
-              {pending ? (
-                pending.page.startsWith("https://") && (
-                  <Button label={t("account-open-page")} onClick={() => open(pending.page)} primary />
-                )
-              ) : (
+              {!code ? (
                 <Button
                   primary
                   label={t("account-sign-in")}
-                  onClick={begin}
+                  onClick={() => void working.run(begin)}
                   busy={waiting}
-                  disabled={() => !!preview() || !profile()}
+                  disabled={() => preview() || !profile()}
                 />
+              ) : (
+                isWeb(code.page) && (
+                  <Button label={t("account-open-page")} onClick={() => open(code.page)} primary />
+                )
               )}
             </>
           )
         }
       >
-        {user && current ? (
-          <>
-            <view class="items-center gap-2">
-              <view class="grow min-w-0 text-body text-muted truncate">{user.email}</view>
-              <IconButton
-                icon="view-refresh"
-                label={t("store-refresh-account")}
-                disabled={waiting}
-                onClick={() => {
-                  refresh("schelf.refreshAccount");
-                  session.lookup()?.refresh();
-                }}
-              />
-            </view>
-            {() => {
-              const publishers = session.publishers();
-              const lookup = session.lookup();
-              const count = publishers.length + current.invitations.length;
-              return (
-                <>
-                  {lookup?.problem() && (
-                    <view class="items-center gap-3">
-                      <view class="grow min-w-0 text-body">{lookup.problem()}</view>
-                      <Button label={t("account-try-again")} onClick={lookup.refresh} />
-                    </view>
-                  )}
-                  {count ? (
-                    <view class="flex-col" style={{ height: Math.min(270, count * 48) }}>
-                      <Scroll>
-                        {publishers.map((p) => (
-                          <NavItem
-                            icon={p.kind === "person" ? "user-round" : "building-2"}
-                            label={p.name}
-                            detail={t("developer-role-" + p.role)}
-                            selected={session.active() && p.id === session.publisher()?.id}
-                            onClick={() => session.choose(p)}
-                          />
-                        ))}
-                        {current.invitations.map((invite) => (
-                          <NavItem
-                            icon="app-window"
-                            label={invite.name}
-                            detail={channelName(invite.channel)}
-                            onClick={() =>
-                              show({
-                                id: invite.app,
-                                name: invite.name,
-                                summary: invite.channel,
-                                icon: "",
-                                kind: "app",
-                              })
-                            }
-                          />
-                        ))}
-                      </Scroll>
-                    </view>
-                  ) : lookup?.loading() ? (
-                    <Spinner />
-                  ) : (
-                    <view class="text-muted text-body">{t("account-no-invitations")}</view>
-                  )}
-                </>
-              );
-            }}
-            {current.notices.lost.map(({ name, channel }) => (
-              <view class="text-body text-muted">{t("account-lost", { name, channel: channelName(channel) })}</view>
-            ))}
-            {!!current.notices.lost.length && (
-              <Button label={t("ui-toast-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
-            )}
-          </>
-        ) : (
-          <>
-            <view class="text-muted text-body">
-              {t(preview() ? "store-preview" : pending ? "account-approve-description" : "account-sign-in-description")}
-            </view>
-            {pending && <view class="text-page font-semibold">{pending.code}</view>}
-          </>
-        )}
-        {() => error() && <view class="text-muted text-body">{error()}</view>}
+        {user && state ? signedIn(state, user.email) : signedOut(code)}
+        {() => error() && <view class="text-muted text-body">{error()!.message}</view>}
       </Dialog>
     );
   };

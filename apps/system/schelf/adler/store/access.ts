@@ -1,29 +1,17 @@
 import { localized, t, type IconName } from "@lantharos/kontur";
-import { permissionRows, type Permissions } from "../permissions/rows.ts";
+import type { ExtensionAccess, Permissions } from "../commands.ts";
+import { permissionRows } from "../permissions/rows.ts";
 
-export interface Extension {
-  permissions: string[];
-  helper: boolean;
-  network: string[];
-  listen: { port: number; protocol: string }[];
-}
-
-interface Bus {
-  talk?: string[];
-  own?: string[];
-}
-
-type Grants = Partial<Permissions> & {
-  "session-bus"?: Bus;
-  "system-bus"?: Bus;
-};
-
+/** What an app can get to, as its store or its sandbox tells. */
 export interface Access {
-  access?: Grants;
-  extension?: Extension;
+  access?: Permissions | null;
+  extension?: ExtensionAccess | null;
+  /** Whether it runs inside Luft. */
   inShell?: boolean;
+  /** Whether it runs without a sandbox. */
   fullAccess?: boolean;
-  reason?: string;
+  /** Why it says it needs full access. */
+  reason?: string | null;
 }
 
 export interface Ability {
@@ -36,7 +24,7 @@ export interface Ability {
 
 const places: IconName[] = ["folder", "folder-open", "hard-drive"];
 
-const extensionIcons: Record<string, IconName> = {
+const extensionIcons = {
   wallpaper: "image",
   "quick-settings": "toggle-right",
   taskbar: "panel-bottom",
@@ -57,19 +45,22 @@ const extensionIcons: Record<string, IconName> = {
   clipboard: "clipboard",
   "file-actions": "list-plus",
   calendar: "calendar",
-};
+} as const satisfies Record<string, IconName>;
+type Known = keyof typeof extensionIcons;
+const isKnown = (name: string): name is Known => Object.hasOwn(extensionIcons, name);
 
 /** What an extension needs a permission for, as part of a sentence. */
 export const needed = (name: string) =>
-  name === "listen" || extensionIcons[name] ? t(`extension-access-${name}.needs`) : name;
+  name === "listen" || isKnown(name) ? t(`extension-access-${name}.needs`) : name;
 
 const list = localized((formats) => new Intl.ListFormat(formats, { type: "conjunction" }));
-function extensionAccess(extension: Extension): Ability[] {
+function extensionAccess(extension: ExtensionAccess): Ability[] {
   const { permissions, network, listen, helper } = extension;
-  const rows: Ability[] = permissions.map((name) => ({
-    icon: extensionIcons[name] ?? "shield-check",
-    title: extensionIcons[name] ? t("extension-access-" + name) : name,
-  }));
+  const rows: Ability[] = permissions.map((name) =>
+    isKnown(name)
+      ? { icon: extensionIcons[name], title: t(`extension-access-${name}`) }
+      : { icon: "shield-check", title: name },
+  );
   if (network.length)
     rows.push({
       icon: "globe",
@@ -90,21 +81,6 @@ function extensionAccess(extension: Extension): Ability[] {
   return rows.length ? rows : [{ icon: "shield-check", title: t("extension-access-basics") }];
 }
 
-function sandbox(access: Grants) {
-  const bus = (rule?: Bus) => [...(rule?.talk ?? []), ...(rule?.own ?? [])];
-  return permissionRows(
-    {
-      filesystems: access.filesystems ?? [],
-      sockets: access.sockets ?? [],
-      shared: access.shared ?? [],
-      devices: access.devices ?? [],
-      sessionBus: access.sessionBus ?? bus(access["session-bus"]),
-      systemBus: access.systemBus ?? bus(access["system-bus"]),
-    },
-    t,
-  );
-}
-
 export function permissions({ access, extension, fullAccess, inShell }: Access): Ability[] {
   if (fullAccess)
     return [
@@ -122,13 +98,11 @@ export function permissions({ access, extension, fullAccess, inShell }: Access):
     ];
   if (extension) return extensionAccess(extension);
   if (!access) return [];
-  return sandbox(access).map(({ icon, title, description, paths }) => ({
+  return permissionRows(access).map(({ icon, title, description, paths }) => ({
     icon,
     title,
     ...(places.includes(icon) ? { reach: description, hint: paths?.join("\n") } : { hint: description }),
   }));
 }
 
-export function sensitiveAccess(access: Grants) {
-  return sandbox(access).filter((row) => row.notable).length;
-}
+export const sensitiveAccess = (access: Permissions) => permissionRows(access).filter((row) => row.notable).length;

@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal } from "@lantharos/adler";
-import { apps, post } from "@lantharos/adler/shell";
+import { apps } from "@lantharos/adler/shell";
 import {
   createContextMenu,
   Empty,
@@ -12,14 +12,14 @@ import {
   type MenuItem,
 } from "@lantharos/kontur";
 import { installedItems, type Item } from "../catalog.ts";
-import { extensionStatus, watchExtensions } from "../extensions/state.tsx";
+import { extensions, inventory, preview, watchExtensions } from "../commands.ts";
+import { followExtensions } from "../extensions/state.tsx";
 import { ActivityFor } from "../management/activity.tsx";
 import { InstalledExtensions } from "../management/extensions.tsx";
 import { launcher } from "../management/launcher.ts";
-import { chooseLibrary, createLibrary, format, librarySection, sections } from "../management/library.ts";
+import { chooseLibrary, createLibrary, formatName, librarySection, sections } from "../management/library.ts";
 import { locked } from "../permissions/policy.tsx";
 import { remove } from "../store/review.tsx";
-import { inventory, preview } from "../store/data.ts";
 import { shortcut } from "../updates/model.ts";
 import { Columns } from "./columns.tsx";
 import { Endless } from "./more.tsx";
@@ -100,16 +100,16 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
   const none = createMemo(() => !items().length);
   const inExtensions = createMemo(() => librarySection() === "extensions");
   createEffect(() => {
-    if (inExtensions()) watchExtensions();
+    if (inExtensions()) followExtensions();
   });
-  const loading = () => !inventory() || (inExtensions() && extensionStatus() === undefined);
+  const loading = () => !inventory() || (inExtensions() && !extensions());
   return (
     <view class="flex-col gap-4">
       <view class="items-center gap-3 justify-between flex-wrap">
         <Segmented
           label={t("title-installed")}
           value={librarySection}
-          options={sections.map((key) => [key, t("installed-" + key)] as const)}
+          options={sections.map((key) => [key, t(`installed-${key}`)] as const)}
           onChange={chooseLibrary}
         />
         <view class="items-center gap-3">
@@ -120,7 +120,7 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
               <Select
                 label={t("installed-kind")}
                 value={kind}
-                options={formats().map((key) => [key, format(key)] as const)}
+                options={formats().map((format) => [format, formatName(format)] as const)}
                 onChange={filter}
               />
             )
@@ -129,13 +129,13 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
       </view>
       {() => {
         const section = librarySection();
-        const reason = section === "extensions" && extensionStatus();
+        const reason = section === "extensions" && extensions()?.problem;
         if (reason)
           return (
             <Failure
               title={t("installed-extensions-failed")}
               reason={reason}
-              onRetry={() => post("schelf.extensions", true)}
+              onRetry={() => void watchExtensions(true)}
             />
           );
         if (none()) {

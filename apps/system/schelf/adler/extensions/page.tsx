@@ -1,24 +1,33 @@
-import { createEffect, createMemo, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createResource, untrack, type Child } from "@lantharos/adler";
 import { Button, Group, Spinner, t } from "@lantharos/kontur";
-import type { Extension, PageSection } from "./types";
+import {
+  changeExtension,
+  copyExtension,
+  extensionPage,
+  extensions,
+  onExtensionPageChanged,
+  preview,
+  runExtensionFromFolder,
+  stopUnreviewed,
+  type Extension,
+  type PageSection,
+  type Roster,
+} from "../commands.ts";
 import { amountsOf, frameOf } from "./amounts.tsx";
-import { ORIGINS, PERMISSIONS } from "./labels";
-import { holdsAnywhere, shown, subpageOf } from "./visibility";
-import { confirm, extensionList, run, type Roster, watchExtensions } from "./state.tsx";
+import { declared, note, toggle } from "./controls.tsx";
+import { sections } from "./items.tsx";
+import { ORIGINS, PERMISSIONS, STOPPED } from "./labels.ts";
 import { heading, row } from "./rows.tsx";
+import { confirm, followExtensions } from "./state.tsx";
+import { holdsAnywhere, shown, subpageOf } from "./visibility.ts";
 
-import { preview } from "../store/data.ts";
-import { declared, note, toggle } from "./controls";
-import { sections } from "./items";
-
-const changed = feed<[string]>("schelf.extension-changed");
+const NONE: PageSection[] = [];
 
 function warning({ origin }: Extension, { developer, allowed }: Roster) {
   if (!allowed && !["store", "store-sandboxed", "development"].includes(origin))
     return t("settings-extensions-unreviewed-managed");
   if (origin === "copy" || origin === "folder")
-    return t("settings-extensions-unreviewed-" + origin + (developer ? "" : "-sandboxed"));
+    return t(developer ? `settings-extensions-unreviewed-${origin}` : `settings-extensions-unreviewed-${origin}-sandboxed`);
   return null;
 }
 
@@ -27,9 +36,8 @@ function summary(item: Extension, data: Roster) {
   const detail = () => {
     if (item.state === "needs-newer-luft") return t("settings-extensions-needs-newer-luft", { version: item.luft });
     if (item.state === "store-only" && note) return t("settings-extensions-store-only-unreviewed");
-    if (["failed", "crashed", "invalid", "store-only"].includes(item.state))
-      return t("settings-extensions-" + item.state);
-    return item.description;
+    const stopped = STOPPED[item.state];
+    return stopped ? t(stopped) : item.description;
   };
   const rest = detail();
   return note && rest ? t("settings-extensions-unreviewed-summary", { note, rest }) : note || rest;
@@ -39,7 +47,7 @@ function enabled(extension: Extension) {
   if (preview() || extension.state === "invalid")
     return <view class="text-body text-muted">{t(extension.enabled ? "store-on" : "store-off")}</view>;
   return toggle(t("settings-extensions-on", { name: extension.name }), extension.enabled, (on) =>
-    run(on ? "enable" : "disable", { id: extension.id }),
+    void changeExtension(extension.id, on ? "enable" : "disable"),
   );
 }
 
@@ -51,7 +59,10 @@ function permissions(extension: Extension) {
       {heading("settings-extensions-permissions")}
       <Group>
         <view class="flex-col pt-2">
-          {permissions.map((key) => note(PERMISSIONS[key] ? t(PERMISSIONS[key]) : key))}
+          {permissions.map((key) => {
+            const label = PERMISSIONS[key];
+            return note(label ? t(label) : key);
+          })}
           {!!network.length && note(t("settings-extensions-permission-network", { hosts: network.join(", ") }))}
           {!!listen.length &&
             note(t("settings-extensions-permission-listen", { count: listen.length, ports: listen.join(", ") }))}
@@ -63,24 +74,29 @@ function permissions(extension: Extension) {
 
 function management(extension: Extension, { developer, allowed, add }: Roster, back: () => void) {
   const { id, name, origin, path, version, ignored } = extension;
-  const approve = (op: "copy" | "folder") => {
-    const label = t("settings-extensions-" + op);
+  const approve = (way: "copy" | "folder") => {
+    const label = t(`settings-extensions-${way}`);
     const explain = [
       t("settings-extensions-unreviewed-warning", { name }),
-      t("settings-extensions-" + op + "-explained"),
+      t(`settings-extensions-${way}-explained`),
       path,
     ];
-    if (op === "folder") explain.push(t("settings-extensions-folder-only-yours"));
+    if (way === "folder") explain.push(t("settings-extensions-folder-only-yours"));
+    const ask = () =>
+      confirm({
+        title: t(`settings-extensions-${way}-title`, { name }),
+        detail: explain.join("\n\n"),
+        action: label,
+        work: () => (way === "copy" ? copyExtension(id, path) : runExtensionFromFolder(id, path)),
+      });
     return (
       <view
         class="flex-col rounded-row px-3 py-2 gap-1 hover:bg-hover active:bg-selected"
         accessibility={{ role: "button", label }}
-        onClick={() =>
-          confirm(t("settings-extensions-" + op + "-title", { name }), explain.join("\n\n"), label, op, { id, path })
-        }
+        onClick={ask}
       >
         <view>{label}</view>
-        <view class="text-body text-muted">{t("settings-extensions-" + op + "-description")}</view>
+        <view class="text-body text-muted">{t(`settings-extensions-${way}-description`)}</view>
       </view>
     );
   };
@@ -109,25 +125,25 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
             developer &&
             row(
               t("settings-extensions-reload"),
-              <Button label={t("settings-extensions-reload-action")} onClick={() => run("reload", { id })} />,
+              <Button label={t("settings-extensions-reload-action")} onClick={() => void changeExtension(id, "reload")} />,
               t("settings-extensions-reload-description"),
             )}
           {row(
             t(developer ? "settings-extensions-stop-inside" : "settings-extensions-forget"),
             <Button
               label={t(developer ? "settings-extensions-stop" : "settings-extensions-forget-action")}
-              onClick={() => run("stop", { id })}
+              onClick={() => void stopUnreviewed(id)}
             />,
             t(
               developer
-                ? "settings-extensions-stop-" + origin + "-description"
+                ? `settings-extensions-stop-${origin}-description`
                 : "settings-extensions-forget-description",
             ),
           )}
         </Group>
       )}
       <view class="flex-col p-1 bg-raised rounded-group pt-3 gap-1">
-        {note(t(ORIGINS[origin] ?? ORIGINS.own))}
+        {note(t(ORIGINS[origin] ?? ORIGINS.own!))}
         {version && note(t("settings-extensions-installed", { version }))}
         {!!ignored.length && row(t("settings-extensions-ignored", { count: ignored.length }), null, ignored.join(", "))}
         {!preview() && (
@@ -137,14 +153,12 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
               primary
               destructive
               onClick={() =>
-                confirm(
-                  t("settings-extensions-remove-title", { name }),
-                  t("settings-extensions-remove-description"),
-                  t("settings-extensions-remove"),
-                  "remove",
-                  { id },
-                  back,
-                )
+                confirm({
+                  title: t("settings-extensions-remove-title", { name }),
+                  detail: t("settings-extensions-remove-description"),
+                  action: t("settings-extensions-remove"),
+                  work: () => changeExtension(id, "remove").then(back),
+                })
               }
             />
           </view>
@@ -154,63 +168,57 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
   );
 }
 
-export function ExtensionPage({
-  id,
-  back,
-  subpage,
-  enter,
-  title,
-}: {
-  id: string;
-  back: () => void;
-  subpage?: string;
-  enter: (key: string) => void;
-  title: (name: string) => void;
-}) {
-  watchExtensions();
-  const [page, update] = createSignal<PageSection[]>([]);
-  const selected = createMemo(() => extensionList()?.data?.find((ext) => ext.id.toLowerCase() === id.toLowerCase()));
-  createEffect(() => {
-    const ext = selected();
-    if (!ext?.page || ext.state !== "running") {
-      update([]);
-      return;
-    }
-    let active = true;
-    let serial = 0;
-    const load = () => {
-      const ticket = ++serial;
-      run<PageSection[]>("page", { id: ext.id }, (sections) => {
-        if (active && ticket === serial) update(sections);
-      });
-    };
-    load();
-    let first = true;
-    createEffect(() => {
-      const current = changed();
-      if (!first && current?.[0] === ext.id) load();
-      first = false;
-    });
-    onCleanup(() => {
-      active = false;
-    });
+/** What an extension shows on its page, and again whenever that or the extension changes. */
+function createPage(extension: () => Extension | undefined) {
+  const id = createMemo(() => {
+    const current = extension();
+    return current?.page && current.state === "running" ? current.id : undefined;
   });
+  const page = createResource(id, extensionPage);
+  onExtensionPageChanged((changed) => {
+    if (changed === id()) page.reload();
+  });
+  let before: string | undefined;
+  createEffect(() => {
+    extension();
+    const current = untrack(id);
+    if (current === before) untrack(page.reload);
+    before = current;
+  });
+  return () => page() ?? NONE;
+}
+
+interface ExtensionPageProps {
+  id: string;
+  subpage?: string;
+  /** Names the page in the title bar. */
+  title: (name: string) => void;
+  enter: (subpage: string) => void;
+  back: () => void;
+}
+
+export function ExtensionPage({ id, subpage, title, enter, back }: ExtensionPageProps) {
+  followExtensions();
+  const selected = createMemo(() =>
+    extensions()?.extensions.find((extension) => extension.id.toLowerCase() === id.toLowerCase()),
+  );
+  const page = createPage(selected);
   const detail = createMemo(() => (subpage ? subpageOf(page(), subpage) : null));
   createEffect(() => title(detail()?.title ?? selected()?.name ?? t("store-extension-settings")));
   const amounts = amountsOf(selected, page);
   const frame = createMemo(() => {
     const ext = selected();
-    const roster = { ...extensionList(), data: null };
+    const roster = { ...extensions(), extensions: null };
     return frameOf([roster, ext, ext?.settings.map((setting) => shown(ext, setting)), page()]);
   });
   const content = (): Child => {
-    const data = extensionList();
-    if (data === undefined) return <Spinner />;
+    const data = extensions();
+    if (!data) return <Spinner />;
     const ext = selected();
-    if ("error" in data || !ext)
+    if (!ext)
       return (
         <Group>
-          <view class="pt-2">{note("error" in data ? data.error : t("settings-extensions-unavailable"))}</view>
+          <view class="pt-2">{note(data.problem ?? t("settings-extensions-unavailable"))}</view>
         </Group>
       );
     const custom = page();

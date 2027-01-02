@@ -21,6 +21,18 @@ bun install
 bun run preview schelf
 ```
 
+| Folder in `adler` | Holds |
+| --- | --- |
+| `backend` | The Rust side: what the interface can ask for, the windows, and the queue that installs, updates and removes |
+| `store`, `discover`, `browse`, `product` | What the store offers, from the front page to one app |
+| `management`, `updates`, `options` | What's installed, its updates and what can be set for each app |
+| `permissions` | What an app can use, in words |
+| `extensions` | The pages and settings of desktop extensions |
+| `installer` | The window for a file |
+| `developer` | The pages for people who publish on schelf.store |
+
+Downloads and changes go through plans: the backend names what can be installed, updated or removed, and the interface only asks it to run one of those names.
+
 `schelf:` links open in the running store window. Each local path or file URL opens its own installer. You can close the store and keep the installers open. All windows share one software queue.
 
 In a normal session, opening a program you already approved runs it if the file is unchanged. The isolated preview always shows it for review and disables Run.
@@ -38,6 +50,6 @@ cargo run -p schelf-cli -- search notes
 cargo build --release --target x86_64-unknown-linux-musl -p schelf-cli
 ```
 
-While the app runs, it owns `com.lantharos.Schelf` on the session bus. The `com.lantharos.Schelf1` interface at `/com/lantharos/Schelf` takes an operation as JSON with `Start` (a key, title and job, as Schelf's own pages send them) and stops it with `Cancel`; `Changed` and `Finished` signals report on it. Apps in a Flatpak sandbox can't call it unless they have full access. The command hands its work to the app this way, so both share one queue. Without the app, it runs the work itself. Either way every job holds the account's software lock from `packages/system/software` while it changes anything.
+While the app runs, it owns `com.lantharos.Schelf` on the session bus. The `com.lantharos.Schelf1` interface at `/com/lantharos/Schelf` takes an operation as JSON with `Start` (a key, title and job) and stops it with `Cancel`; `Changed` and `Finished` signals report on it. Apps in a Flatpak sandbox can't call it unless they have full access. The command hands its work to the app this way, so both share one queue. Without the app, it runs the work itself. Either way every job holds the account's software lock from `packages/system/software` while it changes anything.
 
 How Schelf reads schelf.store, adds the preinstalled apps and keeps apps updated in the background is in [App permissions](https://docs.luft.computer/build/sandbox/app-permissions/).

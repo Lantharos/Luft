@@ -1,16 +1,21 @@
 import { createMemo } from "@lantharos/adler";
 import { NavTile, Tiles, t } from "@lantharos/kontur";
+import { policy } from "../commands.ts";
 import { ExtensionTile } from "../management/extensions.tsx";
-import { openPreferences, reviewAccess } from "../management/preferences.tsx";
-import { openOptions } from "../permissions/panel.tsx";
-import { desktopAllowed } from "../permissions/policy.tsx";
+import { openAlerts } from "../options/alerts.tsx";
+import { openDesktop } from "../options/desktop.tsx";
+import { openLauncher } from "../options/launcher.tsx";
+import { openPlaces } from "../options/places.tsx";
+import { openSandbox } from "../options/sandbox.tsx";
+import { openServices } from "../options/services.tsx";
+import { entryName } from "../store/data.ts";
 import type { Product } from "./model.ts";
 
 /** What can be changed about an app that’s installed. */
 export function Options({ product, configure }: { product: Product; configure: (extension: string) => void }) {
   const desktop = createMemo(() => {
     const { ready, launchId } = product.start();
-    return ready ? launchId.replace(/\.desktop$/, "") + ".desktop" : "";
+    return ready ? entryName(launchId) + ".desktop" : "";
   });
   const extension = createMemo(() => {
     const record = product.record();
@@ -34,26 +39,26 @@ export function Options({ product, configure }: { product: Product; configure: (
             <NavTile
               icon="bell"
               label={t("app-notifications")}
-              onClick={() => openPreferences({ key: "notify/" + launcher, name })}
+              onClick={() => openAlerts(launcher)}
             />,
-            desktopAllowed() && (
+            policy().desktop && (
               <NavTile
                 icon="app-window"
                 label={t("store-start-windows")}
-                onClick={() => openPreferences({ key: "desktop/" + launcher, name })}
+                onClick={() => openDesktop(launcher)}
               />
             ),
             <NavTile
               icon="pen-tool"
               label={t("app-name-and-icon")}
-              onClick={() => openOptions("launcher/" + launcher, name)}
+              onClick={() => openLauncher(launcher)}
             />,
           ]
         : []),
-      sandboxed && <NavTile icon="shield-check" label={t("store-permissions")} onClick={() => reviewAccess(record)} />,
-      sandboxed && <NavTile icon="hard-drive" label={t("app-places")} onClick={() => openOptions(record.key, name)} />,
+      sandboxed && <NavTile icon="shield-check" label={t("store-permissions")} onClick={() => openSandbox(record)} />,
+      sandboxed && <NavTile icon="hard-drive" label={t("app-places")} onClick={() => openPlaces(record.key, name)} />,
       !!record?.services.length && (
-        <NavTile icon="wrench" label={t("app-services")} onClick={() => openOptions("services/" + record.key, name)} />
+        <NavTile icon="wrench" label={t("app-services")} onClick={() => openServices(record.key, name)} />
       ),
     ].filter(Boolean);
     return (

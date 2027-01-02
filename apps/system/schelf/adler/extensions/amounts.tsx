@@ -1,7 +1,6 @@
 import type { Accessor } from "@lantharos/adler";
 import { formats, percent, Slider, Stepper } from "@lantharos/kontur";
-import type { Extension, PageItem, PageSection } from "./types";
-import { preview } from "../store/data.ts";
+import { preview, type Extension, type PageItem, type PageSection } from "../commands.ts";
 import { row } from "./rows.tsx";
 
 /** The numbers on a page as they stand now, by setting or by what a slider does. */
@@ -88,7 +87,7 @@ export function Amount({ title, value, min, max, step, unit, set }: AmountProps)
         max={max}
         step={step ?? stepOf(min, max)}
         format={format}
-        disabled={() => !!preview()}
+        disabled={preview}
       />
     </view>
   );

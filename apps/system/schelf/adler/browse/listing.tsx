@@ -2,7 +2,7 @@ import { createMemo } from "@lantharos/adler";
 import { apps } from "@lantharos/adler/shell";
 import { Empty, Failure, Loading, t } from "@lantharos/kontur";
 import { categories, inCategory, installedItems, pageTitle, type Item, type Section } from "../catalog.ts";
-import { inventory } from "../store/data.ts";
+import { inventory } from "../commands.ts";
 import { Endless } from "./more.tsx";
 import { createResults } from "./results.ts";
 import { Pictures, Products } from "./tiles.tsx";

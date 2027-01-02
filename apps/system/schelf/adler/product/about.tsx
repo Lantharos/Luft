@@ -11,16 +11,18 @@ import {
   IconButton,
   NavTile,
   openDialog,
+  type PlainMessageId,
   Selectable,
   t,
   Tiles,
 } from "@lantharos/kontur";
 import { categories, type Section } from "../catalog.ts";
+import type { Block } from "../commands.ts";
 import { AccessDialog } from "../permissions/abilities.tsx";
 import { permissions } from "../store/access.ts";
 import { day } from "../store/data.ts";
 import { channelTitle, chooseChannel } from "./channel.tsx";
-import { Formatted, intro, type Block } from "./formatted.tsx";
+import { Formatted, intro } from "./formatted.tsx";
 import type { Product } from "./model.ts";
 
 const SIDE_BY_SIDE = 640;
@@ -149,7 +151,7 @@ function sourceTile(product: Product) {
         ? from
         : t(item().origin === "flathub" ? "app-from-flathub" : "app-from-fedora");
   const maker = developer();
-  const verified = page()?.verified;
+  const { verified, verifiedAs } = page() ?? {};
   const art = store && app("com.lantharos.schelf").icon;
   return (
     <NavTile
@@ -163,7 +165,7 @@ function sourceTile(product: Product) {
             <view
               accessibility={{
                 role: "image",
-                label: typeof verified === "string" ? t("verified-as", { name: verified }) : t("store-verified"),
+                label: verifiedAs ? t("verified-as", { name: verifiedAs }) : t("store-verified"),
               }}
             >
               <Icon name="badge-check" size={18} color={colors.accent} />
@@ -172,7 +174,9 @@ function sourceTile(product: Product) {
           {provenance && <Icon name="chevron-right" size={14} color={colors.muted} />}
         </view>
       }
-      onClick={provenance && (() => openDialog((close) => <Origin product={product} close={close} />))}
+      onClick={
+        provenance ? () => openDialog((close) => <Origin product={product} close={close} />) : undefined
+      }
     />
   );
 }
@@ -182,7 +186,7 @@ function Facts({ product, close }: { product: Product; close: () => void }) {
   const record = product.record();
   const page = product.page();
   const runsOn = page?.luft && !record && t("app-runs-on-luft", { version: page.luft });
-  const facts: [title: string, value: string | undefined][] = [
+  const facts: [title: PlainMessageId, value?: string | null][] = [
     ["app-version", [product.version(), runsOn].filter(Boolean).join(" · ")],
     ["app-license", page?.license && license(page.license)],
     [
@@ -244,7 +248,7 @@ function More({ product, go, source }: AboutProps & { source: Accessor<boolean> 
               icon="git-branch"
               label={t("app-channel")}
               value={channelTitle(page.choice!)}
-              onClick={() => chooseChannel(product.id, page, !!product.record())}
+              onClick={() => chooseChannel(product, page)}
             />
           ),
           website && (

@@ -1,20 +1,21 @@
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Type)]
 pub struct PageOption {
     value: String,
     label: String,
     image: Option<String>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Type)]
 pub struct PageAction {
     label: String,
     danger: bool,
     action: String,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Type)]
 pub struct PageListItem {
     title: String,
     description: Option<String>,
@@ -22,7 +23,7 @@ pub struct PageListItem {
     actions: Vec<PageAction>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Type)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum PageItem {
     Setting {
@@ -112,7 +113,7 @@ pub enum PageItem {
     },
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Type)]
 pub struct PageSection {
     title: Option<String>,
     description: Option<String>,

@@ -475,7 +475,6 @@ skrifa = "0.50.0"
 smithay-client-toolkit = { version = "0.21.1", default-features = false, features = ["calloop"] }
 socket2 = "0.6.7"
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
-specta-typescript = "0.0.16"
 syn = "3.0.10"
 tar = "0.4.47"
 tempfile = "3.27.0"

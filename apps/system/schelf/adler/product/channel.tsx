@@ -1,9 +1,9 @@
-import { createEffect, createSignal, untrack } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Choices, Dialog, openDialog, t } from "@lantharos/kontur";
-import { check } from "../store/actions.ts";
+import { preview, type Product as Page } from "../commands.ts";
 import { channelName } from "../store/channels.ts";
-import { details, preview, type Product as Page } from "../store/data.ts";
+import { check } from "../updates/look.ts";
+import type { Product } from "./model.ts";
 
 export function channelTitle(channel: string) {
   return channel === "system" ? t("app-channel-with-luft") : channelName(channel);
@@ -11,11 +11,11 @@ export function channelTitle(channel: string) {
 
 function hints(page: Page, channel: string, installed: boolean) {
   const found: string[] = [];
-  if (page.invited?.includes(channel))
+  if (page.invited.includes(channel))
     found.push(
       page.developer ? t("app-channel-invited", { developer: page.developer }) : t("app-channel-invited-anyone"),
     );
-  else if (channel === "nightly" || channel === "beta") found.push(t("app-channel-" + channel));
+  else if (channel === "nightly" || channel === "beta") found.push(t(`app-channel-${channel}`));
   else if (channel === "system" && channel === page.choice && page.channel && !page.endedChannel)
     found.push(t("app-channel-luft", { channel: channelTitle(page.channel) }));
   if (channel === page.choice && page.releaseChannel && page.releaseChannel !== page.channel)
@@ -25,22 +25,20 @@ function hints(page: Page, channel: string, installed: boolean) {
 }
 
 interface ChannelDialogProps {
-  id: string;
+  product: Product;
   page: Page;
-  installed: boolean;
   close: () => void;
 }
 
-function ChannelDialog({ id, page, installed, close }: ChannelDialogProps) {
+function ChannelDialog({ product, page, close }: ChannelDialogProps) {
+  const installed = !!product.record();
   const [selected, select] = createSignal(page.choice!);
-  const [pending, wait] = createSignal(false);
-  const initial = untrack(details);
-  createEffect(() => {
-    const result = details();
-    if (result === initial || result?.id !== id) return;
-    if (untrack(pending) && installed && result.data) check();
+  const following = createTask(async () => {
+    await product.follow(selected());
+    if (installed) void check();
     close();
   });
+  const { busy: pending, error } = following;
   const leave = () => !pending() && close();
   return (
     <Dialog
@@ -53,11 +51,8 @@ function ChannelDialog({ id, page, installed, close }: ChannelDialogProps) {
             primary
             label={t("store-follow")}
             busy={pending}
-            disabled={() => !!preview() || selected() === page.choice}
-            onClick={() => {
-              wait(true);
-              post("schelf.channel", { id, channel: selected() });
-            }}
+            disabled={() => preview() || selected() === page.choice}
+            onClick={() => void following.run()}
           />
         </>
       }
@@ -67,12 +62,13 @@ function ChannelDialog({ id, page, installed, close }: ChannelDialogProps) {
         value={selected}
         onChange={select}
         disabled={pending}
-        options={page.choices!.map((channel) => [channel, channelTitle(channel), hints(page, channel, installed)])}
+        options={page.choices.map((channel) => [channel, channelTitle(channel), hints(page, channel, installed)])}
       />
+      {() => error() && <view class="text-body text-danger">{error()!.message}</view>}
     </Dialog>
   );
 }
 
 /** Chooses between the finished version of an app and earlier looks at the next one. */
-export const chooseChannel = (id: string, page: Page, installed: boolean) =>
-  openDialog((close) => <ChannelDialog id={id} page={page} installed={installed} close={close} />);
+export const chooseChannel = (product: Product, page: Page) =>
+  openDialog((close) => <ChannelDialog product={product} page={page} close={close} />);

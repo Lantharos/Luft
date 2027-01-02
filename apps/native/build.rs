@@ -1,10 +1,7 @@
 use adler_build::{App, Build};
 
-/// The apps whose Rust side still talks to its interface through `bridge.rs`.
-const BRIDGED: [(&str, &str); 1] = [("schelf", "Schelf")];
-
 fn main() {
-    let mut build = Build::new()
+    Build::new()
         .messages("../../packages/web/ui/locales")
         .app("barometer", App::from_toml("../system/barometer/App.toml"))
         .app(
@@ -23,6 +20,10 @@ fn main() {
             App::from_toml("../system/rover/App.toml").messages("../system/rover/desktop/locales"),
         )
         .app(
+            "schelf",
+            App::from_toml("../system/schelf/App.toml").messages("../system/settings/locales"),
+        )
+        .app(
             "settings",
             App::from_toml("../system/settings/App.toml")
                 .messages("../../packages/web/settings-pages/locales")
@@ -34,11 +35,7 @@ fn main() {
                 .messages("../../packages/web/organization/locales"),
         )
         .app("terminal", App::from_toml("../system/terminal/App.toml"))
-        .app("terrarium", App::from_toml("../system/terrarium/App.toml"));
-    for (app, name) in BRIDGED {
-        let id = format!("com.lantharos.{app}");
-        build = build.app(app, App::new(id, name).entry(format!("src/{app}.ts")));
-    }
-    build.run();
+        .app("terrarium", App::from_toml("../system/terrarium/App.toml"))
+        .run();
     println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
 }

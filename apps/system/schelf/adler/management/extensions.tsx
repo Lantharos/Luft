@@ -1,36 +1,32 @@
-import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
+import { createMemo, createTask, type Accessor } from "@lantharos/adler";
 import { IconButton, showMessage, Spinner, Switch, t, ToggleTile } from "@lantharos/kontur";
 import { Columns } from "../browse/columns.tsx";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
-import { inventory, preview } from "../store/data.ts";
-import { extensionList, run, watchExtensions } from "../extensions/state.tsx";
-import type { Extension } from "../extensions/types";
+import { changeExtension, extensions, inventory, preview, type Extension } from "../commands.ts";
+import { followExtensions } from "../extensions/state.tsx";
 
 let roster: Pick<Extension, "id" | "name">[] = [];
 export const extensionNames = createMemo(() => {
-  const data = extensionList()?.data ?? [];
-  if (data.length !== roster.length || data.some(({ id, name }, i) => id !== roster[i]?.id || name !== roster[i]?.name))
-    roster = data.map(({ id, name }) => ({ id, name }));
+  const all = extensions()?.extensions ?? [];
+  if (all.length !== roster.length || all.some(({ id, name }, i) => id !== roster[i]?.id || name !== roster[i]?.name))
+    roster = all.map(({ id, name }) => ({ id, name }));
   return roster;
 });
 
 function createExtension(id: string) {
-  const [pending, wait] = createSignal(false);
-  const extension = createMemo(() => extensionList()?.data?.find((item) => item.id === id));
+  const turning = createTask((on: boolean) => changeExtension(id, on ? "enable" : "disable"));
+  const extension = createMemo(() => extensions()?.extensions.find((item) => item.id === id));
   return {
-    pending,
+    pending: turning.busy,
     known: createMemo(() => !!extension()),
     enabled: createMemo(() => !!extension()?.enabled),
     problem: createMemo(() => extension()?.problem),
-    fixed: createMemo(() => !!preview() || extension()?.state === "invalid"),
-    turn(on: boolean) {
-      wait(true);
-      run(on ? "enable" : "disable", { id }, undefined, () => wait(false));
-    },
+    fixed: createMemo(() => preview() || extension()?.state === "invalid"),
+    turn: turning.run,
   };
 }
 
-function Problem({ label, text }: { label: string; text: Accessor<string | null | undefined> }) {
+function Problem({ label, text }: { label: string; text: Accessor<string | undefined> }) {
   return () => {
     const problem = text();
     return problem && <IconButton icon="triangle-alert" label={problem} onClick={() => showMessage(label, problem)} />;
@@ -58,7 +54,7 @@ function ExtensionSwitch({ id, label }: { id: string; label: string }) {
 
 /** Whether an extension is in use, on its page. */
 export function ExtensionTile({ id }: { id: string }) {
-  watchExtensions();
+  followExtensions();
   const label = t("store-extension-on");
   const { pending, enabled, problem, fixed, turn } = createExtension(id);
   return (

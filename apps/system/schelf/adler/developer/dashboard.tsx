@@ -1,33 +1,54 @@
 import { type Child, tw } from "@lantharos/adler";
 import { Button, Icon, Spinner, t } from "@lantharos/kontur";
-import type {
-  DashboardPublisher,
-  Members,
-  Namespaces,
-  Project,
-  PublisherDomain,
-  PublisherTools,
-  VerificationState,
-} from "./types.ts";
-import { resource, type Query } from "./resources.ts";
+import {
+  members,
+  namespaces,
+  project,
+  publisherDomain,
+  release,
+  tools,
+  verification,
+  type Answer,
+  type Publisher,
+} from "../commands.ts";
+import { createPage } from "./answers.ts";
 import { ProjectPage, type ProjectTab } from "./project/project.tsx";
 import { Domain } from "./publisher/domain.tsx";
 import { Team } from "./publisher/team.tsx";
 import { Tools } from "./publisher/tools.tsx";
 import { NamespaceList, Verification } from "./publisher/verification.tsx";
-import { ReleasePage, type ReleaseDetails } from "./release/release.tsx";
+import { ReleasePage } from "./release/release.tsx";
 
-export interface DashboardPage extends Query {
+interface Place {
+  /** What it’s called in the title bar. */
   title: string;
-  publisher?: DashboardPublisher;
-  channels?: string[];
-  previous?: string;
-  latest?: boolean;
-  tab?: ProjectTab;
+  /** The project or the publisher it’s about. */
+  id: string;
 }
+export interface PublisherPage extends Place {
+  view: "tools" | "members" | "verification" | "namespaces" | "domain";
+}
+export interface ProjectPlace extends Place {
+  view: "project";
+  tab: ProjectTab;
+  channel?: string;
+}
+export interface ReleasePlace extends Place {
+  view: "release";
+  release: string;
+  /** The channels it can be on. */
+  channels: string[];
+  /** Whether it’s the newest on its channel. */
+  latest: boolean;
+  /** The version before it that can come back. */
+  previous?: string;
+}
+export type DashboardPage = PublisherPage | ProjectPlace | ReleasePlace;
+
 export function Heading({ title }: { title: string }) {
   return <view class="text-label font-semibold mt-3">{title}</view>;
 }
+
 export function Line({
   title,
   detail,
@@ -58,15 +79,16 @@ export function Line({
     </view>
   );
 }
-export function Dashboard({ page, visit }: { page: DashboardPage; visit: (page: DashboardPage) => void }) {
-  return (
-    <view class="flex-col gap-2 pt-3">
-      <Loaded page={page} render={(data) => render(page, data, visit)} />
-    </view>
-  );
+
+interface LoadedProps<T> {
+  name: string[];
+  ask: () => Promise<Answer<T>>;
+  children: (data: T) => Child;
 }
-export function Loaded({ page, render }: { page: Query; render: (data: unknown) => Child }) {
-  const { content, problem, loading, refresh } = resource(page);
+
+/** What the store says for part of a page, as `createPage` has it. */
+export function Loaded<T>({ name, ask, children }: LoadedProps<T>) {
+  const { content, problem, loading, refresh } = createPage(name, ask);
   return (
     <>
       {() =>
@@ -81,7 +103,7 @@ export function Loaded({ page, render }: { page: Query; render: (data: unknown) 
       }
       {() => {
         const response = content();
-        if (response) return render(response.data);
+        if (response) return children(response.data);
         return () =>
           loading() && (
             <view class="justify-center pt-10">
@@ -92,30 +114,70 @@ export function Loaded({ page, render }: { page: Query; render: (data: unknown) 
     </>
   );
 }
-function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage) => void) {
-  const id = page.id!;
-  const empty = <view class="text-muted px-3 py-4">{t("developer-nothing-yet")}</view>;
-  if (Array.isArray(data) && !data.length && page.view !== "tools") return empty;
-  switch (page.view) {
+
+interface DashboardProps {
+  page: DashboardPage;
+  publisher: Publisher;
+  visit: (page: DashboardPage) => void;
+}
+
+function View({ page, publisher, visit }: DashboardProps) {
+  const { id, view } = page;
+  const name = [view, id];
+  switch (view) {
     case "project":
-      return <ProjectPage project={data as Project} page={page} visit={visit} />;
+      return (
+        <Loaded name={name} ask={() => project(id)}>
+          {(project) => <ProjectPage project={project} page={page} visit={visit} />}
+        </Loaded>
+      );
     case "release":
-      return <ReleasePage page={page} release={data as ReleaseDetails} />;
+      return (
+        <Loaded name={[...name, page.release]} ask={() => release(id, page.release)}>
+          {(release) => <ReleasePage page={page} release={release} />}
+        </Loaded>
+      );
     case "tools":
-      return <Tools tools={data as PublisherTools} />;
+      return (
+        <Loaded name={name} ask={() => tools(id)}>
+          {(tools) => <Tools tools={tools} />}
+        </Loaded>
+      );
     case "namespaces":
-      return <NamespaceList namespaces={data as Namespaces} />;
+      return (
+        <Loaded name={name} ask={() => namespaces(id)}>
+          {(namespaces) => <NamespaceList namespaces={namespaces} />}
+        </Loaded>
+      );
     case "verification":
       return (
-        <Verification
-          state={data as VerificationState}
-          publisher={page.publisher!}
-          openNamespaces={() => visit({ id, view: "namespaces", title: t("developer-verification-namespaces") })}
-        />
+        <Loaded name={name} ask={() => verification(id)}>
+          {(state) => (
+            <Verification
+              state={state}
+              publisher={publisher}
+              openNamespaces={() => visit({ id, view: "namespaces", title: t("developer-verification-namespaces") })}
+            />
+          )}
+        </Loaded>
       );
     case "domain":
-      return <Domain domain={data as PublisherDomain} id={id} manage={page.publisher!.role !== "developer"} />;
+      return (
+        <Loaded name={name} ask={() => publisherDomain(id)}>
+          {(domain) => <Domain domain={domain} id={id} manage={publisher.role !== "developer"} />}
+        </Loaded>
+      );
     case "members":
-      return <Team team={data as Members} publisher={page.publisher!} />;
+      return (
+        <Loaded name={name} ask={() => members(id)}>
+          {(team) => <Team team={team} publisher={publisher} />}
+        </Loaded>
+      );
   }
 }
+
+export const Dashboard = (props: DashboardProps) => (
+  <view class="flex-col gap-2 pt-3">
+    <View {...props} />
+  </view>
+);

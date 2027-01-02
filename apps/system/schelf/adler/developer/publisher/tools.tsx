@@ -1,19 +1,15 @@
 import { copyText } from "@lantharos/adler";
 import { Button, Empty, t } from "@lantharos/kontur";
+import type { Tool } from "../../commands.ts";
 import { Line } from "../dashboard.tsx";
-import type { ProjectTool, PublisherTool } from "../types.ts";
 
-function facts(tool: ProjectTool | PublisherTool) {
-  const about = t("developer-tools-facts", {
-    address: tool.address,
-    short: t("developer-tools-short-" + tool.short),
-  });
-  if (!("project_name" in tool)) return about;
-  const { project_name: project, part } = tool;
+function facts({ address, short, part, project_name: project }: Tool) {
+  const about = t("developer-tools-facts", { address, short: t(`developer-tools-short-${short}`) });
+  if (!project) return about;
   return (part ? t("developer-tools-part", { project, part }) : project) + " · " + about;
 }
 
-export function Tools({ tools }: { tools: ProjectTool[] }) {
+export function Tools({ tools }: { tools: Tool[] }) {
   if (!tools.length) return <Empty icon="square-terminal" title={t("developer-tools-empty")} />;
   return (
     <view class="flex-col bg-raised rounded-group p-1">

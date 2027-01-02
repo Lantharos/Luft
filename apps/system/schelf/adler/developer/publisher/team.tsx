@@ -1,10 +1,10 @@
 import { Button, t } from "@lantharos/kontur";
+import { askApproval, takeBackInvite, type Members, type Publisher } from "../../commands.ts";
 import { day } from "../../store/data.ts";
 import { change } from "../change.tsx";
 import { Line } from "../dashboard.tsx";
-import type { DashboardPublisher, Members } from "../types.ts";
 
-export function Team({ team, publisher }: { team: Members; publisher: DashboardPublisher }) {
+export function Team({ team, publisher }: { team: Members; publisher: Publisher }) {
   const manage = publisher.role !== "developer";
   const id = publisher.id;
   return (
@@ -21,9 +21,8 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
                 memberRole: true,
                 label: t("developer-invite-send"),
                 asks: (who) => t("developer-members-invite-approval", { who }),
-                submit: (value, role) => ({
-                  view: "ask",
-                  action: {
+                submit: (value, role) =>
+                  askApproval({
                     type: "member.invite",
                     publisher: id,
                     role,
@@ -31,8 +30,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
                       value.includes("@") && !value.startsWith("@")
                         ? { email: value }
                         : { github: value.replace(/^@/, "") },
-                  },
-                }),
+                  }),
               })
             }
           />
@@ -48,7 +46,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
             detail={
               t("developer-members-since", { email: member.email, date: day(member.joined_at) }) +
               " · " +
-              t("developer-role-" + member.role)
+              t(`developer-role-${member.role}`)
             }
           >
             {manage && member.role !== "owner" && (
@@ -59,7 +57,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
                     change({
                       title: t("developer-members-make-approval", { role, name }),
                       label: t("developer-members-make", { role }),
-                      submit: () => ({ view: "ask", action: { type: "member.role", publisher: id, user, role } }),
+                      submit: () => askApproval({ type: "member.role", publisher: id, user, role }),
                     })
                   }
                 />
@@ -69,7 +67,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
                     change({
                       title: t("developer-members-remove-approval", { name }),
                       label: t("developer-members-remove"),
-                      submit: () => ({ view: "ask", action: { type: "member.remove", publisher: id, user } }),
+                      submit: () => askApproval({ type: "member.remove", publisher: id, user }),
                     })
                   }
                 />
@@ -84,7 +82,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
           <Line
             title={who}
             detail={t(invite.invited_by ? "developer-members-invite-facts-by" : "developer-members-invite-facts", {
-              role: t("developer-role-" + invite.role),
+              role: t(`developer-role-${invite.role}`),
               date: day(invite.expires_at),
               by: invite.invited_by ?? "",
             })}
@@ -97,7 +95,7 @@ export function Team({ team, publisher }: { team: Members; publisher: DashboardP
                     title: t("developer-members-take-back-title", { who }),
                     detail: t("developer-members-take-back-description"),
                     label: t("developer-members-take-back"),
-                    submit: () => ({ view: "revokeMember", id, item: invite.id }),
+                    submit: () => takeBackInvite(id, invite.id),
                   })
                 }
               />

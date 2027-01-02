@@ -1,21 +1,21 @@
-import { createMemo, scheme, untrack } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
+import { createMemo, createResource, scheme, untrack } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
-import { installedRecord, launcher } from "../management/launcher.ts";
-import type { Access } from "../store/access.ts";
 import {
-  details,
+  followChannel,
   inventory,
-  sourceName,
-  type Installed,
+  product as readProduct,
+  type Entry,
   type Product as Page,
   type Screenshot,
-} from "../store/data.ts";
+} from "../commands.ts";
+import { installedRecord, launcher } from "../management/launcher.ts";
+import type { Access } from "../store/access.ts";
+import { sourceName } from "../store/data.ts";
 import { confirm } from "../store/review.tsx";
 import { paragraph, plain } from "./formatted.tsx";
 
-function sourceOf(item: Item, page?: Page, record?: Installed) {
+function sourceOf(item: Item, page?: Page, record?: Entry) {
   if (record) return sourceName(record);
   if (item.origin === "flathub") return t("source-flathub");
   if (item.origin === "fedora") return page?.added ? t("installed-sources") : "Fedora";
@@ -33,46 +33,35 @@ function listingOf(item: Item) {
 /** Everything there is to say about one app, from its store and from this computer. */
 export function createProduct(base: Item) {
   const listing = untrack(() => listingOf(base));
-  const ask = () => post("schelf.product", listing);
-  if (listing) ask();
-  const response = createMemo(() => {
-    const reply = details();
-    return listing && reply?.id === listing ? reply : undefined;
-  });
-  const page = createMemo(() => response()?.data);
+  const page = createResource(() => listing, readProduct);
+  const failure = page.error;
   const item = createMemo((): Item => {
-    const data = page();
-    const listing = data?.listing ?? data;
-    if (!listing?.name) return base;
+    const listed = page()?.listing;
+    if (!listed) return base;
+    const { name, kind, origin } = listed;
     return {
       ...base,
-      name: listing.name,
-      icon: base.icon || listing.icon || "",
-      summary: base.summary || listing.summary || "",
-      kind: listing.kind ?? base.kind,
-      origin: data?.listing?.origin ?? base.origin,
-      package: data?.listing?.package ?? base.package,
+      name,
+      kind,
+      origin,
+      icon: base.icon || listed.icon,
+      summary: base.summary || listed.summary,
+      package: listed.package ?? base.package,
     };
   });
   const start = createMemo(() => launcher(item()));
   const record = createMemo(() => start().record);
   const source = createMemo(() => sourceOf(item(), page(), record()));
   const access = createMemo((): Access => {
-    const data = page();
-    return {
-      access: data?.access,
-      extension: data?.extension,
-      inShell: data?.inShell,
-      fullAccess: item().origin === "fedora" || (!!data?.installer && !data.access && !data.extension),
-      reason: data?.declared?.unsandboxed,
-    };
+    const { access, extension, inShell, fullAccess, reason } = page() ?? {};
+    return { access, extension, inShell, fullAccess: fullAccess ?? item().origin === "fedora", reason };
   });
   const restricted = createMemo(() => {
     const data = page();
-    return !!(data?.withdrawn || data?.replacedBy || data?.needsLuft || data?.needsReview?.length);
+    return !!(data?.withdrawn || data?.replacedBy || data?.needsLuft || data?.needsReview.length);
   });
   const download = createMemo(() => {
-    const url = page()?.download?.url;
+    const url = page()?.download;
     return !restricted() && url?.startsWith("https://") ? url : undefined;
   });
   const developer = createMemo(() => page()?.developer ?? page()?.listing?.developer ?? item().developer);
@@ -107,16 +96,13 @@ export function createProduct(base: Item) {
     description,
     /** Its screenshots, the ones in the colours in use first. */
     images,
-    ask,
-    error: createMemo(() => response()?.error),
+    retry: page.reload,
+    error: createMemo(() => failure()?.message),
     /** Whether the store and this computer have both answered. */
-    known: createMemo(() => !!inventory() && (!listing || !!record() || !!response())),
+    known: createMemo(() => !!inventory() && (!listing || !!record() || !!page() || !!failure())),
     pulled: createMemo(() => record()?.block?.action === "block"),
     version: createMemo(() => record()?.version ?? page()?.version),
-    channels: createMemo(() => {
-      const choices = page()?.choices;
-      return !!choices && choices.length > 1;
-    }),
+    channels: createMemo(() => (page()?.choices.length ?? 0) > 1),
     unreleased: createMemo(
       () => !!page() && !start().ready && !record() && !page()!.plan && !download() && !restricted(),
     ),
@@ -129,6 +115,11 @@ export function createProduct(base: Item) {
         size: page()!.size,
         ...access(),
       }),
+    /** Gets its releases from another channel from now on. */
+    async follow(channel: string) {
+      await followChannel(base.id, channel);
+      page.reload();
+    },
   };
 }
 

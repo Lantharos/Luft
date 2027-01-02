@@ -1,47 +1,24 @@
-import { createEffect, createSignal, scheme, type Accessor, type Setter } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createSignal, scheme, type Accessor } from "@lantharos/adler";
 import type { Item } from "../../catalog.ts";
+import * as commands from "../../commands.ts";
 
-interface Picture {
-  url: string;
-  path: string;
-  size: [width: number, height: number] | null;
-}
-interface Tint {
-  url: string;
-  hue: number | null;
-}
-
-const pictures = new Map<string, [Accessor<Picture | null>, Setter<Picture | null>]>();
-const tints = new Map<string, [Accessor<number | null>, Setter<number | null>]>();
-
-export function loadPictures() {
-  const picture = feed<Picture>("schelf.image");
-  const tint = feed<Tint>("schelf.tint");
-  createEffect(() => {
-    const loaded = picture();
-    if (loaded) pictures.get(loaded.url)?.[1](loaded);
-  });
-  createEffect(() => {
-    const found = tint();
-    if (found) tints.get(found.url)?.[1](found.hue);
-  });
+/** Asks about each address once, and gives null until the answer is in. */
+function once<T>(ask: (url: string) => Promise<T | null>) {
+  const known = new Map<string, Accessor<T | null>>();
+  return (url: string) => {
+    const before = known.get(url);
+    if (before) return before;
+    const [answer, set] = createSignal<T | null>(null);
+    known.set(url, answer);
+    void ask(url).then((found) => set(() => found));
+    return answer;
+  };
 }
 
-function ask<T>(known: Map<string, [Accessor<T | null>, Setter<T | null>]>, topic: string, url: string) {
-  let slot = known.get(url);
-  if (!slot) {
-    slot = createSignal<T | null>(null);
-    known.set(url, slot);
-    post(topic, url);
-  }
-  return slot[0];
-}
-
-export const picture = (url: string) => ask(pictures, "schelf.image", url);
+export const picture = once(commands.picture);
 
 /** The hue an icon is mostly painted in, or null while that isn’t known and for a grey one. */
-export const tint = (icon: string) => ask(tints, "schelf.tint", icon);
+export const tint = once(commands.tint);
 
 export function path(url: string) {
   if (!url.startsWith("https://")) return () => url;

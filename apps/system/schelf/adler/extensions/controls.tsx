@@ -1,15 +1,15 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, ColorDialog, colors, Dialog, Icon, IconButton, openDialog, Switch, t } from "@lantharos/kontur";
-import type {
-  Extension,
-  ExtensionSetting,
-  ExtensionSettingValue,
-  PageOption,
-} from "./types";
+import {
+  preview,
+  setExtension,
+  type Extension,
+  type ExtensionSetting,
+  type ExtensionSettingValue,
+  type PageOption,
+} from "../commands.ts";
 import { Amount, type Amounts } from "./amounts.tsx";
-import { run } from "./state.tsx";
 import { row, edit, jump, picker } from "./rows.tsx";
-import { preview } from "../store/data.ts";
 
 export function note(value: string | null) {
   return value && <view class="text-body text-muted px-3 pb-2">{value}</view>;
@@ -63,7 +63,7 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
               <Button
                 primary
                 label={t("ui-dialog-done")}
-                disabled={preview() || (() => selection().length < (setting.min ?? 0))}
+                disabled={() => preview() || selection().length < (setting.min ?? 0)}
                 onClick={() => {
                   set(selection());
                   close();
@@ -134,7 +134,7 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
 export function declared(extension: Extension, setting: ExtensionSetting, amounts: Amounts) {
   const { label, value, kind, options, images } = setting;
   const set = (value: ExtensionSettingValue) => {
-    if (!preview()) run("set", { id: extension.id, key: setting.key, value });
+    if (!preview()) void setExtension(extension.id, setting.key, value);
   };
   function control() {
     if (kind === "switch") return row(label, toggle(label, value === true, set));

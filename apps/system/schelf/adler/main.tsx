@@ -1,5 +1,4 @@
-import { createEffect, createMemo, createSignal, onKey, requestClose, untrack } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createSignal, onKey, render, requestClose, untrack } from "@lantharos/adler";
 import {
   dialogOpen,
   HistoryButtons,
@@ -14,58 +13,48 @@ import {
   t,
   textFocused,
   ToolbarButton,
+  type IconName,
 } from "@lantharos/kontur";
 import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";
 import { categories, pageTitle, primary, searchesInstalled, type Section } from "./catalog.ts";
+import { file, inventory, profile, refreshInventory } from "./commands.ts";
 import { Approvals } from "./developer/approval.tsx";
 import { ChangeDialog } from "./developer/change.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
 import { Discover } from "./discover/index.tsx";
 import { ExtensionPage } from "./extensions/page.tsx";
-import { listenToExtensions } from "./extensions/state.tsx";
-import { listenToFailures, SidebarProgress } from "./management/activity.tsx";
-import { FileDetails, installer, Parcel } from "./management/files.tsx";
+import { InstallerPage } from "./installer/page.tsx";
+import { SidebarProgress } from "./management/activity.tsx";
+import { Closed } from "./management/opening.tsx";
+import { forgetFinished } from "./management/operations.ts";
 import { AddSource, Sources } from "./management/sources.tsx";
 import { createNavigation } from "./navigation.ts";
 import { ProductPage } from "./product/page.tsx";
-import { Account, AccessNotice, observeProfile, profile } from "./store/account.tsx";
-import { checkOnce, listen, waiting } from "./store/actions.ts";
-import { inventory, watchStore } from "./store/data.ts";
-import { loadPictures } from "./store/media/pictures.ts";
+import { AccessNotice, AccountDialog } from "./store/account.tsx";
+import { watchStore } from "./store/data.ts";
 import { route } from "./store/routing.ts";
+import { checkOnce, followChanges, waiting } from "./updates/look.ts";
 import { Updates } from "./updates/page.tsx";
 
-export function Main() {
-  return (
-    <view class="w-full h-full">
-      {() => {
-        const file = installer();
-        return file === undefined ? null : <Store parcel={!!file} />;
-      }}
-    </view>
-  );
-}
+/** Whether this window is for a file instead of the store. */
+const forFile = !!file();
 
 function Waiting() {
   return () => !!waiting() && <view class="text-body text-muted tabular-nums pr-1">{waiting()}</view>;
 }
 
-function Store({ parcel }: { parcel: boolean }) {
-  const navigation = createNavigation(parcel);
+const entries = <Id extends Section>(map: Record<Id, IconName>) => Object.entries(map) as [Id, IconName][];
+
+function Store() {
+  const navigation = createNavigation(forFile);
   const { page, place, back, forward, show, configure } = navigation;
   const developer = developerSession();
   const [title, setTitle] = createSignal("");
   const installing = createMemo(() => page().section === "files" && !page().product && !page().query);
 
-  loadPictures();
-  observeProfile();
-  listen();
-  listenToExtensions();
-  listenToFailures(show);
-  post("schelf.inventory", null);
   const visit: typeof navigation.visit = (destination) => {
     developer.leave();
     developer.close();
@@ -75,27 +64,22 @@ function Store({ parcel }: { parcel: boolean }) {
     developer.leave();
     navigation.go(section);
   };
-  if (!parcel) {
-    watchStore();
-    route(visit);
-    createEffect(() => inventory() && checkOnce());
-  }
+  if (!forFile) route(visit);
   onKey((key) => {
     if (dialogOpen() || sidebarOpen() || developer.active()) return;
     if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
   });
 
-  const links = (map: typeof primary | typeof categories) =>
-    Object.entries(map).map(([id, icon], index) => (
-      <SidebarItem
-        icon={icon}
-        groupStart={map === categories && index === 0}
-        label={t(map === categories ? `category-${id}` : `sidebar-${id}`)}
-        trailing={id === "updates" ? <Waiting /> : undefined}
-        selected={() => page().section === id && (!page().query || searchesInstalled(page().section))}
-        onClick={() => go(id as Section)}
-      />
-    ));
+  const link = (id: Section, icon: IconName, label: string, groupStart = false) => (
+    <SidebarItem
+      icon={icon}
+      groupStart={groupStart}
+      label={label}
+      trailing={id === "updates" ? <Waiting /> : undefined}
+      selected={() => page().section === id && (!page().query || searchesInstalled(page().section))}
+      onClick={() => go(id)}
+    />
+  );
   const sidebar = () => (
     <Sidebar
       search={{
@@ -108,7 +92,7 @@ function Store({ parcel }: { parcel: boolean }) {
         <>
           <SidebarProgress />
           {() => {
-            const user = profile()?.data?.account;
+            const user = profile()?.account;
             return (
               <SidebarItem
                 icon="user-round"
@@ -121,8 +105,8 @@ function Store({ parcel }: { parcel: boolean }) {
         </>
       }
     >
-      {links(primary)}
-      {links(categories)}
+      {entries(primary).map(([id, icon]) => link(id, icon, t(`sidebar-${id}`)))}
+      {entries(categories).map(([id, icon], index) => link(id, icon, t(`category-${id}`), !index))}
     </Sidebar>
   );
   const arrows = () => (
@@ -167,11 +151,11 @@ function Store({ parcel }: { parcel: boolean }) {
   };
   const overlay = () => (
     <>
-      {FileDetails}
+      <Closed show={show} />
       {ChangeDialog}
-      {Approvals}
-      {() => AccessNotice({ open: developer.account })}
-      {() => developer.accountOpen() && <Account show={show} session={developer} />}
+      <Approvals />
+      <AccessNotice signIn={developer.account} />
+      {() => developer.accountOpen() && <AccountDialog show={show} session={developer} />}
     </>
   );
   return (
@@ -181,14 +165,14 @@ function Store({ parcel }: { parcel: boolean }) {
           <Developer session={developer} publisher={developer.publisher()!} overlay={overlay} />
         ) : installing() ? (
           <Shell overlay={overlay}>
-            <Parcel show={show} />
+            <InstallerPage show={show} />
           </Shell>
         ) : (
           <Shell
             overlay={overlay}
             actions={actions}
             leading={arrows}
-            sidebar={parcel ? undefined : sidebar}
+            sidebar={forFile ? undefined : sidebar}
             title={
               <PageTitle
                 text={() => {
@@ -220,3 +204,18 @@ function Store({ parcel }: { parcel: boolean }) {
     </>
   );
 }
+
+followChanges();
+forgetFinished();
+void refreshInventory();
+if (!forFile) {
+  watchStore();
+  createEffect(() => {
+    if (inventory()) checkOnce();
+  });
+}
+render(() => (
+  <view class="w-full h-full">
+    <Store />
+  </view>
+));

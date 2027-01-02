@@ -1,5 +1,4 @@
-import { createEffect, createSignal, every, onCleanup, type Child } from "@lantharos/adler";
-import { feed, displaysOn } from "@lantharos/adler/shell";
+import { createEffect, createSignal, every, onCleanup, windowShown, type Child } from "@lantharos/adler";
 import { Button, Group, t } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,
@@ -9,24 +8,28 @@ import {
   placeElement,
   placeOf,
   storeArrangement,
-  type StoredArrangement,
 } from "@luft/taskbar";
-import type { Extension, PageItem, PageSection } from "./types";
-import { shownSections, showing } from "./visibility";
-import { run } from "./state.tsx";
+import {
+  actOnExtension,
+  arrangeTaskbar,
+  preview,
+  taskbarArrangement,
+  type Extension,
+  type PageItem,
+  type PageSection,
+} from "../commands.ts";
+import { shownSections, showing } from "./visibility.ts";
 import { Heading, edit, jump, picker, row } from "./rows.tsx";
-import { preview } from "../store/data.ts";
 import { Amount, type Amounts } from "./amounts.tsx";
-import { choose, declared, note, toggle } from "./controls";
+import { choose, declared, note, toggle } from "./controls.tsx";
 
-const stored = feed<StoredArrangement>("schelf.arrangement");
 function taskbar(element: string) {
-  const arrangement = () => completeArrangement(parseArrangement(stored() ?? []), [...BUILT_IN_ELEMENTS, element]);
+  const arrangement = () => completeArrangement(parseArrangement(taskbarArrangement() ?? []), [...BUILT_IN_ELEMENTS, element]);
   return picker(
     t("settings-extensions-place"),
-    ELEMENT_PLACES.map((id) => ({ id, label: t("settings-extensions-place-" + id) })),
+    ELEMENT_PLACES.map((id) => ({ id, label: t(`settings-extensions-place-${id}`) })),
     () => placeOf(arrangement(), element),
-    (next) => run("arrange", storeArrangement(placeElement(arrangement(), element, next))),
+    (next) => void arrangeTaskbar(storeArrangement(placeElement(arrangement(), element, next))),
   );
 }
 
@@ -38,7 +41,7 @@ function sprite(item: Extract<PageItem, { type: "sprite" }>) {
   const current = () => frames[frame()];
   const rows = Math.floor(frames.reduce((max, v) => Math.max(max, v), 0) / columns) + 1;
   createEffect(() => {
-    if (displaysOn() && frames.length > 1 && rate > 0)
+    if (windowShown() && frames.length > 1 && rate > 0)
       onCleanup(every(Math.max(16, 1000 / rate), () => select((i) => (i + 1) % frames.length)));
   });
   return (
@@ -60,7 +63,7 @@ function sprite(item: Extract<PageItem, { type: "sprite" }>) {
 
 export function sections(extension: Extension, pages: PageSection[], amounts: Amounts, open: (key: string) => void) {
   const act = (control: string, value: boolean | number | string = true) => {
-    if (!preview()) run("act", { id: extension.id, control, value });
+    if (!preview()) void actOnExtension(extension.id, control, value);
   };
   const button = (item: { label: string; danger: boolean; action: string }) => (
     <Button label={item.label} destructive={item.danger} disabled={preview()} onClick={() => act(item.action)} />

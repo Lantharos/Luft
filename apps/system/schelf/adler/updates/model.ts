@@ -1,45 +1,15 @@
 import { createMemo } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
+import type { AppUpdate, Entry } from "../commands.ts";
 import { locked } from "../permissions/policy.tsx";
-import type { Access } from "../store/access.ts";
-import { checking, enqueue, found } from "../store/actions.ts";
-import type { Installed } from "../store/data.ts";
 import { confirm } from "../store/review.tsx";
+import { checking, enqueue, found } from "./look.ts";
 
-export interface UpdateResult {
-  apps: Update[];
-  failed: string[];
-  ahead: string[];
-  sabine: { version: string; apps: string[] } | null;
-  stranded: string[];
-}
-
-interface Update {
-  id: string;
-  icon?: string;
-  desktop?: string;
-  key: string;
-  source: string;
-  name: string;
-  from?: string;
-  to?: string;
-  size: number;
-  installation?: string;
-  platform: boolean;
-  store?: Access & {
-    consent: Access & { permissions?: { unsandboxed?: string } };
-    replacement?: string;
-    widens: boolean;
-    movesInside: boolean;
-    movesOut: boolean;
-  };
-}
-
-function needsReview({ store }: Update) {
+function needsReview({ store }: AppUpdate) {
   return !!(store?.widens || store?.replacement || store?.movesInside);
 }
 
-function actionFor(entry: Update, group: Update[], revision: number) {
+function actionFor(entry: AppUpdate, group: AppUpdate[], revision: number) {
   const { key, store, source } = entry;
   return {
     kind: "update" as const,
@@ -63,7 +33,7 @@ function actionFor(entry: Update, group: Update[], revision: number) {
   };
 }
 
-function updateGroups(items: Update[], revision: number) {
+function updateGroups(items: AppUpdate[], revision: number) {
   const groups = new Map(
     ["system", "debian"].map((source) => [source, items.filter((entry) => source === entry.source)]),
   );
@@ -81,7 +51,7 @@ function updateGroups(items: Update[], revision: number) {
 
 export const updates = createMemo(() => {
   const current = found();
-  return current?.data ? updateGroups(current.data.apps, current.revision) : [];
+  return current ? updateGroups(current.apps, current.revision) : [];
 });
 export type UpdateGroup = ReturnType<typeof updates>[number];
 
@@ -91,9 +61,9 @@ const byKey = createMemo(() => {
   return index;
 });
 
-export const updateFor = (record: Installed) => byKey().get(record.key);
+export const updateFor = (record: Entry) => byKey().get(record.key);
 
-export const versions = ({ from, to }: Update) => [from !== to && from, to].filter(Boolean).join(" → ");
+export const versions = ({ from, to }: AppUpdate) => [from !== to && from, to].filter(Boolean).join(" → ");
 
 /** Starts these updates, the Flatpak apps of one installation as one job. */
 export function updateAll(rows: UpdateGroup[]) {
@@ -108,7 +78,7 @@ export function updateAll(rows: UpdateGroup[]) {
   }
 }
 
-export function shortcut(record: Installed) {
+export function shortcut(record: Entry) {
   const row = updateFor(record);
   if (!row || checking() || locked(row.action.key)) return;
   return { label: row.label, onClick: row.run };

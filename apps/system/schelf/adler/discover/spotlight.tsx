@@ -8,10 +8,11 @@ import {
   motion,
   onCleanup,
   untrack,
+  windowShown,
   type Accessor,
 } from "@lantharos/adler";
-import { displaysOn, post } from "@lantharos/adler/shell";
 import type { Item } from "../catalog.ts";
+import { playClip } from "../commands.ts";
 import { cover, picture } from "../store/media/pictures.ts";
 import { HEIGHT, Slide } from "./slide.tsx";
 
@@ -39,7 +40,7 @@ export function Spotlight({ items, selected, select, show }: SpotlightProps) {
   const at = () => Math.min(selected(), items().length - 1);
   const id = createMemo(() => items()[at()]?.id);
   const featured = createMemo(() => items().length > 0);
-  const lively = createMemo(() => visible() && displaysOn() && motion() === "full");
+  const lively = createMemo(() => visible() && windowShown() && motion() === "full");
   const video = createMemo(() => items()[at()]?.video);
   const advances = createMemo(() => motion() === "full" && items().length > 1);
   const stay = () => (video() ? STAY_WITH_VIDEO : STAY);
@@ -62,8 +63,8 @@ export function Spotlight({ items, selected, select, show }: SpotlightProps) {
   createEffect(() => {
     const url = lively() && video();
     if (!url) return;
-    post("schelf.clip", url);
-    onCleanup(() => post("schelf.clip", null));
+    void playClip(url);
+    onCleanup(() => void playClip());
   });
   createEffect(() => {
     id();

@@ -2,18 +2,20 @@ import { tw, untrack, type Accessor } from "@lantharos/adler";
 import { app, apps } from "@lantharos/adler/shell";
 import { Button, bytes, colors, Dialog, Icon, openDialog, Ring, t, ValueRow } from "@lantharos/kontur";
 import { installedItems, type Item } from "../catalog.ts";
-import { activityFor, createActivity, Failed, observe, transferred } from "../management/activity.tsx";
+import { inventory } from "../commands.ts";
+import { Failed } from "../management/activity.tsx";
+import { activityFor, createActivity, observe } from "../management/operations.ts";
 import { locked, Managed } from "../permissions/policy.tsx";
-import { checking } from "../store/actions.ts";
-import { inventory } from "../store/data.ts";
+import { entryName } from "../store/data.ts";
 import { path } from "../store/media/pictures.ts";
+import { checking } from "./look.ts";
 import { versions, type UpdateGroup } from "./model.ts";
 
 const PLACE = 60;
 
 export function iconOf({ entry, group }: UpdateGroup) {
   if (group.length || entry.platform) return "";
-  return entry.icon || app((entry.desktop ?? entry.id).replace(/\.desktop$/, "")).icon || "";
+  return entry.icon || app(entryName(entry.desktop ?? entry.id)).icon || "";
 }
 
 function Picture({ update, size }: { update: UpdateGroup; size: number }) {
@@ -58,7 +60,7 @@ export function UpdateRow({ update, show }: UpdateRowProps) {
     const item = installedItems(apps(), inventory() ?? []).find(({ record }) => record === entry.key);
     if (item) show(item);
   };
-  const { op, id, failed, stage, fraction, cancel } = createActivity(activityFor(keys));
+  const { op, id, failed, stage, fraction, transferred, cancel } = createActivity(activityFor(keys));
   const about = () => {
     const { entry, group, action } = update();
     const version = group.length ? group.map((item) => item.name).join(", ") : versions(entry);
@@ -87,7 +89,7 @@ export function UpdateRow({ update, show }: UpdateRowProps) {
         <view class="text-body text-muted truncate">
           {() => {
             if (failed()) return op()!.error;
-            return stage() ? [t(stage()), transferred(op())].filter(Boolean).join(" · ") : about();
+            return stage() ? [t(stage()!), transferred()].filter(Boolean).join(" · ") : about();
           }}
         </view>
       </view>

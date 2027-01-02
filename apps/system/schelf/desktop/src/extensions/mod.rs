@@ -30,12 +30,8 @@ pub async fn list() -> Result<Vec<Extension>, String> {
     Ok(listed.into_iter().map(Extension::from).collect())
 }
 
-#[derive(Deserialize)]
-pub struct ExtensionTarget {
-    pub id: String,
-}
-
-pub async fn request(method: &str, ExtensionTarget { id }: ExtensionTarget) -> Result<(), String> {
+/// Has Roof enable, disable, reload or remove an extension.
+pub async fn request(method: &str, id: &str) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>(method, &(id,))
@@ -43,16 +39,7 @@ pub async fn request(method: &str, ExtensionTarget { id }: ExtensionTarget) -> R
         .map_err(dbus::failed)
 }
 
-#[derive(Deserialize)]
-pub struct ExtensionSettingChange {
-    id: String,
-    key: String,
-    value: ExtensionSettingValue,
-}
-
-pub async fn set(
-    ExtensionSettingChange { id, key, value }: ExtensionSettingChange,
-) -> Result<(), String> {
+pub async fn set(id: &str, key: &str, value: ExtensionSettingValue) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>("SetSetting", &(id, key, Variant::from(value)))
@@ -86,7 +73,7 @@ pub async fn set_shortcut(
     .map_err(dbus::failed)
 }
 
-pub async fn page(ExtensionTarget { id }: ExtensionTarget) -> Result<Vec<PageSection>, String> {
+pub async fn page(id: &str) -> Result<Vec<PageSection>, String> {
     let json: String = proxy()
         .await?
         .call("Page", &(id,))
@@ -95,14 +82,8 @@ pub async fn page(ExtensionTarget { id }: ExtensionTarget) -> Result<Vec<PageSec
     page::parse(&json)
 }
 
-#[derive(Deserialize)]
-pub struct ExtensionAct {
-    id: String,
-    control: String,
-    value: ExtensionSettingValue,
-}
-
-pub async fn act(ExtensionAct { id, control, value }: ExtensionAct) -> Result<(), String> {
+/// Tells an extension that someone used a control on its page.
+pub async fn act(id: &str, control: &str, value: ExtensionSettingValue) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>("Act", &(id, control, Variant::from(value)))
@@ -110,6 +91,7 @@ pub async fn act(ExtensionAct { id, control, value }: ExtensionAct) -> Result<()
         .map_err(dbus::failed)
 }
 
+/// Whether this computer can have extensions that run inside Luft added.
 pub fn can_add() -> bool {
     packager().is_ok()
 }

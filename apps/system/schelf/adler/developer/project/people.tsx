@@ -1,23 +1,22 @@
 import { Button, t } from "@lantharos/kontur";
+import { askApproval, revokeToken, uninvite, type ChannelAccess } from "../../commands.ts";
 import { day } from "../../store/data.ts";
 import { change } from "../change.tsx";
 import { Heading, Line } from "../dashboard.tsx";
-import type { ChannelAccess } from "../types.ts";
 
 export function People({ people, id }: { people: ChannelAccess; id: string }) {
-  const channel = people.channel;
-  const tokens = people.tokens.filter((token) => !token.revoked_at);
+  const { channel, tokens } = people;
   const remove = (item: string, name: string, token: boolean) => {
-    const key = token ? "developer-people-revoke" : "developer-people-remove";
+    const key = token ? "revoke" : "remove";
     return (
       <Button
-        label={t(key)}
+        label={t(`developer-people-${key}`)}
         onClick={() =>
           change({
-            title: t(key + "-title", { name }),
-            detail: t(key + "-description"),
-            label: t(key),
-            submit: () => ({ view: token ? "revokeToken" : "uninvite", id, item, channel }),
+            title: t(`developer-people-${key}-title`, { name }),
+            detail: t(`developer-people-${key}-description`),
+            label: t(`developer-people-${key}`),
+            submit: () => (token ? revokeToken : uninvite)(id, channel, item),
           })
         }
       />
@@ -37,7 +36,7 @@ export function People({ people, id }: { people: ChannelAccess; id: string }) {
               field: t("developer-people-email"),
               placeholder: t("developer-people-email-placeholder"),
               asks: (email) => t("developer-people-invite-approval", { email }),
-              submit: (email) => ({ view: "ask", action: { type: "channel.invite", app: id, channel, email } }),
+              submit: (email) => askApproval({ type: "channel.invite", app: id, channel, email }),
             })
           }
         />

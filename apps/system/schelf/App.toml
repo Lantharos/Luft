@@ -1,0 +1,13 @@
+[app]
+id = "com.lantharos.schelf"
+name = "Schelf"
+
+[window]
+width = 1240
+height = 860
+
+[interface]
+entry = "adler/main.tsx"
+
+[bindings]
+path = "adler/commands.ts"

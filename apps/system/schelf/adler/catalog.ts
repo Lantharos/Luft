@@ -1,7 +1,8 @@
 import { type AppInfo } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
 
-import { desktop, type Installed } from "./store/data.ts";
+import type { CatalogApp, Entry, Kind } from "./commands.ts";
+import { desktop } from "./store/data.ts";
 
 export const primary = {
   discover: "compass",
@@ -26,24 +27,17 @@ export const categories = {
 export type Section =
   keyof typeof primary | keyof typeof categories | "popular" | "updated" | "apps" | "sources" | "files";
 
-export interface Item {
+/** An app a store lists, or one that’s on this computer. */
+export interface Item extends Partial<Omit<CatalogApp, "kind">> {
   id: string;
   name: string;
   summary: string;
-  icon: string;
-  kind: "app" | "extension" | "installed";
-  origin?: string;
-  developer?: string;
-  package?: string;
+  kind: Kind | "installed";
+  /** The key it’s installed by. */
   record?: string;
   description?: string;
   categories?: string[];
   keywords?: string[];
-  /** Its first screenshot, and the first in dark colours. */
-  art?: string;
-  artDark?: string;
-  video?: string;
-  brandColor?: string;
 }
 
 export interface Page {
@@ -56,17 +50,19 @@ export interface Page {
   offset?: number;
 }
 
+const isPrimary = (section: Section): section is keyof typeof primary => section in primary;
+
 export function pageTitle(page: Page): string | null {
   if (page.product) return null;
   if (page.query) return t("title-search", { query: page.query.trim() });
   if (page.section === "files") return null;
   if (page.section === "sources") return t("title-sources");
-  if (page.section === "popular" || page.section === "updated") return t("title-" + page.section);
+  if (page.section === "popular" || page.section === "updated") return t(`title-${page.section}`);
   if (page.section === "apps") return t("search-apps");
-  return t(page.section in primary ? `title-${page.section}` : `category-${page.section}`);
+  return isPrimary(page.section) ? t(`title-${page.section}`) : t(`category-${page.section}`);
 }
 
-export function installedItems(apps: AppInfo[], records: Installed[]): Item[] {
+export function installedItems(apps: AppInfo[], records: Entry[]): Item[] {
   const entries = apps
     .filter((app) => app.launchable)
     .map((app): Item => ({
@@ -88,7 +84,7 @@ export function installedItems(apps: AppInfo[], records: Installed[]): Item[] {
     byId.set(record.key, {
       name: record.name,
       summary: record.summary ?? record.origin,
-      icon: record.icon ?? "",
+      icon: record.icon,
       ...match,
       id,
       kind: record.source === "extension" ? "extension" : record.listing ? "app" : (match?.kind ?? "installed"),

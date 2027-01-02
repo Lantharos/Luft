@@ -85,7 +85,6 @@ app-rename-confirm = Rename
 app-notifications = Notifications
 app-notifications-allow = Allow notifications
 app-notifications-banners = Banners
-app-notifications-banners-description = Pop up on screen when they arrive
 app-notifications-sound = Sound
 app-notifications-sound-description = Automatic stays quiet when the app plays its own sound
 app-notifications-sound-automatic = Automatic
@@ -98,7 +97,6 @@ app-notifications-dnd-never = Never
 app-notifications-dnd-urgent = Urgent only
 app-notifications-dnd-always = Always
 app-notifications-keep = Keep in the list
-app-notifications-keep-description = Otherwise they go once their banner closes
 app-notifications-lock-screen = On the lock screen
 app-notifications-lock-screen-hidden = Off under Privacy in Settings
 app-notifications-lock-screen-content = Content on the lock screen
@@ -290,7 +288,6 @@ updates-count = { $count ->
 updates-failed = Updates can't be checked right now
 # When some of the places apps come from didn't answer
 updates-incomplete = Some updates couldn't be checked
-updates-not-started = The update couldn't start
 updates-up-to-date = Your apps are up to date
 # The name a batch of updates shows while it runs
 updates-batch = { $count ->

@@ -1,5 +1,5 @@
 import { createMemo, For, tone, type Child } from "@lantharos/adler";
-import { apps, feed } from "@lantharos/adler/shell";
+import { apps } from "@lantharos/adler/shell";
 import {
   Button,
   bytes,
@@ -15,16 +15,15 @@ import {
   Tiles,
 } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
-import { beingWorkedOn } from "../management/activity.tsx";
+import { preview } from "../commands.ts";
+import { beingWorkedOn } from "../management/operations.ts";
 import { locked } from "../permissions/policy.tsx";
-import { check, checking, found, waiting as total } from "../store/actions.ts";
-import { preview } from "../store/data.ts";
 import { path } from "../store/media/pictures.ts";
 import { Fan } from "./fan.tsx";
+import { check, checking, found, unchecked, waiting as total } from "./look.ts";
 import { updateAll, updates, type UpdateGroup } from "./model.ts";
 import { iconOf, UpdateRow } from "./row.tsx";
 
-const failure = feed<{ revision: number; error: string }>("schelf.updateError");
 const list = (names: string[]) => new Intl.ListFormat(formats()).format(names);
 
 function Disc({ children, plain }: { children: Child; plain?: boolean }) {
@@ -127,19 +126,10 @@ function Hero({ standing }: { standing: Standing }) {
 
 function Notices() {
   return () => {
-    const state = found()?.data;
+    const state = found();
     if (!state) return null;
     const { sabine, stranded, ahead, failed } = state;
-    const broken = failure();
-    const unfinished = broken?.revision === found()?.revision && broken?.error;
     const all = [
-      unfinished && (
-        <NavTile
-          icon="triangle-alert"
-          label={t("updates-not-started")}
-          onClick={() => showMessage(t("updates-not-started"), unfinished)}
-        />
-      ),
       !!failed.length && (
         <NavTile
           icon="triangle-alert"
@@ -187,20 +177,20 @@ function Rows({ platform, show }: { platform: boolean; show: (item: Item) => voi
 export function Updates({ show }: { show: (item: Item) => void }) {
   const standing = createMemo((): Standing => {
     if (preview()) return "preview";
-    const reply = found();
-    if (!reply) return "checking";
-    if (!reply.data) return "failed";
-    if (reply.data.apps.length) return "available";
-    const { sabine, stranded, failed } = reply.data;
+    if (unchecked()) return "failed";
+    const latest = found();
+    if (!latest) return "checking";
+    const { apps, sabine, stranded, failed } = latest;
+    if (apps.length) return "available";
     return sabine || stranded.length || failed.length ? "held" : "current";
   });
-  const alone = createMemo(() => standing() !== "available" && !found()?.data?.ahead.length && standing() !== "held");
+  const alone = createMemo(() => standing() !== "available" && !found()?.ahead.length && standing() !== "held");
   const platforms = createMemo(() => updates().some(({ entry }) => entry.platform));
   return (
     <view class="grow flex-col gap-4 px-5 pb-6" style={() => ({ justify: alone() ? "center" : "start" })}>
       {() =>
         standing() === "failed" ? (
-          <Failure title={t("updates-failed")} reason={found()?.error} onRetry={check} />
+          <Failure title={t("updates-failed")} reason={unchecked()?.message} onRetry={check} />
         ) : (
           <Hero standing={standing()} />
         )

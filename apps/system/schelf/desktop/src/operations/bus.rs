@@ -27,7 +27,7 @@ impl Operations {
         caller::refuse_sandboxed(connection, &header).await?;
         let request: Request = serde_json::from_str(request)
             .map_err(|error| fdo::Error::InvalidArgs(error.to_string()))?;
-        self.queue.enqueue(request).map_err(fdo::Error::Failed)
+        Ok(self.queue.submit(request))
     }
 
     async fn cancel(
@@ -73,7 +73,7 @@ async fn changed(
 }
 
 pub async fn serve(queue: Queue) -> Result<(), String> {
-    let mut notices = queue.notices();
+    let mut notices = queue.listen();
     let connection = dbus::session().await?;
     connection
         .object_server()
@@ -92,6 +92,7 @@ pub async fn serve(queue: Queue) -> Result<(), String> {
     let emitter = SignalEmitter::new(connection, PATH).map_err(failed)?;
     while let Some(notice) = notices.recv().await {
         let sent = match notice {
+            Notice::Listed(_) => continue,
             Notice::Changed {
                 id,
                 state,

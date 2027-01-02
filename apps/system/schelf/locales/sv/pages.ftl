@@ -52,7 +52,6 @@ app-rename-confirm = Byt namn
 app-notifications = Notiser
 app-notifications-allow = Tillåt notiser
 app-notifications-banners = Banderoller
-app-notifications-banners-description = Visas på skärmen när notiser kommer
 app-notifications-sound = Ljud
 app-notifications-sound-description = Automatiskt är tyst när appen spelar sitt eget ljud
 app-notifications-sound-automatic = Automatiskt
@@ -65,7 +64,6 @@ app-notifications-dnd-never = Aldrig
 app-notifications-dnd-urgent = Bara brådskande
 app-notifications-dnd-always = Alltid
 app-notifications-keep = Behåll i listan
-app-notifications-keep-description = Annars försvinner de när banderollen stängs
 app-notifications-lock-screen = På låsskärmen
 app-notifications-lock-screen-hidden = Avstängt under Integritet i Inställningar
 app-notifications-lock-screen-content = Innehåll på låsskärmen
@@ -195,7 +193,6 @@ updates-count = { $count ->
 }
 updates-failed = Det går inte att söka efter uppdateringar just nu
 updates-incomplete = Det gick inte att söka efter vissa uppdateringar
-updates-not-started = Det gick inte att starta uppdateringen
 updates-up-to-date = Dina appar är uppdaterade
 updates-batch = { $count ->
     [one] { $count } app

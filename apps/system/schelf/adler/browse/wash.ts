@@ -12,7 +12,7 @@ export function washOf(hue: number): Record<"rest" | "hover" | "pressed", Toned>
 const DEEP = { lightness: 0.34, chroma: 0.075 };
 
 /** A dark background for white text, in the colour a brand goes by or else the hue of its icon. */
-export function deepOf(brand: string | undefined, hue: number | null) {
+export function deepOf(brand: string | null | undefined, hue: number | null) {
   const { hue: turn, chroma } = brand ? oklchOf(brand) : { hue: hue ?? 0, chroma: hue === null ? 0 : DEEP.chroma };
   return toHex(rgbOf({ hue: turn, lightness: DEEP.lightness, chroma: Math.min(chroma, DEEP.chroma) }));
 }

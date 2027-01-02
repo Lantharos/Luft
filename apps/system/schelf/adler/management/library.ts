@@ -1,14 +1,14 @@
 import { batch, createMemo, createSignal, type Accessor } from "@lantharos/adler";
 import { bytes, t } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
-import { inventory } from "../store/data.ts";
+import { inventory, type Entry, type Source } from "../commands.ts";
 import { extensionNames } from "./extensions.tsx";
 import { installedRecord } from "./launcher.ts";
 
 export const sections = ["apps", "packages", "extensions"] as const;
 type LibrarySection = (typeof sections)[number];
 const [librarySection, choose] = createSignal<LibrarySection>("apps");
-const [chosen, filter] = createSignal("any");
+const [chosen, filter] = createSignal<Format>("any");
 export { librarySection };
 
 export const chooseLibrary = (section: LibrarySection) =>
@@ -17,14 +17,22 @@ export const chooseLibrary = (section: LibrarySection) =>
     filter("any");
   });
 
-export function format(key: string) {
-  if (key === "appImage") return "AppImage";
-  if (key === "flatpak") return "Flatpak";
-  if (key === "debian") return ".deb";
-  return t("installed-kind-" + key);
+/** The kinds of apps to pick from. */
+type Format = "any" | "store" | "flatpak" | "appImage" | "folder" | "debian";
+
+export function formatName(format: Format) {
+  if (format === "appImage") return "AppImage";
+  if (format === "flatpak") return "Flatpak";
+  if (format === "debian") return ".deb";
+  return t(`installed-kind-${format}`);
 }
 
-function sectionOf(source?: string): LibrarySection {
+function formatOf({ source, listing }: Entry): Format | undefined {
+  if (listing || source === "sabine") return "store";
+  return source === "system" || source === "storeTool" || source === "extension" ? undefined : source;
+}
+
+function sectionOf(source?: Source): LibrarySection {
   if (source === "extension") return "extensions";
   return source === "system" || source === "storeTool" ? "packages" : "apps";
 }
@@ -37,11 +45,15 @@ export function createLibrary(installed: Accessor<Item[]>) {
     const records = new Map((inventory() ?? []).map((record) => [record.key, record]));
     return installed().map((item) => {
       const record = records.get(item.record ?? "");
-      const source = record?.source;
-      return { item, section: sectionOf(source), format: record?.listing ? "store" : source, bytes: record?.size ?? 0 };
+      return {
+        item,
+        section: sectionOf(record?.source),
+        format: record && formatOf(record),
+        bytes: record?.size ?? 0,
+      };
     });
   });
-  const formats = createMemo(() => [
+  const formats = createMemo((): Format[] => [
     "any",
     ...new Set(sorted().flatMap((entry) => (entry.section === "apps" && entry.format ? [entry.format] : []))),
   ]);
@@ -64,7 +76,6 @@ export function createLibrary(installed: Accessor<Item[]>) {
         id,
         name,
         kind: "extension",
-        icon: "",
         summary: "",
       }));
     return [...items, ...others].sort((a, b) => a.name.localeCompare(b.name));

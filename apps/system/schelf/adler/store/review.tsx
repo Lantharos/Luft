@@ -1,21 +1,23 @@
-import { createEffect, createSignal, untrack } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
+import { createEffect, createTask } from "@lantharos/adler";
 import { Button, bytes, Dialog, openDialog, t } from "@lantharos/kontur";
-import { accepted } from "../management/activity.tsx";
+import type { Entry } from "../commands.ts";
+import { start } from "../management/operations.ts";
 import { Abilities } from "../permissions/abilities.tsx";
 import { locked, Managed } from "../permissions/policy.tsx";
+import { checking, enqueue, found } from "../updates/look.ts";
 import { permissions as listPermissions, type Access } from "./access.ts";
-import { checking, enqueue, found } from "./actions.ts";
-import { type Installed } from "./data.ts";
 
 export interface Action extends Access {
+  /** The plan it does. */
   key: string;
   kind: "install" | "remove" | "update";
   name: string;
-  size?: number;
+  size?: number | null;
   message?: string;
   source?: string;
-  replacement?: string;
+  /** What takes its place. */
+  replacement?: string | null;
+  /** The look an update was found in. */
   revision?: number;
   title?: string;
   label?: string;
@@ -23,37 +25,36 @@ export interface Action extends Access {
 }
 
 function Review({ action, close }: { action: Action; close: () => void }) {
-  const { kind, name, message, source, replacement, revision, fullAccess: full } = action;
-  const [busy, wait] = createSignal(false);
-  const [error, fail] = createSignal("");
-  const key = replacement ? "replace" : kind;
-  const title = t(kind === "remove" ? "remove-title" : `app-consent-${key}${full ? "-full" : ""}-title`, {
-    name,
-    replacement: replacement ?? "",
+  const { kind, name, key, message, source, replacement, revision, fullAccess: full } = action;
+  const starting = createTask(async () => {
+    await start(key, name);
+    close();
   });
-  const label = t(kind === "remove" ? "remove-confirm" : `app-consent-${key}${full ? "-full" : ""}`);
-  const denied = () => locked(action.key);
-  const outdated = () => revision !== undefined && revision !== found()?.revision;
+  const { busy, error } = starting;
+  const change = replacement ? "replace" : kind;
+  const question = { name, replacement: replacement ?? "" };
+  const title =
+    change === "remove"
+      ? t("remove-title", { name })
+      : full
+        ? t(`app-consent-${change}-full-title`, question)
+        : t(`app-consent-${change}-title`, question);
+  const label =
+    change === "remove"
+      ? t("remove-confirm")
+      : full
+        ? t(`app-consent-${change}-full`)
+        : t(`app-consent-${change}`);
+  const denied = () => locked(key);
   const leave = () => !busy() && close();
   const approve = () => {
     if (denied()) return;
-    if (revision !== undefined) {
-      enqueue(action);
-      return close();
-    }
-    wait(true);
-    fail("");
-    post("schelf.run", { key: action.key, title: name });
+    if (revision === undefined) return void starting.run();
+    enqueue({ key, name, revision });
+    close();
   };
   createEffect(() => {
-    const reply = accepted();
-    if (!reply || !untrack(busy)) return;
-    wait(false);
-    if (reply.error) fail(reply.error);
-    else close();
-  });
-  createEffect(() => {
-    if (outdated()) close();
+    if (revision !== undefined && revision !== found()?.revision) close();
   });
   const permissions = listPermissions(action);
   const note = full
@@ -91,7 +92,7 @@ function Review({ action, close }: { action: Action; close: () => void }) {
         {message && <view>{message}</view>}
         {note && <view class="text-muted">{note}</view>}
         {!!permissions.length && <Abilities rows={permissions} />}
-        {() => error() && <view class="text-danger">{error()}</view>}
+        {() => error() && <view class="text-danger">{error()!.message}</view>}
       </view>
     </Dialog>
   );
@@ -102,9 +103,10 @@ export function confirm(action: Action) {
   openDialog((close) => <Review action={action} close={close} />);
 }
 
-export function remove(record: Installed, name = record.name) {
-  const source = record.source;
-  const type = source === "appImage" ? "appimage" : ["folder", "system"].includes(source) ? source : "app";
+export function remove(record: Entry, name = record.name) {
+  const { source } = record;
+  const type =
+    source === "appImage" ? "appimage" : source === "folder" || source === "system" ? source : ("app" as const);
   confirm({
     kind: "remove",
     key: "remove/" + record.key,
@@ -112,7 +114,7 @@ export function remove(record: Installed, name = record.name) {
     message:
       source === "extension"
         ? undefined
-        : t("remove-" + type, {
+        : t(`remove-${type}`, {
             name: source === "system" && record.name.toLowerCase() !== name.toLowerCase() ? record.name : name,
             folder: record.path ?? record.name,
           }),

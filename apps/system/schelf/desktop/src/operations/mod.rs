@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use luft_software::progress::Progress;
 use luft_software::task::{Cancel, Task};
 use serde::Serialize;
+use specta::Type;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use order::runnable;
@@ -17,7 +18,8 @@ use schelf_core::updates;
 const AT_ONCE: usize = 3;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
-#[derive(Serialize, Clone)]
+/// Something being installed, updated or removed, or that failed to be.
+#[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Operation {
     id: u64,
@@ -26,17 +28,21 @@ pub struct Operation {
     title: String,
     action: Action,
     state: OperationState,
-    progress: Option<Progress>,
     error: Option<String>,
 }
 
 struct Entry {
     operation: Operation,
+    progress: Option<Progress>,
     job: Job,
     cancel: Cancel,
 }
 
+/// What the queue tells those that listen to it.
+#[derive(Clone)]
 pub enum Notice {
+    /// Work was added, started, failed or ended.
+    Listed(Vec<Operation>),
     Changed {
         id: u64,
         state: OperationState,
@@ -49,32 +55,26 @@ pub enum Notice {
     },
 }
 
+/// The work of this process, a few jobs at a time.
 #[derive(Clone)]
 pub struct Queue(Arc<Inner>);
 
-pub enum Activity<'a> {
-    List(Vec<Operation>),
-    Notice(&'a Notice),
-}
-
 struct Inner {
-    listener: Box<dyn Fn(Activity<'_>) + Send + Sync>,
     entries: Mutex<Vec<Entry>>,
     wake: Condvar,
     settled: Condvar,
     next: AtomicU64,
-    notices: Mutex<Option<UnboundedSender<Notice>>>,
+    listeners: Mutex<Vec<UnboundedSender<Notice>>>,
 }
 
 impl Queue {
-    pub fn observe(listener: impl Fn(Activity<'_>) + Send + Sync + 'static) -> Self {
+    pub fn start() -> Self {
         let queue = Self(Arc::new(Inner {
-            listener: Box::new(listener),
             entries: Mutex::new(Vec::new()),
             wake: Condvar::new(),
             settled: Condvar::new(),
             next: AtomicU64::new(1),
-            notices: Mutex::new(None),
+            listeners: Mutex::default(),
         }));
         for _ in 0..AT_ONCE {
             let worker = queue.clone();
@@ -93,40 +93,39 @@ impl Queue {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    pub fn notices(&self) -> UnboundedReceiver<Notice> {
-        let (sender, receiver) = unbounded_channel();
-        *self
-            .0
-            .notices
+    fn listeners(&self) -> MutexGuard<'_, Vec<UnboundedSender<Notice>>> {
+        self.0
+            .listeners
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(sender);
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Everything that happens from now on, after what there is to do already.
+    pub fn listen(&self) -> UnboundedReceiver<Notice> {
+        let (sender, receiver) = unbounded_channel();
+        let entries = self.entries();
+        let _ = sender.send(Notice::Listed(snapshot(&entries)));
+        self.listeners().push(sender);
         receiver
     }
 
     fn notify(&self, notice: Notice) {
-        (self.0.listener)(Activity::Notice(&notice));
-        if let Some(sender) = self
-            .0
-            .notices
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .as_ref()
-        {
-            let _ = sender.send(notice);
-        }
+        self.listeners()
+            .retain(|listener| listener.send(notice.clone()).is_ok());
     }
 
-    fn snapshot(entries: &[Entry]) -> Vec<Operation> {
-        entries
-            .iter()
-            .map(|entry| entry.operation.clone())
-            .collect()
-    }
-
-    pub fn publish(&self) {
-        let operations = Self::snapshot(&self.entries());
-        (self.0.listener)(Activity::List(operations));
+    fn publish(&self) {
+        let entries = self.entries();
+        self.notify(Notice::Listed(snapshot(&entries)));
         self.0.settled.notify_all();
+    }
+
+    /// How far a job that runs has come.
+    pub fn progress(&self, id: u64) -> Option<Progress> {
+        self.entries()
+            .iter()
+            .find(|entry| entry.operation.id == id)?
+            .progress
     }
 
     pub fn wait_until_settled(&self) {
@@ -177,18 +176,17 @@ impl Queue {
                     else {
                         return;
                     };
-                    let previous = entry.operation.progress;
+                    let previous = entry.progress;
                     let progress = steady(previous, progress);
                     let same_stage =
                         previous.is_some_and(|previous| previous.stage == progress.stage);
                     if same_stage && last.elapsed() < PROGRESS_INTERVAL {
                         return;
                     }
-                    entry.operation.progress = Some(progress);
+                    entry.progress = Some(progress);
                     progress
                 };
                 *last = Instant::now();
-                self.publish();
                 self.notify(Notice::Changed {
                     id,
                     state: OperationState::Running,
@@ -236,10 +234,7 @@ impl Queue {
         }
     }
 
-    pub fn enqueue(&self, request: Request) -> Result<u64, String> {
-        self.submit(request, Cancel::default(), |_| {})
-    }
-
+    /// Adds a job, which takes the place of the same one that failed, and gives its number.
     pub fn submit(
         &self,
         Request {
@@ -248,11 +243,8 @@ impl Queue {
             job,
             members,
         }: Request,
-        cancel: Cancel,
-        started: impl FnOnce(u64),
-    ) -> Result<u64, String> {
+    ) -> u64 {
         let id = self.0.next.fetch_add(1, Ordering::Relaxed);
-        started(id);
         let mut entries = self.entries();
         entries.retain(|entry| {
             entry.operation.key != key || entry.operation.state != OperationState::Failed
@@ -265,11 +257,11 @@ impl Queue {
                 title,
                 action: job.action(),
                 state: OperationState::Queued,
-                progress: None,
                 error: None,
             },
+            progress: None,
             job,
-            cancel,
+            cancel: Cancel::default(),
         });
         drop(entries);
         self.0.wake.notify_one();
@@ -279,7 +271,7 @@ impl Queue {
             state: OperationState::Queued,
             progress: None,
         });
-        Ok(id)
+        id
     }
 
     pub fn stop(&self, id: u64) {
@@ -312,6 +304,14 @@ impl Queue {
     }
 }
 
+fn snapshot(entries: &[Entry]) -> Vec<Operation> {
+    entries
+        .iter()
+        .map(|entry| entry.operation.clone())
+        .collect()
+}
+
+/// Progress that only goes forward while the same thing is being done.
 fn steady(previous: Option<Progress>, next: Progress) -> Progress {
     match previous {
         Some(previous) if previous.stage == next.stage => {

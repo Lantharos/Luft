@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { colors, Icon, openDialog, PickerDialog, PromptDialog, t } from "@lantharos/kontur";
+import { colors, Icon, openDialog, PickerDialog, PromptDialog, t, type PlainMessageId } from "@lantharos/kontur";
 
 export function Heading({ title }: { title: string }) {
   return (
@@ -8,7 +8,7 @@ export function Heading({ title }: { title: string }) {
     </view>
   );
 }
-export const heading = (key: string) => <Heading title={t(key)} />;
+export const heading = (key: PlainMessageId) => <Heading title={t(key)} />;
 export function row(title: string, control: Child, description?: string | null) {
   return (
     <view class="items-center min-h-[48px] px-3 py-2 gap-3">

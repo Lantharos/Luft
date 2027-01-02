@@ -1,36 +1,61 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
 import { focusSearch } from "@lantharos/kontur";
-import type { Account, DashboardPublisher } from "./types.ts";
-import { profile } from "../store/account.tsx";
+import { profile, publishers as readPublishers, type Publisher } from "../commands.ts";
+import { createPage, forgetPages, type StorePage } from "./answers.ts";
 import { forgetChanges } from "./change.tsx";
-import { clearDeveloperCache, resource } from "./resources.ts";
 import type { DashboardPage } from "./dashboard.tsx";
 
+/** Which page of a publisher is open, and the ones before and after it. */
+function createHistory() {
+  const [pages, replace] = createSignal<DashboardPage[]>([]);
+  const [index, move] = createSignal(0);
+  const page = createMemo(() => pages()[index()]);
+  const canBack = () => index() > 0;
+  const canForward = () => index() + 1 < pages().length;
+  return {
+    page,
+    canBack,
+    canForward,
+    back() {
+      if (canBack()) move(index() - 1);
+    },
+    forward() {
+      if (canForward()) move(index() + 1);
+    },
+    visit: (next: DashboardPage) =>
+      batch(() => {
+        if (JSON.stringify(page()) === JSON.stringify(next)) return;
+        const stack = pages().slice(0, index() + 1);
+        replace([...stack, next]);
+        move(stack.length);
+      }),
+    reset() {
+      replace([]);
+      move(0);
+    },
+  };
+}
+
+/** The pages for people who publish in the store, for whoever is signed in. */
 export function developerSession() {
   const [active, setActive] = createSignal(false);
   const [accountOpen, setAccountOpen] = createSignal(false);
   const [selected, select] = createSignal<string | undefined>(undefined);
   const [checking, check] = createSignal(false);
-  const [lookup, setLookup] = createSignal<ReturnType<typeof resource> | undefined>(undefined);
-  const owner = createMemo(() => profile()?.data?.account?.email);
-  const publishers = createMemo(() => (lookup()?.content()?.data as Account | undefined)?.publishers ?? []);
-  const publisher = createMemo(() => publishers().find((p) => p.id === selected()) ?? publishers()[0]);
-  const [history, replace] = createSignal<DashboardPage[]>([]);
-  const [index, move] = createSignal(0);
-  const page = createMemo(() => history()[index()]);
-  const reset = () => {
-    replace([]);
-    move(0);
-  };
+  const [lookup, setLookup] = createSignal<StorePage<Publisher[]> | undefined>(undefined);
+  const owner = createMemo(() => profile()?.account?.email);
+  const publishers = createMemo(() => lookup()?.content()?.data ?? []);
+  const publisher = createMemo(() => publishers().find(({ id }) => id === selected()) ?? publishers()[0]);
+  const { reset, ...history } = createHistory();
   createEffect(() => {
     const email = owner();
-    clearDeveloperCache();
+    forgetPages();
     forgetChanges();
     if (!email) setAccountOpen(false);
     reset();
     select(undefined);
     setActive(false);
-    setLookup(email ? resource({ view: "publishers" }) : undefined);
+    setLookup(email ? createPage(["publishers"], readPublishers) : undefined);
   });
   createEffect(() => {
     if (active() && !publisher()) {
@@ -38,10 +63,9 @@ export function developerSession() {
       setActive(false);
     }
   });
-  const leave = () => setActive(false);
   const close = () => setAccountOpen(false);
   const account = () => setAccountOpen(true);
-  const choose = (next: DashboardPublisher) =>
+  const choose = (next: Publisher) =>
     batch(() => {
       if (publisher()?.id !== next.id) reset();
       select(next.id);
@@ -56,36 +80,12 @@ export function developerSession() {
     if (target) untrack(() => choose(target));
     else account();
   });
-  const enter = () => check(true);
-  const visit = (next: DashboardPage) =>
-    batch(() => {
-      const current = page();
-      if (
-        current &&
-        current.view === next.view &&
-        current.id === next.id &&
-        current.tab === next.tab &&
-        current.channel === next.channel &&
-        current.item === next.item
-      )
-        return;
-      const stack = history().slice(0, index() + 1);
-      replace([...stack, next]);
-      move(stack.length);
-    });
-  const canBack = () => index() > 0;
-  const canForward = () => index() + 1 < history().length;
-  const back = () => {
-    if (canBack()) move(index() - 1);
-  };
-  const forward = () => {
-    if (canForward()) move(index() + 1);
-  };
   return {
+    ...history,
     active,
-    enter,
-    leave,
     checking,
+    enter: () => check(true),
+    leave: () => setActive(false),
     accountOpen,
     account,
     close,
@@ -93,12 +93,6 @@ export function developerSession() {
     publisher,
     publishers,
     choose,
-    page,
-    visit,
-    canBack,
-    canForward,
-    back,
-    forward,
   };
 }
 export type DeveloperSession = ReturnType<typeof developerSession>;

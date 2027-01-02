@@ -47,9 +47,9 @@ mod tests {
                 title: key.to_owned(),
                 action: job.action(),
                 state,
-                progress: None,
                 error: None,
             },
+            progress: None,
             job,
             cancel: Cancel::default(),
         }

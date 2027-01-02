@@ -1,4 +1,7 @@
-export const ORIGINS: Record<string, string> = {
+import type { PlainMessageId } from "@lantharos/kontur";
+
+/** What to say about where an extension is from. */
+export const ORIGINS: Record<string, PlainMessageId> = {
   store: "settings-extensions-from-store",
   "store-sandboxed": "settings-extensions-from-store-sandboxed",
   copy: "settings-extensions-from-copy",
@@ -7,7 +10,16 @@ export const ORIGINS: Record<string, string> = {
   own: "settings-extensions-from-own",
 };
 
-export const PERMISSIONS: Record<string, string> = {
+/** Why an extension doesn’t run. */
+export const STOPPED: Record<string, PlainMessageId> = {
+  failed: "settings-extensions-failed",
+  crashed: "settings-extensions-crashed",
+  invalid: "settings-extensions-invalid",
+  "store-only": "settings-extensions-store-only",
+};
+
+/** What an extension may do. */
+export const PERMISSIONS: Record<string, PlainMessageId> = {
   wallpaper: "settings-extensions-permission-wallpaper",
   "quick-settings": "settings-extensions-permission-quick-settings",
   taskbar: "settings-extensions-permission-taskbar",

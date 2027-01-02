@@ -43,6 +43,7 @@ developer-check-malware = Malware scan
 developer-check-inspection = What the app can do
 developer-check-diff = Source changes
 developer-check-licence = Licence
+developer-check-other = Other
 
 ## Systems a release's files are made for
 

@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use zbus::{DeserializeDict, OwnedVariant, Type, Variant};
 
+/// What a setting is set to, or a control on an extension's page.
 #[derive(Deserialize, Serialize, Clone, specta::Type)]
 #[serde(untagged)]
 pub enum ExtensionSettingValue {

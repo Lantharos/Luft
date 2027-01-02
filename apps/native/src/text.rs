@@ -1,3 +1,4 @@
+use adler::Type;
 use pulldown_cmark::{Options, Parser, html::push_html};
 use scraper::{ElementRef, Html};
 use serde::Serialize;
@@ -5,9 +6,9 @@ use url::Url;
 
 const DEEPEST: usize = 80;
 
-#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[derive(Serialize, Type, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "lowercase")]
-pub enum Kind {
+pub enum BlockKind {
     Heading,
     Paragraph,
     Item,
@@ -16,14 +17,14 @@ pub enum Kind {
 }
 
 /// A piece of a paragraph that looks the same throughout.
-#[derive(Serialize, PartialEq, Debug)]
+#[derive(Serialize, Type, Clone, PartialEq, Debug)]
 pub struct Span {
     pub text: String,
     #[serde(flatten)]
     look: Look,
 }
 
-#[derive(Serialize, Clone, Default, PartialEq, Debug)]
+#[derive(Serialize, Type, Clone, Default, PartialEq, Debug)]
 struct Look {
     #[serde(skip_serializing_if = "is_false")]
     strong: bool,
@@ -35,9 +36,9 @@ struct Look {
     href: Option<String>,
 }
 
-#[derive(Serialize, PartialEq, Debug)]
+#[derive(Serialize, Type, Clone, PartialEq, Debug)]
 pub struct Block {
-    pub kind: Kind,
+    pub kind: BlockKind,
     /// How many lists it's in.
     #[serde(skip_serializing_if = "is_zero")]
     pub depth: usize,
@@ -56,7 +57,7 @@ fn is_zero(value: &usize) -> bool {
 
 #[derive(Clone)]
 struct Place {
-    kind: Kind,
+    kind: BlockKind,
     depth: usize,
     look: Look,
 }
@@ -70,7 +71,7 @@ struct Reader {
 
 impl Reader {
     fn write(&mut self, text: &str, place: &Place) {
-        if place.kind == Kind::Code {
+        if place.kind == BlockKind::Code {
             return self.add(text, &Look::default());
         }
         let mut words = text.split_whitespace().peekable();
@@ -118,7 +119,7 @@ impl Reader {
         }
         let marker = self.marker.take();
         self.blocks.push(Block {
-            kind: marker.map_or(place.kind, |_| Kind::Item),
+            kind: marker.map_or(place.kind, |_| BlockKind::Item),
             depth: place.depth,
             number: marker.flatten(),
             spans: std::mem::take(&mut self.spans),
@@ -181,9 +182,9 @@ impl Reader {
             name => {
                 self.finish(place);
                 inner.kind = match name {
-                    "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => Kind::Heading,
-                    "pre" => Kind::Code,
-                    "blockquote" => Kind::Quote,
+                    "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => BlockKind::Heading,
+                    "pre" => BlockKind::Code,
+                    "blockquote" => BlockKind::Quote,
                     _ => place.kind,
                 };
                 self.children(element, &inner, left);
@@ -197,7 +198,7 @@ impl Reader {
 pub fn html(source: &str) -> Vec<Block> {
     let mut reader = Reader::default();
     let place = Place {
-        kind: Kind::Paragraph,
+        kind: BlockKind::Paragraph,
         depth: 0,
         look: Look::default(),
     };
@@ -222,7 +223,7 @@ pub fn plain(source: &str) -> Vec<Block> {
         .map(str::trim)
         .filter(|text| !text.is_empty())
         .map(|text| Block {
-            kind: Kind::Paragraph,
+            kind: BlockKind::Paragraph,
             depth: 0,
             number: None,
             spans: vec![Span {

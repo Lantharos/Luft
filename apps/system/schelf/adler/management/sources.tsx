@@ -1,5 +1,4 @@
-import { createEffect, createSignal, tw, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createSignal, createTask, tw } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -14,28 +13,31 @@ import {
   Tiles,
   t,
 } from "@lantharos/kontur";
-import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
-import { ActivityFor } from "./activity.tsx";
+import {
+  checkSource,
+  listSources,
+  onFinished,
+  policy,
+  preview,
+  trustSource,
+  unavailable,
+  type AddedSource,
+  type Checked,
+} from "../commands.ts";
+import { Managed } from "../permissions/policy.tsx";
+import { createKept } from "../store/kept.ts";
 import { confirm } from "../store/review.tsx";
-import { preview, type Response } from "../store/data.ts";
+import { ActivityFor } from "./activity.tsx";
 
-interface Source {
-  file: string;
-  name: string;
-  url: string;
-  packages: string[];
-}
-interface Checked {
-  revision: number;
-  added: boolean;
-  described: { file: string; sources: { name: string; url: string }[]; keys: { fingerprint: string; user: string }[] };
-}
 const list = localized((formats) => new Intl.ListFormat(formats));
-const added = feed<Response<Source[]>>("schelf.sources");
-const inspected = feed<Response<Checked>>("schelf.inspected");
-const trusted = feed<Response<null>>("schelf.trusted");
+const sourceLocked = () => !policy().sources;
 
-function remove(source: Source) {
+const { value: sources, error: failed, look } = createKept(listSources);
+onFinished((finished) => {
+  if (finished.kind === "ran" && finished.plan.startsWith("source/")) look();
+});
+
+function remove(source: AddedSource) {
   const count = source.packages.length;
   confirm({
     kind: "remove",
@@ -48,7 +50,7 @@ function remove(source: Source) {
 }
 
 /** Where a source is, and what came from it. */
-const inspect = ({ name, url, packages }: Source) =>
+const inspect = ({ name, url, packages }: AddedSource) =>
   openDialog((close) => (
     <Dialog title={name} onClose={close}>
       <Selectable style={tw("text-body text-muted")}>{url}</Selectable>
@@ -66,7 +68,7 @@ export function AddSource() {
       <Button
         primary
         label={t("sources-add-title")}
-        disabled={!!preview()}
+        disabled={preview()}
         onClick={() => openDialog((close) => <Adding leave={close} />)}
       />
     </view>
@@ -74,23 +76,21 @@ export function AddSource() {
 }
 
 export function Sources() {
-  post("schelf.sources", null);
+  look();
   return (
     <view class="flex-col gap-3">
       {() =>
         sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-body">{unavailable()}</view>
       }
       {() => {
-        const response = added();
-        if (!response) return <Loading label={t("title-sources")} />;
-        if (response.error)
-          return (
-            <Failure title={t("sources-failed")} reason={response.error} onRetry={() => post("schelf.sources", null)} />
-          );
-        if (!response.data?.length) return <Empty icon="layers" title={t("store-no-sources")} />;
+        const added = sources();
+        const problem = failed();
+        if (problem) return <Failure title={t("sources-failed")} reason={problem.message} onRetry={look} />;
+        if (!added) return <Loading label={t("title-sources")} />;
+        if (!added.length) return <Empty icon="layers" title={t("store-no-sources")} />;
         return (
           <Tiles columns={2} narrowest={330}>
-            {response.data.map((source) => (
+            {added.map((source) => (
               <NavTile
                 icon="layers"
                 label={source.name}
@@ -100,7 +100,7 @@ export function Sources() {
                   <ActivityFor
                     keys={["source/" + source.file]}
                     idle={() => (
-                      <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />
+                      <Button label={t("sources-remove")} disabled={preview()} onClick={() => remove(source)} />
                     )}
                   />
                 }
@@ -115,41 +115,27 @@ export function Sources() {
 
 function Adding({ leave }: { leave: () => void }) {
   const [address, change] = createSignal("");
-  const [error, fail] = createSignal("");
-  const [pending, wait] = createSignal(false);
-  const [review, select] = createSignal<Checked | null>(null);
+  const [checked, review] = createSignal<Checked | null>(null);
+  const adding = createTask(async (source: Checked | null) => {
+    if (source) {
+      await trustSource(source.revision);
+      look();
+      return leave();
+    }
+    const found = await checkSource(address());
+    const { file, sources } = found.described;
+    if (found.added) throw new Error(t("sources-already-added", { name: sources[0]?.name ?? file }));
+    review(found);
+  });
+  const { busy: pending, error } = adding;
   const close = () => {
     if (!pending()) leave();
   };
-  const initial = untrack(inspected);
-  const previous = untrack(trusted);
-  createEffect(() => {
-    const result = inspected();
-    if (!result || result === initial) return;
-    wait(false);
-    const checked = result.data;
-    if (result.error) fail(result.error);
-    else if (checked?.added)
-      fail(t("sources-already-added", { name: checked.described.sources[0]?.name ?? checked.described.file }));
-    else if (checked) select(checked);
-  });
-  createEffect(() => {
-    const result = trusted();
-    if (!result || result === previous) return;
-    wait(false);
-    if (result.error) fail(result.error);
-    else leave();
-  });
   const proceed = () => {
-    if (sourceLocked() || pending() || !address().trim()) return;
-    wait(true);
-    fail("");
-    const draft = review();
-    if (draft) post("schelf.trust", draft.revision);
-    else post("schelf.inspect", address().trim());
+    if (!sourceLocked() && !pending() && address().trim()) void adding.run(checked());
   };
   return () => {
-    const draft = review()?.described;
+    const draft = checked()?.described;
     const name = draft?.sources[0]?.name ?? draft?.file ?? "";
     return (
       <Dialog
@@ -193,19 +179,17 @@ function Adding({ leave }: { leave: () => void }) {
               )}
             </>
           ) : (
-            <>
-              <TextField
-                label={t("sources-source")}
-                placeholder={t("sources-example")}
-                autoFocus
-                value={address}
-                onChange={change}
-                onSubmit={proceed}
-                onCancel={close}
-              />
-            </>
+            <TextField
+              label={t("sources-source")}
+              placeholder={t("sources-example")}
+              autoFocus
+              value={address}
+              onChange={change}
+              onSubmit={proceed}
+              onCancel={close}
+            />
           )}
-          {() => error() && <view class="text-danger">{error()}</view>}
+          {() => error() && <view class="text-danger">{error()!.message}</view>}
         </view>
       </Dialog>
     );

@@ -1,9 +1,9 @@
 import { createMemo, createSignal, open, textScale } from "@lantharos/adler";
 import { Button, Spinner, t } from "@lantharos/kontur";
 import { Artwork } from "../browse/tiles.tsx";
+import { preview, unavailable } from "../commands.ts";
 import { ActivityFor } from "../management/activity.tsx";
-import { locked, Managed, unavailable } from "../permissions/policy.tsx";
-import { preview } from "../store/data.ts";
+import { locked, Managed } from "../permissions/policy.tsx";
 import { remove } from "../store/review.tsx";
 import type { Product } from "./model.ts";
 
@@ -21,7 +21,7 @@ function Get({ product }: { product: Product }) {
       ) : blocked ? (
         <view class="text-body text-muted min-w-0">{blocked}</view>
       ) : (
-        <Button primary disabled={!!preview()} label={t("app-install")} onClick={install} />
+        <Button primary disabled={preview()} label={t("app-install")} onClick={install} />
       );
     const url = download();
     return url && <Button primary label={t("app-download")} onClick={() => open(url)} />;
@@ -44,7 +44,7 @@ export function Actions({ product }: { product: Product }) {
         return locked("remove/" + installed.key) ? (
           <Managed />
         ) : (
-          <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(installed, item().name)} />
+          <Button label={t("app-remove")} disabled={preview()} onClick={() => remove(installed, item().name)} />
         );
       }}
       {() =>

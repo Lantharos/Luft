@@ -1,6 +1,7 @@
 use serde::Serialize;
+use specta::Type;
 
-#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Need {
     Library,
@@ -11,7 +12,7 @@ pub enum Need {
 }
 
 /// Something an app looked for when it started and didn't find.
-#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Clone, Debug, PartialEq, Eq, Type)]
 pub struct Missing {
     pub kind: Need,
     pub name: String,

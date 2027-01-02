@@ -4,7 +4,7 @@ import type {
   ExtensionSettingValue,
   PageItem,
   PageSection,
-} from "./types";
+} from "../commands.ts";
 
 function met({ when, whenMin, whenMax }: ExtensionSetting, value: ExtensionSettingValue): boolean {
   if (when.length)
@@ -50,15 +50,3 @@ export const holdsAnywhere = (sections: PageSection[], key: string): boolean =>
       holds(section.items, key) ||
       section.items.some((item) => item.type === "page" && holdsAnywhere(item.sections, key)),
   );
-
-const APPEARANCE_PAGES = ["appearance", "taskbar"];
-
-export const forAppearance = (setting: ExtensionSetting) =>
-  setting.page !== null && APPEARANCE_PAGES.includes(setting.page);
-
-export function leftForAppearance(extension: Extension, sections: PageSection[]): ExtensionSetting[] {
-  return extension.settings.filter(
-    (setting) =>
-      forAppearance(setting) && !setting.hidden && shown(extension, setting) && !holdsAnywhere(sections, setting.key),
-  );
-}

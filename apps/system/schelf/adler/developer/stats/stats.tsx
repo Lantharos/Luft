@@ -1,11 +1,11 @@
 import { type Accessor, createSignal } from "@lantharos/adler";
 import { Segmented, percent, t } from "@lantharos/kontur";
-import type { Platform, Stats } from "../types.ts";
+import { stats as readStats, type Platform, type Stats } from "../../commands.ts";
 import { everyDay } from "../scale.ts";
 import { DailyChart, count } from "./chart.tsx";
 import { Loaded } from "../dashboard.tsx";
 
-const platforms: Record<Platform, string> = {
+const platforms = {
   "linux-x86_64": "linux",
   "linux-aarch64": "linux-arm",
   "windows-x86_64": "windows",
@@ -18,10 +18,10 @@ const platforms: Record<Platform, string> = {
   luft: "luft",
   "luft-x86_64": "luft",
   "luft-aarch64": "luft-arm",
-};
+} as const satisfies Record<Platform, string>;
 
 export function platformName(platform: Platform) {
-  return t("developer-platform-" + platforms[platform]);
+  return t(`developer-platform-${platforms[platform]}`);
 }
 
 type Measure = keyof Stats["total"];
@@ -117,7 +117,7 @@ function Results({
             />
             <Breakdown
               title={t("developer-stats-by-source")}
-              rows={stats.sources.map((row) => [t("developer-source-" + row.source), row[key]])}
+              rows={stats.sources.map((row) => [t(`developer-source-${row.source}`), row[key]])}
             />
           </view>
         );
@@ -142,12 +142,11 @@ export function StatsPage({ id, downloads }: { id: string; downloads: boolean })
       {() => {
         const days = period();
         return (
-          <Loaded
-            page={{ id, view: "stats", days: String(days) }}
-            render={(data) => (
-              <Results stats={data as Stats} period={days} downloads={downloads} measure={measure} choose={choose} />
+          <Loaded name={["stats", id, String(days)]} ask={() => readStats(id, days)}>
+            {(stats) => (
+              <Results stats={stats} period={days} downloads={downloads} measure={measure} choose={choose} />
             )}
-          />
+          </Loaded>
         );
       }}
     </>

@@ -1,6 +1,7 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
 import { colors, dialogOpen, localized, t, textFocused } from "@lantharos/kontur";
-import { path, type Day } from "../scale.ts";
+import type { DayCounts } from "../../commands.ts";
+import { path } from "../scale.ts";
 
 const counts = localized((formats) => new Intl.NumberFormat(formats));
 export const count = (value: number) => counts().format(value);
@@ -31,7 +32,7 @@ export function DailyChart({
   downloads,
   names,
 }: {
-  days: Day[];
+  days: DayCounts[];
   downloads: boolean;
   names: Record<"installs" | "updates", string>;
 }) {

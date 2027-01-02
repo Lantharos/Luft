@@ -1,33 +1,69 @@
-import { after, createEffect, createSignal, onCleanup, open, untrack } from "@lantharos/adler";
+import { after, createSignal, createTask, open } from "@lantharos/adler";
 import { Button, Dialog, Icon, SidebarItem, Spinner, colors, t } from "@lantharos/kontur";
-import { listen, reload, send } from "./resources.ts";
-import type { Approval } from "./types.ts";
+import { approval as readApproval, cancelApproval, type Approval, type Outcome } from "../commands.ts";
+import { answered, askAgain, Unreachable } from "./answers.ts";
 
 const EVERY = 2000;
 
-function request(title: string, first: Approval) {
-  const [approval, review] = createSignal(first);
-  const [problem, report] = createSignal("");
-  const [cancelling, cancel] = createSignal(false);
-  return { title, approval, review, problem, report, cancelling, cancel };
-}
-type Request = ReturnType<typeof request>;
-
-const [asked, update] = createSignal<Request[]>([]);
+const [requests, update] = createSignal<Request[]>([]);
 const [shown, show] = createSignal<Request | null>(null);
-const pending = ({ approval }: Request) => approval().status === "pending";
 
-function openPage({ approval }: Request) {
-  const { url } = untrack(approval);
-  if (url.startsWith("https://")) open(url);
+function createRequest(title: string, first: Approval) {
+  const [approval, review] = createSignal(first);
+  const { id, url } = first;
+  const pending = () => approval().status === "pending";
+  const followed = () => requests().includes(request) && pending();
+
+  /** Takes in how it stands. What was decided while its dialog was closed needs no dialog. */
+  const settle = (next: Approval, seen: boolean) => {
+    if (!followed()) return;
+    const { status } = next;
+    if (status === "done" || status === "failed") askAgain();
+    if (!seen && (status === "done" || status === "cancelled")) drop(request);
+    else review(next);
+  };
+  const looking = createTask(async () => settle(await answered(readApproval(id)), shown() === request));
+  const cancelling = createTask(async () => {
+    try {
+      settle(await answered(cancelApproval(id)), false);
+    } catch (error) {
+      if (error instanceof Unreachable) throw error;
+      drop(request);
+      askAgain();
+    }
+  });
+  const problems = [looking.error, cancelling.error];
+
+  const request = {
+    title,
+    approval,
+    pending,
+    cancelling: cancelling.busy,
+    cancel: () => void cancelling.run(),
+    problem: () => problems.find((problem) => problem())?.()?.message,
+    openPage() {
+      if (url.startsWith("https://")) open(url);
+    },
+    /** Asks how it stands until that’s decided, whether its dialog stays open or not. */
+    watch() {
+      after(EVERY, async () => {
+        if (!followed()) return;
+        if (!cancelling.busy()) await looking.run();
+        request.watch();
+      });
+    },
+  };
+  return request;
 }
+type Request = ReturnType<typeof createRequest>;
 
-/** Opens the page that approves something and waits for the answer, whether its dialog stays open or not. */
+/** Opens the page that approves something, and waits for the answer. */
 export function follow(title: string, first: Approval) {
-  const next = request(title, first);
-  update((all) => [...all, next]);
-  show(next);
-  openPage(next);
+  const request = createRequest(title, first);
+  update((all) => [...all, request]);
+  show(request);
+  request.openPage();
+  request.watch();
 }
 
 function drop(request: Request) {
@@ -40,63 +76,25 @@ export function forgetApprovals() {
   show(null);
 }
 
-function watch(request: Request) {
-  const { approval, review, report, cancelling, cancel } = request;
-  const { id } = untrack(approval);
-  let serial = 0;
-  const ask = () => {
-    serial = send({ view: untrack(cancelling) ? "cancel" : "approval", id });
-  };
-  let stop = after(EVERY, ask);
-  createEffect(() => {
-    if (!cancelling()) return;
-    stop();
-    ask();
-  });
-  listen(
-    () => serial,
-    (data, error, state) => {
-      if (error && !state && cancelling()) {
-        drop(request);
-        reload((value) => value + 1);
-        return;
-      }
-      report(error);
-      const next = data as Approval;
-      if (error || next.status === "pending") {
-        cancel(false);
-        stop = after(EVERY, ask);
-        return;
-      }
-      const { status } = next;
-      const seen = shown() === request && !cancelling();
-      if (status === "done" || status === "failed") reload((value) => value + 1);
-      if (!seen && (status === "done" || status === "cancelled")) drop(request);
-      else review(next);
-    },
-  );
-  onCleanup(() => stop());
-}
-
-function mark(outcome: Approval["steps"][number]["outcome"], waiting: boolean) {
+function mark(outcome: Outcome | null, waiting: boolean) {
   if (outcome === "done") return <Icon name="check" size={16} color={colors.muted} />;
   if (outcome === "failed") return <Icon name="x" size={16} color={colors.danger} />;
   return waiting && <Spinner size={14} color={colors.muted} />;
 }
 
 function Details({ request }: { request: Request }) {
-  const { title, approval, problem, cancelling, cancel } = request;
-  const close = () => (untrack(() => pending(request)) ? show(null) : drop(request));
+  const { title, approval, pending, problem, cancelling, cancel, openPage } = request;
+  const close = () => (pending() ? show(null) : drop(request));
   return (
     <Dialog
       title={title}
       size="medium"
       onClose={close}
       actions={() =>
-        pending(request) ? (
+        pending() ? (
           <>
-            <Button label={t("ui-dialog-cancel")} busy={cancelling} onClick={() => cancel(true)} />
-            <Button primary label={t("developer-approval-open-again")} onClick={() => openPage(request)} />
+            <Button label={t("ui-dialog-cancel")} busy={cancelling} onClick={cancel} />
+            <Button primary label={t("developer-approval-open-again")} onClick={openPage} />
           </>
         ) : (
           <Button primary label={t("ui-dialog-done")} onClick={close} />
@@ -106,9 +104,10 @@ function Details({ request }: { request: Request }) {
       {() => {
         const { status, passkey, steps } = approval();
         const waiting = status === "pending";
+        const standing = status !== "pending" ? status : passkey ? "passkey" : "browser";
         return (
           <view class="flex-col gap-3.5">
-            <view>{t("developer-approval-" + (waiting ? (passkey ? "passkey" : "browser") : status))}</view>
+            <view>{t(`developer-approval-${standing}`)}</view>
             {steps.map(({ summary, outcome, detail }) => (
               <view class="gap-2.5">
                 <view class="w-[18px] h-5 shrink-0 items-center justify-center">{mark(outcome, waiting)}</view>
@@ -127,9 +126,6 @@ function Details({ request }: { request: Request }) {
 }
 
 export function Approvals() {
-  createEffect(() => {
-    for (const request of asked()) if (untrack(() => pending(request))) watch(request);
-  });
   return () => {
     const request = shown();
     return request && <Details request={request} />;
@@ -138,13 +134,13 @@ export function Approvals() {
 
 export function SidebarApprovals() {
   return () =>
-    asked()
+    requests()
       .filter((request) => request !== shown())
       .map((request) => (
         <SidebarItem
           icon="circle-alert"
           label={request.title}
-          leading={() => (pending(request) ? <Spinner /> : <Icon name="circle-alert" size={18} />)}
+          leading={() => (request.pending() ? <Spinner /> : <Icon name="circle-alert" size={18} />)}
           onClick={() => show(request)}
         />
       ));

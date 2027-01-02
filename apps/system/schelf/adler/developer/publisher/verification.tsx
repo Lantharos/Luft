@@ -1,11 +1,16 @@
 import { open } from "@lantharos/adler";
 import { Button, Icon, Tiles, colors, t } from "@lantharos/kontur";
+import type { Namespace, Publisher, Verification as VerificationState } from "../../commands.ts";
 import { day } from "../../store/data.ts";
 import { Heading, Line } from "../dashboard.tsx";
-import type { DashboardPublisher, Namespaces, VerificationState } from "../types.ts";
 
 const PAGE = "https://schelf.store/dashboard/settings/verification";
-const gives = { mark: "badge-check", short: "square-terminal", extensions: "puzzle", domain: "globe" } as const;
+const GIVES = [
+  ["mark", "badge-check"],
+  ["short", "square-terminal"],
+  ["extensions", "puzzle"],
+  ["domain", "globe"],
+] as const;
 
 export function Verification({
   state,
@@ -13,11 +18,11 @@ export function Verification({
   openNamespaces,
 }: {
   state: VerificationState;
-  publisher: DashboardPublisher;
+  publisher: Publisher;
   openNamespaces: () => void;
 }) {
   const { verified, current } = state;
-  const status = current && t("developer-verification-" + current.status);
+  const status = current && t(`developer-verification-${current.status}`);
   const step = verified ? "open" : current ? "continue" : "start";
   return (
     <>
@@ -53,10 +58,10 @@ export function Verification({
       </view>
       <Heading title={t(verified ? "developer-verification-gives" : "developer-verification-would-give")} />
       <Tiles>
-        {Object.entries(gives).map(([id, icon]) => (
+        {GIVES.map(([id, icon]) => (
           <view class="grow rounded-group bg-raised items-center gap-3 px-4 py-3.5">
             <Icon name={icon} size={20} color={colors.muted} />
-            <view class="grow min-w-0 text-body font-medium">{t("developer-verification-gives-" + id)}</view>
+            <view class="grow min-w-0 text-body font-medium">{t(`developer-verification-gives-${id}`)}</view>
           </view>
         ))}
       </Tiles>
@@ -64,7 +69,8 @@ export function Verification({
   );
 }
 
-export function NamespaceList({ namespaces }: { namespaces: Namespaces }) {
+export function NamespaceList({ namespaces }: { namespaces: Namespace[] }) {
+  if (!namespaces.length) return <view class="text-muted px-3 py-4">{t("developer-nothing-yet")}</view>;
   return (
     <view class="flex-col bg-raised rounded-group p-1">
       {namespaces.map(({ prefix, verified, verified_at }) => (

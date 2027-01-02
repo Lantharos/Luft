@@ -17,30 +17,31 @@ import {
   textFocused,
   ToolbarButton,
 } from "@lantharos/kontur";
-import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
+import { projects as readProjects, type ListedProject, type Publisher } from "../commands.ts";
 import { path } from "../store/media/pictures.ts";
 import { SidebarProgress } from "../management/activity.tsx";
-import { Dashboard, type DashboardPage } from "./dashboard.tsx";
+import { askAgain, createPage } from "./answers.ts";
+import { Dashboard, type DashboardPage, type PublisherPage } from "./dashboard.tsx";
 import { SidebarApprovals } from "./approval.tsx";
-import { reload, resource } from "./resources.ts";
 import type { DeveloperSession } from "./session.ts";
 
-const sections: Record<"tools" | "members" | "verification" | "domain", IconName> = {
+const sections = {
   tools: "square-terminal",
   members: "users-round",
   verification: "shield-check",
   domain: "globe",
-};
+} as const satisfies Partial<Record<PublisherPage["view"], IconName>>;
+type Section = keyof typeof sections;
 
-function projectPage(app: DashboardApp): DashboardPage {
+function projectPage(app: ListedProject): DashboardPage {
   return { id: app.id, title: app.name, view: "project", tab: "overview" };
 }
 
-function publisherPage(publisher: DashboardPublisher, view: keyof typeof sections): DashboardPage {
-  return { id: publisher.id, title: t("developer-page-" + view), view };
+function publisherPage(publisher: Publisher, view: Section): DashboardPage {
+  return { id: publisher.id, title: t(`developer-page-${view}`), view };
 }
 
-function projectIcon(app: DashboardApp) {
+function projectIcon(app: ListedProject) {
   return app.kind === "extension" ? "puzzle" : app.format === "files" ? "package" : "app-window";
 }
 
@@ -61,8 +62,8 @@ function Navigation({
   page,
 }: {
   session: DeveloperSession;
-  publisher: DashboardPublisher;
-  projects: Accessor<Projects | undefined>;
+  publisher: Publisher;
+  projects: Accessor<ListedProject[] | undefined>;
   page: Accessor<DashboardPage | undefined>;
 }) {
   const icon = publisher.kind === "person" ? "user-round" : "building-2";
@@ -88,9 +89,9 @@ function Navigation({
               />
             ))
           }
-          {Object.entries(sections).map(([view, icon]) => {
+          {(Object.entries(sections) as [Section, IconName][]).map(([view, icon]) => {
             if (view === "members" && publisher.kind !== "organisation") return null;
-            const target = publisherPage(publisher, view as keyof typeof sections);
+            const target = publisherPage(publisher, view);
             return (
               <SidebarItem
                 icon={icon}
@@ -116,11 +117,11 @@ export function Developer({
   overlay,
 }: {
   session: DeveloperSession;
-  publisher: DashboardPublisher;
+  publisher: Publisher;
   overlay: Child;
 }) {
-  const list = resource({ view: "projects", id: publisher.id });
-  const projects = createMemo(() => list.content()?.data as Projects | undefined);
+  const list = createPage(["projects", publisher.id], () => readProjects(publisher.id));
+  const projects = createMemo(() => list.content()?.data);
   const page = createMemo(() => {
     const current = session.page();
     const apps = projects();
@@ -151,7 +152,7 @@ export function Developer({
       }
       title={<PageTitle text={() => page()?.title ?? t("store-projects")} />}
       actions={
-        <ToolbarButton icon="view-refresh" label={t("store-refresh-developer")} onClick={() => reload((n) => n + 1)} />
+        <ToolbarButton icon="view-refresh" label={t("store-refresh-developer")} onClick={askAgain} />
       }
       overlay={overlay}
     >
@@ -170,7 +171,7 @@ export function Developer({
               )
             }
             {active ? (
-              <Dashboard page={{ ...active, publisher }} visit={session.visit} />
+              <Dashboard page={active} publisher={publisher} visit={session.visit} />
             ) : (
               () =>
                 list.loading() && (

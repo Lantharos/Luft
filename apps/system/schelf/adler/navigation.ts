@@ -1,5 +1,4 @@
-import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { batch, createMemo, createSignal, keep, restored, untrack } from "@lantharos/adler";
 import type { Transition } from "@lantharos/kontur";
 import type { Item, Page, Section } from "./catalog.ts";
 
@@ -7,18 +6,14 @@ const KEPT = 32;
 
 /** Which page is open, and the ones before and after it. */
 export function createNavigation(files: boolean) {
-  const kept = feed<Page[]>("window.restored")() ?? [];
+  const kept = restored<Page[]>() ?? [];
   const [page, setPage] = createSignal<Page>(kept.at(-1) ?? { section: files ? "files" : "discover" });
   const [previous, setPrevious] = createSignal<Page[]>(kept.slice(0, -1));
   const [next, setNext] = createSignal<Page[]>([]);
   let transition: Transition | undefined;
   let offset = 0;
 
-  if (!files)
-    createEffect(() => {
-      const pages = [...previous(), page()].filter((item) => item.section !== "files");
-      post("window.keep", pages.slice(-KEPT));
-    });
+  if (!files) keep(() => [...previous(), page()].slice(-KEPT));
 
   const left = (): Page => ({ ...page(), offset });
   const open = (destination: Page, how?: Transition) => {

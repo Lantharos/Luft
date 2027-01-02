@@ -1,9 +1,9 @@
 import { createMemo, textScale, type Accessor } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import { enter, t } from "@lantharos/kontur";
 import { deepOf } from "../browse/wash.ts";
 import { Artwork, saying, SCREEN } from "../browse/tiles.tsx";
 import type { Item } from "../catalog.ts";
+import { clip } from "../commands.ts";
 import { cover, picture, tint } from "../store/media/pictures.ts";
 
 /** How tall what’s featured is. */
@@ -16,9 +16,6 @@ const CIRCLE = 2.2 * HEIGHT;
 /** How wide an app’s window is at least, and how far down it starts before it runs out of the corner. */
 const WINDOW = 520;
 const PEEK = 44;
-
-/** The video that’s shown last. */
-const played = feed<string>("schelf.clip");
 
 const Clip = () => (
   <image class="absolute inset-0 size-full" style={enter(0, 0, 1, 300)} src="frame:schelf.clip" fit="cover" />
@@ -48,7 +45,7 @@ function Scene({ item, color, width }: { item: Item; color: Accessor<string>; wi
   return (
     <view class="absolute" style={() => ({ inset: [0, 0, 0, null], width: span() })}>
       <image class="absolute inset-0 size-full" src={() => shot()?.path ?? ""} fit="cover" />
-      {item.video && (() => played() === item.video && <Clip />)}
+      {item.video && (() => clip() === item.video && <Clip />)}
       <view
         class="absolute rounded-full"
         style={() => ({
@@ -72,7 +69,7 @@ interface SlideProps {
 
 /** One featured app, filling the spotlight. */
 export function Slide({ item, fade, width, show }: SlideProps) {
-  const hue = tint(item.icon);
+  const hue = item.icon ? tint(item.icon) : () => null;
   const color = createMemo(() => deepOf(item.brandColor, hue()));
   const entrance = fade ? enter(0, 0, 1, fade) : {};
   return (

@@ -1,24 +1,17 @@
 import { tw } from "@lantharos/adler";
-import { RichText, Selectable, type TextPart } from "@lantharos/kontur";
-
-export interface Block {
-  kind: "heading" | "paragraph" | "item" | "code" | "quote";
-  /** How many lists it’s in. */
-  depth?: number;
-  number?: number;
-  spans: TextPart[];
-}
+import { RichText, Selectable } from "@lantharos/kontur";
+import type { Block, Span } from "../commands.ts";
 
 const INDENT = 22;
 
-export const plain = (spans: TextPart[]) => spans.map(({ text }) => text).join("");
+export const plain = (spans: Span[]) => spans.map(({ text }) => text).join("");
 
 export const length = (blocks: Block[]) => blocks.reduce((sum, { spans }) => sum + plain(spans).length, 0);
 
 export const paragraph = (text: string): Block[] => (text ? [{ kind: "paragraph", spans: [{ text }] }] : []);
 
 function cut(block: Block, most: number): Block {
-  const spans: TextPart[] = [];
+  const spans: Span[] = [];
   let left = most;
   for (const span of block.spans) {
     if (span.text.length >= left) {

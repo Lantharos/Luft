@@ -1,7 +1,18 @@
-import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, colors, Dialog, formats, NavTile, openDialog, Segmented, Stepper, t } from "@lantharos/kontur";
-import { createTask } from "../../shared/bridge";
-import { change, read } from "../../shared/controls";
+import { createMemo, createSignal, createTask, type Accessor } from "@lantharos/adler";
+import {
+  Button,
+  Dialog,
+  formats,
+  NavTile,
+  openDialog,
+  Segmented,
+  Stepper,
+  t,
+  type PlainMessageId,
+  Problem,
+} from "@lantharos/kontur";
+import { setTime } from "../../commands";
+import { change, read, type SettingOf } from "../../shared/settings";
 import { Calendar } from "./calendar";
 import { dayPeriods, toEpoch, wallTime } from "./wall";
 
@@ -56,9 +67,9 @@ function TimeFields({ hour, minute, set, locale }: TimeProps) {
 }
 
 /** A time of day a setting keeps in hours, such as 20.5 for half past eight in the evening. */
-export function timeTile(key: string, id: string) {
+export function timeTile(key: SettingOf<number>, id: PlainMessageId) {
   const title = t(id);
-  const minutes = () => Math.round(read<number>(key) * 60) % DAY;
+  const minutes = () => Math.round(read(key) * 60) % DAY;
   const format = createMemo(
     () =>
       new Intl.DateTimeFormat(formats(), {
@@ -76,7 +87,11 @@ export function timeTile(key: string, id: string) {
         close();
       };
       return (
-        <Dialog title={title} onClose={close} actions={<Button primary label={t("settings-datetime-set")} onClick={save} />}>
+        <Dialog
+          title={title}
+          onClose={close}
+          actions={<Button primary label={t("settings-datetime-set")} onClick={save} />}
+        >
           <TimeFields
             hour={() => Math.floor(time() / 60)}
             minute={() => time() % 60}
@@ -93,30 +108,33 @@ export function SetTime({ zone, locale, close }: { zone: string; locale: string;
   const now = wallTime(zone, Date.now());
   const [date, setDate] = createSignal(Date.UTC(now.year, now.month - 1, now.day));
   const [time, set] = createSignal({ hour: now.hour, minute: now.minute });
-  const [failed, fail] = createSignal(false);
-  const { busy, start } = createTask();
-  const save = () => {
+  const { run, busy, error } = createTask(async () => {
     const day = new Date(date());
-    const usec =
+    await setTime(
       toEpoch(zone, {
         year: day.getUTCFullYear(),
         month: day.getUTCMonth() + 1,
         day: day.getUTCDate(),
         ...time(),
         second: wallTime(zone, Date.now()).second,
-      }) * 1000;
-    fail(false);
-    start("time", { usec }, close, () => fail(true));
-  };
+      }),
+    );
+    close();
+  });
   return (
     <Dialog
       title={t("settings-datetime-set-title")}
       onClose={close}
-      actions={<Button label={t("settings-datetime-set")} primary busy={busy} onClick={save} />}
+      actions={<Button label={t("settings-datetime-set")} primary busy={busy} onClick={() => void run()} />}
     >
       <Calendar locale={locale} selected={date} select={setDate} />
-      <TimeFields hour={() => time().hour} minute={() => time().minute} set={(hour, minute) => set({ hour, minute })} locale={locale} />
-      {() => failed() && <view class="text-body" style={{ color: colors.danger }}>{t("settings-datetime-set-failed")}</view>}
+      <TimeFields
+        hour={() => time().hour}
+        minute={() => time().minute}
+        set={(hour, minute) => set({ hour, minute })}
+        locale={locale}
+      />
+      <Problem text={() => error() && t("settings-datetime-set-failed")} />
     </Dialog>
   );
 }

@@ -1,5 +1,5 @@
-import { colors } from "@lantharos/kontur";
 import type { Style } from "@lantharos/adler";
+import { colors } from "@lantharos/kontur";
 import {
   FADE,
   edgesIn,

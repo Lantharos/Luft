@@ -11,7 +11,7 @@ const SERVICE: &str = "com.lantharos.Roof";
 const PATH: &str = "/com/lantharos/Roof/Sharing";
 const INTERFACE: &str = "com.lantharos.Roof.Sharing";
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 enum SharedKind {
     Screen,
@@ -23,7 +23,7 @@ enum SharedKind {
     WindowsRecord,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Shared {
     id: String,
@@ -33,11 +33,6 @@ pub struct Shared {
     since: i64,
     remembered: bool,
     active: bool,
-}
-
-#[derive(Deserialize)]
-pub struct SharedTarget {
-    id: String,
 }
 
 fn shared(grant: &Map) -> Option<Shared> {
@@ -61,7 +56,7 @@ async fn proxy() -> Result<Proxy<'static>, String> {
         .map_err(|error| explain(&error))
 }
 
-pub async fn read() -> Result<Vec<Shared>, String> {
+async fn read() -> Result<Vec<Shared>, String> {
     match proxy().await?.call::<_, _, Vec<Map>>("List", &()).await {
         Ok(grants) => Ok(grants.iter().filter_map(shared).collect()),
         Err(error) if absent(&error) => Ok(Vec::new()),
@@ -69,45 +64,44 @@ pub async fn read() -> Result<Vec<Shared>, String> {
     }
 }
 
-pub async fn observe_tandem(publish: impl Fn(bool)) {
-    let Ok(proxy) = tandem().await else {
-        return;
-    };
-    let Ok(mut changes) = proxy.receive_signal("EnabledChanged").await else {
-        return;
-    };
+/// Says whether agents may use the computer, and again each time that changes.
+pub async fn observe_tandem(publish: impl Fn(bool)) -> Result<(), String> {
+    let mut changes = tandem()
+        .await?
+        .receive_signal("EnabledChanged")
+        .await
+        .map_err(|error| explain(&error))?;
+    publish(enabled().await?);
     while let Some(message) = changes.next().await {
         if let Ok(value) = message.body().deserialize::<bool>() {
             publish(value);
         }
     }
+    Ok(())
 }
 
-pub async fn observe(publish: impl Fn(Vec<Shared>)) {
-    let Ok(proxy) = proxy().await else {
-        return;
-    };
-    let Ok(mut changes) = proxy.receive_signal("Changed").await else {
-        return;
-    };
+/// Says what sees the screen or uses the computer, and again each time that changes.
+pub async fn observe(publish: impl Fn(Vec<Shared>)) -> Result<(), String> {
+    let mut changes = proxy()
+        .await?
+        .receive_signal("Changed")
+        .await
+        .map_err(|error| explain(&error))?;
+    publish(read().await?);
     while changes.next().await.is_some() {
         if let Ok(shared) = read().await {
             publish(shared);
         }
     }
+    Ok(())
 }
 
-pub async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
+pub async fn revoke(id: &str) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>("Revoke", &(id,))
         .await
         .map_err(|error| explain(&error))
-}
-
-#[derive(Deserialize)]
-pub struct TandemSwitch {
-    enabled: bool,
 }
 
 async fn tandem() -> Result<Proxy<'static>, String> {
@@ -121,7 +115,7 @@ async fn tandem() -> Result<Proxy<'static>, String> {
     .map_err(|error| explain(&error))
 }
 
-pub async fn enabled() -> Result<bool, String> {
+async fn enabled() -> Result<bool, String> {
     tandem()
         .await?
         .call("Enabled", &())
@@ -129,7 +123,7 @@ pub async fn enabled() -> Result<bool, String> {
         .map_err(|error| explain(&error))
 }
 
-pub async fn set_enabled(TandemSwitch { enabled }: TandemSwitch) -> Result<(), String> {
+pub async fn set_tandem(enabled: bool) -> Result<(), String> {
     tandem()
         .await?
         .call("SetEnabled", &(enabled,))

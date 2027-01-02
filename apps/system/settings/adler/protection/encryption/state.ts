@@ -1,19 +1,10 @@
-import { feed } from "@lantharos/adler/shell";
-import type { Trust } from "./types";
-import { policy } from "../../shell/visibility";
+import { policy, type Trust } from "../../commands";
 
 export type Disk = Trust["disk"];
 
-interface Security {
-  error?: string;
-  trust: Trust | null;
-}
-
-export const security = feed<Security>("settings.trust");
-
 /** Whether an organization requires recovery keys. */
 export function needsRecovery() {
-  const rules = policy()!.encryption;
+  const rules = policy().encryption;
   return rules["recovery-key-required"] || rules["trusted-startup-required"];
 }
 

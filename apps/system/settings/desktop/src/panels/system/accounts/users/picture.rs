@@ -4,45 +4,18 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-use gio::prelude::*;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
-use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 
 use crate::L10N;
 
-const EXTENSIONS: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
+/// The kinds of pictures people can have.
+pub const PICTURES: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
 const SIZE: u32 = 512;
 
 fn failed(error: impl std::fmt::Display) -> String {
     error.to_string()
-}
-
-pub async fn choose() -> Result<Option<PathBuf>, String> {
-    let title = t!(L10N, "desktop-picture-choose-title");
-    let filter = t!(L10N, "desktop-picture-filter");
-    let Some(uri) = portal::open_file(
-        &title,
-        Filter {
-            name: &filter,
-            patterns: EXTENSIONS
-                .iter()
-                .map(|extension| format!("*.{extension}"))
-                .collect(),
-        },
-    )
-    .await?
-    else {
-        return Ok(None);
-    };
-    let source = gio::File::for_uri(&uri)
-        .path()
-        .ok_or_else(|| t!(L10N, "desktop-picture-unopenable"))?;
-    tokio::task::spawn_blocking(move || square(&source))
-        .await
-        .map_err(failed)?
-        .map(Some)
 }
 
 fn decode(source: &Path) -> Result<DynamicImage, String> {
@@ -58,7 +31,8 @@ fn decode(source: &Path) -> Result<DynamicImage, String> {
     Ok(image)
 }
 
-fn square(source: &Path) -> Result<PathBuf, String> {
+/// A square copy of a picture.
+pub fn square(source: &Path) -> Result<PathBuf, String> {
     let metadata = fs::metadata(source).map_err(failed)?;
     let mut hasher = DefaultHasher::new();
     source.hash(&mut hasher);

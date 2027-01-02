@@ -1,20 +1,18 @@
 import { Empty, Loading, NavTile, percentPoints, Section, Sections, t } from "@lantharos/kontur";
-import { Header } from "../../shared/header";
+import { computer, openDisks, security, type Trust } from "../../commands";
 import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
-import type { Trust } from "./types";
-import { manageDrives } from "../../system/computer/action";
+import { Header } from "../../shared/header";
 import { Drive } from "./drive";
 import { Protections } from "./startup";
-import { needsRecovery, security } from "./state";
+import { needsRecovery } from "./state";
 
 const percent = (fraction: number) => percentPoints(Math.floor(fraction * 100));
 
 function driveState({ changing, autoUnlock }: Trust["drives"]) {
   if (changing) {
     const change = changing.change === "decrypt" ? "decrypting" : "encrypting";
-    const paused = changing.state === "paused" ? "-paused" : "";
-    return t("settings-encryption-drive-" + change + paused, { percent: percent(changing.progress) });
+    const key = `settings-encryption-drive-${change}` as const;
+    return t(changing.state === "paused" ? `${key}-paused` : key, { percent: percent(changing.progress) });
   }
   return autoUnlock > 0 ? t("settings-encryption-drives-auto-unlock", { count: autoUnlock }) : undefined;
 }
@@ -51,7 +49,7 @@ export function Encryption({ open, visible }: Navigation) {
               icon="hard-drive"
               label={t("settings-about-manage-drives")}
               value={driveState(drives)}
-              onClick={manageDrives}
+              onClick={() => void openDisks()}
             />
           </Section>
         )}

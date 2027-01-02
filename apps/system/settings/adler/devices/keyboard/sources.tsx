@@ -1,5 +1,5 @@
 import { createMemo, createSignal, open } from "@lantharos/adler";
-import { app, feed } from "@lantharos/adler/shell";
+import { app } from "@lantharos/adler/shell";
 import {
   Button,
   colors,
@@ -17,18 +17,17 @@ import {
   type IconName,
   type MenuGroups,
 } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
-import { computer } from "../../shared/system";
-import type { InputMethod, Layout } from "./types";
-import { Keycaps } from "../input/drawings";
+import { computer, inputMethods, keyboardLayouts } from "../../commands";
+import { change, read } from "../../shared/settings";
 import { allowedPath } from "../../shell/visibility";
+import { Keycaps } from "../input/drawings";
 import { bindings, shown } from "./bindings";
 import { record } from "./shortcuts";
 import { fromLayout, fromMethod, type Source } from "./source";
 
 const SWITCH = "org.gnome.desktop.wm.keybindings/switch-input-source";
 
-const sources = () => read<[type: string, id: string][]>("sources.sources");
+const sources = () => read("sources.sources");
 const save = (next: [string, string][]) => change({ "sources.sources": next });
 const keyOf = (type: string, id: string) => type + ":" + id;
 const editorInstalled = () => !computer().preview && app("com.lantharos.keyboards").launchable;
@@ -49,11 +48,10 @@ function add(options: Source[]) {
 }
 
 export function InputSources() {
-  const layouts = feed<[Layout[], InputMethod[]]>("settings.layouts");
   const [test, type] = createSignal("");
   const catalog = createMemo(() => {
-    const [own, methods] = layouts() ?? [[], []];
-    return new Map([...own.map(fromLayout), ...methods.map(fromMethod)].map((source) => [keyOf(source.type, source.id), source]));
+    const known = [...(keyboardLayouts() ?? []).map(fromLayout), ...(inputMethods() ?? []).map(fromMethod)];
+    return new Map(known.map((source) => [keyOf(source.type, source.id), source]));
   });
   const available = createMemo(() => {
     const used = new Set(sources().map(([type, id]) => keyOf(type, id)));
@@ -72,7 +70,12 @@ export function InputSources() {
         : [],
       items.length > 1
         ? [
-            { label: t("settings-keyboard-source-up"), icon: "arrow-up", disabled: index === 0, onClick: () => move(-1) },
+            {
+              label: t("settings-keyboard-source-up"),
+              icon: "arrow-up",
+              disabled: index === 0,
+              onClick: () => move(-1),
+            },
             {
               label: t("settings-keyboard-source-down"),
               icon: "arrow-down",
@@ -90,7 +93,8 @@ export function InputSources() {
     ];
   };
   const switching = () => {
-    const binding = sources().length > 1 && allowedPath("input/shortcuts") && bindings().find(({ id }) => id === SWITCH);
+    const binding =
+      sources().length > 1 && allowedPath("input/shortcuts") && bindings().find(({ id }) => id === SWITCH);
     return (
       binding && (
         <LinkRow
@@ -125,7 +129,12 @@ export function InputSources() {
         }
         {switching}
         <view class="px-3.5 py-2">
-          <TextField label={t("settings-test-typing")} placeholder={t("settings-test-typing")} value={test} onChange={type} />
+          <TextField
+            label={t("settings-test-typing")}
+            placeholder={t("settings-test-typing")}
+            value={test}
+            onChange={type}
+          />
         </view>
       </Showcase>
     </Section>
@@ -134,8 +143,8 @@ export function InputSources() {
 
 export function OwnLayouts() {
   const layout = () => sources().find(([type]) => type === "xkb")?.[1] ?? "us";
-  const row = (id: string, icon: IconName, link: () => string) => (
-    <LinkRow icon={icon} label={t("settings-keyboard-own-" + id)} onClick={() => open(link())} />
+  const row = (id: "layout" | "method" | "open", icon: IconName, link: () => string) => (
+    <LinkRow icon={icon} label={t(`settings-keyboard-own-${id}`)} onClick={() => open(link())} />
   );
   return () =>
     editorInstalled() && (

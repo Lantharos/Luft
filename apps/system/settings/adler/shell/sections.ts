@@ -1,6 +1,6 @@
-import { feed } from "@lantharos/adler/shell";
-import { pages, type Destination, type Section } from "../pages";
-import { hardware } from "../shared/system";
+import { restored } from "@lantharos/adler";
+import { hardware, type Page } from "../commands";
+import { pages, type Section } from "../pages";
 import type { Tint } from "../shared/tints";
 import { allowedPath, visible } from "./visibility";
 
@@ -13,11 +13,11 @@ export const groups: { group: Tint; ids: Section[] }[] = [
   { group: "system", ids: ["apps", "language", "system"] },
 ];
 
-export const sectionOf = (id: Destination): Section => pages[id].within ?? (id as Section);
-export const tintOf = (id: Destination) => groups.find(({ ids }) => ids.includes(sectionOf(id)))!.group;
+export const sectionOf = (id: Page): Section => pages[id].within ?? (id as Section);
+export const tintOf = (id: Page) => groups.find(({ ids }) => ids.includes(sectionOf(id)))!.group;
 
 /** Whether this computer is known not to have what the page is about. */
-export function missing(id: Destination) {
+export function missing(id: Page) {
   const state = hardware();
   if (!state) return false;
   if (id === "pen") return !state.pen;
@@ -26,12 +26,12 @@ export function missing(id: Destination) {
 }
 
 /** Whether to list a page. Few computers have a pen, so that one waits until it’s known. */
-export const present = (id: Destination) => !missing(id) && (id !== "pen" || !!hardware());
+export const present = (id: Page) => !missing(id) && (id !== "pen" || !!hardware());
 
 export const firstSection = () => groups.flatMap(({ ids }) => ids).find(visible);
 
 /** What other apps and older links call a page. */
-const names: Record<string, Destination> = {
+const names: Record<string, Page> = {
   "sign-in": "signIn",
   "remote-login": "remote",
   protection: "privacy",
@@ -57,10 +57,10 @@ const names: Record<string, Destination> = {
 };
 
 /** The page a path such as `appearance/themes` opens, or the last one shown without a path. */
-export function destination(path?: string): Destination | undefined {
+export function destination(path?: string): Page | undefined {
   if (path && !allowedPath(path)) return;
   if (path === "sound/system") return visible("effects") ? "effects" : undefined;
-  const name = path?.split("/").pop() ?? feed<string>("window.restored")() ?? "home";
-  const id = Object.hasOwn(names, name) ? names[name]! : (name as Destination);
+  const name = path?.split("/").pop() ?? restored<Page>() ?? "home";
+  const id = Object.hasOwn(names, name) ? names[name]! : (name as Page);
   return Object.hasOwn(pages, id) && visible(id) ? id : undefined;
 }

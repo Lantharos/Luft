@@ -1,25 +1,23 @@
 import { createEffect, onCleanup, createMemo, createSignal, type Accessor, type Style } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
 import { Icon, formats } from "@lantharos/kontur";
-import {
-  faces,
-  type Face,
-  type Part,
-  type Place,
-  type Widget,
-} from "./options";
-import { read } from "../../shared/controls";
+import { drawLockScreen } from "../../commands";
+import { read } from "../../shared/settings";
 import { ticker } from "../../system/language/clock";
 import { currentWallpaper } from "../wallpaper/current";
 import { WidgetFace } from "./face";
+import { faces, widgets as known, type Part, type Widget } from "./options";
 
 export function picture() {
-  const path = read<string>("luft.lock-screen-picture");
-  return (path.endsWith("/") ? read<string>("luft.lock-screen-picture-shown") : path) || currentWallpaper();
+  const path = read("luft.lock-screen-picture");
+  return (path.endsWith("/") ? read("luft.lock-screen-picture-shown") : path) || currentWallpaper();
 }
 
-export const placeKey = (part: Part) => "luft.lock-screen-" + part + "-place";
-export const placement = (part: Part) => read<Place>(placeKey(part));
+/** The widgets on the lock screen. */
+export const chosenWidgets = () =>
+  read("luft.lock-screen-widgets").filter((name): name is Widget => known.includes(name as Widget));
+
+export const placeKey = (part: Part) => `luft.lock-screen-${part}-place` as const;
+export const placement = (part: Part) => read(placeKey(part));
 
 function anchor(part: Part, height: number): Style {
   const place = placement(part);
@@ -36,15 +34,16 @@ export function LockPicture({ signIn = () => false }: { signIn?: Accessor<boolea
   const [height, resize] = createSignal(180);
   const now = ticker();
   const path = createMemo(picture);
-  const material = createMemo(() => read<string>("luft.lock-screen-material"));
+  const material = createMemo(() => read("luft.lock-screen-material"));
   const dark = createMemo(() => read("interface.color-scheme") === "prefer-dark");
-  const face = createMemo(() => read<Face>("luft.lock-screen-clock"));
+  const face = createMemo(() => read("luft.lock-screen-clock"));
   const above = createMemo(() => read("luft.lock-screen-date") === "above");
-  const widgets = createMemo(() => read<Widget[]>("luft.lock-screen-widgets"));
+  const widgets = createMemo(chosenWidgets);
   createEffect(() => {
-    post("settings.lock", path() ? { picture: path(), material: material(), dark: dark() } : null);
+    const picture = path();
+    void drawLockScreen(picture ? { picture, material: material(), dark: dark() } : null);
   });
-  onCleanup(() => post("settings.lock", null));
+  onCleanup(() => void drawLockScreen());
   const date = new Intl.DateTimeFormat(formats(), { weekday: "long", month: "long", day: "numeric" });
   const clock = createMemo(
     () =>
@@ -63,7 +62,7 @@ export function LockPicture({ signIn = () => false }: { signIn?: Accessor<boolea
           .map(({ value }) => value)
           .join("\n")
       : clock().format(now());
-  const color = () => read<string>("luft.lock-screen-clock-color") || (dark() ? "#f8f5eb" : "#24211e");
+  const color = () => read("luft.lock-screen-clock-color") || (dark() ? "#f8f5eb" : "#24211e");
   const caption = () => (
     <view style={() => ({ color: color(), fontWeight: 500, fontSize: Math.max(8, height() * 0.035) })}>
       {() => date.format(now())}
@@ -72,7 +71,9 @@ export function LockPicture({ signIn = () => false }: { signIn?: Accessor<boolea
   return (
     <view class="absolute inset-0" onLayout={(_, h) => resize(h)}>
       {() =>
-        path() && <image class="absolute inset-0 w-full h-full group-hover:opacity-90" src="frame:settings.lock" fit="cover" />
+        path() && (
+          <image class="absolute inset-0 w-full h-full group-hover:opacity-90" src="frame:lock-screen" fit="cover" />
+        )
       }
       <view class="absolute inset-0 flex-col" style={() => anchor("clock", height())}>
         {() => above() && caption()}
@@ -81,7 +82,7 @@ export function LockPicture({ signIn = () => false }: { signIn?: Accessor<boolea
           style={() => {
             const selected = faces[face()];
             return {
-              fontSize: selected.height * read<number>("luft.lock-screen-clock-size") * 0.009 * height() * (signIn() ? 0.5 : 1),
+              fontSize: selected.height * read("luft.lock-screen-clock-size") * 0.009 * height() * (signIn() ? 0.5 : 1),
               fontFamily: selected.family,
               fontWeight: selected.weight,
               tracking: selected.tracking,

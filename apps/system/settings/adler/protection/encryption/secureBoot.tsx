@@ -1,10 +1,11 @@
-import { Button, closeDialogs, Dialog, t } from "@lantharos/kontur";
-import { restart, step, task } from "../../system/computer/action";
-import type { Trust } from "./types";
+import { Button, closeDialogs, Dialog, t, type PlainMessageId } from "@lantharos/kontur";
+import { cancelSigningKey, enrollSigningKey, removeOtherKeys, type Trust } from "../../commands";
+import { createJob, step } from "../../shared/dialogs";
+import { askToRestart } from "./restart";
 import { withoutKey } from "./state";
 
 /** What the blue screen asks for, quoted as it says it. */
-function showSteps(code: string, missed: string, removing = false) {
+function showSteps(code: string, missed: PlainMessageId, removing = false) {
   const steps = [
     t("settings-secure-boot-step-press", { screen: "Press any key to perform MOK management" }),
     t("settings-secure-boot-step-choose", { option: removing ? "Delete MOK" : "Enroll MOK" }),
@@ -24,7 +25,7 @@ function showSteps(code: string, missed: string, removing = false) {
       actions={
         <>
           <Button label={t("settings-security-later")} onClick={closeDialogs} />
-          <Button primary label={t("settings-security-restart-now")} onClick={restart} />
+          <Button primary label={t("settings-security-restart-now")} onClick={askToRestart} />
         </>
       }
     >
@@ -44,9 +45,7 @@ function showSteps(code: string, missed: string, removing = false) {
       <view class="text-body text-muted">
         {t("settings-secure-boot-wrong-code", { error: "Password doesn't match", ok: "OK" })}
       </view>
-      <view class="text-body text-muted">
-        {t(missed)}
-      </view>
+      <view class="text-body text-muted">{t(missed)}</view>
     </Dialog>
   ));
 }
@@ -57,47 +56,47 @@ function enrollment(pending: boolean, state: string, missed: number) {
       title: "settings-secure-boot-pending-title",
       detail: missed ? "settings-secure-boot-missed-description" : "settings-secure-boot-pending-description",
       action: "settings-secure-boot-show-code",
-    };
+    } as const;
   return {
     title: state === "enrolled" ? "settings-secure-boot-next-title" : "settings-secure-boot-none-title",
     detail: missed ? "settings-secure-boot-gave-up-description" : "settings-secure-boot-none-description",
     action: missed ? "settings-security-try-again" : "settings-protection-set-up",
-  };
+  } as const;
 }
 
 export function enroll({ signingKey, startup, disk }: Trust, pending: boolean) {
   const { title, detail, action } = enrollment(pending, signingKey.state, signingKey.missed);
   const missed = disk.trusted ? "settings-secure-boot-missed-note-trusted" : "settings-secure-boot-missed-note";
   step(() => {
-    const job = task();
+    const cancelling = createJob(async () => {
+      await cancelSigningKey();
+      closeDialogs();
+    });
+    const job = createJob(async () => showSteps(await enrollSigningKey(), missed));
+    const finish = () => {
+      if (!cancelling.busy()) job.finish();
+    };
     return (
       <Dialog
         title={t(title)}
-        onClose={job.finish}
+        onClose={finish}
         actions={
           <>
             {pending && (
               <Button
                 label={t("settings-protection-cancel")}
+                busy={cancelling.busy}
                 disabled={job.busy}
-                onClick={() => job.run({ action: "cancelEnrollment" })}
+                onClick={() => cancelling.run()}
               />
             )}
-            <Button
-              primary
-              busy={job.busy}
-              label={t(action)}
-              onClick={() => job.run<string>({ action: "enrollSigningKey" }, (code) => showSteps(code, missed))}
-            />
+            <Button primary busy={job.busy} disabled={cancelling.busy} label={t(action)} onClick={() => job.run()} />
           </>
         }
       >
         <view class="text-body">{t(detail)}</view>
-        {startup.withoutKey && (
-          <view class="text-body text-muted">
-            {t(withoutKey(disk))}
-          </view>
-        )}
+        {startup.withoutKey && <view class="text-body text-muted">{t(withoutKey(disk))}</view>}
+        {cancelling.problem}
         {job.problem}
       </Dialog>
     );
@@ -106,7 +105,9 @@ export function enroll({ signingKey, startup, disk }: Trust, pending: boolean) {
 
 export function removeKeys(keys: string[]) {
   step(() => {
-    const job = task();
+    const job = createJob(async () =>
+      showSteps(await removeOtherKeys(), "settings-security-key-steps-remove-missed", true),
+    );
     return (
       <Dialog
         title={t("settings-security-key-steps-remove")}
@@ -119,7 +120,7 @@ export function removeKeys(keys: string[]) {
               primary
               destructive
               busy={job.busy}
-              onClick={() => job.run<string>({ action: "removeOtherKeys" }, (code) => showSteps(code, "settings-security-key-steps-remove-missed", true))}
+              onClick={() => job.run()}
             />
           </>
         }

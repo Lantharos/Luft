@@ -1,21 +1,17 @@
-import { Button, ConfirmDialog, Dialog, t } from "@lantharos/kontur";
+import { Button, closeDialogs, Dialog, t } from "@lantharos/kontur";
+import {
+  changePrivateHome,
+  checkRecoveryKey,
+  generateRecoveryKey,
+  type HomeChange,
+  type HomeOperation,
+} from "../../commands";
+import { confirm, createJob, step } from "../../shared/dialogs";
 import { field } from "../../shared/form";
-import { perform, step, task } from "../../system/computer/action";
 import { showKey } from "./key";
 
-export type Operation =
-  | "create"
-  | "replace"
-  | "remove"
-  | "reseal"
-  | "request"
-  | "enable"
-  | "restore"
-  | "erase"
-  | "retire"
-  | "reset"
-  | "add"
-  | "fingerprint";
+/** What changing an account starts with. */
+export type Operation = Exclude<HomeOperation, "delete" | "forget-fingerprint">;
 
 export interface Target {
   operation: Operation;
@@ -27,7 +23,7 @@ export interface Target {
   admin?: string;
 }
 
-const details: Partial<Record<Operation, string>> = {
+const details = {
   remove: "remove-warning",
   request: "request-help",
   fingerprint: "fingerprint-help",
@@ -37,7 +33,7 @@ const details: Partial<Record<Operation, string>> = {
   erase: "erase-warning",
   reset: "reset-warning",
   add: "handover",
-};
+} as const;
 
 const SHORTEST = 8;
 const LONGEST_BYTES = 512;
@@ -46,20 +42,13 @@ const usable = (password: string) =>
   !/[\r\n\0]/.test(password) &&
   encodeURIComponent(password).replace(/%../g, "_").length < LONGEST_BYTES;
 
-function deleteFiles(user: string, request: object) {
-  step(() => {
-    const job = task();
-    return (
-      <ConfirmDialog
-        title={t("settings-homes-retire-delete")}
-        detail={t("settings-homes-erase-warning", { user })}
-        confirm={t("settings-homes-retire-delete")}
-        busy={job.busy}
-        problem={job.error}
-        onConfirm={() => job.run(request)}
-        onClose={job.finish}
-      />
-    );
+function deleteFiles(request: HomeChange) {
+  closeDialogs();
+  confirm({
+    title: t("settings-homes-retire-delete"),
+    detail: t("settings-homes-erase-warning", { user: request.user }),
+    confirm: t("settings-homes-retire-delete"),
+    onConfirm: () => changePrivateHome(request),
   });
 }
 
@@ -67,34 +56,64 @@ function deleteFiles(user: string, request: object) {
 export function change(target: Target) {
   const { operation, user, home, required, admin } = target;
   const is = (...operations: Operation[]) => operations.includes(operation);
-  const title = t("settings-homes-" + operation);
+  const title = t(`settings-homes-${operation}`);
   const naming = is("add") && !admin;
   const own = is("create", "replace", "remove");
   const fresh = is("create", "replace") || (is("add") && required);
   const needsPhrase = is("enable", "reseal", "reset");
   const needsAdmin = !admin && !is("reset", "reseal");
   const setting = is("reset") || !!admin;
-  const detail = admin ? "choose-password" : details[operation];
+  const detail = admin
+    ? "choose-password"
+    : operation in details
+      ? details[operation as keyof typeof details]
+      : undefined;
   const label =
     naming || fresh ? t("ui-dialog-continue") : is("fingerprint") ? t("settings-homes-allow-fingerprint") : title;
 
   step(() => {
-    const name = field("settings-homes-name", user);
-    const phrase = field(is("reset") ? "settings-homes-user-key" : "settings-homes-key", "", {
+    const name = field(t("settings-homes-name"), user);
+    const phrase = field(is("reset") ? t("settings-homes-user-key", { user }) : t("settings-homes-key"), "", {
       secret: true,
-      values: { user },
     });
-    const authorization = field("settings-homes-password", admin, { secret: true });
-    const theirs = field("settings-homes-their-password", "", { secret: true, values: { user } });
-    const password = field("settings-users-password-new", "", {
+    const authorization = field(t("settings-homes-password"), admin, { secret: true });
+    const theirs = field(t("settings-homes-their-password", { user }), "", { secret: true });
+    const password = field(t("settings-users-password-new"), "", {
       secret: true,
-      check: () => !usable(password.raw()) && "settings-passphrase-length",
+      check: () => !usable(password.raw()) && t("settings-passphrase-length"),
     });
-    const again = field("settings-users-password-confirm", "", {
+    const again = field(t("settings-users-password-confirm"), "", {
       secret: true,
-      check: () => again.raw() !== password.raw() && "settings-users-password-mismatch",
+      check: () => again.raw() !== password.raw() && t("settings-users-password-mismatch"),
     });
-    const job = task();
+    const request = (chosen: HomeOperation): HomeChange => {
+      const words = phrase.get().split(/\s+/).join(" ");
+      return {
+        operation: chosen,
+        user: home ?? user,
+        password: own ? authorization.raw() : is("restore") ? theirs.raw() : password.raw(),
+        authorization: is("reseal") ? words : own ? "" : authorization.raw(),
+        phrase: is("reset", "enable") ? words : "",
+      };
+    };
+    const job = createJob(async (chosen: HomeOperation) => {
+      const wanted = request(chosen);
+      if (fresh) {
+        const key = await generateRecoveryKey();
+        showKey({
+          title,
+          description: t("settings-homes-backup", { user }),
+          key,
+          copyable: !admin,
+          next: () => changePrivateHome({ ...wanted, phrase: key }),
+        });
+        return;
+      }
+      if (needsPhrase && !(await checkRecoveryKey(wanted.phrase || wanted.authorization)))
+        throw new Error(t("settings-homes-check"));
+      await changePrivateHome(wanted);
+      closeDialogs();
+    });
 
     const valid = () =>
       (!naming || /^[a-z][a-z0-9_-]{0,31}$/.test(name.get())) &&
@@ -103,35 +122,11 @@ export function change(target: Target) {
       (!is("restore") || !!theirs.raw()) &&
       (!setting || (usable(password.raw()) && password.raw() === again.raw()));
 
-    const submit = (alternative?: "forget-fingerprint" | "delete") => {
+    const submit = (chosen: HomeOperation = operation) => {
       if (!valid() || job.busy()) return;
-      if (naming) return change({ ...target, admin: authorization.raw(), user: name.get() });
-      const words = phrase.get().split(/\s+/).join(" ");
-      const request = {
-        action: "home",
-        operation: alternative ?? operation,
-        user: home ?? user,
-        password: own ? authorization.raw() : is("restore") ? theirs.raw() : password.raw(),
-        authorization: is("reseal") ? words : own ? "" : authorization.raw(),
-        phrase: is("reset", "enable") ? words : "",
-      };
-      if (alternative === "delete") return deleteFiles(user, request);
-      if (fresh)
-        return job.run<string>({ action: "generate" }, (key) =>
-          showKey({
-            title,
-            description: t("settings-homes-backup", { user }),
-            key,
-            verify: true,
-            copyable: !admin,
-            next: () => perform("settings-homes-" + operation, { ...request, phrase: key }),
-          }),
-        );
-      if (!needsPhrase) return job.run(request);
-      job.run<boolean>({ action: "verifyHome", key: words }, (known) => {
-        if (known) job.run(request);
-        else job.fail(t("settings-homes-check"));
-      });
+      if (naming) change({ ...target, admin: authorization.raw(), user: name.get() });
+      else if (chosen === "delete") deleteFiles(request(chosen));
+      else job.run(chosen);
     };
 
     const fields = [
@@ -183,7 +178,7 @@ export function change(target: Target) {
           </>
         }
       >
-        {detail && <view class="text-body text-muted">{t("settings-homes-" + detail, { user })}</view>}
+        {detail && <view class="text-body text-muted">{t(`settings-homes-${detail}`, { user })}</view>}
         {fields.map((entry, i) => entry.render(() => submit(), i === 0))}
         {job.problem}
       </Dialog>

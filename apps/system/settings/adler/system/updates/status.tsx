@@ -1,8 +1,18 @@
 import { Button, Group, Loading, Meter, openDialog, ConfirmDialog, percent, Row, Spinner, t } from "@lantharos/kontur";
+import {
+  checkForUpdates,
+  computer,
+  downloadUpdate,
+  restart,
+  rollBack,
+  stopUpdate,
+  systemUpdates,
+  type SystemUpdates,
+} from "../../commands";
 import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
+import { confirm } from "../../shared/dialogs";
 import { versionName } from "../computer/about";
-import { busy, detail, fraction, image, pending, run, stoppable, summary, work, type Image } from "./state";
+import { busy, detail, fraction, pending, stoppable, summary, work } from "./state";
 
 interface Question {
   title: string;
@@ -29,23 +39,24 @@ export function ask({ title, detail, action, run }: Question) {
   ));
 }
 
-const restart = () =>
-  ask({
+const askToRestart = () =>
+  confirm({
     title: t("settings-restart"),
     detail: t("settings-restart-description"),
-    action: t("settings-updates-restart"),
-    run: () => run("restart"),
+    confirm: t("settings-updates-restart"),
+    destructive: false,
+    onConfirm: restart,
   });
 
 /** The next thing to do about updates. */
-export function UpdateAction({ data, open }: { data: Image; open: Navigation["open"] }) {
+export function UpdateAction({ data, open }: { data: SystemUpdates; open: Navigation["open"] }) {
   if (computer().preview) return null;
   const buttons = {
-    restart: { label: "settings-updates-restart", press: restart },
-    download: { label: "settings-updates-download", press: () => run("download") },
-    check: { label: "settings-updates-check", press: () => run("check") },
+    restart: { label: "settings-updates-restart", press: askToRestart },
+    download: { label: "settings-updates-download", press: () => void downloadUpdate() },
+    check: { label: "settings-updates-check", press: () => void checkForUpdates() },
     key: { label: "settings-updates-add-key", press: () => open("encryption") },
-  };
+  } as const;
   const { available, status } = data;
   const next = pending(data) ? "restart" : available?.needsKey ? "key" : available ? "download" : "check";
   const { label, press } = buttons[next];
@@ -56,13 +67,13 @@ export function UpdateAction({ data, open }: { data: Image; open: Navigation["op
         label: version
           ? t("settings-updates-stay", { version: versionName(version) })
           : t("settings-updates-stay-unversioned"),
-        press: () => run("rollback"),
+        press: () => void rollBack(),
       }
     : next === "download" && status.staged
-      ? { id: "restart", label: t("settings-updates-restart"), press: restart }
+      ? { id: "restart", label: t("settings-updates-restart"), press: askToRestart }
       : null;
   return () => {
-    if (stoppable()) return <Button label={t("settings-updates-stop")} onClick={() => run("cancel")} />;
+    if (stoppable()) return <Button label={t("settings-updates-stop")} onClick={() => void stopUpdate()} />;
     if (work()) return null;
     return (
       <view class="gap-2 flex-wrap justify-center">
@@ -86,7 +97,7 @@ export function UpdateAction({ data, open }: { data: Image; open: Navigation["op
   };
 }
 
-export function statusIcon(data: Image) {
+export function statusIcon(data: SystemUpdates) {
   if (data.status.returning) return "rotate-ccw";
   if (pending(data)) return "refresh-cw";
   if (data.available) return "download";
@@ -101,7 +112,7 @@ export function UpdateStatus({ open }: Pick<Navigation, "open">) {
   return (
     <Group>
       {() => {
-        const data = image();
+        const data = systemUpdates();
         if (data === undefined) return <Loading label={t("settings-page-updates")} />;
         if (!data) return <Row icon="refresh-cw" label={t("settings-updates-unavailable")} />;
         return (
@@ -128,8 +139,7 @@ export function UpdateStatus({ open }: Pick<Navigation, "open">) {
 
 export function SidebarProgress() {
   return () => {
-    const action = busy();
-    if (!action || action === "schedule") return null;
+    if (!busy()) return null;
     const done = fraction();
     return (
       <view class="grow justify-end items-center">

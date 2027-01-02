@@ -1,41 +1,22 @@
+import type { Display, Mode } from "../../commands";
 import { inRow, isValidLayout, normalized, snap, type Rect } from "./layout";
 
-type RawMode = [string, number, number, number, boolean, boolean, boolean];
-type RawHead = [[string, string, string, string], boolean, boolean, boolean, [number, number, number, number], RawMode[]];
-export type DisplayState = [serial: number, rotatesItself: boolean, heads: RawHead[]];
-
-export function parse([[id, make, model, serial], builtin, enabled, direct, [x, y, scale, transform], raw]: RawHead) {
-  const modes = raw.map(([key, width, height, millihertz, preferred, current, variable]) => ({
-    key,
-    width,
-    height,
-    hz: millihertz / 1000,
-    preferred,
-    current,
-    variable,
-  }));
-  return {
-    id,
-    key: [make, model, serial].join(":"),
-    direct,
-    name: [make, model].join(" ").trim() || id,
-    enabled,
-    builtin,
-    x,
-    y,
-    scale: scale || 1,
-    transform,
-    modes,
-    mode: modes.find((mode) => mode.current) ?? modes.find((mode) => mode.preferred) ?? modes[0]!,
-  };
+/** A display as it could stand, in the mode it would use. */
+export interface Placement extends Display {
+  mode: Mode;
 }
 
-export type Display = ReturnType<typeof parse>;
-export type Mode = Display["mode"];
+export const place = (display: Display): Placement => ({
+  ...display,
+  mode:
+    display.modes.find(({ current }) => current) ??
+    display.modes.find(({ preferred }) => preferred) ??
+    display.modes[0]!,
+});
 
 export const resolution = (mode: Mode) => mode.width + " × " + mode.height;
 
-export function bounds({ id, x, y, scale, transform, mode: { width, height } }: Display) {
+export function bounds({ id, x, y, scale, transform, mode: { width, height } }: Placement) {
   const turned = transform % 2;
   return {
     id,
@@ -46,20 +27,20 @@ export function bounds({ id, x, y, scale, transform, mode: { width, height } }: 
   };
 }
 
-const inOrder = (heads: Display[]) =>
+const inOrder = (heads: Placement[]) =>
   heads
     .filter((head) => head.enabled)
     .sort((a, b) => a.x - b.x || a.y - b.y)
     .map(bounds);
 
-const placed = (heads: Display[], layout: Rect[]) =>
+const placed = (heads: Placement[], layout: Rect[]) =>
   heads.map((head) => {
     const place = layout.find((box) => box.id === head.id);
     return place ? { ...head, x: place.x, y: place.y } : head;
   });
 
 /** Closes gaps and overlaps by moving each display to the nearest edge that’s free. */
-function tidy(heads: Display[]) {
+function tidy(heads: Placement[]) {
   const boxes = inOrder(heads);
   const layout = isValidLayout(boxes)
     ? boxes
@@ -71,7 +52,7 @@ function tidy(heads: Display[]) {
 }
 
 /** Changes one display. Those beside or below it follow the edge they stand at. */
-export function reshape(heads: Display[], id: string, patch: Partial<Display>) {
+export function reshape(heads: Placement[], id: string, patch: Partial<Placement>) {
   const head = heads.find((other) => other.id === id)!;
   const next = { ...head, ...patch };
   const before = bounds(head);
@@ -89,13 +70,13 @@ export function reshape(heads: Display[], id: string, patch: Partial<Display>) {
 }
 
 /** Turns a display on at the right of the others. */
-export function turnOn(heads: Display[], id: string) {
+export function turnOn(heads: Placement[], id: string) {
   const edge = inOrder(heads).reduce((right, box) => (box.x + box.width > right.x + right.width ? box : right));
   return reshape(heads, id, { enabled: true, x: edge.x + edge.width, y: edge.y });
 }
 
 /** Puts displays that showed the same thing next to each other, as they stood before if that’s known. */
-export function apart(heads: Display[], original: Display[]) {
+export function apart(heads: Placement[], original: Placement[]) {
   const before = heads.map((head, i) => ({ ...head, x: original[i]!.x, y: original[i]!.y }));
   const stood = new Set(original.map(({ x, y }) => x + "," + y)).size === original.length;
   return stood ? tidy(before) : placed(heads, inRow(inOrder(heads)));

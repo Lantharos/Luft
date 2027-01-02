@@ -8,7 +8,7 @@ use zbus::zvariant::DynamicDeserialize;
 type Listed = Vec<(String, String)>;
 type ListedKeys = Vec<(String, String, bool, String)>;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 struct SignInEnrolled {
     id: String,
     name: String,
@@ -16,7 +16,7 @@ struct SignInEnrolled {
 
 /// Whether a key counts, must be added again so the organization can check its model, or
 /// doesn't count under the organization's policy.
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 enum KeyStanding {
     Counts,
@@ -34,7 +34,7 @@ impl KeyStanding {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 struct SignInKey {
     id: String,
@@ -43,14 +43,14 @@ struct SignInKey {
     standing: KeyStanding,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SignInMethods {
     security_keys: Vec<SignInKey>,
     smart_cards: Vec<SignInEnrolled>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct FoundSmartCard {
     found: bool,
     name: String,
@@ -121,15 +121,15 @@ pub async fn enroll_key(
     luft_security_keys::enroll(pin, add_key, touch).await
 }
 
-pub async fn remove_key(id: String) -> Result<SignInChange, String> {
-    change::<()>("RemoveSecurityKey", &id).await
+pub async fn remove_key(id: &str) -> Result<SignInChange, String> {
+    change::<()>("RemoveSecurityKey", &(id,)).await
 }
-pub async fn set_lock(id: String, lock: bool) -> Result<SignInChange, String> {
+pub async fn set_lock(id: &str, lock: bool) -> Result<SignInChange, String> {
     change::<()>("SetLockOnRemoval", &(id, lock)).await
 }
-pub async fn add_card(pin: String) -> Result<SignInChange, String> {
-    change::<String>("AddSmartCard", &pin).await
+pub async fn add_card(pin: &str) -> Result<SignInChange, String> {
+    change::<String>("AddSmartCard", &(pin,)).await
 }
-pub async fn remove_card(id: String) -> Result<SignInChange, String> {
-    change::<()>("RemoveSmartCard", &id).await
+pub async fn remove_card(id: &str) -> Result<SignInChange, String> {
+    change::<()>("RemoveSmartCard", &(id,)).await
 }

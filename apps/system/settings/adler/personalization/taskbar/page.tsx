@@ -18,7 +18,8 @@ import {
   type PresetName,
   type Shape,
 } from "@luft/taskbar";
-import { change, optionsTile, read, toggleTile } from "../../shared/controls";
+import { optionsTile, toggleTile } from "../../shared/controls";
+import { change, read, set, type Setting, type Settings } from "../../shared/settings";
 import { arrangement, bars, Desktop, visible } from "./desktop";
 import { Looks } from "./looks";
 import { AUTO_HIDE, PRESETS as presets, SHAPES } from "./options";
@@ -28,11 +29,16 @@ const PREVIEW = 238;
 const layout = () => ({ arrangement: arrangement(), bars: bars() });
 
 function save({ arrangement, bars }: Layout) {
-  const values: Parameters<typeof change>[0] = { "luft.taskbar-arrangement": storeArrangement(arrangement) };
+  const values: Partial<Settings> = { "luft.taskbar-arrangement": storeArrangement(arrangement) };
   for (const edge of EDGES) {
-    const { autoHide, ...bar } = bars[edge];
-    for (const [key, value] of Object.entries({ ...bar, "auto-hide": autoHide })) {
-      const name = edge + "." + key;
+    const { shape, look, size, autoHide } = bars[edge];
+    const bar: Partial<Settings> = {
+      [`${edge}.shape`]: shape,
+      [`${edge}.look`]: look,
+      [`${edge}.size`]: size,
+      [`${edge}.auto-hide`]: autoHide,
+    };
+    for (const [name, value] of Object.entries(bar) as [Setting, never][]) {
       if (read(name) !== value) values[name] = value;
     }
   }
@@ -132,7 +138,7 @@ function Size({ edge }: { edge: Edge }) {
       max={LARGEST}
       step={1}
       value={() => sizeOf(bars(), visible(), edge)}
-      onChange={(size) => change({ [edge + ".size"]: size })}
+      onChange={(size) => set(`${edge}.size`, size)}
       format={(size) => t("settings-taskbar-size-pixels", { size })}
     />
   );
@@ -140,7 +146,7 @@ function Size({ edge }: { edge: Edge }) {
 
 function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void }) {
   const edges = createMemo(() => edgesIn(visible()));
-  const named = (edges: Edge[]) => edges.map((edge) => [edge, t("settings-taskbar-bar-" + edge)] as const);
+  const named = (edges: Edge[]) => edges.map((edge) => [edge, t(`settings-taskbar-bar-${edge}`)] as const);
   return (
     <Section
       title={t("settings-taskbar-bar")}
@@ -165,9 +171,9 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
             />
             <PictureTile
               label={t("settings-taskbar-shape")}
-              value={() => read<Shape>(edge() + ".shape")}
+              value={() => read(`${edge()}.shape`)}
               options={SHAPES.map(({ value, label }) => [value, t(label)] as const)}
-              onChange={(shape) => change({ [edge() + ".shape"]: shape })}
+              onChange={(shape) => set(`${edge()}.shape`, shape)}
               picture={(shape, selected) => <Placed edge={edge()} shape={shape} selected={selected} />}
             />
           </Tiles>
@@ -175,7 +181,7 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
           <Tiles>
             <Size edge={edge()} />
             {optionsTile(
-              edge() + ".auto-hide",
+              `${edge()}.auto-hide`,
               "settings-taskbar-auto-hide",
               "eye-off",
               AUTO_HIDE.map(({ value, label }) => [value, label]),
@@ -195,7 +201,10 @@ function Windows() {
           {toggleTile("luft.taskbar-show-pinned", "settings-taskbar-show-pinned", "view-pin")}
           {toggleTile("luft.taskbar-badges", "settings-taskbar-badges", "bell")}
           {toggleTile("luft.taskbar-windows-per-workspace", "settings-taskbar-per-workspace", "layers")}
-          {toggleTile("luft.taskbar-displays", "settings-taskbar-every-display", "monitor", { on: "all", off: "primary" })}
+          {toggleTile("luft.taskbar-displays", "settings-taskbar-every-display", "monitor", {
+            on: "all",
+            off: "primary",
+          })}
           {read("luft.taskbar-displays") === "all" &&
             toggleTile("luft.taskbar-windows-per-display", "settings-taskbar-per-display", "app-window")}
         </Tiles>
@@ -205,7 +214,7 @@ function Windows() {
 }
 
 export function Taskbar() {
-  const shown = createMemo(() => read<boolean>("luft.taskbar-shown"));
+  const shown = createMemo(() => read("luft.taskbar-shown"));
   const [picked, choose] = createSignal<Edge | null>(null);
   const current = createMemo(() => {
     const edge = picked();

@@ -11,7 +11,7 @@ pub const USB_PROTECTION: Service = Service {
     interface: "com.lantharos.UsbProtection1",
 };
 
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum UsbMode {
     Off,
@@ -40,14 +40,14 @@ impl UsbMode {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct UsbDevice {
     id: String,
     name: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct UsbProtection {
     mode: UsbMode,

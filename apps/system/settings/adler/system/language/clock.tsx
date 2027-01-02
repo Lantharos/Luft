@@ -1,7 +1,6 @@
-import { after, createEffect, createMemo, createSignal, onCleanup, type Accessor } from "@lantharos/adler";
-import { displaysOn } from "@lantharos/adler/shell";
+import { after, createEffect, createMemo, createSignal, onCleanup, type Accessor, windowShown } from "@lantharos/adler";
 import { colors } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
+import { read } from "../../shared/settings";
 import { hour12, hourCycle } from "./time";
 import { wallTime } from "./wall";
 
@@ -11,7 +10,7 @@ const WIDE = 480;
 export function ticker() {
   const [now, setNow] = createSignal(Date.now());
   createEffect(() => {
-    if (!displaysOn()) return;
+    if (!windowShown()) return;
     const step = read("interface.clock-show-seconds") ? 1000 : 60000;
     let stop: () => void;
     const tick = () => {
@@ -35,7 +34,10 @@ function Dial({ hands }: { hands: Accessor<{ hour: number; minute: number }> }) 
     <view class="size-[86px] rounded-full bg-surface shrink-0 items-center justify-center">
       {Array.from({ length: 12 }, (_, i) => (
         <view class="absolute inset-0 flex-col items-center" style={{ rotate: 30 * i }}>
-          <view class="w-0.5 h-[5px] mt-1 rounded-full" style={{ background: i % 3 === 0 ? colors.text : colors.muted }} />
+          <view
+            class="w-0.5 h-[5px] mt-1 rounded-full"
+            style={{ background: i % 3 === 0 ? colors.text : colors.muted }}
+          />
         </view>
       ))}
       {hand(() => hands().hour * 30 + hands().minute / 2, 21, 4)}

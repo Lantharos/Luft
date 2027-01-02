@@ -1,5 +1,6 @@
 import { Icon, percent, Sections, Tiles } from "@lantharos/kontur";
-import { read, slideTile, toggleTile } from "../../shared/controls";
+import { slideTile, toggleTile } from "../../shared/controls";
+import { read } from "../../shared/settings";
 import { sample } from "./sample";
 
 const materials = ["luca", "maris", "rina"] as const;
@@ -8,7 +9,7 @@ type Material = (typeof materials)[number];
 function density(material: Material) {
   if (material === "maris") return 0.89;
   if (material === "luca") return 0.62;
-  return 0.16 + read<number>("glass.rina-frost") * 0.48;
+  return 0.16 + read("glass.rina-frost") * 0.48;
 }
 
 function Panel({ material }: { material: Material }) {
@@ -45,7 +46,7 @@ export function Glass() {
           sample(
             "glass.material",
             material,
-            "settings-appearance-glass-" + material,
+            `settings-appearance-glass-${material}`,
             140,
             <Panel material={material} />,
           ),
@@ -53,7 +54,10 @@ export function Glass() {
       </Tiles>
       {() => (
         <Tiles fill>
-          {toggleTile("glass.blurs", "settings-appearance-glass-blurs", "image", { on: "wallpaper", off: "everything" })}
+          {toggleTile("glass.blurs", "settings-appearance-glass-blurs", "image", {
+            on: "wallpaper",
+            off: "everything",
+          })}
           {toggleTile("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver", "leaf")}
           {read("glass.material") === "rina" && (
             <>

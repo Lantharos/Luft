@@ -1,13 +1,13 @@
-import { createEffect, createMemo } from "@lantharos/adler";
-import { displaysOn } from "@lantharos/adler/shell";
+import { createEffect, createMemo, windowShown } from "@lantharos/adler";
 import { Empty, Loading, NavTile, Section, Sections, SelectTile, Spread, t, Tiles } from "@lantharos/kontur";
-import { read, toggleTile } from "../../shared/controls";
+import { computer, measureSound, sound, useCardProfile, type Direction } from "../../commands";
 import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
+import { toggleTile } from "../../shared/controls";
+import { read } from "../../shared/settings";
 import { tint } from "../../shared/tints";
 import { AppVolumes } from "./apps";
 import { Balance, choices, DeviceTile } from "./devices";
-import { active, audio, sound, type Target } from "./state";
+import { active } from "./state";
 
 function Profiles() {
   const cards = createMemo(() => sound()?.cards.filter(({ profile }) => profile !== null) ?? []);
@@ -21,7 +21,7 @@ function Profiles() {
               label={description}
               value={() => profile!}
               options={choices(profiles)}
-              onChange={(name) => audio("profile", { index, name })}
+              onChange={(name) => void useCardProfile(index, name)}
             />
           ))}
         </Tiles>
@@ -30,12 +30,12 @@ function Profiles() {
 }
 
 function Devices({ open }: Pick<Navigation, "open">) {
-  const present = createMemo(() => (["output", "input"] as Target[]).filter(active).join(" "));
+  const present = createMemo(() => (["output", "input"] as const).filter(active).join(" "));
   const balanced = createMemo(() => typeof active("output")?.balance === "number");
   return (
     <view class="flex-col gap-2">
       {() => {
-        const [first, second] = present().split(" ") as [Target | "", Target?];
+        const [first, second] = present().split(" ") as [Direction | "", Direction?];
         if (!first) return;
         return second ? (
           <Spread share={0.6}>
@@ -70,7 +70,7 @@ export function SoundPage({ open }: Navigation) {
   const ready = createMemo(() => sound() && true);
   if (!preview)
     createEffect(() => {
-      if (ready()) audio("meter", { enabled: displaysOn() });
+      if (ready()) void measureSound(windowShown());
     });
   return () => {
     if (ready() === undefined) return <Loading label={t("settings-page-sound")} />;

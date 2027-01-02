@@ -1,15 +1,15 @@
-import { t } from "@lantharos/kontur";
-import { pages, type Destination } from "../pages";
-import { hardware } from "../shared/system";
+import { t, type PlainMessageId } from "@lantharos/kontur";
+import { hardware, policy, type Page } from "../commands";
+import { pages } from "../pages";
 import type { Row } from "./rows";
 import { present } from "./sections";
-import { allowedPath, policy, visible } from "./visibility";
+import { allowedPath, visible } from "./visibility";
 
 /** Every setting’s name, found in the pages’ source while building. */
 declare const settingsRows: (Row & { english: string })[];
 
 export interface SearchRow {
-  id: Destination;
+  id: Page;
   title: string;
   key: string;
   terms: string;
@@ -32,21 +32,24 @@ function settingPresent(key: string) {
 
 /** A string’s text, or nothing when there is no such string. */
 function text(key: string) {
-  const found = t(key);
+  const found = t(key as PlainMessageId);
   return found === key ? "" : found;
 }
 
 const related: Record<string, string> = { wifi: "network/wifi", post: "post" };
-const networkParts = ["wifi", "ethernet", "vpn", "firewall", "proxy"];
+const networkParts = ["wifi", "ethernet", "vpn", "firewall", "proxy"] as const;
 
-function pageTerms(id: Destination) {
+function pageTerms(id: Page) {
   const { title, finds = [] } = pages[id];
-  const keys = [title, ...finds.filter((key) => !related[key] || allowedPath(related[key])).map((key) => "settings-page-" + key)];
+  const keys = [
+    title,
+    ...finds.filter((key) => !related[key] || allowedPath(related[key])).map((key) => "settings-page-" + key),
+  ];
   const terms = keys.flatMap((key) => [text(key), text(key + ".keywords")]).filter(Boolean);
   if (id !== "network") return terms.join(" ").toLocaleLowerCase();
   const hidden = networkParts
     .filter((key) => !allowedPath("network/" + key))
-    .flatMap((key) => [key, t("settings-page-" + key).toLocaleLowerCase()]);
+    .flatMap((key) => [key, t(`settings-page-${key}`).toLocaleLowerCase()]);
   return terms
     .join(", ")
     .toLocaleLowerCase()
@@ -69,14 +72,13 @@ function indexRows() {
   return rows;
 }
 
-const indexPages = () =>
-  (Object.keys(pages) as Destination[]).filter(visible).map((id) => ({ id, terms: pageTerms(id) }));
+const indexPages = () => (Object.keys(pages) as Page[]).filter(visible).map((id) => ({ id, terms: pageTerms(id) }));
 
 /** Finds pages and single settings by name, in this language and in English. */
-export function createSearch(titleOf: (id: Destination) => string) {
+export function createSearch(titleOf: (id: Page) => string) {
   let index: { pages: ReturnType<typeof indexPages>; rows: SearchRow[] } | undefined;
   let lastPolicy = policy();
-  return (term: string): { ids: Destination[]; rows: SearchRow[] } => {
+  return (term: string): { ids: Page[]; rows: SearchRow[] } => {
     if (policy() !== lastPolicy) index = undefined;
     lastPolicy = policy();
     if (!term) return { ids: [], rows: [] };

@@ -1,8 +1,9 @@
 import { Icon, localized, NavTile, Section, Select, t, Tiles } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
-import { ManagedTile } from "../../shared/managed";
+import { policy } from "../../commands";
 import { duration } from "../../devices/power/duration";
-import { policy } from "../../shell/visibility";
+import { toggleTile } from "../../shared/controls";
+import { ManagedTile } from "../../shared/managed";
+import { change, read } from "../../shared/settings";
 
 const DELAYS = [0, 30, 60, 120, 180, 300, 1800, 3600];
 const second = localized(
@@ -16,12 +17,12 @@ function wait(seconds: number) {
 
 /** When the screen locks, and what it shows then. */
 export function ScreenLock({ openPower }: { openPower?: () => void }) {
-  const delay = () => read<number>("screensaver.lock-delay");
+  const delay = () => read("screensaver.lock-delay");
   const off = () => {
-    const idle = read<number>("session.idle-delay");
+    const idle = read("session.idle-delay");
     return idle ? duration(idle) : t("settings-privacy-screen-off-never");
   };
-  const rules = () => policy()!["screen-lock"];
+  const rules = () => policy()["screen-lock"];
   const after = () =>
     rules()["lock-after"] !== null ? (
       <view class="items-center gap-1.5 text-body text-muted">

@@ -4,14 +4,14 @@ use luft_app::identity::permissions::{
 use serde::Deserialize;
 use zbus::Connection;
 
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Deserialize, specta::Type, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum SandboxDevice {
     Usb,
     Serial,
 }
 
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Deserialize, specta::Type, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum SandboxSwitch {
     Internet,

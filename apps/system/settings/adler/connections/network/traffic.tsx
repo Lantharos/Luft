@@ -1,9 +1,7 @@
-import { batch, createEffect, createSignal, every, onCleanup, type Child } from "@lantharos/adler";
-import { displaysOn } from "@lantharos/adler/shell";
+import { batch, createEffect, createSignal, every, onCleanup, type Child, windowShown } from "@lantharos/adler";
 import { colors, formats, Graph, peakOf, t } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import { readTraffic, type Traffic as Counters } from "../../commands";
 
-type Counters = { received: number; sent: number };
 const COUNT = 40;
 /** Values kept past the edge while the lines slide. */
 const SLIDING = 4;
@@ -21,42 +19,35 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
   const [history, set] = createSignal<{ down: number; up: number }[]>([]);
   const [count, setCount] = createSignal(0);
   createEffect(() => {
-    if (!displaysOn()) return;
+    if (!windowShown()) return;
     let last: (Counters & { at: number }) | undefined;
-    let pending = false;
-    let active = true;
-    const sample = () => {
-      if (pending) return;
-      pending = true;
-      run<Counters>(
-        "traffic",
-        device,
-        ({ received, sent }) => {
-          if (!active) return;
-          const at = Date.now();
-          if (last && at > last.at) {
-            const elapsed = (at - last.at) / 1000;
-            const point = {
-              down: Math.max(0, received - last.received) / elapsed,
-              up: Math.max(0, sent - last.sent) / elapsed,
-            };
-            batch(() => {
-              set((previous) => [...previous, point].slice(-COUNT - SLIDING));
-              setCount((count) => count + 1);
-            });
-          }
-          last = { received, sent, at };
-        },
-        () => (pending = false),
-        () => {
-          last = undefined;
-        },
-      );
+    let asking = false;
+    let gone = false;
+    const sample = async () => {
+      if (asking) return;
+      asking = true;
+      const counters = await readTraffic(device).catch(() => undefined);
+      asking = false;
+      if (gone) return;
+      const at = Date.now();
+      if (counters && last && at > last.at) {
+        const { received, sent } = last;
+        const elapsed = (at - last.at) / 1000;
+        const point = {
+          down: Math.max(0, counters.received - received) / elapsed,
+          up: Math.max(0, counters.sent - sent) / elapsed,
+        };
+        batch(() => {
+          set((previous) => [...previous, point].slice(-COUNT - SLIDING));
+          setCount((count) => count + 1);
+        });
+      }
+      last = counters && { ...counters, at };
     };
-    sample();
-    const cancel = every(1000, sample);
+    void sample();
+    const cancel = every(1000, () => void sample());
     onCleanup(() => {
-      active = false;
+      gone = true;
       cancel();
     });
   });
@@ -81,7 +72,7 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
         {(["down", "up"] as const).map((key) => (
           <view class="flex-col gap-0.5">
             <view class="text-label font-semibold tabular-nums">{() => latest(key)}</view>
-            <view class="text-caption text-muted">{t("settings-network-" + key)}</view>
+            <view class="text-caption text-muted">{t(`settings-network-${key}`)}</view>
           </view>
         ))}
         {band}

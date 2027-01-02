@@ -6,7 +6,7 @@ use super::failed;
 
 const FULL: u32 = 100;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ChargeLimit {
     adjustable: bool,

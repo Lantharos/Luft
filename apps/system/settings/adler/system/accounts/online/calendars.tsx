@@ -1,29 +1,23 @@
-import { createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createSignal, createTask } from "@lantharos/adler";
+import { Button, Dialog, Group, IconButton, openDialog, Section, SwitchRow, t, Problem } from "@lantharos/kontur";
 import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Group,
-  IconButton,
-  openDialog,
-  Section,
-  SwitchRow,
-  t,
-  showMessage,
-} from "@lantharos/kontur";
-import { createTask } from "../../../shared/bridge";
+  calendars,
+  changeCalendar,
+  computer,
+  createCalendar,
+  removeCalendar,
+  subscribeCalendar,
+  type CalendarInfo,
+  type CalendarProblem,
+} from "../../../commands";
 import { SystemSwitch } from "../../../shared/controls";
+import { confirm } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
-import { computer } from "../../../shared/system";
-import type { CalendarInfo, CalendarProblem } from "../types";
 import { deletable, PROBLEMS, unusedColor } from "./calendar";
 import { Swatches } from "./swatches";
 
-const calendars = feed<CalendarInfo[] | null>("settings.calendars");
-
 const titleOf = ({ title }: CalendarInfo) => title || t("settings-calendars-personal");
-const explain = (problem: string) => t(PROBLEMS[problem as CalendarProblem] ?? PROBLEMS.failed);
+const explain = (problem: string) => t(problem in PROBLEMS ? PROBLEMS[problem as CalendarProblem] : PROBLEMS.failed);
 
 function detailOf({ problem, source }: CalendarInfo) {
   if (problem) return explain(problem);
@@ -32,43 +26,43 @@ function detailOf({ problem, source }: CalendarInfo) {
   return source.url.split("/")[2] || source.url;
 }
 
+/** Changes a calendar, and says why it didn’t work. */
+async function attempt(change: Promise<unknown>) {
+  try {
+    await change;
+  } catch (error) {
+    throw new Error(explain((error as Error).message));
+  }
+}
+
 /** One change to a calendar, with what went wrong to show in its dialog. */
 function createChange(done: () => void) {
-  const { busy, start } = createTask();
-  const [error, fail] = createSignal("");
-  const submit = (op: string, data: unknown) => {
-    fail("");
-    start(op, data, done, (problem) => fail(explain(problem)));
-  };
-  return { busy, error, submit, problem: () => error() && <view class="text-body text-danger">{error()}</view> };
+  const { busy, run, error } = createTask(async (change: Promise<unknown>) => {
+    await attempt(change);
+    done();
+  });
+  const submit = (change: Promise<unknown>) => void run(change);
+  return { busy, submit, problem: <Problem text={() => error()?.message} /> };
 }
 
 const remove = (calendar: CalendarInfo, done: () => void) =>
-  openDialog((close) => {
-    const { submit, busy, error } = createChange(() => {
-      close();
+  confirm({
+    title: t("settings-calendars-delete-title", { name: titleOf(calendar) }),
+    detail: t("settings-calendars-delete-description"),
+    confirm: t("settings-calendars-delete"),
+    onConfirm: async () => {
+      await attempt(removeCalendar(calendar.id));
       done();
-    });
-    return (
-      <ConfirmDialog
-        title={t("settings-calendars-delete-title", { name: titleOf(calendar) })}
-        detail={t("settings-calendars-delete-description")}
-        confirm={t("settings-calendars-delete")}
-        busy={busy}
-        problem={error}
-        onConfirm={() => submit("removeCalendar", calendar.id)}
-        onClose={close}
-      />
-    );
+    },
   });
 
 const create = (first: string) =>
   openDialog((close) => {
-    const name = field("settings-calendars-name");
+    const name = field(t("settings-calendars-name"));
     const [color, pick] = createSignal(first);
     const { submit, busy, problem } = createChange(close);
     const save = () => {
-      if (name.get()) submit("newCalendar", { title: name.get(), color: color() });
+      if (name.get()) submit(createCalendar(name.get(), color()));
     };
     return (
       <Dialog
@@ -94,7 +88,7 @@ const create = (first: string) =>
 const edit = (item: CalendarInfo) =>
   openDialog((close) => {
     const title = titleOf(item);
-    const name = field("settings-calendars-name", title);
+    const name = field(t("settings-calendars-name"), title);
     const [color, pick] = createSignal(item.color);
     const [shown, show] = createSignal(item.shown);
     const { submit, busy, problem } = createChange(close);
@@ -103,11 +97,11 @@ const edit = (item: CalendarInfo) =>
     const save = () => {
       if (!ready()) return;
       const change = {
-        title: name.get() === title ? undefined : name.get(),
-        color: color() === item.color ? undefined : color(),
-        shown: shown() === item.shown ? undefined : shown(),
+        title: name.get() === title ? null : name.get(),
+        color: color() === item.color ? null : color(),
+        shown: shown() === item.shown ? null : shown(),
       };
-      submit("changeCalendar", { id: item.id, change });
+      submit(changeCalendar(item.id, change));
     };
     return (
       <Dialog
@@ -127,16 +121,10 @@ const edit = (item: CalendarInfo) =>
               <Button
                 label={t("settings-calendars-unsubscribe")}
                 disabled={busy}
-                onClick={() => submit("removeCalendar", item.id)}
+                onClick={() => submit(removeCalendar(item.id))}
               />
             )}
-            <Button
-              label={t("settings-users-save")}
-              primary
-              busy={busy}
-              disabled={() => !ready()}
-              onClick={save}
-            />
+            <Button label={t("settings-users-save")} primary busy={busy} disabled={() => !ready()} onClick={save} />
           </>
         }
       >
@@ -153,11 +141,11 @@ const edit = (item: CalendarInfo) =>
 
 const subscribe = () =>
   openDialog((close) => {
-    const address = field("settings-calendars-address");
-    const name = field("settings-calendars-name");
+    const address = field(t("settings-calendars-address"));
+    const name = field(t("settings-calendars-name"));
     const { submit, busy, problem } = createChange(close);
     const save = () => {
-      if (address.get()) submit("subscribe", { url: address.get(), title: name.get() });
+      if (address.get()) submit(subscribeCalendar(name.get(), address.get()));
     };
     return (
       <Dialog
@@ -188,9 +176,7 @@ function CalendarRow({ item }: { item: CalendarInfo }) {
       label={label}
       detail={detailOf(item)}
       checked={item.shown}
-      op="changeCalendar"
-      data={(shown) => ({ id: item.id, change: { shown } })}
-      failure={(error) => showMessage(label, explain(error))}
+      change={(shown) => attempt(changeCalendar(item.id, { title: null, color: null, shown }))}
     >
       <IconButton icon="pencil" label={t("settings-calendars-edit", { name: label })} onClick={() => edit(item)} />
     </SystemSwitch>

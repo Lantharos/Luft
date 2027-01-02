@@ -2,17 +2,18 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use gio::prelude::*;
-use luft_app::fonts::{self, Face, Role};
+use luft_app::fonts::{self, Face};
+pub use luft_app::fonts::{Role, reset, use_family};
 use luft_app::launch;
 use luft_i18n::t;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::L10N;
 
 const MAGPIE: &str = "com.lantharos.magpie.desktop";
 const REGULAR_STYLES: [&str; 4] = ["regular", "book", "normal", "roman"];
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FontFamily {
     name: String,
@@ -20,28 +21,6 @@ pub struct FontFamily {
     monospace: bool,
     file: String,
     removable: bool,
-}
-
-#[derive(Deserialize)]
-pub struct Open {
-    file: String,
-    token: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct Remove {
-    family: String,
-}
-
-#[derive(Deserialize)]
-pub struct Use {
-    role: Role,
-    family: String,
-}
-
-#[derive(Deserialize)]
-pub struct Reset {
-    role: Role,
 }
 
 fn is_regular(face: &Face) -> bool {
@@ -91,18 +70,14 @@ pub fn list() -> Result<Vec<FontFamily>, String> {
     Ok(families)
 }
 
-pub fn open(Open { file, token }: Open) -> Result<(), String> {
+pub fn open(file: &str, token: Option<&str>) -> Result<(), String> {
     let magpie = gio_unix::DesktopAppInfo::new(MAGPIE)
         .ok_or_else(|| t!(L10N, "desktop-fonts-magpie-missing"))?;
-    launch::open_files(
-        magpie.upcast_ref(),
-        &[gio::File::for_path(file)],
-        token.as_deref(),
-    )
-    .map_err(|error| error.to_string())
+    launch::open_files(magpie.upcast_ref(), &[gio::File::for_path(file)], token)
+        .map_err(|error| error.to_string())
 }
 
-pub fn remove(Remove { family }: Remove) -> Result<(), String> {
+pub fn remove(family: &str) -> Result<(), String> {
     let faces = fonts::installed()?;
     let files: HashSet<PathBuf> = faces
         .into_iter()
@@ -111,13 +86,4 @@ pub fn remove(Remove { family }: Remove) -> Result<(), String> {
         .filter(|file| fonts::belongs_to_user(file))
         .collect();
     fonts::remove(&files.into_iter().collect::<Vec<_>>())
-}
-
-pub fn use_family(Use { role, family }: Use) -> Result<(), String> {
-    fonts::use_family(role, &family)
-}
-
-pub fn reset(Reset { role }: Reset) -> Result<(), String> {
-    fonts::reset(role);
-    Ok(())
 }

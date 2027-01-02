@@ -1,42 +1,25 @@
-import { feed } from "@lantharos/adler/shell";
+import { bytes, percent, percentPoints, t } from "@lantharos/kontur";
 import { signalLevel } from "@luft/network";
-import { bytes, formats, percent, percentPoints, t } from "@lantharos/kontur";
-import { power } from "../devices/power/page";
-import { computer } from "../shared/system";
+import {
+  computer,
+  displays,
+  network,
+  power,
+  security,
+  sound,
+  storage,
+  systemUpdates,
+  type SystemUpdates,
+} from "../commands";
+import { wiredName } from "../connections/network/current";
+import { speed } from "../connections/network/profile/details";
 import { versionName } from "../system/computer/about";
-import type { SoundSnapshot } from "../devices/audio/types";
-import type { Network } from "../connections/types";
-import type { Trust } from "../protection/encryption/types";
-import type { Storage } from "../system/computer/types";
-import { fraction, image, work, type Image } from "../system/updates/state";
+import { fraction, work } from "../system/updates/state";
 import type { CardProps } from "./card";
-
-type Head = [
-  [string, string, string, string],
-  boolean,
-  boolean,
-  boolean,
-  number[],
-  [string, number, number, number, boolean, boolean, boolean][],
-];
 
 export type CardInfo = Omit<CardProps, "onClick" | "children" | "large" | "picture">;
 
-const monitors = feed<[number, boolean, Head[]] | null>("settings.display");
-export const network = feed<Network | null>("settings.network");
-const audio = feed<SoundSnapshot | null>("settings.audio");
-const storage = feed<Storage | null>("settings.storage");
-const security = feed<{ trust?: Trust }>("settings.trust");
-
-const levels = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" };
-
-function speed(megabits: number) {
-  const giga = megabits >= 1000;
-  return new Intl.NumberFormat(formats(), {
-    style: "unit",
-    unit: giga ? "gigabit-per-second" : "megabit-per-second",
-  }).format(giga ? megabits / 1000 : megabits);
-}
+const levels = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" } as const;
 
 export function connection(): CardInfo & { device?: string } {
   const data = network();
@@ -49,7 +32,7 @@ export function connection(): CardInfo & { device?: string } {
       icon: "wifi",
       title: active.ssid,
       detail: t("settings-home-signal", {
-        quality: t("settings-network-signal-" + levels[signalLevel(active.strength)]),
+        quality: t(`settings-network-signal-${levels[signalLevel(active.strength)]}`),
       }),
       device: wifi?.device,
     };
@@ -60,39 +43,33 @@ export function connection(): CardInfo & { device?: string } {
       icon: "wifi",
       title: t(wifi?.enabled === false ? "settings-network-wifi-off" : "settings-network-link-disconnected"),
     };
-  const several = data!.wired.filter(({ phone }) => !phone).length > 1;
-  const name = wired.phone
-    ? wired.name || t("settings-network-phone")
-    : several
-      ? t("settings-network-ethernet-named", { name: wired.name })
-      : t("settings-network-ethernet");
   return {
     ...card,
     icon: "ethernet-port",
-    title: name,
+    title: wiredName(wired),
     detail: wired.speed ? speed(wired.speed) : undefined,
     device: wired.device,
   };
 }
 
 function display(): CardInfo | undefined {
-  const heads = monitors()?.[2].filter(([, , enabled]) => enabled) ?? [];
+  const heads = displays()?.displays.filter(({ enabled }) => enabled) ?? [];
   const [first] = heads;
   if (!first) return;
-  const names = heads.map(([[id, make, model]]) => [make, model].join(" ").trim() || id);
+  const names = heads.map(({ name }) => name);
   const card = { id: "display", plate: "devices", icon: "monitor" } as const;
   if (heads.length > 1)
     return { ...card, title: t("settings-home-displays", { count: names.length }), detail: names.join(", ") };
-  const mode = first[5].find(([, , , , , current]) => current);
+  const mode = first.modes.find(({ current }) => current);
   const detail = mode && [
-    t("settings-display-resolution", { width: String(mode[1]), height: String(mode[2]) }),
-    t("settings-display-refresh-rate", { rate: Math.round(mode[3] / 1000) }),
+    t("settings-display-resolution", { width: String(mode.width), height: String(mode.height) }),
+    t("settings-display-refresh-rate", { rate: Math.round(mode.hz) }),
   ];
   return { ...card, title: names[0]!, detail: detail?.join(" · ") };
 }
 
-function sound(): CardInfo | undefined {
-  const state = audio();
+function volume(): CardInfo | undefined {
+  const state = sound();
   const output = state?.outputs.find(({ name }) => name === state.defaultOutput);
   if (!output) return;
   const { muted, volume, description } = output;
@@ -120,21 +97,21 @@ function drive(): CardInfo | undefined {
   };
 }
 
-function updateTitle(update: Image | null | undefined) {
+function updateTitle(update: SystemUpdates | null | undefined) {
   if (!update) return "settings-page-updates";
   if (update.available || update.status.staged) return "settings-home-update-ready";
   return update.checked ? "settings-home-up-to-date" : "settings-home-never-checked";
 }
 
 function update(): CardInfo {
-  const state = image();
+  const state = systemUpdates();
   const running = work();
   return {
     id: "updates",
     plate: "system",
     icon: "refresh-cw",
     title: running ?? t(updateTitle(state)),
-    detail: versionName(state?.status.current.version || computer().os),
+    detail: state?.status.current.version ? versionName(state.status.current.version) : (computer().os ?? undefined),
     level: running ? () => fraction() ?? 0 : undefined,
   };
 }
@@ -148,7 +125,7 @@ function battery(): CardInfo | undefined {
     plate: "devices",
     icon: charge === "charging" ? "battery-charging" : "battery-full",
     title: percentPoints(level),
-    detail: t("settings-power-" + (charge === "discharging" ? "on-battery" : charge)),
+    detail: t(`settings-power-${charge === "discharging" ? "on-battery" : charge}`),
     level: () => level / 100,
   };
 }
@@ -157,8 +134,7 @@ function protection(): CardInfo | undefined {
   const trust = security()?.trust;
   if (!trust?.disk.device) return;
   const { disk, secureBoot, startup } = trust;
-  const safe =
-    disk.encrypted && !disk.secureBootChanged && secureBoot !== "off" && !startup.withoutKey;
+  const safe = disk.encrypted && !disk.secureBootChanged && secureBoot !== "off" && !startup.withoutKey;
   return {
     id: "privacy",
     plate: "protection",
@@ -169,4 +145,4 @@ function protection(): CardInfo | undefined {
 }
 
 export const overview = () =>
-  [display(), sound(), drive(), update(), battery(), protection()].filter((card) => card !== undefined);
+  [display(), volume(), drive(), update(), battery(), protection()].filter((card) => card !== undefined);

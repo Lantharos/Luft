@@ -1,19 +1,26 @@
 import { createEffect, createMemo } from "@lantharos/adler";
 import { closeDialogs, Empty, Loading, NavTile, Sections, Spread, t } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import {
+  computer,
+  keyring,
+  lockKeyring,
+  lockKeyringWithScreen,
+  readKeyringAccess,
+  resealKeyring,
+  setKeyringPin,
+  unlockKeyring,
+  type Keyring,
+} from "../../../commands";
 import { SystemTile } from "../../../shared/controls";
 import { Action } from "../../../shared/dialogs";
-import { computer } from "../../../shared/system";
-import type { Access, Keyring } from "../types";
 import { showAccess } from "./access";
 import { Safe } from "./safe";
 import { SshKeys } from "./ssh";
-import { keyring, text } from "./state";
 
-const openAccess = () =>
-  run<Access | null>("access", undefined, (data) => {
-    if (data && keyring()?.locked === false) showAccess(data);
-  });
+async function openAccess() {
+  const access = await readKeyringAccess();
+  if (access && keyring()?.locked === false) showAccess(access);
+}
 
 const isSealed = ({ chip, tpmSealed }: Keyring) => chip === "ready" && tpmSealed;
 
@@ -24,17 +31,28 @@ function options(current: Keyring) {
     chip === "ready" && !sealed && (
       <NavTile
         icon="microchip"
-        label={text("seal-title")}
-        detail={text("seal-description")}
-        trailing={<Action label={text("seal")} op="reseal" />}
+        label={t("settings-passwords-seal-title")}
+        detail={t("settings-passwords-seal-description")}
+        trailing={<Action label={t("settings-passwords-seal")} onClick={resealKeyring} />}
       />
     ),
-    fingerprintUnlock && <NavTile icon="fingerprint" label={text("fingerprint-on")} />,
-    <SystemTile icon="lock" label={text("lock-with-screen")} checked={lockWithScreen} op="screen" />,
+    fingerprintUnlock && <NavTile icon="fingerprint" label={t("settings-passwords-fingerprint-on")} />,
+    <SystemTile
+      icon="lock"
+      label={t("settings-passwords-lock-with-screen")}
+      checked={lockWithScreen}
+      change={lockKeyringWithScreen}
+    />,
     sealed && (fingerprintUnlock || pin) && (
-      <SystemTile icon="key-round" label={text("pin")} detail={text("pin-description")} checked={pin} op="setPin" />
+      <SystemTile
+        icon="key-round"
+        label={t("settings-passwords-pin")}
+        detail={t("settings-passwords-pin-description")}
+        checked={pin}
+        change={setKeyringPin}
+      />
     ),
-    <NavTile icon="layout-grid" label={text("apps")} onClick={openAccess} />,
+    <NavTile icon="layout-grid" label={t("settings-passwords-apps")} onClick={() => void openAccess()} />,
   ];
 }
 
@@ -45,16 +63,28 @@ function Vault() {
       <Safe locked={locked} />
       <view class="w-full flex-col gap-0.5">
         <view class="text-page font-semibold">
-          {() => (locked() ? text("locked") : text("contents", { count: keyring()?.itemCount ?? 0 }))}
+          {() =>
+            locked()
+              ? t("settings-passwords-locked")
+              : t("settings-passwords-contents", { count: keyring()?.itemCount ?? 0 })
+          }
         </view>
         <view class="text-body text-muted">
           {() => {
             const current = keyring();
-            return current && text(isSealed(current) ? "protected-chip" : "protected");
+            return (
+              current && t(isSealed(current) ? "settings-passwords-protected-chip" : "settings-passwords-protected")
+            );
           }}
         </view>
       </view>
-      {() => <Action primary={locked()} op={locked() ? "unlock" : "lock"} label={text(locked() ? "unlock" : "lock")} />}
+      {() =>
+        locked() ? (
+          <Action primary label={t("settings-passwords-unlock")} onClick={unlockKeyring} />
+        ) : (
+          <Action label={t("settings-passwords-lock")} onClick={lockKeyring} />
+        )
+      }
     </view>
   );
 }
@@ -66,8 +96,8 @@ export function KeyringPage() {
   const running = createMemo(() => (keyring() === undefined ? undefined : !!keyring()));
   return () => {
     if (computer().preview) return <Empty icon="key-round" title={t("settings-unavailable")} />;
-    if (running() === undefined) return <Loading label={text("title")} />;
-    if (!running()) return <Empty icon="key-round" title={text("not-running")} />;
+    if (running() === undefined) return <Loading label={t("settings-passwords-title")} />;
+    if (!running()) return <Empty icon="key-round" title={t("settings-passwords-not-running")} />;
     return (
       <Sections>
         <Spread>

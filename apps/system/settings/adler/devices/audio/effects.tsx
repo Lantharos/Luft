@@ -1,9 +1,8 @@
-import { feed } from "@lantharos/adler/shell";
 import { IconButton, NavTile, percent, Section, Sections, t, Tiles } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
-import { read, slideTile, toggleTile } from "../../shared/controls";
+import { computer, playSound } from "../../commands";
 import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
+import { slideTile, toggleTile } from "../../shared/controls";
+import { read } from "../../shared/settings";
 
 const kinds = [
   ["notifications", "notifications", "message-new-instant", "bell"],
@@ -15,13 +14,11 @@ const kinds = [
   ["keyboard", "keyboard", "keyboard-tap", "keyboard"],
 ] as const;
 
-const settings = feed<{ custom: Record<string, string> }>("sounds");
-export const customSounds = () => settings()!.custom;
+/** The files that play instead of sounds of the system. */
+export const customSounds = () => read("sounds.custom");
 
 export function Play({ sound, label }: { sound: string; label: string }) {
-  return (
-    <IconButton icon="play" label={label} disabled={computer().preview} onClick={() => run("play", { name: sound })} />
-  );
+  return <IconButton icon="play" label={label} disabled={computer().preview} onClick={() => void playSound(sound)} />;
 }
 
 function Kinds() {
@@ -29,10 +26,10 @@ function Kinds() {
     <Section title={t("settings-sound-kinds")}>
       <Tiles columns={4} narrowest={150}>
         {kinds.map(([key, name, sound, icon]) => {
-          const id = "settings-sound-kind-" + name;
-          return toggleTile("sounds." + key, id, icon, {
+          const id = `settings-sound-kind-${name}` as const;
+          return toggleTile(`sounds.${key}`, id, icon, {
             tall: true,
-            action: <Play sound={sound} label={t(id + ".preview")} />,
+            action: <Play sound={sound} label={t(`${id}.preview`)} />,
           });
         })}
       </Tiles>
@@ -41,7 +38,7 @@ function Kinds() {
 }
 
 export function Effects({ open, visible }: Navigation) {
-  const on = () => read<boolean>("loudness.event-sounds");
+  const on = () => read("loudness.event-sounds");
   const customized = () => {
     const count = Object.keys(customSounds()).length;
     return count > 0 && t("settings-sound-custom-count", { count });
@@ -51,10 +48,18 @@ export function Effects({ open, visible }: Navigation) {
       {() => (
         <Tiles fill>
           {toggleTile("loudness.event-sounds", "settings-sound-system", "volume-2")}
-          {toggleTile("notifications.show-banners", "settings-home-do-not-disturb", "bell-off", { on: false, off: true })}
+          {toggleTile("notifications.show-banners", "settings-home-do-not-disturb", "bell-off", {
+            on: false,
+            off: true,
+          })}
           {on() && slideTile("sounds.volume", "settings-sound-volume", { min: 0, max: 1, format: percent })}
           {on() && visible("custom") && (
-            <NavTile icon="music" label={t("settings-sound-custom")} value={customized} onClick={() => open("custom")} />
+            <NavTile
+              icon="music"
+              label={t("settings-sound-custom")}
+              value={customized}
+              onClick={() => open("custom")}
+            />
           )}
           {on() && visible("notificationSounds") && read("sounds.notifications") && (
             <NavTile

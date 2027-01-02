@@ -1,5 +1,4 @@
-import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createMemo, createSignal, type Accessor, createTask } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -14,24 +13,13 @@ import {
   Tiles,
   ToggleTile,
 } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
-import { computer } from "../../shared/system";
-import {
-  apart,
-  closest,
-  parse,
-  reshape,
-  resolution,
-  scales,
-  turnOn,
-  type Display,
-  type DisplayState,
-  type Mode,
-} from "./model";
+import { arrangeDisplays, computer, type Displays, type Mode, type VariableRefresh } from "../../commands";
+import { change, read } from "../../shared/settings";
+import { apart, closest, place, reshape, resolution, scales, turnOn, type Placement } from "./model";
 import { Stage } from "./stage";
 
 const SCALES_SHOWN = 6;
-const turns = ["landscape", "portrait-right", "landscape-flipped", "portrait-left"];
+const turns = ["landscape", "portrait-right", "landscape-flipped", "portrait-left"] as const;
 
 function Scale({ values, current, choose }: { values: number[]; current: number; choose: (scale: number) => void }) {
   const start = Math.min(Math.max(values.indexOf(current) - 2, 0), Math.max(0, values.length - SCALES_SHOWN));
@@ -76,7 +64,7 @@ function Orientation({ current, choose }: { current: number; choose: (turn: numb
     <PictureTile
       label={t("settings-display-orientation")}
       value={() => current}
-      options={turns.map((name, turn) => [turn, t("settings-display-orientation-" + name)] as const)}
+      options={turns.map((name, turn) => [turn, t(`settings-display-orientation-${name}`)] as const)}
       onChange={choose}
       picture={(turn, selected) => (
         <view class="size-12 items-center justify-center">
@@ -102,8 +90,8 @@ function Orientation({ current, choose }: { current: number; choose: (turn: numb
   );
 }
 
-function TouchTaskbar({ head }: { head: Display }) {
-  const off = () => read<string[]>("luft.touch-taskbar-off");
+function TouchTaskbar({ head }: { head: Placement }) {
+  const off = () => read("luft.touch-taskbar-off");
   return (
     <ToggleTile
       icon="hand"
@@ -118,9 +106,8 @@ function TouchTaskbar({ head }: { head: Display }) {
 }
 
 /** Changes stay a draft until they’re applied, since a wrong one can leave the screen dark. */
-export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: DisplayState }) {
-  const applying = feed<boolean>("settings.displays.applying");
-  const original = heads.map(parse);
+export function Arrangement({ state: { serial, rotatesItself, displays } }: { state: Displays }) {
+  const original = displays.map(place);
   const [draft, setDraft] = createSignal(original);
   const [selected, select] = createSignal(original.find((head) => head.enabled)!.id);
   const active = createMemo(() => draft().filter((head) => head.enabled));
@@ -130,7 +117,7 @@ export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: 
   const common = original[0]!.modes.filter((mode) =>
     original.every((head) => head.modes.some((other) => resolution(other) === resolution(mode) && !other.variable)),
   );
-  const stage = (id: string, patch: Partial<Display>) => setDraft(reshape(draft(), id, patch));
+  const stage = (id: string, patch: Partial<Placement>) => setDraft(reshape(draft(), id, patch));
 
   function mirror(wanted: Mode) {
     const lead = active()[0]!;
@@ -142,34 +129,60 @@ export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: 
     );
     const scale = closest(scales(modes[0]!), lead.scale);
     setDraft(
-      draft().map((head, i) => ({ ...head, enabled: true, x: 0, y: 0, scale, mode: modes[i]!, transform: lead.transform })),
+      draft().map((head, i) => ({
+        ...head,
+        enabled: true,
+        x: 0,
+        y: 0,
+        scale,
+        mode: modes[i]!,
+        transform: lead.transform,
+      })),
     );
   }
 
-  function apply() {
-    const lead = active()[0]!;
-    const groups = mirrored()
-      ? [[0, 0, lead.scale, lead.transform, active().map(({ id, mode }) => [id, mode.key])]]
-      : active().map(({ id, mode, x, y, scale, transform }) => [x, y, scale, transform, [[id, mode.key]]]);
-    post("settings.displays.apply", { serial, groups });
-  }
+  const applying = createTask(() => {
+    const chosen = ({ id, mode }: Placement) => ({ id, mode: mode.key });
+    const placed = ({ x, y, scale, transform }: Placement, displays: Placement[]) => ({
+      x,
+      y,
+      scale,
+      transform,
+      displays: displays.map(chosen),
+    });
+    return arrangeDisplays(
+      serial,
+      mirrored() ? [{ ...placed(active()[0]!, active()), x: 0, y: 0 }] : active().map((head) => placed(head, [head])),
+    );
+  });
 
   const pending = () =>
     draft() !== original && (
       <view class="items-center gap-2">
         <Button label={t("settings-display-reset")} onClick={() => setDraft(original)} />
         {!computer().preview && (
-          <Button label={t("settings-display-apply")} primary busy={() => !!applying()} onClick={apply} />
+          <Button
+            label={t("settings-display-apply")}
+            primary
+            busy={applying.busy}
+            onClick={() => void applying.run()}
+          />
         )}
       </view>
     );
 
   return (
     <>
-      <Stage displays={active} mirrored={mirrored} selected={selected} select={select} move={(id, x, y) => stage(id, { x, y })} />
+      <Stage
+        displays={active}
+        mirrored={mirrored}
+        selected={selected}
+        select={select}
+        move={(id, x, y) => stage(id, { x, y })}
+      />
       {() => {
         const head = mirrored() ? active()[0]! : draft().find(({ id }) => id === selected())!;
-        const everyone = (patch: Partial<Display>) =>
+        const everyone = (patch: Partial<Placement>) =>
           mirrored() ? setDraft(draft().map((other) => ({ ...other, ...patch }))) : stage(head.id, patch);
         const values = [...new Set([...scales(head.mode), head.scale])].sort((a, b) => a - b);
         return (
@@ -189,15 +202,15 @@ export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: 
 }
 
 interface OptionsProps {
-  original: Display[];
-  draft: Accessor<Display[]>;
-  setDraft: (heads: Display[]) => void;
-  active: Accessor<Display[]>;
+  original: Placement[];
+  draft: Accessor<Placement[]>;
+  setDraft: (heads: Placement[]) => void;
+  active: Accessor<Placement[]>;
   mirrored: Accessor<boolean>;
   select: (id: string) => void;
-  head: Display;
+  head: Placement;
   common: Mode[];
-  stage: (id: string, patch: Partial<Display>) => void;
+  stage: (id: string, patch: Partial<Placement>) => void;
   mirror: (mode: Mode) => void;
 }
 
@@ -216,7 +229,7 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
   };
   const chooseVariable = (choice: string) => {
     const variable = choice !== "off";
-    if (variable) change({ "luft.variable-refresh": choice });
+    if (variable) change({ "luft.variable-refresh": choice as VariableRefresh });
     if (variable !== mode.variable) use(variants.find((other) => other.hz === mode.hz && other.variable === variable)!);
   };
   const turnOff = () => {
@@ -254,9 +267,9 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
         <SelectTile
           icon="audio-waveform"
           label={t("settings-display-variable-refresh")}
-          value={() => (mode.variable ? read<string>("luft.variable-refresh") : "off")}
-          options={["off", "games", "fullscreen"].map(
-            (id) => [id, t("settings-display-variable-refresh-" + id)] as const,
+          value={() => (mode.variable ? read("luft.variable-refresh") : "off")}
+          options={(["off", "games", "fullscreen"] as const).map(
+            (id) => [id, t(`settings-display-variable-refresh-${id}`)] as const,
           )}
           onChange={chooseVariable}
         />

@@ -20,7 +20,7 @@ const STATE_CHARGING: u32 = 1;
 const PLAUSIBLE_ESTIMATE: std::ops::RangeInclusive<i64> = 60..=24 * 3600;
 const SMALLEST_RATE: f64 = 0.1;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 enum Charge {
     Charging,
@@ -30,13 +30,13 @@ enum Charge {
     NotCharging,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Capacity {
     full: f64,
     design: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Battery {
     level: f64,
@@ -49,7 +49,7 @@ pub struct Battery {
     limit: Option<ChargeLimit>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum PowerDeviceKind {
     Mouse,
@@ -64,7 +64,7 @@ enum PowerDeviceKind {
     Other,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct PowerDevice {
     id: String,
     name: Option<String>,

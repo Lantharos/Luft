@@ -1,18 +1,13 @@
 import { createMemo } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import { t, Tiles, ToggleTile } from "@lantharos/kontur";
-import { run } from "../shared/bridge";
+import { bluetooth, computer, network, setBluetooth, setWifi } from "../commands";
 import { Traffic } from "../connections/network/traffic";
-import { change, read } from "../shared/controls";
 import type { Navigation } from "../pages";
-import { computer } from "../shared/system";
-import type { Bluetooth } from "../connections/types";
-import { allowedPath } from "../shell/visibility";
 import { currentWallpaper, wallpaperName } from "../personalization/wallpaper/current";
+import { change, read } from "../shared/settings";
+import { allowedPath } from "../shell/visibility";
 import { Card } from "./card";
-import { connection, network, overview } from "./cards";
-
-const bluetooth = feed<Bluetooth | null>("settings.bluetooth");
+import { connection, overview } from "./cards";
 
 function Connection({ onClick }: { onClick: () => void }) {
   return () => {
@@ -51,7 +46,7 @@ export function Home({ open, visible }: Navigation) {
         icon="wifi"
         label={t("settings-network-wifi")}
         checked={() => !!wifi()?.enabled}
-        onChange={(on) => run("wifi", on)}
+        onChange={(on) => void setWifi(on)}
         disabled={preview || !wifi()?.hardwareEnabled}
       />
     ),
@@ -60,7 +55,7 @@ export function Home({ open, visible }: Navigation) {
         icon="bluetooth"
         label={t("settings-page-bluetooth")}
         checked={() => !!adapter()?.powered}
-        onChange={(on) => run("power", on)}
+        onChange={(on) => void setBluetooth(on)}
         disabled={preview || !!adapter()?.blocked}
       />
     ),
@@ -68,7 +63,7 @@ export function Home({ open, visible }: Navigation) {
       <ToggleTile
         icon="sun"
         label={t("settings-display-night-light")}
-        checked={() => read<boolean>("night.enabled")}
+        checked={() => read("night.enabled")}
         onChange={(on) => change({ "night.enabled": on })}
       />
     ),

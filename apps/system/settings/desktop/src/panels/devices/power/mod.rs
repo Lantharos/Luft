@@ -6,35 +6,19 @@ mod profiles;
 mod properties;
 
 use luft_app::dbus::{self, failed};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::message::Type;
 use zbus::{MatchRule, MessageStream};
 
 const UPOWER_NAMESPACE: &str = "/org/freedesktop/UPower";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PowerState {
     battery: Option<battery::Battery>,
     devices: Vec<battery::PowerDevice>,
     keyboard: Option<keyboard::Keyboard>,
     profiles: Option<profiles::Profiles>,
-}
-
-#[derive(Deserialize)]
-pub struct PowerProfile {
-    profile: String,
-}
-
-#[derive(Deserialize)]
-pub struct ChargeLimitChange {
-    enabled: bool,
-}
-
-#[derive(Deserialize)]
-pub struct KeyboardBrightness {
-    id: String,
-    level: i32,
 }
 
 pub async fn has_battery() -> bool {
@@ -70,18 +54,14 @@ pub async fn charge_history() -> Result<Vec<f64>, String> {
     history::charge(dbus::system().await?).await
 }
 
-pub async fn set_profile(PowerProfile { profile }: PowerProfile) -> Result<(), String> {
-    profiles::set(dbus::system().await?, &profile).await
+pub async fn set_profile(profile: &str) -> Result<(), String> {
+    profiles::set(dbus::system().await?, profile).await
 }
 
-pub async fn set_charge_limit(
-    ChargeLimitChange { enabled }: ChargeLimitChange,
-) -> Result<(), String> {
+pub async fn set_charge_limit(enabled: bool) -> Result<(), String> {
     limit::set(dbus::system().await?, enabled).await
 }
 
-pub async fn set_keyboard(
-    KeyboardBrightness { id, level }: KeyboardBrightness,
-) -> Result<(), String> {
-    keyboard::set(dbus::system().await?, &id, level).await
+pub async fn set_keyboard(id: &str, level: i32) -> Result<(), String> {
+    keyboard::set(dbus::system().await?, id, level).await
 }

@@ -11,9 +11,9 @@ use snapshot::Access;
 
 use crate::L10N;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
-enum NewKey {
+pub enum NewKey {
     Ed25519,
     #[serde(rename = "mldsa44-ed25519")]
     MlDsa44Ed25519,
@@ -28,18 +28,6 @@ impl NewKey {
             Self::Chip => "chip",
         }
     }
-}
-
-#[derive(Deserialize)]
-pub struct Generate {
-    name: String,
-    kind: NewKey,
-}
-
-#[derive(Deserialize)]
-pub struct Confirm {
-    fingerprint: String,
-    confirm: bool,
 }
 
 pub async fn access() -> Result<Option<Access>, String> {
@@ -63,15 +51,10 @@ pub async fn confirmed<B: Serialize + DynamicType>(method: &str, body: &B) -> Re
     }
 }
 
-pub async fn set_confirm(
-    Confirm {
-        fingerprint,
-        confirm,
-    }: Confirm,
-) -> Result<(), String> {
+pub async fn set_confirm(fingerprint: &str, confirm: bool) -> Result<(), String> {
     Ok(bus::call(SSH, "SetConfirm", &(fingerprint, confirm)).await?)
 }
 
-pub async fn generate(Generate { name, kind }: Generate) -> Result<String, String> {
+pub async fn generate(name: &str, kind: NewKey) -> Result<String, String> {
     Ok(bus::call::<_, String>(SSH, "Generate", &(name, kind.kind())).await?)
 }

@@ -1,10 +1,18 @@
-import { createSignal, type Accessor } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
-import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Spread, t, ToggleTile } from "@lantharos/kontur";
-import { createTask } from "../../shared/bridge";
+import { type Accessor, createTask } from "@lantharos/adler";
+import {
+  colors,
+  FigureTile,
+  formats,
+  Icon,
+  language,
+  NavTile,
+  percentPoints,
+  Spread,
+  t,
+  ToggleTile,
+} from "@lantharos/kontur";
+import { chargeHistory, computer, setChargeLimit, type Battery, type ChargeLimit } from "../../commands";
 import { toggleTile } from "../../shared/controls";
-import { computer } from "../../shared/system";
-import type { Battery, ChargeLimit } from "./types";
 import { duration } from "./duration";
 
 const LOW = 10;
@@ -28,12 +36,11 @@ function status({ charge, rate, untilFull, untilEmpty }: Battery) {
     const time = duration(untilEmpty);
     return power ? t("settings-power-time-left-using", { power, time }) : t("settings-power-time-left", { time });
   }
-  return t("settings-power-" + charge);
+  return t(`settings-power-${charge}`);
 }
 
 /** How full the battery is, how long that lasts, and how it got there. */
 function Level({ battery }: { battery: Accessor<Battery> }) {
-  const history = feed<number[] | null>("settings.history");
   const low = () => battery().charge === "discharging" && battery().level <= LOW;
   const fill = () => (low() ? colors.danger : colors.accent);
   return (
@@ -63,7 +70,7 @@ function Level({ battery }: { battery: Accessor<Battery> }) {
         </view>
       </view>
       {() => {
-        const samples = history();
+        const samples = chargeHistory();
         if (!samples || samples.length < 2) return;
         return (
           <view class="items-end gap-1" style={{ height: CHART }}>
@@ -88,28 +95,30 @@ function limitDetail({ elsewhere, applied, enabled, stopsAt }: ChargeLimit) {
     });
   }
   if (stopsAt === null) return t(enabled ? "settings-power-limit-automatic" : "settings-power-limit-description");
-  return t(enabled ? "settings-power-limit-stops-at" : "settings-power-limit-description-at", { level: percentPoints(stopsAt) });
+  return t(enabled ? "settings-power-limit-stops-at" : "settings-power-limit-description-at", {
+    level: percentPoints(stopsAt),
+  });
 }
 
 function Limit({ limit }: { limit: ChargeLimit }) {
-  const { busy, start } = createTask();
-  const [failed, fail] = createSignal(false);
+  const { busy, error, run } = createTask(setChargeLimit);
   const label = t("settings-power-limit");
   if (!limit.adjustable)
     return (
-      <NavTile icon="battery-charging" label={label} value={t("settings-power-limit-applied", { level: percentPoints(limit.applied!) })} />
+      <NavTile
+        icon="battery-charging"
+        label={label}
+        value={t("settings-power-limit-applied", { level: percentPoints(limit.applied!) })}
+      />
     );
   return (
     <ToggleTile
       icon="battery-charging"
       label={label}
-      detail={() => (failed() ? t("settings-power-limit-failed") : limitDetail(limit))}
+      detail={() => (error() ? t("settings-power-limit-failed") : limitDetail(limit))}
       checked={() => limit.enabled}
       disabled={busy}
-      onChange={(enabled) => {
-        fail(false);
-        start("limit", { enabled }, undefined, () => fail(true));
-      }}
+      onChange={(enabled) => void run(enabled)}
     />
   );
 }

@@ -1,15 +1,11 @@
-import { feed } from "@lantharos/adler/shell";
 import { Loading, NavTile, Sections, t } from "@lantharos/kontur";
-import { Homes } from "../../../protection/encryption/homes";
-import { needsRecovery, security } from "../../../protection/encryption/state";
+import { computer, security, users } from "../../../commands";
 import type { Navigation } from "../../../pages";
-import { computer } from "../../../shared/system";
-import type { Users } from "../types";
+import { Homes } from "../../../protection/encryption/homes";
+import { needsRecovery } from "../../../protection/encryption/state";
 import { Keys } from "./keys";
-import { changePassword, passwordTitle } from "./password";
+import { askForPassword, passwordTitle } from "./password";
 import { Prints } from "./prints";
-
-const users = feed<Users | null>("settings.users");
 
 function Password() {
   return () => {
@@ -17,9 +13,7 @@ function Password() {
     const label = t("settings-accounts-password");
     if (people === undefined) return <Loading label={label} />;
     if (!people) return <NavTile icon="lock-keyhole" label={label} value={t("settings-unavailable")} />;
-    return (
-      <NavTile icon="lock-keyhole" label={passwordTitle(people.me)} onClick={() => changePassword(people.me)} />
-    );
+    return <NavTile icon="lock-keyhole" label={passwordTitle(people.me)} onClick={() => askForPassword(people.me)} />;
   };
 }
 

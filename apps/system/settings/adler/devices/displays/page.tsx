@@ -1,12 +1,13 @@
 import { createMemo } from "@lantharos/adler";
-import { feed, outputs } from "@lantharos/adler/shell";
+import { outputs } from "@lantharos/adler/shell";
 import { percent, Sections, SliderTile, Spread, t, Tiles } from "@lantharos/kontur";
-import { change, optionsTile, read, toggleTile } from "../../shared/controls";
+import { displays } from "../../commands";
+import { optionsTile, toggleTile } from "../../shared/controls";
 import { Screen, Shade } from "../../shared/screen";
+import { change, read } from "../../shared/settings";
 import { timeTile } from "../../system/language/time";
 import { Arrangement } from "./arrangement";
 import { Brightness } from "./brightness";
-import { parse, type DisplayState } from "./model";
 import { Face, StageFrame } from "./stage";
 
 const COOLEST = 4700;
@@ -18,10 +19,7 @@ function Connected() {
       <view class="gap-3 px-6">
         {() =>
           outputs().map((display, index) => (
-            <view
-              class="h-44 rounded-row overflow-hidden"
-              style={{ width: (176 * display.width) / display.height }}
-            >
+            <view class="h-44 rounded-row overflow-hidden" style={{ width: (176 * display.width) / display.height }}>
               <Face
                 name={display.description || display.name || t("settings-display-number", { number: index + 1 })}
                 main={index === 0}
@@ -34,7 +32,7 @@ function Connected() {
   );
 }
 
-const warmth = () => (COOLEST - read<number>("night.temperature")) / RANGE;
+const warmth = () => (COOLEST - read("night.temperature")) / RANGE;
 
 /** The wallpaper in the evening, with a lamp’s light over it. */
 function Evening() {
@@ -76,17 +74,16 @@ function NightLight() {
 }
 
 export function Displays() {
-  const state = feed<DisplayState | null>("settings.display");
   return (
     <Sections>
       {() => {
-        const data = state();
-        const ready = data && data[2].some((head) => head[2]) && data[2].every((head) => head[5].length);
-        if (!ready) return <Connected />;
+        const state = displays();
+        if (!state?.displays.some(({ enabled }) => enabled) || !state.displays.every(({ modes }) => modes.length))
+          return <Connected />;
         return (
           <>
-            <Arrangement state={data} />
-            <Brightness displays={data[2].map(parse)} />
+            <Arrangement state={state} />
+            <Brightness displays={state.displays} />
           </>
         );
       }}

@@ -1,33 +1,23 @@
-import { feed } from "@lantharos/adler/shell";
 import { closeDialogs, Dialog, formats, Group, LinkRow, NavTile, Section, t, ValueRow } from "@lantharos/kontur";
+import { problems, restartToFirmware, type Problem } from "../../commands";
+import { confirm, step } from "../../shared/dialogs";
 import { tint } from "../../shared/tints";
-import { confirm, step } from "./action";
 
-interface Problem {
-  time: number;
-  restart: string;
-  graphics: string[];
-  evidence: string[];
-  suggestions: { step: string; detail: string; action: string | null }[];
-}
-
-const problems = feed<Problem[]>("settings.problems");
 const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats());
 
 const openFirmware = () =>
-  confirm(
-    {
-      title: "settings-about-problem-firmware",
-      detail: "settings-restart-description",
-      action: "settings-updates-restart",
-    },
-    { action: "firmware" },
-  );
+  confirm({
+    title: t("settings-about-problem-firmware"),
+    detail: t("settings-restart-description"),
+    confirm: t("settings-updates-restart"),
+    destructive: false,
+    onConfirm: restartToFirmware,
+  });
 
 function showProblem({ time: when, restart, graphics, evidence, suggestions }: Problem) {
   step(() => (
     <Dialog size="large" title={t("settings-about-problem-gpu")} onClose={closeDialogs}>
-      <view class="text-body">{t("settings-about-problem-" + restart, { when: time(when) })}</view>
+      <view class="text-body">{t(`settings-about-problem-${restart}`, { when: time(when) })}</view>
       {graphics.length > 0 && (
         <Group>
           <ValueRow label={t("settings-about-graphics")} value={graphics.join(", ")} />

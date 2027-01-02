@@ -1,9 +1,10 @@
 import { app, apps } from "@lantharos/adler/shell";
 import { Button, Group, IconButton, percentPoints, Row, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
+import { toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { appLeading, chooseApp } from "../../system/apps/choose";
-import { change, read, toggleTile } from "../../shared/controls";
 
-const ids = () => read<string[]>("luft.see-through-apps");
+const ids = () => read("luft.see-through-apps");
 const save = (ids: string[]) => change({ "luft.see-through-apps": ids });
 
 function add() {
@@ -27,24 +28,24 @@ export function SeeThrough() {
         ) : (
           <view class="flex-col gap-2">
             <Group>
-            {ids().map((id) => {
-              const name = app(id).name || id;
-              return (
-                <Row label={name} leading={appLeading(id, 28)}>
-                  <IconButton
-                    icon="x"
-                    size={16}
-                    label={t("settings-see-through-remove", { app: name })}
-                    onClick={() => save(ids().filter((other) => other !== id))}
-                  />
-                </Row>
-              );
-            })}
+              {ids().map((id) => {
+                const name = app(id).name || id;
+                return (
+                  <Row label={name} leading={appLeading(id, 28)}>
+                    <IconButton
+                      icon="x"
+                      size={16}
+                      label={t("settings-see-through-remove", { app: name })}
+                      onClick={() => save(ids().filter((other) => other !== id))}
+                    />
+                  </Row>
+                );
+              })}
             </Group>
             <Tiles>
               <SliderTile
                 label={t("settings-see-through-amount")}
-                value={() => Math.round((1 - read<number>("luft.see-through-opacity")) * 100)}
+                value={() => Math.round((1 - read("luft.see-through-opacity")) * 100)}
                 onChange={(amount) => change({ "luft.see-through-opacity": (100 - amount) / 100 })}
                 min={5}
                 max={80}

@@ -12,16 +12,14 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import type { About, Storage } from "./types";
+import { computer, openDisks, renameComputer, type About, type Storage } from "../../commands";
+import type { Navigation } from "../../pages";
 import { toggleTile } from "../../shared/controls";
 import { Header } from "../../shared/header";
-import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
 import { tint } from "../../shared/tints";
 import { appUpdates, updateSchedule } from "../updates/state";
 import { UpdateStatus } from "../updates/status";
 import { about, aboutProblem, systemName } from "./about";
-import { manageDrives, perform } from "./action";
 import { ComputerPicture } from "./computer";
 import { Diagnostics } from "./diagnostics";
 import { managedTile, Management } from "./management";
@@ -40,9 +38,7 @@ const rename = () =>
       value={deviceName()}
       confirm={t("settings-about-rename")}
       onClose={close}
-      onConfirm={(name) => {
-        if (name !== deviceName()) perform("settings-about-rename-title", { action: "rename", name });
-      }}
+      onConfirm={(name) => (name === deviceName() ? close() : renameComputer(name))}
     />
   ));
 
@@ -58,7 +54,7 @@ function Drive({ total, free, manageable }: Storage) {
         low={() => free / total < 0.05}
       />
       {manageable && !computer().preview && (
-        <NavTile icon="sliders-horizontal" label={t("settings-about-manage-drives")} onClick={manageDrives} />
+        <NavTile icon="sliders-horizontal" label={t("settings-about-manage-drives")} onClick={() => void openDisks()} />
       )}
     </view>
   );
@@ -69,11 +65,7 @@ function Specs({ processor, graphics, memory, storage }: About) {
     processor && <NavTile icon="cpu" label={t("settings-about-processor")} detail={processor} />,
     ...graphics.map((name) => <NavTile icon="microchip" label={t("settings-about-graphics")} detail={name} />),
     !!memory && (
-      <NavTile
-        icon="memory-stick"
-        label={t("settings-about-memory")}
-        detail={gigabytes().format(memory / 1024 ** 3)}
-      />
+      <NavTile icon="memory-stick" label={t("settings-about-memory")} detail={gigabytes().format(memory / 1024 ** 3)} />
     ),
   ];
   return storage?.total ? <Spread>{[<Drive {...storage} />, ...parts]}</Spread> : <Tiles fill>{parts}</Tiles>;

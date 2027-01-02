@@ -1,24 +1,24 @@
-import { Button, NavTile, Section, t, Tiles } from "@lantharos/kontur";
-import { confirm, perform, restart } from "../../system/computer/action";
+import { Button, NavTile, Section, t, Tiles, type PlainMessageId } from "@lantharos/kontur";
+import { installSignedStartup, keepOtherKeys, type Trust } from "../../commands";
+import { Action, confirm } from "../../shared/dialogs";
+import { askToRestart } from "./restart";
 import { enroll, removeKeys } from "./secureBoot";
-import type { Trust } from "./types";
 
 const install = () =>
-  confirm(
-    {
-      title: "settings-security-signed-startup",
-      detail: "settings-security-signed-startup-purpose",
-      action: "settings-protection-turn-on",
-    },
-    { action: "installSignedStartup" },
-  );
+  confirm({
+    title: t("settings-security-signed-startup"),
+    detail: t("settings-security-signed-startup-purpose"),
+    confirm: t("settings-protection-turn-on"),
+    destructive: false,
+    onConfirm: installSignedStartup,
+  });
 
 function SecureBoot(trust: Trust) {
   const { signingKey: key, secureBoot } = trust;
   const next = key.state === "enrolled" && key.nextKey ? key.nextKey : key.state;
   const pending = next === "pending";
   const label = t("settings-security-secure-boot");
-  const tile = (value: string, onClick?: () => void) => (
+  const tile = (value: PlainMessageId, onClick?: () => void) => (
     <NavTile icon="shield-check" label={label} value={t(value)} onClick={onClick} />
   );
   if (secureBoot !== "on") return tile("settings-secure-boot-off");
@@ -29,15 +29,15 @@ function SecureBoot(trust: Trust) {
 
 function SignedStartup({ installed, measured }: Trust["startup"]) {
   const label = t("settings-security-signed-startup");
-  const detail = installed ? (measured ? "-on" : "-restart") : "-purpose";
+  const detail = installed ? (measured ? "on" : "restart") : "purpose";
   return (
     <NavTile
       icon="stamp"
       label={label}
-      detail={t("settings-security-signed-startup" + detail)}
+      detail={t(`settings-security-signed-startup-${detail}`)}
       trailing={
         installed ? (
-          !measured && <Button label={t("settings-protection-restart")} onClick={restart} />
+          !measured && <Button label={t("settings-protection-restart")} onClick={askToRestart} />
         ) : (
           <Button label={t("settings-protection-turn-on")} onClick={install} />
         )
@@ -60,11 +60,8 @@ function AntiCheat({ antiCheat, signingKey }: Trust) {
       trailing={
         removing ? (
           <view class="items-center gap-2">
-            <Button
-              label={t("settings-protection-cancel")}
-              onClick={() => perform("settings-security-anti-cheat", { action: "keepOtherKeys" })}
-            />
-            <Button label={t("settings-protection-restart")} onClick={restart} />
+            <Action label={t("settings-protection-cancel")} onClick={keepOtherKeys} />
+            <Button label={t("settings-protection-restart")} onClick={askToRestart} />
           </view>
         ) : (
           signingKey.otherKeys.length > 0 && (
@@ -79,8 +76,7 @@ function AntiCheat({ antiCheat, signingKey }: Trust) {
 /** What checks how this computer starts. */
 export function Protections({ trust }: { trust: Trust }) {
   const { signingKey, secureBoot, startup, tpm, antiCheat } = trust;
-  const signed =
-    startup.installed || (startup.available && !startup.withoutKey && signingKey.state === "enrolled");
+  const signed = startup.installed || (startup.available && !startup.withoutKey && signingKey.state === "enrolled");
   const games = antiCheat.requirements.length > 0;
   if (!signed && secureBoot === "unsupported" && !tpm.usable && !games) return null;
   return (
@@ -88,7 +84,13 @@ export function Protections({ trust }: { trust: Trust }) {
       <Tiles fill narrowest={300}>
         {secureBoot !== "unsupported" && <SecureBoot {...trust} />}
         {signed && <SignedStartup {...startup} />}
-        {tpm.usable && <NavTile icon="microchip" label={t("settings-security-chip")} detail={t("settings-security-chip-description")} />}
+        {tpm.usable && (
+          <NavTile
+            icon="microchip"
+            label={t("settings-security-chip")}
+            detail={t("settings-security-chip-description")}
+          />
+        )}
         {games && <AntiCheat {...trust} />}
       </Tiles>
     </Section>

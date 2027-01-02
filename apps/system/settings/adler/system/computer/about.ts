@@ -1,18 +1,16 @@
-import { feed } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
-import type { About } from "./types";
+import { about as details, type About } from "../../commands";
 
-const state = feed<About | { error: string }>("settings.about");
-
+/** What this computer is made of, once it’s known. */
 export const about = () => {
-  const data = state();
-  return data && "system" in data ? data : undefined;
+  const known = details();
+  return known && !("error" in known) ? known : undefined;
 };
 
 /** Why this computer’s details can’t be read. */
 export const aboutProblem = () => {
-  const data = state();
-  return data && "error" in data ? data.error : undefined;
+  const known = details();
+  return known && "error" in known ? known.error : undefined;
 };
 
 export function versionName(version: string) {

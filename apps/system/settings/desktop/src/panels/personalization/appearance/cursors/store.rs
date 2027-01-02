@@ -1,4 +1,7 @@
-use std::io::Read;
+use std::fs;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io::{Read, Write};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -16,9 +19,10 @@ const PRODUCT_PAGE: &str = "https://www.gnome-look.org/p";
 const IMAGE_CACHE: &str = "https://images.pling.com/cache/320x224-2/img/";
 const CURSOR_CATEGORY: u32 = 107;
 const PAGE_SIZE: u32 = 20;
+const THUMBNAIL_AGE: Duration = Duration::from_hours(7 * 24);
 const USER_AGENT: &str = "Luft Settings";
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, specta::Type, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum Order {
     Popular,
@@ -36,15 +40,7 @@ impl Order {
     }
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Query {
-    search: String,
-    order: Order,
-    page: u32,
-}
-
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct StoreFile {
     pub index: u32,
@@ -52,7 +48,7 @@ pub struct StoreFile {
     pub size: u64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct StoreItem {
     id: u64,
@@ -64,7 +60,7 @@ pub struct StoreItem {
     files: Vec<StoreFile>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct StorePage {
     items: Vec<StoreItem>,
@@ -97,7 +93,7 @@ fn number(item: &Map<String, Value>, key: &str) -> u64 {
     text(item, key).parse().unwrap_or_default()
 }
 
-fn thumbnail(url: &str) -> Option<String> {
+fn preview(url: &str) -> Option<String> {
     let (_, image) = url.split_once("/img/")?;
     Some(format!("{IMAGE_CACHE}{image}"))
 }
@@ -122,7 +118,7 @@ fn item(item: &Map<String, Value>) -> StoreItem {
         author: text(item, "personid"),
         rating: number(item, "score") as f64 / 10.0,
         downloads: number(item, "downloads"),
-        preview: thumbnail(&text(item, "previewpic1")),
+        preview: preview(&text(item, "previewpic1")),
         files: downloads(item)
             .map(|(index, name)| StoreFile {
                 size: number(item, &format!("downloadsize{index}")) * 1024,
@@ -131,6 +127,36 @@ fn item(item: &Map<String, Value>) -> StoreItem {
             })
             .collect(),
     }
+}
+
+/// The picture of a theme, kept for a while so that browsing stays quick.
+pub fn thumbnail(url: &str) -> Result<PathBuf, String> {
+    if !url.starts_with(IMAGE_CACHE) {
+        return Err(t!(L10N, "desktop-cursors-nothing-to-preview"));
+    }
+    let folder = dirs::cache_dir()
+        .ok_or_else(|| t!(L10N, "desktop-no-cache-folder"))?
+        .join("com.lantharos.settings/cursors/store");
+    let mut key = DefaultHasher::new();
+    url.hash(&mut key);
+    let path = folder.join(format!("{:016x}.image", key.finish()));
+    let fresh = fs::metadata(&path)
+        .and_then(|file| file.modified())
+        .ok()
+        .and_then(|time| time.elapsed().ok())
+        .is_some_and(|age| age < THUMBNAIL_AGE);
+    if !fresh {
+        let picture = luft_software::http::bytes(url)?;
+        fs::create_dir_all(&folder).map_err(failed)?;
+        let mut written = tempfile::NamedTempFile::new_in(&folder).map_err(failed)?;
+        written.write_all(&picture).map_err(failed)?;
+        written.persist(&path).map_err(failed)?;
+    }
+    Ok(path)
+}
+
+fn failed(error: impl std::fmt::Display) -> String {
+    error.to_string()
 }
 
 fn get(url: &str, query: &[(&str, &str)]) -> Result<Map<String, Value>, String> {
@@ -170,13 +196,7 @@ fn entries(response: &Map<String, Value>) -> impl Iterator<Item = &Map<String, V
         .filter_map(Value::as_object)
 }
 
-pub fn browse(
-    Query {
-        search,
-        order,
-        page,
-    }: Query,
-) -> Result<StorePage, String> {
+pub fn browse(search: &str, order: Order, page: u32) -> Result<StorePage, String> {
     let (category, size, page) = (
         CURSOR_CATEGORY.to_string(),
         PAGE_SIZE.to_string(),

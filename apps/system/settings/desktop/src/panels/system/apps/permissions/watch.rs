@@ -22,19 +22,14 @@ const TABLES: [&str; 7] = [
     DRIVES,
 ];
 
+/// Says what each app may do, and again each time that changes.
 pub async fn observe(update: impl Fn(Vec<AppAccess>)) -> Result<(), String> {
-    follow(true, update).await
-}
-
-async fn follow(initial: bool, update: impl Fn(Vec<AppAccess>)) -> Result<(), String> {
     let session = dbus::session().await?;
     let changes = permissions::changes(session)
         .await
         .map_err(super::explain)?;
     let mut changes = pin!(changes.filter(|table| ready(TABLES.contains(&table.as_str()))));
-    if initial {
-        update(read(session).await.map_err(super::explain)?);
-    }
+    update(read(session).await.map_err(super::explain)?);
     while changes.next().await.is_some() {
         while let Ok(Some(_)) = timeout(SETTLE, changes.next()).await {}
         if let Ok(apps) = read(session).await {

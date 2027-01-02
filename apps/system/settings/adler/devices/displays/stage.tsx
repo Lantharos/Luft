@@ -2,7 +2,7 @@ import { createSignal, type Accessor, type Child } from "@lantharos/adler";
 import { colors, t } from "@lantharos/kontur";
 import { Backdrop } from "../../personalization/wallpaper/current";
 import { normalized, snap } from "./layout";
-import { bounds, type Display } from "./model";
+import { bounds, type Placement } from "./model";
 
 const HEIGHT = 272;
 const MARGIN = 28;
@@ -30,7 +30,7 @@ export function Face({ name, main }: { name: string; main?: boolean }) {
 }
 
 interface StageProps {
-  displays: Accessor<Display[]>;
+  displays: Accessor<Placement[]>;
   mirrored: Accessor<boolean>;
   selected: Accessor<string>;
   select: (id: string) => void;
@@ -39,7 +39,11 @@ interface StageProps {
 
 export function StageFrame({ children, onLayout }: { children: Child; onLayout?: (width: number) => void }) {
   return (
-    <view class="items-center justify-center bg-surface rounded-group overflow-hidden" style={{ height: HEIGHT }} onLayout={onLayout}>
+    <view
+      class="items-center justify-center bg-surface rounded-group overflow-hidden"
+      style={{ height: HEIGHT }}
+      onLayout={onLayout}
+    >
       {children}
     </view>
   );

@@ -1,31 +1,32 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Labelled, LinkRow, Group, openDialog, SelectRow, t, TextField } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
 import { edit } from "../../shared/dialogs";
 import { list } from "../../shared/form";
+import { change, read } from "../../shared/settings";
 
-const names: Record<string, string> = {
+const names = {
   none: "settings-network-proxy-off",
   manual: "settings-network-proxy-manual",
   auto: "settings-network-automatic",
-};
+} as const;
+type Mode = keyof typeof names;
 
-const mode = () => read<string>("proxy.mode");
-const address = () => read<string>("proxy.autoconfig-url");
-export const proxySummary = () => t(names[mode()]!);
+const mode = () => read("proxy.mode") as Mode;
+const address = () => read("proxy.autoconfig-url");
+export const proxySummary = () => t(names[mode()]);
 
-function server(protocol: string) {
-  const [host, setHost] = createSignal(read<string>(protocol + ".host"));
-  const [port, setPort] = createSignal(host() ? String(read(protocol + ".port")) : "");
-  const name = t("settings-network-proxy-" + protocol);
+function server(protocol: "http" | "https" | "socks") {
+  const [host, setHost] = createSignal(read(`${protocol}.host`));
+  const [port, setPort] = createSignal(host() ? String(read(`${protocol}.port`)) : "");
+  const name = t(`settings-network-proxy-${protocol}`);
   const badHost = () => /:\/\/|\s/.test(host().trim());
   const badPort = () => !/^\d+$/.test(port()) || Number(port()) < 1 || Number(port()) > 65535;
   return {
     used: () => !!host().trim(),
     valid: () => !host().trim() || (!badHost() && !badPort()),
     value: () => ({
-      [protocol + ".host"]: host().trim(),
-      [protocol + ".port"]: host().trim() ? Number(port()) : 0,
+      [`${protocol}.host`]: host().trim(),
+      [`${protocol}.port`]: host().trim() ? Number(port()) : 0,
     }),
     render: () => (
       <Labelled
@@ -61,8 +62,8 @@ function server(protocol: string) {
 
 function manual() {
   openDialog((close) => {
-    const servers = ["http", "https", "socks"].map(server);
-    const [skip, setSkip] = createSignal(read<string[]>("proxy.ignore-hosts").join(", "));
+    const servers = (["http", "https", "socks"] as const).map(server);
+    const [skip, setSkip] = createSignal(read("proxy.ignore-hosts").join(", "));
     const ready = () => servers.some(({ used }) => used()) && servers.every(({ valid }) => valid());
     const save = () => {
       change({
@@ -114,7 +115,7 @@ export function proxy() {
         <SelectRow
           label={t("settings-network-proxy")}
           value={mode}
-          options={["none", "manual", "auto"].map((id) => [id, t(names[id]!)] as const)}
+          options={(["none", "manual", "auto"] as const).map((id) => [id, t(names[id])] as const)}
           onChange={(next) => {
             if (next === "auto") automatic();
             else if (next === "manual") manual();

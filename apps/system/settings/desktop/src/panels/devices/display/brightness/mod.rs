@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use futures_util::StreamExt;
 use luft_app::dbus;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::Proxy;
 
 use availability::ExternalBrightness;
@@ -14,7 +14,7 @@ const PATH: &str = "/com/lantharos/Roof/Brightness";
 const LEVELS: &str = "Levels";
 type Readings = (BTreeMap<String, f64>, Vec<String>, Vec<String>);
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, specta::Type)]
 #[serde(tag = "state", rename_all = "kebab-case")]
 pub enum BrightnessControl {
     Ready { level: f64 },
@@ -22,16 +22,10 @@ pub enum BrightnessControl {
     Unsupported,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Brightness {
     displays: BTreeMap<String, BrightnessControl>,
     external: ExternalBrightness,
-}
-
-#[derive(Deserialize)]
-pub struct BrightnessChange {
-    connector: String,
-    level: f64,
 }
 
 async fn proxy() -> Result<Proxy<'static>, String> {
@@ -69,7 +63,7 @@ async fn watch(proxy: Proxy<'static>, publish: impl Fn(Brightness), external: Ex
     }
 }
 
-pub async fn set(BrightnessChange { connector, level }: BrightnessChange) -> Result<(), String> {
+pub async fn set(connector: &str, level: f64) -> Result<(), String> {
     proxy()
         .await?
         .call("SetLevel", &(connector, level))

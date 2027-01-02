@@ -10,13 +10,13 @@ pub const REMOTE_LOGIN: Service = Service {
     interface: "com.lantharos.RemoteLogin1",
 };
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct HostKey {
     kind: String,
     fingerprint: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct AuthorizedKey {
     kind: String,
     comment: String,
@@ -33,7 +33,7 @@ impl From<(String, String, String)> for AuthorizedKey {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RemoteLogin {
     enabled: bool,

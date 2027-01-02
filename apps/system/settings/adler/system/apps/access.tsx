@@ -1,5 +1,4 @@
-import { createEffect, createMemo, createSignal, open, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createTask, open, untrack } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -14,29 +13,36 @@ import {
   t,
   ValueRow,
 } from "@lantharos/kontur";
-import { createTask } from "../../shared/bridge";
-import { computer } from "../../shared/system";
-import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "./types";
-import { chooseDrive, Places } from "./places";
+import {
+  appAccess,
+  computer,
+  forgetAppPasswords,
+  revokeFullAccess,
+  setAppDevice,
+  setAppPermission,
+  setAppSandbox,
+  takeService,
+  type AppAccess,
+  type SandboxDevice,
+  type SandboxSwitch,
+  type Switchable,
+} from "../../commands";
+import { Places } from "./places";
 
-export const grants = feed<AppAccess[] | null>("settings.grants");
 const switches: Switchable[] = ["location", "camera", "clipboard"];
 const sandbox: SandboxSwitch[] = ["microphone", "camera", "downloads", "internet", "x11"];
 const devices: SandboxDevice[] = ["usb", "serial"];
 const list = localized((_, language) => new Intl.ListFormat(language));
 
-/** Asks the system for a change, and shows what went wrong in the dialog that asked. */
-export type Change = (op: string, data: object) => void;
-
 export function summary(app: AppAccess) {
   if (app.fullAccess) return t("settings-apps-full-access");
-  const granted = switches.filter((kind) => app[kind]).map((kind) => t("settings-apps-" + kind));
+  const granted = switches.filter((kind) => app[kind]).map((kind) => t(`settings-apps-${kind}`));
   if (app.microphone) granted.push(t("settings-apps-microphone"));
   if (app.passwords?.allowed) granted.push(t("settings-apps-passwords"));
   if (app.drives.length) granted.push(t("settings-apps-drives-count", { count: app.drives.length }));
   const folders = app.folders.length + app.readOnlyFolders.length;
   if (folders) granted.push(t("settings-apps-folders-count", { count: folders }));
-  for (const device of devices) if (app.devices.includes(device)) granted.push(t("settings-apps-" + device));
+  for (const device of devices) if (app.devices.includes(device)) granted.push(t(`settings-apps-${device}`));
   if (app.services.length) granted.push(t("settings-apps-services-count", { count: app.services.length }));
   return granted.length ? list().format(granted) : t("settings-apps-sandbox-only");
 }
@@ -46,37 +52,25 @@ export function showAccess({ id, name }: AppAccess) {
 }
 
 function Access({ id, name, close }: { id: string; name: string; close: () => void }) {
-  const current = createMemo(() => grants()?.find((app) => app.id === id));
+  const current = createMemo(() => appAccess()?.find((app) => app.id === id));
   const { preview } = computer();
-  const { busy, start } = createTask();
-  const [pending, begin] = createSignal("");
-  const [error, fail] = createSignal("");
+  const { busy, run, error } = createTask((work: () => Promise<unknown>) => work());
+  const change = (work: () => Promise<unknown>) => {
+    if (!busy()) void run(work);
+  };
   createEffect(() => {
     if (!current()) untrack(close);
   });
-  const change: Change = (op, data) => {
-    if (busy() || preview) return;
-    begin(op);
-    fail("");
-    start<PluggedDrive[]>(
-      op,
-      { app: id, ...data },
-      (result) => {
-        if (op === "drives") chooseDrive(name, result, (choice) => change("giveDrive", choice));
-      },
-      (reason) => fail(reason || t("settings-change-failed")),
-    );
-  };
-  const toggle = (key: string, checked: boolean, op: string, data: (on: boolean) => object, hint?: string) => {
-    const label = t("settings-apps-" + key);
-    if (preview) return <ValueRow label={label} detail={hint} value={t(checked ? "settings-allowed" : "settings-denied")} />;
+  const toggle = (label: string, checked: boolean, allow: (on: boolean) => Promise<unknown>, hint?: string) => {
+    if (preview)
+      return <ValueRow label={label} detail={hint} value={t(checked ? "settings-allowed" : "settings-denied")} />;
     return (
       <SwitchRow
         label={label}
         detail={hint}
         checked={() => checked}
         disabled={busy}
-        onChange={(on) => change(op, data(on))}
+        onChange={(on) => change(() => allow(on))}
       />
     );
   };
@@ -87,37 +81,41 @@ function Access({ id, name, close }: { id: string; name: string; close: () => vo
       <Sections>
         {(asked.length > 0 || app.passwords) && (
           <Group>
-            {asked.map((kind) => toggle(kind, app[kind]!, "permission", (allowed) => ({ kind, allowed })))}
+            {asked.map((kind) =>
+              toggle(t(`settings-apps-${kind}`), app[kind]!, (on) => setAppPermission(id, kind, on)),
+            )}
             {app.passwords && (
               <Row label={t("settings-apps-passwords")} detail={t("settings-apps-permissions-allowed", app.passwords)}>
                 {!preview && (
-                  <Button label={t("settings-apps-passwords-forget")} disabled={busy} onClick={() => change("forget", {})} />
+                  <Button
+                    label={t("settings-apps-passwords-forget")}
+                    disabled={busy}
+                    onClick={() => change(() => forgetAppPasswords(id))}
+                  />
                 )}
               </Row>
             )}
           </Group>
         )}
         {(app.appImage || app.flatpak) && !app.fullAccess && (
-          <Places app={app} preview={preview} change={change} pending={() => (busy() ? pending() : "")} />
+          <Places app={app} preview={preview} change={change} busy={busy} />
         )}
         {sandboxed && (
           <Section title={t("settings-apps-sandbox")}>
             <Group>
               {sandbox.map((key) =>
                 toggle(
-                  key,
+                  t(`settings-apps-${key}`),
                   app[key === "internet" ? "online" : key] ?? false,
-                  "sandbox",
-                  (on) => ({ switch: key, on }),
+                  (on) => setAppSandbox(id, key, on),
                   t(`settings-apps-${key}-hint`),
                 ),
               )}
               {devices.map((device) =>
                 toggle(
-                  device,
+                  t(`settings-apps-${device}`),
                   app.devices.includes(device),
-                  "device",
-                  (on) => ({ device, on }),
+                  (on) => setAppDevice(id, device, on),
                   t(`settings-apps-${device}-hint`),
                 ),
               )}
@@ -128,7 +126,7 @@ function Access({ id, name, close }: { id: string; name: string; close: () => vo
                       icon="x"
                       label={t("settings-apps-service-remove-app", { service })}
                       disabled={busy}
-                      onClick={() => change("removeService", { service })}
+                      onClick={() => change(() => takeService(id, service))}
                     />
                   )}
                 </Row>
@@ -147,7 +145,7 @@ function Access({ id, name, close }: { id: string; name: string; close: () => vo
                   label={t(app.fullAccess ? "settings-apps-full-access-remove" : "settings-apps-full-access-give")}
                   disabled={busy}
                   onClick={() =>
-                    app.fullAccess ? change("revoke", { appImage: app.appImage }) : open("schelf:full-access?" + app.id)
+                    app.fullAccess ? change(() => revokeFullAccess(id, app.appImage)) : open("schelf:full-access?" + id)
                   }
                 />
               )}
@@ -164,7 +162,7 @@ function Access({ id, name, close }: { id: string; name: string; close: () => vo
       onClose={close}
       actions={
         <>
-          <view class="grow min-w-0 text-body text-danger">{error}</view>
+          <view class="grow min-w-0 text-body text-danger">{() => error()?.message}</view>
           <Button label={t("ui-dialog-done")} primary onClick={close} />
         </>
       }

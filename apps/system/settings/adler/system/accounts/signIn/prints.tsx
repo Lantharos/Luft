@@ -1,5 +1,4 @@
-import { createEffect, createSignal, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createSignal, onCleanup } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -14,22 +13,31 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import {
+  addFingerprint,
+  computer,
+  fingerprints,
+  removeFingerprint,
+  stopWaiting,
+  type Fingerprints,
+} from "../../../commands";
 import { confirm } from "../../../shared/dialogs";
 import { Managed } from "../../../shared/managed";
-import { computer } from "../../../shared/system";
-import type { EnrollProgress, Fingerprints } from "../types";
 import { allowedWay } from "./ways";
 
-const fingers = ["index-finger", "thumb", "middle-finger", "ring-finger", "little-finger"].flatMap((finger) => [
-  "right-" + finger,
-  "left-" + finger,
-]);
+const fingers = (["index-finger", "thumb", "middle-finger", "ring-finger", "little-finger"] as const).flatMap(
+  (finger) => [`right-${finger}` as const, `left-${finger}` as const],
+);
+type Finger = (typeof fingers)[number];
 
-const nameOf = (finger: string, inline = false) =>
-  t("ui-finger-" + finger.replace(/-finger$/, "") + (inline ? ".inline" : ""));
+type Name = Finger extends infer Each ? (Each extends `${infer Name}-finger` ? Name : Each) : never;
 
-const results: Record<string, string> = {
+function nameOf(finger: string, inline = false) {
+  const id = `ui-finger-${finger.replace(/-finger$/, "") as Name}` as const;
+  return t(inline ? `${id}.inline` : id);
+}
+
+const results = {
   "enroll-retry-scan": "retry",
   "enroll-swipe-too-short": "swipe-too-short",
   "enroll-finger-not-centered": "not-centered",
@@ -38,52 +46,44 @@ const results: Record<string, string> = {
   "enroll-data-full": "full",
   "enroll-disconnected": "disconnected",
   "enroll-duplicate": "duplicate",
-};
+} as const;
 
 function instruction({ swipe }: Fingerprints, finger: string, result: string) {
   if (!result) return t(swipe ? "ui-fingerprint-swipe" : "ui-fingerprint-place", { finger: nameOf(finger, true) });
-  if (result === "enroll-stage-passed") return t("ui-fingerprint-stage-passed" + (swipe ? "-swipe" : ""));
-  return t("ui-fingerprint-" + (results[result] ?? "failed"));
+  if (result === "enroll-stage-passed")
+    return t(swipe ? "ui-fingerprint-stage-passed-swipe" : "ui-fingerprint-stage-passed");
+  return t(`ui-fingerprint-${result in results ? results[result as keyof typeof results] : "failed"}`);
 }
 
-const waiting: EnrollProgress = { result: "", done: false };
+const waiting = { result: "", done: false };
 
-const enroll = (reader: Fingerprints, finger: string, free: string[]) =>
+const enroll = (reader: Fingerprints, finger: string, free: Finger[]) =>
   openDialog((close) => {
-    const event = feed<EnrollProgress>("settings.print.progress");
-    let last = untrack(event);
     const [phase, setPhase] = createSignal(waiting);
     const [error, setError] = createSignal("");
     const [passed, setPassed] = createSignal(0);
-    createEffect(() => {
-      const next = event();
-      if (!next || next === last) return;
-      last = next;
-      setPhase(next);
-      if (next.result === "enroll-stage-passed") setPassed((count) => count + 1);
-    });
-    const stop = () => {
-      run("stop");
-      close();
-    };
+    onCleanup(() => void stopWaiting());
     const start = () => {
       setPhase(waiting);
       setPassed(0);
       setError("");
-      run("enroll", finger, undefined, undefined, setError);
+      addFingerprint(finger, (progress) => {
+        setPhase(progress);
+        if (progress.result === "enroll-stage-passed") setPassed((count) => count + 1);
+      }).catch((error: Error) => setError(error.message));
     };
     start();
     const another = () => {
-      stop();
+      close();
       chooseFinger(reader, free);
     };
     const actions = () => {
       const { result, done } = phase();
-      if (result === "enroll-completed") return <Button primary label={t("settings-users-done")} onClick={stop} />;
-      if (!done && !error()) return <Button label={t("settings-users-cancel")} onClick={stop} />;
+      if (result === "enroll-completed") return <Button primary label={t("settings-users-done")} onClick={close} />;
+      if (!done && !error()) return <Button label={t("settings-users-cancel")} onClick={close} />;
       return (
         <>
-          <Button label={t("settings-users-close")} onClick={stop} />
+          <Button label={t("settings-users-close")} onClick={close} />
           {result === "enroll-duplicate" && free.length > 0 && (
             <Button primary label={t("settings-users-fingerprint-another")} onClick={another} />
           )}
@@ -95,7 +95,7 @@ const enroll = (reader: Fingerprints, finger: string, free: string[]) =>
     };
     const fraction = () => (phase().result === "enroll-completed" ? 1 : passed() / reader.stages);
     return (
-      <Dialog title={nameOf(finger)} onClose={stop} actions={actions}>
+      <Dialog title={nameOf(finger)} onClose={close} actions={actions}>
         <view class="flex-col items-center gap-4 py-3">
           <Icon name="fingerprint" color={colors.accent} size={52} />
           <view class="w-full justify-center text-body text-center">
@@ -111,7 +111,7 @@ const enroll = (reader: Fingerprints, finger: string, free: string[]) =>
     );
   });
 
-const chooseFinger = (reader: Fingerprints, free: string[]) =>
+const chooseFinger = (reader: Fingerprints, free: Finger[]) =>
   openDialog((close) => (
     <PickerDialog
       title={t("settings-users-fingerprint-add")}
@@ -133,15 +133,13 @@ const remove = (finger: string) =>
     title: t("settings-users-fingerprint-remove-title"),
     detail: t("settings-users-fingerprint-remove-description", { finger: nameOf(finger, true) }),
     confirm: t("settings-users-remove"),
-    op: "delete",
-    data: finger,
+    onConfirm: () => removeFingerprint(finger),
   });
 
 export function Prints() {
-  const data = feed<Fingerprints | null>("settings.prints");
   const { preview } = computer();
   return () => {
-    const reader = data();
+    const reader = fingerprints();
     if (!reader) return null;
     const free = fingers.filter((finger) => !reader.enrolled.includes(finger));
     const canAdd = !preview && free.length > 0;

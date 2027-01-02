@@ -12,7 +12,7 @@ use crate::L10N;
 
 const MAX_SEARCH_DEPTH: usize = 6;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum InstallState {
     Downloading { received: u64, total: Option<u64> },

@@ -1,17 +1,24 @@
-import { createEffect, onCleanup } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
-import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@lantharos/kontur";
-import type { Joining, Member, Policy, Stick } from "@luft/organization/types";
+import { createEffect, createSignal, onCleanup } from "@lantharos/adler";
+import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles, Problem } from "@lantharos/kontur";
 import { describe } from "@luft/organization/managed";
+import {
+  eraseComputer,
+  joinOrganization,
+  leaveOrganization,
+  lookForSticks,
+  management,
+  policy,
+  readJoinCode,
+  stick,
+  stopLookingForSticks,
+  type Joining,
+  type Policy,
+} from "../../commands";
+import { confirm, createJob, step } from "../../shared/dialogs";
 import { field } from "../../shared/form";
 import { tint } from "../../shared/tints";
-import { policy } from "../../shell/visibility";
-import { confirm, step, task } from "./action";
 
-const management = feed<{ member: Member | null; erasable: boolean }>("settings.management");
-const stick = feed<Stick | null>("settings.stick");
-
-const managed = describe(t, (seconds) => {
+const managed = describe(t as Parameters<typeof describe>[0], (seconds) => {
   const parts = [
     ["day", Math.floor(seconds / 86400)],
     ["hour", Math.floor((seconds % 86400) / 3600)],
@@ -38,25 +45,22 @@ function decisions(policy: Policy, empty: string) {
 
 function showManagement() {
   step(() => {
-    const job = task();
+    const job = createJob(async (organization: string) => {
+      const left = await leaveOrganization(
+        t("settings-about-leave-choose", { organization }),
+        t("settings-about-leave-files"),
+      );
+      if (left) closeDialogs();
+    });
     return () => {
-      const rules = policy()!;
+      const rules = policy();
       const { name } = rules.organization;
       const organization = management()!.member?.name;
-      const leave = (from: string) =>
-        job.run<boolean>(
-          {
-            action: "leave",
-            title: t("settings-about-leave-choose", { organization: from }),
-            files: t("settings-about-leave-files"),
-          },
-          (left) => {
-            if (left) closeDialogs();
-          },
-        );
       return (
         <Dialog
-          title={name ? t("settings-about-managed-title", { organization: name }) : t("settings-about-managed-title-unnamed")}
+          title={
+            name ? t("settings-about-managed-title", { organization: name }) : t("settings-about-managed-title-unnamed")
+          }
           size="medium"
           onClose={job.finish}
           actions={
@@ -65,7 +69,7 @@ function showManagement() {
                 <Button
                   label={t("settings-about-leave", { organization })}
                   busy={job.busy}
-                  onClick={() => leave(organization)}
+                  onClick={() => job.run(organization)}
                 />
               )}
               <Button label={t("settings-about-done")} primary disabled={job.busy} onClick={job.finish} />
@@ -81,7 +85,7 @@ function showManagement() {
 }
 
 export function managedTile() {
-  const rules = policy()!;
+  const rules = policy();
   const organization = rules.organization.name;
   if (!management() || (!organization && !managed(rules).length)) return null;
   return (
@@ -96,7 +100,10 @@ export function managedTile() {
 
 function confirmJoin({ name: organization, policy, text }: Joining) {
   step(() => {
-    const job = task();
+    const job = createJob(async () => {
+      await joinOrganization(text);
+      closeDialogs();
+    });
     return (
       <Dialog
         title={t("settings-about-join-title", { organization })}
@@ -105,12 +112,7 @@ function confirmJoin({ name: organization, policy, text }: Joining) {
         actions={
           <>
             <Button label={t("settings-about-cancel")} disabled={job.busy} onClick={job.finish} />
-            <Button
-              label={t("settings-about-join-confirm")}
-              primary
-              busy={job.busy}
-              onClick={() => job.run({ action: "join", text })}
-            />
+            <Button label={t("settings-about-join-confirm")} primary busy={job.busy} onClick={() => job.run()} />
           </>
         }
       >
@@ -124,18 +126,22 @@ function confirmJoin({ name: organization, policy, text }: Joining) {
 
 function join() {
   step(() => {
-    const code = field("settings-about-join-code");
-    const job = task();
-    post("settings.enrollment", true);
-    onCleanup(() => post("settings.enrollment", false));
+    const code = field(t("settings-about-join-code"));
+    const [problem, say] = createSignal("");
+    const job = createJob(async () => {
+      say("");
+      confirmJoin(await readJoinCode(code.get()));
+    });
+    void lookForSticks();
+    onCleanup(() => void stopLookingForSticks());
     createEffect(() => {
-      const item = stick();
-      if (!item || job.busy()) return;
-      if (item.kind === "valid") confirmJoin(item);
-      else job.fail(item.problem);
+      const found = stick();
+      if (!found || job.busy()) return;
+      if (found.kind === "valid") confirmJoin(found);
+      else say(found.problem);
     });
     const look = () => {
-      if (code.get()) job.run({ action: "enrollment", code: code.get() }, confirmJoin);
+      if (code.get() && !job.busy()) job.run();
     };
     return (
       <Dialog
@@ -157,21 +163,19 @@ function join() {
         <view class="text-body text-muted">{t("settings-about-join-description")}</view>
         {code.render(look, true)}
         {job.problem}
+        <Problem text={problem} />
       </Dialog>
     );
   });
 }
 
 const erase = () =>
-  confirm(
-    {
-      title: "settings-erase-title",
-      detail: "settings-erase-explanation",
-      action: "settings-erase-confirm",
-      destructive: true,
-    },
-    { action: "erase" },
-  );
+  confirm({
+    title: t("settings-erase-title"),
+    detail: t("settings-erase-explanation"),
+    confirm: t("settings-erase-confirm"),
+    onConfirm: eraseComputer,
+  });
 
 export function Management() {
   return () => {
@@ -180,7 +184,7 @@ export function Management() {
     const { member, erasable } = data;
     const joinable = member && !member.name;
     if (!erasable && !joinable) return null;
-    const locked = policy()!.erase.allowed === "no-one";
+    const locked = policy().erase.allowed === "no-one";
     return (
       <Tiles fill>
         {joinable && <NavTile icon="building-2" label={t("settings-about-join-open")} onClick={join} />}

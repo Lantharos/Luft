@@ -1,15 +1,14 @@
 import { createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
 import { Button, colors, ContextMenu, Icon, Section, Select, t, Tiles } from "@lantharos/kontur";
-import { computer } from "../../shared/system";
+import { computer, type FilePath, type Wallpaper, type WallpaperGroup } from "../../commands";
 import { themeFromWallpaper } from "../themes/page";
-import type { Wallpaper, WallpaperGroup } from "./types";
 import { displayShape, thumbnail } from "./picture";
 
 const COLUMNS = 4;
 const PAGE = 3 * COLUMNS;
 
 interface PickProps {
-  selected: Accessor<string>;
+  selected: Accessor<FilePath>;
   choose: (path: string) => void;
 }
 
@@ -33,7 +32,7 @@ function Tile({ item, selected, choose }: PickProps & { item: Wallpaper }) {
     >
       {() =>
         picture() ? (
-          <image class="w-full h-full rounded-row group-hover:opacity-90" src={picture()![0]} fit="cover" />
+          <image class="w-full h-full rounded-row group-hover:opacity-90" src={picture()!.path} fit="cover" />
         ) : (
           <Icon name="image" color={colors.muted} />
         )
@@ -44,9 +43,7 @@ function Tile({ item, selected, choose }: PickProps & { item: Wallpaper }) {
         </view>
       )}
       {() =>
-        active() && (
-          <view class="absolute inset-0 rounded-row" style={{ borderWidth: 3, borderColor: colors.accent }} />
-        )
+        active() && <view class="absolute inset-0 rounded-row" style={{ borderWidth: 3, borderColor: colors.accent }} />
       }
       {() => {
         const at = menu();

@@ -1,7 +1,8 @@
 import { formats, NavTile, Section, Select, t, Tiles } from "@lantharos/kontur";
-import { amount, change, read, toggleTile } from "../../shared/controls";
+import { clearHistory, computer } from "../../commands";
+import { amount, toggleTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
-import { computer } from "../../shared/system";
+import { change, read } from "../../shared/settings";
 
 const FOREVER = -1;
 const days = (count: number) =>
@@ -9,14 +10,14 @@ const days = (count: number) =>
     ? t("settings-privacy-keep-forever")
     : new Intl.NumberFormat(formats(), { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
 
-const age = () => read<number>("privacy.recent-files-max-age");
+const age = () => read("privacy.recent-files-max-age");
 
 const clear = () =>
   confirm({
     title: t("settings-privacy-clear-title"),
     detail: t("settings-privacy-clear-description"),
     confirm: t("settings-privacy-clear"),
-    op: "clearHistory",
+    onConfirm: clearHistory,
   });
 
 const keep = () => (
@@ -36,12 +37,7 @@ export function Files() {
         <Tiles>
           {toggleTile("privacy.remember-recent-files", "settings-privacy-remember-files", "history", { extra: keep })}
           {!computer().preview && (
-            <NavTile
-              icon="eraser"
-              label={t("settings-privacy-clear-history-open")}
-              trailing={false}
-              onClick={clear}
-            />
+            <NavTile icon="eraser" label={t("settings-privacy-clear-history-open")} trailing={false} onClick={clear} />
           )}
         </Tiles>
       </Section>

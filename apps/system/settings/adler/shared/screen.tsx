@@ -30,7 +30,10 @@ export function Screen({ width = 150, ratio = 0.6, stand = true, children }: Scr
       {stand && (
         <>
           <view style={{ width: width * 0.13, height: 9, background: { light: "#c9c5bf", dark: "#4a4846" } }} />
-          <view class="rounded-full" style={{ width: width * 0.34, height: 4, background: { light: "#b9b5ae", dark: "#5f5d5a" } }} />
+          <view
+            class="rounded-full"
+            style={{ width: width * 0.34, height: 4, background: { light: "#b9b5ae", dark: "#5f5d5a" } }}
+          />
         </>
       )}
     </view>

@@ -1,16 +1,10 @@
 use gio::prelude::*;
 use luft_app::apps::{App, notifications};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct AppSound {
     app: App,
-    sound: String,
-}
-
-#[derive(Deserialize)]
-pub struct SoundChoice {
-    desktop: String,
     sound: String,
 }
 
@@ -28,9 +22,9 @@ pub fn list() -> Vec<AppSound> {
         .collect()
 }
 
-pub fn set(SoundChoice { desktop, sound }: SoundChoice) -> Result<(), String> {
-    rules(&desktop)
-        .set_string("sound", &sound)
+pub fn set(desktop: &str, sound: &str) -> Result<(), String> {
+    rules(desktop)
+        .set_string("sound", sound)
         .map_err(|error| error.to_string())?;
     gio::Settings::sync();
     Ok(())

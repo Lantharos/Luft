@@ -1,4 +1,4 @@
-import { createMemo, createSignal, inhibitShortcuts, onKey } from "@lantharos/adler";
+import { createMemo, createSignal, inhibitShortcuts, onKey, createTask } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -12,20 +12,18 @@ import {
   Section,
   Sections,
   t,
-  showMessage,
 } from "@lantharos/kontur";
-import { createTask } from "../../shared/bridge";
+import { removeCustomShortcut, saveCustomShortcut } from "../../commands";
+import { Action } from "../../shared/dialogs";
 import { field } from "../../shared/form";
-import { assign, bindings, capture, collision, editable, replace, shown, type Binding } from "./bindings";
-
-const report = (error: string) => showMessage(t("settings-change-failed"), error);
+import { bindings, capture, collision, editable, replace, shown, type Binding } from "./bindings";
 
 interface ListenOptions {
   title: string;
   initial: string[];
   /** What’s being changed, which may keep its own shortcut. */
   editing?: Binding;
-  accept: (keys: string, close: () => void) => void;
+  accept: (keys: string) => void | Promise<void>;
 }
 
 /** Waits for keys to be pressed. Escape closes it without a change. */
@@ -34,6 +32,10 @@ function listen({ title, initial, editing, accept }: ListenOptions) {
     const [invalid, warn] = createSignal(false);
     const [value, set] = createSignal<string | undefined>(undefined);
     const other = createMemo(() => collision(value() ?? "", editing));
+    const accepting = createTask(async () => {
+      await accept(value()!);
+      close();
+    });
     inhibitShortcuts();
     onKey((event) => {
       const keys = capture(event);
@@ -68,7 +70,8 @@ function listen({ title, initial, editing, accept }: ListenOptions) {
                   primary
                   disabled={() => value() === undefined || (!!taken && !editable(taken))}
                   label={t(taken ? "settings-shortcuts-replace" : "settings-shortcuts-save")}
-                  onClick={() => accept(value()!, close)}
+                  busy={accepting.busy}
+                  onClick={() => void accepting.run()}
                 />
               );
             }}
@@ -87,39 +90,28 @@ export function record(binding: Binding) {
     title: binding.name,
     initial: binding.values,
     editing: binding,
-    accept: (keys, close) =>
-      replace(
-        keys,
-        collision(keys, binding),
-        (fail) => assign(binding, keys ? [keys] : [], close, fail),
-        report,
-      ),
+    accept: (keys) => replace(keys, collision(keys, binding), () => binding.assign(keys ? [keys] : [])),
   });
 }
 
 function editCustom(existing?: Binding) {
   openDialog((close) => {
     const custom = existing?.custom;
-    const name = field("settings-shortcuts-custom-name", custom?.name);
-    const command = field("settings-shortcuts-custom-command", custom?.command);
-    const [keys, set] = createSignal(custom?.binding ?? "");
+    const name = field(t("settings-shortcuts-custom-name"), custom?.name);
+    const command = field(t("settings-shortcuts-custom-command"), custom?.command);
+    const [keys, set] = createSignal(custom?.accelerator ?? "");
     const other = createMemo(() => collision(keys(), existing));
-    const removal = createTask();
-    const saving = createTask();
     const ready = () => !!name.get() && !!command.get() && (!other() || editable(other()!));
-    const save = () => {
-      const data = { kind: "custom", path: custom?.path, name: name.get(), command: command.get(), binding: keys() };
-      replace(keys(), other(), (fail) => saving.start("shortcut", data, close, fail), report);
+    const save = async () => {
+      await replace(keys(), other(), () => saveCustomShortcut(custom?.path ?? null, name.get(), command.get(), keys()));
+      close();
     };
     const choose = () =>
       listen({
         title: name.get() || t("settings-shortcuts-custom-shortcut"),
         initial: keys() ? [keys()] : [],
         editing: existing,
-        accept: (next, close) => {
-          set(next);
-          close();
-        },
+        accept: set,
       });
     return (
       <Dialog
@@ -129,18 +121,16 @@ function editCustom(existing?: Binding) {
         actions={
           <>
             {existing && (
-              <Button
+              <Action
                 destructive
                 label={t("settings-shortcuts-remove")}
-                busy={removal.busy}
-                onClick={() => removal.start("shortcut", { kind: "remove", path: existing.id }, close)}
+                onClick={() => removeCustomShortcut(existing.id).then(close)}
               />
             )}
             <Button label={t("settings-shortcuts-cancel")} onClick={close} />
-            <Button
+            <Action
               primary
               label={t(existing ? "settings-shortcuts-save" : "settings-shortcuts-add-button")}
-              busy={saving.busy}
               disabled={() => !ready()}
               onClick={save}
             />
@@ -171,13 +161,13 @@ function BindingRow({ binding }: { binding: Binding }) {
   return (
     <Row label={name}>
       {changed && allowed && (
-        <IconButton
-          icon="rotate-ccw"
-          label={t("settings-shortcuts-reset")}
-          onClick={() => assign(binding, null, () => {})}
-        />
+        <IconButton icon="rotate-ccw" label={t("settings-shortcuts-reset")} onClick={() => void binding.assign(null)} />
       )}
-      <Button label={shown(values)} disabled={!allowed} onClick={() => (custom ? editCustom(binding) : record(binding))} />
+      <Button
+        label={shown(values)}
+        disabled={!allowed}
+        onClick={() => (custom ? editCustom(binding) : record(binding))}
+      />
     </Row>
   );
 }
@@ -189,7 +179,9 @@ export function Shortcuts() {
       .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))
       .map((binding) => ({
         binding,
-        text: [binding.group, binding.name, shown(binding.values), binding.custom?.command].join(" ").toLocaleLowerCase(),
+        text: [binding.group, binding.name, shown(binding.values), binding.custom?.command]
+          .join(" ")
+          .toLocaleLowerCase(),
       })),
   );
   const groups = createMemo(() => {

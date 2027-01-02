@@ -1,16 +1,17 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, IconButton, openDialog, PickerDialog, Section, t, Tiles } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
+import { change } from "../../shared/settings";
 import { ticker } from "../../system/language/clock";
 import { WidgetFace } from "./face";
 import { widgets, type Widget } from "./options";
+import { chosenWidgets } from "./preview";
 
 const MOST = 4;
-const label = (name: Widget) => t("settings-lock-" + name);
+const label = (name: Widget) => t(`settings-lock-${name}`);
 
 export function Widgets() {
   const now = ticker();
-  const selected = createMemo(() => read<Widget[]>("luft.lock-screen-widgets"));
+  const selected = createMemo(chosenWidgets);
   const save = (list: Widget[]) => change({ "luft.lock-screen-widgets": list });
   const move = (index: number, by: number) => {
     const list = selected().slice();
@@ -32,7 +33,14 @@ export function Widgets() {
   return (
     <Section
       title={t("settings-lock-widgets")}
-      action={<Button icon="plus" label={t("settings-lock-add-open")} disabled={() => selected().length >= MOST} onClick={add} />}
+      action={
+        <Button
+          icon="plus"
+          label={t("settings-lock-add-open")}
+          disabled={() => selected().length >= MOST}
+          onClick={add}
+        />
+      }
     >
       {() =>
         selected().length > 0 && (

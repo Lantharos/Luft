@@ -10,13 +10,7 @@ use crate::parse::parse;
 const SERVICE: &str = "com.lantharos.Password1";
 const PATH: &str = "/com/lantharos/Password1";
 
-#[derive(Deserialize)]
-pub struct PasswordChange {
-    current: Option<String>,
-    password: String,
-}
-
-#[derive(Serialize, Deserialize, Clone, Copy)]
+#[derive(Serialize, Deserialize, Clone, Copy, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum Weakness {
     TooShort,
@@ -27,7 +21,7 @@ pub enum Weakness {
     Rejected,
 }
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum PasswordOutcome {
     Changed,
@@ -44,13 +38,8 @@ fn piped(secret: &str) -> Result<PipeReader, String> {
     Ok(reader)
 }
 
-pub async fn change(
-    PasswordChange { current, password }: PasswordChange,
-) -> Result<PasswordOutcome, String> {
-    let (current, new) = (
-        piped(current.as_deref().unwrap_or_default())?,
-        piped(&password)?,
-    );
+pub async fn change(current: Option<&str>, password: &str) -> Result<PasswordOutcome, String> {
+    let (current, new) = (piped(current.unwrap_or_default())?, piped(password)?);
     let changed = zbus::Proxy::new(dbus::system().await?, SERVICE, PATH, SERVICE)
         .await
         .map_err(|error| explain(&error))?

@@ -1,8 +1,9 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { colors } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
+import type { TilingMode, TilingLayout } from "../../commands";
+import { read } from "../../shared/settings";
 import { Backdrop } from "../wallpaper/current";
-import { GAPS, type TilingLayout, type TilingMode } from "./options";
+import { GAPS } from "./options";
 
 const SCREEN = 1440;
 
@@ -48,7 +49,7 @@ function frames(mode: TilingMode, layout: TilingLayout, g: number): Frame[] {
 export function Miniature({ mode, layout }: { mode: TilingMode; layout?: TilingLayout }) {
   const [width, resize] = createSignal(0);
   const gap = createMemo(() => GAPS.find(({ value }) => value === read("luft.tiling-gaps"))!.pixels);
-  const boxes = createMemo(() => frames(mode, layout ?? read<TilingLayout>("luft.tiling-layout"), gap()));
+  const boxes = createMemo(() => frames(mode, layout ?? read("luft.tiling-layout"), gap()));
   return (
     <view
       class="w-full bg-recess rounded-small overflow-hidden"

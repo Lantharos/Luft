@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use zbus::{DeserializeDict, OwnedVariant, Type, Variant};
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Deserialize, Serialize, Clone, specta::Type)]
 #[serde(untagged)]
 pub enum ExtensionSettingValue {
     Switch(bool),
@@ -91,13 +91,13 @@ pub(super) struct Listed {
     page: Option<bool>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct ExtensionChoice {
     value: String,
     label: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionSetting {
     key: String,
@@ -120,7 +120,7 @@ pub struct ExtensionSetting {
     images: Vec<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionShortcut {
     key: String,
@@ -130,7 +130,7 @@ pub struct ExtensionShortcut {
     changed: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Extension {
     id: String,

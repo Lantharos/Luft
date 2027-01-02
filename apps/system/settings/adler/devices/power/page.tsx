@@ -1,5 +1,4 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import {
   colors,
   FigureTile,
@@ -13,27 +12,32 @@ import {
   t,
   Tiles,
   type IconName,
+  type PlainMessageId,
 } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import {
+  computer,
+  policy,
+  power,
+  setKeyboardBrightness,
+  setPowerProfile,
+  type PowerState,
+  type Profiles,
+} from "../../commands";
+import { amount, optionsTile, toggleTile } from "../../shared/controls";
 import { ManagedTile } from "../../shared/managed";
-import { amount, change, optionsTile, read, toggleTile } from "../../shared/controls";
 import { Screen, Shade } from "../../shared/screen";
-import { computer } from "../../shared/system";
-import type { PowerState, Profiles } from "./types";
+import { change, read } from "../../shared/settings";
 import { BatteryOverview } from "./battery";
 import { duration } from "./duration";
-import { policy } from "../../shell/visibility";
 
 const SCREEN_OFF = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 0];
 const SLEEP = [5, 10, 15, 20, 30, 45, 60, 90, 120, 0];
 
-const profiles: Record<string, { name: string; icon: IconName }> = {
+const profiles: Record<string, { name: PlainMessageId; icon: IconName }> = {
   "power-saver": { name: "settings-power-profile-saver", icon: "leaf" },
   balanced: { name: "settings-power-profile-balanced", icon: "gauge" },
   performance: { name: "settings-power-profile-performance", icon: "zap" },
 };
-
-export const power = feed<PowerState | null>("settings.power");
 
 function Mode({ active, available, degraded }: Profiles) {
   const lap = degraded.includes("lap-detected") ? "-lap" : "";
@@ -44,8 +48,10 @@ function Mode({ active, available, degraded }: Profiles) {
         untitled
         label={t("settings-power-mode")}
         value={() => active}
-        options={available.map((profile) => [profile, profiles[profile] ? t(profiles[profile].name) : profile] as const)}
-        onChange={(profile) => run("profile", { profile })}
+        options={available.map(
+          (profile) => [profile, profiles[profile] ? t(profiles[profile].name) : profile] as const,
+        )}
+        onChange={(profile) => void setPowerProfile(profile)}
         picture={(profile, selected) => (
           <Icon
             name={profiles[profile]?.icon ?? "gauge"}
@@ -55,7 +61,7 @@ function Mode({ active, available, degraded }: Profiles) {
         )}
       />
       {active === "performance" && degraded.length > 0 && (
-        <view class="text-body text-muted px-4">{t("settings-power-limited" + lap + hot)}</view>
+        <view class="text-body text-muted px-4">{t(`settings-power-limited${lap}${hot}`)}</view>
       )}
     </Section>
   );
@@ -83,7 +89,7 @@ function Peripherals({ devices, keyboard }: PowerState) {
             ...devices.map(({ name, kind, charging, level }) => (
               <FigureTile
                 icon={charging ? "battery-charging" : (kinds[kind] ?? "battery-medium")}
-                label={name || t("settings-power-device-" + (kind === "gamepad" ? "controller" : kind))}
+                label={name || t(`settings-power-device-${kind === "gamepad" ? "controller" : kind}`)}
                 value={percentPoints(level)}
                 fraction={() => level / 100}
                 low={() => level <= 10}
@@ -94,7 +100,7 @@ function Peripherals({ devices, keyboard }: PowerState) {
                 big
                 label={t("settings-power-backlight")}
                 value={() => backlight.level}
-                onChange={(level) => run("backlight", { id: backlight.id, level })}
+                onChange={(level) => void setKeyboardBrightness(backlight.id, level)}
                 max={backlight.max}
                 step={1}
                 format={(level) =>
@@ -110,7 +116,7 @@ function Peripherals({ devices, keyboard }: PowerState) {
 }
 
 interface DelayProps {
-  id: string;
+  id: PlainMessageId;
   minutes: number[];
   seconds: () => number;
   choose: (seconds: number) => void;
@@ -140,14 +146,14 @@ function Delay({ id, minutes, seconds, choose, picture, managed }: DelayProps) {
   );
 }
 
-function sleep(source: "ac" | "battery", id: string) {
-  const type = `power.sleep-inactive-${source}-type`;
-  const timeout = `power.sleep-inactive-${source}-timeout`;
+function sleep(source: "ac" | "battery", id: PlainMessageId) {
+  const type = `power.sleep-inactive-${source}-type` as const;
+  const timeout = `power.sleep-inactive-${source}-timeout` as const;
   return (
     <Delay
       id={id}
       minutes={SLEEP}
-      seconds={() => (read(type) === "suspend" ? read<number>(timeout) : 0)}
+      seconds={() => (read(type) === "suspend" ? read(timeout) : 0)}
       choose={(delay) => change(delay ? { [type]: "suspend", [timeout]: delay } : { [type]: "nothing" })}
       picture={<Asleep plugged={source === "ac"} />}
     />
@@ -179,9 +185,9 @@ function Inactive({ battery, saver }: { battery: () => boolean; saver: () => boo
           <Delay
             id="settings-power-screen-off"
             minutes={SCREEN_OFF}
-            seconds={() => read<number>("session.idle-delay")}
+            seconds={() => read("session.idle-delay")}
             choose={(delay) => change({ "session.idle-delay": delay })}
-            managed={policy()!["screen-lock"]["screen-off"] !== null}
+            managed={policy()["screen-lock"]["screen-off"] !== null}
             picture={
               <Screen width={124}>
                 <Shade amount={() => 0.62} />

@@ -1,27 +1,13 @@
 import type { Child } from "@lantharos/adler";
-import type { IconName } from "@lantharos/kontur";
-import { Accessibility } from "./personalization/accessibility/page";
-import { Login } from "./system/accounts/login";
-import { Accounts } from "./system/accounts/page";
-import { SignIn } from "./system/accounts/signIn/page";
-import { Colors } from "./personalization/appearance/colors";
-import { DesktopPage } from "./personalization/appearance/desktop";
-import { Glass } from "./personalization/appearance/glass";
-import { AppIcons } from "./personalization/appearance/icons";
-import { Appearance } from "./personalization/appearance/page";
-import { Start } from "./personalization/appearance/start";
-import { TextPage } from "./personalization/appearance/text";
-import { Apps, Defaults, PermissionsPage } from "./system/apps/page";
-import { StartupPage } from "./system/apps/startup";
+import type { IconName, PlainMessageId } from "@lantharos/kontur";
+import type { Page } from "./commands";
+import { BluetoothPage } from "./connections/bluetooth/page";
+import { NetworkPage } from "./connections/network/page";
 import { CustomSounds } from "./devices/audio/custom";
 import { Effects } from "./devices/audio/effects";
 import { NotificationSounds } from "./devices/audio/notifications";
 import { SoundPage } from "./devices/audio/page";
-import { BluetoothPage } from "./connections/bluetooth/page";
-import { NetworkPage } from "./connections/network/page";
 import { Displays } from "./devices/displays/page";
-import { Encryption } from "./protection/encryption/page";
-import { Home } from "./home/page";
 import { Cursors } from "./devices/input/cursors/page";
 import { CursorStore } from "./devices/input/cursors/store";
 import { Mouse } from "./devices/input/mouse";
@@ -30,22 +16,39 @@ import { Pen } from "./devices/input/pen";
 import { Dictation } from "./devices/keyboard/dictation";
 import { Keyboard } from "./devices/keyboard/page";
 import { Shortcuts } from "./devices/keyboard/shortcuts";
-import { LanguageAndTime } from "./system/language/page";
-import { LockScreen } from "./personalization/lock/page";
 import { Power } from "./devices/power/page";
 import { Printers } from "./devices/printers/page";
+import { Home } from "./home/page";
+import { Accessibility } from "./personalization/accessibility/page";
+import { Colors } from "./personalization/appearance/colors";
+import { DesktopPage } from "./personalization/appearance/desktop";
+import { Glass } from "./personalization/appearance/glass";
+import { AppIcons } from "./personalization/appearance/icons";
+import { Appearance } from "./personalization/appearance/page";
+import { Start } from "./personalization/appearance/start";
+import { TextPage } from "./personalization/appearance/text";
+import { LockScreen } from "./personalization/lock/page";
+import { Taskbar } from "./personalization/taskbar/page";
+import { Themes } from "./personalization/themes/page";
+import { WallpaperPage } from "./personalization/wallpaper/page";
+import { Windows } from "./personalization/windows/page";
+import { Encryption } from "./protection/encryption/page";
 import { KeyringPage } from "./protection/privacy/keyring/page";
 import { Privacy } from "./protection/privacy/page";
 import { Remote } from "./protection/privacy/remote/page";
 import { Sharing } from "./protection/privacy/sharing";
+import type { Ending } from "./shared/messages";
+import { Login } from "./system/accounts/login";
+import { Accounts } from "./system/accounts/page";
+import { SignIn } from "./system/accounts/signIn/page";
+import { Apps, Defaults, PermissionsPage } from "./system/apps/page";
+import { StartupPage } from "./system/apps/startup";
 import { System } from "./system/computer/page";
-import { Taskbar } from "./personalization/taskbar/page";
-import { Themes } from "./personalization/themes/page";
+import { LanguageAndTime } from "./system/language/page";
 import { Updates } from "./system/updates/page";
-import { WallpaperPage } from "./personalization/wallpaper/page";
-import { Windows } from "./personalization/windows/page";
 
-export type Section =
+export type Section = Extract<
+  Page,
   | "home"
   | "network"
   | "bluetooth"
@@ -60,50 +63,17 @@ export type Section =
   | "accounts"
   | "apps"
   | "language"
-  | "system";
-
-export type Destination =
-  | Section
-  | "effects"
-  | "custom"
-  | "notificationSounds"
-  | "keyboard"
-  | "mouse"
-  | "pen"
-  | "printers"
-  | "shortcuts"
-  | "dictation"
-  | "themes"
-  | "wallpaper"
-  | "taskbar"
-  | "gust"
-  | "glass"
-  | "desktop"
-  | "lock"
-  | "text"
-  | "icons"
-  | "pointer"
-  | "cursorStore"
-  | "colors"
-  | "encryption"
-  | "keyring"
-  | "remote"
-  | "sharing"
-  | "signIn"
-  | "login"
-  | "defaults"
-  | "startup"
-  | "permissions"
-  | "updates";
+  | "system"
+>;
 
 export interface Navigation {
   editProfile(path: string): void;
-  open(id: Destination): void;
-  visible(id: Destination): boolean;
+  open(id: Page): void;
+  visible(id: Page): boolean;
 }
 
-interface Page {
-  title: string;
+interface Definition {
+  title: PlainMessageId;
   icon: IconName;
   body(navigation: Navigation): Child;
   /** The section in the sidebar it belongs to, unless it’s one itself. */
@@ -111,10 +81,10 @@ interface Page {
   /** What an organization calls it when it hides it, unless that follows from its name. */
   path?: string;
   /** Other pages whose names and keywords find it. */
-  finds?: string[];
+  finds?: Ending<"settings-page-">[];
 }
 
-export const pages: Record<Destination, Page> = {
+export const pages: Record<Page, Definition> = {
   home: { title: "settings-page-home", icon: "house", body: Home },
   network: { title: "settings-page-network", icon: "wifi", body: NetworkPage, finds: ["wifi", "post"] },
   bluetooth: { title: "settings-page-bluetooth", icon: "bluetooth", body: BluetoothPage },

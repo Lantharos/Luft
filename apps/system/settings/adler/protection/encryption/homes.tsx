@@ -1,11 +1,22 @@
-import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles, type IconName } from "@lantharos/kontur";
-import type { User, Users } from "../../system/accounts/types";
+import {
+  Button,
+  bytes,
+  Icon,
+  MenuButton,
+  NavTile,
+  Row,
+  Section,
+  t,
+  Tiles,
+  type IconName,
+  type PlainMessageId,
+} from "@lantharos/kontur";
+import { policy, type User, type Users } from "../../commands";
+import { Managed } from "../../shared/managed";
 import { change, type Operation, type Target } from "./change";
 import type { Disk } from "./state";
-import { Managed } from "../../shared/managed";
-import { policy } from "../../shell/visibility";
 
-const labels: Record<Operation, string> = {
+const labels: Record<Operation, PlainMessageId> = {
   add: "settings-homes-add-open",
   create: "settings-homes-create-open",
   enable: "settings-homes-enable-open",
@@ -99,7 +110,7 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
 
 /** What an administrator can do with other people’s encrypted accounts. */
 export function administration(disk: Disk, required: boolean) {
-  const canAdd = policy()!.accounts.add;
+  const canAdd = policy().accounts.add;
   const protectedKey = required || disk.trusted;
   return {
     add: canAdd ? (

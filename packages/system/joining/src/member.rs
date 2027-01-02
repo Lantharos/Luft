@@ -2,7 +2,7 @@ use gio::prelude::*;
 use luft_app::dbus::service::{Service, get};
 use luft_app::dbus::{explain, failed};
 use luft_app::portal::{self, Filter};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 
 const ORGANIZATION: Service = Service {
@@ -32,31 +32,21 @@ pub async fn current() -> Result<Member, String> {
     })
 }
 
-#[derive(Deserialize, Type)]
-pub struct Join {
-    text: String,
-}
-
-pub async fn join(Join { text }: Join) -> Result<(), String> {
+/// Joins the organization an enrollment file is from.
+pub async fn join(text: &str) -> Result<(), String> {
     ORGANIZATION
         .change::<_, ()>("Join", &(text,))
         .await
         .map_err(|error| explain(&error))
 }
 
-#[derive(Deserialize, Type)]
-pub struct Leave {
-    title: String,
-    files: String,
-}
-
 /// Asks for the organization's release file and leaves with it; false when none was chosen.
-pub async fn leave(Leave { title, files }: Leave) -> Result<bool, String> {
+pub async fn leave(title: &str, files: &str) -> Result<bool, String> {
     let filter = Filter {
-        name: &files,
+        name: files,
         patterns: vec!["*.toml".to_owned()],
     };
-    let Some(uri) = portal::open_file(&title, filter).await? else {
+    let Some(uri) = portal::open_file(title, filter).await? else {
         return Ok(false);
     };
     let path = gio::File::for_uri(&uri)

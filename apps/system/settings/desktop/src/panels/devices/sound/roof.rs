@@ -1,22 +1,10 @@
 use std::path::Path;
 
 use luft_app::dbus;
-use serde::Deserialize;
 use zbus::Proxy;
 
 const SOUNDS_PATH: &str = "/com/lantharos/Roof/Sounds";
 const SOUNDS: &str = "com.lantharos.Roof.Sounds";
-
-#[derive(Deserialize)]
-pub struct Sound {
-    name: String,
-}
-
-impl From<&str> for Sound {
-    fn from(name: &str) -> Self {
-        Self { name: name.into() }
-    }
-}
 
 pub enum Verdict {
     Playable,
@@ -30,7 +18,7 @@ async fn sounds() -> Result<Proxy<'static>, String> {
         .map_err(dbus::failed)
 }
 
-async fn call(method: &str, Sound { name }: Sound) -> Result<(), String> {
+async fn call(method: &str, name: &str) -> Result<(), String> {
     sounds()
         .await?
         .call::<_, _, ()>(method, &(name,))
@@ -51,10 +39,10 @@ pub async fn check(path: &Path) -> Result<Verdict, String> {
     })
 }
 
-pub async fn preview(sound: Sound) -> Result<(), String> {
-    call("Preview", sound).await
+pub async fn preview(name: &str) -> Result<(), String> {
+    call("Preview", name).await
 }
 
-pub async fn play(sound: Sound) -> Result<(), String> {
-    call("Play", sound).await
+pub async fn play(name: &str) -> Result<(), String> {
+    call("Play", name).await
 }

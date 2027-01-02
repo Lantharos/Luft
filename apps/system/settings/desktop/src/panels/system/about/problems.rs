@@ -4,20 +4,20 @@ use serde::{Deserialize, Serialize};
 
 const INCIDENTS: &str = "/var/lib/luft-watchdog/incidents";
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 enum SuggestionAction {
     FirmwareSettings,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 pub struct Suggestion {
     step: String,
     detail: String,
     action: Option<SuggestionAction>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum Restart {
     Graceful,
@@ -40,7 +40,7 @@ struct Incident {
     suggestions: Vec<Suggestion>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Problem {
     id: String,
@@ -51,12 +51,12 @@ pub struct Problem {
     suggestions: Vec<Suggestion>,
 }
 
-pub fn problems() -> Result<Vec<Problem>, String> {
+pub fn problems() -> Vec<Problem> {
     if luft_app::sample_system() {
-        return Ok(Vec::new());
+        return Vec::new();
     }
     let Ok(entries) = fs::read_dir(INCIDENTS) else {
-        return Ok(Vec::new());
+        return Vec::new();
     };
     let mut problems: Vec<Problem> = entries
         .flatten()
@@ -77,5 +77,5 @@ pub fn problems() -> Result<Vec<Problem>, String> {
         })
         .collect();
     problems.sort_by_key(|problem| std::cmp::Reverse(problem.time));
-    Ok(problems)
+    problems
 }

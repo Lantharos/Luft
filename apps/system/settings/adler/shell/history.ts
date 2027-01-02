@@ -1,18 +1,18 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
 import { closeDialogs } from "@lantharos/kontur";
-import type { Destination } from "../pages";
+import { policy, type Page } from "../commands";
 import { requestSection } from "./launch";
 import { firstSection, missing, sectionOf } from "./sections";
-import { allowedPath, policy, visible } from "./visibility";
+import { allowedPath, visible } from "./visibility";
 
 interface Entry {
-  id: Destination;
+  id: Page;
   /** The connection being edited, on the network page. */
   profile?: string;
 }
 
 /** The pages above this one, so going back from a link leads somewhere. */
-function trail(id: Destination): Destination[] {
+function trail(id: Page): Page[] {
   const section = sectionOf(id);
   if (section === id) return [id];
   if (id === "shortcuts") return [section, "keyboard", id];
@@ -21,14 +21,14 @@ function trail(id: Destination): Destination[] {
   return [section, id];
 }
 
-const usable = (id: Destination) => visible(id) && (id === "bluetooth" || !missing(id));
+const usable = (id: Page) => visible(id) && (id === "bluetooth" || !missing(id));
 
-export function createHistory(first: Destination) {
+export function createHistory(first: Page) {
   const [entries, setEntries] = createSignal<Entry[]>(trail(first).map((id) => ({ id })));
   const [index, setIndex] = createSignal(entries().length - 1);
   let transition: "back" | "forward" | "section" = "section";
 
-  const current = createMemo<Destination>(() => {
+  const current = createMemo<Page>(() => {
     const { id } = entries()[index()]!;
     if (usable(id)) return id;
     const section = sectionOf(id);
@@ -72,7 +72,7 @@ export function createHistory(first: Destination) {
   };
 
   /** Shows a page, and the part of it that `path` names. */
-  const open = (id: Destination, path?: string, connection?: string) =>
+  const open = (id: Page, path?: string, connection?: string) =>
     batch(() => {
       if (!usable(id) || (path && !allowedPath(path))) return;
       requestSection(path);

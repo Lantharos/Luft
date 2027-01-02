@@ -1,5 +1,4 @@
-import { createEffect, createMemo, createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createEffect, createMemo, createTask } from "@lantharos/adler";
 import {
   Button,
   ConfirmDialog,
@@ -18,86 +17,95 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import {
+  applyTheme,
+  computer,
+  deleteTheme,
+  duplicateTheme,
+  exportTheme,
+  importTheme,
+  makeTheme,
+  renameTheme,
+  restoreLook,
+  saveTheme,
+  themes,
+  updateTheme,
+  type Theme,
+} from "../../commands";
 import { confirm, edit } from "../../shared/dialogs";
 import { setThemeFiles, themeFiles } from "../../shell/launch";
-import { computer } from "../../shared/system";
-import type { Snapshot, Theme } from "./types";
 import { allowedPath } from "../../shell/visibility";
 import { currentWallpaper, wallpaperName } from "../wallpaper/current";
 import { Scene } from "./scene";
-import { selection, type Overview } from "./selection";
+import { selection } from "./selection";
 
-const catalog = feed<Overview | null>("settings.themes");
 const UNDO_TIME = 12000;
 
 export const themeFromWallpaper = (path: string) =>
-  edit(t("settings-themes-from-wallpaper"), wallpaperName(path), (name) =>
-    run("fromWallpaper", { path, name }, () => notify({ title: t("settings-themes-added", { name }), icon: "check" })),
-  );
+  edit(t("settings-themes-from-wallpaper"), wallpaperName(path), async (name) => {
+    await makeTheme(path, name);
+    notify({ title: t("settings-themes-added", { name }), icon: "check" });
+  });
 
 export function Themes() {
-  const [pending, setPending] = createSignal("");
   const { preview } = computer();
-  const busy = () => !!pending();
   const selected = createMemo(() => {
-    const state = catalog();
-    return state ? selection(state) : null;
+    const all = themes();
+    return all ? selection(all) : null;
   });
-  const perform = <T,>(op: string, data?: unknown, done?: (value: T) => void) => {
-    if (busy() || preview) return;
-    setPending(op);
-    run<T>(op, data, done, () => setPending(""));
-  };
-  const apply = ({ id, name }: Theme) =>
-    perform<Snapshot>("apply", id, (snapshot) =>
-      notify({
-        title: t("settings-themes-applied", { name }),
-        timeout: UNDO_TIME,
-        actions: [{ label: t("settings-themes-undo"), onClick: () => perform("restore", snapshot) }],
-      }),
-    );
-  const save = () => edit(t("settings-themes-save-as"), "", (name) => perform("save", name));
-  const load = (path: string | null = null) =>
-    perform<string | null>("import", path, (id) => {
-      const added = catalog()?.library.themes.find((theme) => theme.id === id);
-      if (added) notify({ title: t("settings-themes-added", { name: added.name }), icon: "check" });
+  const applying = createTask(async ({ id, name }: Theme) => {
+    const look = await applyTheme(id);
+    notify({
+      title: t("settings-themes-applied", { name }),
+      timeout: UNDO_TIME,
+      actions: [{ label: t("settings-themes-undo"), onClick: () => void restoreLook(look) }],
     });
-  const menu = ({ id, name, user }: Theme): MenuGroups => [
-    [
-      user && {
-        label: t("settings-themes-rename"),
-        icon: "pencil",
-        onClick: () => edit(t("settings-themes-rename"), name, (name) => perform("rename", { id, name })),
-      },
-      { label: t("settings-themes-duplicate"), icon: "copy", onClick: () => perform("duplicate", id) },
-      {
-        label: t("settings-themes-export"),
-        icon: "upload",
-        onClick: () =>
-          perform<boolean>("export", id, (exported) => {
-            if (exported) notify({ title: t("settings-themes-exported", { name }), icon: "check" });
-          }),
-      },
-    ],
-    user
-      ? [
-          {
-            label: t("settings-themes-delete"),
-            icon: "trash-2",
-            destructive: true,
-            onClick: () =>
-              confirm({
-                title: t("settings-themes-delete-title", { name }),
-                detail: t("settings-themes-delete-description"),
-                confirm: t("settings-themes-delete"),
-                op: "delete",
-                data: id,
-              }),
-          },
-        ]
-      : [],
-  ];
+  });
+  const importing = createTask(async (file?: string) => {
+    const name = await importTheme(file);
+    if (name) notify({ title: t("settings-themes-added", { name }), icon: "check" });
+  });
+  const updating = createTask(updateTheme);
+  const exporting = createTask(async ({ id, name }: Theme) => {
+    if (await exportTheme(id, name)) notify({ title: t("settings-themes-exported", { name }), icon: "check" });
+  });
+  const busy = () => [applying, importing, updating, exporting].some((task) => task.busy());
+  const save = () => edit(t("settings-themes-save-as"), "", saveTheme);
+  const menu = (theme: Theme): MenuGroups => {
+    const { id, name, user } = theme;
+    return [
+      [
+        user && {
+          label: t("settings-themes-rename"),
+          icon: "pencil",
+          onClick: () => edit(t("settings-themes-rename"), name, (next) => renameTheme(id, next)),
+        },
+        { label: t("settings-themes-duplicate"), icon: "copy", onClick: () => void duplicateTheme(id) },
+        {
+          label: t("settings-themes-export"),
+          icon: "upload",
+          disabled: busy(),
+          onClick: () => void exporting.run(theme),
+        },
+      ],
+      user
+        ? [
+            {
+              label: t("settings-themes-delete"),
+              icon: "trash-2",
+              destructive: true,
+              onClick: () =>
+                confirm({
+                  title: t("settings-themes-delete-title", { name }),
+                  detail: t("settings-themes-delete-description"),
+                  confirm: t("settings-themes-delete"),
+                  onConfirm: () => deleteTheme(id),
+                }),
+            },
+          ]
+        : [],
+    ];
+  };
   createEffect(() => {
     const file = themeFiles()[0];
     if (!file || busy() || dialogOpen() || !allowedPath("appearance/themes")) return;
@@ -117,10 +125,7 @@ export function Themes() {
           confirm={t("settings-themes-install")}
           destructive={false}
           disabled={preview}
-          onConfirm={() => {
-            load(file);
-            dismiss();
-          }}
+          onConfirm={() => importing.run(file)}
           onClose={dismiss}
         />
       );
@@ -139,8 +144,13 @@ export function Themes() {
           />
         )
       }
-      <Button label={t("settings-themes-import")} busy={() => pending() === "import"} disabled={busy} onClick={() => load()} />
-      <Button label={t("settings-themes-save-as")} busy={() => pending() === "save"} disabled={busy} onClick={save} />
+      <Button
+        label={t("settings-themes-import")}
+        busy={importing.busy}
+        disabled={busy}
+        onClick={() => void importing.run()}
+      />
+      <Button label={t("settings-themes-save-as")} disabled={busy} onClick={save} />
     </view>
   );
   return (
@@ -155,9 +165,9 @@ export function Themes() {
                 {theme.user && (
                   <Button
                     label={t("settings-themes-update")}
-                    busy={() => pending() === "update"}
+                    busy={updating.busy}
                     disabled={busy}
-                    onClick={() => perform("update", theme.id)}
+                    onClick={() => void updating.run(theme.id)}
                   />
                 )}
               </Row>
@@ -167,18 +177,20 @@ export function Themes() {
       }}
       <Section action={!preview && actions}>
         {() => {
-          const data = catalog();
-          if (data === undefined) return <Loading label={t("settings-page-themes")} />;
-          if (!data) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
+          const all = themes();
+          if (all === undefined) return <Loading label={t("settings-page-themes")} />;
+          if (!all) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
           return (
             <Tiles columns={4} narrowest={170}>
-              {data.library.themes.map((theme) => (
+              {all.themes.map((theme) => (
                 <OptionTile
                   framed
                   label={theme.name}
                   selected={() => selected()?.selected?.id === theme.id}
                   disabled={preview}
-                  onClick={() => apply(theme)}
+                  onClick={() => {
+                    if (!busy()) void applying.run(theme);
+                  }}
                   action={
                     !preview && (
                       <MenuButton

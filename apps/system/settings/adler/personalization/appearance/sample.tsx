@@ -1,10 +1,16 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { OptionTile, t } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
+import { OptionTile, t, type PlainMessageId } from "@lantharos/kontur";
+import { read, set, type Setting, type SettingValue } from "../../shared/settings";
 import { Backdrop } from "../wallpaper/current";
 
 /** One value of a setting, drawn on the wallpaper it will show up on. */
-export function sample(name: string, value: string, id: string, height: number, drawing: Child) {
+export function sample<Name extends Setting>(
+  name: Name,
+  value: SettingValue<Name>,
+  id: PlainMessageId,
+  height: number,
+  drawing: Child,
+) {
   const selected = createMemo(() => read(name) === value);
   return (
     <OptionTile
@@ -12,7 +18,7 @@ export function sample(name: string, value: string, id: string, height: number, 
       label={t(id)}
       selected={selected}
       onClick={() => {
-        if (!selected()) change({ [name]: value });
+        if (!selected()) set(name, value);
       }}
     >
       <Scene height={height}>{drawing}</Scene>

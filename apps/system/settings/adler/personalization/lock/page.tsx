@@ -1,6 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import { enter, Section, Sections, Segmented, t, Tiles } from "@lantharos/kontur";
-import { read, toggleTile } from "../../shared/controls";
+import { toggleTile } from "../../shared/controls";
+import { read } from "../../shared/settings";
 import { Background } from "./background";
 import { Clock } from "./clock";
 import { Layout } from "./layout";
@@ -40,7 +41,7 @@ export function LockScreen() {
         <Segmented
           label={t("settings-page-lock")}
           value={shown}
-          options={parts.map((id) => [id, t("settings-lock-" + id)] as const)}
+          options={parts.map((id) => [id, t(`settings-lock-${id}`)] as const)}
           onChange={show}
         />
       </view>

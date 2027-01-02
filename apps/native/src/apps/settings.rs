@@ -1,40 +1,17 @@
-use crate::{App, run};
-use luft_i18n::{Localizer, localizer, t};
+use luft_i18n::t;
 
-#[path = "../../../system/settings/adler/backend.rs"]
+#[path = "../../../system/settings/adler/backend/mod.rs"]
 mod backend;
 
-static SETTINGS: Localizer = localizer!(
-    "../system/settings/locales",
-    [
-        "settings",
-        "connections",
-        "devices",
-        "personalization",
-        "protection",
-        "system"
-    ]
-);
-static PAGES: Localizer = localizer!("../../packages/web/settings-pages/locales", ["pages"]);
-static ORGANIZATION: Localizer =
-    localizer!("../../packages/web/organization/locales", ["organization"]);
-
-pub fn main() -> Result<(), adler::shell::Error> {
+pub fn main() -> adler::Result {
     if std::env::args().any(|argument| argument == settings_lib::CHECK_GRAPHICS_ARGUMENT) {
         settings_lib::check_graphics();
         return Ok(());
     }
-    static CATALOGS: &[&Localizer] = &[&SETTINGS, &PAGES, &ORGANIZATION];
-    run(
-        App {
-            slug: "settings",
-            title: t!(settings_lib::L10N, "desktop-app-name"),
-            catalogs: CATALOGS,
-        },
-        (1060, 720),
-        adler::shell::interface!("settings"),
-        backend::arguments(),
-        backend::start,
-        backend::activate,
-    )
+    adler::app!("settings")
+        .title(t!(settings_lib::L10N, "desktop-app-name"))
+        .executor(|app| gio::glib::MainContext::new().block_on(app))
+        .plugin(crate::luft)
+        .plugin(backend::backend)
+        .run()
 }

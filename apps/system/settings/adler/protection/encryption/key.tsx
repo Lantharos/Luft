@@ -1,26 +1,31 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, closeDialogs, Dialog, KeepKey, type Keeping, t } from "@lantharos/kontur";
-import { step, task } from "../../system/computer/action";
-import { createWordCheck, RecoveryWords, WORDS } from "./words.tsx";
+import { printRecoveryKey, saveRecoveryKey } from "../../commands";
+import { createJob, step } from "../../shared/dialogs";
+import { createWordCheck, RecoveryWords } from "./words";
 
 interface KeySheet {
+  /** The words, with spaces between them. */
   key: string;
-  description: string;
   title: string;
-  next?: () => void;
-  /** Has to be kept before the dialog can close. */
-  required?: boolean;
-  /** Asks for a few of the words before going on. */
-  verify?: boolean;
-  copyable?: boolean;
+  description: string;
+  copyable: boolean;
+  /** What the key is for, done once a few of its words were typed back. */
+  next: () => Promise<unknown>;
 }
 
 function checkWritten(sheet: KeySheet) {
   step(() => {
     const check = createWordCheck(sheet.key.split(" "));
-    const back = () => showKey(sheet);
+    const job = createJob(async () => {
+      await sheet.next();
+      closeDialogs();
+    });
+    const back = () => {
+      if (!job.busy()) showKey(sheet);
+    };
     const next = () => {
-      if (check.ready()) (sheet.next ?? closeDialogs)();
+      if (check.ready() && !job.busy()) job.run();
     };
     return (
       <Dialog
@@ -28,69 +33,55 @@ function checkWritten(sheet: KeySheet) {
         onClose={back}
         actions={
           <>
-            <Button label={t("settings-key-back")} onClick={back} />
-            <Button primary disabled={() => !check.ready()} label={t("ui-dialog-continue")} onClick={next} />
+            <Button label={t("settings-key-back")} disabled={job.busy} onClick={back} />
+            <Button
+              primary
+              busy={job.busy}
+              disabled={() => !check.ready()}
+              label={t("ui-dialog-continue")}
+              onClick={next}
+            />
           </>
         }
       >
         {check.fields(next)}
+        {job.problem}
       </Dialog>
     );
   });
 }
 
+/** Shows a new recovery key, and goes on once it was written down, saved or printed. */
 export function showKey(sheet: KeySheet) {
   step(() => {
-    const job = task();
-    const [kept, keep] = createSignal<Keeping | null>(null);
-    const [running, start] = createSignal<Keeping | null>(null);
-    const words = sheet.key.split(" ");
-    const whole = words.length === WORDS;
-    const save = (action: Keeping) => {
-      start(action);
-      job.run<boolean>({ action, key: sheet.key }, (ok) => {
-        if (!ok) return;
-        if (sheet.verify) checkWritten(sheet);
-        else keep(action);
-      });
-    };
-    const ready = () => !!kept() || !(sheet.required || sheet.next);
-    const finish = () => {
-      if (job.busy()) return;
-      if (sheet.required && !ready()) job.fail(t("settings-finish-key"));
-      else closeDialogs();
-    };
+    const { key, title, description, copyable } = sheet;
+    const [keeping, keep] = createSignal<Keeping | null>(null);
+    const job = createJob(async (how: Keeping) => {
+      keep(how);
+      if (await (how === "save" ? saveRecoveryKey : printRecoveryKey)(key)) checkWritten(sheet);
+    });
     return (
       <Dialog
         size="medium"
-        title={sheet.title}
-        onClose={finish}
+        title={title}
+        onClose={job.finish}
         actions={
-          <>
-            {whole && (
-              <Button label={t("ui-recovery-key-written")} disabled={job.busy} onClick={() => checkWritten(sheet)} />
-            )}
-            <Button
-              label={t(sheet.next ? "ui-dialog-continue" : "settings-about-done")}
-              disabled={() => !ready() || job.busy()}
-              primary
-              onClick={sheet.next ?? closeDialogs}
-            />
-          </>
+          <Button
+            primary
+            label={t("ui-recovery-key-written")}
+            disabled={job.busy}
+            onClick={() => checkWritten(sheet)}
+          />
         }
       >
-        <view class="text-body text-muted">{sheet.description}</view>
-        {whole ? (
-          <RecoveryWords words={words} />
-        ) : (
-          <view class="bg-raised rounded-group p-4 text-label font-semibold">{sheet.key}</view>
-        )}
+        <view class="text-body text-muted">{description}</view>
+        <RecoveryWords words={key.split(" ")} />
         <KeepKey
-          secret={sheet.key}
-          running={() => (job.busy() ? running() : null)}
-          kept={kept}
-          onKeep={save}
-          copyable={sheet.copyable !== false}
+          secret={key}
+          running={() => (job.busy() ? keeping() : null)}
+          kept={() => null}
+          onKeep={job.run}
+          copyable={copyable}
         />
         {job.problem}
       </Dialog>

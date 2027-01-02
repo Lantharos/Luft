@@ -1,19 +1,14 @@
-import type { Snapshot, Theme, Themes } from "./types";
+import type { Theme, Themes } from "../../commands";
 
 export const KESTREL = "com.lantharos.luft";
 export const DESKTOP = "org.gnome.desktop.interface";
 
-export interface Overview {
-  library: Themes;
-  current: Snapshot["settings"];
-}
-
 /** The theme in use, and the one it was before something in it was changed. */
-export function selection({ library, current }: Overview) {
+export function selection({ themes, applied: id, current, shuffled }: Themes) {
   function matches({ settings }: Theme) {
     const own = settings[KESTREL];
     const varies = (schema: string, key: string) =>
-      (own?.["wallpaper-shuffle"] && library.shuffled[schema]?.includes(key)) ||
+      (own?.["wallpaper-shuffle"] && shuffled[schema]?.includes(key)) ||
       (schema === DESKTOP && key === "color-scheme" && (own?.["dark-schedule"] ?? "off") !== "off");
     return Object.entries(settings).every(([schema, values]) =>
       Object.entries(values).every(
@@ -21,6 +16,6 @@ export function selection({ library, current }: Overview) {
       ),
     );
   }
-  const applied = library.themes.find((theme) => theme.id === library.applied);
-  return { selected: applied ?? library.themes.find(matches), changed: applied && !matches(applied) ? applied : null };
+  const applied = themes.find((theme) => theme.id === id);
+  return { selected: applied ?? themes.find(matches), changed: applied && !matches(applied) ? applied : null };
 }

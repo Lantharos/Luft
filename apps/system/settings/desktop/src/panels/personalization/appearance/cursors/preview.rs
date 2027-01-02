@@ -6,7 +6,6 @@ use std::time::UNIX_EPOCH;
 use image::imageops::{self, FilterType};
 use image::{ImageFormat, RgbaImage};
 use luft_i18n::t;
-use serde::Deserialize;
 
 use super::xcursor;
 use crate::L10N;
@@ -26,11 +25,6 @@ const SHAPES: [&[&str]; 5] = [
         "col-resize",
     ],
 ];
-
-#[derive(Deserialize)]
-pub struct ThemePath {
-    path: String,
-}
 
 fn failed(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -103,8 +97,7 @@ fn render(theme: &Path) -> Option<RgbaImage> {
     Some(strip)
 }
 
-pub fn preview(ThemePath { path }: ThemePath) -> Result<String, String> {
-    let theme = Path::new(&path);
+pub fn preview(theme: &Path) -> Result<String, String> {
     let target = cached_path(theme)?;
     if !target.exists() {
         let strip = render(theme).ok_or_else(|| t!(L10N, "desktop-cursors-nothing-to-preview"))?;

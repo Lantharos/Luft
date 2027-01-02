@@ -1,5 +1,5 @@
 import { colors, Icon } from "@lantharos/kontur";
-import type { Provider } from "../types";
+import type { Provider } from "../../../commands";
 import { paths } from "./marks";
 
 export function Logo({ provider }: { provider: Provider }) {

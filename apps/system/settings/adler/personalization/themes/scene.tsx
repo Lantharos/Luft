@@ -11,9 +11,9 @@ import {
   type Box,
   type StoredArrangement,
 } from "@luft/taskbar";
+import type { Theme } from "../../commands";
 import { SampleWindows } from "../appearance/windows";
 import { layTaskbar, SCREEN_WIDTH } from "../taskbar/miniature";
-import type { Theme } from "./types";
 import { DESKTOP, KESTREL } from "./selection";
 
 const RATIO = 16 / 9;
@@ -42,7 +42,9 @@ export function Scene({ theme }: { theme: Theme }) {
   const layout = layTaskbar({ arrangement, bars, shown: true, gust: true }, SCREEN_WIDTH / RATIO);
   return (
     <view class="w-full rounded-small overflow-hidden bg-recess" style={() => ({ height: height() })} onLayout={resize}>
-      {theme.wallpaper && <image class="absolute inset-0 w-full h-full rounded-small" src={theme.wallpaper} fit="cover" />}
+      {theme.wallpaper && (
+        <image class="absolute inset-0 w-full h-full rounded-small" src={theme.wallpaper} fit="cover" />
+      )}
       {() => (
         <SampleWindows
           width={width()}

@@ -25,17 +25,15 @@ fn concerns_keyring(message: &Message) -> bool {
     }
 }
 
-pub async fn observe(publish: impl Fn(Keyring)) {
-    let Ok(session) = dbus::session().await else {
-        return;
-    };
-    let Ok(signals) = objects::signals(session, SERVICE, PATH).await else {
-        return;
-    };
+/// Says what the keyring holds, unless there is none, and again each time that changes.
+pub async fn observe(publish: impl Fn(Option<Keyring>)) -> Result<(), String> {
+    let signals = objects::signals(dbus::session().await?, SERVICE, PATH).await?;
     let mut changes = signals.filter(|message| ready(message.as_ref().is_ok_and(concerns_keyring)));
+    publish(snapshot::read().await?);
     while objects::settle(&mut changes).await {
-        if let Ok(Some(keyring)) = snapshot::read().await {
+        if let Ok(keyring) = snapshot::read().await {
             publish(keyring);
         }
     }
+    Ok(())
 }

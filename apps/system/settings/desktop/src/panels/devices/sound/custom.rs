@@ -6,9 +6,8 @@ use std::path::{Path, PathBuf};
 
 use gio::glib;
 use gio::prelude::*;
-use luft_app::portal::{self, Filter};
 use luft_i18n::t;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use super::roof::{self, Verdict};
 use crate::L10N;
@@ -16,21 +15,10 @@ use crate::L10N;
 const SCHEMA: &str = "com.lantharos.luft.sounds";
 const CUSTOM: &str = "custom";
 const THEME_FOLDER: &str = "stereo";
-const EXTENSIONS: [&str; 8] = ["oga", "ogg", "opus", "wav", "flac", "mp3", "m4a", "aac"];
+pub const EXTENSIONS: [&str; 8] = ["oga", "ogg", "opus", "wav", "flac", "mp3", "m4a", "aac"];
 const LONGEST_SECONDS: u32 = 10;
 
-#[derive(Deserialize)]
-pub struct Sound {
-    name: String,
-}
-
-#[derive(Deserialize)]
-pub struct SoundFolder {
-    folder: PathBuf,
-    names: Vec<String>,
-}
-
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct SoundSet {
     used: u32,
     skipped: Vec<String>,
@@ -94,32 +82,10 @@ async fn usable(path: &Path) -> Result<(), String> {
     }
 }
 
-fn local_path(uri: &str) -> Result<PathBuf, String> {
-    gio::File::for_uri(uri)
-        .path()
-        .ok_or_else(|| t!(L10N, "desktop-sound-unopenable"))
-}
-
-pub async fn choose(Sound { name }: Sound) -> Result<(), String> {
-    let title = t!(L10N, "desktop-sound-choose-title");
-    let filter = t!(L10N, "desktop-sound-filter");
-    let Some(uri) = portal::open_file(
-        &title,
-        Filter {
-            name: &filter,
-            patterns: EXTENSIONS
-                .iter()
-                .map(|extension| format!("*.{extension}"))
-                .collect(),
-        },
-    )
-    .await?
-    else {
-        return Ok(());
-    };
-    let source = local_path(&uri)?;
-    usable(&source).await?;
-    let copy = keep_copy(&name, &source)?;
+/// Plays a file instead of a sound of the system.
+pub async fn replace(name: String, file: &Path) -> Result<(), String> {
+    usable(file).await?;
+    let copy = keep_copy(&name, file)?;
     remember(|custom| {
         custom.insert(name, copy);
     })
@@ -147,20 +113,9 @@ fn named_files(folder: &Path, names: &[String]) -> Vec<(String, PathBuf)> {
     found.into_iter().collect()
 }
 
-pub async fn choose_set(title: String, names: Vec<String>) -> Result<Option<SoundSet>, String> {
-    let picker = portal::FileChooser {
-        title: &title,
-        ..Default::default()
-    };
-    let Some(uri) = picker.open_folder().await? else {
-        return Ok(None);
-    };
-    let folder = local_path(&uri)?;
-    use_set(SoundFolder { folder, names }).await.map(Some)
-}
-
-pub async fn use_set(SoundFolder { folder, names }: SoundFolder) -> Result<SoundSet, String> {
-    let found = named_files(&folder, &names);
+/// Plays the files in a folder that are named after the sounds they replace.
+pub async fn use_set(folder: &Path, names: &[String]) -> Result<SoundSet, String> {
+    let found = named_files(folder, names);
     if found.is_empty() {
         return Err(t!(L10N, "desktop-sound-set-empty"));
     }
@@ -188,11 +143,11 @@ pub async fn use_set(SoundFolder { folder, names }: SoundFolder) -> Result<Sound
     })
 }
 
-pub fn reset(Sound { name }: Sound) -> Result<(), String> {
+pub fn reset(name: &str) -> Result<(), String> {
     remember(|custom| {
-        custom.remove(&name);
+        custom.remove(name);
     })?;
-    remove_folder(&store().join(&name)).map_err(failed)
+    remove_folder(&store().join(name)).map_err(failed)
 }
 
 pub fn reset_all() -> Result<(), String> {

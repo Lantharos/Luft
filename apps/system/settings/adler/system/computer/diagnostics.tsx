@@ -1,5 +1,5 @@
+import { type Child, createResource } from "@lantharos/adler";
 import {
-  Button,
   bytes,
   closeDialogs,
   Dialog,
@@ -11,91 +11,104 @@ import {
   t,
   Tiles,
   ValueRow,
+  type PlainMessageId,
+  openDialog,
+  Loading,
+  Problem,
 } from "@lantharos/kontur";
-import type { OtherSystem } from "./types";
+import { checkHardware, findOtherSystems, removeOtherSystem, reportProblem, type HostSecurity } from "../../commands";
+import { Action, confirm } from "../../shared/dialogs";
 import { about, systemName } from "./about";
-import { confirm, perform, step } from "./action";
 
-interface Protection {
-  name: string;
-  fix: string;
-}
+type Protection = HostSecurity["missing"][number];
 
-interface Hardware {
-  level: number;
-  highest: number;
-  missing: Protection[];
-  runtime: Protection[];
-}
-
-function protections(title: string, items: Protection[]) {
+function protections(title: PlainMessageId, items: Protection[]) {
   if (!items.length) return null;
   return (
     <Section title={t(title)}>
       <Group>
         {items.map(({ name, fix }) => (
-          <Row label={name} detail={t("settings-security-hardware-fix-" + fix, { count: 1 })} />
+          <Row label={name} detail={t(`settings-security-hardware-fix-${fix}`, { count: 1 })} />
         ))}
       </Group>
     </Section>
   );
 }
 
-function showHardware(data: Hardware | null) {
-  step(() => (
-    <Dialog size="medium" title={t("settings-security-hardware")} onClose={closeDialogs}>
-      {data ? (
-        <>
-          <view class="text-body">
-            {t("settings-security-hardware-description", {
-              summary: t("settings-security-hardware-level-" + data.level),
-              level: data.level,
-              highest: data.highest,
-            })}
-          </view>
-          {data.level === data.highest && (
-            <view class="text-body text-muted">{t("settings-security-hardware-highest")}</view>
-          )}
-          {protections("settings-security-hardware-next", data.missing)}
-          {protections("settings-security-hardware-inactive", data.runtime)}
-        </>
-      ) : (
-        <view class="text-body text-muted">{t("settings-protection-unavailable")}</view>
-      )}
-    </Dialog>
-  ));
+/** A dialog about something that takes a moment to find out. */
+function inspect<T>(
+  title: PlainMessageId,
+  size: "small" | "medium",
+  find: () => Promise<T>,
+  show: (found: T) => Child,
+) {
+  openDialog((close) => {
+    const found = createResource(
+      () => true,
+      async () => ({ value: await find() }),
+    );
+    const { error } = found;
+    return (
+      <Dialog title={t(title)} size={size} onClose={close}>
+        {() => {
+          const loaded = found();
+          if (loaded) return show(loaded.value);
+          return error() ? <Problem text={error()!.message} /> : <Loading label={t(title)} />;
+        }}
+      </Dialog>
+    );
+  });
 }
 
-function showSystems(items: OtherSystem[]) {
-  step(() => (
-    <Dialog title={t("settings-other-systems")} size="medium" onClose={closeDialogs}>
-      {items.length ? (
-        <Group>
-          {items.map(({ id, name, size }) => (
-            <Row label={name} detail={t("settings-about-other-system", { size: bytes(size) })}>
-              <Button
-                label={t("settings-about-remove")}
-                onClick={() => perform("settings-about-manage-drives", { action: "removeSystem", id, token: null })}
-              />
-            </Row>
-          ))}
-        </Group>
-      ) : (
-        <view class="text-body text-muted">{t("settings-no-systems")}</view>
-      )}
-    </Dialog>
-  ));
-}
+const showHardware = () =>
+  inspect("settings-security-hardware", "medium", checkHardware, (data) => {
+    if (!data) return <view class="text-body text-muted">{t("settings-protection-unavailable")}</view>;
+    const { level, highest, missing, runtime } = data;
+    return (
+      <>
+        <view class="text-body">
+          {t("settings-security-hardware-description", {
+            summary: t(`settings-security-hardware-level-${level}` as PlainMessageId),
+            level,
+            highest,
+          })}
+        </view>
+        {level === highest && <view class="text-body text-muted">{t("settings-security-hardware-highest")}</view>}
+        {protections("settings-security-hardware-next", missing)}
+        {protections("settings-security-hardware-inactive", runtime)}
+      </>
+    );
+  });
+
+const showSystems = () =>
+  inspect("settings-other-systems", "medium", findOtherSystems, (systems) =>
+    systems.length ? (
+      <Group>
+        {systems.map(({ id, name, size }) => (
+          <Row label={name} detail={t("settings-about-other-system", { size: bytes(size) })}>
+            <Action
+              label={t("settings-about-remove")}
+              onClick={async () => {
+                await removeOtherSystem(id);
+                closeDialogs();
+              }}
+            />
+          </Row>
+        ))}
+      </Group>
+    ) : (
+      <view class="text-body text-muted">{t("settings-no-systems")}</view>
+    ),
+  );
 
 const report = () =>
-  confirm(
-    {
-      title: "settings-about-report",
-      detail: "settings-about-report-description",
-      action: "ui-dialog-continue",
-    },
-    { action: "report" },
-  );
+  confirm({
+    title: t("settings-about-report"),
+    detail: t("settings-about-report-description"),
+    confirm: t("ui-dialog-continue"),
+    destructive: false,
+    onConfirm: reportProblem,
+  });
 
 export function Diagnostics() {
   return (
@@ -120,16 +133,8 @@ export function Diagnostics() {
         );
       }}
       <Tiles columns={3} fill>
-        <NavTile
-          icon="hard-drive"
-          label={t("settings-other-systems")}
-          onClick={() => perform("settings-other-systems", { action: "otherSystems" }, showSystems)}
-        />
-        <NavTile
-          icon="shield"
-          label={t("settings-security-hardware")}
-          onClick={() => perform("settings-security-hardware", { action: "hardware" }, showHardware)}
-        />
+        <NavTile icon="hard-drive" label={t("settings-other-systems")} onClick={showSystems} />
+        <NavTile icon="shield" label={t("settings-security-hardware")} onClick={showHardware} />
         <NavTile icon="send" label={t("settings-about-report-open")} onClick={report} />
       </Tiles>
     </>

@@ -1,6 +1,5 @@
-import type { Accessor } from "@lantharos/adler";
-import { Button, ConfirmDialog, openDialog, PromptDialog, t } from "@lantharos/kontur";
-import { createTask } from "./bridge";
+import { createTask, type Accessor, type Child } from "@lantharos/adler";
+import { Button, closeDialogs, ConfirmDialog, openDialog, Problem, PromptDialog, t } from "@lantharos/kontur";
 
 interface Question {
   title: string;
@@ -8,49 +7,59 @@ interface Question {
   /** The answer that goes ahead. */
   confirm: string;
   destructive?: boolean;
-  op: string;
-  data?: unknown;
-  done?: () => void;
+  onConfirm: () => Promise<unknown>;
 }
 
-/** Asks first, then runs `op` and stays open until it has worked. */
-export function confirm({ op, data, done, ...question }: Question) {
-  openDialog((close) => {
-    const { busy, start } = createTask();
-    return (
-      <ConfirmDialog
-        {...question}
-        busy={busy}
-        onClose={close}
-        onConfirm={() =>
-          start(op, data, () => {
-            close();
-            done?.();
-          })
-        }
-      />
-    );
-  });
-}
+/** Asks first, and stays open until it has worked. */
+export const confirm = (question: Question) => openDialog((close) => <ConfirmDialog {...question} onClose={close} />);
 
-export function edit(title: string, value: string, save: (value: string) => void, valid?: (value: string) => boolean) {
+export function edit(
+  title: string,
+  value: string,
+  save: (value: string) => void | Promise<unknown>,
+  valid?: (value: string) => boolean,
+) {
   openDialog((close) => (
-    <PromptDialog title={title} value={value} confirm={t("settings-users-save")} valid={valid} onConfirm={save} onClose={close} />
+    <PromptDialog
+      title={title}
+      value={value}
+      confirm={t("settings-users-save")}
+      valid={valid}
+      onConfirm={save}
+      onClose={close}
+    />
   ));
 }
 
-interface ActionProps<T> {
+/** Shows the next step of something in place of the one before it. */
+export function step(content: () => Child) {
+  closeDialogs();
+  openDialog(content);
+}
+
+/** What a step does. Its dialog can’t be closed meanwhile, and says why it didn’t work. */
+export function createJob<Values extends unknown[]>(work: (...values: Values) => Promise<unknown>) {
+  const { run, busy, error } = createTask(work);
+  return {
+    busy,
+    run: (...values: Values) => void run(...values),
+    finish: () => {
+      if (!busy()) closeDialogs();
+    },
+    problem: <Problem text={() => error()?.message} />,
+  };
+}
+
+interface ActionProps {
   label: string;
-  op: string;
-  data?: () => unknown;
-  done?: (value: T) => void;
+  onClick: () => Promise<unknown>;
   disabled?: Accessor<boolean>;
   primary?: boolean;
   destructive?: boolean;
 }
 
 /** A button that spins while the system does what it asks. */
-export function Action<T>({ op, data, done, ...button }: ActionProps<T>) {
-  const { busy, start } = createTask();
-  return <Button {...button} busy={busy} onClick={() => start<T>(op, data?.(), done)} />;
+export function Action({ onClick, ...button }: ActionProps) {
+  const { busy, run } = createTask(onClick);
+  return <Button {...button} busy={busy} onClick={() => void run()} />;
 }

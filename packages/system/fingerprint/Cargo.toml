@@ -12,6 +12,7 @@ futures-util.workspace = true
 luft-app.workspace = true
 serde.workspace = true
 specta.workspace = true
+tokio = { workspace = true, features = ["macros"] }
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 
 [lints]

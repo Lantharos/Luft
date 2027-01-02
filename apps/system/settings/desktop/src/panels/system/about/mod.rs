@@ -11,14 +11,14 @@ use luft_app::dbus::{self, failed};
 use luft_app::launch::{self};
 use luft_i18n::t;
 use luft_software::system::image::{Deployments, Release};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::Proxy;
 
 use crate::L10N;
 
 const DISKS: &str = "com.lantharos.disks.desktop";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct About {
     device_name: String,
@@ -33,17 +33,12 @@ pub struct About {
     storage: Option<Storage>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Storage {
     total: u64,
     free: u64,
     manageable: bool,
-}
-
-#[derive(Deserialize)]
-pub struct ComputerRename {
-    pub name: String,
 }
 
 async fn hostnamed() -> Result<Proxy<'static>, String> {
@@ -57,7 +52,7 @@ async fn hostnamed() -> Result<Proxy<'static>, String> {
     .map_err(failed)
 }
 
-pub(super) fn os_release() -> String {
+fn os_release() -> String {
     let release = fs::read_to_string("/etc/os-release").unwrap_or_default();
     let field = |name: &str| {
         release
@@ -246,7 +241,7 @@ fn hostname_for(name: &str) -> String {
     hostname.trim_end_matches('-').to_owned()
 }
 
-pub async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), String> {
+pub async fn rename(name: &str) -> Result<(), String> {
     let name = name.trim();
     let hostnamed = hostnamed().await?;
     hostnamed

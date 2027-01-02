@@ -1,5 +1,4 @@
 import { copyText, createSignal, type Child } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import {
   Button,
   colors,
@@ -15,9 +14,16 @@ import {
   ValueRow,
   type IconName,
 } from "@lantharos/kontur";
+import {
+  activateConnection,
+  computer,
+  disconnectDevice,
+  network,
+  type Details,
+  type WifiNetwork,
+  type Wired,
+} from "../../../commands";
 import { Action } from "../../../shared/dialogs";
-import { computer } from "../../../shared/system";
-import type { Details, Network, WifiNetwork, Wired } from "../../types";
 import { tint } from "../../../shared/tints";
 import { channelOf } from "./channel";
 
@@ -122,7 +128,8 @@ export function SignalBars({ strength }: { strength: number }) {
 function facts(link: WifiNetwork | Wired) {
   const { details } = link;
   const rows: Child[] = [];
-  const fact = (id: string, value: string) => rows.push(<ValueRow label={t("settings-network-detail-" + id)} value={value} />);
+  const fact = (id: "band" | "access-point" | "speed" | "mac", value: string) =>
+    rows.push(<ValueRow label={t(`settings-network-detail-${id}`)} value={value} />);
   if ("strength" in link) {
     const { strength, radio } = link;
     rows.push(
@@ -133,7 +140,10 @@ function facts(link: WifiNetwork | Wired) {
     );
     if (radio) {
       const { band, channel } = channelOf(radio.frequency);
-      fact("band", new Intl.NumberFormat(formats()).format(band) + " " + t("settings-network-band-channel", { channel }));
+      fact(
+        "band",
+        new Intl.NumberFormat(formats()).format(band) + " " + t("settings-network-band-channel", { channel }),
+      );
       if (radio.bssid) fact("access-point", radio.bssid);
     }
   }
@@ -152,12 +162,11 @@ function facts(link: WifiNetwork | Wired) {
 }
 
 export function connectionDetails(editProfile: (path: string) => void, device: string, title: string, ssid?: string) {
-  const status = feed<Network | null>("settings.network");
   const { preview } = computer();
   const find = () => {
-    const network = status();
-    if (ssid === undefined) return network?.wired.find((link) => link.device === device);
-    return network?.wifi?.device === device ? network.wifi.networks.find((link) => link.ssid === ssid) : undefined;
+    if (ssid === undefined) return network()?.wired.find((link) => link.device === device);
+    const wifi = network()?.wifi;
+    return wifi?.device === device ? wifi.networks.find((link) => link.ssid === ssid) : undefined;
   };
   openDialog((close) => {
     const actions = () => {
@@ -165,7 +174,7 @@ export function connectionDetails(editProfile: (path: string) => void, device: s
       if (preview || !link) return;
       const connected = link.state === "connected";
       const profile = "saved" in link ? link.saved : link.connection;
-      const { known, knownWired } = status()!;
+      const { known, knownWired } = network()!;
       const managed = [...known, ...knownWired].some(({ connection, managed }) => connection === profile && managed);
       return (
         <view class="items-center gap-2">
@@ -174,8 +183,7 @@ export function connectionDetails(editProfile: (path: string) => void, device: s
             <Action
               primary={!connected}
               label={t(connected ? "settings-network-disconnect" : "settings-network-connect")}
-              op={connected ? "disconnect" : "activate"}
-              data={() => (connected ? device : { device, connection: profile })}
+              onClick={() => (connected ? disconnectDevice(device) : activateConnection(profile, device))}
             />
           )}
         </view>
@@ -190,7 +198,7 @@ export function connectionDetails(editProfile: (path: string) => void, device: s
           return (
             <>
               {link.state !== "connected" && (
-                <view class="text-body text-muted">{t("settings-network-link-" + link.state)}</view>
+                <view class="text-body text-muted">{t(`settings-network-link-${link.state}`)}</view>
               )}
               {link.state === "connected" && link.details && <Route {...link.details} />}
               {rows.length > 0 && <Group>{rows}</Group>}

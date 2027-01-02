@@ -1,8 +1,6 @@
-import { createSignal } from "@lantharos/adler";
+import { batch, chooseFolder, createSignal } from "@lantharos/adler";
 import { Button, Group, IconButton, Row, Section, Sections, t } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
-import { computer } from "../../shared/system";
-import type { SoundSet } from "./types";
+import { chooseSound, computer, resetSound, resetSounds, type SoundSet, useSoundSet } from "../../commands";
 import { SOUND_GROUPS, type SoundEntry } from "./catalog";
 import { customSounds, Play } from "./effects";
 
@@ -23,17 +21,20 @@ export function CustomSounds() {
   const [failure, setFailure] = createSignal<{ name: string; message: string } | null>(null);
   const disabled = () => computer().preview || !!busy();
   const problem = (name: string) => () => failure()?.name === name && failure()!.message;
-  const act = (name: string, op: string, data?: object) => {
-    setBusy(name);
-    setResult("");
-    setFailure(null);
-    run<SoundSet | null>(
-      op,
-      data,
-      (set) => set && setResult(describe(set)),
-      () => setBusy(""),
-      (message) => setFailure({ name, message }),
-    );
+  const act = async (name: string, work: () => Promise<SoundSet | null | void>) => {
+    batch(() => {
+      setBusy(name);
+      setResult("");
+      setFailure(null);
+    });
+    try {
+      const set = await work();
+      if (set) setResult(describe(set));
+    } catch (error) {
+      setFailure({ name, message: (error as Error).message });
+    } finally {
+      setBusy("");
+    }
   };
   const row = ({ name, title }: SoundEntry) => {
     const sound = t(title);
@@ -46,7 +47,7 @@ export function CustomSounds() {
               icon="rotate-ccw"
               label={t("settings-sound-reset", { sound })}
               disabled={disabled}
-              onClick={() => act(name, "reset", { name })}
+              onClick={() => void act(name, () => resetSound(name))}
             />
           )
         }
@@ -55,7 +56,7 @@ export function CustomSounds() {
           label={t("settings-sound-choose")}
           disabled={disabled}
           busy={() => busy() === name}
-          onClick={() => act(name, "choose", { name })}
+          onClick={() => void act(name, () => chooseSound(name))}
         />
       </Row>
     );
@@ -70,7 +71,11 @@ export function CustomSounds() {
         >
           {() =>
             Object.keys(customSounds()).length > 0 && (
-              <Button label={t("settings-sound-reset-all")} disabled={disabled} onClick={() => act(SET, "resetAll")} />
+              <Button
+                label={t("settings-sound-reset-all")}
+                disabled={disabled}
+                onClick={() => void act(SET, resetSounds)}
+              />
             )
           }
           <Button
@@ -78,9 +83,13 @@ export function CustomSounds() {
             disabled={disabled}
             busy={() => busy() === SET}
             onClick={() =>
-              act(SET, "chooseSet", {
-                title: t("settings-sound-set-choose-title"),
-                names: SOUND_GROUPS.flatMap(({ sounds }) => sounds.map(({ name }) => name)),
+              void act(SET, async () => {
+                const folder = await chooseFolder({ title: t("settings-sound-set-choose-title") });
+                if (!folder) return null;
+                return useSoundSet(
+                  folder,
+                  SOUND_GROUPS.flatMap(({ sounds }) => sounds.map(({ name }) => name)),
+                );
               })
             }
           />

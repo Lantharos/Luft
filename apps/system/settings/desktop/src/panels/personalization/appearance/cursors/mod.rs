@@ -9,33 +9,26 @@ mod vetting;
 mod xcursor;
 
 use gio::prelude::*;
-use luft_app::launch::{self, Token};
-use serde::Deserialize;
+use luft_app::launch;
 
-pub use install::install as install_theme;
+pub use install::{InstallState, install};
 use installed::UserThemes;
 pub use preview::preview;
-pub use store::browse;
-pub use themes::{list, search_path};
-
-#[derive(Deserialize)]
-pub struct Product {
-    id: u64,
-    token: Option<String>,
-}
+pub use store::{Order, StorePage, browse, thumbnail};
+pub use themes::{CursorTheme, list, search_path};
 
 fn launch(uri: &str, token: Option<&str>) -> Result<(), String> {
     launch::open(uri, token).map_err(|error| error.to_string())
 }
 
-pub fn open_page(Product { id, token }: Product) -> Result<(), String> {
-    launch(&store::product_page(id), token.as_deref())
+pub fn open_page(id: u64, token: Option<&str>) -> Result<(), String> {
+    launch(&store::product_page(id), token)
 }
 
-pub fn open_folder(Token { token }: Token) -> Result<(), String> {
+pub fn open_folder(token: Option<&str>) -> Result<(), String> {
     let user = UserThemes::new()?;
     std::fs::create_dir_all(user.icons()).map_err(|error| error.to_string())?;
-    launch(&gio::File::for_path(user.icons()).uri(), token.as_deref())
+    launch(&gio::File::for_path(user.icons()).uri(), token)
 }
 
 pub fn remove(name: &str) -> Result<(), String> {

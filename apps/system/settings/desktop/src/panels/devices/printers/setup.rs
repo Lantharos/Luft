@@ -10,14 +10,14 @@ const PRINTERS: Service = Service {
     interface: "com.lantharos.Printers1",
 };
 
-#[derive(Serialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, specta::Type)]
 #[serde(rename_all = "lowercase")]
 pub enum PrinterLink {
     Usb,
     Network,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PrinterDevice {
     uri: String,
@@ -27,7 +27,7 @@ pub struct PrinterDevice {
     device_id: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PrinterDriver {
     name: String,

@@ -1,7 +1,9 @@
 import { createMemo, type Color } from "@lantharos/adler";
 import { app } from "@lantharos/adler/shell";
 import { colors, Icon, Sections, t, Tiles } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
+import type { IconStyle } from "../../commands";
+import { toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { sample } from "./sample";
 
 const tints = [
@@ -24,13 +26,12 @@ const examples = [
   ["schelf", "shopping-bag"],
 ] as const;
 
-const styles = ["default", "tinted", "clear", "monochrome"] as const;
-export type IconStyle = (typeof styles)[number];
+const styles: IconStyle[] = ["default", "tinted", "clear", "monochrome"];
 
 function accent(): Color {
   switch (read("luft.accent")) {
     case "custom":
-      return read<string>("luft.accent-color");
+      return read("luft.accent-color");
     case "white":
       return "#ffffff";
     default:
@@ -39,14 +40,18 @@ function accent(): Color {
 }
 
 function Tint() {
-  const chosen = createMemo(() => read<string>("luft.app-icon-tint"));
+  const chosen = createMemo(() => read("luft.app-icon-tint"));
   return (
     <view class="grow flex-col justify-between gap-3 px-4 pt-3 pb-3 rounded-group bg-raised">
       <view class="text-body font-medium">{t("settings-appearance-tint")}</view>
-      <view class="items-center justify-between" focusGroup accessibility={{ role: "group", label: t("settings-appearance-tint") }}>
+      <view
+        class="items-center justify-between"
+        focusGroup
+        accessibility={{ role: "group", label: t("settings-appearance-tint") }}
+      >
         {tints.map(([name, value]) => {
           const active = () => chosen() === value;
-          const label = t(value ? "settings-appearance-tint-" + name : "settings-appearance-accent");
+          const label = t(name === "accent" ? "settings-appearance-accent" : `settings-appearance-tint-${name}`);
           return (
             <view
               class="size-8 rounded-full items-center justify-center border-[2px] group"
@@ -68,7 +73,7 @@ function Tint() {
   );
 }
 
-const icons = createMemo(() => examples.map(([id]) => app("com.lantharos." + id + ".desktop").icon));
+const icons = createMemo(() => examples.map(([id]) => app(`com.lantharos.${id}.desktop`).icon));
 
 function Example({ style, index }: { style: IconStyle; index: number }) {
   const glyph = examples[index]![1];
@@ -90,7 +95,7 @@ function Example({ style, index }: { style: IconStyle; index: number }) {
       {style === "tinted" && (
         <view
           class="absolute inset-0 opacity-40"
-          style={() => ({ background: read<string>("luft.app-icon-tint") || accent() })}
+          style={() => ({ background: read("luft.app-icon-tint") || accent() })}
         />
       )}
       <Icon name={glyph} size={27} />
@@ -120,7 +125,7 @@ export function AppIcons() {
           sample(
             "luft.app-icon-style",
             style,
-            "settings-appearance-icons-" + (style === "default" ? "original" : style),
+            `settings-appearance-icons-${style === "default" ? "original" : style}`,
             140,
             <Examples style={style} />,
           ),

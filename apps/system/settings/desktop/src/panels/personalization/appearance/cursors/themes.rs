@@ -14,7 +14,7 @@ const DEFAULT_SEARCH_PATH: [&str; 4] = [
     "/usr/share/pixmaps",
 ];
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct CursorTheme {
     name: String,

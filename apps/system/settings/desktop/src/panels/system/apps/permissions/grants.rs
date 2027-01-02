@@ -8,7 +8,7 @@ const NO_LOCATION: &str = "NONE";
 const EXACT_LOCATION: &str = "EXACT";
 const NEVER_USED: &str = "0";
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, specta::Type, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum Switchable {
     Location,

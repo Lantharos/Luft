@@ -1,6 +1,6 @@
 import { createMemo, type Child } from "@lantharos/adler";
 import { Icon, materials } from "@lantharos/kontur";
-import { hardware } from "../../shared/system";
+import { hardware } from "../../commands";
 import { currentWallpaper } from "../../personalization/wallpaper/current";
 
 const { dark, edge, metal } = materials;

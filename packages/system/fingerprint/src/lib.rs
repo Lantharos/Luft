@@ -1,11 +1,8 @@
-use std::sync::{Mutex, OnceLock};
-
 use futures_util::StreamExt;
 use luft_app::dbus;
 use serde::Serialize;
-use zbus::message::Type;
-use zbus::proxy::MethodFlags;
-use zbus::{DynamicType, MatchRule, MessageStream, OwnedObjectPath, Proxy};
+use zbus::proxy::{MethodFlags, SignalStream};
+use zbus::{DynamicType, OwnedObjectPath, Proxy};
 
 const SERVICE: &str = "net.reactivated.Fprint";
 const MANAGER_PATH: &str = "/net/reactivated/Fprint/Manager";
@@ -26,9 +23,6 @@ pub struct EnrollProgress {
     pub result: String,
     pub done: bool,
 }
-
-static ENROLLING: Mutex<Option<Proxy<'static>>> = Mutex::new(None);
-static LISTENING: OnceLock<()> = OnceLock::new();
 
 fn explain(error: &zbus::Error) -> String {
     let name = dbus::error_name(error).unwrap_or_default();
@@ -95,7 +89,7 @@ pub async fn list() -> Result<Option<Fingerprints>, String> {
     }))
 }
 
-pub async fn delete(finger: String) -> Result<(), String> {
+pub async fn delete(finger: &str) -> Result<(), String> {
     let reader = reader().await.ok_or("There's no fingerprint reader")?;
     call(&reader, "Claim", &(CURRENT_USER,)).await?;
     let deleted = call(&reader, "DeleteEnrolledFinger", &(finger,)).await;
@@ -103,59 +97,38 @@ pub async fn delete(finger: String) -> Result<(), String> {
     deleted
 }
 
+/// Adds a finger, saying how each touch went, until it's done or `stop` ends it.
 pub async fn enroll(
-    finger: String,
-    progress: impl Fn(EnrollProgress) + Send + 'static,
+    finger: &str,
+    progress: impl Fn(EnrollProgress),
+    stop: impl Future,
 ) -> Result<(), String> {
-    LISTENING.get_or_init(|| {
-        luft_app::spawn(listen(progress));
-    });
     let reader = reader().await.ok_or("There's no fingerprint reader")?;
+    let touches = reader
+        .receive_signal("EnrollStatus")
+        .await
+        .map_err(|error| explain(&error))?;
     call(&reader, "Claim", &(CURRENT_USER,)).await?;
-    if let Err(error) = call(&reader, "EnrollStart", &(finger,)).await {
-        let _ = reader.call_method("Release", &()).await;
-        return Err(error);
+    let started = call(&reader, "EnrollStart", &(finger,)).await;
+    if started.is_ok() {
+        tokio::select! {
+            () = follow(touches, progress) => {}
+            _ = stop => {}
+        }
+        let _ = reader.call_method("EnrollStop", &()).await;
     }
-    *ENROLLING.lock().unwrap() = Some(reader);
-    Ok(())
-}
-
-pub async fn stop() {
-    let Some(reader) = ENROLLING.lock().unwrap().take() else {
-        return;
-    };
-    let _ = reader.call_method("EnrollStop", &()).await;
     let _ = reader.call_method("Release", &()).await;
+    started
 }
 
-async fn listen(progress: impl Fn(EnrollProgress)) {
-    let Ok(system) = dbus::system().await else {
-        return;
-    };
-    let Ok(rule) = MatchRule::builder()
-        .msg_type(Type::Signal)
-        .sender(SERVICE)
-        .interface(DEVICE)
-        .member("EnrollStatus")
-        .build()
-    else {
-        return;
-    };
-    let Ok(mut messages) = MessageStream::for_match_rule(rule, system, None).await else {
-        return;
-    };
-    while let Some(message) = messages.next().await {
-        let Ok((result, done)) =
-            message.and_then(|message| message.body().deserialize::<(String, bool)>())
-        else {
+async fn follow(mut touches: SignalStream<'_>, progress: impl Fn(EnrollProgress)) {
+    while let Some(message) = touches.next().await {
+        let Ok((result, done)) = message.body().deserialize::<(String, bool)>() else {
             continue;
         };
-        if ENROLLING.lock().unwrap().is_none() {
-            continue;
-        }
         progress(EnrollProgress { result, done });
         if done {
-            stop().await;
+            return;
         }
     }
 }

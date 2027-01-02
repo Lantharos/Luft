@@ -1,9 +1,10 @@
 import { createMemo } from "@lantharos/adler";
 import { colors, NavTile, OptionTile, PictureTile, Section, Sections, t, Tiles } from "@lantharos/kontur";
-import { change, optionsTile, read, toggleTile } from "../../shared/controls";
 import type { Navigation } from "../../pages";
+import { optionsTile, toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { Miniature } from "./miniature";
-import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, type TilingGaps, type TilingMode } from "./options";
+import { GAPS, LAYOUTS, MODES, NEW_WINDOWS } from "./options";
 import { SeeThrough } from "./seeThrough";
 
 function Gap({ pixels, selected }: { pixels: number; selected: () => boolean }) {
@@ -26,7 +27,7 @@ function Gap({ pixels, selected }: { pixels: number; selected: () => boolean }) 
 }
 
 export function Windows({ visible, open }: Navigation) {
-  const mode = createMemo(() => read<TilingMode>("luft.window-tiling"));
+  const mode = createMemo(() => read("luft.window-tiling"));
   return (
     <Sections>
       <Section title={t("settings-tiling-mode")}>
@@ -67,7 +68,7 @@ export function Windows({ visible, open }: Navigation) {
             <>
               <PictureTile
                 label={t("settings-tiling-gaps")}
-                value={() => read<TilingGaps>("luft.tiling-gaps")}
+                value={() => read("luft.tiling-gaps")}
                 options={GAPS.map(({ value, label }) => [value, t(label)] as const)}
                 onChange={(gaps) => change({ "luft.tiling-gaps": gaps })}
                 picture={(gaps, selected) => (
@@ -88,7 +89,10 @@ export function Windows({ visible, open }: Navigation) {
             </>
           )}
           <Tiles>
-            {toggleTile("luft.board", "settings-board", "columns-3", { detail: t("settings-board-description"), tall: true })}
+            {toggleTile("luft.board", "settings-board", "columns-3", {
+              detail: t("settings-board-description"),
+              tall: true,
+            })}
             {toggleTile("interface.enable-hot-corners", "settings-hot-corners", "maximize", {
               detail: t("settings-hot-corners-description"),
               tall: true,

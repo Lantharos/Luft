@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
-import { app, feed, post } from "@lantharos/adler/shell";
+import { app } from "@lantharos/adler/shell";
 import {
   Button,
   colors,
@@ -19,23 +19,15 @@ import {
   ToggleTile,
   type IconName,
 } from "@lantharos/kontur";
-import { change, pictures, read } from "../../shared/controls";
-import type { DisplayState } from "../displays/model";
+import { displays, power, setTabletDisplay, setTabletProportions, tablets, type Tablet } from "../../commands";
+import { pictures } from "../../shared/controls";
+import type { Ending } from "../../shared/messages";
+import { change, read } from "../../shared/settings";
 import { accelerator, keys } from "../keyboard/bindings";
-import { power } from "../power/page";
-
-interface Tablet {
-  id: string;
-  name: string;
-  output: string[];
-  proportions: boolean;
-}
 
 const FIRMEST = 6;
 const MIDDLE = 3;
 const HEFT = "com.lantharos.heft";
-const tablets = feed<Tablet[]>("settings.tablets");
-const displays = feed<DisplayState | null>("settings.display");
 
 const feels = Array.from({ length: FIRMEST + 1 }, (_, i) => [
   Math.max(0, i - MIDDLE) * 25,
@@ -44,9 +36,9 @@ const feels = Array.from({ length: FIRMEST + 1 }, (_, i) => [
   Math.min(100, 25 * (FIRMEST + 1 - i)),
 ]);
 
-function feel(name: string, id: string) {
+function feel(name: "pen.pressure-curve" | "pen.eraser-pressure-curve", label: string) {
   const current = () => {
-    const curve = read<number[]>(name);
+    const curve = read(name);
     const index = feels.findIndex((feel) => feel.every((value, i) => value === curve[i]));
     return index < 0 ? MIDDLE : index;
   };
@@ -56,7 +48,7 @@ function feel(name: string, id: string) {
   };
   return (
     <SliderTile
-      label={t(id)}
+      label={label}
       value={current}
       onChange={(index) => change({ [name]: feels[index]! })}
       min={0}
@@ -112,20 +104,29 @@ function Paper() {
   );
 }
 
-function PenButton({ name, title, icon }: { name: string; title: string; icon: IconName }) {
-  const key = "pen." + name;
-  const binding = key + "-keybinding";
+/** What a button of the pen can do. */
+type Press = Ending<"settings-pen-action-"> | "erase" | "keybinding";
+
+interface PenButtonProps {
+  name: "button" | "secondary-button" | "eraser-button";
+  title: string;
+  icon: IconName;
+}
+
+function PenButton({ name, title, icon }: PenButtonProps) {
+  const binding = `pen.${name}-keybinding` as const;
+  const chosen = `pen.${name}-action` as const;
   const eraser = name === "eraser-button";
-  const action = () => (eraser && read("pen.eraser-button-mode") !== "button" ? "erase" : read<string>(key + "-action"));
-  const label = (id: string) => {
+  const action = () => (eraser && read("pen.eraser-button-mode") !== "button" ? "erase" : read(chosen)) as Press;
+  const label = (id: Press) => {
     if (id === "erase") return t("settings-pen-eraser-erases");
-    if (id !== "keybinding") return t("settings-pen-action-" + id);
+    if (id !== "keybinding") return t(`settings-pen-action-${id}`);
     return read(binding) ? keys(read(binding)) : t("settings-pen-action-keys-unset");
   };
-  const save = (id: string, shortcut?: string) =>
+  const save = (id: Press, shortcut?: string) =>
     change({
       ...(eraser ? { "pen.eraser-button-mode": id === "erase" ? "default" : "button" } : {}),
-      ...(id === "erase" ? {} : { [key + "-action"]: id }),
+      ...(id === "erase" ? {} : { [chosen]: id }),
       ...(shortcut ? { [binding]: shortcut } : {}),
     });
   const record = () =>
@@ -137,13 +138,13 @@ function PenButton({ name, title, icon }: { name: string; title: string; icon: I
         close();
       });
       return (
-        <Dialog title={t(title)} onClose={close} actions={<Button label={t("settings-pen-cancel")} onClick={close} />}>
+        <Dialog title={title} onClose={close} actions={<Button label={t("settings-pen-cancel")} onClick={close} />}>
           <view class="text-body text-muted">{t("settings-pen-keys-description")}</view>
         </Dialog>
       );
     });
   return () => {
-    const actions = [
+    const offered: (Press | false)[] = [
       eraser && "erase",
       "right",
       "middle",
@@ -156,11 +157,12 @@ function PenButton({ name, title, icon }: { name: string; title: string; icon: I
       !!tablets()?.length && "switch-monitor",
       "nothing",
       action() === "keybinding" && "keybinding",
-    ].filter((id) => id !== false);
+    ];
+    const actions = offered.filter((id) => id !== false);
     return (
       <SelectTile
         icon={icon}
-        label={t(title)}
+        label={title}
         value={action}
         options={[...actions.map((id) => [id, label(id)] as const), ["record", t("settings-pen-action-keys")]]}
         onChange={(id) => (id === "record" ? record() : save(id))}
@@ -169,33 +171,24 @@ function PenButton({ name, title, icon }: { name: string; title: string; icon: I
   };
 }
 
-function Drawing({ tablet: { id, name, output, proportions } }: { tablet: Tablet }) {
-  const monitors = (displays()?.[2] ?? []).map(([[connector, ...identity]]) => ({
-    key: identity.join(":"),
-    label: identity.slice(0, 2).join(" ").trim() || connector,
-    identity,
-  }));
-  const chosen = output.join(":");
-  const all = { key: "", label: t("settings-pen-tablet-all-displays"), identity: ["", "", ""] };
-  const options = [all, ...monitors];
+function Drawing({ tablet: { id, name, display, proportions } }: { tablet: Tablet }) {
+  const monitors = (displays()?.displays ?? []).map(({ key, name }) => [key, name] as const);
   return (
     <Section title={name}>
       <Tiles narrowest={260}>
         <SelectTile
           icon="monitor"
           label={t("settings-pen-tablet-display")}
-          value={() => (monitors.some(({ key }) => key === chosen) ? chosen : "")}
-          options={options.map(({ key, label }) => [key, label] as const)}
-          onChange={(key) =>
-            post("settings.tablet", { id, action: "output", value: options.find((option) => option.key === key)!.identity })
-          }
+          value={() => (monitors.some(([key]) => key === display) ? display : "")}
+          options={[["", t("settings-pen-tablet-all-displays")], ...monitors]}
+          onChange={(key) => void setTabletDisplay(id, key || null)}
         />
         <ToggleTile
           icon="circle"
           label={t("settings-pen-tablet-proportions")}
           detail={t("settings-pen-tablet-proportions-description")}
           checked={() => proportions}
-          onChange={(value) => post("settings.tablet", { id, action: "proportions", value })}
+          onChange={(keep) => void setTabletProportions(id, keep)}
         />
       </Tiles>
     </Section>
@@ -234,15 +227,15 @@ export function Pen() {
           }
         </Spread>
         <Tiles>
-          {feel("pen.pressure-curve", "settings-pen-tip-feel")}
-          {feel("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
+          {feel("pen.pressure-curve", t("settings-pen-tip-feel"))}
+          {feel("pen.eraser-pressure-curve", t("settings-pen-eraser-feel"))}
         </Tiles>
       </view>
       <Section title={t("settings-pen-buttons")}>
         <Tiles fill columns={3} narrowest={200}>
-          <PenButton name="secondary-button" title="settings-pen-upper-button" icon="chevron-up" />
-          <PenButton name="button" title="settings-pen-lower-button" icon="chevron-down" />
-          <PenButton name="eraser-button" title="settings-pen-eraser" icon="eraser" />
+          <PenButton name="secondary-button" title={t("settings-pen-upper-button")} icon="chevron-up" />
+          <PenButton name="button" title={t("settings-pen-lower-button")} icon="chevron-down" />
+          <PenButton name="eraser-button" title={t("settings-pen-eraser")} icon="eraser" />
         </Tiles>
       </Section>
       {() => tablets()?.map((tablet) => <Drawing tablet={tablet} />)}

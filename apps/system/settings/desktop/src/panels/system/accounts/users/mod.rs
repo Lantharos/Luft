@@ -2,7 +2,7 @@ pub mod password;
 mod picture;
 pub mod sign_in;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use futures_util::future::{try_join, try_join_all};
 use luft_app::dbus::{self, error_name, failed};
@@ -10,6 +10,8 @@ use luft_i18n::t;
 use serde::Serialize;
 use zbus::proxy::MethodFlags;
 use zbus::{DynamicType, OwnedObjectPath, Proxy};
+
+pub use picture::PICTURES;
 
 use crate::L10N;
 
@@ -19,7 +21,7 @@ const USER: &str = "org.freedesktop.Accounts.User";
 const ADMINISTRATOR: i32 = 1;
 const REGULAR_PASSWORD: i32 = 0;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 struct User {
     user_name: String,
@@ -29,7 +31,7 @@ struct User {
     has_password: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Users {
     me: User,
     others: Vec<User>,
@@ -63,10 +65,7 @@ async fn me() -> Result<OwnedObjectPath, String> {
         .map_err(explain)
 }
 
-pub(crate) async fn change<B: serde::Serialize + DynamicType>(
-    method: &str,
-    body: &B,
-) -> Result<(), String> {
+async fn change<B: serde::Serialize + DynamicType>(method: &str, body: &B) -> Result<(), String> {
     account(me().await?)
         .await?
         .call_with_flags::<_, _, ()>(method, MethodFlags::ALLOW_INTERACTIVE_AUTH, body)
@@ -101,12 +100,16 @@ pub async fn users() -> Result<Users, String> {
     Ok(Users { me, others })
 }
 
-pub async fn choose_picture() -> Result<bool, String> {
-    let Some(picture) = picture::choose().await? else {
-        return Ok(false);
-    };
-    change("SetIconFile", &picture.to_string_lossy().as_ref()).await?;
-    Ok(true)
+pub async fn set_picture(source: PathBuf) -> Result<(), String> {
+    let picture = tokio::task::spawn_blocking(move || picture::square(&source))
+        .await
+        .map_err(failed)??;
+    change("SetIconFile", &picture.to_string_lossy().as_ref()).await
+}
+
+/// Has the system speak a language from the next time the person signs in.
+pub async fn set_language(language: &str) -> Result<(), String> {
+    change("SetLanguage", &language).await
 }
 
 pub async fn rename_user(name: &str) -> Result<(), String> {

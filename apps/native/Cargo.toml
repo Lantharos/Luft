@@ -33,11 +33,13 @@ libpulse-binding = "2.30.1"
 lopdf = { version = "0.48.0", default-features = false }
 luft-accounts = { path = "../../packages/system/accounts" }
 luft-app = { path = "../../packages/app", features = ["apps", "launch", "settings", "watch"] }
+luft-calendar = { path = "../../packages/system/calendar" }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
 luft-machines = { path = "../../packages/system/machines" }
 luft-network = { path = "../../packages/system/network" }
 luft-policy = { path = "../../packages/policy" }
+luft-security-keys = { path = "../../packages/system/security-keys" }
 luft-software = { path = "../../packages/system/software", default-features = false, features = ["system"] }
 luft-trust = { path = "../../packages/system/trust" }
 memchr = "2.8.4"

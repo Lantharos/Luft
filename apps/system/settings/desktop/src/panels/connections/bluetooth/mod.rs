@@ -12,7 +12,8 @@ use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
 
 use super::network;
-use snapshot::{Adapter, Bluetooth};
+use snapshot::Adapter;
+pub use snapshot::Bluetooth;
 
 use crate::L10N;
 

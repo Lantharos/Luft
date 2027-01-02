@@ -8,7 +8,7 @@ use tokio::task::spawn_blocking;
 pub const COMPONENTS: &str = "/usr/share/ibus/component";
 const XKB_PREFIX: &str = "xkb:";
 
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Debug, PartialEq, Serialize, specta::Type)]
 pub struct InputMethod {
     id: String,
     name: String,

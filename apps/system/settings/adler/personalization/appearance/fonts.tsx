@@ -1,4 +1,3 @@
-import { feed } from "@lantharos/adler/shell";
 import {
   Dialog,
   Group,
@@ -11,13 +10,18 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import {
+  chosenFonts,
+  computer,
+  fonts,
+  openFont,
+  removeFont,
+  useFont,
+  type FontFamily,
+  type Role,
+} from "../../commands";
 import { Action } from "../../shared/dialogs";
-import { computer } from "../../shared/system";
-import type { Defaults, FontFamily, Role } from "./types";
 
-const families = feed<FontFamily[] | null>("settings.fonts");
-const current = feed<Defaults>("settings.fonts.current");
 const roles = ["interface", "monospace"] as const;
 const samples = { interface: "Aa", monospace: "{ }" };
 
@@ -33,9 +37,10 @@ function details(font: FontFamily) {
           <Action
             destructive
             label={t("settings-fonts-remove")}
-            op="remove"
-            data={() => ({ family: font.name })}
-            done={close}
+            onClick={async () => {
+              await removeFont(font.name);
+              close();
+            }}
           />
         )
       }
@@ -47,14 +52,14 @@ function details(font: FontFamily) {
         <LinkRow
           label={t("settings-fonts-open", { family: font.name })}
           value={t("settings-fonts-styles", { count: font.styles })}
-          onClick={() => run("open", { file: font.file, token: null }, close)}
+          onClick={() => void openFont(font.file).then(close)}
         />
         {roles
           .filter((role) => role === "interface" || font.monospace)
           .map((role) => (
             <LinkRow
-              label={t("settings-fonts-use-" + role)}
-              onClick={() => run("use", { role, family: font.name }, close)}
+              label={t(`settings-fonts-use-${role}`)}
+              onClick={() => void useFont(role, font.name).then(close)}
             />
           ))}
       </Group>
@@ -63,15 +68,15 @@ function details(font: FontFamily) {
 }
 
 function choose(role: Role) {
-  const chosen = current()?.[role];
-  const fitting = families()!.filter((font) => role === "interface" || font.monospace || font.name === chosen);
+  const chosen = chosenFonts()?.[role];
+  const fitting = fonts()!.filter((font) => role === "interface" || font.monospace || font.name === chosen);
   openDialog((close) => (
     <PickerDialog
-      title={t("settings-fonts-" + role + "-label")}
+      title={t(`settings-fonts-${role}-label`)}
       value={() => chosen ?? null}
       options={[["", t("settings-fonts-default")] as const, ...fitting.map(({ name }) => [name, name] as const)]}
       render={(name) => (name ? inItself(name) : t("settings-fonts-default"))}
-      onChange={(family) => (family ? run("use", { role, family }) : run("reset", { role }))}
+      onChange={(family) => void useFont(role, family || undefined)}
       onClose={close}
     />
   ));
@@ -83,9 +88,9 @@ const browse = () =>
       keepOpen
       title={t("settings-fonts-all")}
       value={() => null}
-      options={families()!.map(({ name }) => [name, name] as const)}
+      options={fonts()!.map(({ name }) => [name, name] as const)}
       render={inItself}
-      onChange={(name) => details(families()!.find((font) => font.name === name)!)}
+      onChange={(name) => details(fonts()!.find((font) => font.name === name)!)}
       onClose={close}
     />
   ));
@@ -95,17 +100,17 @@ export function Fonts() {
   return (
     <Section title={t("settings-fonts")}>
       {() => {
-        const fonts = families();
-        if (fonts === undefined) return <Loading label={t("settings-fonts")} />;
-        if (!fonts) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
+        const families = fonts();
+        if (families === undefined) return <Loading label={t("settings-fonts")} />;
+        if (!families) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
         return (
           <view class="flex-col gap-2">
             <Tiles>
               {roles.map((role) => {
-                const name = () => current()?.[role];
+                const name = () => chosenFonts()?.[role] ?? undefined;
                 return (
                   <NavTile
-                    label={t("settings-fonts-" + role)}
+                    label={t(`settings-fonts-${role}`)}
                     value={() => name() && inItself(name()!)}
                     picture={() => (
                       <view class="font-medium" style={{ fontSize: 46, fontFamily: name() }}>

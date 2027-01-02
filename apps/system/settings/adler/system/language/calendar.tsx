@@ -1,6 +1,6 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
 import { colors, IconButton, t } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
+import { read } from "../../shared/settings";
 
 const DAYS = Array.from({ length: 7 }, (_, i) => i);
 const SUNDAY = Date.UTC(2023, 0, 1);
@@ -52,7 +52,9 @@ export function Calendar({ locale, selected, select }: CalendarProps) {
       </view>
       <view>
         {DAYS.map((i) => (
-          <view class="w-0 grow justify-center text-caption text-muted">{weekday.format(SUNDAY + (first + i) * 86400000)}</view>
+          <view class="w-0 grow justify-center text-caption text-muted">
+            {weekday.format(SUNDAY + (first + i) * 86400000)}
+          </view>
         ))}
       </view>
       <view class="flex-col" focusGroup>

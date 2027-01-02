@@ -10,7 +10,7 @@ const DEVICE: &str = "org.freedesktop.NetworkManager.Device";
 
 static INTERFACES: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Traffic {
     received: u64,
     sent: u64,

@@ -3,6 +3,9 @@ mod passwords;
 mod sandbox;
 mod watch;
 
+pub use grants::Switchable;
+pub use luft_software::apps::places::{DriveTarget, PluggedDrive};
+pub use sandbox::{SandboxDevice, SandboxSwitch};
 pub use watch::observe;
 
 use std::collections::{BTreeSet, HashMap};
@@ -13,16 +16,15 @@ use luft_app::identity::permissions::{
     self, Apps, BUS, DEVICES, DOWNLOADS, FOLDERS, MICROPHONE, NETWORK, NO, READ_ONLY_FOLDERS, X11,
     YES,
 };
-use luft_software::apps::places::{self, Access, DriveTarget, GivenDrive, PluggedDrive};
+use luft_software::apps::places::{self, Access, GivenDrive};
 use luft_software::apps::{appimage, flatpak};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::Connection;
 
-use grants::{SWITCHES, Switchable};
+use grants::SWITCHES;
 use passwords::Remembered;
-use sandbox::{SandboxDevice, SandboxSwitch};
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AppAccess {
     #[serde(flatten)]
@@ -43,51 +45,6 @@ pub struct AppAccess {
     x11: bool,
     microphone: bool,
     services: Vec<String>,
-}
-
-#[derive(Deserialize)]
-pub struct PermissionChange {
-    kind: Switchable,
-    app: String,
-    allowed: bool,
-}
-
-#[derive(Deserialize)]
-pub struct AppTarget {
-    app: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Revoke {
-    app: String,
-    app_image: bool,
-}
-
-#[derive(Deserialize)]
-pub struct Folder {
-    pub app: String,
-    pub folder: String,
-}
-
-#[derive(Deserialize)]
-pub struct SwitchChange {
-    app: String,
-    switch: SandboxSwitch,
-    on: bool,
-}
-
-#[derive(Deserialize)]
-pub struct Service {
-    app: String,
-    service: String,
-}
-
-#[derive(Deserialize)]
-pub struct DeviceChange {
-    app: String,
-    device: SandboxDevice,
-    on: bool,
 }
 
 fn identify(id: &str) -> App {
@@ -196,36 +153,36 @@ fn explain(error: zbus::Error) -> String {
     dbus::explain(&error)
 }
 
-pub async fn set(PermissionChange { kind, app, allowed }: PermissionChange) -> Result<(), String> {
-    grants::set(dbus::session().await?, kind, &app, allowed)
+pub async fn set(app: &str, kind: Switchable, allowed: bool) -> Result<(), String> {
+    grants::set(dbus::session().await?, kind, app, allowed)
         .await
         .map_err(explain)
 }
 
-pub async fn revoke_full_access(Revoke { app, app_image }: Revoke) -> Result<(), String> {
+pub async fn revoke_full_access(app: &str, app_image: bool) -> Result<(), String> {
     if app_image {
-        appimage::set_full_access(&app, false).await
+        appimage::set_full_access(app, false).await
     } else {
-        flatpak::set_full_access(&app, false).await
+        flatpak::set_full_access(app, false).await
     }
 }
 
-pub async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {
-    passwords::forget(dbus::session().await?, &app)
+pub async fn forget_passwords(app: &str) -> Result<(), String> {
+    passwords::forget(dbus::session().await?, app)
         .await
         .map_err(explain)
 }
 
-pub async fn add_folder(Folder { app, folder }: Folder) -> Result<(), String> {
-    places::give_folder(dbus::session().await?, &app, &folder, Access::ReadWrite).await
+pub async fn add_folder(app: &str, folder: &str) -> Result<(), String> {
+    places::give_folder(dbus::session().await?, app, folder, Access::ReadWrite).await
 }
 
-pub async fn remove_folder(Folder { app, folder }: Folder) -> Result<(), String> {
-    places::take_folder(dbus::session().await?, &app, &folder).await
+pub async fn remove_folder(app: &str, folder: &str) -> Result<(), String> {
+    places::take_folder(dbus::session().await?, app, folder).await
 }
 
-pub async fn plugged_drives(AppTarget { app }: AppTarget) -> Result<Vec<PluggedDrive>, String> {
-    places::plugged(dbus::session().await?, &app).await
+pub async fn plugged_drives(app: &str) -> Result<Vec<PluggedDrive>, String> {
+    places::plugged(dbus::session().await?, app).await
 }
 
 pub async fn give_drive(target: DriveTarget) -> Result<(), String> {
@@ -236,20 +193,20 @@ pub async fn take_drive(target: DriveTarget) -> Result<(), String> {
     places::take_chosen(dbus::session().await?, target).await
 }
 
-pub async fn set_switch(SwitchChange { app, switch, on }: SwitchChange) -> Result<(), String> {
-    sandbox::set_switch(dbus::session().await?, &app, switch, on)
+pub async fn set_switch(app: &str, switch: SandboxSwitch, on: bool) -> Result<(), String> {
+    sandbox::set_switch(dbus::session().await?, app, switch, on)
         .await
         .map_err(explain)
 }
 
-pub async fn remove_service(Service { app, service }: Service) -> Result<(), String> {
-    sandbox::remove_service(dbus::session().await?, &app, &service)
+pub async fn remove_service(app: &str, service: &str) -> Result<(), String> {
+    sandbox::remove_service(dbus::session().await?, app, service)
         .await
         .map_err(explain)
 }
 
-pub async fn set_device(DeviceChange { app, device, on }: DeviceChange) -> Result<(), String> {
-    sandbox::set_device(dbus::session().await?, &app, device, on)
+pub async fn set_device(app: &str, device: SandboxDevice, on: bool) -> Result<(), String> {
+    sandbox::set_device(dbus::session().await?, app, device, on)
         .await
         .map_err(explain)
 }

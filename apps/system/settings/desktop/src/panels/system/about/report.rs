@@ -1,4 +1,4 @@
-use luft_app::launch::{self, Token};
+use luft_app::launch;
 use luft_software::system::image::{Deployments, Running};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 
@@ -32,12 +32,12 @@ fn address(version: &str) -> String {
     )
 }
 
-pub async fn report(Token { token }: Token) -> Result<(), String> {
+pub async fn report(token: Option<&str>) -> Result<(), String> {
     let version = Deployments::load()
         .await
         .map(|deployments| described(deployments.running()))
         .unwrap_or_default();
-    launch::open_async(&address(&version), token.as_deref())
+    launch::open_async(&address(&version), token)
         .await
         .map_err(|error| error.to_string())
 }

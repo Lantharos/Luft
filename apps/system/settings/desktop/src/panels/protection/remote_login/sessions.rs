@@ -1,4 +1,4 @@
-use futures_util::StreamExt;
+use futures_util::{StreamExt, stream};
 use luft_app::dbus::{self, error_message, failed};
 use serde::Serialize;
 use zbus::proxy::{Builder, CacheProperties, MethodFlags};
@@ -12,7 +12,7 @@ const SSHD: &str = "sshd";
 const CLOSING: &str = "closing";
 const MICROSECONDS: u64 = 1_000_000;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct SshSession {
     id: String,
     account: String,
@@ -49,7 +49,7 @@ async fn session(id: String, path: OwnedObjectPath) -> Result<Option<SshSession>
     }))
 }
 
-pub async fn list() -> Result<Vec<SshSession>, String> {
+async fn list() -> Result<Vec<SshSession>, String> {
     let listed: Vec<(String, u32, String, String, OwnedObjectPath)> = manager()
         .await?
         .call("ListSessions", &())
@@ -63,28 +63,32 @@ pub async fn list() -> Result<Vec<SshSession>, String> {
     Ok(sessions)
 }
 
-pub async fn observe(publish: impl Fn(Vec<SshSession>)) {
-    let Ok(manager) = manager().await else {
-        return;
-    };
-    let (Ok(new), Ok(removed)) = (
-        manager.receive_signal("SessionNew").await,
-        manager.receive_signal("SessionRemoved").await,
-    ) else {
-        return;
-    };
-    let mut changes = futures_util::stream::select(new, removed);
+/// Says who is connected, and again each time that changes.
+pub async fn observe(publish: impl Fn(Vec<SshSession>)) -> Result<(), String> {
+    let manager = manager().await?;
+    let new = manager.receive_signal("SessionNew").await.map_err(failed)?;
+    let removed = manager
+        .receive_signal("SessionRemoved")
+        .await
+        .map_err(failed)?;
+    let mut changes = stream::select(new, removed);
+    publish(list().await?);
     while changes.next().await.is_some() {
         if let Ok(sessions) = list().await {
             publish(sessions);
         }
     }
+    Ok(())
 }
 
-pub async fn disconnect(id: String) -> Result<(), String> {
+pub async fn disconnect(id: &str) -> Result<(), String> {
     manager()
         .await?
-        .call_with_flags::<_, _, ()>("TerminateSession", MethodFlags::ALLOW_INTERACTIVE_AUTH, &id)
+        .call_with_flags::<_, _, ()>(
+            "TerminateSession",
+            MethodFlags::ALLOW_INTERACTIVE_AUTH,
+            &(id,),
+        )
         .await
         .map(drop)
         .map_err(|error| error_message(&error).map_or_else(|| failed(&error), str::to_owned))

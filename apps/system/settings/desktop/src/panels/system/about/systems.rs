@@ -1,21 +1,15 @@
 use luft_disks::systems::{self, Kind, Role};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use super::launch_disks;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct OtherSystem {
     id: String,
     kind: Kind,
     name: String,
     size: u64,
-}
-
-#[derive(Deserialize)]
-pub struct Removal {
-    id: String,
-    token: Option<String>,
 }
 
 pub async fn list() -> Result<Vec<OtherSystem>, String> {
@@ -32,6 +26,7 @@ pub async fn list() -> Result<Vec<OtherSystem>, String> {
         .collect())
 }
 
-pub fn remove(Removal { id, token }: Removal) -> Result<(), String> {
-    launch_disks(&format!("disks-system://{id}"), token.as_deref())
+/// Opens Disks where the system can be removed.
+pub fn remove(id: &str, token: Option<&str>) -> Result<(), String> {
+    launch_disks(&format!("disks-system://{id}"), token)
 }

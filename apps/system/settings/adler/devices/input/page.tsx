@@ -1,9 +1,9 @@
 import { createMemo } from "@lantharos/adler";
 import { NavTile, t, Tiles } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
 import type { Navigation } from "../../pages";
-import { present } from "../../shell/sections";
+import { read } from "../../shared/settings";
 import { tint } from "../../shared/tints";
+import { present } from "../../shell/sections";
 import { PrinterPicture } from "../printers/picture";
 import { Keycaps, MouseBody, Tablet } from "./drawings";
 
@@ -22,7 +22,7 @@ export function Devices({ visible, open }: Navigation) {
             const Picture = devices[id];
             return (
               <NavTile
-                label={t("settings-page-" + id)}
+                label={t(`settings-page-${id}`)}
                 picture={
                   <view class="h-[164px] items-center justify-center">
                     <Picture />

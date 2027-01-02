@@ -1,5 +1,4 @@
-import { createMemo, createSignal, type Child } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createMemo, createSignal, createTask, type Child } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -13,14 +12,25 @@ import {
   SelectTile,
   t,
   Tiles,
+  type PlainMessageId,
 } from "@lantharos/kontur";
-import { createTask, run } from "../../shared/bridge";
-import { change, read, toggleTile } from "../../shared/controls";
+import {
+  addWallpapers,
+  computer,
+  hardware,
+  openWallpapers,
+  pickWallpaper,
+  policy,
+  useWallpaper,
+  wallpapers,
+  type WallpaperGroup,
+  type WallpaperSide,
+} from "../../commands";
+import { toggleTile } from "../../shared/controls";
 import { Managed } from "../../shared/managed";
-import { computer, hardware } from "../../shared/system";
-import { policy } from "../../shell/visibility";
+import type { Ending } from "../../shared/messages";
+import { change, read } from "../../shared/settings";
 import { themeFromWallpaper } from "../themes/page";
-import type { Focus, Library as Collection, WallpaperGroup } from "./types";
 import { Library } from "./library";
 import { Picture, suffix } from "./picture";
 
@@ -39,8 +49,8 @@ const modes = [
   ["dark", "settings-appearance-style-dark"],
 ] as const;
 
-const state = feed<Collection | null>("wallpapers");
-const label = (id: string) => t("settings-appearance-wallpaper-" + id);
+const label = <Id extends Ending<"settings-appearance-wallpaper-">>(id: Id) =>
+  t(`settings-appearance-wallpaper-${id}` as PlainMessageId);
 
 function every(minutes: number) {
   return minutes < 60
@@ -65,11 +75,16 @@ function Fitted({ fit, selected }: { fit: Fit; selected: () => boolean }) {
   const ink = () => (selected() ? colors.accent : colors.text);
   const picture = (width: number, height: number) => (
     <view class="shrink-0 items-center justify-center" style={{ width, height, background: PAPER }}>
-      <view style={() => ({ round: true, width: width * 0.56, height: height * 0.56, radius: 99, background: ink() })} />
+      <view
+        style={() => ({ round: true, width: width * 0.56, height: height * 0.56, radius: 99, background: ink() })}
+      />
     </view>
   );
   const display = (width: number, content: Child) => (
-    <view class="relative overflow-hidden items-center justify-center bg-control" style={{ width, height: DOWN, radius: 5 }}>
+    <view
+      class="relative overflow-hidden items-center justify-center bg-control"
+      style={{ width, height: DOWN, radius: 5 }}
+    >
       {content}
     </view>
   );
@@ -97,7 +112,7 @@ function Fitted({ fit, selected }: { fit: Fit; selected: () => boolean }) {
 }
 
 function shuffle(folders: WallpaperGroup[]) {
-  const folder = () => read<string>("luft.wallpaper-shuffle");
+  const folder = () => read("luft.wallpaper-shuffle");
   const next = () => change({ "luft.wallpaper-shuffled": 0 });
   return [
     <SelectTile
@@ -111,7 +126,7 @@ function shuffle(folders: WallpaperGroup[]) {
       <SelectTile
         icon="clock"
         label={label("shuffle-every")}
-        value={() => read<number>("luft.wallpaper-shuffle-every")}
+        value={() => read("luft.wallpaper-shuffle-every")}
         options={MANY_TIMES_A_DAY.map((minutes) => [minutes, every(minutes)] as const)}
         onChange={(minutes) => change({ "luft.wallpaper-shuffle-every": minutes })}
       />
@@ -122,62 +137,52 @@ function shuffle(folders: WallpaperGroup[]) {
 
 /** Pictures from anywhere on the computer. */
 function Bring({ choose }: { choose: (path: string) => void }) {
-  const actions = [
-    ["choose", t("settings-wallpaper-choose")],
-    ["add", label("add")],
-  ] as const;
-  const tasks = actions.map(([op, title]) => ({ op, title, ...createTask() }));
-  const busy = () => tasks.some((task) => task.busy());
+  const picking = createTask(async () => {
+    const picked = await pickWallpaper();
+    if (picked) choose(picked);
+  });
+  const adding = createTask(addWallpapers);
   return (
     <view class="items-center gap-2">
-      {tasks.map(({ op, title, start, ...task }) => (
-        <Button
-          label={title}
-          busy={task.busy}
-          disabled={() => busy() && !task.busy()}
-          onClick={() => start<string | null>(op, undefined, (path) => path && choose(path))}
-        />
-      ))}
-      <IconButton icon="folder-open" label={label("folder")} onClick={() => run("folder")} />
+      <Button
+        label={t("settings-wallpaper-choose")}
+        busy={picking.busy}
+        disabled={adding.busy}
+        onClick={() => void picking.run()}
+      />
+      <Button label={label("add")} busy={adding.busy} disabled={picking.busy} onClick={() => void adding.run()} />
+      <IconButton icon="folder-open" label={label("folder")} onClick={() => void openWallpapers()} />
     </view>
   );
 }
 
 export function WallpaperPage() {
   const { preview } = computer();
-  const [mode, show] = createSignal<string>("both");
+  const [side, show] = createSignal<WallpaperSide>("both");
   const selected = createMemo(
-    () =>
-      read<string>("luft.live-wallpaper" + suffix(mode())) || read<string>("background.picture-uri" + suffix(mode())),
+    () => read(`luft.live-wallpaper${suffix(side())}`) || read(`background.picture-uri${suffix(side())}`),
   );
-  const locked = createMemo(() => policy()!.appearance.wallpaper !== null);
-  let latest = 0;
-  const choose = (path: string) => {
-    const request = ++latest;
-    const side = mode();
-    run<Focus>("position", path, (position) => {
-      if (request === latest) post("settings.wallpaper", { mode: side, path, position, reposition: false });
-    });
-  };
+  const locked = createMemo(() => policy().appearance.wallpaper !== null);
+  const choose = (path: string) => void useWallpaper(path, side());
   return (
     <Sections>
       <view class="flex-col items-center gap-3">
-        {() => selected() && <Picture path={selected()} mode={mode} locked={locked()} />}
+        {() => selected() && <Picture path={selected()!} side={side} locked={locked()} />}
         <Segmented
           label={t("settings-wallpaper-for")}
-          value={mode}
+          value={side}
           options={modes.map(([id, title]) => [id, t(title)] as const)}
           onChange={show}
         />
       </view>
       {() => {
-        const collection = state();
+        const collection = wallpapers();
         if (collection === undefined) return <Loading label={t("settings-page-wallpaper")} />;
         if (!collection) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
-        const { folder, wallpapers, groups, system } = collection;
-        const managed = policy()!.appearance.wallpaper !== null;
+        const { folder, wallpapers: own, groups, system } = collection;
+        const managed = policy().appearance.wallpaper !== null;
         const folders = [
-          ...(wallpapers.length ? [{ name: label("yours"), path: folder, wallpapers }] : []),
+          ...(own.length ? [{ name: label("yours"), path: folder, wallpapers: own }] : []),
           ...groups,
           ...system,
         ];
@@ -201,7 +206,7 @@ export function WallpaperPage() {
               <view class="flex-col gap-2">
                 <PictureTile
                   label={label("fit-title")}
-                  value={() => read<string>("background.picture-options") as Fit}
+                  value={() => read("background.picture-options") as Fit}
                   options={fits.map(([id, name]) => [id, label(name)] as const)}
                   onChange={(fit) => change({ "background.picture-options": fit })}
                   picture={(fit, selected) => <Fitted fit={fit} selected={selected} />}
@@ -210,12 +215,16 @@ export function WallpaperPage() {
                   {[
                     ...(!managed && folders.length ? shuffle(folders) : []),
                     hardware()?.battery &&
-                      toggleTile("luft.live-wallpaper-on-battery", "settings-appearance-wallpaper-battery", "battery-medium"),
+                      toggleTile(
+                        "luft.live-wallpaper-on-battery",
+                        "settings-appearance-wallpaper-battery",
+                        "battery-medium",
+                      ),
                     !preview && selected() && (
                       <NavTile
                         icon="palette"
                         label={t("settings-themes-from-wallpaper")}
-                        onClick={() => themeFromWallpaper(selected())}
+                        onClick={() => themeFromWallpaper(selected()!)}
                       />
                     ),
                   ]}

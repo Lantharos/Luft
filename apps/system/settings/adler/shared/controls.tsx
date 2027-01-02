@@ -1,8 +1,8 @@
-import { type Child } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createTask, type Child } from "@lantharos/adler";
 import {
   PictureTile,
   type IconName,
+  type PlainMessageId,
   type RowProps,
   SelectTile,
   SliderTile,
@@ -14,53 +14,53 @@ import {
   ToggleTile,
   type ToggleTileProps,
 } from "@lantharos/kontur";
-import { createTask } from "./bridge";
+import { read, set, type Setting, type SettingOf, type SettingValue } from "./settings";
 
-type Scalar = boolean | number | string;
-type Setting = Scalar | string[] | number[] | [string, string[]][] | [string, string][];
-
-export function read<T extends Setting = Scalar>(name: string): T {
-  const [scope, key] = name.split(".") as [string, string];
-  return feed<Record<string, T>>(scope)()![key]!;
-}
-
-export function change(values: Record<string, Setting>) {
-  post("settings.change", values);
-}
-
-interface TileExtras extends Pick<ToggleTileProps, "detail" | "extra" | "action" | "picture" | "tall"> {
-  on?: Scalar;
-  off?: Scalar;
+interface TileExtras<Value> extends Pick<ToggleTileProps, "detail" | "extra" | "action" | "picture" | "tall"> {
+  on?: Value;
+  off?: Value;
   /** An organization decided this. */
   managed?: boolean;
 }
 
 /** A setting that has two values. */
-export function toggleTile(
-  name: string,
-  id: string,
+export function toggleTile<Name extends Setting>(
+  name: Name,
+  id: PlainMessageId,
   icon: IconName,
-  { on = true, off = false, managed, ...extras }: TileExtras = {},
+  {
+    on = true as SettingValue<Name>,
+    off = false as SettingValue<Name>,
+    managed,
+    ...extras
+  }: TileExtras<SettingValue<Name>> = {},
 ) {
   return (
     <ToggleTile
       label={t(id)}
       icon={icon}
       checked={() => read(name) === on}
-      onChange={(checked) => change({ [name]: checked ? on : off })}
+      onChange={(checked) => set(name, checked ? on : off)}
       {...extras}
       {...(managed && { disabled: true, detail: t("ui-row-managed") })}
     />
   );
 }
 
+interface Range {
+  min: number;
+  max: number;
+  step?: number;
+  format?: (value: number) => string;
+}
+
 /** Sets an amount from inside a tile. */
-export function amount(name: string, label: string, { min, max, step, format }: Range) {
+export function amount(name: SettingOf<number>, label: string, { min, max, step, format }: Range) {
   return (
     <Stepper
       label={label}
-      value={() => read<number>(name)}
-      onChange={(value) => change({ [name]: value })}
+      value={() => read(name)}
+      onChange={(value) => set(name, value)}
       min={min}
       max={max}
       step={step}
@@ -70,24 +70,21 @@ export function amount(name: string, label: string, { min, max, step, format }: 
 }
 
 interface Request {
-  op: string;
-  /** What to send along, which is whether it’s on unless said otherwise. */
-  data?: (on: boolean) => unknown;
+  /** Has the system turn it on or off. */
+  change: (on: boolean) => Promise<unknown>;
   /** Asks before turning it on. */
   ask?: () => void;
-  /** Says what went wrong, for answers that aren’t meant to be read. */
-  failure?: (error: string) => void;
 }
 
-function createRequest({ op, data = (on) => on, ask, failure }: Request) {
-  const { busy, start } = createTask();
-  return { busy, send: (on: boolean) => (on && ask ? ask() : start(op, data(on), undefined, failure)) };
+function createRequest({ change, ask }: Request) {
+  const { busy, run } = createTask(change);
+  return { busy, send: (on: boolean) => (on && ask ? ask() : void run(on)) };
 }
 
 /** A switch for something the system has to do, which can take a while. */
 export function SystemSwitch(props: Request & Omit<RowProps, "problem"> & { checked: boolean }) {
-  const { checked, op, data, ask, failure, children, ...row } = props;
-  const { busy, send } = createRequest(props);
+  const { checked, change, ask, children, ...row } = props;
+  const { busy, send } = createRequest({ change, ask });
   return (
     <SwitchRow {...row} checked={() => checked} disabled={busy} onChange={send}>
       {children}
@@ -103,9 +100,8 @@ interface SystemTileProps extends Request, Pick<ToggleTileProps, "label" | "icon
 }
 
 /** The same as `SystemSwitch`, as a tile. */
-export function SystemTile(props: SystemTileProps) {
-  const { label, icon, detail, tall, checked, managed } = props;
-  const { busy, send } = createRequest(props);
+export function SystemTile({ label, icon, detail, tall, checked, managed, ...request }: SystemTileProps) {
+  const { busy, send } = createRequest(request);
   return (
     <ToggleTile
       label={label}
@@ -121,50 +117,45 @@ export function SystemTile(props: SystemTileProps) {
 }
 
 /** A setting with a few values. */
-export function optionsTile<T extends Scalar>(name: string, id: string, icon: IconName, choices: [value: T, label: string][]) {
+export function optionsTile<Name extends SettingOf<string | number | boolean>>(
+  name: Name,
+  id: PlainMessageId,
+  icon: IconName,
+  choices: readonly (readonly [value: SettingValue<Name>, label: PlainMessageId])[],
+) {
   return (
     <SelectTile
       icon={icon}
       label={t(id)}
-      value={() => read<T>(name)}
+      value={() => read(name)}
       options={choices.map(([value, label]) => [value, t(label)] as const)}
-      onChange={(next) => change({ [name]: next })}
+      onChange={(next) => set(name, next)}
     />
   );
-}
-
-interface Range {
-  min: number;
-  max: number;
-  step?: number;
-  format?: (value: number) => string;
 }
 
 /** A setting to change by feel. */
-export function slideTile(name: string, id: string, extras: Omit<SliderTileProps, "label" | "value" | "onChange">) {
-  return (
-    <SliderTile
-      label={t(id)}
-      value={() => read<number>(name)}
-      onChange={(value) => change({ [name]: value })}
-      {...extras}
-    />
-  );
+export function slideTile(
+  name: SettingOf<number>,
+  id: PlainMessageId,
+  extras: Omit<SliderTileProps, "label" | "value" | "onChange">,
+) {
+  return <SliderTile label={t(id)} value={() => read(name)} onChange={(value) => set(name, value)} {...extras} />;
 }
 
 /** Drawn choices whose labels are named after their values. */
-export function pictures<T extends string>(
-  name: string,
-  id: string,
-  values: readonly T[],
-  picture: (value: T, selected: () => boolean) => Child,
+export function pictures<Id extends PlainMessageId, Value extends string>(
+  name: SettingOf<string>,
+  id: Id,
+  values: readonly (Value & (`${Id}-${Value}` extends PlainMessageId ? Value : never))[],
+  picture: (value: Value, selected: () => boolean) => Child,
 ) {
   return (
     <PictureTile
-      label={t(id)}
-      value={() => read<string>(name) as T}
-      options={values.map((value) => [value, t(id + "-" + value)] as const)}
-      onChange={(value) => change({ [name]: value })}
+      label={t(id as PlainMessageId)}
+      value={() => read(name) as Value}
+      options={values.map((value) => [value, t(`${id}-${value}` as PlainMessageId)] as const)}
+      onChange={(value) => set(name, value)}
       picture={picture}
     />
   );

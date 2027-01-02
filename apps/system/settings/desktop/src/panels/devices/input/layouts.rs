@@ -14,7 +14,7 @@ const NAMES: &[&str] = &["xkeyboard-config-2", "xkeyboard-config"];
 
 static LAYOUTS: OnceLock<Vec<Layout>> = OnceLock::new();
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, specta::Type)]
 pub struct Layout {
     id: String,
     name: String,

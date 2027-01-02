@@ -1,11 +1,17 @@
-import { feed } from "@lantharos/adler/shell";
-import { colors, Group, Icon, PictureTile, Row, Section, t, type IconName } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import {
+  colors,
+  Group,
+  Icon,
+  PictureTile,
+  Row,
+  Section,
+  t,
+  type IconName,
+  type PlainMessageId,
+} from "@lantharos/kontur";
+import { allowUsb, forgetUsb, policy, setUsbMode, usb, type UsbMode, type UsbProtection } from "../../commands";
 import { Action, confirm } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";
-import { computer } from "../../shared/system";
-import type { UsbMode, UsbProtection } from "./types";
-import { policy } from "../../shell/visibility";
 
 const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];
 const icons: Record<UsbMode, IconName> = {
@@ -16,8 +22,12 @@ const icons: Record<UsbMode, IconName> = {
 };
 
 /** The ways of holding devices back that need a word first. */
-const warnings: Partial<Record<UsbMode, { title: string; detail: string; action: string }>> = {
-  off: { title: "settings-usb-turn-off-title", detail: "settings-usb-turn-off-warning", action: "settings-usb-turn-off" },
+const warnings: Partial<Record<UsbMode, { title: PlainMessageId; detail: PlainMessageId; action: PlainMessageId }>> = {
+  off: {
+    title: "settings-usb-turn-off-title",
+    detail: "settings-usb-turn-off-warning",
+    action: "settings-usb-turn-off",
+  },
   "known-only": {
     title: "settings-usb-known-only-title",
     detail: "settings-usb-known-only-warning",
@@ -27,14 +37,13 @@ const warnings: Partial<Record<UsbMode, { title: string; detail: string; action:
 
 function choose(mode: UsbMode) {
   const warning = warnings[mode];
-  if (!warning) return run("usbMode", mode);
+  if (!warning) return void setUsbMode(mode);
   confirm({
     title: t(warning.title),
     detail: t(warning.detail),
     confirm: t(warning.action),
     destructive: mode === "off",
-    op: "usbMode",
-    data: mode,
+    onConfirm: () => setUsbMode(mode),
   });
 }
 
@@ -46,7 +55,7 @@ function Known({ trusted }: Pick<UsbProtection, "trusted">) {
         <Group>
           {trusted.map(({ name, id }) => (
             <Row label={name}>
-              <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />
+              <Action label={t("settings-usb-forget")} onClick={() => forgetUsb(id)} />
             </Row>
           ))}
         </Group>
@@ -56,14 +65,13 @@ function Known({ trusted }: Pick<UsbProtection, "trusted">) {
 }
 
 export function Usb() {
-  const data = feed<UsbProtection | null>("settings.usb");
   return () => {
-    const state = data();
-    if (!state || computer().preview) return null;
+    const state = usb();
+    if (!state) return null;
     const { mode, trusted, waiting } = state;
-    const managed = policy()!.usb.protection !== null;
+    const managed = policy().usb.protection !== null;
     const label = t("settings-usb-mode");
-    const name = (id: UsbMode) => t("settings-usb-mode-" + id);
+    const name = (id: UsbMode) => t(`settings-usb-mode-${id}`);
     return (
       <>
         <PictureTile
@@ -82,7 +90,7 @@ export function Usb() {
             <Group>
               {waiting.map(({ name, id }) => (
                 <Row label={name}>
-                  <Action primary op="allowUsb" data={() => id} label={t("settings-usb-allow")} />
+                  <Action primary label={t("settings-usb-allow")} onClick={() => allowUsb(id)} />
                 </Row>
               ))}
             </Group>

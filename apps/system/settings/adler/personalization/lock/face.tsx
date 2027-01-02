@@ -1,8 +1,8 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
 import { formats, Icon, percent, percentPoints } from "@lantharos/kontur";
+import { power } from "../../commands";
+import { read } from "../../shared/settings";
 import type { Widget } from "./options";
-import { read } from "../../shared/controls";
-import { power } from "../../devices/power/page";
 
 function Analog({ now, size }: { now: Accessor<number>; size: number }) {
   const diameter = Math.round(size * 0.73);
@@ -52,7 +52,12 @@ export function WidgetFace({ name, size, now }: { name: Widget; size: number; no
         return <Analog now={now} size={size} />;
       case "world-clocks":
         return ["Europe/Berlin", "America/New_York", "Asia/Tokyo"].map((timeZone) => {
-          const clock = new Intl.DateTimeFormat(formats(), { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+          const clock = new Intl.DateTimeFormat(formats(), {
+            timeZone,
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          });
           return (
             <view class="text-white tabular-nums" style={{ fontSize: fontSize * 0.82 }}>
               {() => clock.format(now())}
@@ -89,7 +94,10 @@ export function WidgetFace({ name, size, now }: { name: Widget; size: number; no
     }
   }
   return (
-    <view class="items-center justify-center flex-col bg-black/30" style={{ width: size, height: size, radius: size * 0.3 }}>
+    <view
+      class="items-center justify-center flex-col bg-black/30"
+      style={{ width: size, height: size, radius: size * 0.3 }}
+    >
       {content()}
     </view>
   );

@@ -1,5 +1,4 @@
-import { batch, copyText, createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { batch, copyText, createSignal, createResource } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -14,27 +13,34 @@ import {
   t,
   ValueRow,
 } from "@lantharos/kontur";
-import { createTask, run } from "../../shared/bridge";
+import {
+  activateConnection,
+  addWireguard,
+  computer,
+  deactivateConnection,
+  forgetConnection,
+  generateWireguardKey,
+  importVpn,
+  network,
+  setPresharedKey,
+  wireguardPublicKey,
+} from "../../commands";
 import { Action, confirm } from "../../shared/dialogs";
-import { computer } from "../../shared/system";
-import type { Network, WireGuardKeys } from "../types";
-import { field, list, type Wrong } from "../../shared/form";
+import { field, list } from "../../shared/form";
 import { EXAMPLES, familyOf, isAddress, isNetwork } from "./profile/addresses";
 
 const KEY = 44;
 const isKey = (text: string) => text.length === KEY;
-const number = (text: string) => !/^\d+$/.test(text) && "settings-network-wireguard-error-keepalive";
+const number = (text: string) => !/^\d+$/.test(text) && t("settings-network-wireguard-error-keepalive");
 /** Sends everything through the VPN. */
 const EVERYWHERE = "0.0.0.0/0, ::/0";
-const ranges = (text: string): Wrong =>
-  !list(text).every((entry) => isNetwork(familyOf(entry), entry, false)) && [
-    "settings-network-error-route",
-    { example: EXAMPLES[familyOf(text)].network },
-  ];
+const ranges = (text: string) =>
+  !list(text).every((entry) => isNetwork(familyOf(entry), entry, false)) &&
+  t("settings-network-error-route", { example: EXAMPLES[familyOf(text)].network });
 const sharedKey = () =>
-  field("settings-network-wireguard-preshared-key", "", {
+  field(t("settings-network-wireguard-preshared-key"), "", {
     secret: true,
-    check: (text) => !isKey(text) && "settings-network-wireguard-error-preshared-key",
+    check: (text) => !isKey(text) && t("settings-network-wireguard-error-preshared-key"),
   });
 
 function removeConnection(connection: string, name: string) {
@@ -42,8 +48,7 @@ function removeConnection(connection: string, name: string) {
     title: t("settings-network-remove-title", { name }),
     detail: t("settings-network-remove-description"),
     confirm: t("settings-network-remove-action"),
-    op: "remove",
-    data: connection,
+    onConfirm: () => forgetConnection(connection),
   });
 }
 
@@ -57,11 +62,9 @@ function addSharedKey(path: string) {
         actions={
           <Action
             primary
-            op="preshared"
             label={t("settings-network-wireguard-add")}
             disabled={() => !isKey(key.get())}
-            data={() => ({ path, key: key.get() })}
-            done={close}
+            onClick={() => setPresharedKey({ path, key: key.get() }).then(close)}
           />
         }
       >
@@ -73,40 +76,27 @@ function addSharedKey(path: string) {
 
 function privateKey() {
   const [value, set] = createSignal("");
-  const [publicKey, show] = createSignal("");
   const [copied, mark] = createSignal(false);
-  const [invalid, fail] = createSignal(false);
-  let revision = 0;
-  function change(text: string, generated = "") {
-    const current = ++revision;
+  const found = createResource(() => isKey(value().trim()) && value().trim(), wireguardPublicKey);
+  const publicKey = () => found() ?? "";
+  const { error } = found;
+  const change = (text: string) =>
     batch(() => {
       set(text);
-      show(generated);
       mark(false);
-      fail(false);
     });
-    if (generated || !isKey(text.trim())) return;
-    run<string>(
-      "publicKey",
-      text.trim(),
-      (key) => current === revision && show(key),
-      undefined,
-      () => current === revision && fail(true),
-    );
-  }
   const label = t("settings-network-private-key");
   return {
     get: () => value().trim(),
     publicKey,
     render: () => (
       <>
-        <Labelled label={label} problem={() => invalid() && t("settings-network-wireguard-error-private-key")}>
+        <Labelled label={label} problem={() => !!error() && t("settings-network-wireguard-error-private-key")}>
           <view class="items-center gap-2">
-            <PasswordField label={label} placeholder="" value={value} onChange={(text) => change(text)} />
-            <Action<WireGuardKeys>
-              op="keys"
+            <PasswordField label={label} placeholder="" value={value} onChange={change} />
+            <Action
               label={t("settings-network-wireguard-generate")}
-              done={(pair) => change(pair.privateKey, pair.publicKey)}
+              onClick={() => generateWireguardKey().then(change)}
             />
           </view>
         </Labelled>
@@ -132,64 +122,57 @@ function privateKey() {
 }
 
 function WireGuard({ close }: { close: () => void }) {
-  const name = field("settings-network-name");
+  const name = field(t("settings-network-name"));
   const key = privateKey();
-  const addresses = field("settings-network-wireguard-addresses", "", { check: ranges, placeholder: "10.0.0.2/32" });
-  const dns = field("settings-network-dns-servers", "", {
+  const addresses = field(t("settings-network-wireguard-addresses"), "", { check: ranges, placeholder: "10.0.0.2/32" });
+  const dns = field(t("settings-network-dns-servers"), "", {
     check: (text) => {
       const address = list(text).find((entry) => !isAddress(familyOf(entry), entry));
-      return !!address && ["settings-network-error-dns", { address }];
+      return !!address && t("settings-network-error-dns", { address });
     },
   });
-  const server = field("settings-network-wireguard-server-key", "", {
-    check: (text) => !isKey(text) && "settings-network-wireguard-error-server-key",
+  const server = field(t("settings-network-wireguard-server-key"), "", {
+    check: (text) => !isKey(text) && t("settings-network-wireguard-error-server-key"),
   });
-  const endpoint = field("settings-network-wireguard-endpoint", "", {
-    check: (text) => !/^\S+:\d+$/.test(text) && "settings-network-wireguard-error-endpoint",
+  const endpoint = field(t("settings-network-wireguard-endpoint"), "", {
+    check: (text) => !/^\S+:\d+$/.test(text) && t("settings-network-wireguard-error-endpoint"),
     placeholder: "vpn.example.com:51820",
   });
-  const allowed = field("settings-network-wireguard-allowed-ips", EVERYWHERE, { check: ranges });
+  const allowed = field(t("settings-network-wireguard-allowed-ips"), EVERYWHERE, { check: ranges });
   const shared = sharedKey();
-  const alive = field("settings-network-wireguard-keepalive", "", { check: number });
-  const mtu = field("settings-network-mtu", "", { check: number });
-  const port = field("settings-listen-port", "", {
-    check: (text) => !(/^\d+$/.test(text) && Number(text) <= 65535) && "settings-network-firewall-error-port",
+  const alive = field(t("settings-network-wireguard-keepalive"), "", { check: number });
+  const mtu = field(t("settings-network-mtu"), "", { check: number });
+  const port = field(t("settings-listen-port"), "", {
+    check: (text) => !(/^\d+$/.test(text) && Number(text) <= 65535) && t("settings-network-firewall-error-port"),
   });
   const required = [name, server, endpoint, allowed, addresses];
   const checked = [server, shared, alive, mtu, port, endpoint, allowed, addresses, dns];
   const ready = () =>
     !!key.publicKey() && required.every((entry) => entry.get()) && checked.every((entry) => entry.valid());
-  const { busy, start } = createTask();
   const add = () =>
-    start(
-      "add",
-      {
-        name: name.get(),
-        privateKey: key.get(),
-        addresses: list(addresses.get()),
-        dns: list(dns.get()),
-        mtu: Number(mtu.get()) || null,
-        listenPort: Number(port.get()) || null,
-        peers: [
-          {
-            publicKey: server.get(),
-            endpoint: endpoint.get(),
-            allowedIps: list(allowed.get()),
-            presharedKey: shared.get(),
-            keepalive: Number(alive.get()) || null,
-          },
-        ],
-      },
-      close,
-    );
+    addWireguard({
+      name: name.get(),
+      privateKey: key.get(),
+      addresses: list(addresses.get()),
+      dns: list(dns.get()),
+      mtu: Number(mtu.get()) || null,
+      listenPort: Number(port.get()) || null,
+      peers: [
+        {
+          publicKey: server.get(),
+          endpoint: endpoint.get(),
+          allowedIps: list(allowed.get()),
+          presharedKey: shared.get(),
+          keepalive: Number(alive.get()) || null,
+        },
+      ],
+    }).then(close);
   return (
     <Dialog
       title={t("settings-network-wireguard")}
       size="medium"
       onClose={close}
-      actions={
-        <Button primary label={t("settings-network-wireguard-add")} busy={busy} disabled={() => !ready()} onClick={add} />
-      }
+      actions={<Action primary label={t("settings-network-wireguard-add")} disabled={() => !ready()} onClick={add} />}
     >
       {name.render(undefined, true)}
       {key.render()}
@@ -199,20 +182,21 @@ function WireGuard({ close }: { close: () => void }) {
 }
 
 export function vpns(editProfile: (path: string) => void) {
-  const status = feed<Network | null>("settings.network");
   const { preview } = computer();
   const saved = () =>
-    (status()?.vpns ?? []).map(({ name, connection, active, managed, state, withoutPresharedKey }) => {
-      if (preview) return <ValueRow label={name} value={t("settings-network-link-" + state)} />;
+    (network()?.vpns ?? []).map(({ name, connection, active, managed, state, withoutPresharedKey }) => {
+      if (preview) return <ValueRow label={name} value={t(`settings-network-link-${state}`)} />;
       return (
-        <Row label={name} detail={!!active && t("settings-network-link-" + state)}>
+        <Row label={name} detail={!!active && t(`settings-network-link-${state}`)}>
           {!managed && withoutPresharedKey && (
-            <Button label={t("settings-network-wireguard-add-preshared-key")} onClick={() => addSharedKey(connection)} />
+            <Button
+              label={t("settings-network-wireguard-add-preshared-key")}
+              onClick={() => addSharedKey(connection)}
+            />
           )}
           <Action
             label={t(active ? "settings-network-disconnect" : "settings-network-connect")}
-            op={active ? "deactivate" : "activate"}
-            data={() => active || { connection }}
+            onClick={() => (active ? deactivateConnection(active) : activateConnection(connection))}
           />
           {!managed && (
             <>
@@ -234,7 +218,7 @@ export function vpns(editProfile: (path: string) => void) {
   openDialog((close) => (
     <Dialog title={t("settings-network-vpn")} size="large" onClose={close}>
       <Sections>
-        {() => !!status()?.vpns.length && <Group>{saved()}</Group>}
+        {() => !!network()?.vpns.length && <Group>{saved()}</Group>}
         {!preview && (
           <Section title={t("settings-network-vpn-add")}>
             <Group>
@@ -243,7 +227,7 @@ export function vpns(editProfile: (path: string) => void) {
                 onClick={() => openDialog((close) => <WireGuard close={close} />)}
               />
               <Row label={t("settings-network-vpn-import")}>
-                <Action label={t("settings-network-choose-file")} op="import" />
+                <Action label={t("settings-network-choose-file")} onClick={importVpn} />
               </Row>
             </Group>
           </Section>

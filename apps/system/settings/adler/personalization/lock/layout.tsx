@@ -1,17 +1,28 @@
 import { createMemo, motion } from "@lantharos/adler";
 import { colors, t, Tiles } from "@lantharos/kontur";
-import { change } from "../../shared/controls";
-import { parts, type Part, type Place } from "./options";
+import type { LockPlace } from "../../commands";
+import { change } from "../../shared/settings";
+import { parts, type Part } from "./options";
 import { placeKey, placement } from "./preview";
 
-const label = (id: string) => t("settings-lock-" + id);
-const rows: (Place | null)[][] = [
+const label = (id: Part | LockPlace) => t(`settings-lock-${id}`);
+const rows: (LockPlace | null)[][] = [
   ["top-start", "top-center", "top-end"],
   ["middle-start", "middle-center", null],
   ["bottom-start", "bottom-center", null],
 ];
 
-function Spot({ part, place, current, move }: { part: Part; place: Place; current: () => Place; move: () => void }) {
+function Spot({
+  part,
+  place,
+  current,
+  move,
+}: {
+  part: Part;
+  place: LockPlace;
+  current: () => LockPlace;
+  move: () => void;
+}) {
   const active = () => current() === place;
   return (
     <view
@@ -41,7 +52,7 @@ function Spot({ part, place, current, move }: { part: Part; place: Place; curren
 
 /** Where each part goes. A part that’s already there trades places. */
 export function Layout({ showSignIn }: { showSignIn: (show: boolean) => void }) {
-  const move = (part: Part, place: Place) => {
+  const move = (part: Part, place: LockPlace) => {
     showSignIn(part === "sign-in");
     const displaced = parts.find((other) => placement(other) === place);
     if (displaced === part) return;

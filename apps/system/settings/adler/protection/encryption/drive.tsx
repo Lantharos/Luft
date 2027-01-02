@@ -11,18 +11,10 @@ function Padlock({ locked }: { locked: boolean }) {
         class="absolute overflow-hidden"
         style={{ inset: [0, null, null, 7], width: 26, height: 24, y: locked ? 0 : -7 }}
       >
-        <view
-          style={{ width: 26, height: 40, radius: 13, round: true, borderWidth: 5, borderColor: metal }}
-        />
+        <view style={{ width: 26, height: 40, radius: 13, round: true, borderWidth: 5, borderColor: metal }} />
       </view>
-      <view
-        class="w-10 h-8 rounded-small items-center justify-center"
-        style={{ background: metal }}
-      >
-        <view
-          class="w-1 h-2.5 rounded-full"
-          style={{ background: locked ? colors.accentText : colors.text }}
-        />
+      <view class="w-10 h-8 rounded-small items-center justify-center" style={{ background: metal }}>
+        <view class="w-1 h-2.5 rounded-full" style={{ background: locked ? colors.accentText : colors.text }} />
       </view>
     </view>
   );
@@ -46,9 +38,7 @@ export function Drive({ locked, children }: DriveProps) {
       <view class="w-[92px] shrink-0 rounded-small bg-recess items-center justify-center">
         <Padlock locked={locked} />
       </view>
-      <view class="grow w-0 rounded-small bg-recess overflow-hidden items-center">
-        {children}
-      </view>
+      <view class="grow w-0 rounded-small bg-recess overflow-hidden items-center">{children}</view>
       <view class="w-3 flex-col justify-center">
         <view class="absolute size-6 rounded-full bg-surface" style={{ round: true, inset: [null, -24, null, null] }} />
       </view>

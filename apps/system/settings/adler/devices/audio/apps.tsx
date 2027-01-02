@@ -1,9 +1,9 @@
 import { createMemo, untrack } from "@lantharos/adler";
 import { apps } from "@lantharos/adler/shell";
 import { AppIcon, MenuButton, percent, Section, SliderTile, t, Tiles } from "@lantharos/kontur";
-import { computer } from "../../shared/system";
+import { computer, moveAppSound, setMuted, setVolume, sound } from "../../commands";
 import { Mute } from "./devices";
-import { audio, loudest, sound } from "./state";
+import { loudest } from "./state";
 
 function AppVolume({ index }: { index: number }) {
   const { preview } = computer();
@@ -21,7 +21,7 @@ function AppVolume({ index }: { index: number }) {
           muted={muted}
           icon="volume-2"
           mutedIcon="volume-x"
-          toggle={() => audio("mute", { target: "app", index, muted: !muted() })}
+          toggle={() => void setMuted("app", index, !muted())}
         />
       }
       trailing={() =>
@@ -34,14 +34,14 @@ function AppVolume({ index }: { index: number }) {
               outputs().map((output) => ({
                 label: output.description,
                 checked: output.index === app()?.output,
-                onClick: () => audio("output", { index, output: output.index }),
+                onClick: () => void moveAppSound(index, output.index),
               })),
             ]}
           />
         )
       }
       value={() => app()?.volume ?? 0}
-      onChange={(volume) => audio("volume", { target: "app", index, volume })}
+      onChange={(volume) => void setVolume("app", index, volume)}
       max={loudest()}
       disabled={() => preview || muted()}
       format={percent}
@@ -51,7 +51,11 @@ function AppVolume({ index }: { index: number }) {
 
 /** How loud each app that’s playing is, and where it plays. */
 export function AppVolumes() {
-  const playing = createMemo(() => sound()?.apps.map(({ index }) => index).join(" "));
+  const playing = createMemo(() =>
+    sound()
+      ?.apps.map(({ index }) => index)
+      .join(" "),
+  );
   return () =>
     playing() && (
       <Section title={t("settings-sound-apps")}>

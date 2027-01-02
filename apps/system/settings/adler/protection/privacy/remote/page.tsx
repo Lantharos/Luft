@@ -1,36 +1,60 @@
-import { feed } from "@lantharos/adler/shell";
 import { Button, Empty, Group, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@lantharos/kontur";
+import {
+  allowRemoteAccount,
+  authorizedKeys,
+  computer,
+  disconnectSshSession,
+  network,
+  policy,
+  remoteLogin,
+  setRemoteLogin,
+  setRemoteOnPublicNetworks,
+  setRemotePasswords,
+  sshSessions,
+  users,
+  type RemoteLogin,
+  type SshSession,
+} from "../../../commands";
 import { SystemTile } from "../../../shared/controls";
 import { confirm } from "../../../shared/dialogs";
 import { ManagedTile } from "../../../shared/managed";
-import { computer } from "../../../shared/system";
 import { timestamp } from "../../../shared/time";
-import type { Users } from "../../../system/accounts/types";
-import type { Network } from "../../../connections/types";
-import type { AuthorizedKey, RemoteLogin, SshSession } from "../types";
-import { policy } from "../../../shell/visibility";
 import { Command } from "./command";
-import { AuthorizedKeys, showHostKeys, text } from "./keys";
+import { AuthorizedKeys, showHostKeys } from "./keys";
 
-const remote = feed<RemoteLogin | null>("settings.remote");
-const network = feed<Network | null>("settings.remote.network");
-const users = feed<Users | null>("settings.remote.users");
-const sessions = feed<SshSession[] | null>("settings.remote.sessions");
-const authorized = feed<AuthorizedKey[] | null>("settings.authorized");
+const turnOn = () =>
+  confirm({
+    title: t("settings-remote-login-turn-on-title"),
+    detail: t("settings-remote-login-turn-on-description"),
+    confirm: t("settings-protection-turn-on"),
+    destructive: false,
+    onConfirm: () => setRemoteLogin(true),
+  });
 
-function allow(id: "turn-on" | "passwords" | "public", detail: string, answer: string, op: string) {
-  confirm({ title: text(id + "-title"), detail: text(detail), confirm: answer, destructive: false, op, data: true });
-}
+const allowPasswords = () =>
+  confirm({
+    title: t("settings-remote-login-passwords-title"),
+    detail: t("settings-remote-login-passwords-warning"),
+    confirm: t("settings-remote-login-passwords-allow"),
+    destructive: false,
+    onConfirm: () => setRemotePasswords(true),
+  });
 
-const turnOn = () => allow("turn-on", "turn-on-description", t("settings-protection-turn-on"), "enabled");
+const allowPublicNetworks = () =>
+  confirm({
+    title: t("settings-remote-login-public-title"),
+    detail: t("settings-remote-login-public-warning"),
+    confirm: t("settings-remote-login-public-allow"),
+    destructive: false,
+    onConfirm: () => setRemoteOnPublicNetworks(true),
+  });
 
 function disconnect({ account, address, id }: SshSession) {
   confirm({
-    title: text("disconnect-title", { account, address }),
-    detail: text("disconnect-description"),
-    confirm: text("disconnect"),
-    op: "disconnect",
-    data: id,
+    title: t("settings-remote-login-disconnect-title", { account, address }),
+    detail: t("settings-remote-login-disconnect-description"),
+    confirm: t("settings-remote-login-disconnect"),
+    onConfirm: () => disconnectSshSession(id),
   });
 }
 
@@ -44,17 +68,17 @@ function addresses() {
 
 function Sessions() {
   return () => {
-    const items = sessions();
+    const items = sshSessions();
     if (!items?.length) return null;
     return (
-      <Section title={text("sessions")}>
+      <Section title={t("settings-remote-login-sessions")}>
         <Group>
           {items.map((session) => (
             <Row
-              label={text("session", { account: session.account, address: session.address })}
-              detail={text("session-since", { when: timestamp(session.since) })}
+              label={t("settings-remote-login-session", { account: session.account, address: session.address })}
+              detail={t("settings-remote-login-session-since", { when: timestamp(session.since) })}
             >
-              <Button label={text("disconnect")} onClick={() => disconnect(session)} />
+              <Button label={t("settings-remote-login-disconnect")} onClick={() => disconnect(session)} />
             </Row>
           ))}
         </Group>
@@ -65,7 +89,7 @@ function Sessions() {
 
 function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) {
   return (
-    <Section title={text("safety")}>
+    <Section title={t("settings-remote-login-safety")}>
       {() => {
         const people = users();
         return (
@@ -74,29 +98,28 @@ function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) 
               ...(people ? [people.me, ...people.others] : []).map(({ userName: account, realName }) => (
                 <SystemTile
                   icon="user-round"
-                  label={text("account-label", { account: realName || account })}
+                  label={t("settings-remote-login-account-label", { account: realName || account })}
                   checked={data.accounts.includes(account)}
-                  op="allow"
-                  data={(allowed) => ({ account, allowed })}
+                  change={(allowed) => allowRemoteAccount(account, allowed)}
                 />
               )),
               passwords ? (
                 <SystemTile
                   icon="lock-keyhole"
-                  label={text("passwords")}
+                  label={t("settings-remote-login-passwords")}
                   checked={data.passwordLogin}
-                  op="passwords"
-                  ask={() => allow("passwords", "passwords-warning", text("passwords-allow"), "passwords")}
+                  change={setRemotePasswords}
+                  ask={allowPasswords}
                 />
               ) : (
-                <ManagedTile icon="lock-keyhole" label={text("passwords")} />
+                <ManagedTile icon="lock-keyhole" label={t("settings-remote-login-passwords")} />
               ),
               <SystemTile
                 icon="globe"
-                label={text("public")}
+                label={t("settings-remote-login-public")}
                 checked={data.publicNetworks}
-                op="public"
-                ask={() => allow("public", "public-warning", text("public-allow"), "public")}
+                change={setRemoteOnPublicNetworks}
+                ask={allowPublicNetworks}
               />,
             ]}
           </Tiles>
@@ -108,8 +131,8 @@ function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) 
 
 export function Remote() {
   return () => {
-    const data = remote();
-    const rules = policy()!["remote-login"];
+    const data = remoteLogin();
+    const rules = policy()["remote-login"];
     if (computer().preview || data === null) return <Empty icon="terminal" title={t("settings-unavailable")} />;
     if (!data) return <Loading label={t("settings-remote-login")} />;
     const { enabled, publicNetworks, hostname } = data;
@@ -123,22 +146,32 @@ export function Remote() {
               <SystemTile
                 icon="terminal"
                 label={t("settings-remote-login")}
-                detail={enabled && text(publicNetworks ? "on-everywhere" : "on-home")}
+                detail={
+                  enabled && t(publicNetworks ? "settings-remote-login-on-everywhere" : "settings-remote-login-on-home")
+                }
                 checked={enabled}
-                op="enabled"
+                change={setRemoteLogin}
                 ask={turnOn}
               />
             ) : (
               <ManagedTile icon="terminal" label={t("settings-remote-login")} />
             )}
-            {enabled && <NavTile icon="fingerprint" label={text("host-keys")} onClick={() => showHostKeys(data)} />}
-            {enabled && addresses() && <NavTile icon="network" label={text("reachable")} value={addresses()} />}
+            {enabled && (
+              <NavTile
+                icon="fingerprint"
+                label={t("settings-remote-login-host-keys")}
+                onClick={() => showHostKeys(data)}
+              />
+            )}
+            {enabled && addresses() && (
+              <NavTile icon="network" label={t("settings-remote-login-reachable")} value={addresses()} />
+            )}
           </Tiles>
         )}
         {enabled && <Sessions />}
         {enabled &&
           (() => {
-            const keys = authorized() ?? [];
+            const keys = authorizedKeys() ?? [];
             return (rules.allowed || keys.length > 0) && <AuthorizedKeys keys={keys} editable={rules.allowed} />;
           })}
         {enabled && rules.allowed && <Safety data={data} passwords={rules.passwords} />}

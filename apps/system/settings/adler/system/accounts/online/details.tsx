@@ -1,8 +1,8 @@
-import { createSignal } from "@lantharos/adler";
-import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, Row, t, ValueRow } from "@lantharos/kontur";
-import { createTask, run } from "../../../shared/bridge";
+import { createTask } from "@lantharos/adler";
+import { Button, bytes, Dialog, Group, openDialog, Row, t, ValueRow } from "@lantharos/kontur";
+import { removeAccount, renameAccount, setAccountServices, type Account, type Drive } from "../../../commands";
+import { confirm } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
-import type { Account, Drive, Removal } from "../types";
 import { names, pickServices } from "./services";
 import { signIn } from "./session";
 
@@ -10,24 +10,14 @@ import { signIn } from "./session";
 function remove(account: Account, done: () => void, force = false) {
   const { id, name, provider, services } = account;
   const kept = services.includes("files") ? "settings-accounts-remove-note" : "settings-accounts-remove-calendars-note";
-  openDialog((close) => {
-    const { busy, start } = createTask();
-    return (
-      <ConfirmDialog
-        title={force ? t("settings-accounts-unsynced-title") : name}
-        detail={force ? t("settings-accounts-unsynced-description", { name }) : t(kept, { provider: names[provider] })}
-        confirm={t(force ? "settings-accounts-unsynced-remove" : "settings-accounts-remove")}
-        busy={busy}
-        onClose={close}
-        onConfirm={() =>
-          start<Removal>("remove", { account: id, discardUnsynced: force }, (result) => {
-            close();
-            if (result === "mayLoseFiles") remove(account, done, true);
-            else done();
-          })
-        }
-      />
-    );
+  confirm({
+    title: force ? t("settings-accounts-unsynced-title") : name,
+    detail: force ? t("settings-accounts-unsynced-description", { name }) : t(kept, { provider: names[provider] }),
+    confirm: t(force ? "settings-accounts-unsynced-remove" : "settings-accounts-remove"),
+    onConfirm: async () => {
+      if ((await removeAccount(id, force)) === "mayLoseFiles") remove(account, done, true);
+      else done();
+    },
   });
 }
 
@@ -38,27 +28,22 @@ export const usageOf = (drive?: Drive) =>
 export const showDetails = (account: Account, drive?: Drive) =>
   openDialog((close) => {
     const { id, provider, user, server, standing, services } = account;
-    const name = field("settings-accounts-name", account.name);
-    const password = field("settings-accounts-app-specific-password", "", { secret: true });
+    const name = field(t("settings-accounts-name"), account.name);
+    const password = field(t("settings-accounts-app-specific-password"), "", { secret: true });
     const picked = pickServices(provider, services);
-    const [busy, setBusy] = createSignal(false);
     const usage = usageOf(drive);
     const needsPassword = () =>
       provider === "icloud" && picked.get().includes("calendars") && !services.includes("calendars");
     const changed = () =>
       picked.get().length !== services.length || picked.get().some((service) => !services.includes(service));
     const ready = () => !!name.get() && !!picked.get().length && (!needsPassword() || !!password.raw());
-    const settle = () => setBusy(false);
-    const rename = () => {
-      if (name.get() === account.name) return close();
-      setBusy(true);
-      run("rename", { account: id, name: name.get() }, close, settle);
-    };
+    const { busy, run } = createTask(async () => {
+      if (changed()) await setAccountServices(id, picked.get(), password.raw());
+      if (name.get() !== account.name) await renameAccount(id, name.get());
+      close();
+    });
     const save = () => {
-      if (!ready() || busy()) return;
-      if (!changed()) return rename();
-      setBusy(true);
-      run("services", { account: id, services: picked.get(), password: password.raw() }, rename, settle);
+      if (ready() && !busy()) void run();
     };
     const signInAgain = () => {
       close();

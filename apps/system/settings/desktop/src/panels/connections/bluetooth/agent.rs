@@ -18,7 +18,7 @@ pub trait Prompt: Send + Sync + 'static {
 const PATH: &str = "/com/lantharos/Settings/BluetoothAgent";
 const CAPABILITY: &str = "KeyboardDisplay";
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum PairingKind {
     Confirm,
@@ -28,7 +28,7 @@ enum PairingKind {
     Display,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PairingRequest {
     id: u32,

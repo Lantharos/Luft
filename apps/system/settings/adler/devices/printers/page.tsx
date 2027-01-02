@@ -1,4 +1,3 @@
-import { feed } from "@lantharos/adler/shell";
 import {
   ago,
   Button,
@@ -13,14 +12,23 @@ import {
   t,
   Tiles,
   ToggleTile,
+  type PlainMessageId,
 } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import {
+  cancelPrintJob,
+  computer,
+  configurePrinter,
+  policy,
+  printers,
+  printTestPage,
+  removePrinter,
+  setDefaultPrinter,
+  type Printer,
+  type PrintJob,
+} from "../../commands";
 import { Action, confirm } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";
-import { computer } from "../../shared/system";
-import type { Printer, PrintersState, PrintJob } from "./types";
-import { policy } from "../../shell/visibility";
-import { addPrinter } from "./add";
+import { askForPrinter } from "./add";
 import { COLOR_MODES, needsAttention, papers, SIDES, statusLabel } from "./details";
 import { PrintedPage } from "./picture";
 import { Supplies } from "./supplies";
@@ -28,7 +36,7 @@ import { Supplies } from "./supplies";
 const HELD = 4;
 const PRINTING = 5;
 
-const known = (values: string[], labels: Record<string, string>) =>
+const known = (values: string[], labels: Record<string, PlainMessageId>) =>
   values.filter((value) => value in labels).map((value) => [value, t(labels[value]!)] as const);
 
 /** The name CUPS gives the queue of a printer an organization set up. */
@@ -39,13 +47,12 @@ const remove = ({ name, description }: Printer) =>
     title: t("settings-printers-remove-confirm", { name: description || name }),
     detail: t("settings-printers-remove-confirm-description"),
     confirm: t("settings-printers-remove"),
-    op: "remove",
-    data: name,
+    onConfirm: () => removePrinter(name),
   });
 
 function Options({ printer }: { printer: Printer }) {
   const { name, media, mediaDefault, sides, sidesDefault, colorModes, colorModeDefault } = printer;
-  const configure = (key: string) => (value: string) => run("configure", { name, options: { [key]: value } });
+  const configure = (key: string) => (value: string) => void configurePrinter(name, { [key]: value });
   return (
     <Tiles fill>
       {media.length > 0 && (
@@ -80,7 +87,7 @@ function Options({ printer }: { printer: Printer }) {
           icon="star"
           label={t("settings-printers-default")}
           checked={() => false}
-          onChange={() => run("default", name)}
+          onChange={() => void setDefaultPrinter(name)}
         />
       )}
     </Tiles>
@@ -90,7 +97,7 @@ function Options({ printer }: { printer: Printer }) {
 function PrinterCard({ printer }: { printer: Printer }) {
   const { name, description, location, markers, temporary } = printer;
   const { preview } = computer();
-  const managed = () => policy()!.printers.some((listed) => queue(listed.name) === name);
+  const managed = () => policy().printers.some((listed) => queue(listed.name) === name);
   const detail = [t(statusLabel(printer)), location, printer.default && t("settings-printers-default")];
   return (
     <view class="flex-col gap-2">
@@ -106,9 +113,10 @@ function PrinterCard({ printer }: { printer: Printer }) {
           <view class="items-center gap-2">
             <Action
               label={t("settings-printers-test-page")}
-              op="test"
-              data={() => name}
-              done={() => notify({ title: t("settings-printers-test-page-sent"), icon: "check" })}
+              onClick={async () => {
+                await printTestPage(name);
+                notify({ title: t("settings-printers-test-page-sent"), icon: "check" });
+              }}
             />
             {() =>
               managed() ? (
@@ -128,37 +136,36 @@ function PrinterCard({ printer }: { printer: Printer }) {
 function Job({ job, several }: { job: PrintJob; several: boolean }) {
   const { id, name, printer, owner, created, mine } = job;
   const state = job.state === PRINTING ? "printing" : job.state === HELD ? "held" : "waiting";
-  const detail = [t("settings-printers-job-" + state), several && printer, owner, ago(created)];
+  const detail = [t(`settings-printers-job-${state}`), several && printer, owner, ago(created)];
   return (
     <Row label={name || t("settings-printers-job-untitled")} detail={detail.filter(Boolean).join(" · ")}>
       {mine && !computer().preview && (
-        <Action op="cancel" label={t("settings-printers-job-cancel")} data={() => ({ printer, job: id })} />
+        <Action label={t("settings-printers-job-cancel")} onClick={() => cancelPrintJob(printer, id)} />
       )}
     </Row>
   );
 }
 
 export function Printers() {
-  const status = feed<PrintersState | null>("settings.printers");
   return () => {
-    const data = status();
-    if (data === undefined) return <Loading label={t("settings-page-printers")} />;
-    if (!data) return <Empty icon="printer" title={t("settings-printers-unavailable")} />;
-    const { printers, jobs, available } = data;
+    const state = printers();
+    if (state === undefined) return <Loading label={t("settings-page-printers")} />;
+    if (!state) return <Empty icon="printer" title={t("settings-printers-unavailable")} />;
+    const { printers: installed, jobs, available } = state;
     const add = !computer().preview && (
-      <Button icon="plus" label={t("settings-printers-add-open")} onClick={() => addPrinter(available)} />
+      <Button icon="plus" label={t("settings-printers-add-open")} onClick={() => askForPrinter(available)} />
     );
-    if (!printers.length) return <Empty icon="printer" title={t("settings-printers-empty")} action={add} />;
+    if (!installed.length) return <Empty icon="printer" title={t("settings-printers-empty")} action={add} />;
     return (
       <Sections>
-        {printers.map((printer) => (
+        {installed.map((printer) => (
           <PrinterCard printer={printer} />
         ))}
         {jobs.length > 0 && (
           <Section title={t("settings-printers-queue")}>
             <Group>
               {jobs.map((job) => (
-                <Job job={job} several={printers.length > 1} />
+                <Job job={job} several={installed.length > 1} />
               ))}
             </Group>
           </Section>

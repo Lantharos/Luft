@@ -10,19 +10,20 @@ import {
   Tiles,
   ToggleTile,
 } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
-import { computer, hardware } from "../../shared/system";
+import { computer, hardware } from "../../commands";
+import { toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { MouseBody, Pad } from "./drawings";
 
 const SCROLL = 1.5;
 
-function speed(id: string, current: () => number, apply: (speed: number) => void, range = 1) {
-  const end = (id: string) => <view class="shrink-0 text-caption text-muted">{t(id)}</view>;
+function speed(label: string, current: () => number, apply: (speed: number) => void, range = 1) {
+  const end = (text: string) => <view class="shrink-0 text-caption text-muted">{text}</view>;
   return (
     <SliderTile
-      label={t(id)}
-      before={end("settings-mouse-slower")}
-      after={end("settings-mouse-faster")}
+      label={label}
+      before={end(t("settings-mouse-slower"))}
+      after={end(t("settings-mouse-faster"))}
       step={0.025}
       value={() => (current() + range) / (2 * range)}
       onChange={(amount) => apply(amount * 2 * range - range)}
@@ -44,7 +45,7 @@ function MouseOptions() {
             <MouseBody size={1.2} choose={choose} />
             <Segmented
               label={t("settings-mouse-primary-button")}
-              value={() => read<boolean>("mouse.left-handed")}
+              value={() => read("mouse.left-handed")}
               options={[
                 [false, t("settings-mouse-primary-button-left")],
                 [true, t("settings-mouse-primary-button-right")],
@@ -54,8 +55,8 @@ function MouseOptions() {
           </view>
         </view>
         {speed(
-          "settings-mouse-speed",
-          () => read<number>("mouse.speed"),
+          t("settings-mouse-speed"),
+          () => read("mouse.speed"),
           (speed) => change({ "mouse.speed": speed }),
         )}
         <Tiles narrowest={150}>
@@ -75,8 +76,7 @@ function MouseOptions() {
 
 function TouchpadOptions() {
   const enabled = () => read("touchpad.send-events") !== "disabled";
-  const edge = () =>
-    read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled");
+  const edge = () => read("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled");
   const corner = () => read("touchpad.click-method") === "areas";
   return (
     <Section
@@ -118,13 +118,13 @@ function TouchpadOptions() {
             </Tiles>
             <Tiles>
               {speed(
-                "settings-mouse-speed",
-                () => read<number>("touchpad.speed"),
+                t("settings-mouse-speed"),
+                () => read("touchpad.speed"),
                 (speed) => change({ "touchpad.speed": speed }),
               )}
               {speed(
-                "settings-mouse-touchpad-scroll-speed",
-                () => Math.log2(read<number>("touchpad.scroll-speed")),
+                t("settings-mouse-touchpad-scroll-speed"),
+                () => Math.log2(read("touchpad.scroll-speed")),
                 (speed) => change({ "touchpad.scroll-speed": 2 ** speed }),
                 SCROLL,
               )}
@@ -132,7 +132,9 @@ function TouchpadOptions() {
             <Tiles columns={3} narrowest={150} fill>
               {toggleTile("touchpad.tap-to-click", "settings-mouse-touchpad-tap", "hand", { tall: true })}
               {toggleTile("touchpad.natural-scroll", "settings-mouse-natural-scrolling", "move", { tall: true })}
-              {toggleTile("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing", "keyboard", { tall: true })}
+              {toggleTile("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing", "keyboard", {
+                tall: true,
+              })}
             </Tiles>
           </>
         )

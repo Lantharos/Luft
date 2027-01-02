@@ -1,9 +1,10 @@
 import { textScale } from "@lantharos/adler";
 import { percentPoints, Sections, SliderTile, Spread, t } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
+import { toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { Fonts } from "./fonts";
 
-export const textSize = () => Math.round(read<number>("interface.text-scaling-factor") * 100);
+export const textSize = () => Math.round(read("interface.text-scaling-factor") * 100);
 
 export function TextPage() {
   const scaled = (size: number) => (size * textSize()) / 100 / textScale();

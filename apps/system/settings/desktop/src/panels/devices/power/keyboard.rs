@@ -6,7 +6,7 @@ use super::failed;
 
 const BACKLIGHT: &str = "org.freedesktop.UPower.KbdBacklight";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Keyboard {
     id: String,
     level: i32,

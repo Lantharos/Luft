@@ -1,8 +1,15 @@
-import { createSignal } from "@lantharos/adler";
+import { createResource, createTask } from "@lantharos/adler";
 import { Button, Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, t } from "@lantharos/kontur";
-import { createTask, run } from "../../shared/bridge";
+import {
+  addPrinter,
+  findDrivers,
+  findPrinters,
+  usePrinter,
+  type PrinterDevice,
+  type PrinterDriver,
+  type PrintersState,
+} from "../../commands";
 import { field } from "../../shared/form";
-import type { PrinterDevice, PrinterDriver, PrintersState } from "./types";
 
 const chooseDriver = (name: string, drivers: PrinterDriver[], add: (driver: string) => void) =>
   openDialog((close) => (
@@ -15,28 +22,23 @@ const chooseDriver = (name: string, drivers: PrinterDriver[], add: (driver: stri
     />
   ));
 
-export const addPrinter = (available: PrintersState["available"]) =>
+export const askForPrinter = (available: PrintersState["available"]) =>
   openDialog((close) => {
-    const [devices, found] = createSignal<PrinterDevice[] | undefined>(undefined);
-    const [problem, fail] = createSignal("");
-    const { busy, start } = createTask();
-    const address = field("settings-printers-address");
-    run<PrinterDevice[]>("devices", undefined, found, undefined, (error) => {
-      fail(error);
-      found([]);
-    });
+    const nearby = createResource(() => true, findPrinters);
+    const address = field(t("settings-printers-address"));
+    const { busy, error, run } = createTask((work: () => Promise<unknown>) => work());
 
-    const add = (device: string, name: string, driver = "") =>
-      start("add", { device, name, driver, location: "" }, close);
-    const choose = ({ uri, link, deviceId: id, model }: PrinterDevice, name: string) => {
-      if (busy()) return;
+    const add = (uri: string, name: string, driver = "") =>
+      void run(() => addPrinter(uri, driver, name, "").then(close));
+    const choose = ({ uri, link, deviceId, model }: PrinterDevice, name: string) => {
       if (link === "network") return add(uri, name);
-      fail("");
-      start<PrinterDriver[]>("drivers", { id, model }, (drivers) => {
-        if (drivers.length) chooseDriver(name, drivers, (driver) => add(uri, name, driver));
-        else fail(t("settings-printers-no-drivers"));
+      void run(async () => {
+        const drivers = await findDrivers(deviceId, model);
+        if (!drivers.length) throw new Error(t("settings-printers-no-drivers"));
+        chooseDriver(name, drivers, (driver) => add(uri, name, driver));
       });
     };
+    const problem = () => error() ?? nearby.error();
     const submit = () => {
       const typed = address.get();
       if (typed) add(typed.includes("://") ? typed : "ipp://" + typed + "/ipp/print", typed);
@@ -58,12 +60,12 @@ export const addPrinter = (available: PrintersState["available"]) =>
         }
       >
         {() => {
-          const nearby = devices();
-          if (!available.length && nearby?.length === 0 && !problem())
+          const found = nearby();
+          if (!available.length && found?.length === 0 && !problem())
             return <view class="text-body text-muted">{t("settings-printers-none-found")}</view>;
           return (
             <>
-              {(available.length > 0 || !!nearby?.length) && (
+              {(available.length > 0 || !!found?.length) && (
                 <Group>
                   {available.map(({ name, description, location }) => (
                     <LinkRow
@@ -71,10 +73,10 @@ export const addPrinter = (available: PrintersState["available"]) =>
                       label={description || name}
                       detail={location}
                       disabled={busy}
-                      onClick={() => start("use", name, close)}
+                      onClick={() => void run(() => usePrinter(name).then(close))}
                     />
                   ))}
-                  {nearby?.map((device) => {
+                  {found?.map((device) => {
                     const label = device.name || device.model || device.uri;
                     return (
                       <LinkRow
@@ -87,11 +89,11 @@ export const addPrinter = (available: PrintersState["available"]) =>
                   })}
                 </Group>
               )}
-              {!nearby && <Loading label={t("settings-printers-searching")} />}
+              {nearby.loading() && <Loading label={t("settings-printers-searching")} />}
             </>
           );
         }}
-        {() => problem() && <view class="text-body text-danger">{problem()}</view>}
+        {() => problem() && <view class="text-body text-danger">{problem()!.message}</view>}
         {address.render(submit, true)}
       </Dialog>
     );

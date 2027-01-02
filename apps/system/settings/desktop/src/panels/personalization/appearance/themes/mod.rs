@@ -2,7 +2,6 @@ mod archive;
 mod files;
 mod keys;
 mod library;
-pub mod native;
 mod ops;
 mod palette;
 mod settings;
@@ -10,21 +9,16 @@ mod store;
 
 use std::path::PathBuf;
 
-use luft_app::portal::{self, FileChooser, Filter};
 use luft_i18n::t;
-use serde::Deserialize;
 
-use archive::EXTENSION;
+pub use archive::EXTENSION;
 use files::{failed, shared_folders};
+pub use library::Themes;
+pub use ops::Snapshot;
 use settings::Source;
 use store::Folders;
 
 use crate::L10N;
-
-#[derive(Deserialize)]
-struct ThemeId {
-    id: String,
-}
 
 async fn blocking<T, F>(work: F) -> Result<T, String>
 where
@@ -36,37 +30,61 @@ where
         .map_err(failed)?
 }
 
-fn filter(name: &str) -> Filter<'_> {
-    Filter {
-        name,
-        patterns: vec![format!("*.{EXTENSION}")],
-    }
+pub async fn list() -> Result<Themes, String> {
+    blocking(|source, folders| Ok(library::list(source, folders).with_previews())).await
 }
 
-async fn export(ThemeId { id }: ThemeId) -> Result<bool, String> {
-    let theme = blocking(move |_, folders| folders.find(&id)).await?;
-    let title = t!(L10N, "desktop-themes-export-title");
-    let filter_name = t!(L10N, "desktop-themes-filter");
-    let file_name = format!("{}.{EXTENSION}", theme.name);
-    let chosen = FileChooser {
-        title: &title,
-        filters: vec![filter(&filter_name)],
-        current_name: Some(&file_name),
-        ..FileChooser::default()
-    }
-    .save()
-    .await?;
-    let Some(target) = chosen.as_deref().and_then(portal::uri_path) else {
-        return Ok(false);
-    };
-    blocking(move |_, _| archive::export(&theme.name, &theme.settings, &target, &shared_folders()))
-        .await?;
-    Ok(true)
+/// Makes the desktop look like a theme, and gives what it looked like before.
+pub async fn apply(id: String) -> Result<Snapshot, String> {
+    blocking(move |source, folders| ops::apply(source, folders, &id)).await
 }
 
-async fn import_path() -> Result<Option<PathBuf>, String> {
-    let title = t!(L10N, "desktop-themes-import-title");
-    let filter_name = t!(L10N, "desktop-themes-filter");
-    let chosen = portal::open_file(&title, filter(&filter_name)).await?;
-    Ok(chosen.as_deref().and_then(portal::uri_path))
+pub async fn restore(snapshot: Snapshot) -> Result<(), String> {
+    blocking(move |source, folders| ops::restore(source, folders, &snapshot)).await
+}
+
+pub async fn save(name: String) -> Result<(), String> {
+    blocking(move |source, folders| ops::save(source, folders, &name)).await
+}
+
+pub async fn update(id: String) -> Result<(), String> {
+    blocking(move |source, folders| ops::update(source, folders, &id)).await
+}
+
+pub async fn rename(id: String, name: String) -> Result<(), String> {
+    blocking(move |_, folders| ops::rename(folders, &id, &name)).await
+}
+
+pub async fn duplicate(id: String) -> Result<(), String> {
+    blocking(move |_, folders| {
+        let name = t!(L10N, "desktop-themes-copy", name = folders.find(&id)?.name);
+        ops::duplicate(folders, &id, &name)
+    })
+    .await
+}
+
+pub async fn delete(id: String) -> Result<(), String> {
+    blocking(move |_, folders| ops::delete(folders, &id)).await
+}
+
+pub async fn from_wallpaper(wallpaper: PathBuf, name: String) -> Result<(), String> {
+    blocking(move |source, folders| ops::from_wallpaper(source, folders, &wallpaper, &name)).await
+}
+
+/// Saves a theme as a file.
+pub async fn export(id: String, target: PathBuf) -> Result<(), String> {
+    blocking(move |_, folders| {
+        let theme = folders.find(&id)?;
+        archive::export(&theme.name, &theme.settings, &target, &shared_folders())
+    })
+    .await
+}
+
+/// Adds the theme in a file, and gives its name.
+pub async fn import(file: PathBuf) -> Result<String, String> {
+    blocking(move |source, folders| {
+        let id = archive::install(source, folders, &file)?;
+        folders.find(&id).map(|theme| theme.name)
+    })
+    .await
 }

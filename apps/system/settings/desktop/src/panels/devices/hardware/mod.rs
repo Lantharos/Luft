@@ -10,7 +10,7 @@ use crate::panels::connections::bluetooth;
 
 use super::{pen, power};
 
-#[derive(Serialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Hardware {
     bluetooth: bool,

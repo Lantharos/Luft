@@ -1,13 +1,8 @@
-import { feed } from "@lantharos/adler/shell";
 import { Button, IconButton, NavTile, Section, t, Tiles, ToggleTile } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import { computer, lockWithoutKey, signInMethods, type SignInEnrolled, type SignInKey } from "../../../commands";
 import { Managed } from "../../../shared/managed";
-import { computer } from "../../../shared/system";
-import type { SignInChange, SignInEnrolled, SignInKey, SignInMethods } from "../types";
 import { addMethod, removeMethod, reportRefusal } from "./method";
 import { allowedWay } from "./ways";
-
-const methods = feed<SignInMethods | null>("settings.signin");
 
 function keyTiles({ id, name, standing, lockOnRemoval }: SignInKey) {
   const { preview } = computer();
@@ -17,7 +12,7 @@ function keyTiles({ id, name, standing, lockOnRemoval }: SignInKey) {
     <NavTile
       icon="security-key"
       label={label}
-      detail={!counts && t("settings-users-keys-standing-" + standing)}
+      detail={!counts && t(`settings-users-keys-standing-${standing}`)}
       trailing={
         !preview && (
           <view class="items-center gap-1">
@@ -38,7 +33,7 @@ function keyTiles({ id, name, standing, lockOnRemoval }: SignInKey) {
         icon="lock"
         label={t("settings-users-keys-lock")}
         checked={() => lockOnRemoval}
-        onChange={(lock) => run<SignInChange>("lock", { id, lock }, reportRefusal)}
+        onChange={(lock) => void lockWithoutKey(id, lock).then(reportRefusal)}
       />
     ),
   ];
@@ -65,7 +60,7 @@ function Card({ id, name }: SignInEnrolled) {
 
 export function Keys() {
   return () => {
-    const data = methods();
+    const data = signInMethods();
     if (!data) return null;
     const { securityKeys, smartCards } = data;
     const editable = !computer().preview;
@@ -87,14 +82,7 @@ export function Keys() {
           </view>
         }
       >
-        <Tiles>
-          {[
-            ...securityKeys.flatMap(keyTiles),
-            ...smartCards.map((card) => (
-              <Card {...card} />
-            )),
-          ]}
-        </Tiles>
+        <Tiles>{[...securityKeys.flatMap(keyTiles), ...smartCards.map((card) => <Card {...card} />)]}</Tiles>
       </Section>
     );
   };

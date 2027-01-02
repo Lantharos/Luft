@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { apps, feed } from "@lantharos/adler/shell";
+import { apps } from "@lantharos/adler/shell";
 import {
   bytes,
   colors,
@@ -19,37 +19,46 @@ import {
   Spread,
   t,
   Tiles,
-  showMessage,
-  type IconName,
 } from "@lantharos/kontur";
-import { appLeading } from "../../system/apps/choose";
-import { change, read, toggleTile } from "../../shared/controls";
+import {
+  cancelSpeechModel,
+  computer,
+  copilotKey,
+  dictation,
+  installSpeechModel,
+  openModelPage,
+  removeSpeechModel,
+  type Model,
+} from "../../commands";
+import { toggleTile } from "../../shared/controls";
 import { Action } from "../../shared/dialogs";
-import { computer } from "../../shared/system";
-import type { Model, Overview } from "./types";
-import { assign, collision, dictate, editable, keys, replace, shown } from "./bindings";
+import { change, read } from "../../shared/settings";
+import { appLeading } from "../../system/apps/choose";
+import { collision, dictate, editable, keys, replace, shown } from "./bindings";
 import { record } from "./shortcuts";
 
-const PRESSES: Record<string, IconName> = { search: "search", app: "app-window", nothing: "x" };
+const PRESSES = { search: "search", app: "app-window", nothing: "x" } as const;
 const HOLD = "<Super><Alt>";
 const engines = { whisper: "Whisper", parakeet: "Parakeet" };
-const info = feed<Overview | null>("settings.dictation");
-const report = (error: string) => showMessage(t("settings-change-failed"), error);
 
 function progress({ download, installed, usage, size }: Model) {
-  const say = (id: string, values: Record<string, string>) => t("settings-dictation-model-" + id, values);
-  if (download?.problem) return say("failed", { reason: download.problem });
-  if (download) return say("downloading", { received: bytes(download.received), total: bytes(download.total) });
-  if (installed) return say("installed", { size: bytes(usage) });
-  if (usage) return say("partial", { received: bytes(usage), total: bytes(size) });
-  return say("size", { size: bytes(size) });
+  if (download?.problem) return t("settings-dictation-model-failed", { reason: download.problem });
+  if (download)
+    return t("settings-dictation-model-downloading", {
+      received: bytes(download.received),
+      total: bytes(download.total),
+    });
+  if (installed) return t("settings-dictation-model-installed", { size: bytes(usage) });
+  if (usage) return t("settings-dictation-model-partial", { received: bytes(usage), total: bytes(size) });
+  return t("settings-dictation-model-size", { size: bytes(size) });
 }
 
 function ModelRow({ model }: { model: Model }) {
   const { id, name, download, installed, usage } = model;
-  const act = (op: string, label: string) => (
-    <Action op={op} data={() => id} label={t("settings-dictation-model-" + label)} />
-  );
+  const act = (
+    change: (model: string) => Promise<void>,
+    label: "retry" | "resume" | "download" | "cancel" | "remove",
+  ) => <Action label={t(`settings-dictation-model-${label}`)} onClick={() => change(id)} />;
   const running = download && !download.problem;
   return (
     <Row label={name} detail={progress(model)}>
@@ -60,8 +69,8 @@ function ModelRow({ model }: { model: Model }) {
       )}
       {!computer().preview && (
         <>
-          {!installed && !running && act("install", download ? "retry" : usage ? "resume" : "download")}
-          {download ? act("cancel", "cancel") : usage > 0 && act("remove", "remove")}
+          {!installed && !running && act(installSpeechModel, download ? "retry" : usage ? "resume" : "download")}
+          {download ? act(cancelSpeechModel, "cancel") : usage > 0 && act(removeSpeechModel, "remove")}
         </>
       )}
     </Row>
@@ -72,9 +81,11 @@ function models() {
   openDialog((close) => (
     <Dialog title={t("settings-dictation-models")} size="large" onClose={close}>
       {() => {
-        const data = info();
+        const data = dictation();
         if (!data) return <Empty icon="mic" title={t("settings-dictation-not-installed")} />;
-        const listed = data.models.filter(({ engine, usage, download }) => data.engines.includes(engine) || usage > 0 || download);
+        const listed = data.models.filter(
+          ({ engine, usage, download }) => data.engines.includes(engine) || usage > 0 || download,
+        );
         return (
           <Sections>
             <Group>
@@ -87,11 +98,7 @@ function models() {
                 {data.models.map(({ name, credit, licence, homepage }) => (
                   <Row label={name} detail={t("settings-dictation-credit", { credit, licence })}>
                     {!computer().preview && (
-                      <Action
-                        op="homepage"
-                        data={() => ({ url: homepage, token: null })}
-                        label={t("settings-dictation-learn-more")}
-                      />
+                      <Action label={t("settings-dictation-learn-more")} onClick={() => openModelPage(homepage)} />
                     )}
                   </Row>
                 ))}
@@ -107,8 +114,8 @@ function models() {
 function hold() {
   const item = dictate()!;
   const other = collision(HOLD, item);
-  const save = (done: () => void) => replace(HOLD, other, (fail) => assign(item, [HOLD], done, fail), report);
-  if (!other) return save(() => {});
+  const save = () => replace(HOLD, other, () => item.assign([HOLD]));
+  if (!other) return void save();
   openDialog((close) => (
     <ConfirmDialog
       title={keys(HOLD)}
@@ -116,7 +123,7 @@ function hold() {
       confirm={t("settings-shortcuts-replace")}
       destructive={false}
       disabled={!editable(other)}
-      onConfirm={() => save(close)}
+      onConfirm={save}
       onClose={close}
     />
   ));
@@ -142,7 +149,7 @@ function Shortcut() {
         onChange={(choice) => {
           if (choice === "hold") hold();
           else if (choice === "another") record(item);
-          else assign(item, [], () => {});
+          else void item.assign([]);
         }}
       />
     );
@@ -150,7 +157,7 @@ function Shortcut() {
 }
 
 export function Copilot() {
-  const present = () => feed<boolean>("settings.copilot")() || read<boolean>("copilot.seen");
+  const present = () => copilotKey() || read("copilot.seen");
   const launchable = () =>
     apps()
       .filter((app) => app.launchable)
@@ -162,7 +169,7 @@ export function Copilot() {
           <Spread share={0.62}>
             <PictureTile
               label={t("settings-keyboard-copilot-press")}
-              value={() => read<string>("copilot.press")}
+              value={() => read("copilot.press") as keyof typeof PRESSES}
               options={[
                 ["search", t("settings-keyboard-copilot-open-gust")],
                 ["app", t("settings-keyboard-copilot-open-app")],
@@ -171,9 +178,9 @@ export function Copilot() {
               onChange={(press) => change({ "copilot.press": press })}
               picture={(press, selected) =>
                 press === "app" && read("copilot.app") ? (
-                  appLeading(read<string>("copilot.app"), 34)
+                  appLeading(read("copilot.app"), 34)
                 ) : (
-                  <Icon name={PRESSES[press]!} size={28} color={() => (selected() ? colors.accent : colors.text)} />
+                  <Icon name={PRESSES[press]} size={28} color={() => (selected() ? colors.accent : colors.text)} />
                 )
               }
             />
@@ -181,7 +188,7 @@ export function Copilot() {
               <SelectTile
                 icon="app-window"
                 label={t("settings-keyboard-copilot-app")}
-                value={() => read<string>("copilot.app")}
+                value={() => read("copilot.app")}
                 options={launchable()}
                 leading={appLeading}
                 onChange={(id) => change({ "copilot.app": id })}
@@ -198,7 +205,7 @@ export function Copilot() {
 
 export function Dictation() {
   return () => {
-    const data = info();
+    const data = dictation();
     if (data === undefined) return;
     if (!data) return <Empty icon="mic" title={t("settings-dictation-not-installed")} />;
     const language = () => data.languages.find(({ code }) => code === read("dictation.language")) ?? data.language;
@@ -227,7 +234,7 @@ export function Dictation() {
           <SelectTile
             icon="languages"
             label={t("settings-dictation-language")}
-            value={() => read<string>("dictation.language")}
+            value={() => read("dictation.language")}
             options={[
               ["", t("settings-dictation-language-automatic-current", { language: data.language.name })],
               ...data.languages
@@ -240,7 +247,7 @@ export function Dictation() {
             <SelectTile
               icon="cpu"
               label={t("settings-dictation-engine")}
-              value={() => read<string>("dictation.engine")}
+              value={() => read("dictation.engine")}
               options={[
                 ["automatic", t("settings-dictation-engine-automatic")],
                 ...data.engines.map((id) => [id, engines[id]] as const),

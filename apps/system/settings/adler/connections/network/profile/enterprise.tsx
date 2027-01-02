@@ -1,22 +1,20 @@
 import { batch, createSignal } from "@lantharos/adler";
 import { colors, Icon, Row, SelectRow, t } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import { chooseCertificate, type Enterprise, type Purpose, type Security } from "../../../commands";
 import { Action } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
-import type { Enterprise, Security } from "../../types";
 import { isDomain } from "./addresses";
 
 const inners = { peap: ["mschapv2", "gtc", "md5"], ttls: ["pap", "mschap", "mschapv2", "chap"], tls: [] };
 
-function certificate(purpose: "client" | "key", id: string, initial: string | null = null) {
+function certificate(purpose: Purpose, label: string, initial: string | null = null) {
   const [get, set] = createSignal(initial);
   const row = () => (
-    <Row label={t(id)} detail={() => get() && fileName(get()!)}>
-      <Action<string | null>
-        op="certificate"
-        data={() => purpose}
+    <Row label={label} detail={() => get() && fileName(get()!)}>
+      <Action
         label={t("settings-network-ca-file")}
-        done={(path) => {
+        onClick={async () => {
+          const path = await chooseCertificate(purpose);
           if (path) set(path);
         }}
       />
@@ -42,7 +40,7 @@ export function SecurityRow({ choices, current, choose }: SecurityProps) {
     <SelectRow
       label={t("settings-network-security")}
       value={current}
-      options={choices.map((id) => [id, t("settings-network-security-" + id)] as const)}
+      options={choices.map((id) => [id, t(`settings-network-security-${id}`)] as const)}
       onChange={choose}
     />
   );
@@ -56,14 +54,14 @@ function authority(initial?: Enterprise) {
   const [checks, check] = createSignal<"system" | "file" | "none">(
     !initial || initial.systemCertificates ? "system" : initial.caCertificate ? "file" : "none",
   );
-  const pick = () =>
-    run<string | null>("certificate", "authority", (path) => {
-      if (!path) return;
-      batch(() => {
-        setFile(path);
-        check("file");
-      });
+  const pick = async () => {
+    const path = await chooseCertificate("authority");
+    if (!path) return;
+    batch(() => {
+      setFile(path);
+      check("file");
     });
+  };
   const options = () => [
     ["system", t("settings-network-ca-system")] as const,
     ...(file() ? [["file", fileName(file())] as const] : []),
@@ -78,23 +76,23 @@ function authority(initial?: Enterprise) {
         label={t("settings-network-ca")}
         value={checks}
         options={options()}
-        onChange={(next) => (next === "pick" ? pick() : check(next))}
+        onChange={(next) => (next === "pick" ? void pick() : check(next))}
       />
     ),
   };
 }
 
 export function enterprise(initial: Enterprise | undefined, resetSecret: () => void) {
-  const username = field("settings-network-username", initial?.identity);
-  const anonymous = field("settings-network-anonymous-identity", initial?.anonymousIdentity);
-  const domain = field("settings-network-server-domain", initial?.domain, {
-    check: (text) => !isDomain(text) && "settings-network-error-domain",
+  const username = field(t("settings-network-username"), initial?.identity);
+  const anonymous = field(t("settings-network-anonymous-identity"), initial?.anonymousIdentity);
+  const domain = field(t("settings-network-server-domain"), initial?.domain, {
+    check: (text) => !isDomain(text) && t("settings-network-error-domain"),
     placeholder: "example.com",
   });
   const ca = authority(initial);
   const checked = () => ca.checks() !== "none";
-  const client = certificate("client", "settings-network-client-certificate", initial?.clientCertificate);
-  const key = certificate("key", "settings-network-private-key", initial?.privateKey);
+  const client = certificate("client", t("settings-network-client-certificate"), initial?.clientCertificate);
+  const key = certificate("key", t("settings-network-private-key"), initial?.privateKey);
   const [method, setMethod] = createSignal<Enterprise["method"]>(initial?.method ?? "peap");
   const [inner, setInner] = createSignal(initial?.inner ?? "mschapv2");
   const tls = () => method() === "tls";

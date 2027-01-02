@@ -1,10 +1,10 @@
 import { createMemo, tw } from "@lantharos/adler";
 import { colors, Icon, t } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
+import { read } from "../../shared/settings";
 
 export function currentWallpaper() {
-  const suffix = read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
-  return read<string>("background.picture-uri" + suffix) || null;
+  const dark = read("interface.color-scheme") === "prefer-dark";
+  return read(dark ? "background.picture-uri-dark" : "background.picture-uri");
 }
 
 export function wallpaperName(path = currentWallpaper()) {

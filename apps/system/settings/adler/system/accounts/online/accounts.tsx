@@ -1,15 +1,12 @@
-import { feed } from "@lantharos/adler/shell";
 import { Button, Dialog, Group, LinkRow, Loading, openDialog, Row, Section, Spinner, t } from "@lantharos/kontur";
+import { computer, onlineAccounts, type Account, type Drive, type Provider } from "../../../commands";
 import { onSection } from "../../../shell/launch";
-import { computer } from "../../../shared/system";
-import type { Account, Drive, OnlineAccounts, Provider } from "../types";
 import { allowedPath } from "../../../shell/visibility";
 import { showDetails, usageOf } from "./details";
 import { Logo } from "./logo";
 import { names } from "./services";
 import { signIn } from "./session";
-
-const online = feed<OnlineAccounts | null>("settings.accounts");
+import { Unavailable } from "./unavailable";
 
 const add = () =>
   openDialog((close) => (
@@ -31,9 +28,10 @@ const add = () =>
 
 function status({ standing, provider }: Account, drive?: Drive) {
   if (standing.kind === "signInAgain") return t("settings-accounts-sign-in-again-needed");
-  if (drive?.paused) return t("settings-accounts-paused-" + drive.paused);
+  if (drive?.paused) return t(`settings-accounts-paused-${drive.paused}`);
   if (drive?.state === "problem") return drive.problem ?? t("settings-accounts-not-connected");
-  if (drive?.state === "offline") return t("settings-accounts-offline" + (drive.kept.length ? "-kept" : ""));
+  if (drive?.state === "offline")
+    return t(drive.kept.length ? "settings-accounts-offline-kept" : "settings-accounts-offline");
   if (drive?.syncing) return t("settings-accounts-syncing", { count: drive.syncing });
   if (drive?.state === "connecting") return t("settings-accounts-connecting");
   return names[provider];
@@ -51,19 +49,10 @@ function AccountRow({ account, drive }: { account: Account; drive?: Drive }) {
   return <LinkRow {...row} value={value} onClick={() => showDetails(account, drive)} />;
 }
 
-function Unavailable({ data }: { data: Exclude<OnlineAccounts, { state: "ready" }> | null }) {
-  const id = "settings-accounts-" + (data?.state === "refused" || data?.state === "failed" ? data.state : "unavailable");
-  return (
-    <Group>
-      <Row icon="cloud-off" label={t(id)} detail={data?.state === "failed" ? data.error : t(id + ".description")} />
-    </Group>
-  );
-}
-
 export function OnlineAccountList() {
   const { preview } = computer();
   return () => {
-    const data = online();
+    const data = onlineAccounts();
     const ready = data?.state === "ready";
     const editable = ready && !preview && allowedPath("accounts/add");
     if (ready && !preview) onSection("accounts/add", add);
@@ -79,7 +68,10 @@ export function OnlineAccountList() {
         ) : data.snapshot.accounts.length ? (
           <Group>
             {data.snapshot.accounts.map((account) => (
-              <AccountRow account={account} drive={data.snapshot.drives.find((drive) => drive.account === account.id)} />
+              <AccountRow
+                account={account}
+                drive={data.snapshot.drives.find((drive) => drive.account === account.id)}
+              />
             ))}
           </Group>
         ) : (

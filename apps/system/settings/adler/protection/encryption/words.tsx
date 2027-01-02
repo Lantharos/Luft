@@ -1,7 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import { Labelled, PasswordField, t } from "@lantharos/kontur";
 
-export const WORDS = 12;
+const WORDS = 12;
 const COLUMNS = 3;
 /** Words can be told apart by their first letters. */
 const ENOUGH = 4;

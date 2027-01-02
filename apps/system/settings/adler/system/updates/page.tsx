@@ -15,14 +15,22 @@ import {
   Sections,
   t,
 } from "@lantharos/kontur";
+import {
+  computer,
+  firmware,
+  installFirmware,
+  rollBack,
+  systemUpdates,
+  type FirmwareUpdate,
+  type Release,
+  type SystemUpdates,
+} from "../../commands";
 import type { Navigation } from "../../pages";
-import type { Release } from "./types";
-import { computer } from "../../shared/system";
+import { allowedPath } from "../../shell/visibility";
 import { versionName } from "../computer/about";
 import { ComputerPicture } from "../computer/computer";
-import { allowedPath } from "../../shell/visibility";
 import { ChannelSetting, GraphicsSetting, Preferences } from "./options";
-import { busy, detail, devices, image, ready, run, summary, work, type Firmware, type Image } from "./state";
+import { busy, detail, ready, summary, work } from "./state";
 import { ask, statusIcon, UpdateAction, UpdateMeter } from "./status";
 
 function showNotes({ version, released, notes }: Release) {
@@ -71,19 +79,19 @@ function GoBack({ version }: { version: string | null }) {
           label={action}
           disabled={() => !!busy()}
           busy={() => busy() === "rollback"}
-          onClick={() => ask({ title, detail, action, run: () => run("rollback") })}
+          onClick={() => ask({ title, detail, action, run: () => void rollBack() })}
         />
       }
     />
   );
 }
 
-function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
+function Overview({ data, open }: { data: SystemUpdates; open: Navigation["open"] }) {
   const { status, available, policy, channel } = data;
   const release = status.returning ?? ready(data) ?? available ?? status.current;
   const { os, preview } = computer();
   const { version } = status.current;
-  const installed = version ? t("settings-about-version", { system: os, version: versionName(version) }) : os;
+  const installed = os && version ? t("settings-about-version", { system: os, version: versionName(version) }) : os;
   const settled = !status.returning && !status.switching;
   return (
     <>
@@ -109,7 +117,7 @@ function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
           <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
         )}
       </view>
-      {policy && allowedPath("system/update-settings") && <Preferences policy={policy} />}
+      {policy && allowedPath("system/update-settings") && <Preferences chosen={policy} />}
       {channel && <ChannelSetting choice={channel} />}
       {settled && (
         <view class="flex-col gap-2">
@@ -121,7 +129,7 @@ function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
   );
 }
 
-function FirmwareUpdates({ items }: { items: Firmware[] }) {
+function FirmwareUpdates({ items }: { items: FirmwareUpdate[] }) {
   const [installing, install] = createSignal("");
   return (
     <Section title={t("settings-updates-firmware")}>
@@ -148,7 +156,7 @@ function FirmwareUpdates({ items }: { items: Firmware[] }) {
                   action: t("settings-updates-firmware-update"),
                   run: () => {
                     install(id);
-                    run("firmware", { id, version });
+                    void installFirmware(id, version);
                   },
                 })
               }
@@ -164,11 +172,15 @@ export function Updates({ open }: Navigation) {
   return (
     <Sections>
       {() => {
-        const data = image();
+        const data = systemUpdates();
         if (data === undefined) return <Loading label={t("settings-page-updates")} />;
-        return data ? <Overview data={data} open={open} /> : <Empty icon="download" title={t("settings-updates-unavailable")} />;
+        return data ? (
+          <Overview data={data} open={open} />
+        ) : (
+          <Empty icon="download" title={t("settings-updates-unavailable")} />
+        );
       }}
-      {() => !!devices()?.length && <FirmwareUpdates items={devices()!} />}
+      {() => !!firmware()?.length && <FirmwareUpdates items={firmware()!} />}
     </Sections>
   );
 }

@@ -2,7 +2,7 @@ use luft_policy::{Confined, Policy};
 use serde::Serialize;
 
 /// How the organization confines the account Settings runs in.
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum Confinement {
     Kiosk,

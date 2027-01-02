@@ -1,43 +1,64 @@
 import { copyText, createSignal } from "@lantharos/adler";
-import { Button, Dialog, Group, IconButton, LinkRow, openDialog, Row, Section, Segmented, SwitchRow, t } from "@lantharos/kontur";
+import {
+  Button,
+  Dialog,
+  Group,
+  IconButton,
+  LinkRow,
+  openDialog,
+  Row,
+  Section,
+  Segmented,
+  SwitchRow,
+  t,
+} from "@lantharos/kontur";
+import {
+  confirmSshKey,
+  generateSshKey,
+  keyring,
+  loadSshKey,
+  readSshPublicKey,
+  removeSshKey,
+  type Keyring,
+  type SshKey,
+} from "../../../commands";
 import { SystemSwitch } from "../../../shared/controls";
 import { Action, confirm } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
 import { timestamp } from "../../../shared/time";
-import type { Keyring, SshKey } from "../types";
-import { keyring, text } from "./state";
 
 const kinds = { ed25519: "Ed25519", "mldsa44-ed25519": "ML-DSA-44 + Ed25519", ecdsa: "ECDSA" };
 const made = ["ed25519", "mldsa44-ed25519"] as const;
 
 const createKey = (hasChip: boolean) =>
   openDialog((close) => {
-    const name = field("settings-passwords-ssh-name");
+    const name = field(t("settings-passwords-ssh-name"));
     const [chip, keepInChip] = createSignal(hasChip);
     const [kind, pick] = createSignal<(typeof made)[number]>("ed25519");
     return (
       <Dialog
-        title={text("ssh-add-title")}
+        title={t("settings-passwords-ssh-add-title")}
         onClose={close}
         size="medium"
         actions={
           <Action
             primary
-            label={text("ssh-add")}
-            op="generate"
+            label={t("settings-passwords-ssh-add")}
             disabled={() => !name.get()}
-            data={() => ({ name: name.get(), kind: chip() ? "chip" : kind() })}
-            done={close}
+            onClick={async () => {
+              await generateSshKey(name.get(), chip() ? "chip" : kind());
+              close();
+            }}
           />
         }
       >
-        <view class="text-body text-muted">{text("ssh-add-description")}</view>
+        <view class="text-body text-muted">{t("settings-passwords-ssh-add-description")}</view>
         {name.render(undefined, true)}
         {hasChip && (
           <Group>
             <SwitchRow
-              label={text("ssh-chip")}
-              detail={text("ssh-chip-description")}
+              label={t("settings-passwords-ssh-chip")}
+              detail={t("settings-passwords-ssh-chip-description")}
               checked={chip}
               onChange={keepInChip}
             />
@@ -47,14 +68,14 @@ const createKey = (hasChip: boolean) =>
           !chip() && (
             <view class="flex-col gap-2.5">
               <Segmented
-                label={text("ssh-type")}
+                label={t("settings-passwords-ssh-type")}
                 value={kind}
                 options={made.map((id) => [id, kinds[id]] as const)}
                 onChange={pick}
               />
               {() =>
                 kind() === "mldsa44-ed25519" && (
-                  <view class="text-caption text-muted">{text("ssh-type-hybrid")}</view>
+                  <view class="text-caption text-muted">{t("settings-passwords-ssh-type-hybrid")}</view>
                 )
               }
             </view>
@@ -67,16 +88,21 @@ const createKey = (hasChip: boolean) =>
 const showKey = (key: SshKey) =>
   openDialog((close) => {
     const { fingerprint, loaded, chip, kind, added } = key;
-    const name = key.name || text("ssh-unnamed");
-    const detail = [kind && kinds[kind], chip && text("ssh-in-chip"), text("ssh-added", { when: timestamp(added) })];
+    const name = key.name || t("settings-passwords-ssh-unnamed");
+    const detail = [
+      kind && kinds[kind],
+      chip && t("settings-passwords-ssh-in-chip"),
+      t("settings-passwords-ssh-added", { when: timestamp(added) }),
+    ];
     const remove = () =>
       confirm({
-        title: text("ssh-remove-title", { name }),
-        detail: text(chip ? "ssh-remove-chip" : "ssh-remove-description"),
+        title: t("settings-passwords-ssh-remove-title", { name }),
+        detail: t(chip ? "settings-passwords-ssh-remove-chip" : "settings-passwords-ssh-remove-description"),
         confirm: t("settings-protection-remove"),
-        op: "remove",
-        data: fingerprint,
-        done: close,
+        onConfirm: async () => {
+          await removeSshKey(fingerprint);
+          close();
+        },
       });
     return (
       <Dialog
@@ -86,16 +112,22 @@ const showKey = (key: SshKey) =>
         actions={
           <>
             <Button destructive label={t("settings-protection-remove")} onClick={remove} />
-            {!loaded && <Action label={text("ssh-load")} op="load" data={() => fingerprint} done={close} />}
-            <Action<string>
-              label={text("ssh-copy-public")}
-              op="publicKey"
-              data={() => fingerprint}
-              done={(value) => {
-                copyText(value);
+            {!loaded && (
+              <Action
+                label={t("settings-passwords-ssh-load")}
+                onClick={async () => {
+                  await loadSshKey(fingerprint);
+                  close();
+                }}
+              />
+            )}
+            <Action
+              primary
+              label={t("settings-passwords-ssh-copy-public")}
+              onClick={async () => {
+                copyText(await readSshPublicKey(fingerprint));
                 close();
               }}
-              primary
             />
           </>
         }
@@ -110,10 +142,9 @@ const showKey = (key: SshKey) =>
             current && (
               <Group>
                 <SystemSwitch
-                  label={text("ssh-confirm")}
+                  label={t("settings-passwords-ssh-confirm")}
                   checked={current.confirm}
-                  op="confirm"
-                  data={(confirm) => ({ fingerprint, confirm })}
+                  change={(ask) => confirmSshKey(fingerprint, ask)}
                 />
               </Group>
             )
@@ -128,15 +159,17 @@ export function SshKeys({ ssh }: { ssh: NonNullable<Keyring["ssh"]> }) {
   const socket = ssh.socket && "export SSH_AUTH_SOCK=" + ssh.socket;
   return (
     <Section
-      title={text("ssh")}
-      action={<Button icon="plus" label={text("ssh-add-row")} onClick={() => createKey(ssh.chipKeys)} />}
+      title={t("settings-passwords-ssh")}
+      action={
+        <Button icon="plus" label={t("settings-passwords-ssh-add-row")} onClick={() => createKey(ssh.chipKeys)} />
+      }
     >
       {(keys.length > 0 || socket) && (
         <Group>
           {keys.map((key) => (
             <LinkRow
-              label={key.name || text("ssh-unnamed")}
-              value={key.loaded ? key.kind && kinds[key.kind] : text("ssh-put-away")}
+              label={key.name || t("settings-passwords-ssh-unnamed")}
+              value={key.loaded ? key.kind && kinds[key.kind] : t("settings-passwords-ssh-put-away")}
               onClick={() => showKey(key)}
             />
           ))}

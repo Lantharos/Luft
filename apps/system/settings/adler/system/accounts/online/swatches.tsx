@@ -11,7 +11,7 @@ interface SwatchesProps {
 
 export function Swatches({ own, current, choose }: SwatchesProps) {
   const usual = NAMED.some(({ color }) => color === own);
-  const choices = usual ? NAMED : [...NAMED, { color: own, name: "settings-calendars-color-own" }];
+  const choices = usual ? NAMED : [...NAMED, { color: own, name: "settings-calendars-color-own" } as const];
   const label = t("settings-calendars-color");
   return (
     <view class="flex-col gap-2">

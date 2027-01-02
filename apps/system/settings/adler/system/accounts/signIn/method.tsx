@@ -1,21 +1,33 @@
-import { createEffect, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
-import { Button, ConfirmDialog, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@lantharos/kontur";
-import { createTask, run } from "../../../shared/bridge";
+import { createResource, createSignal, createTask, onCleanup, type Child } from "@lantharos/adler";
+import { Button, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@lantharos/kontur";
+import {
+  addSecurityKey,
+  addSmartCard,
+  findSecurityKey,
+  findSmartCard,
+  removeSecurityKey,
+  removeSmartCard,
+  stopWaiting,
+  type FoundSecurityKey,
+  type FoundSmartCard,
+  type SignInChange,
+} from "../../../commands";
+import { confirm } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
-import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../types";
 
 type Method = "key" | "card";
 type Found = FoundSecurityKey | FoundSmartCard;
 
-const texts = {
+const methods = {
   key: {
     add: "ui-security-key-add-title",
     added: "ui-security-key-added",
     remove: "settings-users-keys-remove-key-title",
     missing: "ui-security-key-plug-in",
     waiting: "ui-security-key-waiting",
-    ops: { find: "findKey", add: "addKey", remove: "removeKey" },
+    find: findSecurityKey,
+    enroll: addSecurityKey,
+    take: removeSecurityKey,
     shortest: 4,
   },
   card: {
@@ -24,42 +36,39 @@ const texts = {
     remove: "settings-users-keys-remove-card-title",
     missing: "settings-users-keys-insert-card",
     waiting: "settings-accounts-sign-in",
-    ops: { find: "findCard", add: "addCard", remove: "removeCard" },
+    find: findSmartCard,
+    enroll: addSmartCard,
+    take: removeSmartCard,
     shortest: 1,
   },
-};
+} as const;
 
-/** Says why a change was turned down, and whether it was. */
-export function reportRefusal(result: SignInChange): result is Extract<SignInChange, { outcome: "refused" }> {
-  if (result.outcome !== "refused") return false;
-  const reason = result.refusal === "already-enrolled" ? "already-added" : result.refusal;
-  showMessage(t("settings-change-failed"), t("ui-sign-in-" + reason));
-  return true;
+/** Why a change was turned down, unless it went through. */
+function refusalOf(change: SignInChange) {
+  if (change.outcome !== "refused") return undefined;
+  return t(`ui-sign-in-${change.refusal === "already-enrolled" ? "already-added" : change.refusal}`);
+}
+
+/** Says why a change was turned down, if it was. */
+export function reportRefusal(change: SignInChange) {
+  const reason = refusalOf(change);
+  if (reason) showMessage(t("settings-change-failed"), reason);
 }
 
 export const removeMethod = (method: Method, id: string, name: string) =>
-  openDialog((close) => {
-    const { busy, start } = createTask();
-    const { remove, ops } = texts[method];
-    return (
-      <ConfirmDialog
-        title={t(remove)}
-        detail={name}
-        confirm={t("settings-users-remove")}
-        busy={busy}
-        onClose={close}
-        onConfirm={() =>
-          start<SignInChange>(ops.remove, id, (result) => {
-            if (!reportRefusal(result)) close();
-          })
-        }
-      />
-    );
+  confirm({
+    title: t(methods[method].remove),
+    detail: name,
+    confirm: t("settings-users-remove"),
+    onConfirm: async () => {
+      const reason = refusalOf(await methods[method].take(id));
+      if (reason) throw new Error(reason);
+    },
   });
 
 /** How the device in the reader wants to be unlocked. */
-function access(device: Found | null) {
-  if (!device || !("hasPin" in device) || device.hasPin) return "pin";
+function access(device: Found) {
+  if (!("hasPin" in device) || device.hasPin) return "pin";
   return device.checksFingerprints ? "fingerprint" : "new-pin";
 }
 
@@ -67,7 +76,7 @@ const hints = {
   "new-pin": "ui-security-key-choose-pin",
   fingerprint: "ui-security-key-ready",
   pin: "ui-security-key-enter-pin",
-};
+} as const;
 
 function Device({ method, state, text }: { method: Method; state: "out" | "touch"; text: Child }) {
   if (method === "key") return <SecurityKeyTile state={() => state}>{text}</SecurityKeyTile>;
@@ -81,53 +90,45 @@ function Device({ method, state, text }: { method: Method; state: "out" | "touch
 
 export const addMethod = (method: Method) =>
   openDialog((close) => {
-    const { add, added, missing, waiting, ops, shortest } = texts[method];
-    const finding = createTask();
-    const adding = createTask();
-    const [device, setDevice] = createSignal<Found | null>(null);
+    const { add, added, missing, waiting, find, enroll, shortest } = methods[method];
+    const device = createResource<true, Found | null>(
+      () => true,
+      () =>
+        find().catch((error: Error) => {
+          close();
+          showMessage(t("settings-change-failed"), error.message);
+          return null;
+        }),
+    );
     const [status, setStatus] = createSignal("");
-    const pin = field("ui-sign-in-pin", "", { secret: true });
-    const again = field("ui-security-key-pin-confirm", "", {
+    const pin = field(t("ui-sign-in-pin"), "", { secret: true });
+    const again = field(t("ui-security-key-pin-confirm"), "", {
       secret: true,
       check: () =>
-        again.raw().length >= pin.raw().length && again.raw() !== pin.raw() && "ui-security-key-pin-mismatch",
+        again.raw().length >= pin.raw().length && again.raw() !== pin.raw() && t("ui-security-key-pin-mismatch"),
     });
-    const touch = feed<{ step: number }>("settings.key.touch");
-    let last = untrack(touch);
-    createEffect(() => {
-      const next = touch();
-      if (!next || last === next) return;
-      last = next;
-      setStatus(t(next.step === 2 ? "ui-security-key-touch-again" : "ui-security-key-touch"));
+    const touch = (step: number) => setStatus(t(step === 2 ? "ui-security-key-touch-again" : "ui-security-key-touch"));
+    onCleanup(() => void stopWaiting());
+    const adding = createTask(async (pin: string) => {
+      const change = await enroll(pin, touch);
+      if (change.outcome === "refused") {
+        reportRefusal(change);
+        if (change.refusal === `no-${method}`) device.reload();
+        return;
+      }
+      close();
+      showMessage(t(add), t(added));
     });
-    const find = () => {
-      setDevice(null);
-      finding.start<Found>(ops.find, undefined, setDevice, (error) => {
-        close();
-        showMessage(t("settings-change-failed"), error);
-      });
-    };
-    find();
-    onCleanup(() => run("stopFinding"));
     const ready = () => {
-      if (!device()) return false;
-      const way = access(device());
-      return (
-        way === "fingerprint" ||
-        (pin.raw().length >= shortest && (way === "pin" || pin.raw() === again.raw()))
-      );
+      const found = device();
+      if (!found) return false;
+      const way = access(found);
+      return way === "fingerprint" || (pin.raw().length >= shortest && (way === "pin" || pin.raw() === again.raw()));
     };
     const submit = () => {
       if (!ready() || adding.busy()) return;
       setStatus(t(waiting));
-      adding.start<SignInChange>(ops.add, pin.raw(), (result) => {
-        if (reportRefusal(result)) {
-          if (result.refusal === "no-" + method) find();
-          return;
-        }
-        close();
-        showMessage(t(add), t(added));
-      });
+      void adding.run(pin.raw());
       pin.set("");
       again.set("");
     };
@@ -141,7 +142,7 @@ export const addMethod = (method: Method) =>
       >
         {() => {
           const found = device();
-          if (!found) return <Device method={method} state="out" text={t(missing)} />;
+          if (!found || device.loading()) return <Device method={method} state="out" text={t(missing)} />;
           if (adding.busy()) return <Device method={method} state="touch" text={status} />;
           const way = access(found);
           return (

@@ -1,44 +1,53 @@
 import { copyText } from "@lantharos/adler";
 import { Button, Dialog, Group, IconButton, openDialog, Row, Section, t } from "@lantharos/kontur";
+import {
+  addAuthorizedKey,
+  chooseAuthorizedKey,
+  removeAuthorizedKey,
+  type AuthorizedKey,
+  type RemoteLogin,
+} from "../../../commands";
 import { Action, confirm } from "../../../shared/dialogs";
 import { field } from "../../../shared/form";
-import type { AuthorizedKey, RemoteLogin } from "../types";
-
-export const text = (name: string, values?: Record<string, string>) => t("settings-remote-login-" + name, values);
 
 const CopyFingerprint = ({ fingerprint }: { fingerprint: string }) => (
-  <IconButton icon="copy" label={text("key-copy-fingerprint")} onClick={() => copyText(fingerprint)} />
+  <IconButton
+    icon="copy"
+    label={t("settings-remote-login-key-copy-fingerprint")}
+    onClick={() => copyText(fingerprint)}
+  />
 );
 
 const add = () =>
   openDialog((close) => {
-    const key = field("settings-remote-login-key");
+    const key = field(t("settings-remote-login-key"));
     return (
       <Dialog
-        title={text("key-add-title")}
+        title={t("settings-remote-login-key-add-title")}
         onClose={close}
         size="medium"
         actions={
           <>
-            <Action<string | null>
-              label={text("key-choose")}
-              op="chooseKey"
-              done={(value) => {
-                if (value) key.set(value);
+            <Action
+              label={t("settings-remote-login-key-choose")}
+              onClick={async () => {
+                const chosen = await chooseAuthorizedKey();
+                if (chosen) key.set(chosen);
               }}
             />
             <Action
-              label={text("key-add-button")}
-              op="addKey"
-              data={() => ({ key: key.get() })}
               primary
+              label={t("settings-remote-login-key-add-button")}
               disabled={() => !key.get()}
-              done={close}
+              onClick={async () => {
+                await addAuthorizedKey(key.get());
+                close();
+              }}
             />
           </>
         }
       >
-        <view class="text-body text-muted">{text("key-add-description")}</view>
+        <view class="text-body text-muted">{t("settings-remote-login-key-add-description")}</view>
         {key.render(undefined, true)}
       </Dialog>
     );
@@ -46,24 +55,23 @@ const add = () =>
 
 function remove(name: string, fingerprint: string) {
   confirm({
-    title: text("key-remove-title", { name }),
-    detail: text("key-remove-description"),
+    title: t("settings-remote-login-key-remove-title", { name }),
+    detail: t("settings-remote-login-key-remove-description"),
     confirm: t("settings-protection-remove"),
-    op: "removeKey",
-    data: fingerprint,
+    onConfirm: () => removeAuthorizedKey(fingerprint),
   });
 }
 
 export function AuthorizedKeys({ keys, editable }: { keys: AuthorizedKey[]; editable: boolean }) {
   return (
     <Section
-      title={text("keys")}
-      action={editable && <Button icon="plus" label={text("key-add")} onClick={add} />}
+      title={t("settings-remote-login-keys")}
+      action={editable && <Button icon="plus" label={t("settings-remote-login-key-add")} onClick={add} />}
     >
       {keys.length > 0 && (
         <Group>
           {keys.map(({ comment, kind, fingerprint }) => {
-            const name = comment || text("key-unnamed");
+            const name = comment || t("settings-remote-login-key-unnamed");
             return (
               <Row icon="key-round" label={name} detail={kind + " · " + fingerprint}>
                 <CopyFingerprint fingerprint={fingerprint} />
@@ -80,8 +88,8 @@ export function AuthorizedKeys({ keys, editable }: { keys: AuthorizedKey[]; edit
 /** What a device sees the first time it connects. */
 export const showHostKeys = ({ hostKeys }: RemoteLogin) =>
   openDialog((close) => (
-    <Dialog title={text("host-keys")} size="large" onClose={close}>
-      <view class="text-body text-muted">{text("host-keys-explained")}</view>
+    <Dialog title={t("settings-remote-login-host-keys")} size="large" onClose={close}>
+      <view class="text-body text-muted">{t("settings-remote-login-host-keys-explained")}</view>
       <Group>
         {hostKeys.map(({ kind, fingerprint }) => (
           <Row label={kind} detail={fingerprint}>

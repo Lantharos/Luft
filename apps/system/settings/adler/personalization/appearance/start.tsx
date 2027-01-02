@@ -1,7 +1,8 @@
 import { createMemo } from "@lantharos/adler";
 import { app } from "@lantharos/adler/shell";
 import { colors, Icon, Sections, SelectTile, t, Tiles } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
+import { toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { WEB_SEARCH } from "../taskbar/start";
 import { sample } from "./sample";
 
@@ -11,7 +12,7 @@ const fillers = ["rover", "terminal", "schelf", "settings", "keys", "disks", "te
 );
 
 const pinned = () =>
-  Array.from(new Set([...read<string[]>("luft.favorite-apps").slice(0, 6), ...fillers]))
+  Array.from(new Set([...read("luft.favorite-apps").slice(0, 6), ...fillers]))
     .map((id) => app(id))
     .filter((info) => info.file && info.icon)
     .slice(0, 12)
@@ -75,11 +76,11 @@ export function Start() {
   return (
     <Sections>
       <Tiles>
-        {["panel", "palette"].map((look) =>
+        {(["panel", "palette"] as const).map((look) =>
           sample(
             "luft.gust-look",
             look,
-            "settings-gust-look-" + look,
+            `settings-gust-look-${look}`,
             HEIGHT,
             <Look panel={look === "panel"} icons={icons} />,
           ),
@@ -91,7 +92,7 @@ export function Start() {
         <SelectTile
           icon="globe"
           label={t("settings-gust-web")}
-          value={() => read<string>("luft.search-web-engine")}
+          value={() => read("luft.search-web-engine")}
           options={WEB_SEARCH.map(({ value, label }) => [value, label] as const)}
           onChange={(engine) => change({ "luft.search-web-engine": engine })}
         />

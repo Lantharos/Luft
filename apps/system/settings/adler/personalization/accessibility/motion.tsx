@@ -1,6 +1,6 @@
 import { createMemo, motion } from "@lantharos/adler";
 import { Icon, Row, Section, Showcase, t } from "@lantharos/kontur";
-import { change, read } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { Backdrop } from "../wallpaper/current";
 
 const modes = { full: "sparkles", reduced: "move-horizontal", off: "pause" } as const;
@@ -74,7 +74,7 @@ export function Motion() {
             return (
               <Row
                 icon={modes[mode]}
-                label={t("settings-accessibility-motion-" + mode)}
+                label={t(`settings-accessibility-motion-${mode}`)}
                 role="radio"
                 checked={active}
                 onClick={() => choose(mode)}

@@ -1,7 +1,8 @@
 import { createSignal } from "@lantharos/adler";
 import { colors, OptionTile, PictureTile, Sections, t, Tiles } from "@lantharos/kontur";
 import { chooseColor, EditColor, OwnSwatch, Swatch } from "../../shared/color";
-import { change, optionsTile, read, toggleTile } from "../../shared/controls";
+import { optionsTile, toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { timeTile } from "../../system/language/time";
 import { Backdrop } from "../wallpaper/current";
 import { Scene } from "./sample";
@@ -25,7 +26,7 @@ export function Style({ mode, height = 124 }: { mode: Mode; height?: number }) {
       height={height}
       dark={dark}
       background={dark ? (read("luft.pure-black") ? "#000000" : "#1c1c1a") : "#fbfbf9"}
-      rounded={read<boolean>("luft.rounded-window-corners")}
+      rounded={read("luft.rounded-window-corners")}
       accent={colors.accent}
     />
   );
@@ -46,7 +47,7 @@ export function Style({ mode, height = 124 }: { mode: Mode; height?: number }) {
 }
 
 function Accent() {
-  const chosen = () => read<string>("luft.accent-color");
+  const chosen = () => read("luft.accent-color");
   const pick = () =>
     chooseColor(t("settings-appearance-accent"), chosen() || FIRST_COLOR, (color) =>
       change({ "luft.accent": "custom", "luft.accent-color": color }),
@@ -55,12 +56,18 @@ function Accent() {
     <PictureTile
       label={t("settings-appearance-accent")}
       action={() => read("luft.accent") === "custom" && <EditColor onClick={pick} />}
-      value={() => read<string>("luft.accent")}
-      options={["wallpaper", "white", "custom"].map((id) => [id, t("settings-appearance-accent-" + id)] as const)}
+      value={() => read("luft.accent")}
+      options={(["wallpaper", "white", "custom"] as const).map(
+        (id) => [id, t(`settings-appearance-accent-${id}`)] as const,
+      )}
       onChange={(accent) => (accent === "custom" && !chosen() ? pick() : change({ "luft.accent": accent }))}
       picture={(accent) => {
         if (accent === "custom") return () => <OwnSwatch color={chosen()} />;
-        return <Swatch color={accent === "white" ? "#ffffff" : undefined}>{accent === "wallpaper" && <Backdrop round />}</Swatch>;
+        return (
+          <Swatch color={accent === "white" ? "#ffffff" : undefined}>
+            {accent === "wallpaper" && <Backdrop round />}
+          </Swatch>
+        );
       }}
     />
   );
@@ -102,7 +109,7 @@ export function Colors() {
         {modes.map((id) => (
           <OptionTile
             framed
-            label={t("settings-appearance-style-" + id)}
+            label={t(`settings-appearance-style-${id}`)}
             selected={() => mode() === id}
             onClick={() => choose(id)}
           >
@@ -115,7 +122,7 @@ export function Colors() {
           <Accent />
           <PictureTile
             label={t("settings-appearance-corners")}
-            value={() => read<boolean>("luft.rounded-window-corners")}
+            value={() => read("luft.rounded-window-corners")}
             options={[
               [true, t("settings-appearance-corners-rounded")],
               [false, t("settings-appearance-corners-square")],
@@ -128,8 +135,10 @@ export function Colors() {
               ["sunset", "settings-appearance-schedule-sunset"],
               ["custom", "settings-appearance-schedule-custom"],
             ])}
-          {read("luft.dark-schedule") === "custom" && timeTile("luft.dark-schedule-from", "settings-appearance-dark-from")}
-          {read("luft.dark-schedule") === "custom" && timeTile("luft.dark-schedule-to", "settings-appearance-light-from")}
+          {read("luft.dark-schedule") === "custom" &&
+            timeTile("luft.dark-schedule-from", "settings-appearance-dark-from")}
+          {read("luft.dark-schedule") === "custom" &&
+            timeTile("luft.dark-schedule-to", "settings-appearance-light-from")}
           {mode() !== "light" && toggleTile("luft.pure-black", "settings-appearance-pure-black", "circle")}
         </Tiles>
       )}

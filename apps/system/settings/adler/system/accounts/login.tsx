@@ -1,5 +1,4 @@
-import { forgetImage } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createTask, forgetImage } from "@lantharos/adler";
 import {
   colors,
   Empty,
@@ -15,29 +14,33 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { createTask, run } from "../../shared/bridge";
+import {
+  chooseLoginWallpaper,
+  clearLoginWallpaper,
+  computer,
+  hideLoginUsers,
+  loginScreen,
+  setLoginSession,
+  showLoginUsers,
+  users,
+  type LoginScreen,
+  type User,
+} from "../../commands";
 import { SystemTile } from "../../shared/controls";
 import { Cover } from "../../shared/screen";
-import { computer } from "../../shared/system";
-import type { LoginScreen, User, Users } from "./types";
-
-const current = feed<LoginScreen | null>("settings.login");
-const users = feed<Users | null>("settings.users");
 
 const nameOf = ({ realName, userName }: User) => realName || userName;
 
 function Wallpaper({ sharedWallpaper: picture }: LoginScreen) {
-  const { busy, start } = createTask();
-  const change = () =>
-    start<boolean>("wallpaper", undefined, (changed) => {
-      if (changed) forgetImage(picture!);
-    });
+  const { busy, run } = createTask(async () => {
+    if ((await chooseLoginWallpaper()) && picture) forgetImage(picture);
+  });
   const choice = (
     <PictureTile
       label={t("settings-login-wallpaper")}
       value={() => (picture ? "shared" : "own")}
-      options={(["own", "shared"] as const).map((id) => [id, t("settings-login-wallpaper-" + id)] as const)}
-      onChange={(next) => run(next === "shared" ? "wallpaper" : "individual")}
+      options={(["own", "shared"] as const).map((id) => [id, t(`settings-login-wallpaper-${id}`)] as const)}
+      onChange={(next) => void (next === "shared" ? run() : clearLoginWallpaper())}
       picture={(id, selected) => (
         <Icon
           name={id === "own" ? "users-round" : "image"}
@@ -60,7 +63,7 @@ function Wallpaper({ sharedWallpaper: picture }: LoginScreen) {
         }
         trailing={() => busy() && <Spinner />}
         disabled={busy}
-        onClick={change}
+        onClick={() => void run()}
       />
     </Spread>
   );
@@ -73,9 +76,9 @@ function People({ screen, people }: { screen: LoginScreen; people: User[] }) {
       <SystemTile
         icon="users-round"
         label={t("settings-login-show-people")}
-        detail={t("settings-login-show-people-" + (showUsers ? "on" : "off"))}
+        detail={t(showUsers ? "settings-login-show-people-on" : "settings-login-show-people-off")}
         checked={showUsers}
-        op="showUsers"
+        change={showLoginUsers}
       />
       {showUsers && (
         <Tiles fill>
@@ -86,8 +89,7 @@ function People({ screen, people }: { screen: LoginScreen; people: User[] }) {
                 icon="user-round"
                 label={t("settings-login-show-person", { name: nameOf(person) })}
                 checked={!hidden.includes(user)}
-                op="hiddenUsers"
-                data={(show) => (show ? hidden.filter((entry) => entry !== user) : [...hidden, user])}
+                change={(show) => hideLoginUsers(show ? hidden.filter((other) => other !== user) : [...hidden, user])}
               />
             );
           })}
@@ -103,21 +105,17 @@ function Session({ sessions, defaultSession }: LoginScreen) {
       icon="app-window"
       label={t("settings-login-session")}
       value={() => defaultSession}
-      options={[
-        ["", t("settings-login-session-automatic")],
-        ...sessions.map(({ id, name }) => [id, name] as const),
-      ]}
-      onChange={(session) => run("session", session)}
+      options={[["", t("settings-login-session-automatic")], ...sessions.map(({ id, name }) => [id, name] as const)]}
+      onChange={(session) => void setLoginSession(session)}
     />
   );
 }
 
 export function Login() {
   return () => {
-    const screen = current();
+    const screen = loginScreen();
     const list = users();
-    if (computer().preview || screen === null)
-      return <Empty icon="lock" title={t("settings-login-unavailable")} />;
+    if (computer().preview || screen === null) return <Empty icon="lock" title={t("settings-login-unavailable")} />;
     if (!screen) return <Loading label={t("settings-page-login")} />;
     const people = list ? [list.me, ...list.others] : [];
     return (

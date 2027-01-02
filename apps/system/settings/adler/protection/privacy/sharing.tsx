@@ -1,15 +1,13 @@
-import { feed } from "@lantharos/adler/shell";
 import { Button, Empty, Group, Icon, Loading, Row, Section, Sections, t } from "@lantharos/kontur";
+import { computer, setTandem, shared, stopSharing, tandem, type Shared } from "../../commands";
 import { SystemTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
-import { computer } from "../../shared/system";
 import { timestamp } from "../../shared/time";
-import type { Shared } from "./types";
 
 function SharingApp({ id, app, program, kind, active, since }: Shared) {
   const name = app?.name || program?.split("/").at(-1) || t("settings-sharing-unknown-app");
   const detail = [
-    t("settings-sharing-can-" + kind),
+    t(`settings-sharing-can-${kind}`),
     active ? t("settings-sharing-active") : since && t("settings-sharing-allowed-since", { when: timestamp(since) }),
   ];
   const revoke = () =>
@@ -17,8 +15,7 @@ function SharingApp({ id, app, program, kind, active, since }: Shared) {
       title: t("settings-sharing-revoke-title", { app: name }),
       detail: t(active ? "settings-sharing-revoke-active" : "settings-sharing-revoke-description"),
       confirm: t("settings-sharing-revoke"),
-      op: "revoke",
-      data: { id },
+      onConfirm: () => stopSharing(id),
     });
   const picture = app?.icon ? (
     <image class="size-8 shrink-0" src={app.icon} fit="contain" />
@@ -35,8 +32,6 @@ function SharingApp({ id, app, program, kind, active, since }: Shared) {
 }
 
 export function Sharing() {
-  const data = feed<Shared[] | null>("settings.sharing");
-  const tandem = feed<boolean | null>("settings.tandem");
   if (computer().preview) return <Empty icon="monitor-up" title={t("settings-unavailable")} />;
   return (
     <Sections>
@@ -49,14 +44,13 @@ export function Sharing() {
               label={t("settings-tandem")}
               detail={t("settings-tandem-description")}
               checked={enabled}
-              op="tandem"
-              data={(enabled) => ({ enabled })}
+              change={setTandem}
             />
           )
         );
       }}
       {() => {
-        const items = data();
+        const items = shared();
         if (items === undefined) return <Loading label={t("settings-sharing")} />;
         if (!items?.length)
           return <Empty icon="monitor-up" title={t(items ? "settings-sharing-empty" : "settings-unavailable")} />;

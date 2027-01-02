@@ -1,4 +1,13 @@
-import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
+import {
+  chooseFolder,
+  createEffect,
+  createResource,
+  createSignal,
+  createTask,
+  onCleanup,
+  open,
+  untrack,
+} from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -15,29 +24,33 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { createTask, run } from "../../shared/bridge";
-import { change, read, toggleTile } from "../../shared/controls";
+import {
+  classifyNetwork,
+  computer,
+  policy,
+  readPostName,
+  startPostPairing,
+  stopPostPairing,
+  type GuardedNetwork,
+} from "../../commands";
+import { toggleTile } from "../../shared/controls";
 import { Action, edit } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";
-import { computer } from "../../shared/system";
-import { policy } from "../../shell/visibility";
-import type { Firewall } from "../types";
-
-type Guarded = Firewall["networks"][number];
+import { change, read } from "../../shared/settings";
 
 const audience = { "no-one": "eye-off", "your-devices": "users-round", everyone: "globe" } as const;
-const visibility = () => read<string>("post.visibility");
-const devices = () => read<[id: string, name: string][]>("post.devices");
-const shownName = () => read<string>("post.name") || computer().name;
+const audiences = ["no-one", "your-devices", "everyone"] as const;
+const visibility = () => read("post.visibility");
+const devices = () => read("post.devices");
+const shownName = () => read("post.name") || computer().name;
 
 function Pair({ close }: { close: () => void }) {
   const known = new Set(devices().map(([id]) => id));
   const [name, setName] = createSignal(untrack(shownName));
-  const [pin, show] = createSignal("");
-  const [error, fail] = createSignal("");
-  run<{ alias: string }>("postState", undefined, ({ alias }) => setName(alias), undefined, fail);
-  run<string>("startPairing", undefined, show, undefined, fail);
-  onCleanup(() => run("stopPairing", undefined, undefined, undefined, () => {}));
+  const pin = createResource(() => true, startPostPairing);
+  const { error } = pin;
+  void readPostName().then(setName);
+  onCleanup(() => void stopPostPairing());
   createEffect(() => {
     if (devices().some(([id]) => !known.has(id))) untrack(close);
   });
@@ -51,7 +64,7 @@ function Pair({ close }: { close: () => void }) {
       <view class="flex-col items-center justify-center gap-2 h-20">
         {() =>
           error() ? (
-            <view class="text-body text-danger">{error()}</view>
+            <view class="text-body text-danger">{error()!.message}</view>
           ) : (
             <>
               {pin() && <view class="text-page font-semibold tabular-nums">{pin()}</view>}
@@ -67,7 +80,7 @@ function Pair({ close }: { close: () => void }) {
   );
 }
 
-function PublicNetwork({ network: { name, connection }, reload }: { network: Guarded; reload: () => void }) {
+function PublicNetwork({ network: { name, connection }, reload }: { network: GuardedNetwork; reload: () => void }) {
   return (
     <NavTile
       icon="globe"
@@ -75,10 +88,8 @@ function PublicNetwork({ network: { name, connection }, reload }: { network: Gua
       detail={t("settings-post-public.description")}
       trailing={
         <Action
-          op="classify"
           label={t("settings-post-make-home")}
-          data={() => ({ connection, networkType: "home" })}
-          done={reload}
+          onClick={() => classifyNetwork({ connection, networkType: "home" }).then(reload)}
         />
       }
     />
@@ -86,33 +97,33 @@ function PublicNetwork({ network: { name, connection }, reload }: { network: Gua
 }
 
 function Folder() {
-  const folder = () => read<string>("post.folder");
-  const save = (path: string | null) => {
-    if (path !== null) change({ "post.folder": path });
-  };
-  const { busy, start } = createTask();
-  const pick = () => start("postFolder", { title: t("settings-post-choose-folder"), from: folder() }, save);
+  const folder = () => read("post.folder");
+  const save = (path: string) => change({ "post.folder": path });
+  const picking = createTask(async () => {
+    const path = await chooseFolder({ title: t("settings-post-choose-folder"), folder: folder() || undefined });
+    if (path !== null) save(path);
+  });
   const shown = () => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default");
   return () => (
     <NavTile
       icon="folder"
       label={t("settings-post-folder")}
       value={shown}
-      disabled={busy}
+      disabled={picking.busy}
       trailing={
         folder() && (
           <IconButton icon="rotate-ccw" label={t("settings-post-folder-downloads")} onClick={() => save("")} />
         )
       }
-      onClick={computer().preview ? undefined : pick}
+      onClick={computer().preview ? undefined : () => void picking.run()}
     />
   );
 }
 
-export function Post({ network, reload }: { network: () => Guarded | undefined; reload: () => void }) {
+export function Post({ network, reload }: { network: () => GuardedNetwork | undefined; reload: () => void }) {
   const { preview } = computer();
   const name = t("settings-post-name");
-  const managed = () => policy()!["nearby-sharing"]["visible-to"] !== null;
+  const managed = () => policy()["nearby-sharing"]["visible-to"] !== null;
   const rename = () =>
     edit(
       name,
@@ -128,14 +139,10 @@ export function Post({ network, reload }: { network: () => Guarded | undefined; 
           label={t("settings-post-visibility")}
           disabled={managed}
           value={visibility}
-          options={Object.keys(audience).map((id) => [id, t("settings-post-visibility-" + id)] as const)}
+          options={audiences.map((id) => [id, t(`settings-post-visibility-${id}`)] as const)}
           onChange={(id) => change({ "post.visibility": id })}
           picture={(id, selected) => (
-            <Icon
-              name={audience[id as keyof typeof audience]}
-              size={28}
-              color={() => (selected() ? colors.accent : colors.text)}
-            />
+            <Icon name={audience[id]} size={28} color={() => (selected() ? colors.accent : colors.text)} />
           )}
         />
         {() => {
@@ -188,7 +195,7 @@ export function Post({ network, reload }: { network: () => Guarded | undefined; 
             icon="download"
             label={t("settings-post-localsend-link")}
             detail={t("settings-post-localsend")}
-            onClick={() => run("getLocalsend")}
+            onClick={() => open("https://localsend.org")}
           />
         )}
       </Section>

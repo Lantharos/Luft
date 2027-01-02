@@ -1,4 +1,4 @@
-import type { InputMethod, Layout } from "./types";
+import type { InputMethod, Layout } from "../../commands";
 
 export type SourceType = "xkb" | "ibus";
 

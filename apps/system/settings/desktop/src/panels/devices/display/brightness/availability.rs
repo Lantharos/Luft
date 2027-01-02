@@ -6,7 +6,7 @@ use serde::Serialize;
 
 const PROGRAM: &str = "ddcutil";
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum ExternalBrightness {
     Ready,

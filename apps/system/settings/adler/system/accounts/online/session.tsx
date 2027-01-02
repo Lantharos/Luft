@@ -1,13 +1,23 @@
-import { copyText, createEffect, createSignal, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { copyText, createSignal, untrack } from "@lantharos/adler";
 import { Button, Dialog, Group, LinkRow, openDialog, Spinner, SwitchRow, t } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import {
+  answerSignIn,
+  cancelSignIn,
+  onSignInStep,
+  openSignIn,
+  readSignIn,
+  setAccountServices,
+  startSignIn,
+  type Account,
+  type Answer,
+  type Credentials,
+  type Provider,
+  type Step,
+} from "../../../commands";
 import { field } from "../../../shared/form";
-import type { Account, Answer, Credentials, Provider, Step, StepUpdate } from "../types";
 import { names, offered, pickServices } from "./services";
 
 const CODE = 6;
-const event = feed<StepUpdate>("settings.account.step");
 
 /** Talks to whatever signs in, one step at a time, until it’s done or stopped. */
 function createSession(finished: (account: string) => void) {
@@ -15,17 +25,17 @@ function createSession(finished: (account: string) => void) {
   const [noBrowser, setNoBrowser] = createSignal(false);
   let session = "";
   let opened = "";
-  let cancelled = false;
+  let stopped = false;
 
-  const fail = (message: string) => {
-    if (!cancelled) setPhase({ step: "failed", message });
+  const fail = (error: Error) => {
+    if (!stopped) setPhase({ step: "failed", message: error.message });
   };
   const open = (url: string) => {
     setNoBrowser(false);
-    run("open", { url, token: null }, undefined, undefined, () => setNoBrowser(true));
+    openSignIn(url).catch(() => setNoBrowser(true));
   };
   const receive = (step: Step) => {
-    if (cancelled) return;
+    if (stopped) return;
     if (step.step === "browser" && step.url !== opened) {
       opened = step.url;
       open(step.url);
@@ -33,38 +43,25 @@ function createSession(finished: (account: string) => void) {
     setPhase(step);
     if (step.step === "done") finished(step.account);
   };
-  createEffect(() => {
-    const next = event();
-    if (session && next?.session === session) untrack(() => receive(next.step));
+  onSignInStep((next) => {
+    if (next.session === session) receive(next.step);
   });
 
-  const start = (provider: Provider, credentials: Credentials, account?: string) => {
+  const start = async (provider: Provider, credentials: Credentials, account?: string) => {
     setPhase({ step: "working" });
-    run<string>(
-      "signIn",
-      { provider, credentials, account },
-      (id) => {
-        if (cancelled) return run("cancel", id);
-        session = id;
-        const current = event();
-        if (current?.session === id) return receive(current.step);
-        run<Step>(
-          "step",
-          id,
-          (step) => {
-            if (session === id && event()?.session !== id) receive(step);
-          },
-          undefined,
-          fail,
-        );
-      },
-      undefined,
-      fail,
-    );
+    try {
+      const id = await startSignIn(provider, credentials, account);
+      if (stopped) return void cancelSignIn(id);
+      session = id;
+      const step = await readSignIn(id);
+      if (session === id && untrack(phase)?.step === "working") receive(step);
+    } catch (error) {
+      fail(error as Error);
+    }
   };
   const answer = (answer: Answer) => {
     setPhase({ step: "working" });
-    run("answer", { session, answer }, undefined, undefined, fail);
+    answerSignIn(session, answer).catch(fail);
   };
   const again = () => {
     session = "";
@@ -72,9 +69,9 @@ function createSession(finished: (account: string) => void) {
     setPhase(null);
   };
   const stop = () => {
-    cancelled = true;
+    stopped = true;
     const step = untrack(phase)?.step;
-    if (session && step !== "done" && step !== "failed") run("cancel", session);
+    if (session && step !== "done" && step !== "failed") void cancelSignIn(session);
   };
   return { phase, noBrowser, open, start, answer, fail, again, stop };
 }
@@ -86,28 +83,25 @@ export function signIn(provider: Provider, existing?: Account) {
   const needsServer = provider === "caldav" || provider === "webdav" || provider === "nextcloud";
   openDialog((close) => {
     const user = field(
-      provider === "icloud" ? "settings-accounts-apple-account" : "settings-accounts-user",
+      t(provider === "icloud" ? "settings-accounts-apple-account" : "settings-accounts-user"),
       existing?.user,
     );
-    const server = field("settings-accounts-server", existing?.server ?? "");
-    const password = field("settings-accounts-password", "", { secret: true });
-    const calendar = field("settings-accounts-app-specific-password", "", { secret: true });
-    const code = field("settings-accounts-code");
+    const server = field(t("settings-accounts-server"), existing?.server ?? "");
+    const password = field(t("settings-accounts-password"), "", { secret: true });
+    const calendar = field(t("settings-accounts-app-specific-password"), "", { secret: true });
+    const code = field(t("settings-accounts-code"));
     const picked = pickServices(provider, existing?.services ?? offered(provider));
     const [appPassword, setAppPassword] = createSignal(false);
 
     const needsPassword = () =>
-      provider === "webdav" || provider === "caldav" || provider === "icloud" || (provider === "nextcloud" && appPassword());
+      provider === "webdav" ||
+      provider === "caldav" ||
+      provider === "icloud" ||
+      (provider === "nextcloud" && appPassword());
     const needsCalendar = () => !existing && provider === "icloud" && picked.get().includes("calendars");
     const session = createSession((account) => {
       if (!needsCalendar()) return close();
-      run(
-        "services",
-        { account, services: picked.get(), password: calendar.raw() },
-        close,
-        undefined,
-        session.fail,
-      );
+      setAccountServices(account, picked.get(), calendar.raw()).then(close, session.fail);
     });
     const { phase, answer } = session;
 
@@ -118,13 +112,17 @@ export function signIn(provider: Provider, existing?: Account) {
       (!needsCalendar() || !!calendar.raw());
     const start = () => {
       if (!ready()) return;
-      const credentials: Credentials = { services: picked.get() };
-      if (needsServer) credentials.server = server.get();
-      if (needsPassword()) {
-        credentials.user = user.get();
-        credentials.password = password.raw();
-      }
-      session.start(provider, credentials, existing?.id);
+      const named = needsPassword();
+      void session.start(
+        provider,
+        {
+          services: picked.get(),
+          server: needsServer ? server.get() : null,
+          user: named ? user.get() : null,
+          password: named ? password.raw() : null,
+        },
+        existing?.id,
+      );
       password.set("");
     };
     const digits = () => code.get().replace(/\D/g, "");
@@ -221,9 +219,7 @@ export function signIn(provider: Provider, existing?: Account) {
       if (step.step !== "code") return null;
       return (
         <>
-          {!step.texted && (
-            <Button label={t("settings-accounts-text-me")} onClick={() => answer({ kind: "text" })} />
-          )}
+          {!step.texted && <Button label={t("settings-accounts-text-me")} onClick={() => answer({ kind: "text" })} />}
           <Button
             primary
             disabled={() => digits().length !== CODE}

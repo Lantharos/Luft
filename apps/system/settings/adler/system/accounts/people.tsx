@@ -1,18 +1,12 @@
-import { createSignal, forgetImage } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createTask, forgetImage } from "@lantharos/adler";
 import { Avatar, Group, Icon, openDialog, PromptDialog, Row, Section, Spinner, t } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
+import { choosePicture, computer, policy, renameUser, security, users, type User } from "../../commands";
 import { administration } from "../../protection/encryption/homes";
-import { needsRecovery, security } from "../../protection/encryption/state";
+import { needsRecovery } from "../../protection/encryption/state";
 import { Header } from "../../shared/header";
-import { computer } from "../../shared/system";
-import type { User, Users } from "./types";
-import { policy } from "../../shell/visibility";
-
-const users = feed<Users | null>("settings.users");
 
 function accountType({ userName, administrator }: User) {
-  const rules = policy()!;
+  const rules = policy();
   if (rules.kiosk.account === userName) return t("settings-users-kiosk");
   if (rules["one-app"].accounts.includes(userName)) return t("settings-users-one-app");
   return t(administrator ? "settings-users-administrator" : "settings-users-standard");
@@ -25,26 +19,24 @@ const rename = (name: string) =>
       value={name}
       confirm={t("settings-users-save")}
       onClose={close}
-      onConfirm={(next) => {
-        if (next !== name) run("displayName", next);
-      }}
+      onConfirm={(next) => (next === name ? close() : renameUser(next))}
     />
   ));
 
 function Picture({ name, picture, editable }: { name: string; picture?: string | null; editable: boolean }) {
-  const [busy, setBusy] = createSignal(false);
   const portrait = <Avatar picture={picture} name={name} size={76} />;
   if (!editable) return portrait;
-  const choose = () => {
-    if (busy()) return;
-    setBusy(true);
-    run("picture", undefined, () => picture && forgetImage(picture), () => setBusy(false));
-  };
+  const { busy, run } = createTask(async () => {
+    await choosePicture();
+    if (picture) forgetImage(picture);
+  });
   return (
     <view
       class="group size-[76px] shrink-0 rounded-full"
       accessibility={{ role: "button", label: t("settings-users-picture") }}
-      onClick={choose}
+      onClick={() => {
+        if (!busy()) void run();
+      }}
     >
       {portrait}
       <view class="absolute inset-0 rounded-full items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100">
@@ -97,7 +89,11 @@ export function Others({ manage }: { manage: boolean }) {
             {others.map((person) => {
               const name = person.realName || person.userName;
               return (
-                <Row leading={<Avatar picture={person.picture} name={name} />} label={name} detail={accountType(person)}>
+                <Row
+                  leading={<Avatar picture={person.picture} name={name} />}
+                  label={name}
+                  detail={accountType(person)}
+                >
                   {admin?.menu(person.userName)}
                 </Row>
               );

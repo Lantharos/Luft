@@ -1,6 +1,6 @@
 import type { Child } from "@lantharos/adler";
 import { colors, materials } from "@lantharos/kontur";
-import { read } from "../../shared/controls";
+import { read } from "../../shared/settings";
 
 const { shadow, shell } = materials;
 
@@ -9,7 +9,10 @@ const key = { background: { light: "#ffffff", dark: "#2b2928" }, boxShadow: { y:
 export function Keycaps({ size = 1 }: { size?: number }) {
   const edge = 6 * size;
   return (
-    <view class="flex-col rounded-row" style={{ ...shell, width: 156 * size, gap: 3 * size, padding: [edge, edge, edge, edge] }}>
+    <view
+      class="flex-col rounded-row"
+      style={{ ...shell, width: 156 * size, gap: 3 * size, padding: [edge, edge, edge, edge] }}
+    >
       {[10, 9, 9, 8, 5].map((count, row) => (
         <view style={{ gap: 3 * size }}>
           {Array.from({ length: count }, (_, index) => (
@@ -33,7 +36,10 @@ export function Keycaps({ size = 1 }: { size?: number }) {
 export function Keycap({ width = 46, children }: { width?: number; children?: Child }) {
   return (
     <view class="rounded-row p-1" style={{ ...shell, width, height: 48 }}>
-      <view class="grow items-center justify-center rounded-small text-caption font-semibold" style={{ ...key, margin: [0, 0, 3, 0] }}>
+      <view
+        class="grow items-center justify-center rounded-small text-caption font-semibold"
+        style={{ ...key, margin: [0, 0, 3, 0] }}
+      >
         {children}
       </view>
     </view>
@@ -60,7 +66,10 @@ export function MouseBody({ size = 1, choose }: { size?: number; choose?: (right
           />
         ))}
       </view>
-      <view class="absolute bg-recess rounded-full" style={{ round: true, y: 12 * size, width: 8 * size, height: 20 * size }} />
+      <view
+        class="absolute bg-recess rounded-full"
+        style={{ round: true, y: 12 * size, width: 8 * size, height: 20 * size }}
+      />
     </view>
   );
 }

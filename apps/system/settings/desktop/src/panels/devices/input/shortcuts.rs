@@ -15,9 +15,9 @@ const SCHEMAS: [&str; 3] = [
 const KESTREL: &str = "com.lantharos.luft.keybindings";
 const DESCRIPTIONS: &str = "luft/keybindings";
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, specta::Type)]
 #[serde(rename_all = "lowercase")]
-enum Category {
+enum ShortcutCategory {
     System,
     Windows,
     Tiling,
@@ -26,12 +26,12 @@ enum Category {
     Media,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Shortcut {
     pub schema: String,
     pub key: String,
     name: String,
-    category: Category,
+    category: ShortcutCategory,
     defaults: Vec<String>,
 }
 
@@ -90,27 +90,27 @@ fn descriptions() -> Descriptions {
     descriptions
 }
 
-fn category(key: &str, group: &str) -> Category {
+fn category(key: &str, group: &str) -> ShortcutCategory {
     if key.starts_with("tiling-") {
-        return Category::Tiling;
+        return ShortcutCategory::Tiling;
     }
     if key.contains("workspace") {
-        return Category::Workspaces;
+        return ShortcutCategory::Workspaces;
     }
     if key.contains("screenshot") || key.contains("screen-recording") || group == "Screenshots" {
-        return Category::Screenshots;
+        return ShortcutCategory::Screenshots;
     }
     if key.contains("brightness") || group == "Sound and Media" {
-        return Category::Media;
+        return ShortcutCategory::Media;
     }
     if key.contains("tiled")
         || key.starts_with("switcher-")
         || key == "snap-layouts"
         || group == "Windows"
     {
-        return Category::Windows;
+        return ShortcutCategory::Windows;
     }
-    Category::System
+    ShortcutCategory::System
 }
 
 fn summary(key: &gio::SettingsSchemaKey) -> Option<String> {

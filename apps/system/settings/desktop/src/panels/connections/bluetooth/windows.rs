@@ -19,7 +19,7 @@ struct Installation {
     bluetooth: Vec<WindowsDevice>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 pub struct WindowsDevice {
     device: String,
     name: Option<String>,

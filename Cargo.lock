@@ -6684,6 +6684,7 @@ dependencies = [
  "luft-app",
  "serde",
  "specta",
+ "tokio",
  "zbus 6.9.0",
 ]
 
@@ -10881,6 +10882,7 @@ dependencies = [
  "schelf-core",
  "serde",
  "serde_json",
+ "specta",
  "tokio",
  "zbus 6.9.0",
 ]
@@ -11299,6 +11301,7 @@ dependencies = [
  "roxmltree",
  "serde",
  "serde_json",
+ "specta",
  "tar",
  "tempfile",
  "tokio",

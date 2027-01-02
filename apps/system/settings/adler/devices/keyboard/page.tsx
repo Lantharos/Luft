@@ -1,6 +1,18 @@
-import { localized, NavTile, percent, Section, Sections, SelectTile, SliderTile, t, Tiles, type IconName } from "@lantharos/kontur";
-import { amount, change, read, toggleTile } from "../../shared/controls";
+import {
+  localized,
+  NavTile,
+  percent,
+  Section,
+  Sections,
+  SelectTile,
+  SliderTile,
+  t,
+  Tiles,
+  type IconName,
+} from "@lantharos/kontur";
 import type { Navigation } from "../../pages";
+import { amount, toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { Keycap } from "../input/drawings";
 import { Copilot } from "./dictation";
 import { InputSources, OwnLayouts } from "./sources";
@@ -14,21 +26,28 @@ const capsActions = [
   ["caps:ctrl_modifier", "settings-keys-ctrl", "settings-keys-ctrl"],
   ["caps:escape", "settings-keyboard-caps-lock-escape", "settings-keys-escape"],
   ["caps:swapescape", "settings-keyboard-caps-lock-swap-escape", "settings-keys-escape"],
-  ["caps:none", "settings-keyboard-caps-lock-nothing"],
-];
+  ["caps:none", "settings-keyboard-caps-lock-nothing", null],
+] as const;
 const delay = localized((formats) => new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }));
 
 function CapsLock() {
-  const keys = () => read<string[]>("sources.xkb-options");
+  const keys = () => read("sources.xkb-options");
   const chosen = () => keys().find((option) => caps.test(option)) ?? "";
   const printed = () => capsActions.find(([id]) => id === chosen())?.[2];
   return (
     <SelectTile
       icon="lock"
       label={t("settings-keyboard-caps-lock")}
-      picture={<Keycap width={112}>{() => printed() && t(printed()!)}</Keycap>}
+      picture={
+        <Keycap width={112}>
+          {() => {
+            const name = printed();
+            return name && t(name);
+          }}
+        </Keycap>
+      }
       value={chosen}
-      options={capsActions.map(([id, name]) => [id!, t(name!)] as const)}
+      options={capsActions.map(([id, name]) => [id as string, t(name)] as const)}
       onChange={(id) =>
         change({ "sources.xkb-options": [...keys().filter((option) => !caps.test(option)), ...(id ? [id] : [])] })
       }
@@ -38,9 +57,14 @@ function CapsLock() {
 
 /** Settings that make typing easier, for this page and Accessibility. */
 export function TypingAssists() {
-  const assist = (setting: string, id: string, icon: IconName) =>
+  const assist = (
+    setting: "slowkeys" | "bouncekeys",
+    id: "settings-accessibility-slow-keys" | "settings-accessibility-bounce-keys",
+    icon: IconName,
+  ) =>
     toggleTile(`typing.${setting}-enable`, id, icon, {
-      extra: () => amount(`typing.${setting}-delay`, t(id + "-delay"), { min: 100, max: 2000, step: 100, format: delay().format }),
+      extra: () =>
+        amount(`typing.${setting}-delay`, t(`${id}-delay`), { min: 100, max: 2000, step: 100, format: delay().format }),
     });
   return (
     <Section title={t("settings-accessibility-typing-assist")}>
@@ -67,7 +91,7 @@ function Typing() {
           min={100}
           max={2000}
           step={50}
-          value={() => read<number>("keyboard.delay")}
+          value={() => read("keyboard.delay")}
           onChange={(value) => change({ "keyboard.delay": value })}
           disabled={still}
           format={delay().format}
@@ -77,8 +101,10 @@ function Typing() {
           step={0.05}
           big
           format={percent}
-          value={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
-          onChange={(speed) => change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })}
+          value={() => (SLOWEST - read("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
+          onChange={(speed) =>
+            change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })
+          }
           disabled={still}
         />
       </Tiles>

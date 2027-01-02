@@ -1,13 +1,15 @@
 import { colors, OptionTile, percent, PictureTile, t, Tiles } from "@lantharos/kontur";
+import type { ClockFace } from "../../commands";
 import { chooseColor, EditColor, OwnSwatch, Swatch } from "../../shared/color";
-import { change, pictures, read, slideTile } from "../../shared/controls";
-import { faces, type Face } from "./options";
+import { pictures, slideTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
+import { faces } from "./options";
 
 const FIRST_COLOR = "#f8f5eb";
-const COLOR = "luft.lock-screen-clock-color";
+const COLOR = "luft.lock-screen-clock-color" as const;
 
 function ClockColor() {
-  const color = () => read<string>(COLOR);
+  const color = () => read(COLOR);
   const pick = () =>
     chooseColor(t("settings-lock-color"), color() || FIRST_COLOR, (color) => change({ [COLOR]: color }));
   return (
@@ -44,12 +46,12 @@ export function Clock() {
   return (
     <view class="flex-col gap-2">
       <Tiles columns={3} narrowest={130}>
-        {(Object.keys(faces) as Face[]).map((id) => {
+        {(Object.keys(faces) as ClockFace[]).map((id) => {
           const { family, height, weight, tracking } = faces[id];
           const selected = () => read("luft.lock-screen-clock") === id;
           return (
             <OptionTile
-              label={t("settings-lock-" + id)}
+              label={t(`settings-lock-${id}`)}
               selected={selected}
               onClick={() => change({ "luft.lock-screen-clock": id })}
             >
@@ -71,7 +73,12 @@ export function Clock() {
           );
         })}
       </Tiles>
-      {slideTile("luft.lock-screen-clock-size", "settings-lock-size", { min: 0.3, max: 1, step: 0.05, format: percent })}
+      {slideTile("luft.lock-screen-clock-size", "settings-lock-size", {
+        min: 0.3,
+        max: 1,
+        step: 0.05,
+        format: percent,
+      })}
       <Tiles>
         <ClockColor />
         {pictures("luft.lock-screen-date", "settings-lock-date", ["above", "below"], (side, selected) => (

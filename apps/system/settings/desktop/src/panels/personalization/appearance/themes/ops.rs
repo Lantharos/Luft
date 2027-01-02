@@ -15,17 +15,16 @@ use super::palette;
 use super::settings::{Source, Values};
 use super::store::{self, Folders, ThemeFile};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, specta::Type)]
 pub struct Snapshot {
     settings: Values,
     applied: Option<String>,
 }
 
-pub fn save(source: &Source, folders: &Folders, name: &str) -> Result<String, String> {
+pub fn save(source: &Source, folders: &Folders, name: &str) -> Result<(), String> {
     let id = folders.free_id(name);
     keep(folders, &id, name, source.capture(LOOK))?;
-    folders.set_applied(Some(&id))?;
-    Ok(id)
+    folders.set_applied(Some(&id))
 }
 
 pub fn update(source: &Source, folders: &Folders, id: &str) -> Result<(), String> {
@@ -56,11 +55,10 @@ pub fn rename(folders: &Folders, id: &str, name: &str) -> Result<(), String> {
     store::write(&theme.folder, &file)
 }
 
-pub fn duplicate(folders: &Folders, id: &str, name: &str) -> Result<String, String> {
+pub fn duplicate(folders: &Folders, id: &str, name: &str) -> Result<(), String> {
     let theme = folders.find(id)?;
     let copy = folders.free_id(name);
-    keep(folders, &copy, name, theme.settings)?;
-    Ok(copy)
+    keep(folders, &copy, name, theme.settings)
 }
 
 pub fn delete(folders: &Folders, id: &str) -> Result<(), String> {
@@ -97,7 +95,7 @@ pub fn from_wallpaper(
     folders: &Folders,
     wallpaper: &Path,
     name: &str,
-) -> Result<String, String> {
+) -> Result<(), String> {
     let palette = palette::of(wallpaper)?;
     let focus = focus::of(wallpaper);
     let uri = stored(wallpaper, Kind::Uri);
@@ -134,6 +132,5 @@ pub fn from_wallpaper(
         None => set(KESTREL, ACCENT, json!("white")),
     }
     let id = folders.free_id(name);
-    keep(folders, &id, name, settings)?;
-    Ok(id)
+    keep(folders, &id, name, settings)
 }

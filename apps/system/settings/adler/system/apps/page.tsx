@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { apps, feed, post } from "@lantharos/adler/shell";
+import { apps } from "@lantharos/adler/shell";
 import {
   AppIcon,
   Button,
@@ -18,18 +18,21 @@ import {
   SwitchRow,
   t,
   Tiles,
+  type IconName,
+  type PlainMessageId,
 } from "@lantharos/kontur";
-import { change, read, toggleTile } from "../../shared/controls";
+import { appAccess, computer, defaultApps, setDefaultApp, type Category } from "../../commands";
 import type { Navigation } from "../../pages";
-import { computer } from "../../shared/system";
-import { grants, showAccess, summary } from "./access";
+import { toggleTile } from "../../shared/controls";
+import { change, read, type SettingOf } from "../../shared/settings";
+import { showAccess, summary } from "./access";
 import { appLeading } from "./choose";
 import { Startup } from "./startup";
 
 const SHOWN = 4;
 const ROW = 48;
 
-const categories = {
+const icons: Record<Category, IconName> = {
   browser: "globe",
   email: "mail",
   calendar: "calendar",
@@ -39,17 +42,11 @@ const categories = {
   "text-editor": "file-text",
   files: "folder",
   archives: "archive",
-} as const;
-
-interface Handler {
-  key: keyof typeof categories;
-  current: string | null;
-  options: { id: string; label: string }[];
-}
+};
 
 function configure(name: string, id: string) {
-  const option = (key: string, label: string) => {
-    const items = () => read<string[]>(key);
+  const option = (key: SettingOf<string[]>, label: PlainMessageId) => {
+    const items = () => read(key);
     return (
       <SwitchRow
         label={t(label)}
@@ -79,7 +76,9 @@ function AllApps({ close }: { close: () => void }) {
   const [query, search] = createSignal("");
   const results = createMemo(() => {
     const term = query().trim().toLocaleLowerCase();
-    return installed().filter(({ id, name }) => name.toLocaleLowerCase().includes(term) || id.toLocaleLowerCase().includes(term));
+    return installed().filter(
+      ({ id, name }) => name.toLocaleLowerCase().includes(term) || id.toLocaleLowerCase().includes(term),
+    );
   });
   const selection = createSelection(results, ({ id }) => id, { multiple: false });
   return (
@@ -110,22 +109,21 @@ function AllApps({ close }: { close: () => void }) {
 }
 
 export function Defaults() {
-  const handlers = feed<Handler[]>("settings.defaults");
   return () => {
-    const data = handlers();
+    const data = defaultApps();
     if (!data) return <Loading label={t("settings-apps-defaults")} />;
     if (!data.length) return <Empty icon="layout-grid" title={t("settings-defaults-empty")} />;
     return (
       <Tiles columns={3} narrowest={200}>
-        {data.map(({ key, current, options }) => (
+        {data.map(({ category, current, options }) => (
           <SelectTile
-            icon={categories[key]}
-            label={t("settings-apps-" + key)}
+            icon={icons[category]}
+            label={t(`settings-apps-${category}`)}
             value={() => current ?? ""}
             options={options.map(({ id, label }) => [id, label] as const)}
             leading={appLeading}
             disabled={computer().preview}
-            onChange={(id) => post("settings.default", { key, id })}
+            onChange={(id) => void setDefaultApp(category, id)}
           />
         ))}
       </Tiles>
@@ -136,7 +134,7 @@ export function Defaults() {
 function Permissions({ shown }: { shown?: number }) {
   return () => (
     <Tiles>
-      {grants()!
+      {appAccess()!
         .slice(0, shown)
         .map((app) => (
           <NavTile
@@ -152,7 +150,7 @@ function Permissions({ shown }: { shown?: number }) {
 
 export function PermissionsPage() {
   const count = createMemo(() => {
-    const list = grants();
+    const list = appAccess();
     return list && list.length;
   });
   return () => {
@@ -164,7 +162,7 @@ export function PermissionsPage() {
 }
 
 export function Apps({ visible, open }: Navigation) {
-  const more = createMemo(() => (grants()?.length ?? 0) - SHOWN);
+  const more = createMemo(() => (appAccess()?.length ?? 0) - SHOWN);
   return (
     <Sections>
       {visible("defaults") && (

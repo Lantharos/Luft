@@ -4,13 +4,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::parse::parse;
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tpm {
     usable: bool,
 }
 
-#[derive(Serialize, Deserialize, Default)]
+#[derive(Serialize, Deserialize, Default, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum SigningKeyState {
     #[default]
@@ -19,7 +19,7 @@ enum SigningKeyState {
     Enrolled,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SigningKey {
     state: SigningKeyState,
@@ -30,7 +30,7 @@ pub struct SigningKey {
     removing_other_keys: bool,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Startup {
     installed: bool,
@@ -39,7 +39,7 @@ pub struct Startup {
     without_key: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Requirement {
     id: String,
@@ -47,7 +47,7 @@ pub struct Requirement {
     missing: String,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AntiCheat {
     requirements: Vec<Requirement>,
@@ -55,14 +55,14 @@ pub struct AntiCheat {
 }
 
 /// The home of an account that was removed.
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 struct KeptHome {
     user: String,
     id: String,
     size: u64,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Disk {
     device: String,
@@ -75,14 +75,14 @@ pub struct Disk {
     secure_boot_changed: bool,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum EncryptionChange {
     Encrypt,
     Decrypt,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Changing {
     change: Option<EncryptionChange>,
@@ -90,7 +90,7 @@ pub struct Changing {
     progress: f64,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Drives {
     available: bool,
@@ -99,7 +99,7 @@ pub struct Drives {
     changing: Option<Changing>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum SecureBoot {
     On,
@@ -108,7 +108,7 @@ enum SecureBoot {
     Unsupported,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Trust {
     secure_boot: SecureBoot,

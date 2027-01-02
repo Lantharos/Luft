@@ -1,33 +1,33 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { Sidebar, SidebarItem, t } from "@lantharos/kontur";
-import { pages, type Destination } from "../pages";
-import { hardware } from "../shared/system";
+import { hardware, type Page } from "../commands";
+import { pages } from "../pages";
 import { tint } from "../shared/tints";
 import { SidebarProgress } from "../system/updates/status";
 import { createSearch, type SearchRow } from "./search";
 import { groups, present, sectionOf, tintOf } from "./sections";
 import { visible } from "./visibility";
 
-export function titleOf(id: Destination) {
+export function titleOf(id: Page) {
   return t(id === "power" && hardware()?.battery === false ? "settings-power-title" : pages[id].title);
 }
 
 interface SettingsSidebarProps {
-  current: () => Destination;
-  open: (id: Destination, path?: string) => void;
+  current: () => Page;
+  open: (id: Page, path?: string) => void;
 }
 
 export function SettingsSidebar({ current, open }: SettingsSidebarProps) {
   const [query, setQuery] = createSignal("");
   const search = createSearch(titleOf);
   const found = createMemo(() => search(query().trim().toLocaleLowerCase()));
-  const show = (id: Destination, path?: string) => {
+  const show = (id: Page, path?: string) => {
     open(id, path);
     setQuery("");
   };
   const wifi = createMemo(() => hardware()?.wifi);
 
-  const item = (id: Destination, groupStart = false, row?: SearchRow) => (
+  const item = (id: Page, groupStart = false, row?: SearchRow) => (
     <SidebarItem
       plate={tint(tintOf(id))}
       groupStart={groupStart}
@@ -52,10 +52,12 @@ export function SettingsSidebar({ current, open }: SettingsSidebarProps) {
         if (!query().trim())
           return (
             <view class="flex-col">
-              {groups.map(({ ids }, group) => () =>
-                ids
-                  .filter((id) => visible(id) && present(id))
-                  .map((id, index) => item(id, group > 0 && index === 0)),
+              {groups.map(
+                ({ ids }, group) =>
+                  () =>
+                    ids
+                      .filter((id) => visible(id) && present(id))
+                      .map((id, index) => item(id, group > 0 && index === 0)),
               )}
             </view>
           );

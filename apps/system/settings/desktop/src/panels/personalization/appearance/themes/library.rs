@@ -18,7 +18,7 @@ use super::store::{Folders, Stored};
 
 const WHITE: &str = "#ffffff";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Theme {
     id: String,
@@ -29,12 +29,14 @@ pub struct Theme {
     wallpaper_accent: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Themes {
     themes: Vec<Theme>,
     applied: Option<String>,
-    keys: BTreeMap<String, Vec<String>>,
+    /// What the desktop looks like now.
+    current: Values,
+    /// Settings that a theme with changing wallpapers doesn’t fix.
     shuffled: BTreeMap<String, Vec<String>>,
 }
 
@@ -57,13 +59,6 @@ pub fn list(source: &Source, folders: &Folders) -> Themes {
         .into_iter()
         .filter_map(|stored| theme(source, stored))
         .collect();
-    let keys = LOOK
-        .iter()
-        .map(|group| {
-            let keys = group.keys.iter().map(|key| (*key).to_owned()).collect();
-            (group.schema.to_owned(), keys)
-        })
-        .collect();
     let mut shuffled: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (schema, key) in SHUFFLED {
         shuffled
@@ -74,7 +69,7 @@ pub fn list(source: &Source, folders: &Folders) -> Themes {
     Themes {
         themes,
         applied: folders.applied(),
-        keys,
+        current: source.capture(LOOK),
         shuffled,
     }
 }

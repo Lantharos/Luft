@@ -1,38 +1,37 @@
-import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { createMemo, createSignal, onKey, type Accessor, createResource } from "@lantharos/adler";
 import { colors, dialogOpen, Icon, t, textFocused } from "@lantharos/kontur";
-import { run } from "../../shared/bridge";
-import { read } from "../../shared/controls";
-import type { DisplayState } from "../../devices/displays/model";
-import type { Focus } from "./types";
+import { displays, moveWallpaper, wallpaperThumbnail, type WallpaperSide } from "../../commands";
+import { read } from "../../shared/settings";
 import { wallpaperName } from "./current";
 
-const displays = feed<DisplayState | null>("settings.display");
-const fit = () => read<string>("background.picture-options");
-const position = (mode: string) => read<Focus>("luft.wallpaper-focus" + suffix(mode));
+/** A point of a picture, as parts of its width and height. */
+type Focus = [x: number, y: number];
+
+const fit = () => read("background.picture-options");
+const position = (side: WallpaperSide) => read(`luft.wallpaper-focus${suffix(side)}`);
 
 /** Which of the two wallpapers a mode is about: the light one, or the dark one. */
-export function suffix(mode: string) {
-  if (mode === "both") return read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
-  return mode === "dark" ? "-dark" : "";
+export function suffix(side: WallpaperSide) {
+  if (side === "both") return read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
+  return side === "dark" ? "-dark" : "";
 }
 
 export function displayShape() {
-  const head = displays()?.[2].find((head) => head[2]);
-  const mode = head?.[5].find((m) => m[5]);
-  if (!head || !mode) return 16 / 10;
-  return head[4][3] % 2 ? mode[2] / mode[1] : mode[1] / mode[2];
+  const display = displays()?.displays.find(({ enabled }) => enabled);
+  const mode = display?.modes.find(({ current }) => current);
+  if (!display || !mode) return 16 / 10;
+  return display.transform % 2 ? mode.height / mode.width : mode.width / mode.height;
 }
 
-type Sample = [string, number, number];
-export function thumbnail(path: string) {
-  const [source, show] = createSignal<Sample | null>(null);
-  run<Sample>("preview", path, show, undefined, () => show(null));
-  return source;
-}
+/** A smaller copy of a wallpaper, unless none can be made. */
+export const thumbnail = (path: string) => {
+  const small = createResource(() => path, wallpaperThumbnail);
+  void small.error;
+  return small;
+};
 
 /** The wallpaper on the display it will fill, which can be dragged to show another part. */
-export function Picture({ path, mode, locked }: { path: string; mode: Accessor<string>; locked: boolean }) {
+export function Picture({ path, side, locked }: { path: string; side: Accessor<WallpaperSide>; locked: boolean }) {
   const source = thumbnail(path);
   const [width, resize] = createSignal(432);
   const [draft, set] = createSignal<Focus | null>(null);
@@ -40,16 +39,15 @@ export function Picture({ path, mode, locked }: { path: string; mode: Accessor<s
   const overflow = createMemo<Focus>(() => {
     const sample = source();
     if (!sample || fit() !== "zoom") return [0, 0];
-    const aspect = sample[1] / sample[2];
+    const aspect = sample.width / sample.height;
     return [Math.max(0, height() * aspect - width()), Math.max(0, width() / aspect - height())];
   });
   const movable = () => !locked && overflow().some((v) => v > 1);
-  const shown = () => draft() ?? position(mode());
+  const shown = () => draft() ?? position(side());
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const save = (next: Focus) => {
-    const [x, y] = position(mode());
-    if (next[0] !== x || next[1] !== y)
-      post("settings.wallpaper", { mode: mode(), path, position: next, reposition: true });
+    const [x, y] = position(side());
+    if (next[0] !== x || next[1] !== y) void moveWallpaper(path, side(), ...next);
     set(null);
   };
   let start: Focus = [0.5, 0.5];
@@ -68,10 +66,13 @@ export function Picture({ path, mode, locked }: { path: string; mode: Accessor<s
       style={() => ({ maxWidth: Math.min(476, 244 * displayShape()), height: height() })}
       onLayout={(w) => resize(w)}
       onHover={(over) => (active = over)}
-      accessibility={() => ({ role: "image", label: movable() ? t("settings-appearance-wallpaper-position") : wallpaperName(path) })}
+      accessibility={() => ({
+        role: "image",
+        label: movable() ? t("settings-appearance-wallpaper-position") : wallpaperName(path),
+      })}
       onDrag={{
         start: () => {
-          start = position(mode());
+          start = position(side());
         },
         move: (dx, dy) => {
           if (!movable()) return;
@@ -91,7 +92,7 @@ export function Picture({ path, mode, locked }: { path: string; mode: Accessor<s
         return (
           <image
             class="absolute"
-            src={sample[0]}
+            src={sample.path}
             fit={fit() === "scaled" ? "contain" : "cover"}
             style={() => ({
               width: width() + overflow()[0],

@@ -1,21 +1,23 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, createResource } from "@lantharos/adler";
 import { Button, Empty, FieldRow, Group, Loading, Section, Sections, SelectRow, t } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
+import { readProfile, saveProfile, type Ip, type Profile } from "../../../commands";
 import { Action } from "../../../shared/dialogs";
-import type { Ip, Profile } from "../../types";
 import { choice, field, list } from "../../../shared/form";
 import { EXAMPLES, isAddress, isDomain, isNetwork, type Family } from "./addresses";
-import { configurable } from "./mac";
 import { routes } from "./routes";
 import { linkSettings, wifiSettings } from "./security";
 
 const METHODS = ["auto", "manual", "link-local", "disabled"];
 const FAMILY_NAMES = { ipv4: "IPv4", ipv6: "IPv6" };
-const NAMED = ["manual", "link-local", "disabled", "dhcp", "shared", "ignore"];
+const NAMED = ["manual", "link-local", "disabled", "dhcp", "shared", "ignore"] as const;
+
+/** Whether a method takes addresses and the like of one’s own. */
+const configurable = (method: string) => ["auto", "dhcp", "manual"].includes(method);
 
 function methodName(method: string) {
   if (method === "auto") return t("settings-network-automatic");
-  return NAMED.includes(method) ? t("settings-network-ip-" + method) : method;
+  const named = NAMED.find((name) => name === method);
+  return named ? t(`settings-network-ip-${named}`) : method;
 }
 
 function ipForm(family: Family, ip: Ip) {
@@ -24,32 +26,30 @@ function ipForm(family: Family, ip: Ip) {
   const methods = METHODS.includes(ip.method) ? METHODS : [...METHODS, ip.method];
   const [method, setMethod] = createSignal(ip.method);
   const custom = routes(family, ip.routes);
-  const addresses = field("settings-network-ip-addresses", ip.addresses.join(", "), {
+  const addresses = field(t("settings-network-ip-addresses"), ip.addresses.join(", "), {
     check: (text) =>
-      !!bad(text, (entry) => isNetwork(family, entry, true)) && [
-        "settings-network-error-address",
-        { example: example.address },
-      ],
+      !!bad(text, (entry) => isNetwork(family, entry, true)) &&
+      t("settings-network-error-address", { example: example.address }),
     placeholder: example.address,
   });
-  const gateway = field("settings-network-router", ip.gateway, {
-    check: (text) => !isAddress(family, text) && ["settings-network-error-router", { example: example.router }],
+  const gateway = field(t("settings-network-router"), ip.gateway, {
+    check: (text) => !isAddress(family, text) && t("settings-network-error-router", { example: example.router }),
     placeholder: example.router,
   });
-  const dns = field("settings-network-dns-servers", ip.dns.join(", "), {
+  const dns = field(t("settings-network-dns-servers"), ip.dns.join(", "), {
     check: (text) => {
       const address = bad(text, (entry) => isAddress(family, entry));
-      return !!address && ["settings-network-error-dns", { address }];
+      return !!address && t("settings-network-error-dns", { address });
     },
   });
-  const domains = field("settings-network-ip-search-domains", ip.search.join(", "), {
+  const domains = field(t("settings-network-ip-search-domains"), ip.search.join(", "), {
     check: (text) => {
       const domain = bad(text, isDomain);
-      return !!domain && ["settings-network-error-search-domain", { domain }];
+      return !!domain && t("settings-network-error-search-domain", { domain });
     },
   });
-  const automaticDns = choice("settings-network-ip-automatic-dns", ip.automaticDns);
-  const automaticRoutes = choice("settings-network-ip-automatic-routes", ip.automaticRoutes);
+  const automaticDns = choice(t("settings-network-ip-automatic-dns"), ip.automaticDns);
+  const automaticRoutes = choice(t("settings-network-ip-automatic-routes"), ip.automaticRoutes);
   const configured = () => configurable(method());
   const entries = (text: string) => (configured() ? list(text) : []);
   return {
@@ -95,8 +95,8 @@ function ipForm(family: Family, ip: Ip) {
 
 function Editor({ path, profile, back }: { path: string; profile: Profile; back: () => void }) {
   const [name, rename] = createSignal(profile.name);
-  const autoconnect = choice("settings-network-autoconnect", profile.autoconnect);
-  const allUsers = choice("settings-network-all-users", profile.allUsers);
+  const autoconnect = choice(t("settings-network-autoconnect"), profile.autoconnect);
+  const allUsers = choice(t("settings-network-all-users"), profile.allUsers);
   const [metered, setMetered] = createSignal(profile.metered);
   const ipv4 = ipForm("ipv4", profile.ipv4);
   const ipv6 = ipForm("ipv6", profile.ipv6);
@@ -104,7 +104,7 @@ function Editor({ path, profile, back }: { path: string; profile: Profile; back:
   const wifi = profile.wireless ? wifiSettings(path, profile.wireless) : null;
   const ready = () =>
     !!name().trim() && wifi?.valid() !== false && link?.valid() !== false && ipv4.valid() && ipv6.valid();
-  const data = () => ({
+  const changed = () => ({
     path,
     profile: {
       ...profile,
@@ -122,7 +122,12 @@ function Editor({ path, profile, back }: { path: string; profile: Profile; back:
   const actions = (
     <view class="items-center gap-2">
       <Button label={t("settings-network-cancel")} onClick={back} />
-      <Action primary op="save" label={t("settings-network-save")} disabled={() => !ready()} data={data} done={back} />
+      <Action
+        primary
+        label={t("settings-network-save")}
+        disabled={() => !ready()}
+        onClick={() => saveProfile(changed()).then(back)}
+      />
     </view>
   );
   return (
@@ -157,14 +162,13 @@ function Editor({ path, profile, back }: { path: string; profile: Profile; back:
 }
 
 export function ProfileEditor({ path, back }: { path: string; back: () => void }) {
-  const [profile, load] = createSignal<Profile | undefined>(undefined);
-  const [problem, fail] = createSignal("");
-  run<Profile>("profile", path, load, undefined, fail);
+  const profile = createResource(() => path, readProfile);
+  const { error } = profile;
   return () => {
     const loaded = profile();
     if (loaded) return <Editor path={path} profile={loaded} back={back} />;
-    return problem() ? (
-      <Empty icon="triangle-alert" title={problem()} />
+    return error() ? (
+      <Empty icon="triangle-alert" title={error()!.message} />
     ) : (
       <Loading label={t("settings-network-connection-settings")} />
     );

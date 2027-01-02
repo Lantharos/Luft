@@ -3,6 +3,7 @@ import { app } from "@lantharos/adler/shell";
 import { colors, Icon, type IconName } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,
+  isBuiltIn,
   EDGES,
   completeArrangement,
   parseArrangement,
@@ -11,22 +12,21 @@ import {
   presentIn,
   type Layout,
   type Bars,
-  type StoredArrangement,
 } from "@luft/taskbar";
-import { read } from "../../shared/controls";
-import { extensions } from "../../shared/extensions";
+import { extensions } from "../../commands";
+import { read } from "../../shared/settings";
 import { Backdrop } from "../wallpaper/current";
 import { Targets, type Editor } from "./arrange";
 import { paint, scene } from "./scene";
 
 export const arrangement = () =>
-  completeArrangement(parseArrangement(read<StoredArrangement>("luft.taskbar-arrangement")), BUILT_IN_ELEMENTS);
+  completeArrangement(parseArrangement(read("luft.taskbar-arrangement")), BUILT_IN_ELEMENTS);
 
 /** Whether an element is on the taskbar now. What an extension puts there is gone while it doesn’t run. */
 export const present = (element: string) =>
   element === "gust"
-    ? read<boolean>("luft.taskbar-gust-button")
-    : BUILT_IN_ELEMENTS.includes(element) ||
+    ? read("luft.taskbar-gust-button")
+    : isBuiltIn(element) ||
       !!extensions()?.some(({ id, state }) => state === "running" && element.startsWith(id + "/"));
 
 /** The arrangement without what isn’t there now, for counting and drawing. */
@@ -37,16 +37,16 @@ export const bars = () =>
     EDGES.map((edge) => [
       edge,
       {
-        shape: read(edge + ".shape"),
-        look: read(edge + ".look"),
-        size: read(edge + ".size"),
-        autoHide: read(edge + ".auto-hide"),
+        shape: read(`${edge}.shape`),
+        look: read(`${edge}.look`),
+        size: read(`${edge}.size`),
+        autoHide: read(`${edge}.auto-hide`),
       },
     ]),
   ) as Bars;
 /** The desktop with its taskbars on it, which an editor can move around. */
 export function Desktop({ children, editor }: { editor?: Editor; children?: Child }) {
-  const shown = createMemo(() => read<boolean>("luft.taskbar-shown"));
+  const shown = createMemo(() => read("luft.taskbar-shown"));
   return (
     <view class="relative grow w-full items-center justify-center bg-raised rounded-group overflow-hidden">
       <Backdrop />
@@ -61,8 +61,8 @@ const glyphs: Record<string, IconName> = { gust: "layout-grid", dock: "windows",
 function Taskbars({ editor }: { editor?: Editor }) {
   const [screen, setScreen] = createSignal({ width: 0, height: 0 });
   const icons = createMemo(() =>
-    read<boolean>("luft.taskbar-show-pinned")
-      ? read<string[]>("luft.favorite-apps")
+    read("luft.taskbar-show-pinned")
+      ? read("luft.favorite-apps")
           .slice(0, editor ? 4 : 6)
           .map((id) => app(id))
           .filter((info) => info.file && info.icon)
@@ -118,11 +118,7 @@ function Taskbars({ editor }: { editor?: Editor }) {
                       ) : element === "status" ? (
                         [<Icon name="wifi" size={11} color={ink} />, <Icon name="volume-2" size={11} color={ink} />]
                       ) : (
-                        <Icon
-                          name={glyphs[element] ?? "puzzle"}
-                          size={Math.min(editor ? 15 : 12, size)}
-                          color={ink}
-                        />
+                        <Icon name={glyphs[element] ?? "puzzle"} size={Math.min(editor ? 15 : 12, size)} color={ink} />
                       )}
                     </view>
                   ))}
@@ -153,7 +149,7 @@ function Corner() {
         align: edge === "left" ? "start" : "end",
       }}
     >
-      {read<boolean>("luft.taskbar-gust-button") && (
+      {read("luft.taskbar-gust-button") && (
         <view class="size-6 items-center justify-center rounded-full" style={{ background: colors.glass }}>
           <Icon name="layout-grid" size={13} />
         </view>

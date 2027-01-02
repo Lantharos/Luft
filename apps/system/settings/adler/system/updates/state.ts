@@ -1,89 +1,68 @@
 import { createMemo } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
 import { ago, bytes, t } from "@lantharos/kontur";
-import type {
-  Channel,
-  ChannelChoice,
-  ImageOverview,
-  Progress,
-  Status,
-  UpdateKind,
-  UpdatePolicy,
-  Variant,
-} from "./types";
-import { versionName } from "../computer/about";
+import {
+  firmware,
+  systemUpdates,
+  updateProblem,
+  updateProgress,
+  updateWork,
+  type Channel,
+  type ChannelChoice,
+  type Release,
+  type SystemUpdates,
+} from "../../commands";
 import { allowedPath } from "../../shell/visibility";
+import { versionName } from "../computer/about";
 
-export interface Image extends Pick<ImageOverview, "available" | "channel"> {
-  status: Status;
-  checked: number | null;
-  apps: number | null;
-  policy: UpdatePolicy | null;
-}
-
-export interface Firmware {
-  id: string;
-  name: string;
-  version: string;
-  current: string | null;
-  size: number;
-  restart: boolean;
-}
-
-export const image = feed<Image | null>("updates.system");
-export const devices = feed<Firmware[] | null>("updates.firmware");
-export const busy = feed<UpdateKind | "restart" | "schedule" | null>("updates.busy");
-const problem = feed<string | null>("updates.problem");
-const target = feed<Variant | Channel>("updates.target");
-const progress = feed<Progress | null>("updates.progress");
-
-export const run = (action: UpdateKind | "cancel" | "restart" | "schedule", params: object = {}) =>
-  post("settings.updates", { action, ...params });
-
-export const fraction = () => progress()?.fraction ?? null;
+/** The kind of work going on. */
+export const busy = () => updateWork()?.kind;
+export const fraction = () => updateProgress()?.fraction ?? null;
+const installing = () => updateProgress()?.stage === "installing";
 
 /** Something is on its way that can still be stopped. */
-export function stoppable() {
-  const action = busy();
-  return (action === "download" || action === "channel" || action === "switch") && progress()?.stage !== "installing";
-}
+export const stoppable = () => ["download", "channel", "switch"].includes(busy() ?? "") && !installing();
 
 /** What is changing on this computer right now. */
 export const work = createMemo(() => {
-  const action = busy();
-  if (action === "firmware") return t("settings-updates-firmware-installing");
-  if (action === "rollback") return t("settings-updates-rolling-back");
-  if (action !== "download" && action !== "channel" && action !== "switch") return null;
-  if (progress()?.stage === "installing") return t("settings-updates-building");
-  if (action === "channel")
-    return t(target() === "stable" ? "settings-updates-moving-stable" : "settings-updates-moving-nightly");
-  if (action === "switch")
-    return t(target() === "nvidia" ? "settings-updates-switching-nvidia" : "settings-updates-switching-standard");
+  const doing = updateWork();
+  if (!doing || doing.kind === "check") return null;
+  if (doing.kind === "firmware") return t("settings-updates-firmware-installing");
+  if (doing.kind === "rollback") return t("settings-updates-rolling-back");
+  if (installing()) return t("settings-updates-building");
+  if (doing.kind === "channel") return t(`settings-updates-moving-${doing.to}`);
+  if (doing.kind === "switch") return t(`settings-updates-switching-${doing.to}`);
   return t("settings-updates-downloading");
 });
 
 /** The version a restart starts, unless there’s a newer one to download first. */
-export const ready = ({ available, status: { staged } }: Image) => (!available || available.needsKey ? staged : null);
+export const ready = ({ available, status: { staged } }: SystemUpdates) =>
+  !available || available.needsKey ? staged : null;
 
 /** What a restart finishes. */
-export const pending = (data: Image) => data.status.returning || data.status.switching || ready(data);
+export const pending = (data: SystemUpdates) => data.status.returning || data.status.switching || ready(data);
 
-export function summary(data: Image) {
+const versioned = (state: "staged" | "available", { version }: Release) =>
+  version
+    ? t(`settings-updates-version-${state}`, { version: versionName(version) })
+    : t(`settings-updates-version-${state}-new`);
+
+export function summary(data: SystemUpdates) {
   const { available, checked, status } = data;
   const { returning, switching } = status;
   const staged = ready(data);
-  const versioned = (id: string, version: string | null, without: string) =>
-    version ? t("settings-updates-" + id, { version: versionName(version) }) : t("settings-updates-" + without);
-  if (returning) return versioned("returning", returning.version, "returning-unversioned");
-  if (switching) return t(switching === "nvidia" ? "settings-updates-nvidia-ready" : "settings-updates-standard-ready");
-  if (staged) return versioned("version-staged", staged.version, "version-staged-new");
-  if (available) return versioned("version-available", available.version, "version-available-new");
+  if (returning)
+    return returning.version
+      ? t("settings-updates-returning", { version: versionName(returning.version) })
+      : t("settings-updates-returning-unversioned");
+  if (switching) return t(`settings-updates-${switching}-ready`);
+  if (staged) return versioned("staged", staged);
+  if (available) return versioned("available", available);
   return t(checked ? "settings-updates-up-to-date" : "settings-updates-never-checked");
 }
 
 /** What went wrong last, or what else there is to know. */
-export function detail(data: Image) {
-  const wrong = problem();
+export function detail(data: SystemUpdates) {
+  const wrong = updateProblem();
   if (wrong != null) return wrong || t("settings-updates-failed");
   if (work() || pending(data)) return undefined;
   const { available, checked } = data;
@@ -99,21 +78,21 @@ export function detail(data: Image) {
 }
 
 export const channelName = ({ chosen, waiting }: ChannelChoice) =>
-  t("settings-updates-channel-" + (waiting ? other[chosen] : chosen));
+  t(`settings-updates-channel-${waiting ? other[chosen] : chosen}`);
 export const other: Record<Channel, Channel> = { stable: "nightly", nightly: "stable" };
 
 export function appUpdates() {
-  const count = image()?.apps;
+  const count = systemUpdates()?.apps;
   return count == null ? "" : t("settings-updates-apps-count", { count });
 }
 
 export function updateSchedule() {
-  const data = image();
+  const data = systemUpdates();
   if (!data || !allowedPath("system/update-settings")) return "";
-  const count = devices()?.length;
+  const count = firmware()?.length;
   if (count) return t("settings-system-firmware-count", { count });
   const { policy, channel } = data;
-  return [policy && t("settings-updates-schedule-" + policy.schedule), channel && channelName(channel)]
+  return [policy && t(`settings-updates-schedule-${policy.schedule}`), channel && channelName(channel)]
     .filter(Boolean)
     .join(" · ");
 }

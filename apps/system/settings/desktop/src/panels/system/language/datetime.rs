@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::fs;
 
 use luft_app::dbus::{self, failed};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::{DynamicType, Proxy};
 
 const TIMEDATED: &str = "org.freedesktop.timedate1";
@@ -11,7 +11,7 @@ const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const ZONE_TABLE: &str = "/usr/share/zoneinfo/zone.tab";
 const UTC: &str = "UTC";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Clock {
     timezone: String,
@@ -19,25 +19,10 @@ pub struct Clock {
     can_automatic: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Zone {
     id: String,
     country: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct Timezone {
-    timezone: String,
-}
-
-#[derive(Deserialize)]
-pub struct Automatic {
-    enabled: bool,
-}
-
-#[derive(Deserialize)]
-pub struct Time {
-    usec: i64,
 }
 
 async fn proxy(interface: &'static str) -> Result<Proxy<'static>, String> {
@@ -105,14 +90,14 @@ async fn call(method: &str, body: &(impl Serialize + DynamicType)) -> Result<(),
         .map_err(failed)
 }
 
-pub async fn set_timezone(Timezone { timezone }: Timezone) -> Result<(), String> {
+pub async fn set_timezone(timezone: &str) -> Result<(), String> {
     call("SetTimezone", &(timezone, true)).await
 }
 
-pub async fn set_automatic(Automatic { enabled }: Automatic) -> Result<(), String> {
+pub async fn set_automatic(enabled: bool) -> Result<(), String> {
     call("SetNTP", &(enabled, true)).await
 }
 
-pub async fn set_time(Time { usec }: Time) -> Result<(), String> {
+pub async fn set_time(usec: i64) -> Result<(), String> {
     call("SetTime", &(usec, false, true)).await
 }

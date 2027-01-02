@@ -1,12 +1,12 @@
 mod member;
 mod sticks;
 
-pub use member::{Join, Leave, Member, current, join, leave};
+pub use member::{Member, current, join, leave};
 pub use sticks::{find as on_sticks, watch};
 
 use luft_organization::Enrollment;
 use luft_policy::Policy;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 
 /// An organization's enrollment file, checked, with what its policy decides.
@@ -41,13 +41,9 @@ pub enum Stick {
     Invalid { problem: String },
 }
 
-#[derive(Deserialize, Type)]
-pub struct Code {
-    pub code: String,
-}
-
-pub async fn from_code(Code { code }: Code) -> Result<Joining, String> {
-    let address = luft_organization::address(&code).map_err(|error| error.to_string())?;
+/// What the enrollment file behind a code says.
+pub async fn from_code(code: &str) -> Result<Joining, String> {
+    let address = luft_organization::address(code).map_err(|error| error.to_string())?;
     tokio::task::spawn_blocking(move || {
         let text = luft_organization::fetch(&address)?;
         Enrollment::read(&text)

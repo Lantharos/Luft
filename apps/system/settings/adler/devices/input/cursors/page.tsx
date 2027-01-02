@@ -1,5 +1,4 @@
-import { createSignal } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createResource } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -13,29 +12,35 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
-import { run } from "../../../shared/bridge";
-import { change, read, toggleTile } from "../../../shared/controls";
-import { confirm } from "../../../shared/dialogs";
+import {
+  computer,
+  cursorPreview,
+  cursorThemes,
+  openCursorsFolder,
+  removeCursors,
+  type CursorTheme,
+} from "../../../commands";
 import type { Navigation } from "../../../pages";
-import { computer } from "../../../shared/system";
-import type { CursorTheme } from "../types";
+import { toggleTile } from "../../../shared/controls";
+import { confirm } from "../../../shared/dialogs";
+import { change, read } from "../../../shared/settings";
 import { CURSOR_SIZES } from "./sizes";
 
-export const cursorThemes = feed<CursorTheme[] | null>("settings.cursors");
-export const cursorTheme = () => read<string>("interface.cursor-theme");
+export const cursorTheme = () => read("interface.cursor-theme");
 export const useCursors = (name: string) => change({ "interface.cursor-theme": name });
 
 function Theme({ theme }: { theme: CursorTheme }) {
-  const [picture, show] = createSignal("");
   const { preview } = computer();
-  if (!preview) run<string>("preview", { path: theme.path }, show, undefined, () => {});
+  const picture = createResource(
+    () => !preview && theme.path,
+    (path) => cursorPreview(path).catch(() => ""),
+  );
   const remove = () =>
     confirm({
       title: t("settings-cursors-remove-title", { theme: theme.title }),
       detail: t("settings-cursors-remove-description"),
       confirm: t("settings-cursors-remove"),
-      op: "remove",
-      data: theme.name,
+      onConfirm: () => removeCursors(theme.name),
     });
   return (
     <OptionTile
@@ -56,7 +61,7 @@ function Theme({ theme }: { theme: CursorTheme }) {
     >
       {() =>
         picture() ? (
-          <image class="w-full h-10" fit="contain" src={picture()} />
+          <image class="w-full h-10" fit="contain" src={picture()!} />
         ) : (
           <Icon name="mouse-pointer-2" size={28} />
         )
@@ -70,8 +75,8 @@ export function Cursors({ open, visible }: Navigation) {
     <Sections>
       <PictureTile
         label={t("settings-cursors-size")}
-        value={() => read<number>("interface.cursor-size")}
-        options={CURSOR_SIZES.map(([size, id]) => [size, t("settings-cursors-size-" + id)] as const)}
+        value={() => read("interface.cursor-size")}
+        options={CURSOR_SIZES.map(([size, id]) => [size, t(`settings-cursors-size-${id}`)] as const)}
         onChange={(size) => change({ "interface.cursor-size": size })}
         picture={(size, selected) => (
           <view class="h-[50px] items-center">
@@ -91,7 +96,7 @@ export function Cursors({ open, visible }: Navigation) {
               <IconButton
                 icon="folder-open"
                 label={t("settings-cursors-folder")}
-                onClick={() => run("folder", { token: null })}
+                onClick={() => void openCursorsFolder()}
               />
               {visible("cursorStore") && (
                 <Button label={t("settings-cursors-get-more")} onClick={() => open("cursorStore")} />

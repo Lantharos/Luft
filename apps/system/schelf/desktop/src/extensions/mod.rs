@@ -60,7 +60,7 @@ pub async fn set(
         .map_err(dbus::failed)
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 pub struct ExtensionShortcutChange {
     id: String,
     key: String,

@@ -1,49 +1,69 @@
-import { createSignal } from "@lantharos/adler";
+import { chooseFolder, createSignal, type Accessor } from "@lantharos/adler";
 import { Button, bytes, Dialog, Group, IconButton, openDialog, Row, Section, SwitchRow, t } from "@lantharos/kontur";
-import type { AppAccess, PluggedDrive } from "./types";
-import type { Change } from "./access";
+import { giveDrive, giveFolder, readPluggedDrives, takeDrive, takeFolder, type AppAccess } from "../../commands";
 
-const driveName = (drive: PluggedDrive) => drive.label || t("settings-apps-drive-unnamed", { size: bytes(drive.size) });
+type PluggedDrive = Awaited<ReturnType<typeof readPluggedDrives>>[number];
+
+const driveName = (drive: Pick<PluggedDrive, "label" | "size">) =>
+  drive.label || t("settings-apps-drive-unnamed", { size: bytes(drive.size) });
 
 interface PlacesProps {
   app: AppAccess;
-  change: Change;
+  /** Does something about the app’s access, and shows what went wrong in its dialog. */
+  change: (work: () => Promise<unknown>) => void;
   preview: boolean;
-  /** What’s being changed right now, or nothing. */
-  pending: () => string;
+  busy: Accessor<boolean>;
 }
 
-export function Places({ app, change, preview, pending }: PlacesProps) {
-  const busy = () => !!pending();
-  const remove = (label: string, op: string, data: object) =>
-    !preview && <IconButton icon="x" label={label} disabled={busy} onClick={() => change(op, data)} />;
-  const add = (id: string, op: string, data: object = {}) =>
-    !preview && <Button label={t(id)} busy={() => pending() === op} disabled={busy} onClick={() => change(op, data)} />;
+export function Places({ app, change, preview, busy }: PlacesProps) {
+  const { id, name } = app;
+  const remove = (label: string, take: () => Promise<unknown>) =>
+    !preview && <IconButton icon="x" label={label} disabled={busy} onClick={() => change(take)} />;
+  const add = (label: string, give: () => Promise<unknown>) => {
+    const [giving, wait] = createSignal(false);
+    const start = () => {
+      wait(true);
+      return give().finally(() => wait(false));
+    };
+    return !preview && <Button label={label} busy={giving} disabled={busy} onClick={() => change(start)} />;
+  };
+  const offerDrives = async () => {
+    const drives = await readPluggedDrives(id);
+    chooseDrive(name, drives, ({ uuid, drive }, readOnly) =>
+      change(() => giveDrive({ app: id, uuid, drive, readOnly })),
+    );
+  };
   const folder = (path: string, readOnly: boolean) => (
     <Row label={path} icon="folder" detail={readOnly && t("settings-apps-folder-read-only")}>
-      {remove(t("settings-apps-folder-remove-app", { folder: path }), "removeFolder", { folder: path })}
+      {remove(t("settings-apps-folder-remove-app", { folder: path }), () => takeFolder(id, path))}
     </Row>
   );
+  const giveChosen = async () => {
+    const folder = await chooseFolder({ title: t("settings-apps-folder-title") });
+    if (folder) await giveFolder(id, folder);
+  };
   return (
     <Section title={t("settings-apps-places")}>
       <Group>
         <Row label={t("settings-apps-folders")} detail={t("settings-apps-folders-hint")}>
-          {add("settings-apps-folder-add", "addFolder", { title: t("settings-apps-folder-title") })}
+          {add(t("settings-apps-folder-add"), giveChosen)}
         </Row>
         {app.folders.map((path) => folder(path, false))}
         {app.readOnlyFolders.map((path) => folder(path, true))}
         <Row label={t("settings-apps-drives")} detail={t("settings-apps-drives-hint")}>
-          {add("settings-apps-drive-give", "drives")}
+          {add(t("settings-apps-drive-give"), offerDrives)}
         </Row>
         {app.drives.map((drive) => {
-          const name = driveName(drive);
+          const label = driveName(drive);
           const detail = [
             drive.readOnly && t("settings-apps-folder-read-only"),
             !drive.pluggedIn && t("settings-apps-drive-unplugged"),
           ];
           return (
-            <Row label={name} icon="hard-drive" detail={detail.filter(Boolean).join(" · ")}>
-              {remove(t("settings-apps-drive-remove-app", { drive: name }), "takeDrive", { drive: drive.drive, uuid: drive.uuid })}
+            <Row label={label} icon="hard-drive" detail={detail.filter(Boolean).join(" · ")}>
+              {remove(t("settings-apps-drive-remove-app", { drive: label }), () =>
+                takeDrive({ app: id, drive: drive.drive, uuid: drive.uuid }),
+              )}
             </Row>
           );
         })}
@@ -52,12 +72,12 @@ export function Places({ app, change, preview, pending }: PlacesProps) {
   );
 }
 
-export function chooseDrive(app: string, drives: PluggedDrive[], give: (choice: object) => void) {
+function chooseDrive(app: string, drives: PluggedDrive[], give: (drive: PluggedDrive, readOnly: boolean) => void) {
   openDialog((close) => {
     const [readOnly, setReadOnly] = createSignal(false);
-    const pick = ({ drive, uuid }: PluggedDrive) => {
+    const pick = (drive: PluggedDrive) => {
       close();
-      give({ drive, uuid, readOnly: readOnly() });
+      give(drive, readOnly());
     };
     return (
       <Dialog title={t("settings-apps-drive-give-title", { app })} size="medium" onClose={close}>

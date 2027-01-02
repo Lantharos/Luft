@@ -8,7 +8,7 @@ use super::properties::{self, Properties};
 const DESTINATION: &str = "org.freedesktop.UPower.PowerProfiles";
 const PATH: &str = "/org/freedesktop/UPower/PowerProfiles";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Profiles {
     active: String,
     available: Vec<String>,

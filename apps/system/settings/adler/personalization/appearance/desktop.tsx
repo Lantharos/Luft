@@ -1,6 +1,7 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { colors, Icon, Section, Sections, Switch, t, Tiles } from "@lantharos/kontur";
-import { change, optionsTile, pictures, read, toggleTile } from "../../shared/controls";
+import { optionsTile, pictures, toggleTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { Desktop } from "../taskbar/desktop";
 
 const HEIGHT = 200;
@@ -20,8 +21,8 @@ const scattered = [
 
 function Places() {
   const [width, resize] = createSignal(0);
-  const size = createMemo(() => sizes[read<keyof typeof sizes>("desktop.size")]);
-  const shown = createMemo(() => (read("desktop.icons") ? places.filter(([id]) => read("desktop." + id)) : []));
+  const size = createMemo(() => sizes[read("desktop.size")]);
+  const shown = createMemo(() => (read("desktop.icons") ? places.filter(([id]) => read(`desktop.${id}`)) : []));
   const free = createMemo(() => read("desktop.arrangement") === "free");
   return (
     <view class="absolute inset-0" onLayout={resize}>
@@ -84,7 +85,7 @@ function Shown() {
   return (
     <Switch
       label={t("settings-desktop-icons")}
-      checked={() => read<boolean>("desktop.icons")}
+      checked={() => read("desktop.icons")}
       onChange={(on) => change({ "desktop.icons": on })}
     />
   );
@@ -111,12 +112,12 @@ export function DesktopPage() {
           "desktop.sort",
           "settings-desktop-sort",
           "arrow-down-wide-narrow",
-          ["name", "kind", "modified"].map((id) => [id, "settings-desktop-sort-" + id]),
+          (["name", "kind", "modified"] as const).map((id) => [id, `settings-desktop-sort-${id}`] as const),
         )}
       </Section>
       <Section title={t("settings-desktop-shown")}>
         <Tiles columns={4} narrowest={150}>
-          {places.map(([id, icon]) => toggleTile("desktop." + id, "settings-desktop-" + id, icon, { tall: true }))}
+          {places.map(([id, icon]) => toggleTile(`desktop.${id}`, `settings-desktop-${id}`, icon, { tall: true }))}
         </Tiles>
       </Section>
     </Sections>

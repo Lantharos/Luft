@@ -3,7 +3,7 @@ use std::net::IpAddr;
 
 use gio::glib;
 use luft_app::dbus::{self, failed};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use specta::Type;
 use x25519_dalek::{X25519_BASEPOINT_BYTES, x25519};
 use zbus::proxy::MethodFlags;
@@ -46,13 +46,6 @@ pub struct PresharedKey {
     key: String,
 }
 
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct WireGuardKeys {
-    private_key: String,
-    public_key: String,
-}
-
 fn key(text: &str, what: &str) -> Result<[u8; 32], String> {
     let text = text.trim();
     let bytes = glib::base64_decode(text);
@@ -67,16 +60,14 @@ fn encode(bytes: [u8; 32]) -> String {
     glib::base64_encode(&bytes).to_string()
 }
 
-pub fn generate() -> Result<WireGuardKeys, String> {
+/// A new private key.
+pub fn generate() -> Result<String, String> {
     let mut secret = [0_u8; 32];
     getrandom::fill(&mut secret).map_err(failed)?;
     secret[0] &= 248;
     secret[31] &= 127;
     secret[31] |= 64;
-    Ok(WireGuardKeys {
-        private_key: encode(secret),
-        public_key: encode(x25519(secret, X25519_BASEPOINT_BYTES)),
-    })
+    Ok(encode(secret))
 }
 
 pub fn public_key(private_key: &str) -> Result<String, String> {

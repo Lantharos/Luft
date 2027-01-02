@@ -1,18 +1,13 @@
 use luft_app::dbus::{self, failed};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::Proxy;
 
 const NAME: &str = "com.lantharos.CrashReports1";
 const PATH: &str = "/com/lantharos/CrashReports1";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct CrashReportsState {
     available: bool,
-    choice: String,
-}
-
-#[derive(Deserialize)]
-pub struct CrashReportsChoice {
     choice: String,
 }
 
@@ -30,7 +25,7 @@ pub async fn state() -> Result<CrashReportsState, String> {
     })
 }
 
-pub async fn choose(CrashReportsChoice { choice }: CrashReportsChoice) -> Result<(), String> {
+pub async fn choose(choice: &str) -> Result<(), String> {
     reports()
         .await?
         .call("SetChoice", &(choice,))

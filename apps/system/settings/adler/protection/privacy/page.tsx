@@ -1,26 +1,19 @@
-import { feed } from "@lantharos/adler/shell";
-import { Button, colors, Icon, NavTile, Section, Sections, t, Tiles } from "@lantharos/kontur";
-import { toggleTile } from "../../shared/controls";
-import { withoutKey } from "../encryption/state";
-import { Header } from "../../shared/header";
+import { Button, colors, Icon, NavTile, Section, Sections, t, Tiles, type PlainMessageId } from "@lantharos/kontur";
+import { keyring, policy, remoteLogin, security, type Trust } from "../../commands";
 import type { Navigation } from "../../pages";
+import { toggleTile } from "../../shared/controls";
+import { Header } from "../../shared/header";
 import { tint } from "../../shared/tints";
 import { ComputerPicture } from "../../system/computer/computer";
-import type { Trust } from "../encryption/types";
-import type { Keyring, RemoteLogin } from "./types";
-import { policy } from "../../shell/visibility";
+import { withoutKey } from "../encryption/state";
 import { Files } from "./files";
 import { ScreenLock } from "./lock";
 import { Online } from "./reports";
 import { Usb } from "./usb";
 
-const security = feed<{ trust?: Trust }>("settings.trust");
-const keyring = feed<Keyring | null>("settings.keyring");
-const remote = feed<RemoteLogin | null>("settings.remote");
-
 interface Safe {
   safe?: boolean;
-  title: string;
+  title: PlainMessageId;
   detail: string;
   /** Secure Boot still has to be set up. */
   setup?: boolean;
@@ -93,7 +86,7 @@ function keyringState() {
 }
 
 function remoteState() {
-  const state = remote();
+  const state = remoteLogin();
   if (!state) return "";
   if (!state.enabled) return t("settings-remote-login-off");
   return t(state.publicNetworks ? "settings-remote-login-on-everywhere" : "settings-remote-login-on-home");
@@ -125,13 +118,13 @@ export function Privacy({ open, visible }: Navigation) {
               on: false,
               off: true,
               tall: true,
-              managed: !policy()!.devices.camera,
+              managed: !policy().devices.camera,
             })}
             {toggleTile("privacy.disable-microphone", "settings-privacy-microphone-allow", "mic", {
               on: false,
               off: true,
               tall: true,
-              managed: !policy()!.devices.microphone,
+              managed: !policy().devices.microphone,
             })}
           </Tiles>
         )}

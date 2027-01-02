@@ -1,5 +1,5 @@
 import { colors, Icon, percentPoints, t } from "@lantharos/kontur";
-import type { Printer } from "./types";
+import type { Printer } from "../../commands";
 
 const SOME_LEFT = -3;
 const LOW = 10;

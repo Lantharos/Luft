@@ -10,11 +10,11 @@ use serde::Serialize;
 use super::cache::failed;
 use crate::L10N;
 
-pub(super) const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "webp", "jxl", "avif"];
+pub const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "webp", "jxl", "avif"];
 const VIDEO_EXTENSIONS: [&str; 4] = ["mp4", "webm", "mkv", "mov"];
 const FIRST_SYSTEM_GROUP: &str = "Luft";
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Wallpaper {
     path: String,
@@ -22,7 +22,7 @@ pub struct Wallpaper {
     live: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct WallpaperGroup {
     name: String,
@@ -30,7 +30,7 @@ pub struct WallpaperGroup {
     wallpapers: Vec<Wallpaper>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Library {
     system: Vec<WallpaperGroup>,
@@ -166,18 +166,26 @@ fn free_path(folder: &Path, source: &Path) -> PathBuf {
     target
 }
 
-pub fn add(uris: &[String]) -> Result<(), String> {
+pub fn add(files: &[PathBuf]) -> Result<(), String> {
     let folder = folders::wallpapers();
     fs::create_dir_all(&folder).map_err(failed)?;
-    for uri in uris {
-        let source = gio::File::for_uri(uri)
-            .path()
-            .ok_or_else(|| t!(L10N, "desktop-wallpaper-unopenable"))?;
-        if source.parent() != Some(folder.as_path()) {
-            fs::copy(&source, free_path(&folder, &source)).map_err(failed)?;
+    for file in files {
+        if file.parent() != Some(folder.as_path()) {
+            fs::copy(file, free_path(&folder, file)).map_err(failed)?;
         }
     }
     Ok(())
+}
+
+/// The first picture in a folder.
+pub fn first_picture(folder: &Path) -> Result<PathBuf, String> {
+    fs::read_dir(folder)
+        .map_err(failed)?
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| is_wallpaper(path) && !is_video(path))
+        .min()
+        .ok_or_else(|| t!(L10N, "desktop-wallpaper-empty-folder"))
 }
 
 pub fn open_folder(token: Option<&str>) -> Result<(), String> {

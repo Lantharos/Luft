@@ -3,7 +3,7 @@ pub mod setup;
 
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintersState {
     printers: Vec<queue::Printer>,
@@ -11,7 +11,7 @@ pub struct PrintersState {
     jobs: Vec<queue::PrintJob>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 struct AvailablePrinter {
     name: String,
     description: String,

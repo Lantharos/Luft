@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Group, SwitchRow, t } from "@lantharos/kontur";
-import type { Provider, Service } from "../types";
+import type { Provider, Service } from "../../../commands";
 
 export const names: Record<Provider, string> = {
   icloud: "iCloud",
@@ -26,7 +26,7 @@ export function pickServices(provider: Provider, selected: Service[]) {
       <Group>
         {all.map((service) => (
           <SwitchRow
-            label={t("settings-accounts-use-" + service)}
+            label={t(`settings-accounts-use-${service}`)}
             checked={() => get().includes(service)}
             onChange={(on) => set((current) => (on ? [...current, service] : current.filter((s) => s !== service)))}
           />

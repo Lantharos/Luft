@@ -1,6 +1,6 @@
 import { createSignal, For } from "@lantharos/adler";
 import { Button, IconButton, Row, t, TextField } from "@lantharos/kontur";
-import type { Route } from "../../types";
+import type { Route } from "../../../commands";
 import { EXAMPLES, isAddress, isNetwork, type Family } from "./addresses";
 
 const HIGHEST = 0xffffffff;
@@ -19,9 +19,9 @@ function draft(family: Family, route: Route) {
     if (value !== null && !(Number.isInteger(value) && value >= 0 && value <= HIGHEST))
       return t("settings-network-error-priority");
   };
-  const cell = (id: string, value: () => string, write: (text: string) => void, width?: number) => (
+  const cell = (label: string, value: () => string, write: (text: string) => void, width?: number) => (
     <view class="min-w-0 flex-col" style={width ? { width } : { width: 0, grow: 1 }}>
-      <TextField label={t(id)} value={value} onChange={write} />
+      <TextField label={label} value={value} onChange={write} />
     </view>
   );
   return {
@@ -30,9 +30,9 @@ function draft(family: Family, route: Route) {
     render: (remove: () => void) => (
       <view class="flex-col shrink-0 gap-1 px-3 py-1.5">
         <view class="items-center gap-2">
-          {cell("settings-network-route-network", destination, setDestination)}
-          {cell("settings-network-router", gateway, setGateway)}
-          {cell("settings-network-route-priority", priority, setPriority, 100)}
+          {cell(t("settings-network-route-network"), destination, setDestination)}
+          {cell(t("settings-network-router"), gateway, setGateway)}
+          {cell(t("settings-network-route-priority"), priority, setPriority, 100)}
           <IconButton icon="x" label={t("settings-network-route-remove")} onClick={remove} />
         </view>
         {() => problem() && <view class="text-caption text-danger pl-4">{problem()}</view>}

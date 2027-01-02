@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::fmt::Display;
 use std::fs::File;
+use std::path::PathBuf;
 
 use futures_util::StreamExt;
 use luft_app::dbus::{self, error_message, error_name, failed, service::absent};
-use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 use serde::Serialize;
 use zbus::proxy::MethodFlags;
@@ -17,18 +17,19 @@ const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";
 const GREETER_ERROR: &str = "com.lantharos.Greeter1.Error.";
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
-const PICTURES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "jxl"];
+/// The kinds of pictures the login screen can show.
+pub const PICTURES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "jxl"];
 
 type Properties = HashMap<String, OwnedVariant>;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 struct LoginSession {
     id: String,
     name: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginScreen {
     shared_wallpaper: Option<String>,
@@ -67,7 +68,7 @@ where
         .map_err(failed)
 }
 
-pub async fn read() -> Result<Option<LoginScreen>, String> {
+async fn read() -> Result<Option<LoginScreen>, String> {
     let mut properties: Properties = match greeter(PROPERTIES).await?.call("GetAll", &GREETER).await
     {
         Ok(properties) => properties,
@@ -88,18 +89,20 @@ pub async fn read() -> Result<Option<LoginScreen>, String> {
     }))
 }
 
-pub async fn observe(publish: impl Fn(LoginScreen)) {
-    let Ok(properties) = greeter(PROPERTIES).await else {
-        return;
-    };
-    let Ok(mut changes) = properties.receive_signal("PropertiesChanged").await else {
-        return;
-    };
+/// Says how the login screen looks, unless there is none, and again each time that changes.
+pub async fn observe(publish: impl Fn(Option<LoginScreen>)) -> Result<(), String> {
+    let mut changes = greeter(PROPERTIES)
+        .await?
+        .receive_signal("PropertiesChanged")
+        .await
+        .map_err(failed)?;
+    publish(read().await?);
     while changes.next().await.is_some() {
-        if let Ok(Some(screen)) = read().await {
+        if let Ok(screen) = read().await {
             publish(screen);
         }
     }
+    Ok(())
 }
 
 pub async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<(), String> {
@@ -111,29 +114,12 @@ pub async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Resul
         .map_err(explain)
 }
 
-pub async fn choose_wallpaper() -> Result<bool, String> {
-    let title = t!(L10N, "desktop-picture-choose-title");
-    let filter = t!(L10N, "desktop-picture-filter");
-    let Some(uri) = portal::open_file(
-        &title,
-        Filter {
-            name: &filter,
-            patterns: PICTURES
-                .iter()
-                .map(|extension| format!("*.{extension}"))
-                .collect(),
-        },
-    )
-    .await?
-    else {
-        return Ok(false);
-    };
-    let path = portal::uri_path(&uri).ok_or_else(|| t!(L10N, "desktop-picture-unopenable"))?;
+/// Shows everybody the same picture.
+pub async fn share_wallpaper(path: PathBuf) -> Result<(), String> {
     let picture = File::open(&path).map_err(failed)?;
     let focus: (f64, f64) = tokio::task::spawn_blocking(move || wallpaper::focus::of(&path))
         .await
         .map_err(failed)?
         .into();
-    change("SetSharedWallpaper", &(Fd::from(&picture), focus)).await?;
-    Ok(true)
+    change("SetSharedWallpaper", &(Fd::from(&picture), focus)).await
 }

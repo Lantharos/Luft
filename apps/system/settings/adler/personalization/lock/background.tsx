@@ -1,16 +1,12 @@
-import { createEffect, createMemo, onCleanup } from "@lantharos/adler";
-import { post } from "@lantharos/adler/shell";
+import { createEffect, createMemo, onCleanup, createSignal, createTask } from "@lantharos/adler";
 import { colors, Icon, OptionTile, Section, Spinner, t, Tiles } from "@lantharos/kontur";
-import { createTask } from "../../shared/bridge";
-import { change, optionsTile, read } from "../../shared/controls";
-import { computer } from "../../shared/system";
+import { computer, drawLockMaterials, pickLockFolder, pickLockPicture, type ChosenPicture } from "../../commands";
+import { optionsTile } from "../../shared/controls";
+import { change, read } from "../../shared/settings";
 import { materials } from "./options";
 import { picture } from "./preview";
 
-interface Choice {
-  uri: string;
-  shown: string;
-}
+type Source = (typeof sources)[number][0];
 
 const sources = [
   ["desktop", "settings-lock-wallpaper", "monitor"],
@@ -18,21 +14,25 @@ const sources = [
   ["folder", "settings-lock-folder", "folder"],
 ] as const;
 
-const source = () => {
-  const path = read<string>("luft.lock-screen-picture");
+const source = (): Source => {
+  const path = read("luft.lock-screen-picture");
   if (!path) return "desktop";
   return path.endsWith("/") ? "folder" : "picture";
 };
 
-const use = ({ uri, shown }: Choice) =>
+const show = ({ uri, shown }: ChosenPicture) =>
   change({ "luft.lock-screen-picture-shown": shown, "luft.lock-screen-picture": uri });
 
 function Sources() {
-  const tasks = sources.map(([kind, title, icon]) => ({ kind, title, icon, ...createTask() }));
-  const busy = () => tasks.some((task) => task.busy());
+  const [picking, pick] = createSignal<Source | null>(null);
+  const { busy, run } = createTask(async (kind: Source) => {
+    pick(kind);
+    const picked = await (kind === "folder" ? pickLockFolder() : pickLockPicture());
+    if (picked) show(picked);
+  });
   return (
     <Tiles columns={3} narrowest={130}>
-      {tasks.map(({ kind, title, icon, start, ...task }) => {
+      {sources.map(([kind, title, icon]) => {
         const selected = () => source() === kind;
         return (
           <OptionTile
@@ -40,12 +40,12 @@ function Sources() {
             selected={selected}
             disabled={() => busy() || (kind !== "desktop" && computer().preview)}
             onClick={() => {
-              if (kind === "desktop") use({ uri: "", shown: "" });
-              else start<Choice | null>("picture", { kind }, (choice) => choice && use(choice));
+              if (kind === "desktop") show({ uri: "", shown: "" });
+              else void run(kind);
             }}
           >
             {() =>
-              task.busy() ? (
+              busy() && picking() === kind ? (
                 <Spinner size={24} />
               ) : (
                 <Icon name={icon} size={26} color={selected() ? colors.accent : colors.muted} />
@@ -58,15 +58,17 @@ function Sources() {
   );
 }
 
-const named = (material: string) =>
-  t((["luca", "maris", "rina"].includes(material) ? "settings-appearance-glass-" : "settings-lock-") + material);
+const named = (material: (typeof materials)[number]) =>
+  material === "luca" || material === "maris" || material === "rina"
+    ? t(`settings-appearance-glass-${material}`)
+    : t(`settings-lock-${material}`);
 
 export function Background() {
   const path = createMemo(picture);
   const dark = createMemo(() => read("interface.color-scheme") === "prefer-dark");
-  createEffect(() => post("settings.lock.samples", path() ? { picture: path(), dark: dark() } : null));
-  onCleanup(() => post("settings.lock.samples", null));
-  const material = () => read<string>("luft.lock-screen-material");
+  createEffect(() => void drawLockMaterials(path(), dark()));
+  onCleanup(() => void drawLockMaterials(null, false));
+  const material = () => read("luft.lock-screen-material");
   return (
     <>
       <Sources />
@@ -79,14 +81,14 @@ export function Background() {
               selected={() => material() === id}
               onClick={() => change({ "luft.lock-screen-material": id })}
             >
-              <image class="w-full h-16 rounded-small" src={"frame:settings.lock." + id} fit="cover" />
+              <image class="w-full h-16 rounded-small" src={"frame:lock-screen-" + id} fit="cover" />
             </OptionTile>
           ))}
         </Tiles>
       </Section>
       {() =>
         material() !== "clear" &&
-optionsTile("luft.lock-screen-transition", "settings-lock-transition", "lock-open", [
+        optionsTile("luft.lock-screen-transition", "settings-lock-transition", "lock-open", [
           ["fade", "settings-lock-fade"],
           ["slide", "settings-lock-slide"],
         ])

@@ -7,14 +7,14 @@ const PATH: &str = "/com/lantharos/Roof/Pens";
 const PENS: &str = "com.lantharos.Roof.Pens";
 const BUS: &str = "org.freedesktop.DBus";
 
-#[derive(Serialize, Clone, PartialEq, Eq)]
+#[derive(Serialize, Clone, PartialEq, Eq, specta::Type)]
 #[serde(rename_all = "lowercase")]
 pub enum PenKind {
     Screen,
     Tablet,
 }
 
-#[derive(Serialize, Clone, PartialEq, Eq)]
+#[derive(Serialize, Clone, PartialEq, Eq, specta::Type)]
 pub struct PenDevice {
     pub id: String,
     pub name: String,

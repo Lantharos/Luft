@@ -1,85 +1,91 @@
 import { shortcutKey, type Key } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
-import type { Shortcut } from "./types";
-import { extensions } from "../../shared/extensions";
+import {
+  appShortcuts,
+  computer,
+  customShortcuts,
+  extensions,
+  saveCustomShortcut,
+  setAppShortcut,
+  setExtensionShortcut,
+  setShortcut,
+  shortcuts,
+  type CustomShortcut,
+} from "../../commands";
 import { canonical, formatKeys, sameAccelerators, typesText } from "./format";
-import { run } from "../../shared/bridge";
-import { computer } from "../../shared/system";
 
-export type Custom = { path: string | null; name: string; command: string; binding: string };
-interface Registry {
-  names: Record<string, string>;
-  registered: Record<string, Record<string, { description: string; shortcuts: string[] }>> | null;
-}
 export interface Binding {
   id: string;
   name: string;
   group: string;
   values: string[];
-  category?: string;
-  key?: string;
-  custom?: Custom;
-  defaults?: string[];
-  changed?: boolean;
+  /** What the desktop’s own shortcuts are about, and which of them this is. */
+  system?: { category: string; key: string };
+  custom?: CustomShortcut;
   extension?: boolean;
+  /** Whether it’s other than the one it came with. */
+  changed?: boolean;
+  /** Gives it other keys, or the ones it came with. */
+  assign: (values: string[] | null) => Promise<void>;
 }
-const system = feed<{ entry: Shortcut; accelerators: string[] }[]>("settings.shortcut.system");
-const apps = feed<Registry>("settings.shortcut.apps");
-const custom = feed<Custom[]>("settings.shortcut.custom");
-export const keys = (key: string) => formatKeys(key, t).join(" + ");
+
+export const keys = (key: string) => formatKeys(key).join(" + ");
 export const shown = (values: string[]) =>
   values.map(keys).join("  " + t("settings-shortcuts-or") + "  ") || t("settings-shortcuts-not-set");
-export function bindings(): Binding[] {
-  const items: Binding[] = [];
-  for (const { entry, accelerators } of system() ?? []) {
-    const { schema, key, category, name, defaults } = entry;
+
+const fromSystem = (): Binding[] =>
+  (shortcuts() ?? []).map(({ schema, key, category, name, defaults, accelerators }) => {
     const values = accelerators.filter(Boolean);
-    items.push({
+    return {
       id: schema + "/" + key,
-      key,
-      category,
       name,
-      group: t("settings-shortcuts-category-" + category),
+      group: t(`settings-shortcuts-category-${category}`),
       values,
-      defaults,
+      system: { category, key },
       changed: !sameAccelerators(values, defaults.filter(Boolean)),
-    });
-  }
-  const registry = apps();
-  for (const [app, shortcuts] of Object.entries(registry?.registered ?? {})) {
-    for (const [key, entry] of Object.entries(shortcuts))
-      items.push({
-        id: app + "/" + key,
-        key,
-        group: registry?.names[app] ?? app,
-        name: entry.description,
-        values: entry.shortcuts.filter(Boolean),
-      });
-  }
-  for (const extension of extensions() ?? []) {
-    for (const entry of extension.shortcuts)
-      items.push({
-        id: extension.id + "/" + entry.key,
-        key: entry.key,
-        group: extension.name,
-        name: entry.label,
-        values: entry.accelerators,
-        extension: true,
-        changed: entry.changed,
-      });
-  }
-  for (const entry of custom() ?? [])
-    items.push({
-      id: entry.path!,
-      name: entry.name || t("settings-shortcuts-untitled"),
+      assign: (values) => setShortcut(schema, key, values),
+    };
+  });
+
+const fromApps = (): Binding[] =>
+  (appShortcuts() ?? []).map(({ app, appName, key, name, accelerators }) => ({
+    id: app + "/" + key,
+    name,
+    group: appName,
+    values: accelerators.filter(Boolean),
+    assign: (values) => setAppShortcut(app, key, values ?? []),
+  }));
+
+const fromExtensions = (): Binding[] =>
+  (extensions() ?? []).flatMap(({ id, name: group, shortcuts }) =>
+    shortcuts.map(({ key, label, accelerators, changed }) => ({
+      id: id + "/" + key,
+      name: label,
+      group,
+      values: accelerators,
+      extension: true,
+      changed,
+      assign: (accelerators) => setExtensionShortcut({ id, key, accelerators }),
+    })),
+  );
+
+const own = (): Binding[] =>
+  (customShortcuts() ?? []).map((custom) => {
+    const { path, name, command, accelerator } = custom;
+    return {
+      id: path,
+      name: name || t("settings-shortcuts-untitled"),
       group: t("settings-shortcuts-custom"),
-      custom: entry,
-      values: entry.binding ? [entry.binding] : [],
-    });
-  return items;
-}
-export const dictate = () => bindings().find((b) => b.category && b.key === "dictate");
+      values: accelerator ? [accelerator] : [],
+      custom,
+      assign: (values) => saveCustomShortcut(path, name, command, values?.[0] ?? ""),
+    };
+  });
+
+export const bindings = () => [...fromSystem(), ...fromApps(), ...fromExtensions(), ...own()];
+export const dictate = () => bindings().find(({ system }) => system?.key === "dictate");
+
+/** What tiling does instead while it’s on, so that both can have the same keys. */
 const replaced = new Set([
   "toggle-tiled-left",
   "toggle-tiled-right",
@@ -94,42 +100,34 @@ const replaced = new Set([
   "move-to-workspace-1",
   "move-to-workspace-last",
 ]);
+const shares = (one?: Binding, other?: Binding) =>
+  one?.system?.category === "tiling" && !!other?.system && replaced.has(other.system.key);
+
+/** What already has these keys. */
 export function collision(value: string, item?: Binding) {
   if (!value) return;
   const wanted = canonical(value);
-  return bindings().find((b) => {
-    if (b.id === item?.id) return false;
-    if (
-      b.category &&
-      item?.category &&
-      ((b.category === "tiling" && replaced.has(item.key!)) || (item.category === "tiling" && replaced.has(b.key!)))
-    )
-      return false;
-    return b.values.some((v) => canonical(v) === wanted);
-  });
+  return bindings().find(
+    (other) =>
+      other.id !== item?.id &&
+      !shares(item, other) &&
+      !shares(other, item) &&
+      other.values.some((value) => canonical(value) === wanted),
+  );
 }
+
 export const editable = (item: Binding) => !item.extension || !computer().preview;
-export function assign(b: Binding, values: string[] | null, done: () => void, failure?: (error: string) => void) {
-  const id = b.id.split("/")[0];
-  const key = b.key;
-  const data = b.extension
-    ? { id, key, accelerators: values }
-    : b.custom
-      ? { ...b.custom, kind: "custom", binding: values?.[0] ?? "" }
-      : b.category
-        ? { kind: "system", schema: id, key, accelerators: values }
-        : { kind: "app", app: id, key, accelerators: values };
-  run(b.extension ? "extension" : "shortcut", data, done, undefined, failure);
-}
-export function replace(
-  value: string,
-  other: Binding | undefined,
-  apply: (failure?: (error: string) => void) => void,
-  report: (error: string) => void,
-) {
-  if (!other) return apply(report);
-  const keep = other.values.filter((v) => canonical(v) !== canonical(value));
-  assign(other, keep, () => apply((error) => assign(other, other.values, () => report(error))), report);
+
+/** Takes keys from what has them before they’re used elsewhere, and gives them back if that fails. */
+export async function replace(value: string, other: Binding | undefined, apply: () => Promise<void>) {
+  if (!other) return apply();
+  await other.assign(other.values.filter((kept) => canonical(kept) !== canonical(value)));
+  try {
+    await apply();
+  } catch (error) {
+    await other.assign(other.values);
+    throw error;
+  }
 }
 
 export function accelerator(event: Key) {

@@ -1,0 +1,13 @@
+[app]
+id = "com.lantharos.settings"
+name = "Settings"
+
+[window]
+width = 1060
+height = 720
+
+[interface]
+entry = "adler/main.tsx"
+
+[bindings]
+path = "adler/commands.ts"

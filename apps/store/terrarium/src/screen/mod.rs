@@ -186,6 +186,7 @@ async fn open(app: &App, machine: &str, view: &View) -> Result<Session, zbus::Er
         absolutes,
         listener: None,
         picture: None,
+        replaced: false,
         size: (0, 0),
         damage: None,
         waiting: false,
@@ -239,6 +240,9 @@ struct Session {
     absolutes: PropertyStream<'static, bool>,
     listener: Option<Connection>,
     picture: Option<Picture>,
+    /// Whether QEMU just handed over a new dmabuf. Letting go of the one before it then sounds like
+    /// the screen going off.
+    replaced: bool,
     size: (u32, u32),
     damage: Option<Region>,
     waiting: bool,

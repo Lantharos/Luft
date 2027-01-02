@@ -19,7 +19,9 @@ pub(super) enum Picture {
 
 impl Session {
     pub(super) fn frame(&mut self, frame: Frame) {
+        let replaced = std::mem::replace(&mut self.replaced, matches!(frame, Frame::Dmabuf(_)));
         match frame {
+            Frame::Disabled if replaced => {}
             Frame::Dmabuf(dmabuf) => self.show(shared(dmabuf), Picture::Shared),
             Frame::Mapped {
                 fd,

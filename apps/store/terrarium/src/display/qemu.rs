@@ -152,7 +152,7 @@ impl Listener {
 }
 
 #[introspect]
-#[interface(name = "org.qemu.Display1.Listener")]
+#[interface(name = "org.qemu.Display1.Listener", spawn = false)]
 impl Listener {
     async fn scanout(
         &self,
@@ -240,7 +240,7 @@ impl Listener {
 struct Map(mpsc::UnboundedSender<Frame>);
 
 #[introspect]
-#[interface(name = "org.qemu.Display1.Listener.Unix.Map")]
+#[interface(name = "org.qemu.Display1.Listener.Unix.Map", spawn = false)]
 impl Map {
     async fn scanout_map(
         &self,
@@ -277,7 +277,7 @@ impl Map {
 struct Dmabufs(mpsc::UnboundedSender<Frame>);
 
 #[introspect]
-#[interface(name = "org.qemu.Display1.Listener.Unix.ScanoutDMABUF2")]
+#[interface(name = "org.qemu.Display1.Listener.Unix.ScanoutDMABUF2", spawn = false)]
 impl Dmabufs {
     #[zbus(name = "ScanoutDMABUF2")]
     #[allow(clippy::too_many_arguments)]

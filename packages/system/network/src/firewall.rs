@@ -28,7 +28,7 @@ impl NetworkType {
         }
     }
 
-    fn name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
             Self::Home => "home",
             Self::Public => "public",

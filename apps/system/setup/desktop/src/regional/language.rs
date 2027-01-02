@@ -1,6 +1,4 @@
 use luft_app::dbus::{self, failed};
-use serde::Deserialize;
-use specta::Type;
 use zbus::{OwnedObjectPath, Proxy};
 
 use crate::{L10N, installer};
@@ -8,11 +6,6 @@ use crate::{L10N, installer};
 const ACCOUNTS: &str = "org.freedesktop.Accounts";
 const ACCOUNTS_PATH: &str = "/org/freedesktop/Accounts";
 const USER: &str = "org.freedesktop.Accounts.User";
-
-#[derive(Deserialize, Type)]
-pub struct Language {
-    language: String,
-}
 
 async fn remember_for_account(language: &str) -> Result<(), String> {
     let connection = dbus::system().await?;
@@ -29,11 +22,12 @@ async fn remember_for_account(language: &str) -> Result<(), String> {
         .map_err(failed)
 }
 
-pub async fn use_language(Language { language }: Language) -> Result<(), String> {
-    let tag = luft_i18n::bcp47(&language).unwrap_or_else(|| luft_i18n::SOURCE_LOCALE.to_owned());
+/// Has everything speak `language`, from the system’s messages to the account’s own.
+pub async fn use_language(language: &str) -> Result<(), String> {
+    let tag = luft_i18n::bcp47(language).unwrap_or_else(|| luft_i18n::SOURCE_LOCALE.to_owned());
     L10N.use_locale(&tag);
     luft_trust::L10N.use_locale(&tag);
     luft_disks::L10N.use_locale(&tag);
     installer::call::<_, ()>("UseLanguage", &(tag,)).await?;
-    remember_for_account(&language).await
+    remember_for_account(language).await
 }

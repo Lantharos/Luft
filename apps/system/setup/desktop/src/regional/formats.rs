@@ -1,20 +1,12 @@
 use gio::prelude::*;
-use luft_app::Empty;
 use luft_app::dbus::failed;
 use luft_app::dbus::service::get;
-use serde::Deserialize;
-use specta::Type;
 
 use super::TIME;
 
 const ZONES: &str = "/usr/share/zoneinfo/zone.tab";
 const LOCALE: &str = "org.gnome.system.locale";
 const REGION: &str = "region";
-
-#[derive(Deserialize, Type)]
-pub struct Formats {
-    region: String,
-}
 
 fn country_of(zone: &str) -> Option<String> {
     std::fs::read_to_string(ZONES)
@@ -28,7 +20,8 @@ fn country_of(zone: &str) -> Option<String> {
         })
 }
 
-pub async fn unset_country(Empty {}: Empty) -> Result<Option<String>, String> {
+/// The country this computer is in, when nobody chose whose formats to follow yet.
+pub async fn unset_country() -> Result<Option<String>, String> {
     if !gio::Settings::new(LOCALE).string(REGION).is_empty() {
         return Ok(None);
     }
@@ -39,9 +32,9 @@ pub async fn unset_country(Empty {}: Empty) -> Result<Option<String>, String> {
     Ok(zone.as_deref().and_then(country_of))
 }
 
-pub fn set(Formats { region }: Formats) -> Result<(), String> {
+pub fn set(region: &str) -> Result<(), String> {
     gio::Settings::new(LOCALE)
-        .set_string(REGION, &region)
+        .set_string(REGION, region)
         .map_err(failed)?;
     gio::Settings::sync();
     Ok(())

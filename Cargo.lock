@@ -11328,7 +11328,6 @@ dependencies = [
  "luft-trust",
  "luft-variant",
  "roxmltree",
- "sabine",
  "serde",
  "serde_json",
  "specta",

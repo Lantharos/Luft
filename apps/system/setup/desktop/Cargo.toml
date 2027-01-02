@@ -1,7 +1,7 @@
 [package]
 name = "setup"
 version = "0.1.0"
-description = "Installs Luft and sets up a new computer"
+description = "What Install Luft asks of the system"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -14,7 +14,7 @@ name = "setup_lib"
 futures-util.workspace = true
 gio.workspace = true
 gio-unix.workspace = true
-luft-app = { workspace = true, features = ["launch", "recovery", "sabine"] }
+luft-app = { workspace = true, features = ["launch", "recovery"] }
 luft-disks.workspace = true
 luft-fingerprint.workspace = true
 libc.workspace = true
@@ -22,18 +22,17 @@ luft-i18n.workspace = true
 luft-installer-contract.workspace = true
 luft-joining.workspace = true
 luft-meet.workspace = true
-luft-policy.workspace = true
 luft-network.workspace = true
+luft-policy.workspace = true
 luft-security-keys.workspace = true
 luft-tls = { workspace = true, features = ["ureq"] }
 luft-trust.workspace = true
 luft-variant.workspace = true
 roxmltree.workspace = true
-sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 specta.workspace = true
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 ureq.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 zeroize = { workspace = true, features = ["serde"] }

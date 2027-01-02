@@ -2,18 +2,15 @@ use std::path::Path;
 
 use luft_app::dbus::{self, objects};
 use luft_app::recovery::Sheet;
-use luft_app::{Commands, Empty, Events};
 use luft_disks::mounting;
 use luft_disks::udisks::snapshot::{self, Drive, Kind};
 use luft_disks::udisks::{self, ROOT, SERVICE};
 use luft_i18n::t;
-use sabine::{AppEvent, SabineWindow};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 
 use crate::L10N;
 
-const CHANGED: AppEvent<Vec<KeyDrive>> = AppEvent::new("trust.keyDrivesChanged");
 const LIVE_MEDIUM: &str = "/run/initramfs";
 const WRITABLE: [&str; 3] = ["vfat", "exfat", "ntfs"];
 const PRODUCT: &str = "/sys/class/dmi/id/product_name";
@@ -24,12 +21,6 @@ pub struct KeyDrive {
     block: String,
     name: String,
     size: u64,
-}
-
-#[derive(Deserialize, Type)]
-struct SaveToDrive {
-    key: String,
-    block: String,
 }
 
 fn holds_this_system(drive: &Drive) -> bool {
@@ -70,7 +61,8 @@ fn listed(snapshot: snapshot::Snapshot) -> Vec<KeyDrive> {
         .collect()
 }
 
-async fn drives() -> Result<Vec<KeyDrive>, String> {
+/// The drives plugged in that a recovery key can go on.
+pub async fn drives() -> Result<Vec<KeyDrive>, String> {
     Ok(listed(snapshot::build(&udisks::objects().await?)))
 }
 
@@ -91,7 +83,8 @@ pub fn sheet<'a>(key: &'a str, computer: &str) -> Sheet<'a> {
     }
 }
 
-async fn save(SaveToDrive { key, block }: SaveToDrive) -> Result<String, String> {
+/// Writes the recovery key on the drive, and says what the drive is called.
+pub async fn save(key: &str, block: &str) -> Result<String, String> {
     let drive = drives()
         .await?
         .into_iter()
@@ -99,44 +92,31 @@ async fn save(SaveToDrive { key, block }: SaveToDrive) -> Result<String, String>
         .ok_or_else(|| t!(L10N, "desktop-recovery-drive-gone"))?;
     let objects = udisks::objects().await?;
     let mounted = objects
-        .get(&block, udisks::FILESYSTEM)
+        .get(block, udisks::FILESYSTEM)
         .and_then(|filesystem| filesystem.get::<Vec<Vec<u8>>>("MountPoints"))
         .and_then(|points| points.into_iter().next())
         .map(udisks::bytes_text);
     let folder = match &mounted {
         Some(folder) => folder.clone(),
-        None => mounting::mount(&block).await?,
+        None => mounting::mount(block).await?,
     };
-    let saved = sheet(&key, &this_computer()).save_into(
+    let saved = sheet(key, &this_computer()).save_into(
         Path::new(&folder),
         &t!(L10N, "desktop-recovery-file-name"),
         &t!(L10N, "desktop-recovery-not-saved"),
     );
     if mounted.is_none() {
-        mounting::unmount(&block).await?;
+        mounting::unmount(block).await?;
     }
     saved.map(|_| drive.name)
 }
 
-pub fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(connection) = dbus::system().await else {
-            return;
-        };
-        let Ok(mut changes) = objects::signals(connection, SERVICE, ROOT).await else {
-            return;
-        };
-        while objects::settle(&mut changes).await {
-            if let Ok(drives) = drives().await {
-                events.emit(CHANGED, drives);
-            }
-        }
-    });
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .bridge_event(&CHANGED)
-        .command_async("trust_key_drives", |Empty {}| drives())
-        .command_async("trust_save_key_to_drive", save)
+/// Tells which drives a recovery key can go on, now and each time that changes.
+pub async fn watch(changed: impl Fn(Vec<KeyDrive>)) -> Result<(), String> {
+    let mut changes = objects::signals(dbus::system().await?, SERVICE, ROOT).await?;
+    changed(drives().await?);
+    while objects::settle(&mut changes).await {
+        changed(drives().await?);
+    }
+    Ok(())
 }

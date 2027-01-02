@@ -1,5 +1,4 @@
 use std::pin::pin;
-use std::sync::OnceLock;
 use std::time::Duration;
 
 use futures_util::{Stream, StreamExt, stream};
@@ -143,42 +142,41 @@ pub async fn wait_for_key() -> Result<FoundSecurityKey, String> {
     Err("Couldn't watch for security keys".to_owned())
 }
 
-async fn listen_for_touches(touch: impl Fn(u32)) {
-    let Ok(system) = dbus::system().await else {
-        return;
-    };
-    let Ok(rule) = MatchRule::builder()
+async fn touches() -> zbus::Result<MessageStream> {
+    let rule = MatchRule::builder()
         .msg_type(MessageType::Signal)
         .sender(SERVICE)
         .interface(SERVICE)
         .member("TouchSecurityKey")
-        .build()
-    else {
-        return;
-    };
-    let Ok(mut messages) = MessageStream::for_match_rule(rule, system, None).await else {
-        return;
-    };
-    while let Some(message) = messages.next().await {
-        if let Ok(step) = message.and_then(|message| message.body().deserialize::<u32>()) {
-            touch(step);
-        }
-    }
+        .build()?;
+    let system = dbus::system().await.map_err(zbus::Error::Failure)?;
+    MessageStream::for_match_rule(rule, system, None).await
 }
 
-pub async fn enroll<Fut>(
+/// Adds the key that's plugged in with `add`, and says each time it wants to be touched.
+pub async fn enroll<Adding>(
     pin: String,
-    add: fn(String) -> Fut,
-    touch: impl Fn(u32) + Send + 'static,
+    add: fn(String) -> Adding,
+    touch: impl Fn(u32),
 ) -> Result<SignInChange, String>
 where
-    Fut: Future<Output = zbus::Result<String>> + Send + 'static,
+    Adding: Future<Output = zbus::Result<String>>,
 {
-    static LISTENING: OnceLock<()> = OnceLock::new();
-    LISTENING.get_or_init(|| {
-        luft_app::spawn(listen_for_touches(touch));
-    });
-    tokio::time::timeout(WAIT_FOR_TOUCH, async { outcome(add(pin).await) })
-        .await
-        .unwrap_or(Ok(SignInChange::Refused(SignInRefusal::TimedOut)))
+    let mut touches = touches().await.map_err(|error| explain(&error))?;
+    let wanted = async {
+        while let Some(message) = touches.next().await {
+            if let Ok(step) = message.and_then(|message| message.body().deserialize::<u32>()) {
+                touch(step);
+            }
+        }
+        std::future::pending().await
+    };
+    let added = tokio::time::timeout(WAIT_FOR_TOUCH, add(pin));
+    tokio::select! {
+        added = added => added.map_or(
+            Ok(SignInChange::Refused(SignInRefusal::TimedOut)),
+            outcome,
+        ),
+        never = wanted => never,
+    }
 }

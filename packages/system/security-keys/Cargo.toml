@@ -13,7 +13,7 @@ inotify = { workspace = true, features = ["stream"] }
 luft-app.workspace = true
 serde.workspace = true
 specta.workspace = true
-tokio = { workspace = true, features = ["time"] }
+tokio = { workspace = true, features = ["macros", "time"] }
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 
 [lints]

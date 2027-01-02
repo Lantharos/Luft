@@ -3,12 +3,13 @@ mod keyboards;
 mod language;
 mod zones;
 
+pub use formats::{set as set_formats, unset_country};
+pub use language::use_language;
+
 use std::time::Duration;
 
 use luft_app::dbus::failed;
 use luft_app::dbus::service::{Service, get};
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -32,26 +33,14 @@ const LOCATION: &str = "https://geoip.fedoraproject.org/city";
 const LOCATION_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Serialize, Type)]
-struct Catalog {
+pub struct Catalog {
     keyboards: Vec<keyboards::KeyboardLayout>,
     zones: Vec<zones::Zone>,
 }
 
-#[derive(Deserialize, Type)]
-struct Keyboard {
-    layout: String,
-    variant: String,
-}
-
-#[derive(Deserialize, Type)]
-struct TimeZone {
-    zone: String,
-}
-
 #[derive(Deserialize, Serialize, Type)]
-struct Geolocation {
+pub struct Geolocation {
     time_zone: Option<String>,
-    country_code: Option<String>,
 }
 
 async fn online() -> bool {
@@ -64,7 +53,8 @@ async fn online() -> bool {
         == Some(FULL_CONNECTIVITY)
 }
 
-async fn locate(Empty {}: Empty) -> Result<Option<Geolocation>, String> {
+/// Where the network says this computer is, when it’s online.
+pub async fn locate() -> Result<Option<Geolocation>, String> {
     if !online().await {
         return Ok(None);
     }
@@ -90,31 +80,23 @@ fn fetch_location() -> Result<Geolocation, String> {
     serde_json::from_str(&body).map_err(failed)
 }
 
-async fn set_keyboard(Keyboard { layout, variant }: Keyboard) -> Result<(), String> {
+pub async fn set_keyboard(layout: &str, variant: &str) -> Result<(), String> {
     LOCALE
         .change::<_, ()>("SetX11Keyboard", &(layout, "", variant, "", true, true))
         .await
         .map_err(failed)
 }
 
-async fn set_zone(TimeZone { zone }: TimeZone) -> Result<(), String> {
+pub async fn set_zone(zone: &str) -> Result<(), String> {
     TIME.change::<_, ()>("SetTimezone", &(zone, true))
         .await
         .map_err(failed)
 }
 
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command("regional_catalog", |Empty {}| {
-            Ok(Catalog {
-                keyboards: keyboards::all(),
-                zones: zones::all(),
-            })
-        })
-        .command_async("regional_locate", locate)
-        .command_async("regional_keyboard", set_keyboard)
-        .command_async("regional_zone", set_zone)
-        .command_async("regional_formats_country", formats::unset_country)
-        .command("regional_set_formats", formats::set)
-        .command_async("regional_language", language::use_language)
+/// The keyboards and time zones there are, in the person’s language.
+pub fn catalog() -> Catalog {
+    Catalog {
+        keyboards: keyboards::all(),
+        zones: zones::all(),
+    }
 }

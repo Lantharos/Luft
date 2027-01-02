@@ -1,11 +1,9 @@
 use futures_util::StreamExt;
 use luft_app::dbus::service::{Map, Service, absent, get};
 use luft_app::dbus::{error_message, error_name, failed};
-use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
 use luft_installer_contract::{InstallPlan, MovingBox, Regional, Survey};
 use luft_variant::Version;
-use sabine::{AppEvent, SabineWindow};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -13,6 +11,8 @@ use specta::Type;
 use zbus::wire::DynamicDeserialize;
 use zbus::{DynamicType, OwnedObjectPath};
 use zeroize::Zeroizing;
+
+use luft_network::firewall::NetworkType;
 
 use crate::L10N;
 
@@ -22,7 +22,6 @@ pub const INSTALLER: Service = Service {
     interface: "com.lantharos.Installer1",
 };
 const ERROR: &str = "com.lantharos.Installer1.Error.";
-const CHANGED: AppEvent<InstallerState> = AppEvent::new("installer.changed");
 
 #[derive(Serialize, Deserialize, Default, Type)]
 #[serde(rename_all = "kebab-case")]
@@ -51,13 +50,13 @@ pub enum Stage {
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct InstallerState {
-    phase: Phase,
-    stage: Stage,
-    progress: f64,
-    error: String,
-    secure_boot_code: String,
-    erased: bool,
-    release: Release,
+    pub phase: Phase,
+    pub stage: Stage,
+    pub progress: f64,
+    pub error: String,
+    pub secure_boot_code: String,
+    pub erased: bool,
+    pub release: Release,
 }
 
 /// Where the Luft being installed stands: still early, a nightly, and whether a
@@ -72,7 +71,7 @@ pub struct Release {
 
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct Account {
+pub struct Account {
     name: String,
     full_name: String,
     #[specta(type = String)]
@@ -126,28 +125,23 @@ where
         .map_err(|error| explain(&error))
 }
 
-async fn survey(Empty {}: Empty) -> Result<Survey, String> {
+pub async fn survey() -> Result<Survey, String> {
     let survey: String = call("Survey", &()).await?;
     serde_json::from_str(&survey).map_err(failed)
 }
 
-async fn install(plan: InstallPlan) -> Result<(), String> {
+pub async fn install(plan: InstallPlan) -> Result<(), String> {
     let request = Zeroizing::new(serde_json::to_string(&plan).map_err(failed)?);
     call("Install", &(request.as_str(),)).await
 }
 
-#[derive(Deserialize, Type)]
-struct BoxCode {
-    #[specta(type = String)]
-    code: Zeroizing<String>,
-}
-
-async fn open_moving_box(BoxCode { code }: BoxCode) -> Result<MovingBox, String> {
+/// Opens what was packed in Windows with the code Meet Luft showed there.
+pub async fn open_moving_box(code: Zeroizing<String>) -> Result<MovingBox, String> {
     let found: String = call("OpenMovingBox", &(code.as_str(),)).await?;
     serde_json::from_str(&found).map_err(failed)
 }
 
-async fn configure(regional: Regional) -> Result<(), String> {
+pub async fn configure(regional: Regional) -> Result<(), String> {
     call(
         "Configure",
         &(serde_json::to_string(&regional).map_err(failed)?,),
@@ -155,7 +149,7 @@ async fn configure(regional: Regional) -> Result<(), String> {
     .await
 }
 
-async fn create_account(
+pub async fn create_account(
     Account {
         name,
         full_name,
@@ -173,39 +167,21 @@ async fn create_account(
     .await
 }
 
-#[derive(Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-struct NetworkChoice {
-    connection: String,
-    network_type: String,
-}
-
-async fn set_network_type(
-    NetworkChoice {
-        connection,
-        network_type,
-    }: NetworkChoice,
-) -> Result<(), String> {
+pub async fn set_network_type(connection: String, kind: NetworkType) -> Result<(), String> {
     let connection = OwnedObjectPath::try_from(connection).map_err(failed)?;
-    call("SetNetworkType", &(connection, network_type)).await
+    call("SetNetworkType", &(connection, kind.name())).await
 }
 
-async fn finish_first_boot(Empty {}: Empty) -> Result<(), String> {
+pub async fn finish_first_boot() -> Result<(), String> {
     call("FinishFirstBoot", &()).await
 }
 
-async fn leave_to_owner(Empty {}: Empty) -> Result<(), String> {
+pub async fn leave_to_owner() -> Result<(), String> {
     call("LeaveToOwner", &()).await
 }
 
-#[derive(Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-struct Claim {
-    regional: Regional,
-    account: Account,
-}
-
-async fn claim(Claim { regional, account }: Claim) -> Result<(), String> {
+/// Makes the computer its owner’s, which restarts it.
+pub async fn claim(regional: Regional, account: Account) -> Result<(), String> {
     if let Err(error) = luft_network::store_secrets_system_wide().await {
         eprintln!("Saved networks weren't readied for the owner's account: {error}");
     }
@@ -222,30 +198,13 @@ async fn claim(Claim { regional, account }: Claim) -> Result<(), String> {
     .await
 }
 
-pub fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(mut changes) = INSTALLER.changes().await else {
-            return;
-        };
-        while changes.next().await.is_some() {
-            if let Ok(Some(state)) = state().await {
-                events.emit(CHANGED, state);
-            }
+/// Tells how installing stands each time it moves on.
+pub async fn watch(changed: impl Fn(InstallerState)) -> Result<(), String> {
+    let mut changes = INSTALLER.changes().await?;
+    while changes.next().await.is_some() {
+        if let Some(state) = state().await? {
+            changed(state);
         }
-    });
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .bridge_event(&CHANGED)
-        .command_async("installer_state", |Empty {}| state())
-        .command_async("installer_survey", survey)
-        .command_async("installer_install", install)
-        .command_async("installer_open_box", open_moving_box)
-        .command_async("installer_configure", configure)
-        .command_async("installer_account", create_account)
-        .command_async("installer_network_type", set_network_type)
-        .command_async("installer_finish_first_boot", finish_first_boot)
-        .command_async("installer_leave_to_owner", leave_to_owner)
-        .command_async("installer_claim", claim)
+    }
+    Ok(())
 }

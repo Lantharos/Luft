@@ -86,8 +86,20 @@ export async function locate() {
   chooseZone(found, "network");
 }
 
+/** Shows what the computer is set to, where nothing has been suggested or chosen meanwhile. */
+async function readStanding() {
+  const standing = await system.standing();
+  batch(() => {
+    const spoken = languageNamed(standing.language);
+    if (spoken && sources.language === "nobody") setLanguage(spoken);
+    if (standing.keyboard && sources.keyboard === "nobody") setKeyboard(standing.keyboard);
+    if (standing.zone && sources.zone === "nobody") setZone(standing.zone);
+  });
+}
+
 export async function start() {
-  await Promise.all([readCatalog(), readLetters(untrack(keyboard))]);
+  await Promise.all([readCatalog(), readStanding()]);
+  void readLetters(untrack(keyboard));
   await locate();
 }
 

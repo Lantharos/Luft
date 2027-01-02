@@ -2,11 +2,13 @@ mod formats;
 mod keyboards;
 mod language;
 mod letters;
+mod standing;
 mod zones;
 
 pub use formats::{set as set_formats, unset_country};
 pub use language::{tag, use_language};
 pub use letters::letters;
+pub use standing::{Standing, standing};
 
 use std::time::Duration;
 

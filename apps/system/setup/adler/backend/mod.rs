@@ -23,6 +23,7 @@ pub fn backend(app: Builder) -> Builder {
         computer::open_disks,
         computer::restart,
         computer::shut_down,
+        regional::standing,
         regional::catalog,
         regional::letters,
         regional::locate,

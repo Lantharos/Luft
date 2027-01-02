@@ -32,6 +32,9 @@ export const restart = () => command<void>("restart");
 
 export const shutDown = () => command<void>("shut_down");
 
+/** What this computer already speaks, types and goes by. */
+export const standing = () => command<Standing>("standing");
+
 /** The keyboards and time zones there are, in the language in use. */
 export const catalog = () => command<Catalog>("catalog");
 
@@ -997,6 +1000,13 @@ export type Space = {
 };
 
 export type Stage = "idle" | "preparing" | "copying" | "waiting" | "configuring" | "finished" | "failed";
+
+/** What the computer is already set to. A setting nobody made is left out. */
+export type Standing = {
+  language: string | null,
+  keyboard: Keyboard | null,
+  zone: string | null,
+};
 
 /**
  * What a plugged-in stick holds: an organization's enrollment file, or one that can't be

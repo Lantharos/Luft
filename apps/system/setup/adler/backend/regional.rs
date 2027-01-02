@@ -1,5 +1,11 @@
 use adler::{App, command};
-use setup_lib::regional::{self, Catalog};
+use setup_lib::regional::{self, Catalog, Standing};
+
+/// What this computer already speaks, types and goes by.
+#[command]
+pub async fn standing() -> Result<Standing, String> {
+    regional::standing().await
+}
 
 /// The keyboards and time zones there are, in the language in use.
 #[command]

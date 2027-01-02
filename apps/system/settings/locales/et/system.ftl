@@ -219,37 +219,19 @@ settings-accounts-kept =
     }
 settings-accounts-on-demand = Failid laaditakse alla, kui need avad
 settings-accounts-sign-in-again = Logi uuesti sisse
-settings-accounts-keep = Säilita
 settings-accounts-remove = Eemalda
-settings-accounts-remove-confirm = Eemalda sellest arvutist
-settings-accounts-removing = Eemaldamine
 settings-accounts-remove-note = Sinu failid jäävad teenusesse { $provider }. Siin tehtud muudatused saadetakse enne üles.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Sinu Apple’i konto, kinnitatud koodiga sinu iPhone’ist, iPadist või Macist
-settings-accounts-provider-dropbox = Dropboxi konto, brauseri kaudu
-settings-accounts-provider-nextcloud = Sinu enda või sinu organisatsiooni server
-settings-accounts-provider-webdav = Mis tahes server, mis toetab WebDAV-i
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Uuesti sisselogimine: { $account }
 settings-accounts-browser = Avaneb brauser, kus saad sisse logida teenuse { $provider } kontoga. Luft ei näe kunagi sinu salasõna.
-settings-accounts-password-for = Sisesta { $user } konto salasõna.
 settings-accounts-apple-account = Apple’i konto
 settings-accounts-password = Salasõna
-settings-accounts-app-password = Rakenduse salasõna
 settings-accounts-user = Kasutajanimi
-settings-accounts-apple-note = Kasuta oma Apple’i konto salasõna, rakendusepõhised salasõnad siin ei tööta. Seejärel kuvab Apple koodi sinu iPhone’is, iPadis või Macis.
-settings-accounts-nextcloud-browser = Avaneb brauser, kus saad oma serverisse sisse logida ja Luftile juurdepääsu anda.
 settings-accounts-use-app-password = Kasuta hoopis rakenduse salasõna
-settings-accounts-error-server = Sisesta serveri aadress
-settings-accounts-error-apple-account = Sisesta oma Apple’i konto e-posti aadress
-settings-accounts-error-user = Sisesta kasutajanimi
-settings-accounts-error-password = Sisesta salasõna
-settings-accounts-cancel = Loobu
-settings-accounts-back = Tagasi
 settings-accounts-continue-in-browser = Jätka brauseris
 settings-accounts-sign-in = Logi sisse
 settings-accounts-try-again = Proovi uuesti
@@ -259,7 +241,6 @@ settings-accounts-finish-in-browser = Lõpeta brauseris sisselogimine teenuse { 
 settings-accounts-no-browser = Brauser ei avanenud. Kopeeri link ja ava see brauseris.
 settings-accounts-open-again = Ava leht uuesti
 settings-accounts-copy-link = Kopeeri link
-settings-accounts-copied = Kopeeritud
 settings-accounts-code = Kinnituskood
     .placeholder = 6-kohaline kood
 settings-accounts-text-me = Saada kood hoopis SMS-iga

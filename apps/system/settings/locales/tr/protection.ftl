@@ -57,6 +57,8 @@ settings-security-chip-description = Anahtarları güvende tutar ve bilgisayarı
 
 settings-security-signed-startup = İmzalı başlatma
 settings-security-signed-startup-purpose = Bilgisayarın yalnızca onun için imzalanmış yazılımlarla başlamasına izin verir
+settings-security-signed-startup-on = Önyükleme menüsü ve sistem bu bilgisayar için imzalandı
+settings-security-signed-startup-restart = Yeniden başlattıktan sonra kullanılmaya başlar
 settings-security-try-again = Yeniden dene
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Güvenlik çipiyle mühürle
 settings-passwords-seal-description = Kopyaları başka bir bilgisayarda açılamaz
 settings-passwords-seal = Mühürle
 settings-passwords-fingerprint-on = Parmak izinizle açılır
-settings-passwords-fingerprint-on-description = Parmak izinizle oturum açtığınızda parolalarınızın da kilidi açılır
-settings-passwords-fingerprint = Parmak izinizle kilidi açın
-settings-passwords-fingerprint-description = Önce Kullanıcılar sayfasında bir parmak izi ekleyin
 settings-passwords-pin = Parmak izinden sonra PIN iste
-settings-passwords-pin-locked = Bunu değiştirmek için anahtarlığınızın kilidini açın
 settings-passwords-pin-description = Böylece yalnızca parmak iziyle kilit açılamaz
 settings-passwords-lock-with-screen = Ekranla birlikte kilitle
 settings-passwords-apps = Uygulama oturumları ve etkinliği
-settings-passwords-apps-locked = Görmek için anahtarlığınızın kilidini açın
-settings-passwords-apps-description = Uygulamaların burada sakladıkları ve bunları ne zaman kullandıkları
-settings-passwords-apps-allowed = Parolalarınızı kullanabilecek uygulamalar
-settings-passwords-apps-allowed-hint = Uygulamalar sayfasından ayarlanır
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Adsız anahtar
 settings-passwords-ssh-in-chip = Güvenlik çipinde saklanıyor
 settings-passwords-ssh-added = Eklenme: { $when }
 settings-passwords-ssh-confirm = Her kullanımdan önce sor
-settings-passwords-ssh-confirm-label = Her kullanımdan önce sor: { $name }
 settings-passwords-ssh-add-row = Anahtar ekle
 settings-passwords-ssh-remove-title = “{ $name }” kaldırılsın mı?
 settings-passwords-ssh-remove-chip = Bu anahtar yalnızca bu bilgisayarın güvenlik çipinde bulunduğu için kalıcı olarak silinir. Yalnızca bu anahtarı kabul eden sunuculara artık onunla giremezsiniz.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Yalnızca bu anahtarı kabul eden su
 settings-passwords-ssh-add-title = SSH anahtarı ekle
 settings-passwords-ssh-add-description = Bu bilgisayarda yeni bir anahtar oluşturulur. Genel anahtarını oturum açmak istediğiniz sunuculara kopyalayın.
 settings-passwords-ssh-name = Ad
-settings-passwords-ssh-name-placeholder = Örneğin, iş dizüstü bilgisayarı
 settings-passwords-ssh-chip = Güvenlik çipinde sakla
 settings-passwords-ssh-chip-description = Bu bilgisayardan hiçbir zaman kopyalanamaz, siz bile kopyalayamazsınız
-settings-passwords-ssh-chip-unsupported = Bu bilgisayarın güvenlik çipi SSH anahtarlarını saklayamıyor
 settings-passwords-ssh-add = Anahtar ekle

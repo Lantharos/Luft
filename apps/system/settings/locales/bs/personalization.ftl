@@ -30,11 +30,8 @@ settings-cursors-order-popular = Popularno
 settings-cursors-order-rating = Najbolje ocijenjeno
 settings-cursors-order-newest = Novo
 settings-cursors-load-failed = Kursori se ne mogu učitati
-settings-cursors-try-again = Pokušaj ponovo
 settings-cursors-no-match = Ništa ne odgovara pojmu „{ $query }“
 settings-cursors-empty = Ovdje još nema kursora
-settings-cursors-no-match-description = Pokušajte kraću pretragu ili drugu riječ
-settings-cursors-store-description = Teme koje dijeli zajednica GNOME-Look
 settings-cursors-previous = Prethodna
 settings-cursors-next = Sljedeća
 settings-cursors-page = Stranica { $page } od { $pages }
@@ -43,7 +40,6 @@ settings-cursors-downloads = { $count ->
     [few] { $downloads } preuzimanja
    *[other] { $downloads } preuzimanja
 }
-settings-cursors-installing = Instaliranje: { $name }
 settings-cursors-in-use = U upotrebi
 settings-cursors-use = Koristi
 settings-cursors-get = Nabavi

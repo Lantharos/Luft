@@ -31,11 +31,8 @@ settings-cursors-order-popular = Obľúbené
 settings-cursors-order-rating = Najlepšie hodnotené
 settings-cursors-order-newest = Nové
 settings-cursors-load-failed = Kurzory sa nedajú načítať
-settings-cursors-try-again = Skúsiť znova
 settings-cursors-no-match = Výrazu „{ $query }“ nič nezodpovedá
 settings-cursors-empty = Zatiaľ tu nie sú žiadne kurzory
-settings-cursors-no-match-description = Skúste kratší výraz alebo iné slovo
-settings-cursors-store-description = Motívy zdieľané komunitou GNOME-Look
 settings-cursors-previous = Predchádzajúca
 settings-cursors-next = Ďalšia
 settings-cursors-page = Strana { $page } z { $pages }
@@ -45,7 +42,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } stiahnutia
    *[other] { $downloads } stiahnutí
 }
-settings-cursors-installing = Inštaluje sa { $name }
 settings-cursors-in-use = Používa sa
 settings-cursors-use = Použiť
 settings-cursors-get = Získať

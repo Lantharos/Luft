@@ -57,6 +57,8 @@ settings-security-chip-description = Glabā atslēgas drošībā un pārbauda, k
 
 settings-security-signed-startup = Parakstīta startēšana
 settings-security-signed-startup-purpose = Ļauj startēt tikai šim datoram parakstītu programmatūru
+settings-security-signed-startup-on = Sāknēšanas izvēlne un sistēma ir parakstītas šim datoram
+settings-security-signed-startup-restart = Tiks izmantota pēc restartēšanas
 settings-security-try-again = Mēģināt vēlreiz
 
 ## Security: games with anti-cheat
@@ -147,18 +149,10 @@ settings-passwords-seal-title = Aizzīmogot ar drošības mikroshēmu
 settings-passwords-seal-description = To kopijas nevar atvērt citā datorā
 settings-passwords-seal = Aizzīmogot
 settings-passwords-fingerprint-on = Atbloķējas ar jūsu pirksta nospiedumu
-settings-passwords-fingerprint-on-description = Pierakstoties ar to, tiek atbloķētas arī jūsu paroles
-settings-passwords-fingerprint = Atbloķēt ar pirksta nospiedumu
-settings-passwords-fingerprint-description = Vispirms pievienojiet pirksta nospiedumu sadaļā Lietotāji
 settings-passwords-pin = Pēc pirksta nospieduma prasīt PIN
-settings-passwords-pin-locked = Atbloķējiet atslēgu saišķi, lai to mainītu
 settings-passwords-pin-description = Lai tikai ar pirksta nospiedumu tās nevarētu atbloķēt
 settings-passwords-lock-with-screen = Bloķēt kopā ar ekrānu
 settings-passwords-apps = Lietotņu pierakstīšanās dati un darbības
-settings-passwords-apps-locked = Atbloķējiet atslēgu saišķi, lai tās redzētu
-settings-passwords-apps-description = Ko lietotnes šeit glabā un kad tās to izmantoja
-settings-passwords-apps-allowed = Kuras lietotnes drīkst izmantot jūsu paroles
-settings-passwords-apps-allowed-hint = Iestatāms sadaļā Lietotnes
 
 ## Passwords and keys: apps with access
 
@@ -197,7 +191,6 @@ settings-passwords-ssh-unnamed = Atslēga bez nosaukuma
 settings-passwords-ssh-in-chip = Glabājas drošības mikroshēmā
 settings-passwords-ssh-added = Pievienota: { $when }
 settings-passwords-ssh-confirm = Jautāt pirms katras lietošanas
-settings-passwords-ssh-confirm-label = Jautāt pirms katras atslēgas { $name } lietošanas
 settings-passwords-ssh-add-row = Pievienot atslēgu
 settings-passwords-ssh-remove-title = Noņemt „{ $name }“?
 settings-passwords-ssh-remove-chip = Tā atrodas tikai šī datora drošības mikroshēmā, tāpēc tā tiks neatgriezeniski dzēsta. Serveri, kas pieņem tikai šo atslēgu, vairs neļaus ar to pierakstīties.
@@ -205,8 +198,6 @@ settings-passwords-ssh-remove-description = Serveri, kas pieņem tikai šo atsl�
 settings-passwords-ssh-add-title = Pievienot SSH atslēgu
 settings-passwords-ssh-add-description = Šajā datorā tiks izveidota jauna atslēga. Nokopējiet tās publisko atslēgu serveros, kuros vēlaties pierakstīties.
 settings-passwords-ssh-name = Nosaukums
-settings-passwords-ssh-name-placeholder = Piemēram, darba klēpjdators
 settings-passwords-ssh-chip = Glabāt drošības mikroshēmā
 settings-passwords-ssh-chip-description = To nekad nevarēs nokopēt no šī datora, pat jūs
-settings-passwords-ssh-chip-unsupported = Šī datora drošības mikroshēma nevar glabāt SSH atslēgas
 settings-passwords-ssh-add = Pievienot atslēgu

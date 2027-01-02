@@ -57,6 +57,8 @@ settings-security-chip-description = Saugo raktus ir tikrina, kaip šis kompiute
 
 settings-security-signed-startup = Pasirašytas paleidimas
 settings-security-signed-startup-purpose = Leidžia paleisti tik šiam kompiuteriui pasirašytą programinę įrangą
+settings-security-signed-startup-on = Paleidimo meniu ir sistema pasirašyti šiam kompiuteriui
+settings-security-signed-startup-restart = Bus naudojamas paleidus iš naujo
 settings-security-try-again = Bandyti dar kartą
 
 ## Security: games with anti-cheat
@@ -153,18 +155,10 @@ settings-passwords-seal-title = Užplombuoti saugos lustu
 settings-passwords-seal-description = Jų kopijų nebus galima atidaryti kitame kompiuteryje
 settings-passwords-seal = Užplombuoti
 settings-passwords-fingerprint-on = Atrakinama jūsų piršto atspaudu
-settings-passwords-fingerprint-on-description = Prisijungus juo atrakinami ir jūsų slaptažodžiai
-settings-passwords-fingerprint = Atrakinti piršto atspaudu
-settings-passwords-fingerprint-description = Pirmiausia pridėkite piršto atspaudą skiltyje Naudotojai
 settings-passwords-pin = Po piršto atspaudo prašyti PIN kodo
-settings-passwords-pin-locked = Atrakinkite raktinę, kad tai pakeistumėte
 settings-passwords-pin-description = Kad vien piršto atspaudu jų nebūtų galima atrakinti
 settings-passwords-lock-with-screen = Užrakinti kartu su ekranu
 settings-passwords-apps = Programų prisijungimai ir veikla
-settings-passwords-apps-locked = Atrakinkite raktinę, kad jas pamatytumėte
-settings-passwords-apps-description = Ką programos čia laiko ir kada tuo naudojosi
-settings-passwords-apps-allowed = Kurios programos gali naudoti jūsų slaptažodžius
-settings-passwords-apps-allowed-hint = Nustatoma skiltyje Programos
 
 ## Passwords and keys: apps with access
 
@@ -204,7 +198,6 @@ settings-passwords-ssh-unnamed = Raktas be pavadinimo
 settings-passwords-ssh-in-chip = Laikomas saugos luste
 settings-passwords-ssh-added = Pridėtas { $when }
 settings-passwords-ssh-confirm = Klausti prieš kiekvieną naudojimą
-settings-passwords-ssh-confirm-label = Klausti prieš kiekvieną rakto { $name } naudojimą
 settings-passwords-ssh-add-row = Pridėti raktą
 settings-passwords-ssh-remove-title = Pašalinti „{ $name }“?
 settings-passwords-ssh-remove-chip = Jis yra tik šio kompiuterio saugos luste, todėl bus prarastas visam laikui. Serveriai, priimantys tik šį raktą, su juo jūsų nebeįleis.
@@ -212,8 +205,6 @@ settings-passwords-ssh-remove-description = Serveriai, priimantys tik šį rakt�
 settings-passwords-ssh-add-title = Pridėti SSH raktą
 settings-passwords-ssh-add-description = Šiame kompiuteryje bus sukurtas naujas raktas. Nukopijuokite jo viešąjį raktą į serverius, prie kurių norite jungtis.
 settings-passwords-ssh-name = Pavadinimas
-settings-passwords-ssh-name-placeholder = Pavyzdžiui, darbo nešiojamasis
 settings-passwords-ssh-chip = Laikyti saugos luste
 settings-passwords-ssh-chip-description = Jo niekada nebus galima nukopijuoti iš šio kompiuterio, net jums
-settings-passwords-ssh-chip-unsupported = Šio kompiuterio saugos lustas negali laikyti SSH raktų
 settings-passwords-ssh-add = Pridėti raktą

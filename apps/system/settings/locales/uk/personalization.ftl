@@ -31,11 +31,8 @@ settings-cursors-order-popular = Популярні
 settings-cursors-order-rating = Найвище оцінені
 settings-cursors-order-newest = Нові
 settings-cursors-load-failed = Не вдалося завантажити курсори
-settings-cursors-try-again = Спробувати ще раз
 settings-cursors-no-match = Нічого не знайдено за запитом «{ $query }»
 settings-cursors-empty = Тут ще немає курсорів
-settings-cursors-no-match-description = Спробуйте коротший запит або інше слово
-settings-cursors-store-description = Теми від спільноти GNOME-Look
 settings-cursors-previous = Попередня
 settings-cursors-next = Наступна
 settings-cursors-page = Сторінка { $page } з { $pages }
@@ -45,7 +42,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } завантажень
    *[other] { $downloads } завантаження
 }
-settings-cursors-installing = Встановлення теми { $name }
 settings-cursors-in-use = Використовується
 settings-cursors-use = Використати
 settings-cursors-get = Отримати

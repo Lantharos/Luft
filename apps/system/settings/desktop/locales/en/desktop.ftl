@@ -245,20 +245,20 @@ desktop-sound-choose-title = Choose a Sound
 # Title of the folder picker
 # Name of the file type filter in the file picker
 desktop-sound-filter = Audio files
-desktop-sound-unopenable = This file can't be opened
 # $name is a file name
 desktop-sound-unplayable = { $name } can't be played. Try another audio file.
 # $name is a file name
 desktop-sound-too-long = { $name } is too long. A system sound can be up to { $seconds } seconds.
 desktop-sound-set-empty = This folder has no files named after a system sound.
 desktop-sound-set-unusable = None of the sounds in this folder can be used.
+# Shown when the sound system turned down a change, such as another output
+desktop-sound-refused = The sound system didn't allow this.
 
 ## Picture chooser for the login screen wallpaper and account pictures
 # Title of the file chooser
 desktop-picture-choose-title = Choose a Picture
 # File type filter in the file chooser
 desktop-picture-filter = Images
-desktop-picture-unopenable = This picture can't be opened
 
 ## Updates
 # Notification shown once when an NVIDIA graphics card could use NVIDIA's driver
@@ -266,14 +266,11 @@ desktop-updates-nvidia-summary = Get the most out of your NVIDIA graphics
 desktop-updates-nvidia-body = Switch to NVIDIA's own driver in Settings.
 # Button on the update notifications (verb)
 desktop-updates-notification-open = Open
-# Name for a device's firmware when the device has no name
-
-# Title of the folder chooser that opens a folder to a sandboxed app
+desktop-firmware-gone = This update is no longer available
 
 ## Erasing the computer
 
 desktop-erase-unavailable = This computer can’t be erased from here
-desktop-wallpaper-unopenable = This file can't be opened
 desktop-wallpaper-add-title = Add Wallpapers
 desktop-wallpaper-add-filter = Images and videos
 desktop-themes-unreadable = This file isn't a Luft theme

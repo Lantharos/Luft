@@ -223,37 +223,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Файлы скачиваются, когда вы их открываете
 settings-accounts-sign-in-again = Войти снова
-settings-accounts-keep = Оставить
 settings-accounts-remove = Удалить
-settings-accounts-remove-confirm = Удалить с этого компьютера
-settings-accounts-removing = Удаление
 settings-accounts-remove-note = Ваши файлы останутся в { $provider }. Сначала туда будут отправлены изменения, сделанные здесь.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Ваш Аккаунт Apple, подтверждённый кодом с iPhone, iPad или Mac
-settings-accounts-provider-dropbox = Учётная запись Dropbox, через браузер
-settings-accounts-provider-nextcloud = Ваш собственный сервер или сервер вашей организации
-settings-accounts-provider-webdav = Любой сервер с поддержкой WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Повторный вход: { $account }
 settings-accounts-browser = Откроется браузер, чтобы вы вошли через { $provider }. Luft никогда не видит ваш пароль.
-settings-accounts-password-for = Введите пароль для { $user }.
 settings-accounts-apple-account = Аккаунт Apple
 settings-accounts-password = Пароль
-settings-accounts-app-password = Пароль приложения
 settings-accounts-user = Имя пользователя
-settings-accounts-apple-note = Используйте пароль Аккаунта Apple: пароли для приложений здесь не работают. Затем Apple покажет код на вашем iPhone, iPad или Mac.
-settings-accounts-nextcloud-browser = Откроется браузер, чтобы вы вошли на свой сервер и разрешили доступ Luft.
 settings-accounts-use-app-password = Использовать пароль приложения
-settings-accounts-error-server = Введите адрес сервера
-settings-accounts-error-apple-account = Введите адрес электронной почты Аккаунта Apple
-settings-accounts-error-user = Введите имя пользователя
-settings-accounts-error-password = Введите пароль
-settings-accounts-cancel = Отмена
-settings-accounts-back = Назад
 settings-accounts-continue-in-browser = Продолжить в браузере
 settings-accounts-sign-in = Войти
 settings-accounts-try-again = Повторить
@@ -263,7 +245,6 @@ settings-accounts-finish-in-browser = Завершите вход через { $
 settings-accounts-no-browser = Браузер не открылся. Скопируйте ссылку и откройте её в браузере.
 settings-accounts-open-again = Открыть страницу снова
 settings-accounts-copy-link = Копировать ссылку
-settings-accounts-copied = Скопировано
 settings-accounts-code = Код подтверждения
     .placeholder = 6-значный код
 settings-accounts-text-me = Получить код в SMS

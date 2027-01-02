@@ -223,37 +223,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Файли завантажуються, коли ви їх відкриваєте
 settings-accounts-sign-in-again = Увійти знову
-settings-accounts-keep = Залишити
 settings-accounts-remove = Вилучити
-settings-accounts-remove-confirm = Вилучити з цього комп’ютера
-settings-accounts-removing = Вилучення
 settings-accounts-remove-note = Ваші файли залишаться в сервісі { $provider }. Зміни, зроблені тут, спершу буде вивантажено.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Ваш обліковий запис Apple, підтверджений кодом з iPhone, iPad або Mac
-settings-accounts-provider-dropbox = Обліковий запис Dropbox, у браузері
-settings-accounts-provider-nextcloud = Ваш власний сервер або сервер вашої організації
-settings-accounts-provider-webdav = Будь-який сервер із підтримкою WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Повторний вхід у { $account }
 settings-accounts-browser = Відкриється браузер, щоб ви могли увійти через { $provider }. Luft ніколи не бачить вашого пароля.
-settings-accounts-password-for = Введіть пароль для { $user }.
 settings-accounts-apple-account = Обліковий запис Apple
 settings-accounts-password = Пароль
-settings-accounts-app-password = Пароль програми
 settings-accounts-user = Ім’я користувача
-settings-accounts-apple-note = Використовуйте пароль облікового запису Apple; паролі для програм тут не працюють. Потім Apple покаже код на вашому iPhone, iPad або Mac.
-settings-accounts-nextcloud-browser = Відкриється браузер, щоб ви могли увійти на свій сервер і надати доступ системі Luft.
 settings-accounts-use-app-password = Використати пароль програми
-settings-accounts-error-server = Введіть адресу сервера
-settings-accounts-error-apple-account = Введіть електронну адресу облікового запису Apple
-settings-accounts-error-user = Введіть ім’я користувача
-settings-accounts-error-password = Введіть пароль
-settings-accounts-cancel = Скасувати
-settings-accounts-back = Назад
 settings-accounts-continue-in-browser = Продовжити в браузері
 settings-accounts-sign-in = Увійти
 settings-accounts-try-again = Спробувати ще раз
@@ -263,7 +245,6 @@ settings-accounts-finish-in-browser = Завершіть вхід через { $
 settings-accounts-no-browser = Браузер не відкрився. Скопіюйте посилання й відкрийте його в браузері.
 settings-accounts-open-again = Відкрити сторінку ще раз
 settings-accounts-copy-link = Копіювати посилання
-settings-accounts-copied = Скопійовано
 settings-accounts-code = Код підтвердження
     .placeholder = 6-значний код
 settings-accounts-text-me = Надіслати код у SMS

@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Bestanden worden gedownload wanneer je ze opent
 settings-accounts-sign-in-again = Opnieuw aanmelden
-settings-accounts-keep = Behouden
 settings-accounts-remove = Verwijderen
-settings-accounts-remove-confirm = Verwijderen van deze computer
-settings-accounts-removing = Verwijderen
 settings-accounts-remove-note = Je bestanden blijven in { $provider }. Wijzigingen die je hier hebt gemaakt, worden eerst geüpload.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Je Apple Account, bevestigd met een code van je iPhone, iPad of Mac
-settings-accounts-provider-dropbox = Een Dropbox-account, in je browser
-settings-accounts-provider-nextcloud = Je eigen server of die van je organisatie
-settings-accounts-provider-webdav = Elke server die WebDAV ondersteunt
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Opnieuw aanmelden bij { $account }
 settings-accounts-browser = Je browser wordt geopend, zodat je je kunt aanmelden bij { $provider }. Luft ziet je wachtwoord nooit.
-settings-accounts-password-for = Voer het wachtwoord voor { $user } in.
 settings-accounts-apple-account = Apple Account
 settings-accounts-password = Wachtwoord
-settings-accounts-app-password = App-wachtwoord
 settings-accounts-user = Gebruikersnaam
-settings-accounts-apple-note = Gebruik het wachtwoord van je Apple Account; app-specifieke wachtwoorden werken hier niet. Apple toont daarna een code op je iPhone, iPad of Mac.
-settings-accounts-nextcloud-browser = Je browser wordt geopend, zodat je je kunt aanmelden bij je server en Luft toegang kunt geven.
 settings-accounts-use-app-password = Liever een app-wachtwoord gebruiken
-settings-accounts-error-server = Voer het serveradres in
-settings-accounts-error-apple-account = Voer het e-mailadres van je Apple Account in
-settings-accounts-error-user = Voer de gebruikersnaam in
-settings-accounts-error-password = Voer het wachtwoord in
-settings-accounts-cancel = Annuleren
-settings-accounts-back = Terug
 settings-accounts-continue-in-browser = Doorgaan in browser
 settings-accounts-sign-in = Aanmelden
 settings-accounts-try-again = Opnieuw proberen
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Rond het aanmelden bij { $provider } af in
 settings-accounts-no-browser = Er is geen browser geopend. Kopieer de link en open die in een browser.
 settings-accounts-open-again = Pagina opnieuw openen
 settings-accounts-copy-link = Link kopiëren
-settings-accounts-copied = Gekopieerd
 settings-accounts-code = Verificatiecode
     .placeholder = Code van 6 cijfers
 settings-accounts-text-me = Stuur me liever een code per sms

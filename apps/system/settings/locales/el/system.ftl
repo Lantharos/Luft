@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Τα αρχεία λαμβάνονται όταν τα ανοίγετε
 settings-accounts-sign-in-again = Νέα σύνδεση
-settings-accounts-keep = Διατήρηση
 settings-accounts-remove = Αφαίρεση
-settings-accounts-remove-confirm = Αφαίρεση από αυτόν τον υπολογιστή
-settings-accounts-removing = Αφαίρεση
 settings-accounts-remove-note = Τα αρχεία σας παραμένουν στο { $provider }. Οι αλλαγές που έγιναν εδώ αποστέλλονται πρώτα.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Ο λογαριασμός Apple σας, με επιβεβαίωση μέσω κωδικού από iPhone, iPad ή Mac
-settings-accounts-provider-dropbox = Λογαριασμός Dropbox, στο πρόγραμμα περιήγησης
-settings-accounts-provider-nextcloud = Ο δικός σας διακομιστής ή του οργανισμού σας
-settings-accounts-provider-webdav = Οποιοσδήποτε διακομιστής υποστηρίζει WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Νέα σύνδεση στον λογαριασμό { $account }
 settings-accounts-browser = Θα ανοίξει το πρόγραμμα περιήγησης για να συνδεθείτε με { $provider }. Το Luft δεν βλέπει ποτέ τον κωδικό πρόσβασής σας.
-settings-accounts-password-for = Εισαγάγετε τον κωδικό πρόσβασης για { $user }.
 settings-accounts-apple-account = Λογαριασμός Apple
 settings-accounts-password = Κωδικός πρόσβασης
-settings-accounts-app-password = Κωδικός πρόσβασης εφαρμογής
 settings-accounts-user = Όνομα χρήστη
-settings-accounts-apple-note = Χρησιμοποιήστε τον κωδικό πρόσβασης του λογαριασμού Apple σας. Οι κωδικοί πρόσβασης για συγκεκριμένες εφαρμογές δεν λειτουργούν εδώ. Στη συνέχεια, η Apple εμφανίζει έναν κωδικό στο iPhone, το iPad ή το Mac σας.
-settings-accounts-nextcloud-browser = Θα ανοίξει το πρόγραμμα περιήγησης για να συνδεθείτε στον διακομιστή σας και να επιτρέψετε την πρόσβαση στο Luft.
 settings-accounts-use-app-password = Χρήση κωδικού πρόσβασης εφαρμογής
-settings-accounts-error-server = Εισαγάγετε τη διεύθυνση του διακομιστή
-settings-accounts-error-apple-account = Εισαγάγετε το email του λογαριασμού Apple σας
-settings-accounts-error-user = Εισαγάγετε το όνομα χρήστη
-settings-accounts-error-password = Εισαγάγετε τον κωδικό πρόσβασης
-settings-accounts-cancel = Ακύρωση
-settings-accounts-back = Πίσω
 settings-accounts-continue-in-browser = Συνέχεια στο πρόγραμμα περιήγησης
 settings-accounts-sign-in = Σύνδεση
 settings-accounts-try-again = Επανάληψη
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Ολοκληρώστε τη σύνδεση
 settings-accounts-no-browser = Δεν άνοιξε πρόγραμμα περιήγησης. Αντιγράψτε τον σύνδεσμο και ανοίξτε τον σε ένα πρόγραμμα περιήγησης.
 settings-accounts-open-again = Άνοιγμα της σελίδας ξανά
 settings-accounts-copy-link = Αντιγραφή συνδέσμου
-settings-accounts-copied = Αντιγράφηκε
 settings-accounts-code = Κωδικός επαλήθευσης
     .placeholder = Εξαψήφιος κωδικός
 settings-accounts-text-me = Αποστολή κωδικού με SMS

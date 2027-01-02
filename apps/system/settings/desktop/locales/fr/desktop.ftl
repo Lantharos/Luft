@@ -183,7 +183,6 @@ desktop-login-missing-property = L’écran de connexion n’a pas indiqué { $p
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Choisir une image
 desktop-picture-filter = Images
-desktop-picture-unopenable = Impossible d’ouvrir cette image
 
 ## Updates
 desktop-updates-nvidia-summary = Tirez le meilleur parti de votre carte graphique NVIDIA

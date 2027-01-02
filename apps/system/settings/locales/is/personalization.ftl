@@ -29,11 +29,8 @@ settings-cursors-order-popular = Vinsælast
 settings-cursors-order-rating = Best metið
 settings-cursors-order-newest = Nýtt
 settings-cursors-load-failed = Ekki tókst að hlaða bendlum
-settings-cursors-try-again = Reyna aftur
 settings-cursors-no-match = Ekkert passar við „{ $query }“
 settings-cursors-empty = Engir bendlar hér enn
-settings-cursors-no-match-description = Prófaðu styttri leit eða annað orð
-settings-cursors-store-description = Þemu sem GNOME-Look-samfélagið deilir
 settings-cursors-previous = Fyrri
 settings-cursors-next = Næsta
 settings-cursors-page = Síða { $page } af { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } niðurhal
    *[other] { $downloads } niðurhöl
 }
-settings-cursors-installing = Setur upp { $name }
 settings-cursors-in-use = Í notkun
 settings-cursors-use = Nota
 settings-cursors-get = Sækja

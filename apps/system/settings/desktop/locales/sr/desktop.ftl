@@ -190,7 +190,6 @@ desktop-login-missing-property = Екран за пријаву није при�
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Изаберите слику
 desktop-picture-filter = Слике
-desktop-picture-unopenable = Ова слика не може да се отвори
 
 ## Updates
 desktop-updates-nvidia-summary = Извуците највише из своје NVIDIA графике

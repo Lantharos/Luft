@@ -200,7 +200,6 @@ desktop-login-missing-property = Sisselogimiskuva jättis teatamata atribuudi { 
 
 desktop-picture-choose-title = Pildi valimine
 desktop-picture-filter = Pildid
-desktop-picture-unopenable = Seda pilti ei saa avada
 
 ## Updates
 
@@ -215,7 +214,6 @@ desktop-shortcut-tiling-focus-last = Säti fookus viimasele veerule
 desktop-shortcut-tiling-move-first = Tõsta veerg algusesse
 desktop-shortcut-tiling-move-last = Tõsta veerg lõppu
 desktop-sound-filter = Helifailid
-desktop-sound-unopenable = Selle faili avamine ei õnnestu
 desktop-sound-choose-title = Vali heli
 desktop-sound-unplayable = { $name } - faili esitamine ei õnnestu. Proovi muud helifaili.
 desktop-sound-too-long = { $name } on liiga pikk. Süsteemi heli kestus võib olla kuni { $seconds } sekundit.

@@ -216,37 +216,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Os ficheiros são transferidos quando os abre
 settings-accounts-sign-in-again = Iniciar sessão novamente
-settings-accounts-keep = Manter
 settings-accounts-remove = Remover
-settings-accounts-remove-confirm = Remover deste computador
-settings-accounts-removing = A remover
 settings-accounts-remove-note = Os seus ficheiros ficam no { $provider }. As alterações feitas aqui são enviadas primeiro.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = A sua Conta Apple, confirmada com um código do iPhone, iPad ou Mac
-settings-accounts-provider-dropbox = Uma conta Dropbox, no browser
-settings-accounts-provider-nextcloud = Um servidor próprio ou da sua organização
-settings-accounts-provider-webdav = Qualquer servidor compatível com WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Iniciar sessão novamente em { $account }
 settings-accounts-browser = O browser abre-se para iniciar sessão na conta { $provider }. O Luft nunca vê a sua palavra-passe.
-settings-accounts-password-for = Introduza a palavra-passe de { $user }.
 settings-accounts-apple-account = Conta Apple
 settings-accounts-password = Palavra-passe
-settings-accounts-app-password = Palavra-passe de aplicação
 settings-accounts-user = Nome de utilizador
-settings-accounts-apple-note = Utilize a palavra-passe da sua Conta Apple; as palavras-passe específicas de aplicações não funcionam aqui. Em seguida, a Apple mostra um código no seu iPhone, iPad ou Mac.
-settings-accounts-nextcloud-browser = O browser abre-se para iniciar sessão no seu servidor e dar acesso ao Luft.
 settings-accounts-use-app-password = Utilizar antes uma palavra-passe de aplicação
-settings-accounts-error-server = Introduza o endereço do servidor
-settings-accounts-error-apple-account = Introduza o e-mail da sua Conta Apple
-settings-accounts-error-user = Introduza o nome de utilizador
-settings-accounts-error-password = Introduza a palavra-passe
-settings-accounts-cancel = Cancelar
-settings-accounts-back = Voltar
 settings-accounts-continue-in-browser = Continuar no browser
 settings-accounts-sign-in = Iniciar sessão
 settings-accounts-try-again = Tentar novamente
@@ -256,7 +238,6 @@ settings-accounts-finish-in-browser = Conclua o início de sessão na conta { $p
 settings-accounts-no-browser = Nenhum browser foi aberto. Copie a ligação e abra-a num browser.
 settings-accounts-open-again = Abrir a página novamente
 settings-accounts-copy-link = Copiar a ligação
-settings-accounts-copied = Copiada
 settings-accounts-code = Código de verificação
     .placeholder = Código de 6 algarismos
 settings-accounts-text-me = Receber antes um código por SMS

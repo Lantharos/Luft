@@ -190,7 +190,6 @@ desktop-login-missing-property = Der Anmeldebildschirm hat { $property } nicht g
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Bild auswählen
 desktop-picture-filter = Bilder
-desktop-picture-unopenable = Dieses Bild kann nicht geöffnet werden
 
 ## Updates
 desktop-updates-nvidia-summary = Hol das Beste aus deiner NVIDIA-Grafik heraus

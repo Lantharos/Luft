@@ -57,6 +57,8 @@ settings-security-chip-description = Biztonságban tartja a kulcsokat, és ellen
 
 settings-security-signed-startup = Aláírt rendszerindítás
 settings-security-signed-startup-purpose = Csak az ehhez a számítógéphez aláírt szoftver indíthatja el
+settings-security-signed-startup-on = A rendszerindító menü és a rendszer ehhez a számítógéphez van aláírva
+settings-security-signed-startup-restart = Az újraindítás után lép életbe
 settings-security-try-again = Újra
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Lezárás a biztonsági chippel
 settings-passwords-seal-description = A róluk készült másolatok nem nyithatók meg másik számítógépen
 settings-passwords-seal = Lezárás
 settings-passwords-fingerprint-on = Ujjlenyomattal oldódik fel
-settings-passwords-fingerprint-on-description = Az ujjlenyomatos bejelentkezés a jelszavakat is feloldja
-settings-passwords-fingerprint = Feloldás ujjlenyomattal
-settings-passwords-fingerprint-description = Előbb adjon hozzá egy ujjlenyomatot a Felhasználók oldalon
 settings-passwords-pin = PIN-kód kérése az ujjlenyomat után
-settings-passwords-pin-locked = A módosításhoz oldja fel a kulcstartót
 settings-passwords-pin-description = Így egy ujjlenyomat önmagában nem oldja fel őket
 settings-passwords-lock-with-screen = Zárolás a képernyővel együtt
 settings-passwords-apps = Alkalmazások bejelentkezései és tevékenysége
-settings-passwords-apps-locked = A megtekintésükhöz oldja fel a kulcstartót
-settings-passwords-apps-description = Mit tárolnak itt az alkalmazások, és mikor használták
-settings-passwords-apps-allowed = Mely alkalmazások használhatják a jelszavait
-settings-passwords-apps-allowed-hint = Az Alkalmazások oldalon állítható be
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Névtelen kulcs
 settings-passwords-ssh-in-chip = A biztonsági chipben tárolva
 settings-passwords-ssh-added = Hozzáadva: { $when }
 settings-passwords-ssh-confirm = Rákérdezés minden használat előtt
-settings-passwords-ssh-confirm-label = Rákérdezés minden használat előtt: { $name }
 settings-passwords-ssh-add-row = Kulcs hozzáadása
 settings-passwords-ssh-remove-title = Eltávolítja ezt: „{ $name }”?
 settings-passwords-ssh-remove-chip = Csak ennek a számítógépnek a biztonsági chipjében létezik, így végleg elvész. Azok a kiszolgálók, amelyek csak ezt a kulcsot fogadják el, többé nem engedik be vele.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Azok a kiszolgálók, amelyek csak e
 settings-passwords-ssh-add-title = SSH-kulcs hozzáadása
 settings-passwords-ssh-add-description = Új kulcs jön létre ezen a számítógépen. Másolja a nyilvános kulcsát azokra a kiszolgálókra, amelyekre be szeretne jelentkezni.
 settings-passwords-ssh-name = Név
-settings-passwords-ssh-name-placeholder = Például munkahelyi laptop
 settings-passwords-ssh-chip = Tárolás a biztonsági chipben
 settings-passwords-ssh-chip-description = Senki sem másolhatja le erről a számítógépről, saját maga sem
-settings-passwords-ssh-chip-unsupported = Ennek a számítógépnek a biztonsági chipje nem tud SSH-kulcsokat tárolni
 settings-passwords-ssh-add = Kulcs hozzáadása

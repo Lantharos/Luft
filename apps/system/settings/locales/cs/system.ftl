@@ -223,37 +223,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Soubory se stáhnou, až je otevřete
 settings-accounts-sign-in-again = Znovu se přihlásit
-settings-accounts-keep = Ponechat
 settings-accounts-remove = Odebrat
-settings-accounts-remove-confirm = Odebrat z tohoto počítače
-settings-accounts-removing = Odebírání
 settings-accounts-remove-note = Vaše soubory zůstanou ve službě { $provider }. Změny provedené tady se nejdřív odešlou.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Váš účet Apple, potvrzený kódem z iPhonu, iPadu nebo Macu
-settings-accounts-provider-dropbox = Účet Dropbox, v prohlížeči
-settings-accounts-provider-nextcloud = Váš vlastní server nebo server vaší organizace
-settings-accounts-provider-webdav = Libovolný server, který podporuje WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Znovu se přihlásit k účtu { $account }
 settings-accounts-browser = Otevře se prohlížeč, kde se přihlásíte přes { $provider }. Luft vaše heslo nikdy neuvidí.
-settings-accounts-password-for = Zadejte heslo pro { $user }.
 settings-accounts-apple-account = Účet Apple
 settings-accounts-password = Heslo
-settings-accounts-app-password = Heslo aplikace
 settings-accounts-user = Uživatelské jméno
-settings-accounts-apple-note = Použijte heslo k účtu Apple, hesla pro konkrétní aplikace tu nefungují. Apple pak zobrazí kód na vašem iPhonu, iPadu nebo Macu.
-settings-accounts-nextcloud-browser = Otevře se prohlížeč, kde se přihlásíte ke svému serveru a povolíte Luftu přístup.
 settings-accounts-use-app-password = Použít místo toho heslo aplikace
-settings-accounts-error-server = Zadejte adresu serveru
-settings-accounts-error-apple-account = Zadejte e-mail účtu Apple
-settings-accounts-error-user = Zadejte uživatelské jméno
-settings-accounts-error-password = Zadejte heslo
-settings-accounts-cancel = Zrušit
-settings-accounts-back = Zpět
 settings-accounts-continue-in-browser = Pokračovat v prohlížeči
 settings-accounts-sign-in = Přihlásit se
 settings-accounts-try-again = Zkusit znovu
@@ -263,7 +245,6 @@ settings-accounts-finish-in-browser = Dokončete přihlášení přes { $provide
 settings-accounts-no-browser = Prohlížeč se neotevřel. Zkopírujte odkaz a otevřete ho v prohlížeči.
 settings-accounts-open-again = Znovu otevřít stránku
 settings-accounts-copy-link = Kopírovat odkaz
-settings-accounts-copied = Zkopírováno
 settings-accounts-code = Ověřovací kód
     .placeholder = Šestimístný kód
 settings-accounts-text-me = Poslat kód raději v SMS

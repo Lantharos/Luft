@@ -183,7 +183,6 @@ desktop-login-missing-property = Pierakstīšanās ekrāns nenorādīja { $prope
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Izvēlēties attēlu
 desktop-picture-filter = Attēli
-desktop-picture-unopenable = Šo attēlu nevar atvērt
 
 ## Updates
 desktop-updates-nvidia-summary = Izmantojiet visas NVIDIA grafikas iespējas

@@ -29,11 +29,8 @@ settings-cursors-order-popular = Popüler
 settings-cursors-order-rating = En çok beğenilen
 settings-cursors-order-newest = Yeni
 settings-cursors-load-failed = İmleçler yüklenemiyor
-settings-cursors-try-again = Yeniden dene
 settings-cursors-no-match = “{ $query }” ile eşleşen bir şey yok
 settings-cursors-empty = Burada henüz imleç yok
-settings-cursors-no-match-description = Daha kısa bir arama ya da başka bir sözcük deneyin
-settings-cursors-store-description = GNOME-Look topluluğunun paylaştığı temalar
 settings-cursors-previous = Önceki
 settings-cursors-next = Sonraki
 settings-cursors-page = Sayfa { $page }/{ $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } indirme
    *[other] { $downloads } indirme
 }
-settings-cursors-installing = Yükleniyor: { $name }
 settings-cursors-in-use = Kullanımda
 settings-cursors-use = Kullan
 settings-cursors-get = Yükle

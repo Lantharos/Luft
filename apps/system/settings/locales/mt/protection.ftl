@@ -57,6 +57,8 @@ settings-security-chip-description = Iżżomm iċ-ċwievet siguri u tiċċekkja 
 
 settings-security-signed-startup = Startjar iffirmat
 settings-security-signed-startup-purpose = Iħalli biss softwer iffirmat għal dan il-kompjuter jistartjah
+settings-security-signed-startup-on = Il-menù tal-boot u s-sistema huma ffirmati għal dan il-kompjuter
+settings-security-signed-startup-restart = Jibda jintuża wara li tirristartja
 settings-security-try-again = Erġa’ pprova
 
 ## Security: games with anti-cheat
@@ -159,18 +161,10 @@ settings-passwords-seal-title = Issiġilla biċ-ċippa tas-sigurtà
 settings-passwords-seal-description = Kopji tagħhom ma jistgħux jinfetħu fuq kompjuter ieħor
 settings-passwords-seal = Issiġilla
 settings-passwords-fingerprint-on = Jiżblokka bil-marka tas-saba’
-settings-passwords-fingerprint-on-description = Id-dħul biha jiżblokka l-passwords ukoll
-settings-passwords-fingerprint = Żblokka bil-marka tas-saba’
-settings-passwords-fingerprint-description = L-ewwel żid marka tas-saba’ f’Utenti
 settings-passwords-pin = Itlob PIN wara l-marka tas-saba’
-settings-passwords-pin-locked = Żblokka ċ-ċurkett taċ-ċwievet biex tibdel dan
 settings-passwords-pin-description = Biex marka tas-saba’ waħedha ma tkunx tista’ tiżblokkahom
 settings-passwords-lock-with-screen = Sakkar mal-iskrin
 settings-passwords-apps = Dħul u attività tal-apps
-settings-passwords-apps-locked = Żblokka ċ-ċurkett taċ-ċwievet biex tarahom
-settings-passwords-apps-description = X’iżommu l-apps hawn u meta użawh
-settings-passwords-apps-allowed = Liema apps jistgħu jużaw il-passwords tiegħek
-settings-passwords-apps-allowed-hint = Issettjat f’Apps
 
 ## Passwords and keys: apps with access
 
@@ -211,7 +205,6 @@ settings-passwords-ssh-unnamed = Ċavetta bla isem
 settings-passwords-ssh-in-chip = Miżmuma fiċ-ċippa tas-sigurtà
 settings-passwords-ssh-added = Miżjuda { $when }
 settings-passwords-ssh-confirm = Staqsi qabel kull użu
-settings-passwords-ssh-confirm-label = Staqsi qabel kull użu ta’ { $name }
 settings-passwords-ssh-add-row = Żid ċavetta
 settings-passwords-ssh-remove-title = Tneħħi “{ $name }”?
 settings-passwords-ssh-remove-chip = Teżisti biss fiċ-ċippa tas-sigurtà ta’ dan il-kompjuter, għalhekk se tintilef għal dejjem. Servers li jaċċettaw biss din iċ-ċavetta ma jibqgħux idaħħluk biha.
@@ -219,8 +212,6 @@ settings-passwords-ssh-remove-description = Servers li jaċċettaw biss din iċ-
 settings-passwords-ssh-add-title = Żid ċavetta SSH
 settings-passwords-ssh-add-description = Ċavetta ġdida tinħoloq fuq dan il-kompjuter. Ikkopja ċ-ċavetta pubblika tagħha fis-servers li trid tidħol fihom.
 settings-passwords-ssh-name = Isem
-settings-passwords-ssh-name-placeholder = Pereżempju, laptop tax-xogħol
 settings-passwords-ssh-chip = Żommha fiċ-ċippa tas-sigurtà
 settings-passwords-ssh-chip-description = Qatt ma tista’ tiġi kkopjata minn dan il-kompjuter, lanqas minnek
-settings-passwords-ssh-chip-unsupported = Iċ-ċippa tas-sigurtà ta’ dan il-kompjuter ma tistax iżżomm ċwievet SSH
 settings-passwords-ssh-add = Żid ċavetta

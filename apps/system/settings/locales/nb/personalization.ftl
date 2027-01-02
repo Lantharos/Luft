@@ -29,11 +29,8 @@ settings-cursors-order-popular = Populære
 settings-cursors-order-rating = Best vurdert
 settings-cursors-order-newest = Nye
 settings-cursors-load-failed = Kan ikke laste inn markører
-settings-cursors-try-again = Prøv igjen
 settings-cursors-no-match = Ingen treff for «{ $query }»
 settings-cursors-empty = Ingen markører her ennå
-settings-cursors-no-match-description = Prøv et kortere søk eller et annet ord
-settings-cursors-store-description = Temaer delt av GNOME-Look-fellesskapet
 settings-cursors-previous = Forrige
 settings-cursors-next = Neste
 settings-cursors-page = Side { $page } av { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } nedlasting
    *[other] { $downloads } nedlastinger
 }
-settings-cursors-installing = Installerer { $name }
 settings-cursors-in-use = I bruk
 settings-cursors-use = Bruk
 settings-cursors-get = Hent

@@ -83,6 +83,8 @@ settings-security-chip-description = Förvarar nycklar säkert och kontrollerar 
 
 settings-security-signed-startup = Signerad start
 settings-security-signed-startup-purpose = Låter bara programvara som är signerad för den här datorn starta den
+settings-security-signed-startup-on = Startmenyn och systemet är signerade för den här datorn
+settings-security-signed-startup-restart = Börjar användas efter att du startar om
 settings-security-try-again = Försök igen
 
 ## Security: games with anti-cheat
@@ -211,18 +213,10 @@ settings-passwords-seal-title = Försegla med säkerhetschippet
 settings-passwords-seal-description = Kopior av dem kan inte öppnas på en annan dator
 settings-passwords-seal = Försegla
 settings-passwords-fingerprint-on = Låses upp med ditt fingeravtryck
-settings-passwords-fingerprint-on-description = När du loggar in med det låses även dina lösenord upp
-settings-passwords-fingerprint = Lås upp med fingeravtryck
-settings-passwords-fingerprint-description = Lägg först till ett fingeravtryck i Användare
 settings-passwords-pin = Fråga efter en PIN-kod efter fingeravtrycket
-settings-passwords-pin-locked = Lås upp dina lösenord och nycklar för att ändra detta
 settings-passwords-pin-description = Så att ett fingeravtryck inte ensamt kan låsa upp dem
 settings-passwords-lock-with-screen = Lås tillsammans med skärmen
 settings-passwords-apps = Inloggningar och aktivitet i appar
-settings-passwords-apps-locked = Lås upp dina lösenord och nycklar för att se dem
-settings-passwords-apps-description = Vad appar sparar här och när de använde det
-settings-passwords-apps-allowed = Vilka appar som får använda dina lösenord
-settings-passwords-apps-allowed-hint = Ställs in i Appar
 
 ## Passwords and keys: apps with access
 
@@ -232,7 +226,6 @@ settings-passwords-stores-count = { $count ->
    *[other] { $count } sparade inloggningar
 }
 settings-passwords-forget = Glöm
-settings-passwords-forget-for = Fler alternativ för { $app }
 settings-passwords-forget-title = Vill du glömma det { $app } har sparat?
 settings-passwords-forget-description = { $app } förlorar inloggningarna som sparats här, så du kan behöva logga in i appen igen.
 
@@ -263,9 +256,7 @@ settings-passwords-ssh-put-away = Lägg undan
 settings-passwords-ssh-load = Läs in
 settings-passwords-ssh-added = Tillagd { $when }
 settings-passwords-ssh-confirm = Fråga före varje användning
-settings-passwords-ssh-more = Fler alternativ för { $name }
 settings-passwords-ssh-copy-public = Kopiera publik nyckel
-settings-passwords-ssh-confirm-label = Fråga före varje användning av { $name }
 settings-passwords-ssh-add-row = Lägg till en nyckel…
 settings-passwords-ssh-remove-title = Vill du ta bort ”{ $name }”?
 settings-passwords-ssh-remove-chip = Den finns bara i den här datorns säkerhetschip, så den försvinner för gott. Servrar som bara godtar den här nyckeln släpper inte längre in dig med den.
@@ -273,10 +264,8 @@ settings-passwords-ssh-remove-description = Servrar som bara godtar den här nyc
 settings-passwords-ssh-add-title = Lägg till en SSH-nyckel
 settings-passwords-ssh-add-description = En ny nyckel skapas på den här datorn. Kopiera den offentliga nyckeln till servrarna du vill logga in på.
 settings-passwords-ssh-name = Namn
-settings-passwords-ssh-name-placeholder = Till exempel jobbdatorn
 settings-passwords-ssh-chip = Förvara den i säkerhetschippet
 settings-passwords-ssh-chip-description = Den kan aldrig kopieras från den här datorn, inte ens av dig
-settings-passwords-ssh-chip-unsupported = Den här datorns säkerhetschip kan inte förvara SSH-nycklar
 settings-passwords-ssh-type = Typ av nyckel
 settings-passwords-ssh-type-hybrid = Bara servrar med OpenSSH 10.6 eller senare accepterar den
 settings-passwords-ssh-add = Lägg till nyckel
@@ -285,18 +274,14 @@ settings-remote-login = Fjärrinloggning
 settings-remote-login-off = Av
 settings-remote-login-on-home = På för enheter i hemnätverk
 settings-remote-login-on-everywhere = På för enheter i alla nätverk
-settings-remote-login-after-start = När datorn har startat måste du logga in på den en gång innan du ansluter.
 settings-remote-login-turn-on-title = Slå på fjärrinloggning?
 settings-remote-login-turn-on-description = Alla med en nyckel du lägger till kan då styra datorn från en annan enhet med dina rättigheter. Till en början kan bara ditt konto logga in och bara med en nyckel.
-settings-remote-login-addresses = Adresser
 settings-remote-login-reachable = Nåbar på
 settings-remote-login-host-keys = Datorns nycklar
 settings-remote-login-host-keys-explained = Första gången en enhet ansluter visar SSH ett fingeravtryck. Det ska vara ett av dessa. Annars utger sig något för att vara den här datorn, så fortsätt inte.
 settings-remote-login-keys = Nycklar som får logga in
 settings-remote-login-key-unnamed = Nyckel utan namn
-settings-remote-login-key-more = Fler alternativ för { $name }
 settings-remote-login-key-copy-fingerprint = Kopiera fingeravtryck
-settings-remote-login-kind-security-key = { $kind } på en säkerhetsnyckel
 settings-remote-login-key-remove-title = Ta bort ”{ $name }”?
 settings-remote-login-key-remove-description = Enheten med den här nyckeln kan inte längre logga in. Den som redan är inloggad med den förblir ansluten tills anslutningen stängs.
 settings-remote-login-key-add = Lägg till en nyckel…

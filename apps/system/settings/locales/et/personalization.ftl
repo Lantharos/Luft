@@ -30,11 +30,8 @@ settings-cursors-order-popular = Populaarsed
 settings-cursors-order-rating = Parima hindega
 settings-cursors-order-newest = Uued
 settings-cursors-load-failed = Kursoreid ei saa laadida
-settings-cursors-try-again = Proovi uuesti
 settings-cursors-no-match = Otsingule „{ $query }“ ei vasta midagi
 settings-cursors-empty = Siin pole veel kursoreid
-settings-cursors-no-match-description = Proovi lühemat otsingut või muud sõna
-settings-cursors-store-description = GNOME-Looki kogukonna jagatud teemad
 settings-cursors-previous = Eelmine
 settings-cursors-next = Järgmine
 settings-cursors-page = Lehekülg { $page }/{ $pages }
@@ -43,7 +40,6 @@ settings-cursors-downloads =
         [one] { $downloads } allalaadimine
        *[other] { $downloads } allalaadimist
     }
-settings-cursors-installing = Installimine: { $name }
 settings-cursors-in-use = Kasutusel
 settings-cursors-use = Kasuta
 settings-cursors-get = Hangi

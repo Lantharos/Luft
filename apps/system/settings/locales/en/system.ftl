@@ -346,7 +346,6 @@ settings-accounts-on-demand = Files download when you open them
 # Button
 settings-accounts-sign-in-again = Sign in again
 # Button that cancels removing an account
-settings-accounts-keep = Keep
 settings-accounts-unsynced-title = Remove anyway?
 # $name is the account's name
 settings-accounts-unsynced-description = Files that haven’t reached { $name } yet are deleted.
@@ -354,8 +353,6 @@ settings-accounts-unsynced-remove = Remove anyway
 # Button
 settings-accounts-remove = Remove
 # Button that confirms removing an account
-settings-accounts-remove-confirm = Remove from this computer
-settings-accounts-removing = Removing
 # $provider is the service's name, like "Dropbox"
 settings-accounts-remove-note = Your files stay in { $provider }.
 # For an account used only for calendars; $provider is the service's name, like "Google"
@@ -365,19 +362,9 @@ settings-accounts-use-for = Use for
 settings-accounts-use-files = Files
 settings-accounts-use-calendars = Calendars
 # Dialog title when turning on iCloud calendars
-settings-accounts-icloud-calendars = iCloud calendars
-    .description = Apple lets calendars in only with an app-specific password. Make one at account.apple.com, under Sign-In and Security.
 settings-accounts-app-specific-password = App-specific password for calendars
-settings-accounts-error-app-specific-password = Enter the app-specific password
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Your Apple Account, confirmed with a code from your iPhone, iPad or Mac
-settings-accounts-provider-dropbox = A Dropbox account, in your browser
-settings-accounts-provider-nextcloud = Your own or your organization’s server
-settings-accounts-provider-webdav = Any server that speaks WebDAV
-settings-accounts-provider-google = Google Drive and Calendar, in your browser
-settings-accounts-provider-caldav = Any calendar server, such as Fastmail or your own
 
 ## Accounts: signing in
 
@@ -386,22 +373,12 @@ settings-accounts-sign-in-again-title = Sign in to { $account } again
 # $provider is Google or Dropbox
 settings-accounts-browser = You sign in with { $provider } in your browser.
 # $user is the account's email address
-settings-accounts-password-for = Enter the password for { $user }.
 settings-accounts-apple-account = Apple Account
 settings-accounts-password = Password
-settings-accounts-app-password = App password
 settings-accounts-user = User name
-settings-accounts-apple-note = Use your Apple Account password; app-specific passwords don’t work here. Apple then shows a code on your iPhone, iPad or Mac.
-settings-accounts-nextcloud-browser = Your browser opens so you can sign in to your server and allow Luft in.
 settings-accounts-use-app-password = Use an app password instead
-settings-accounts-error-server = Enter the server address
-settings-accounts-error-apple-account = Enter your Apple Account email
-settings-accounts-error-user = Enter the user name
-settings-accounts-error-password = Enter the password
 # Button
-settings-accounts-cancel = Cancel
 # Button
-settings-accounts-back = Back
 # Button
 settings-accounts-continue-in-browser = Continue in browser
 # Button
@@ -417,7 +394,6 @@ settings-accounts-finish-in-browser = Finish signing in to { $provider } in your
 settings-accounts-no-browser = No browser opened. Copy the link instead.
 settings-accounts-open-again = Open the page again
 settings-accounts-copy-link = Copy the link
-settings-accounts-copied = Copied
 settings-accounts-code = Verification code
     .placeholder = 6-digit code
 settings-accounts-text-me = Text me a code instead

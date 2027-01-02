@@ -57,6 +57,8 @@ settings-security-chip-description = Protège les clés et vérifie comment cet 
 
 settings-security-signed-startup = Démarrage signé
 settings-security-signed-startup-purpose = Seuls les logiciels signés pour cet ordinateur peuvent le démarrer
+settings-security-signed-startup-on = Le menu de démarrage et le système sont signés pour cet ordinateur
+settings-security-signed-startup-restart = Pris en compte après le redémarrage
 settings-security-try-again = Réessayer
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Sceller avec la puce de sécurité
 settings-passwords-seal-description = Leurs copies ne peuvent pas être ouvertes sur un autre ordinateur
 settings-passwords-seal = Sceller
 settings-passwords-fingerprint-on = Se déverrouille avec votre empreinte digitale
-settings-passwords-fingerprint-on-description = La connexion par empreinte déverrouille aussi vos mots de passe
-settings-passwords-fingerprint = Déverrouiller avec votre empreinte digitale
-settings-passwords-fingerprint-description = Ajoutez d’abord une empreinte dans Utilisateurs
 settings-passwords-pin = Demander un code PIN après l’empreinte
-settings-passwords-pin-locked = Déverrouillez votre trousseau pour modifier ce paramètre
 settings-passwords-pin-description = Pour qu’une empreinte seule ne suffise pas à les déverrouiller
 settings-passwords-lock-with-screen = Verrouiller avec l’écran
 settings-passwords-apps = Identifiants et activité des applications
-settings-passwords-apps-locked = Déverrouillez votre trousseau pour les afficher
-settings-passwords-apps-description = Ce que les applications conservent ici et quand elles l’ont utilisé
-settings-passwords-apps-allowed = Applications autorisées à utiliser vos mots de passe
-settings-passwords-apps-allowed-hint = À régler dans Applications
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Clé sans nom
 settings-passwords-ssh-in-chip = Conservée dans la puce de sécurité
 settings-passwords-ssh-added = Ajoutée { $when }
 settings-passwords-ssh-confirm = Demander avant chaque utilisation
-settings-passwords-ssh-confirm-label = Demander avant chaque utilisation de { $name }
 settings-passwords-ssh-add-row = Ajouter une clé
 settings-passwords-ssh-remove-title = Supprimer « { $name } » ?
 settings-passwords-ssh-remove-chip = Elle n’existe que dans la puce de sécurité de cet ordinateur et sera donc perdue définitivement. Les serveurs qui n’acceptent que cette clé ne vous laisseront plus vous connecter avec.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Les serveurs qui n’acceptent que c
 settings-passwords-ssh-add-title = Ajouter une clé SSH
 settings-passwords-ssh-add-description = Une nouvelle clé est créée sur cet ordinateur. Copiez sa clé publique sur les serveurs auxquels vous voulez vous connecter.
 settings-passwords-ssh-name = Nom
-settings-passwords-ssh-name-placeholder = Par exemple, portable du travail
 settings-passwords-ssh-chip = La conserver dans la puce de sécurité
 settings-passwords-ssh-chip-description = Elle ne pourra jamais être copiée hors de cet ordinateur, pas même par vous
-settings-passwords-ssh-chip-unsupported = La puce de sécurité de cet ordinateur ne peut pas contenir de clés SSH
 settings-passwords-ssh-add = Ajouter la clé

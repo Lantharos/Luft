@@ -227,37 +227,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Il-fajls jitniżżlu meta tiftaħhom
 settings-accounts-sign-in-again = Erġa’ idħol
-settings-accounts-keep = Żomm
 settings-accounts-remove = Neħħi
-settings-accounts-remove-confirm = Neħħi minn dan il-kompjuter
-settings-accounts-removing = Qed jitneħħa
 settings-accounts-remove-note = Il-fajls jibqgħu f’{ $provider }. Il-bidliet li saru hawn jintbagħtu l-ewwel.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Apple Account, ikkonfermat b’kodiċi mill-iPhone, l-iPad jew il-Mac
-settings-accounts-provider-dropbox = Kont Dropbox, fil-browser
-settings-accounts-provider-nextcloud = Is-server tiegħek jew tal-organizzazzjoni
-settings-accounts-provider-webdav = Kwalunkwe server li jaħdem b’WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Erġa’ idħol f’{ $account }
 settings-accounts-browser = Il-browser jinfetaħ biex tidħol b’{ $provider }. Luft qatt ma jara l-password.
-settings-accounts-password-for = Daħħal il-password għal { $user }.
 settings-accounts-apple-account = Apple Account
 settings-accounts-password = Password
-settings-accounts-app-password = Password tal-app
 settings-accounts-user = Isem tal-utent
-settings-accounts-apple-note = Uża l-password tal-Apple Account; il-passwords speċifiċi għall-apps ma jaħdmux hawn. Imbagħad Apple turi kodiċi fuq l-iPhone, l-iPad jew il-Mac.
-settings-accounts-nextcloud-browser = Il-browser jinfetaħ biex tidħol fis-server u tħalli lil Luft jidħol.
 settings-accounts-use-app-password = Uża password tal-app minflok
-settings-accounts-error-server = Daħħal l-indirizz tas-server
-settings-accounts-error-apple-account = Daħħal l-email tal-Apple Account
-settings-accounts-error-user = Daħħal l-isem tal-utent
-settings-accounts-error-password = Daħħal il-password
-settings-accounts-cancel = Ikkanċella
-settings-accounts-back = Lura
 settings-accounts-continue-in-browser = Kompli fil-browser
 settings-accounts-sign-in = Idħol
 settings-accounts-try-again = Erġa’ pprova
@@ -267,7 +249,6 @@ settings-accounts-finish-in-browser = Lesti d-dħul b’{ $provider } fil-browse
 settings-accounts-no-browser = Ma nfetaħ l-ebda browser. Ikkopja l-link u iftħu f’browser.
 settings-accounts-open-again = Erġa’ iftaħ il-paġna
 settings-accounts-copy-link = Ikkopja l-link
-settings-accounts-copied = Ikkopjat
 settings-accounts-code = Kodiċi ta’ verifika
     .placeholder = Kodiċi ta’ 6 ċifri
 settings-accounts-text-me = Ibgħatli kodiċi b’SMS minflok

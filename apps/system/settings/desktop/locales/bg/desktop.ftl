@@ -183,7 +183,6 @@ desktop-login-missing-property = Екранът за вход не предос�
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Избор на снимка
 desktop-picture-filter = Изображения
-desktop-picture-unopenable = Тази снимка не може да бъде отворена
 
 ## Updates
 desktop-updates-nvidia-summary = Извлечете максимума от графиката NVIDIA

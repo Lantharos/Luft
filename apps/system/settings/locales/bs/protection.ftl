@@ -57,6 +57,8 @@ settings-security-chip-description = Čuva ključeve i provjerava kako se račun
 
 settings-security-signed-startup = Potpisano pokretanje
 settings-security-signed-startup-purpose = Dozvoljava pokretanje samo softvera potpisanog za ovaj računar
+settings-security-signed-startup-on = Meni za pokretanje i sistem su potpisani za ovaj računar
+settings-security-signed-startup-restart = Počinje se koristiti nakon ponovnog pokretanja
 settings-security-try-again = Pokušaj ponovo
 
 ## Security: games with anti-cheat
@@ -143,18 +145,10 @@ settings-passwords-seal-title = Zapečati sigurnosnim čipom
 settings-passwords-seal-description = Njihove kopije se ne mogu otvoriti na drugom računaru
 settings-passwords-seal = Zapečati
 settings-passwords-fingerprint-on = Otključava se vašim otiskom prsta
-settings-passwords-fingerprint-on-description = Prijava otiskom otključava i vaše lozinke
-settings-passwords-fingerprint = Otključavaj otiskom prsta
-settings-passwords-fingerprint-description = Prvo dodajte otisak prsta u odjeljku Korisnici
 settings-passwords-pin = Traži PIN nakon otiska prsta
-settings-passwords-pin-locked = Otključajte privjesak ključeva da ovo promijenite
 settings-passwords-pin-description = Da ih sam otisak prsta ne može otključati
 settings-passwords-lock-with-screen = Zaključaj zajedno s ekranom
 settings-passwords-apps = Prijave i aktivnost aplikacija
-settings-passwords-apps-locked = Otključajte privjesak ključeva da ih vidite
-settings-passwords-apps-description = Šta aplikacije ovdje čuvaju i kad su to koristile
-settings-passwords-apps-allowed = Koje aplikacije smiju koristiti vaše lozinke
-settings-passwords-apps-allowed-hint = Podešava se u odjeljku Aplikacije
 
 ## Passwords and keys: apps with access
 
@@ -193,7 +187,6 @@ settings-passwords-ssh-unnamed = Neimenovani ključ
 settings-passwords-ssh-in-chip = Čuva se u sigurnosnom čipu
 settings-passwords-ssh-added = Dodano { $when }
 settings-passwords-ssh-confirm = Pitaj prije svake upotrebe
-settings-passwords-ssh-confirm-label = Pitaj prije svake upotrebe ključa { $name }
 settings-passwords-ssh-add-row = Dodaj ključ
 settings-passwords-ssh-remove-title = Ukloniti „{ $name }“?
 settings-passwords-ssh-remove-chip = Postoji samo u sigurnosnom čipu ovog računara, pa nestaje zauvijek. Serveri koji prihvataju samo ovaj ključ više vas neće pustiti s njim.
@@ -201,8 +194,6 @@ settings-passwords-ssh-remove-description = Serveri koji prihvataju samo ovaj kl
 settings-passwords-ssh-add-title = Dodajte SSH ključ
 settings-passwords-ssh-add-description = Novi ključ se pravi na ovom računaru. Kopirajte njegov javni ključ na servere na koje se želite prijavljivati.
 settings-passwords-ssh-name = Naziv
-settings-passwords-ssh-name-placeholder = Na primjer, poslovni laptop
 settings-passwords-ssh-chip = Čuvaj ga u sigurnosnom čipu
 settings-passwords-ssh-chip-description = Nikad se ne može kopirati s ovog računara, čak ni vi to ne možete
-settings-passwords-ssh-chip-unsupported = Sigurnosni čip ovog računara ne može čuvati SSH ključeve
 settings-passwords-ssh-add = Dodaj ključ

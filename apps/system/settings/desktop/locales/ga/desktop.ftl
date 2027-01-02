@@ -183,7 +183,6 @@ desktop-login-missing-property = D’fhág an scáileán sínithe isteach { $pro
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Roghnaigh pictiúr
 desktop-picture-filter = Íomhánna
-desktop-picture-unopenable = Ní féidir an pictiúr seo a oscailt
 
 ## Updates
 desktop-updates-nvidia-summary = Bain an leas is fearr as do chárta grafaice NVIDIA

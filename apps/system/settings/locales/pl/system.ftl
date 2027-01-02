@@ -223,37 +223,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Pliki pobierają się, gdy je otwierasz
 settings-accounts-sign-in-again = Zaloguj się ponownie
-settings-accounts-keep = Zachowaj
 settings-accounts-remove = Usuń
-settings-accounts-remove-confirm = Usuń z tego komputera
-settings-accounts-removing = Usuwanie
 settings-accounts-remove-note = Twoje pliki pozostaną w usłudze { $provider }. Zmiany wprowadzone tutaj zostaną najpierw wysłane.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Twoje konto Apple, potwierdzone kodem z iPhone’a, iPada lub Maca
-settings-accounts-provider-dropbox = Konto Dropbox, w przeglądarce
-settings-accounts-provider-nextcloud = Twój własny serwer lub serwer twojej organizacji
-settings-accounts-provider-webdav = Dowolny serwer obsługujący WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Zaloguj się ponownie: { $account }
 settings-accounts-browser = Otworzy się przeglądarka, w której zalogujesz się w usłudze { $provider }. Luft nigdy nie widzi twojego hasła.
-settings-accounts-password-for = Wpisz hasło dla { $user }.
 settings-accounts-apple-account = Konto Apple
 settings-accounts-password = Hasło
-settings-accounts-app-password = Hasło aplikacji
 settings-accounts-user = Nazwa użytkownika
-settings-accounts-apple-note = Użyj hasła do konta Apple; hasła do aplikacji tu nie działają. Apple wyświetli potem kod na iPhonie, iPadzie lub Macu.
-settings-accounts-nextcloud-browser = Otworzy się przeglądarka, w której zalogujesz się na swój serwer i zezwolisz na dostęp dla Luft.
 settings-accounts-use-app-password = Użyj zamiast tego hasła aplikacji
-settings-accounts-error-server = Wpisz adres serwera
-settings-accounts-error-apple-account = Wpisz adres e-mail konta Apple
-settings-accounts-error-user = Wpisz nazwę użytkownika
-settings-accounts-error-password = Wpisz hasło
-settings-accounts-cancel = Anuluj
-settings-accounts-back = Wstecz
 settings-accounts-continue-in-browser = Kontynuuj w przeglądarce
 settings-accounts-sign-in = Zaloguj się
 settings-accounts-try-again = Spróbuj ponownie
@@ -263,7 +245,6 @@ settings-accounts-finish-in-browser = Dokończ logowanie w usłudze { $provider 
 settings-accounts-no-browser = Nie otworzyła się żadna przeglądarka. Skopiuj link i otwórz go w przeglądarce.
 settings-accounts-open-again = Otwórz stronę ponownie
 settings-accounts-copy-link = Kopiuj link
-settings-accounts-copied = Skopiowano
 settings-accounts-code = Kod weryfikacyjny
     .placeholder = Kod 6-cyfrowy
 settings-accounts-text-me = Wyślij mi kod SMS-em

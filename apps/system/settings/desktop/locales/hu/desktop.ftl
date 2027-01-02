@@ -183,7 +183,6 @@ desktop-login-missing-property = A bejelentkezési képernyő nem adta meg ezt: 
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Kép kiválasztása
 desktop-picture-filter = Képek
-desktop-picture-unopenable = Ez a kép nem nyitható meg
 
 ## Updates
 desktop-updates-nvidia-summary = Hozza ki a legtöbbet NVIDIA-videokártyájából

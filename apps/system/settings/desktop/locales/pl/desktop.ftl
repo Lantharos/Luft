@@ -183,7 +183,6 @@ desktop-login-missing-property = Ekran logowania nie zgłosił właściwości { 
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Wybierz obraz
 desktop-picture-filter = Obrazy
-desktop-picture-unopenable = Nie można otworzyć tego obrazu
 
 ## Updates
 desktop-updates-nvidia-summary = Wykorzystaj pełnię możliwości karty graficznej NVIDIA

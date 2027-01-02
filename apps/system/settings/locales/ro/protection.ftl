@@ -57,6 +57,8 @@ settings-security-chip-description = Păstrează cheile în siguranță și veri
 
 settings-security-signed-startup = Pornire semnată
 settings-security-signed-startup-purpose = Permite pornirea doar cu software semnat pentru acest computer
+settings-security-signed-startup-on = Meniul de pornire și sistemul sunt semnate pentru acest computer
+settings-security-signed-startup-restart = Se aplică după repornire
 settings-security-try-again = Încearcă din nou
 
 ## Security: games with anti-cheat
@@ -147,18 +149,10 @@ settings-passwords-seal-title = Sigilare cu cipul de securitate
 settings-passwords-seal-description = Copiile lor nu pot fi deschise pe alt computer
 settings-passwords-seal = Sigilează
 settings-passwords-fingerprint-on = Se deblochează cu amprenta
-settings-passwords-fingerprint-on-description = Conectarea cu amprenta deblochează și parolele
-settings-passwords-fingerprint = Deblocare cu amprenta
-settings-passwords-fingerprint-description = Adăugați mai întâi o amprentă în Utilizatori
 settings-passwords-pin = Cere un PIN după amprentă
-settings-passwords-pin-locked = Deblocați portcheiul pentru a schimba asta
 settings-passwords-pin-description = Ca amprenta să nu le poată debloca singură
 settings-passwords-lock-with-screen = Blocare odată cu ecranul
 settings-passwords-apps = Conectări și activitate ale aplicațiilor
-settings-passwords-apps-locked = Deblocați portcheiul pentru a le vedea
-settings-passwords-apps-description = Ce păstrează aplicațiile aici și când le-au folosit
-settings-passwords-apps-allowed = Ce aplicații pot folosi parolele dumneavoastră
-settings-passwords-apps-allowed-hint = Se setează în Aplicații
 
 ## Passwords and keys: apps with access
 
@@ -197,7 +191,6 @@ settings-passwords-ssh-unnamed = Cheie fără nume
 settings-passwords-ssh-in-chip = Păstrată în cipul de securitate
 settings-passwords-ssh-added = Adăugată { $when }
 settings-passwords-ssh-confirm = Întreabă înainte de fiecare utilizare
-settings-passwords-ssh-confirm-label = Întreabă înainte de fiecare utilizare a cheii { $name }
 settings-passwords-ssh-add-row = Adaugă o cheie
 settings-passwords-ssh-remove-title = Eliminați „{ $name }”?
 settings-passwords-ssh-remove-chip = Există doar în cipul de securitate al acestui computer, așa că dispare definitiv. Serverele care acceptă doar această cheie nu vă vor mai permite accesul cu ea.
@@ -205,8 +198,6 @@ settings-passwords-ssh-remove-description = Serverele care acceptă doar aceast�
 settings-passwords-ssh-add-title = Adăugați o cheie SSH
 settings-passwords-ssh-add-description = Pe acest computer se creează o cheie nouă. Copiați cheia ei publică pe serverele la care vreți să vă conectați.
 settings-passwords-ssh-name = Nume
-settings-passwords-ssh-name-placeholder = De exemplu, laptopul de la serviciu
 settings-passwords-ssh-chip = Păstrează în cipul de securitate
 settings-passwords-ssh-chip-description = Nimeni nu o poate copia vreodată de pe acest computer, nici măcar proprietarul
-settings-passwords-ssh-chip-unsupported = Cipul de securitate al acestui computer nu poate păstra chei SSH
 settings-passwords-ssh-add = Adaugă cheia

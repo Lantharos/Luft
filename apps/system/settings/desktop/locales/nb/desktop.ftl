@@ -183,7 +183,6 @@ desktop-login-missing-property = Påloggingsskjermen utelot { $property }
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Velg et bilde
 desktop-picture-filter = Bilder
-desktop-picture-unopenable = Dette bildet kan ikke åpnes
 
 ## Updates
 desktop-updates-nvidia-summary = Få mest mulig ut av NVIDIA-grafikken din

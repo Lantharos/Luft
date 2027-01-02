@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Os arquivos são baixados quando você os abre
 settings-accounts-sign-in-again = Entrar novamente
-settings-accounts-keep = Manter
 settings-accounts-remove = Remover
-settings-accounts-remove-confirm = Remover deste computador
-settings-accounts-removing = Removendo
 settings-accounts-remove-note = Seus arquivos continuam no { $provider }. As alterações feitas aqui são enviadas antes.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Sua Conta Apple, confirmada com um código do iPhone, iPad ou Mac
-settings-accounts-provider-dropbox = Uma conta do Dropbox, no navegador
-settings-accounts-provider-nextcloud = Seu próprio servidor ou o da sua organização
-settings-accounts-provider-webdav = Qualquer servidor compatível com WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Entrar novamente em { $account }
 settings-accounts-browser = O navegador será aberto para você entrar com { $provider }. O Luft nunca vê sua senha.
-settings-accounts-password-for = Digite a senha de { $user }.
 settings-accounts-apple-account = Conta Apple
 settings-accounts-password = Senha
-settings-accounts-app-password = Senha de app
 settings-accounts-user = Nome de usuário
-settings-accounts-apple-note = Use a senha da sua Conta Apple; senhas específicas de app não funcionam aqui. Depois, a Apple mostra um código no seu iPhone, iPad ou Mac.
-settings-accounts-nextcloud-browser = O navegador será aberto para você entrar no seu servidor e permitir o acesso do Luft.
 settings-accounts-use-app-password = Usar uma senha de app
-settings-accounts-error-server = Digite o endereço do servidor
-settings-accounts-error-apple-account = Digite o e-mail da sua Conta Apple
-settings-accounts-error-user = Digite o nome de usuário
-settings-accounts-error-password = Digite a senha
-settings-accounts-cancel = Cancelar
-settings-accounts-back = Voltar
 settings-accounts-continue-in-browser = Continuar no navegador
 settings-accounts-sign-in = Entrar
 settings-accounts-try-again = Tentar novamente
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Termine de entrar com { $provider } no nav
 settings-accounts-no-browser = Nenhum navegador foi aberto. Copie o link e abra-o em um navegador.
 settings-accounts-open-again = Abrir a página novamente
 settings-accounts-copy-link = Copiar o link
-settings-accounts-copied = Copiado
 settings-accounts-code = Código de verificação
     .placeholder = Código de 6 dígitos
 settings-accounts-text-me = Receber o código por SMS

@@ -57,6 +57,8 @@ settings-security-chip-description = Hoiab võtmeid turvaliselt ja kontrollib, k
 
 settings-security-signed-startup = Allkirjastatud käivitus
 settings-security-signed-startup-purpose = Lubab arvutit käivitada ainult selle arvuti jaoks allkirjastatud tarkvaral
+settings-security-signed-startup-on = Alglaadimismenüü ja süsteem on selle arvuti jaoks allkirjastatud
+settings-security-signed-startup-restart = Võetakse kasutusele pärast taaskäivitust
 settings-security-try-again = Proovi uuesti
 
 ## Security: games with anti-cheat
@@ -147,18 +149,10 @@ settings-passwords-seal-title = Pitseeri turvakiibiga
 settings-passwords-seal-description = Nende koopiaid ei saa teises arvutis avada
 settings-passwords-seal = Pitseeri
 settings-passwords-fingerprint-on = Avaneb sinu sõrmejäljega
-settings-passwords-fingerprint-on-description = Sellega sisselogimine avab ka sinu salasõnad
-settings-passwords-fingerprint = Ava sõrmejäljega
-settings-passwords-fingerprint-description = Lisa kõigepealt sõrmejälg lehel Kasutajad
 settings-passwords-pin = Küsi pärast sõrmejälge PIN-koodi
-settings-passwords-pin-locked = Selle muutmiseks ava võtmerõngas
 settings-passwords-pin-description = Et ainult sõrmejäljega neid avada ei saaks
 settings-passwords-lock-with-screen = Lukusta koos ekraaniga
 settings-passwords-apps = Rakenduste sisselogimisandmed ja tegevus
-settings-passwords-apps-locked = Nende nägemiseks ava võtmerõngas
-settings-passwords-apps-description = Mida rakendused siin hoiavad ja millal nad seda kasutasid
-settings-passwords-apps-allowed = Millised rakendused saavad sinu salasõnu kasutada
-settings-passwords-apps-allowed-hint = Määratakse lehel Rakendused
 
 ## Passwords and keys: apps with access
 
@@ -197,7 +191,6 @@ settings-passwords-ssh-unnamed = Nimeta võti
 settings-passwords-ssh-in-chip = Hoitakse turvakiibis
 settings-passwords-ssh-added = Lisatud { $when }
 settings-passwords-ssh-confirm = Küsi enne iga kasutust
-settings-passwords-ssh-confirm-label = Küsi enne { $name } iga võtme kasutust
 settings-passwords-ssh-add-row = Lisa võti
 settings-passwords-ssh-remove-title = Kas eemaldame „{ $name }“?
 settings-passwords-ssh-remove-chip = See on olemas ainult selle arvuti turvakiibis, seega kaob see jäädavalt. Serverid, mis aktsepteerivad ainult seda võtit, ei lase sind sellega enam sisse.
@@ -205,10 +198,8 @@ settings-passwords-ssh-remove-description = Serverid, mis aktsepteerivad ainult 
 settings-passwords-ssh-add-title = SSH-võtme lisamine
 settings-passwords-ssh-add-description = Selles arvutis luuakse uus võti. Kopeeri selle avalik võti serveritesse, kuhu soovid sisse logida.
 settings-passwords-ssh-name = Nimi
-settings-passwords-ssh-name-placeholder = Näiteks tööarvuti
 settings-passwords-ssh-chip = Hoia turvakiibis
 settings-passwords-ssh-chip-description = Seda ei saa kunagi sellest arvutist kopeerida, isegi mitte sina
-settings-passwords-ssh-chip-unsupported = Selle arvuti turvakiip ei saa SSH-võtmeid hoida
 settings-passwords-ssh-add = Lisa võti
 
 settings-privacy-delete-screenshots = Kustuta ekraanitõmmised automaatselt

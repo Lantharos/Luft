@@ -57,6 +57,8 @@ settings-security-chip-description = Хранит ключи и проверяе
 
 settings-security-signed-startup = Подписанная загрузка
 settings-security-signed-startup-purpose = Запускаться может только ПО, подписанное для этого компьютера
+settings-security-signed-startup-on = Меню загрузки и система подписаны для этого компьютера
+settings-security-signed-startup-restart = Начнёт действовать после перезагрузки
 settings-security-try-again = Повторить
 
 ## Security: games with anti-cheat
@@ -153,18 +155,10 @@ settings-passwords-seal-title = Запечатать чипом безопасн
 settings-passwords-seal-description = Их копии нельзя будет открыть на другом компьютере
 settings-passwords-seal = Запечатать
 settings-passwords-fingerprint-on = Разблокируется отпечатком пальца
-settings-passwords-fingerprint-on-description = Вход по отпечатку разблокирует и пароли
-settings-passwords-fingerprint = Разблокировка отпечатком пальца
-settings-passwords-fingerprint-description = Сначала добавьте отпечаток в разделе «Пользователи»
 settings-passwords-pin = Запрашивать PIN-код после отпечатка
-settings-passwords-pin-locked = Разблокируйте связку ключей, чтобы изменить это
 settings-passwords-pin-description = Чтобы одного отпечатка было недостаточно для разблокировки
 settings-passwords-lock-with-screen = Блокировать вместе с экраном
 settings-passwords-apps = Данные входа и активность приложений
-settings-passwords-apps-locked = Разблокируйте связку ключей, чтобы их увидеть
-settings-passwords-apps-description = Что приложения хранят здесь и когда это использовали
-settings-passwords-apps-allowed = Какие приложения могут использовать ваши пароли
-settings-passwords-apps-allowed-hint = Настраивается в разделе «Приложения»
 
 ## Passwords and keys: apps with access
 
@@ -204,7 +198,6 @@ settings-passwords-ssh-unnamed = Ключ без названия
 settings-passwords-ssh-in-chip = Хранится в чипе безопасности
 settings-passwords-ssh-added = Добавлен { $when }
 settings-passwords-ssh-confirm = Спрашивать перед каждым использованием
-settings-passwords-ssh-confirm-label = Спрашивать перед каждым использованием ключа { $name }
 settings-passwords-ssh-add-row = Добавить ключ
 settings-passwords-ssh-remove-title = Удалить «{ $name }»?
 settings-passwords-ssh-remove-chip = Ключ хранится только в чипе безопасности этого компьютера, поэтому будет удалён навсегда. Серверы, которые принимают только этот ключ, больше не пустят вас с ним.
@@ -212,8 +205,6 @@ settings-passwords-ssh-remove-description = Серверы, которые пр�
 settings-passwords-ssh-add-title = Добавить ключ SSH
 settings-passwords-ssh-add-description = Новый ключ будет создан на этом компьютере. Скопируйте его открытый ключ на серверы, на которые хотите входить.
 settings-passwords-ssh-name = Название
-settings-passwords-ssh-name-placeholder = Например, рабочий ноутбук
 settings-passwords-ssh-chip = Хранить в чипе безопасности
 settings-passwords-ssh-chip-description = Его нельзя будет скопировать с этого компьютера, даже вам
-settings-passwords-ssh-chip-unsupported = Чип безопасности этого компьютера не может хранить ключи SSH
 settings-passwords-ssh-add = Добавить ключ

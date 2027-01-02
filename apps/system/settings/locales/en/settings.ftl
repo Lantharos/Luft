@@ -73,7 +73,6 @@ settings-home-do-not-disturb = Do not disturb
 ## Controls and messages
 
 settings-change-failed = Couldn’t save this setting.
-settings-schemas-unavailable = Some desktop settings aren’t available.
 settings-pinned = Pin to Start
 settings-floating = Float when tiling
 settings-accounts-empty = No online accounts
@@ -107,5 +106,4 @@ settings-other-systems = Other operating systems
 settings-no-systems = No other systems found
 settings-protection-unavailable = Device security information is unavailable
 settings-passphrase-length = Use at least eight characters.
-settings-finish-key = Save, print or check the key first.
 settings-key-back = Show the key again

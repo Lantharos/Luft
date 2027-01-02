@@ -57,6 +57,8 @@ settings-security-chip-description = Holder nøgler sikre og kontrollerer, hvord
 
 settings-security-signed-startup = Signeret opstart
 settings-security-signed-startup-purpose = Lader kun software, der er signeret til denne computer, starte den
+settings-security-signed-startup-on = Opstartsmenuen og systemet er signeret til denne computer
+settings-security-signed-startup-restart = Tages i brug, når du genstarter
 settings-security-try-again = Prøv igen
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Forsegl med sikkerhedschippen
 settings-passwords-seal-description = Kopier af dem kan ikke åbnes på en anden computer
 settings-passwords-seal = Forsegl
 settings-passwords-fingerprint-on = Låses op med dit fingeraftryk
-settings-passwords-fingerprint-on-description = Når du logger ind med det, låses dine adgangskoder også op
-settings-passwords-fingerprint = Lås op med dit fingeraftryk
-settings-passwords-fingerprint-description = Tilføj først et fingeraftryk i Brugere
 settings-passwords-pin = Bed om en pinkode efter fingeraftrykket
-settings-passwords-pin-locked = Lås din nøglering op for at ændre dette
 settings-passwords-pin-description = Så et fingeraftryk alene ikke kan låse dem op
 settings-passwords-lock-with-screen = Lås sammen med skærmen
 settings-passwords-apps = Applogins og aktivitet
-settings-passwords-apps-locked = Lås din nøglering op for at se dem
-settings-passwords-apps-description = Hvad apps gemmer her, og hvornår de brugte det
-settings-passwords-apps-allowed = Hvilke apps der må bruge dine adgangskoder
-settings-passwords-apps-allowed-hint = Indstilles i Apps
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Unavngivet nøgle
 settings-passwords-ssh-in-chip = Opbevares i sikkerhedschippen
 settings-passwords-ssh-added = Tilføjet { $when }
 settings-passwords-ssh-confirm = Spørg før hver brug
-settings-passwords-ssh-confirm-label = Spørg før hver brug af { $name }
 settings-passwords-ssh-add-row = Tilføj en nøgle
 settings-passwords-ssh-remove-title = Vil du fjerne »{ $name }«?
 settings-passwords-ssh-remove-chip = Den findes kun i denne computers sikkerhedschip, så den forsvinder for altid. Servere, der kun accepterer denne nøgle, lukker dig ikke længere ind med den.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Servere, der kun accepterer denne n�
 settings-passwords-ssh-add-title = Tilføj en SSH-nøgle
 settings-passwords-ssh-add-description = Der oprettes en ny nøgle på denne computer. Kopier dens offentlige nøgle til de servere, du vil logge ind på.
 settings-passwords-ssh-name = Navn
-settings-passwords-ssh-name-placeholder = For eksempel arbejdscomputer
 settings-passwords-ssh-chip = Opbevar den i sikkerhedschippen
 settings-passwords-ssh-chip-description = Den kan aldrig kopieres fra denne computer, heller ikke af dig
-settings-passwords-ssh-chip-unsupported = Denne computers sikkerhedschip kan ikke rumme SSH-nøgler
 settings-passwords-ssh-add = Tilføj nøgle

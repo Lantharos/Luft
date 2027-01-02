@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Filer hentes, når du åbner dem
 settings-accounts-sign-in-again = Log ind igen
-settings-accounts-keep = Behold
 settings-accounts-remove = Fjern
-settings-accounts-remove-confirm = Fjern fra denne computer
-settings-accounts-removing = Fjerner
 settings-accounts-remove-note = Dine filer bliver i { $provider }. Ændringer foretaget her sendes op først.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Din Apple-konto, bekræftet med en kode fra din iPhone, iPad eller Mac
-settings-accounts-provider-dropbox = En Dropbox-konto, i din browser
-settings-accounts-provider-nextcloud = Din egen eller din organisations server
-settings-accounts-provider-webdav = Enhver server, der understøtter WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Log ind på { $account } igen
 settings-accounts-browser = Din browser åbnes, så du kan logge ind hos { $provider }. Luft ser aldrig din adgangskode.
-settings-accounts-password-for = Indtast adgangskoden til { $user }.
 settings-accounts-apple-account = Apple-konto
 settings-accounts-password = Adgangskode
-settings-accounts-app-password = Appadgangskode
 settings-accounts-user = Brugernavn
-settings-accounts-apple-note = Brug adgangskoden til din Apple-konto. Appspecifikke adgangskoder virker ikke her. Apple viser derefter en kode på din iPhone, iPad eller Mac.
-settings-accounts-nextcloud-browser = Din browser åbnes, så du kan logge ind på din server og give Luft adgang.
 settings-accounts-use-app-password = Brug en appadgangskode i stedet
-settings-accounts-error-server = Indtast serveradressen
-settings-accounts-error-apple-account = Indtast e-mailadressen til din Apple-konto
-settings-accounts-error-user = Indtast brugernavnet
-settings-accounts-error-password = Indtast adgangskoden
-settings-accounts-cancel = Annuller
-settings-accounts-back = Tilbage
 settings-accounts-continue-in-browser = Fortsæt i browseren
 settings-accounts-sign-in = Log ind
 settings-accounts-try-again = Prøv igen
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Afslut login hos { $provider } i din brows
 settings-accounts-no-browser = Der blev ikke åbnet nogen browser. Kopier linket, og åbn det i en browser.
 settings-accounts-open-again = Åbn siden igen
 settings-accounts-copy-link = Kopier linket
-settings-accounts-copied = Kopieret
 settings-accounts-code = Bekræftelseskode
     .placeholder = 6-cifret kode
 settings-accounts-text-me = Send mig en kode via sms i stedet

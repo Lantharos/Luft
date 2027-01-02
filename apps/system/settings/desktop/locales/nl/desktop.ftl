@@ -183,7 +183,6 @@ desktop-login-missing-property = Het aanmeldscherm heeft { $property } niet door
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Afbeelding kiezen
 desktop-picture-filter = Afbeeldingen
-desktop-picture-unopenable = Deze afbeelding kan niet worden geopend
 
 ## Updates
 desktop-updates-nvidia-summary = Haal het meeste uit je grafische kaart van NVIDIA

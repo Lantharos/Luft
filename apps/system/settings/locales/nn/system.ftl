@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Filer blir lasta ned når du opnar dei
 settings-accounts-sign-in-again = Logg inn på nytt
-settings-accounts-keep = Behald
 settings-accounts-remove = Fjern
-settings-accounts-remove-confirm = Fjern frå denne datamaskinen
-settings-accounts-removing = Fjernar
 settings-accounts-remove-note = Filene dine blir verande i { $provider }. Endringar du har gjort her, blir sende opp først.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Apple-kontoen din, stadfesta med ein kode frå iPhone, iPad eller Mac
-settings-accounts-provider-dropbox = Ein Dropbox-konto, i nettlesaren
-settings-accounts-provider-nextcloud = Din eigen tenar eller tenaren til organisasjonen din
-settings-accounts-provider-webdav = Alle tenarar som støttar WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Logg inn på { $account } på nytt
 settings-accounts-browser = Nettlesaren blir opna så du kan logge inn hos { $provider }. Luft ser aldri passordet ditt.
-settings-accounts-password-for = Skriv inn passordet for { $user }.
 settings-accounts-apple-account = Apple-konto
 settings-accounts-password = Passord
-settings-accounts-app-password = App-passord
 settings-accounts-user = Brukarnamn
-settings-accounts-apple-note = Bruk passordet til Apple-kontoen din. Appspesifikke passord fungerer ikkje her. Apple viser deretter ein kode på iPhone, iPad eller Mac.
-settings-accounts-nextcloud-browser = Nettlesaren blir opna så du kan logge inn på tenaren og gje Luft tilgang.
 settings-accounts-use-app-password = Bruk eit app-passord i staden
-settings-accounts-error-server = Skriv inn tenaradressa
-settings-accounts-error-apple-account = Skriv inn e-postadressa til Apple-kontoen din
-settings-accounts-error-user = Skriv inn brukarnamnet
-settings-accounts-error-password = Skriv inn passordet
-settings-accounts-cancel = Avbryt
-settings-accounts-back = Tilbake
 settings-accounts-continue-in-browser = Hald fram i nettlesaren
 settings-accounts-sign-in = Logg inn
 settings-accounts-try-again = Prøv igjen
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Fullfør innlogginga hos { $provider } i n
 settings-accounts-no-browser = Ingen nettlesar vart opna. Kopier lenkja og opne ho i ein nettlesar.
 settings-accounts-open-again = Opne sida på nytt
 settings-accounts-copy-link = Kopier lenkja
-settings-accounts-copied = Kopiert
 settings-accounts-code = Stadfestingskode
     .placeholder = 6-sifra kode
 settings-accounts-text-me = Send meg ein kode på SMS i staden

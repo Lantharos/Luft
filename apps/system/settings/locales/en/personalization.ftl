@@ -41,11 +41,8 @@ settings-cursors-order-popular = Popular
 settings-cursors-order-rating = Top rated
 settings-cursors-order-newest = New
 settings-cursors-load-failed = Cursors can’t be loaded
-settings-cursors-try-again = Try again
 settings-cursors-no-match = Nothing matches “{ $query }”
 settings-cursors-empty = No cursors here yet
-settings-cursors-no-match-description = Try a shorter search or another word
-settings-cursors-store-description = Themes shared by the GNOME-Look community
 settings-cursors-previous = Previous
 settings-cursors-next = Next
 settings-cursors-page = Page { $page } of { $pages }
@@ -55,7 +52,6 @@ settings-cursors-downloads = { $count ->
    *[other] { $downloads } downloads
 }
 # Screen-reader label of the progress bar; $name is a cursor theme name
-settings-cursors-installing = Installing { $name }
 settings-cursors-in-use = In use
 # Button, verb: switch to this installed theme
 settings-cursors-use = Use
@@ -369,17 +365,13 @@ settings-fonts-monospace-description = Terminals, code and anything that lines u
 settings-fonts-monospace-label = Monospace font
 settings-fonts-all-description = Preview the fonts on this computer, use one or remove ones you added
 settings-fonts-default = Default
-settings-cursors-all = All cursors
 settings-cursors-theme = Style
 settings-cursors-size = Size
 settings-cursors-size-label = Cursor size
 settings-cursors-get-more = Get more cursors
-settings-cursors-get-more-description = Browse themes shared on GNOME-Look
 settings-cursors-folder = Cursors folder
-settings-cursors-folder-description = Themes you put in Home › .local › share › icons show up here
 settings-cursors-remove-title = Remove { $theme }?
 settings-cursors-remove-description = The theme is deleted from your icons folder.
-settings-cursors-cancel = Cancel
 settings-cursors-remove = Remove
 settings-cursors-remove-theme = Remove { $theme }
 

@@ -183,7 +183,6 @@ desktop-login-missing-property = Ecranul de conectare nu a raportat { $property 
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Alegeți o imagine
 desktop-picture-filter = Imagini
-desktop-picture-unopenable = Această imagine nu poate fi deschisă
 
 ## Updates
 desktop-updates-nvidia-summary = Profitați la maximum de placa video NVIDIA

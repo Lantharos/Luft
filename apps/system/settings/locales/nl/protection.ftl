@@ -57,6 +57,8 @@ settings-security-chip-description = Bewaart sleutels veilig en controleert hoe 
 
 settings-security-signed-startup = Ondertekend opstarten
 settings-security-signed-startup-purpose = Laat alleen software opstarten die voor deze computer is ondertekend
+settings-security-signed-startup-on = Het opstartmenu en het systeem zijn ondertekend voor deze computer
+settings-security-signed-startup-restart = Wordt gebruikt nadat je opnieuw hebt opgestart
 settings-security-try-again = Opnieuw proberen
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Verzegelen met de beveiligingschip
 settings-passwords-seal-description = Kopieën ervan kunnen niet op een andere computer worden geopend
 settings-passwords-seal = Verzegelen
 settings-passwords-fingerprint-on = Ontgrendelt met je vingerafdruk
-settings-passwords-fingerprint-on-description = Als je je ermee aanmeldt, worden ook je wachtwoorden ontgrendeld
-settings-passwords-fingerprint = Ontgrendelen met je vingerafdruk
-settings-passwords-fingerprint-description = Voeg eerst een vingerafdruk toe bij Gebruikers
 settings-passwords-pin = Na de vingerafdruk om een pincode vragen
-settings-passwords-pin-locked = Ontgrendel je sleutelbos om dit te wijzigen
 settings-passwords-pin-description = Zodat een vingerafdruk alleen ze niet kan ontgrendelen
 settings-passwords-lock-with-screen = Vergrendelen met het scherm
 settings-passwords-apps = Aanmeldgegevens en activiteit van apps
-settings-passwords-apps-locked = Ontgrendel je sleutelbos om ze te zien
-settings-passwords-apps-description = Wat apps hier bewaren en wanneer ze het gebruikten
-settings-passwords-apps-allowed = Welke apps je wachtwoorden mogen gebruiken
-settings-passwords-apps-allowed-hint = In te stellen bij Apps
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Naamloze sleutel
 settings-passwords-ssh-in-chip = Bewaard in de beveiligingschip
 settings-passwords-ssh-added = Toegevoegd: { $when }
 settings-passwords-ssh-confirm = Vóór elk gebruik vragen
-settings-passwords-ssh-confirm-label = Vóór elk gebruik van { $name } vragen
 settings-passwords-ssh-add-row = Sleutel toevoegen
 settings-passwords-ssh-remove-title = “{ $name }” verwijderen?
 settings-passwords-ssh-remove-chip = Deze sleutel bestaat alleen in de beveiligingschip van deze computer en is dus voorgoed weg. Servers die alleen deze sleutel accepteren, laten je er niet meer mee binnen.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Servers die alleen deze sleutel acce
 settings-passwords-ssh-add-title = SSH-sleutel toevoegen
 settings-passwords-ssh-add-description = Er wordt een nieuwe sleutel gemaakt op deze computer. Kopieer de openbare sleutel naar de servers waarbij je je wilt aanmelden.
 settings-passwords-ssh-name = Naam
-settings-passwords-ssh-name-placeholder = Bijvoorbeeld werklaptop
 settings-passwords-ssh-chip = Bewaren in de beveiligingschip
 settings-passwords-ssh-chip-description = De sleutel kan nooit van deze computer worden gekopieerd, zelfs niet door jou
-settings-passwords-ssh-chip-unsupported = De beveiligingschip van deze computer kan geen SSH-sleutels bewaren
 settings-passwords-ssh-add = Sleutel toevoegen

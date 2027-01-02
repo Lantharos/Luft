@@ -15,7 +15,7 @@ interface Component {
 
 const ROOT = join(import.meta.dir, '../../..');
 const SHARED_BUNDLES: Record<string, string[]> = {
-	settings: ['ui', 'settings-pages', 'organization'],
+	settings: ['ui', 'settings-pages', 'organization', 'settings-desktop'],
 	setup: ['ui', 'organization', 'setup-desktop'],
 	meet: ['ui'],
 	rover: ['ui', 'rover-desktop'],
@@ -46,6 +46,9 @@ const REFERENCES = [
 
 const BUILT = /["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)(?:["']\s*\+|\$\{)/g;
 const SUFFIX = /(?<!\+\s*)(?<![\w.)\]])[\w.]+(?:\([^()]*\))?\s*\+\s*["'`](-[a-z][a-z-]*)["'`]/g;
+const SUFFIX_TEMPLATE = /`\$\{[^}]+\}(-[a-z][a-z-]*)`/g;
+/** A name that goes on after the id a function was given, such as `${id}-${value}`. */
+const JOINED = /`\$\{\w*id\}-\$\{\w+\}`/;
 const WORD = /[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*/g;
 
 const components: Component[] = JSON.parse(readFileSync(join(import.meta.dir, '../components.json'), 'utf8'));
@@ -165,11 +168,13 @@ for (const component of components) {
 	const users = [component.bundle, ...Object.keys(SHARED_BUNDLES).filter((bundle) => SHARED_BUNDLES[bundle].includes(component.bundle))];
 	const texts = users.flatMap((bundle) => bundleTexts.get(bundle) ?? []);
 	const text = texts.join('\n');
-	const suffixed = texts.map((text) => ({ text, suffixes: [...new Set([...text.matchAll(SUFFIX)].map(([, suffix]) => suffix))] })).filter(({ suffixes }) => suffixes.length);
+	const suffixed = texts.map((text) => ({ text, suffixes: [...new Set([SUFFIX, SUFFIX_TEMPLATE].flatMap((pattern) => Array.from(text.matchAll(pattern), ([, suffix]) => suffix)))] })).filter(({ suffixes }) => suffixes.length);
 	const built = [...new Set([...text.matchAll(BUILT)].map(([, start]) => start))];
 	const words = built.length ? wordsOf([text, ...(APP_CODE[component.bundle] ?? []).flatMap(walk).map((file) => readFileSync(file, 'utf8'))].join('\n')) : new Set<string>();
+	const joined = JOINED.test(text);
 	const used = (id: string) =>
 		quoted(text, id) ||
+		(joined && [...id.matchAll(/-/g)].some(({ index }) => quoted(text, id.slice(0, index)) && madeOf(words, id.slice(index + 1)))) ||
 		built.some((start) => id.startsWith(start) && madeOf(words, id.slice(start.length))) ||
 		suffixed.some(({ text, suffixes }) => suffixes.some((suffix) => id.endsWith(suffix) && quoted(text, id.slice(0, -suffix.length))));
 	const visible = new Set([...(bundleIds.get(component.bundle) ?? []), ...(SHARED_BUNDLES[component.bundle] ?? []).flatMap((bundle) => [...(bundleIds.get(bundle) ?? [])])]);

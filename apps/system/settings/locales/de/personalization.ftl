@@ -29,11 +29,8 @@ settings-cursors-order-popular = Beliebt
 settings-cursors-order-rating = Beste Bewertung
 settings-cursors-order-newest = Neu
 settings-cursors-load-failed = Mauszeiger können nicht geladen werden
-settings-cursors-try-again = Erneut versuchen
 settings-cursors-no-match = Nichts passt zu „{ $query }“
 settings-cursors-empty = Hier gibt es noch keine Mauszeiger
-settings-cursors-no-match-description = Versuch eine kürzere Suche oder ein anderes Wort
-settings-cursors-store-description = Designs aus der GNOME-Look-Community
 settings-cursors-previous = Zurück
 settings-cursors-next = Weiter
 settings-cursors-page = Seite { $page } von { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } Download
    *[other] { $downloads } Downloads
 }
-settings-cursors-installing = { $name } wird installiert
 settings-cursors-in-use = Wird verwendet
 settings-cursors-use = Verwenden
 settings-cursors-get = Laden

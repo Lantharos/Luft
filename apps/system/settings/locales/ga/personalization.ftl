@@ -32,11 +32,8 @@ settings-cursors-order-popular = Is coitianta
 settings-cursors-order-rating = Is airde rátáil
 settings-cursors-order-newest = Is nuaí
 settings-cursors-load-failed = Ní féidir na cúrsóirí a lódáil
-settings-cursors-try-again = Bain triail eile as
 settings-cursors-no-match = Níl aon rud ag teacht le “{ $query }”
 settings-cursors-empty = Níl aon chúrsóirí anseo fós
-settings-cursors-no-match-description = Bain triail as cuardach níos giorra nó focal eile
-settings-cursors-store-description = Téamaí a roinn pobal GNOME-Look
 settings-cursors-previous = Roimhe seo
 settings-cursors-next = Ar aghaidh
 settings-cursors-page = Leathanach { $page } as { $pages }
@@ -47,7 +44,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } n-íoslódáil
    *[other] { $downloads } íoslódáil
 }
-settings-cursors-installing = { $name } á shuiteáil
 settings-cursors-in-use = In úsáid
 settings-cursors-use = Úsáid
 settings-cursors-get = Faigh

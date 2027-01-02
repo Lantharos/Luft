@@ -19,4 +19,4 @@ apps/system/settings/adler/protection/encryption/secureBoot.tsx	Enroll MOK
 apps/system/settings/adler/protection/encryption/secureBoot.tsx	Enroll the key(s)?
 apps/system/settings/adler/protection/encryption/secureBoot.tsx	Password doesn't match
 apps/system/settings/adler/protection/encryption/secureBoot.tsx	Press any key to perform MOK management
-apps/system/settings/adler/services/startup.rs	Desktop Entry
+apps/system/settings/adler/backend/system/apps/startup.rs	Desktop Entry

@@ -30,11 +30,8 @@ settings-cursors-order-popular = Populārie
 settings-cursors-order-rating = Augstāk novērtētie
 settings-cursors-order-newest = Jaunie
 settings-cursors-load-failed = Kursorus nevar ielādēt
-settings-cursors-try-again = Mēģināt vēlreiz
 settings-cursors-no-match = Nekas neatbilst vaicājumam „{ $query }“
 settings-cursors-empty = Šeit vēl nav kursoru
-settings-cursors-no-match-description = Mēģiniet īsāku vaicājumu vai citu vārdu
-settings-cursors-store-description = GNOME-Look kopienas kopīgoti motīvi
 settings-cursors-previous = Iepriekšējā
 settings-cursors-next = Nākamā
 settings-cursors-page = Lapa { $page } no { $pages }
@@ -43,7 +40,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } lejupielāde
    *[other] { $downloads } lejupielādes
 }
-settings-cursors-installing = Instalē motīvu { $name }
 settings-cursors-in-use = Tiek lietots
 settings-cursors-use = Lietot
 settings-cursors-get = Iegūt

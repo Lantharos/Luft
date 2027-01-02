@@ -31,11 +31,8 @@ settings-cursors-order-popular = Популярные
 settings-cursors-order-rating = С высоким рейтингом
 settings-cursors-order-newest = Новые
 settings-cursors-load-failed = Не удалось загрузить курсоры
-settings-cursors-try-again = Повторить
 settings-cursors-no-match = По запросу «{ $query }» ничего не найдено
 settings-cursors-empty = Курсоров пока нет
-settings-cursors-no-match-description = Попробуйте запрос короче или другое слово
-settings-cursors-store-description = Темы, которыми делится сообщество GNOME-Look
 settings-cursors-previous = Назад
 settings-cursors-next = Далее
 settings-cursors-page = Страница { $page } из { $pages }
@@ -45,7 +42,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } скачиваний
    *[other] { $downloads } скачивания
 }
-settings-cursors-installing = Установка { $name }
 settings-cursors-in-use = Используется
 settings-cursors-use = Применить
 settings-cursors-get = Скачать

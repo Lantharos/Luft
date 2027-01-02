@@ -57,6 +57,8 @@ settings-security-chip-description = Φυλάει τα κλειδιά με ασ�
 
 settings-security-signed-startup = Υπογεγραμμένη εκκίνηση
 settings-security-signed-startup-purpose = Επιτρέπει να ξεκινά μόνο λογισμικό υπογεγραμμένο για αυτόν τον υπολογιστή
+settings-security-signed-startup-on = Το μενού εκκίνησης και το σύστημα είναι υπογεγραμμένα για αυτόν τον υπολογιστή
+settings-security-signed-startup-restart = Τίθεται σε χρήση μετά την επανεκκίνηση
 settings-security-try-again = Επανάληψη
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Σφράγιση με το τσιπ ασφαλε
 settings-passwords-seal-description = Τα αντίγραφά τους δεν ανοίγουν σε άλλον υπολογιστή
 settings-passwords-seal = Σφράγιση
 settings-passwords-fingerprint-on = Ξεκλειδώνει με το δακτυλικό σας αποτύπωμα
-settings-passwords-fingerprint-on-description = Η σύνδεση με αυτό ξεκλειδώνει και τους κωδικούς πρόσβασής σας
-settings-passwords-fingerprint = Ξεκλείδωμα με δακτυλικό αποτύπωμα
-settings-passwords-fingerprint-description = Προσθέστε πρώτα ένα δακτυλικό αποτύπωμα στη σελίδα «Χρήστες»
 settings-passwords-pin = PIN μετά το δακτυλικό αποτύπωμα
-settings-passwords-pin-locked = Ξεκλειδώστε την κλειδοθήκη σας για να το αλλάξετε
 settings-passwords-pin-description = Ώστε να μην αρκεί μόνο το δακτυλικό αποτύπωμα για να ξεκλειδώσουν
 settings-passwords-lock-with-screen = Κλείδωμα μαζί με την οθόνη
 settings-passwords-apps = Συνδέσεις και δραστηριότητα εφαρμογών
-settings-passwords-apps-locked = Ξεκλειδώστε την κλειδοθήκη σας για να τις δείτε
-settings-passwords-apps-description = Τι κρατούν εδώ οι εφαρμογές και πότε το χρησιμοποίησαν
-settings-passwords-apps-allowed = Ποιες εφαρμογές μπορούν να χρησιμοποιούν τους κωδικούς σας
-settings-passwords-apps-allowed-hint = Ορίζεται στη σελίδα «Εφαρμογές»
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Κλειδί χωρίς όνομα
 settings-passwords-ssh-in-chip = Φυλάσσεται στο τσιπ ασφαλείας
 settings-passwords-ssh-added = Προστέθηκε { $when }
 settings-passwords-ssh-confirm = Ερώτηση πριν από κάθε χρήση
-settings-passwords-ssh-confirm-label = Ερώτηση πριν από κάθε χρήση του κλειδιού «{ $name }»
 settings-passwords-ssh-add-row = Προσθήκη κλειδιού
 settings-passwords-ssh-remove-title = Αφαίρεση του κλειδιού «{ $name }»;
 settings-passwords-ssh-remove-chip = Υπάρχει μόνο στο τσιπ ασφαλείας αυτού του υπολογιστή, οπότε χάνεται οριστικά. Οι διακομιστές που δέχονται μόνο αυτό το κλειδί δεν θα σας αφήνουν πια να συνδεθείτε με αυτό.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Οι διακομιστές που �
 settings-passwords-ssh-add-title = Προσθήκη κλειδιού SSH
 settings-passwords-ssh-add-description = Δημιουργείται ένα νέο κλειδί σε αυτόν τον υπολογιστή. Αντιγράψτε το δημόσιο κλειδί του στους διακομιστές όπου θέλετε να συνδέεστε.
 settings-passwords-ssh-name = Όνομα
-settings-passwords-ssh-name-placeholder = Για παράδειγμα, φορητός της δουλειάς
 settings-passwords-ssh-chip = Φύλαξη στο τσιπ ασφαλείας
 settings-passwords-ssh-chip-description = Δεν μπορεί ποτέ να αντιγραφεί έξω από αυτόν τον υπολογιστή, ούτε καν από εσάς
-settings-passwords-ssh-chip-unsupported = Το τσιπ ασφαλείας αυτού του υπολογιστή δεν μπορεί να φυλάξει κλειδιά SSH
 settings-passwords-ssh-add = Προσθήκη κλειδιού

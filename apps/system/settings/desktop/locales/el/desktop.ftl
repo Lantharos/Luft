@@ -183,7 +183,6 @@ desktop-login-missing-property = Η οθόνη σύνδεσης δεν ανέφ�
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Επιλογή εικόνας
 desktop-picture-filter = Εικόνες
-desktop-picture-unopenable = Δεν είναι δυνατό το άνοιγμα αυτής της εικόνας
 
 ## Updates
 desktop-updates-nvidia-summary = Αξιοποιήστε πλήρως την κάρτα γραφικών NVIDIA

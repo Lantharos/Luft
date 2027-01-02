@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Skrár eru sóttar þegar þú opnar þær
 settings-accounts-sign-in-again = Skrá inn aftur
-settings-accounts-keep = Halda
 settings-accounts-remove = Fjarlægja
-settings-accounts-remove-confirm = Fjarlægja af þessari tölvu
-settings-accounts-removing = Fjarlægir
 settings-accounts-remove-note = Skrárnar þínar verða áfram í { $provider }. Breytingar sem gerðar eru hér eru fyrst sendar upp.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Apple-aðgangurinn þinn, staðfestur með kóða frá iPhone, iPad eða Mac
-settings-accounts-provider-dropbox = Dropbox-aðgangur, í vafranum
-settings-accounts-provider-nextcloud = Þinn eigin netþjónn eða netþjónn fyrirtækisins þíns
-settings-accounts-provider-webdav = Hvaða netþjónn sem er sem styður WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Skrá aftur inn á { $account }
 settings-accounts-browser = Vafrinn opnast svo þú getir skráð þig inn hjá { $provider }. Luft sér aldrei lykilorðið þitt.
-settings-accounts-password-for = Sláðu inn lykilorðið fyrir { $user }.
 settings-accounts-apple-account = Apple-aðgangur
 settings-accounts-password = Lykilorð
-settings-accounts-app-password = Forritalykilorð
 settings-accounts-user = Notandanafn
-settings-accounts-apple-note = Notaðu lykilorð Apple-aðgangsins; forritasértæk lykilorð virka ekki hér. Apple sýnir svo kóða á iPhone, iPad eða Mac.
-settings-accounts-nextcloud-browser = Vafrinn opnast svo þú getir skráð þig inn á netþjóninn og veitt Luft aðgang.
 settings-accounts-use-app-password = Nota forritalykilorð í staðinn
-settings-accounts-error-server = Sláðu inn vistfang netþjónsins
-settings-accounts-error-apple-account = Sláðu inn netfang Apple-aðgangsins
-settings-accounts-error-user = Sláðu inn notandanafnið
-settings-accounts-error-password = Sláðu inn lykilorðið
-settings-accounts-cancel = Hætta við
-settings-accounts-back = Til baka
 settings-accounts-continue-in-browser = Halda áfram í vafra
 settings-accounts-sign-in = Skrá inn
 settings-accounts-try-again = Reyna aftur
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Ljúktu innskráningu hjá { $provider } �
 settings-accounts-no-browser = Enginn vafri opnaðist. Afritaðu tengilinn og opnaðu hann í vafra.
 settings-accounts-open-again = Opna síðuna aftur
 settings-accounts-copy-link = Afrita tengilinn
-settings-accounts-copied = Afritað
 settings-accounts-code = Staðfestingarkóði
     .placeholder = 6 stafa kóði
 settings-accounts-text-me = Fá kóða með SMS í staðinn

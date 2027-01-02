@@ -183,7 +183,6 @@ desktop-login-missing-property = Innskráningarskjárinn gaf ekki upp { $propert
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Veldu mynd
 desktop-picture-filter = Myndir
-desktop-picture-unopenable = Ekki er hægt að opna þessa mynd
 
 ## Updates
 desktop-updates-nvidia-summary = Fáðu sem mest út úr NVIDIA-skjákortinu

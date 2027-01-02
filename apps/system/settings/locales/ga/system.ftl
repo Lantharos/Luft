@@ -227,37 +227,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Íoslódáiltear comhaid nuair a osclaíonn tú iad
 settings-accounts-sign-in-again = Sínigh isteach arís
-settings-accounts-keep = Coinnigh
 settings-accounts-remove = Bain
-settings-accounts-remove-confirm = Bain den ríomhaire seo
-settings-accounts-removing = Á bhaint
 settings-accounts-remove-note = Fanann do chomhaid ar { $provider }. Seoltar suas na hathruithe a rinneadh anseo ar dtús.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Do chuntas Apple, deimhnithe le cód ó d’iPhone, d’iPad nó do Mac
-settings-accounts-provider-dropbox = Cuntas Dropbox, i do bhrabhsálaí
-settings-accounts-provider-nextcloud = D’fhreastalaí féin nó freastalaí d’eagraíochta
-settings-accounts-provider-webdav = Aon fhreastalaí a labhraíonn WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Sínigh isteach ar { $account } arís
 settings-accounts-browser = Osclófar do bhrabhsálaí ionas gur féidir leat síniú isteach le { $provider }. Ní fheiceann Luft do phasfhocal riamh.
-settings-accounts-password-for = Cuir isteach an pasfhocal do { $user }.
 settings-accounts-apple-account = Cuntas Apple
 settings-accounts-password = Pasfhocal
-settings-accounts-app-password = Pasfhocal aipe
 settings-accounts-user = Ainm úsáideora
-settings-accounts-apple-note = Úsáid pasfhocal do chuntais Apple; ní oibríonn pasfhocail aipe-shonracha anseo. Taispeánfaidh Apple cód ansin ar d’iPhone, d’iPad nó do Mac.
-settings-accounts-nextcloud-browser = Osclófar do bhrabhsálaí ionas gur féidir leat síniú isteach ar d’fhreastalaí agus cead a thabhairt do Luft.
 settings-accounts-use-app-password = Úsáid pasfhocal aipe ina ionad
-settings-accounts-error-server = Cuir isteach seoladh an fhreastalaí
-settings-accounts-error-apple-account = Cuir isteach ríomhphost do chuntais Apple
-settings-accounts-error-user = Cuir isteach an t-ainm úsáideora
-settings-accounts-error-password = Cuir isteach an pasfhocal
-settings-accounts-cancel = Cealaigh
-settings-accounts-back = Ar ais
 settings-accounts-continue-in-browser = Lean ar aghaidh sa bhrabhsálaí
 settings-accounts-sign-in = Sínigh isteach
 settings-accounts-try-again = Bain triail eile as
@@ -267,7 +249,6 @@ settings-accounts-finish-in-browser = Críochnaigh an síniú isteach ar { $prov
 settings-accounts-no-browser = Níor osclaíodh aon bhrabhsálaí. Cóipeáil an nasc agus oscail é i mbrabhsálaí.
 settings-accounts-open-again = Oscail an leathanach arís
 settings-accounts-copy-link = Cóipeáil an nasc
-settings-accounts-copied = Cóipeáilte
 settings-accounts-code = Cód fíoraithe
     .placeholder = Cód 6 dhigit
 settings-accounts-text-me = Seol cód chugam i dteachtaireacht téacs ina ionad

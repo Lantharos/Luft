@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Les fichiers sont téléchargés quand vous les ouvrez
 settings-accounts-sign-in-again = Se reconnecter
-settings-accounts-keep = Conserver
 settings-accounts-remove = Retirer
-settings-accounts-remove-confirm = Retirer de cet ordinateur
-settings-accounts-removing = Retrait
 settings-accounts-remove-note = Vos fichiers restent dans { $provider }. Les modifications faites ici sont d’abord envoyées.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Votre compte Apple, confirmé par un code reçu sur votre iPhone, iPad ou Mac
-settings-accounts-provider-dropbox = Un compte Dropbox, dans votre navigateur
-settings-accounts-provider-nextcloud = Votre serveur ou celui de votre organisation
-settings-accounts-provider-webdav = Tout serveur compatible WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Se reconnecter à { $account }
 settings-accounts-browser = Votre navigateur s’ouvre pour vous connecter avec { $provider }. Luft ne voit jamais votre mot de passe.
-settings-accounts-password-for = Saisissez le mot de passe pour { $user }.
 settings-accounts-apple-account = Compte Apple
 settings-accounts-password = Mot de passe
-settings-accounts-app-password = Mot de passe d’application
 settings-accounts-user = Nom d’utilisateur
-settings-accounts-apple-note = Utilisez le mot de passe de votre compte Apple. Les mots de passe d’application ne fonctionnent pas ici. Apple affiche ensuite un code sur votre iPhone, iPad ou Mac.
-settings-accounts-nextcloud-browser = Votre navigateur s’ouvre pour vous connecter à votre serveur et autoriser Luft.
 settings-accounts-use-app-password = Utiliser plutôt un mot de passe d’application
-settings-accounts-error-server = Saisissez l’adresse du serveur
-settings-accounts-error-apple-account = Saisissez l’adresse e-mail de votre compte Apple
-settings-accounts-error-user = Saisissez le nom d’utilisateur
-settings-accounts-error-password = Saisissez le mot de passe
-settings-accounts-cancel = Annuler
-settings-accounts-back = Retour
 settings-accounts-continue-in-browser = Continuer dans le navigateur
 settings-accounts-sign-in = Se connecter
 settings-accounts-try-again = Réessayer
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Terminez la connexion à { $provider } dan
 settings-accounts-no-browser = Aucun navigateur ne s’est ouvert. Copiez le lien et ouvrez-le dans un navigateur.
 settings-accounts-open-again = Rouvrir la page
 settings-accounts-copy-link = Copier le lien
-settings-accounts-copied = Copié
 settings-accounts-code = Code de validation
     .placeholder = Code à 6 chiffres
 settings-accounts-text-me = Recevoir plutôt un code par SMS

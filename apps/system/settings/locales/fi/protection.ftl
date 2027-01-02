@@ -57,6 +57,8 @@ settings-security-chip-description = Pitää avaimet turvassa ja tarkistaa, mite
 
 settings-security-signed-startup = Allekirjoitettu käynnistys
 settings-security-signed-startup-purpose = Sallii vain tälle tietokoneelle allekirjoitetun ohjelmiston käynnistyä
+settings-security-signed-startup-on = Käynnistysvalikko ja järjestelmä on allekirjoitettu tälle tietokoneelle
+settings-security-signed-startup-restart = Otetaan käyttöön uudelleenkäynnistyksen jälkeen
 settings-security-try-again = Yritä uudelleen
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Sinetöi suojaussirulla
 settings-passwords-seal-description = Niiden kopioita ei voi avata toisella tietokoneella
 settings-passwords-seal = Sinetöi
 settings-passwords-fingerprint-on = Lukitus avautuu sormenjäljelläsi
-settings-passwords-fingerprint-on-description = Kun kirjaudut sillä, myös salasanojesi lukitus avautuu
-settings-passwords-fingerprint = Avaa lukitus sormenjäljellä
-settings-passwords-fingerprint-description = Lisää ensin sormenjälki Käyttäjät-sivulla
 settings-passwords-pin = Kysy PIN-koodia sormenjäljen jälkeen
-settings-passwords-pin-locked = Avaa avainnipun lukitus muuttaaksesi tätä
 settings-passwords-pin-description = Pelkkä sormenjälki ei silloin avaa niiden lukitusta
 settings-passwords-lock-with-screen = Lukitse näytön mukana
 settings-passwords-apps = Sovellusten kirjautumistiedot ja toiminta
-settings-passwords-apps-locked = Avaa avainnipun lukitus nähdäksesi ne
-settings-passwords-apps-description = Mitä sovellukset säilyttävät täällä ja milloin ne käyttivät sitä
-settings-passwords-apps-allowed = Mitkä sovellukset voivat käyttää salasanojasi
-settings-passwords-apps-allowed-hint = Määritetään sivulla Sovellukset
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Nimetön avain
 settings-passwords-ssh-in-chip = Tallessa suojaussirussa
 settings-passwords-ssh-added = Lisätty { $when }
 settings-passwords-ssh-confirm = Kysy ennen jokaista käyttöä
-settings-passwords-ssh-confirm-label = Kysy ennen jokaista käyttöä: { $name }
 settings-passwords-ssh-add-row = Lisää avain
 settings-passwords-ssh-remove-title = Poistetaanko ”{ $name }”?
 settings-passwords-ssh-remove-chip = Avain on olemassa vain tämän tietokoneen suojaussirussa, joten se katoaa pysyvästi. Palvelimet, jotka hyväksyvät vain tämän avaimen, eivät enää päästä sinua sisään sillä.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Palvelimet, jotka hyväksyvät vain 
 settings-passwords-ssh-add-title = Lisää SSH-avain
 settings-passwords-ssh-add-description = Tähän tietokoneeseen luodaan uusi avain. Kopioi sen julkinen avain palvelimille, joille haluat kirjautua.
 settings-passwords-ssh-name = Nimi
-settings-passwords-ssh-name-placeholder = Esimerkiksi työkannettava
 settings-passwords-ssh-chip = Säilytä suojaussirussa
 settings-passwords-ssh-chip-description = Sitä ei voi koskaan kopioida pois tästä tietokoneesta, et edes sinä itse
-settings-passwords-ssh-chip-unsupported = Tämän tietokoneen suojaussiru ei voi säilyttää SSH-avaimia
 settings-passwords-ssh-add = Lisää avain

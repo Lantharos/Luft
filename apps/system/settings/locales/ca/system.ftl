@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Els fitxers es baixen quan els obriu
 settings-accounts-sign-in-again = Torna a iniciar la sessió
-settings-accounts-keep = Conserva
 settings-accounts-remove = Treu
-settings-accounts-remove-confirm = Treu d’aquest ordinador
-settings-accounts-removing = S’està traient
 settings-accounts-remove-note = Els fitxers es queden a { $provider }. Abans s’hi envien els canvis fets aquí.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = El vostre compte d’Apple, confirmat amb un codi de l’iPhone, l’iPad o el Mac
-settings-accounts-provider-dropbox = Un compte de Dropbox, al navegador
-settings-accounts-provider-nextcloud = Un servidor propi o de la vostra organització
-settings-accounts-provider-webdav = Qualsevol servidor compatible amb WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Torneu a iniciar la sessió a { $account }
 settings-accounts-browser = S’obrirà el navegador perquè inicieu la sessió amb { $provider }. Luft no veu mai la vostra contrasenya.
-settings-accounts-password-for = Introduïu la contrasenya de { $user }.
 settings-accounts-apple-account = Compte d’Apple
 settings-accounts-password = Contrasenya
-settings-accounts-app-password = Contrasenya d’aplicació
 settings-accounts-user = Nom d’usuari
-settings-accounts-apple-note = Feu servir la contrasenya del compte d’Apple; aquí no funcionen les contrasenyes específiques d’aplicació. Després, Apple mostrarà un codi a l’iPhone, l’iPad o el Mac.
-settings-accounts-nextcloud-browser = S’obrirà el navegador perquè inicieu la sessió al servidor i hi doneu accés a Luft.
 settings-accounts-use-app-password = Fes servir una contrasenya d’aplicació
-settings-accounts-error-server = Introduïu l’adreça del servidor
-settings-accounts-error-apple-account = Introduïu l’adreça electrònica del compte d’Apple
-settings-accounts-error-user = Introduïu el nom d’usuari
-settings-accounts-error-password = Introduïu la contrasenya
-settings-accounts-cancel = Cancel·la
-settings-accounts-back = Enrere
 settings-accounts-continue-in-browser = Continua al navegador
 settings-accounts-sign-in = Inicia la sessió
 settings-accounts-try-again = Torna-ho a provar
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Acabeu d’iniciar la sessió amb { $provi
 settings-accounts-no-browser = No s’ha obert cap navegador. Copieu l’enllaç i obriu-lo en un navegador.
 settings-accounts-open-again = Torna a obrir la pàgina
 settings-accounts-copy-link = Copia l’enllaç
-settings-accounts-copied = Copiat
 settings-accounts-code = Codi de verificació
     .placeholder = Codi de 6 dígits
 settings-accounts-text-me = Envia’m un codi per SMS

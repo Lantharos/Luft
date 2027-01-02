@@ -183,7 +183,6 @@ desktop-login-missing-property = La schermata di accesso non ha indicato { $prop
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Scegli un’immagine
 desktop-picture-filter = Immagini
-desktop-picture-unopenable = Impossibile aprire questa immagine
 
 ## Updates
 desktop-updates-nvidia-summary = Sfrutta al massimo la tua scheda video NVIDIA

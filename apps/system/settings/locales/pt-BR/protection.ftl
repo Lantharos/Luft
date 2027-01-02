@@ -57,6 +57,8 @@ settings-security-chip-description = Guarda as chaves com segurança e verifica 
 
 settings-security-signed-startup = Inicialização assinada
 settings-security-signed-startup-purpose = Só permite iniciar software assinado para este computador
+settings-security-signed-startup-on = O menu de inicialização e o sistema estão assinados para este computador
+settings-security-signed-startup-restart = Passa a valer depois que você reiniciar
 settings-security-try-again = Tentar novamente
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Selar com o chip de segurança
 settings-passwords-seal-description = Cópias delas não podem ser abertas em outro computador
 settings-passwords-seal = Selar
 settings-passwords-fingerprint-on = Desbloqueia com a sua impressão digital
-settings-passwords-fingerprint-on-description = Entrar com ela também desbloqueia suas senhas
-settings-passwords-fingerprint = Desbloquear com a impressão digital
-settings-passwords-fingerprint-description = Adicione primeiro uma impressão digital em Usuários
 settings-passwords-pin = Pedir um PIN depois da impressão digital
-settings-passwords-pin-locked = Desbloqueie o Chaveiro para alterar isto
 settings-passwords-pin-description = Assim, só a impressão digital não basta para desbloqueá-las
 settings-passwords-lock-with-screen = Bloquear junto com a tela
 settings-passwords-apps = Logins e atividade de apps
-settings-passwords-apps-locked = Desbloqueie o Chaveiro para vê-los
-settings-passwords-apps-description = O que os apps guardam aqui e quando usaram
-settings-passwords-apps-allowed = Quais apps podem usar suas senhas
-settings-passwords-apps-allowed-hint = Definido em Apps
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Chave sem nome
 settings-passwords-ssh-in-chip = Guardada no chip de segurança
 settings-passwords-ssh-added = Adicionada { $when }
 settings-passwords-ssh-confirm = Perguntar antes de cada uso
-settings-passwords-ssh-confirm-label = Perguntar antes de cada uso de { $name }
 settings-passwords-ssh-add-row = Adicionar uma chave
 settings-passwords-ssh-remove-title = Remover “{ $name }”?
 settings-passwords-ssh-remove-chip = Ela só existe no chip de segurança deste computador, então será perdida para sempre. Servidores que só aceitam esta chave não vão mais deixar você entrar com ela.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Servidores que só aceitam esta chav
 settings-passwords-ssh-add-title = Adicionar uma chave SSH
 settings-passwords-ssh-add-description = Uma nova chave é criada neste computador. Copie a chave pública dela para os servidores em que você quer entrar.
 settings-passwords-ssh-name = Nome
-settings-passwords-ssh-name-placeholder = Por exemplo, notebook do trabalho
 settings-passwords-ssh-chip = Guardar no chip de segurança
 settings-passwords-ssh-chip-description = Ela nunca poderá ser copiada deste computador, nem mesmo por você
-settings-passwords-ssh-chip-unsupported = O chip de segurança deste computador não comporta chaves SSH
 settings-passwords-ssh-add = Adicionar chave

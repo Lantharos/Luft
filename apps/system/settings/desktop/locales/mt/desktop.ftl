@@ -183,7 +183,6 @@ desktop-login-missing-property = L-iskrin tad-dħul ħalla barra { $property }
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Agħżel stampa
 desktop-picture-filter = Stampi
-desktop-picture-unopenable = Din l-istampa ma tistax tinfetaħ
 
 ## Updates
 desktop-updates-nvidia-summary = Ikseb l-aħjar mill-grafika NVIDIA

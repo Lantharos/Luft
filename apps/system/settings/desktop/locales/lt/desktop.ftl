@@ -183,7 +183,6 @@ desktop-login-missing-property = Prisijungimo ekranas nepateikė { $property }
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Pasirinkti paveikslėlį
 desktop-picture-filter = Paveikslėliai
-desktop-picture-unopenable = Šio paveikslėlio atidaryti negalima
 
 ## Updates
 desktop-updates-nvidia-summary = Išnaudokite visas NVIDIA vaizdo plokštės galimybes

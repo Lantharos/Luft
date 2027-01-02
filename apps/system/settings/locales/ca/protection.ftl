@@ -57,6 +57,8 @@ settings-security-chip-description = Guarda les claus de manera segura i comprov
 
 settings-security-signed-startup = Arrencada signada
 settings-security-signed-startup-purpose = Només deixa iniciar aquest ordinador amb programari signat per a ell
+settings-security-signed-startup-on = El menú d’arrencada i el sistema estan signats per a aquest ordinador
+settings-security-signed-startup-restart = S’aplicarà quan reinicieu
 settings-security-try-again = Torna-ho a provar
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Segella amb el xip de seguretat
 settings-passwords-seal-description = Les còpies no es podran obrir en un altre ordinador
 settings-passwords-seal = Segella
 settings-passwords-fingerprint-on = Es desbloqueja amb l’empremta digital
-settings-passwords-fingerprint-on-description = Iniciar la sessió amb l’empremta també desbloqueja les contrasenyes
-settings-passwords-fingerprint = Desbloqueja amb l’empremta digital
-settings-passwords-fingerprint-description = Primer afegiu una empremta a Usuaris
 settings-passwords-pin = Demana un PIN després de l’empremta
-settings-passwords-pin-locked = Desbloquegeu el clauer per canviar-ho
 settings-passwords-pin-description = Perquè una empremta sola no les pugui desbloquejar
 settings-passwords-lock-with-screen = Bloqueja amb la pantalla
 settings-passwords-apps = Inicis de sessió i activitat de les aplicacions
-settings-passwords-apps-locked = Desbloquegeu el clauer per veure-les
-settings-passwords-apps-description = Què hi guarden les aplicacions i quan ho han fet servir
-settings-passwords-apps-allowed = Quines aplicacions poden fer servir les vostres contrasenyes
-settings-passwords-apps-allowed-hint = Es defineix a Aplicacions
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Clau sense nom
 settings-passwords-ssh-in-chip = Guardada al xip de seguretat
 settings-passwords-ssh-added = Afegida { $when }
 settings-passwords-ssh-confirm = Pregunta abans de cada ús
-settings-passwords-ssh-confirm-label = Pregunta abans de cada ús de { $name }
 settings-passwords-ssh-add-row = Afegeix una clau
 settings-passwords-ssh-remove-title = Voleu suprimir «{ $name }»?
 settings-passwords-ssh-remove-chip = Només existeix al xip de seguretat d’aquest ordinador, així que es perdrà per sempre. Els servidors que només accepten aquesta clau ja no us deixaran entrar amb ella.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Els servidors que només accepten aq
 settings-passwords-ssh-add-title = Afegiu una clau SSH
 settings-passwords-ssh-add-description = Es crea una clau nova en aquest ordinador. Copieu-ne la clau pública als servidors on vulgueu iniciar la sessió.
 settings-passwords-ssh-name = Nom
-settings-passwords-ssh-name-placeholder = Per exemple, portàtil de la feina
 settings-passwords-ssh-chip = Guarda-la al xip de seguretat
 settings-passwords-ssh-chip-description = No es podrà copiar mai fora d’aquest ordinador, ni tan sols vosaltres
-settings-passwords-ssh-chip-unsupported = El xip de seguretat d’aquest ordinador no pot guardar claus SSH
 settings-passwords-ssh-add = Afegeix la clau

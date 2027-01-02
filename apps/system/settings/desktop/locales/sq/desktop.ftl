@@ -190,7 +190,6 @@ desktop-login-missing-property = Ekrani i hyrjes nuk raportoi { $property }
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Zgjidh një figurë
 desktop-picture-filter = Figura
-desktop-picture-unopenable = Kjo figurë nuk mund të hapet
 
 ## Updates
 desktop-updates-nvidia-summary = Përfito sa më shumë nga grafika jote NVIDIA

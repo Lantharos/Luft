@@ -106,6 +106,8 @@ settings-security-chip-description = Keeps keys safe and checks how this compute
 
 settings-security-signed-startup = Signed startup
 settings-security-signed-startup-purpose = Only lets software signed for this computer start it
+settings-security-signed-startup-on = The boot menu and system are signed for this computer
+settings-security-signed-startup-restart = Starts being used after you restart
 settings-security-try-again = Try again
 
 ## Security: games with anti-cheat
@@ -260,20 +262,12 @@ settings-passwords-seal-description = Copies of them can’t be opened on anothe
 # Button, verb
 settings-passwords-seal = Seal
 settings-passwords-fingerprint-on = Unlocks with your fingerprint
-settings-passwords-fingerprint-on-description = Signing in with it unlocks your passwords too
-settings-passwords-fingerprint = Unlock with your fingerprint
 # "Users" is the name of another Settings page
-settings-passwords-fingerprint-description = Add a fingerprint in Users first
 settings-passwords-pin = Ask for a PIN after the fingerprint
-settings-passwords-pin-locked = Unlock your passwords and keys to change this
 settings-passwords-pin-description = So a fingerprint alone can’t unlock them
 settings-passwords-lock-with-screen = Lock with the screen
 settings-passwords-apps = App sign-ins and activity
-settings-passwords-apps-locked = Unlock your passwords and keys to see them
-settings-passwords-apps-description = What apps keep here and when they used it
-settings-passwords-apps-allowed = Which apps can use your passwords
 # "Apps" is the name of another Settings page
-settings-passwords-apps-allowed-hint = Set in Apps
 
 ## Passwords and keys: apps with access
 
@@ -285,7 +279,6 @@ settings-passwords-stores-count = { $count ->
 # Button, verb
 settings-passwords-forget = Forget
 # Screen-reader label of the menu button on an app's tile. $app is the app's name.
-settings-passwords-forget-for = More for { $app }
 settings-passwords-forget-title = Forget what { $app } saved?
 settings-passwords-forget-description = { $app } loses the sign-ins it kept here, so you may need to sign in to it again.
 
@@ -323,10 +316,8 @@ settings-passwords-ssh-load = Load
 settings-passwords-ssh-added = Added { $when }
 settings-passwords-ssh-confirm = Ask before each use
 # Screen-reader label of the menu button on an SSH key's card. $name is the key's name.
-settings-passwords-ssh-more = More for { $name }
 # Menu item that puts the key's public key on the clipboard
 settings-passwords-ssh-copy-public = Copy public key
-settings-passwords-ssh-confirm-label = Ask before each use of { $name }
 settings-passwords-ssh-add-row = Add a key…
 settings-passwords-ssh-remove-title = Remove “{ $name }”?
 settings-passwords-ssh-remove-chip = It only exists in this computer’s security chip, so it’s gone for good. Servers that only accept this key won’t let you in with it anymore.
@@ -334,10 +325,8 @@ settings-passwords-ssh-remove-description = Servers that only accept this key wo
 settings-passwords-ssh-add-title = Add an SSH key
 settings-passwords-ssh-add-description = A new key is made on this computer. Copy its public key to the servers you want to sign in to.
 settings-passwords-ssh-name = Name
-settings-passwords-ssh-name-placeholder = For example, work laptop
 settings-passwords-ssh-chip = Keep it in the security chip
 settings-passwords-ssh-chip-description = It can never be copied off this computer, not even by you
-settings-passwords-ssh-chip-unsupported = This computer’s security chip can’t hold SSH keys
 settings-passwords-ssh-type = Kind of key
 settings-passwords-ssh-type-hybrid = Only servers with OpenSSH 10.6 or newer accept it
 settings-passwords-ssh-add = Add key
@@ -349,10 +338,8 @@ settings-remote-login = Remote login
 settings-remote-login-off = Off
 settings-remote-login-on-home = On for devices on home networks
 settings-remote-login-on-everywhere = On for devices on every network
-settings-remote-login-after-start = After this computer starts, sign in on it once before you connect.
 settings-remote-login-turn-on-title = Turn on remote login?
 settings-remote-login-turn-on-description = Anyone with a key you add can then control this computer from another device, as you. At first only your account can sign in, and only with a key.
-settings-remote-login-addresses = Addresses
 # Card with the address other devices on the network reach this computer at
 settings-remote-login-reachable = Reachable at
 settings-remote-login-host-keys = This computer’s keys
@@ -360,11 +347,9 @@ settings-remote-login-host-keys-explained = The first time a device connects, SS
 settings-remote-login-keys = Keys that can sign in
 settings-remote-login-key-unnamed = Key without a name
 # Screen-reader label of the menu button on a key card. $name is the key's name.
-settings-remote-login-key-more = More for { $name }
 # Menu item that puts the key's fingerprint on the clipboard
 settings-remote-login-key-copy-fingerprint = Copy fingerprint
 # { $kind } is the kind of key, such as Ed25519
-settings-remote-login-kind-security-key = { $kind } on a security key
 settings-remote-login-key-remove-title = Remove “{ $name }”?
 settings-remote-login-key-remove-description = The device with this key can’t sign in anymore. Anyone signed in with it stays connected until they disconnect.
 settings-remote-login-key-add = Add a key…

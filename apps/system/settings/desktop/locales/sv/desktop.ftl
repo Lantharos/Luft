@@ -203,7 +203,6 @@ desktop-about-disks-missing = Appen Diskar är inte installerad
 desktop-login-missing-property = Inloggningsskärmen utelämnade { $property }
 desktop-sound-choose-title = Välj ett ljud
 desktop-sound-filter = Ljudfiler
-desktop-sound-unopenable = Filen kan inte öppnas
 desktop-sound-unplayable = { $name } kan inte spelas upp. Försök med en annan ljudfil.
 desktop-sound-too-long = Ljudet { $name } är för långt. Ett systemljud får vara högst { $seconds } sekunder.
 desktop-sound-set-empty = Mappen saknar filer med namn som motsvarar systemljud.
@@ -212,14 +211,12 @@ desktop-sound-set-unusable = Inget av ljuden i mappen kan användas.
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Välj en bild
 desktop-picture-filter = Bilder
-desktop-picture-unopenable = Det går inte att öppna bilden
 
 ## Updates
 desktop-updates-nvidia-summary = Få ut mesta möjliga av ditt NVIDIA-grafikkort
 desktop-updates-nvidia-body = Byt till NVIDIA:s egen drivrutin i Inställningar.
 desktop-updates-notification-open = Öppna
 desktop-erase-unavailable = Datorn kan inte raderas härifrån
-desktop-wallpaper-unopenable = Filen kan inte öppnas
 desktop-wallpaper-add-title = Lägg till bakgrundsbilder
 desktop-wallpaper-add-filter = Bilder och videor
 desktop-themes-unreadable = Filen är inte ett Luft-tema

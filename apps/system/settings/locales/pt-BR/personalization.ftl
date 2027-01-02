@@ -29,11 +29,8 @@ settings-cursors-order-popular = Populares
 settings-cursors-order-rating = Mais bem avaliados
 settings-cursors-order-newest = Novos
 settings-cursors-load-failed = Não foi possível carregar os cursores
-settings-cursors-try-again = Tentar novamente
 settings-cursors-no-match = Nada corresponde a “{ $query }”
 settings-cursors-empty = Nenhum cursor aqui ainda
-settings-cursors-no-match-description = Tente uma pesquisa mais curta ou outra palavra
-settings-cursors-store-description = Temas compartilhados pela comunidade GNOME-Look
 settings-cursors-previous = Anterior
 settings-cursors-next = Próxima
 settings-cursors-page = Página { $page } de { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } download
    *[other] { $downloads } downloads
 }
-settings-cursors-installing = Instalando { $name }
 settings-cursors-in-use = Em uso
 settings-cursors-use = Usar
 settings-cursors-get = Obter

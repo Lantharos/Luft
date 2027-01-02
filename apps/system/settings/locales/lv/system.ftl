@@ -219,37 +219,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Faili tiek lejupielādēti, kad tos atverat
 settings-accounts-sign-in-again = Pierakstīties vēlreiz
-settings-accounts-keep = Paturēt
 settings-accounts-remove = Noņemt
-settings-accounts-remove-confirm = Noņemt no šī datora
-settings-accounts-removing = Noņem
 settings-accounts-remove-note = Jūsu faili paliek pakalpojumā { $provider }. Vispirms tiek augšupielādētas šeit veiktās izmaiņas.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Jūsu Apple konts, apstiprināts ar kodu no iPhone, iPad vai Mac
-settings-accounts-provider-dropbox = Dropbox konts, pārlūkā
-settings-accounts-provider-nextcloud = Jūsu vai jūsu organizācijas serveris
-settings-accounts-provider-webdav = Jebkurš serveris, kas atbalsta WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Vēlreiz pierakstīties kontā { $account }
 settings-accounts-browser = Tiks atvērts pārlūks, lai jūs varētu pierakstīties pakalpojumā { $provider }. Luft nekad neredz jūsu paroli.
-settings-accounts-password-for = Ievadiet paroli lietotājam { $user }.
 settings-accounts-apple-account = Apple konts
 settings-accounts-password = Parole
-settings-accounts-app-password = Lietotnes parole
 settings-accounts-user = Lietotājvārds
-settings-accounts-apple-note = Izmantojiet sava Apple konta paroli – lietotnēm specifiskās paroles šeit nedarbojas. Pēc tam Apple parādīs kodu jūsu iPhone, iPad vai Mac ierīcē.
-settings-accounts-nextcloud-browser = Tiks atvērts pārlūks, lai jūs varētu pierakstīties savā serverī un piešķirt piekļuvi sistēmai Luft.
 settings-accounts-use-app-password = Izmantot lietotnes paroli
-settings-accounts-error-server = Ievadiet servera adresi
-settings-accounts-error-apple-account = Ievadiet sava Apple konta e-pasta adresi
-settings-accounts-error-user = Ievadiet lietotājvārdu
-settings-accounts-error-password = Ievadiet paroli
-settings-accounts-cancel = Atcelt
-settings-accounts-back = Atpakaļ
 settings-accounts-continue-in-browser = Turpināt pārlūkā
 settings-accounts-sign-in = Pierakstīties
 settings-accounts-try-again = Mēģināt vēlreiz
@@ -259,7 +241,6 @@ settings-accounts-finish-in-browser = Pabeidziet pierakstīšanos pakalpojumā {
 settings-accounts-no-browser = Pārlūks netika atvērts. Nokopējiet saiti un atveriet to pārlūkā.
 settings-accounts-open-again = Atvērt lapu vēlreiz
 settings-accounts-copy-link = Kopēt saiti
-settings-accounts-copied = Nokopēta
 settings-accounts-code = Verifikācijas kods
     .placeholder = 6 ciparu kods
 settings-accounts-text-me = Sūtīt kodu īsziņā

@@ -57,6 +57,8 @@ settings-security-chip-description = Schützt Schlüssel und prüft, wie dieser 
 
 settings-security-signed-startup = Signierter Start
 settings-security-signed-startup-purpose = Lässt nur Software starten, die für diesen Computer signiert ist
+settings-security-signed-startup-on = Bootmenü und System sind für diesen Computer signiert
+settings-security-signed-startup-restart = Wird nach einem Neustart verwendet
 settings-security-try-again = Erneut versuchen
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Mit dem Sicherheitschip versiegeln
 settings-passwords-seal-description = Kopien davon lassen sich auf keinem anderen Computer öffnen
 settings-passwords-seal = Versiegeln
 settings-passwords-fingerprint-on = Entsperrt mit deinem Fingerabdruck
-settings-passwords-fingerprint-on-description = Wenn du dich damit anmeldest, werden auch deine Passwörter entsperrt
-settings-passwords-fingerprint = Mit Fingerabdruck entsperren
-settings-passwords-fingerprint-description = Füg zuerst unter „Benutzer“ einen Fingerabdruck hinzu
 settings-passwords-pin = Nach dem Fingerabdruck nach einer PIN fragen
-settings-passwords-pin-locked = Entsperr deinen Schlüsselbund, um das zu ändern
 settings-passwords-pin-description = Damit ein Fingerabdruck allein sie nicht entsperren kann
 settings-passwords-lock-with-screen = Mit dem Bildschirm sperren
 settings-passwords-apps = App-Anmeldedaten und Aktivität
-settings-passwords-apps-locked = Entsperr deinen Schlüsselbund, um sie zu sehen
-settings-passwords-apps-description = Was Apps hier aufbewahren und wann sie es verwendet haben
-settings-passwords-apps-allowed = Welche Apps deine Passwörter verwenden dürfen
-settings-passwords-apps-allowed-hint = Unter „Apps“ einstellen
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Unbenannter Schlüssel
 settings-passwords-ssh-in-chip = Im Sicherheitschip aufbewahrt
 settings-passwords-ssh-added = Hinzugefügt { $when }
 settings-passwords-ssh-confirm = Vor jeder Verwendung fragen
-settings-passwords-ssh-confirm-label = Vor jeder Verwendung von { $name } fragen
 settings-passwords-ssh-add-row = Schlüssel hinzufügen
 settings-passwords-ssh-remove-title = „{ $name }“ entfernen?
 settings-passwords-ssh-remove-chip = Er existiert nur im Sicherheitschip dieses Computers und ist damit endgültig weg. Server, die nur diesen Schlüssel akzeptieren, lassen dich damit nicht mehr hinein.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Server, die nur diesen Schlüssel ak
 settings-passwords-ssh-add-title = SSH-Schlüssel hinzufügen
 settings-passwords-ssh-add-description = Auf diesem Computer wird ein neuer Schlüssel erstellt. Kopier seinen öffentlichen Schlüssel auf die Server, an denen du dich anmelden möchtest.
 settings-passwords-ssh-name = Name
-settings-passwords-ssh-name-placeholder = Zum Beispiel Arbeitslaptop
 settings-passwords-ssh-chip = Im Sicherheitschip aufbewahren
 settings-passwords-ssh-chip-description = Er kann nie von diesem Computer kopiert werden, nicht einmal von dir
-settings-passwords-ssh-chip-unsupported = Der Sicherheitschip dieses Computers kann keine SSH-Schlüssel aufnehmen
 settings-passwords-ssh-add = Schlüssel hinzufügen

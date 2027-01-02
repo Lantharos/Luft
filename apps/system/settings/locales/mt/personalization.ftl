@@ -32,11 +32,8 @@ settings-cursors-order-popular = Popolari
 settings-cursors-order-rating = L-aħjar ivvalutati
 settings-cursors-order-newest = Ġodda
 settings-cursors-load-failed = Il-kersers ma jistgħux jillowdjaw
-settings-cursors-try-again = Erġa’ pprova
 settings-cursors-no-match = Xejn ma jaqbel ma’ “{ $query }”
 settings-cursors-empty = Għad m’hawn l-ebda kerser
-settings-cursors-no-match-description = Ipprova tfittxija iqsar jew kelma oħra
-settings-cursors-store-description = Temi maqsuma mill-komunità ta’ GNOME-Look
 settings-cursors-previous = Ta’ qabel
 settings-cursors-next = Li jmiss
 settings-cursors-page = Paġna { $page } minn { $pages }
@@ -47,7 +44,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } download
    *[other] { $downloads } download
 }
-settings-cursors-installing = Qed jiġi installat { $name }
 settings-cursors-in-use = Qed jintuża
 settings-cursors-use = Uża
 settings-cursors-get = Ikseb

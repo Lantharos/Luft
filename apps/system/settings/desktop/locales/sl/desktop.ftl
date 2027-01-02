@@ -183,7 +183,6 @@ desktop-login-missing-property = Zaslon za prijavo ni sporočil lastnosti { $pro
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Izbira slike
 desktop-picture-filter = Slike
-desktop-picture-unopenable = Te slike ni mogoče odpreti
 
 ## Updates
 desktop-updates-nvidia-summary = Izkoristite vse zmožnosti grafike NVIDIA

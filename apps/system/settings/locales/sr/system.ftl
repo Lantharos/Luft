@@ -219,37 +219,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Датотеке се преузимају када их отворите
 settings-accounts-sign-in-again = Пријави се поново
-settings-accounts-keep = Задржи
 settings-accounts-remove = Уклони
-settings-accounts-remove-confirm = Уклони са овог рачунара
-settings-accounts-removing = Уклањање
 settings-accounts-remove-note = Ваше датотеке остају у услузи { $provider }. Измене направљене овде прво се отпремају.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Ваш Apple налог, потврђен кодом са уређаја iPhone, iPad или Mac
-settings-accounts-provider-dropbox = Dropbox налог, у прегледачу
-settings-accounts-provider-nextcloud = Ваш сервер или сервер ваше организације
-settings-accounts-provider-webdav = Било који сервер који подржава WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Поновна пријава: { $account }
 settings-accounts-browser = Отвориће се прегледач да бисте се пријавили преко услуге { $provider }. Luft никада не види вашу лозинку.
-settings-accounts-password-for = Унесите лозинку за { $user }.
 settings-accounts-apple-account = Apple налог
 settings-accounts-password = Лозинка
-settings-accounts-app-password = Лозинка апликације
 settings-accounts-user = Корисничко име
-settings-accounts-apple-note = Користите лозинку Apple налога, лозинке за одређене апликације овде не раде. Apple ће затим приказати код на вашем уређају iPhone, iPad или Mac.
-settings-accounts-nextcloud-browser = Отвориће се прегледач да бисте се пријавили на сервер и дозволили приступ систему Luft.
 settings-accounts-use-app-password = Користи лозинку апликације
-settings-accounts-error-server = Унесите адресу сервера
-settings-accounts-error-apple-account = Унесите имејл адресу Apple налога
-settings-accounts-error-user = Унесите корисничко име
-settings-accounts-error-password = Унесите лозинку
-settings-accounts-cancel = Откажи
-settings-accounts-back = Назад
 settings-accounts-continue-in-browser = Настави у прегледачу
 settings-accounts-sign-in = Пријава
 settings-accounts-try-again = Покушај поново
@@ -259,7 +241,6 @@ settings-accounts-finish-in-browser = Завршите пријаву преко
 settings-accounts-no-browser = Прегледач се није отворио. Копирајте везу и отворите је у прегледачу.
 settings-accounts-open-again = Поново отвори страницу
 settings-accounts-copy-link = Копирај везу
-settings-accounts-copied = Копирано
 settings-accounts-code = Верификациони код
     .placeholder = Код од 6 цифара
 settings-accounts-text-me = Пошаљи ми код у SMS поруци

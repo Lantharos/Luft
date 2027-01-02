@@ -219,37 +219,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Datoteke se preuzimaju kad ih otvorite
 settings-accounts-sign-in-again = Ponovno se prijavi
-settings-accounts-keep = Zadrži
 settings-accounts-remove = Ukloni
-settings-accounts-remove-confirm = Ukloni s ovog računala
-settings-accounts-removing = Uklanjanje
 settings-accounts-remove-note = Vaše datoteke ostaju u usluzi { $provider }. Promjene napravljene ovdje najprije se šalju onamo.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Vaš Apple račun, potvrđen kodom s iPhonea, iPada ili Maca
-settings-accounts-provider-dropbox = Dropbox račun, u pregledniku
-settings-accounts-provider-nextcloud = Vaš vlastiti poslužitelj ili poslužitelj vaše organizacije
-settings-accounts-provider-webdav = Bilo koji poslužitelj koji podržava WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Ponovna prijava: { $account }
 settings-accounts-browser = Otvorit će se preglednik da biste se prijavili putem usluge { $provider }. Luft nikad ne vidi vašu lozinku.
-settings-accounts-password-for = Unesite lozinku za { $user }.
 settings-accounts-apple-account = Apple račun
 settings-accounts-password = Lozinka
-settings-accounts-app-password = Lozinka aplikacije
 settings-accounts-user = Korisničko ime
-settings-accounts-apple-note = Upotrijebite lozinku Apple računa; lozinke za određene aplikacije ovdje ne rade. Apple će zatim prikazati kod na vašem iPhoneu, iPadu ili Macu.
-settings-accounts-nextcloud-browser = Otvorit će se preglednik da biste se prijavili na svoj poslužitelj i dopustili pristup Luftu.
 settings-accounts-use-app-password = Upotrijebi lozinku aplikacije
-settings-accounts-error-server = Unesite adresu poslužitelja
-settings-accounts-error-apple-account = Unesite e-adresu Apple računa
-settings-accounts-error-user = Unesite korisničko ime
-settings-accounts-error-password = Unesite lozinku
-settings-accounts-cancel = Odustani
-settings-accounts-back = Natrag
 settings-accounts-continue-in-browser = Nastavi u pregledniku
 settings-accounts-sign-in = Prijava
 settings-accounts-try-again = Pokušaj ponovno
@@ -259,7 +241,6 @@ settings-accounts-finish-in-browser = Dovršite prijavu putem usluge { $provider
 settings-accounts-no-browser = Preglednik se nije otvorio. Kopirajte poveznicu i otvorite je u pregledniku.
 settings-accounts-open-again = Ponovno otvori stranicu
 settings-accounts-copy-link = Kopiraj poveznicu
-settings-accounts-copied = Kopirano
 settings-accounts-code = Kod za potvrdu
     .placeholder = Šesteroznamenkasti kod
 settings-accounts-text-me = Pošalji mi kod SMS-om

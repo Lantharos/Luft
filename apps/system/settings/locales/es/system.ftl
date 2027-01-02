@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Los archivos se descargan al abrirlos
 settings-accounts-sign-in-again = Volver a iniciar sesión
-settings-accounts-keep = Conservar
 settings-accounts-remove = Quitar
-settings-accounts-remove-confirm = Quitar de este ordenador
-settings-accounts-removing = Quitando
 settings-accounts-remove-note = Tus archivos se quedan en { $provider }. Los cambios hechos aquí se suben antes.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Tu cuenta de Apple, confirmada con un código de tu iPhone, iPad o Mac
-settings-accounts-provider-dropbox = Una cuenta de Dropbox, en el navegador
-settings-accounts-provider-nextcloud = Tu propio servidor o el de tu organización
-settings-accounts-provider-webdav = Cualquier servidor compatible con WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Volver a iniciar sesión en { $account }
 settings-accounts-browser = Se abrirá el navegador para que inicies sesión con { $provider }. Luft nunca ve tu contraseña.
-settings-accounts-password-for = Escribe la contraseña de { $user }.
 settings-accounts-apple-account = Cuenta de Apple
 settings-accounts-password = Contraseña
-settings-accounts-app-password = Contraseña de aplicación
 settings-accounts-user = Nombre de usuario
-settings-accounts-apple-note = Usa la contraseña de tu cuenta de Apple; las contraseñas específicas de aplicación no sirven aquí. Después, Apple mostrará un código en tu iPhone, iPad o Mac.
-settings-accounts-nextcloud-browser = Se abrirá el navegador para que inicies sesión en tu servidor y le des acceso a Luft.
 settings-accounts-use-app-password = Usar una contraseña de aplicación
-settings-accounts-error-server = Escribe la dirección del servidor
-settings-accounts-error-apple-account = Escribe el correo electrónico de tu cuenta de Apple
-settings-accounts-error-user = Escribe el nombre de usuario
-settings-accounts-error-password = Escribe la contraseña
-settings-accounts-cancel = Cancelar
-settings-accounts-back = Atrás
 settings-accounts-continue-in-browser = Continuar en el navegador
 settings-accounts-sign-in = Iniciar sesión
 settings-accounts-try-again = Reintentar
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Termina de iniciar sesión con { $provider
 settings-accounts-no-browser = No se ha abierto ningún navegador. Copia el enlace y ábrelo en un navegador.
 settings-accounts-open-again = Volver a abrir la página
 settings-accounts-copy-link = Copiar el enlace
-settings-accounts-copied = Copiado
 settings-accounts-code = Código de verificación
     .placeholder = Código de 6 dígitos
 settings-accounts-text-me = Recibir el código por SMS

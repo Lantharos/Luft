@@ -183,7 +183,6 @@ desktop-login-missing-property = Oturum açma ekranı bir özelliği bildirmedi:
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Resim seç
 desktop-picture-filter = Resimler
-desktop-picture-unopenable = Bu resim açılamıyor
 
 ## Updates
 desktop-updates-nvidia-summary = NVIDIA ekran kartınızdan en iyi şekilde yararlanın

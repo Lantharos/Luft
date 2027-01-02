@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Tiedostot ladataan, kun avaat ne
 settings-accounts-sign-in-again = Kirjaudu uudelleen
-settings-accounts-keep = Säilytä
 settings-accounts-remove = Poista
-settings-accounts-remove-confirm = Poista tästä tietokoneesta
-settings-accounts-removing = Poistetaan
 settings-accounts-remove-note = Tiedostosi pysyvät palvelussa { $provider }. Täällä tehdyt muutokset lähetetään ensin.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Apple-tilisi, vahvistus koodilla iPhonesta, iPadista tai Macista
-settings-accounts-provider-dropbox = Dropbox-tili selaimessa
-settings-accounts-provider-nextcloud = Oma tai organisaatiosi palvelin
-settings-accounts-provider-webdav = Mikä tahansa WebDAV-palvelin
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Kirjaudu uudelleen: { $account }
 settings-accounts-browser = { $provider } -kirjautuminen avautuu selaimeen. Luft ei koskaan näe salasanaasi.
-settings-accounts-password-for = Anna tilin { $user } salasana.
 settings-accounts-apple-account = Apple-tili
 settings-accounts-password = Salasana
-settings-accounts-app-password = Sovelluksen salasana
 settings-accounts-user = Käyttäjänimi
-settings-accounts-apple-note = Käytä Apple-tilisi salasanaa; sovelluskohtaiset salasanat eivät toimi tässä. Apple näyttää sen jälkeen koodin iPhonessa, iPadissa tai Macissa.
-settings-accounts-nextcloud-browser = Selain avautuu, jotta voit kirjautua palvelimellesi ja antaa Luftille pääsyn.
 settings-accounts-use-app-password = Käytä sen sijaan sovelluksen salasanaa
-settings-accounts-error-server = Anna palvelimen osoite
-settings-accounts-error-apple-account = Anna Apple-tilisi sähköpostiosoite
-settings-accounts-error-user = Anna käyttäjänimi
-settings-accounts-error-password = Anna salasana
-settings-accounts-cancel = Peruuta
-settings-accounts-back = Takaisin
 settings-accounts-continue-in-browser = Jatka selaimessa
 settings-accounts-sign-in = Kirjaudu sisään
 settings-accounts-try-again = Yritä uudelleen
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Viimeistele { $provider } -kirjautuminen s
 settings-accounts-no-browser = Selain ei avautunut. Kopioi linkki ja avaa se selaimessa.
 settings-accounts-open-again = Avaa sivu uudelleen
 settings-accounts-copy-link = Kopioi linkki
-settings-accounts-copied = Kopioitu
 settings-accounts-code = Vahvistuskoodi
     .placeholder = 6-numeroinen koodi
 settings-accounts-text-me = Lähetä koodi tekstiviestinä

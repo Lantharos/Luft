@@ -31,11 +31,8 @@ settings-cursors-order-popular = Populiarūs
 settings-cursors-order-rating = Geriausiai įvertinti
 settings-cursors-order-newest = Nauji
 settings-cursors-load-failed = Nepavyksta įkelti žymiklių
-settings-cursors-try-again = Bandyti dar kartą
 settings-cursors-no-match = Pagal „{ $query }“ nieko nerasta
 settings-cursors-empty = Žymiklių kol kas nėra
-settings-cursors-no-match-description = Pabandykite trumpesnę paiešką ar kitą žodį
-settings-cursors-store-description = GNOME-Look bendruomenės bendrinamos temos
 settings-cursors-previous = Ankstesnis
 settings-cursors-next = Kitas
 settings-cursors-page = { $page } puslapis iš { $pages }
@@ -45,7 +42,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } atsisiuntimo
    *[other] { $downloads } atsisiuntimų
 }
-settings-cursors-installing = Diegiama: { $name }
 settings-cursors-in-use = Naudojama
 settings-cursors-use = Naudoti
 settings-cursors-get = Gauti

@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = I file vengono scaricati quando li apri
 settings-accounts-sign-in-again = Accedi di nuovo
-settings-accounts-keep = Mantieni
 settings-accounts-remove = Rimuovi
-settings-accounts-remove-confirm = Rimuovi da questo computer
-settings-accounts-removing = Rimozione
 settings-accounts-remove-note = I tuoi file restano su { $provider }. Le modifiche fatte qui vengono caricate prima.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Il tuo account Apple, confermato con un codice dal tuo iPhone, iPad o Mac
-settings-accounts-provider-dropbox = Un account Dropbox, nel browser
-settings-accounts-provider-nextcloud = Il tuo server o quello della tua organizzazione
-settings-accounts-provider-webdav = Qualsiasi server che supporta WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Accedi di nuovo a { $account }
 settings-accounts-browser = Si apre il browser per accedere con { $provider }. Luft non vede mai la tua password.
-settings-accounts-password-for = Inserisci la password per { $user }.
 settings-accounts-apple-account = Account Apple
 settings-accounts-password = Password
-settings-accounts-app-password = Password per app
 settings-accounts-user = Nome utente
-settings-accounts-apple-note = Usa la password del tuo account Apple: le password specifiche per app qui non funzionano. Apple mostrerà poi un codice sul tuo iPhone, iPad o Mac.
-settings-accounts-nextcloud-browser = Si apre il browser per accedere al tuo server e consentire l’accesso a Luft.
 settings-accounts-use-app-password = Usa invece una password per app
-settings-accounts-error-server = Inserisci l’indirizzo del server
-settings-accounts-error-apple-account = Inserisci l’email del tuo account Apple
-settings-accounts-error-user = Inserisci il nome utente
-settings-accounts-error-password = Inserisci la password
-settings-accounts-cancel = Annulla
-settings-accounts-back = Indietro
 settings-accounts-continue-in-browser = Continua nel browser
 settings-accounts-sign-in = Accedi
 settings-accounts-try-again = Riprova
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Completa l’accesso con { $provider } nel
 settings-accounts-no-browser = Non si è aperto nessun browser. Copia il link e aprilo in un browser.
 settings-accounts-open-again = Apri di nuovo la pagina
 settings-accounts-copy-link = Copia il link
-settings-accounts-copied = Copiato
 settings-accounts-code = Codice di verifica
     .placeholder = Codice di 6 cifre
 settings-accounts-text-me = Inviami invece un codice via SMS

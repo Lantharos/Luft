@@ -31,11 +31,8 @@ settings-cursors-order-popular = Oblíbené
 settings-cursors-order-rating = Nejlépe hodnocené
 settings-cursors-order-newest = Nové
 settings-cursors-load-failed = Kurzory se nepodařilo načíst
-settings-cursors-try-again = Zkusit znovu
 settings-cursors-no-match = Výrazu „{ $query }“ nic neodpovídá
 settings-cursors-empty = Zatím tu nejsou žádné kurzory
-settings-cursors-no-match-description = Zkuste kratší hledaný výraz nebo jiné slovo
-settings-cursors-store-description = Motivy sdílené komunitou GNOME-Look
 settings-cursors-previous = Předchozí
 settings-cursors-next = Další
 settings-cursors-page = Strana { $page } z { $pages }
@@ -45,7 +42,6 @@ settings-cursors-downloads = { $count ->
     [many] { $downloads } stažení
    *[other] { $downloads } stažení
 }
-settings-cursors-installing = Instalace motivu { $name }
 settings-cursors-in-use = Používá se
 settings-cursors-use = Použít
 settings-cursors-get = Získat

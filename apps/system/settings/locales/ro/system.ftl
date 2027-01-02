@@ -219,37 +219,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Fișierele se descarcă atunci când le deschideți
 settings-accounts-sign-in-again = Conectează-te din nou
-settings-accounts-keep = Păstrează
 settings-accounts-remove = Elimină
-settings-accounts-remove-confirm = Elimină de pe acest computer
-settings-accounts-removing = Se elimină
 settings-accounts-remove-note = Fișierele rămân în { $provider }. Modificările făcute aici sunt trimise mai întâi.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Contul Apple, confirmat cu un cod de pe iPhone, iPad sau Mac
-settings-accounts-provider-dropbox = Un cont Dropbox, în browser
-settings-accounts-provider-nextcloud = Serverul propriu sau al organizației
-settings-accounts-provider-webdav = Orice server care folosește WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Conectați-vă din nou la { $account }
 settings-accounts-browser = Se deschide browserul, ca să vă conectați cu { $provider }. Luft nu vede niciodată parola.
-settings-accounts-password-for = Introduceți parola pentru { $user }.
 settings-accounts-apple-account = Cont Apple
 settings-accounts-password = Parolă
-settings-accounts-app-password = Parolă de aplicație
 settings-accounts-user = Nume de utilizator
-settings-accounts-apple-note = Folosiți parola contului Apple; parolele specifice aplicațiilor nu funcționează aici. Apple afișează apoi un cod pe iPhone, iPad sau Mac.
-settings-accounts-nextcloud-browser = Se deschide browserul, ca să vă conectați la server și să permiteți accesul sistemului Luft.
 settings-accounts-use-app-password = Folosește o parolă de aplicație
-settings-accounts-error-server = Introduceți adresa serverului
-settings-accounts-error-apple-account = Introduceți adresa de e-mail a contului Apple
-settings-accounts-error-user = Introduceți numele de utilizator
-settings-accounts-error-password = Introduceți parola
-settings-accounts-cancel = Anulează
-settings-accounts-back = Înapoi
 settings-accounts-continue-in-browser = Continuă în browser
 settings-accounts-sign-in = Conectează-te
 settings-accounts-try-again = Încearcă din nou
@@ -259,7 +241,6 @@ settings-accounts-finish-in-browser = Finalizați conectarea cu { $provider } î
 settings-accounts-no-browser = Nu s-a deschis niciun browser. Copiați linkul și deschideți-l într-un browser.
 settings-accounts-open-again = Deschide din nou pagina
 settings-accounts-copy-link = Copiază linkul
-settings-accounts-copied = Copiat
 settings-accounts-code = Cod de verificare
     .placeholder = Cod din 6 cifre
 settings-accounts-text-me = Trimite-mi codul prin SMS

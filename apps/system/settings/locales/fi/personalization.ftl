@@ -29,11 +29,8 @@ settings-cursors-order-popular = Suosituimmat
 settings-cursors-order-rating = Parhaiten arvioidut
 settings-cursors-order-newest = Uusimmat
 settings-cursors-load-failed = Osoittimia ei voitu ladata
-settings-cursors-try-again = Yritä uudelleen
 settings-cursors-no-match = Haulla ”{ $query }” ei löytynyt mitään
 settings-cursors-empty = Täällä ei ole vielä osoittimia
-settings-cursors-no-match-description = Kokeile lyhyempää hakua tai toista sanaa
-settings-cursors-store-description = GNOME-Look-yhteisön jakamia teemoja
 settings-cursors-previous = Edellinen
 settings-cursors-next = Seuraava
 settings-cursors-page = Sivu { $page }/{ $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } lataus
    *[other] { $downloads } latausta
 }
-settings-cursors-installing = Asennetaan: { $name }
 settings-cursors-in-use = Käytössä
 settings-cursors-use = Käytä
 settings-cursors-get = Hanki

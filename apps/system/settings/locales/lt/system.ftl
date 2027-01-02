@@ -223,37 +223,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Failai atsisiunčiami, kai juos atidarote
 settings-accounts-sign-in-again = Prisijungti iš naujo
-settings-accounts-keep = Palikti
 settings-accounts-remove = Pašalinti
-settings-accounts-remove-confirm = Pašalinti iš šio kompiuterio
-settings-accounts-removing = Šalinama
 settings-accounts-remove-note = Jūsų failai lieka tarnyboje { $provider }. Čia atlikti pakeitimai pirmiausia išsiunčiami.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Jūsų Apple paskyra, patvirtinama kodu iš iPhone, iPad arba Mac
-settings-accounts-provider-dropbox = Dropbox paskyra, naršyklėje
-settings-accounts-provider-nextcloud = Jūsų ar jūsų organizacijos serveris
-settings-accounts-provider-webdav = Bet kuris serveris, palaikantis WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Prisijungti prie paskyros { $account } iš naujo
 settings-accounts-browser = Atsidarys naršyklė, kad galėtumėte prisijungti per { $provider }. Luft niekada nemato jūsų slaptažodžio.
-settings-accounts-password-for = Įveskite paskyros { $user } slaptažodį.
 settings-accounts-apple-account = Apple paskyra
 settings-accounts-password = Slaptažodis
-settings-accounts-app-password = Programos slaptažodis
 settings-accounts-user = Naudotojo vardas
-settings-accounts-apple-note = Naudokite Apple paskyros slaptažodį; konkrečiai programai skirti slaptažodžiai čia netinka. Tada Apple parodys kodą jūsų iPhone, iPad arba Mac.
-settings-accounts-nextcloud-browser = Atsidarys naršyklė, kad galėtumėte prisijungti prie savo serverio ir suteikti Luft prieigą.
 settings-accounts-use-app-password = Verčiau naudoti programos slaptažodį
-settings-accounts-error-server = Įveskite serverio adresą
-settings-accounts-error-apple-account = Įveskite Apple paskyros el. pašto adresą
-settings-accounts-error-user = Įveskite naudotojo vardą
-settings-accounts-error-password = Įveskite slaptažodį
-settings-accounts-cancel = Atšaukti
-settings-accounts-back = Atgal
 settings-accounts-continue-in-browser = Tęsti naršyklėje
 settings-accounts-sign-in = Prisijungti
 settings-accounts-try-again = Bandyti dar kartą
@@ -263,7 +245,6 @@ settings-accounts-finish-in-browser = Baikite prisijungti per { $provider } nar�
 settings-accounts-no-browser = Naršyklė neatsidarė. Nukopijuokite nuorodą ir atidarykite ją naršyklėje.
 settings-accounts-open-again = Atidaryti puslapį dar kartą
 settings-accounts-copy-link = Kopijuoti nuorodą
-settings-accounts-copied = Nukopijuota
 settings-accounts-code = Patvirtinimo kodas
     .placeholder = 6 skaitmenų kodas
 settings-accounts-text-me = Verčiau atsiųsti kodą SMS žinute

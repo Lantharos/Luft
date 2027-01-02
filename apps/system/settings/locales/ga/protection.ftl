@@ -57,6 +57,8 @@ settings-security-chip-description = Coinníonn sí eochracha slán agus seiceá
 
 settings-security-signed-startup = Tosú sínithe
 settings-security-signed-startup-purpose = Ní ligeann sé ach do bhogearraí atá sínithe don ríomhaire seo é a thosú
+settings-security-signed-startup-on = Tá an roghchlár tosaithe agus an córas sínithe don ríomhaire seo
+settings-security-signed-startup-restart = Úsáidfear é tar éis duit atosú
 settings-security-try-again = Bain triail eile as
 
 ## Security: games with anti-cheat
@@ -159,18 +161,10 @@ settings-passwords-seal-title = Séalaigh leis an tslis slándála
 settings-passwords-seal-description = Ní féidir cóipeanna díobh a oscailt ar ríomhaire eile
 settings-passwords-seal = Séalaigh
 settings-passwords-fingerprint-on = Díghlasálann sé le do mhéarlorg
-settings-passwords-fingerprint-on-description = Nuair a shíníonn tú isteach leis, díghlasáiltear do phasfhocail freisin
-settings-passwords-fingerprint = Díghlasáil le do mhéarlorg
-settings-passwords-fingerprint-description = Cuir méarlorg leis ar an leathanach Úsáideoirí ar dtús
 settings-passwords-pin = Iarr UAP i ndiaidh an mhéarloirg
-settings-passwords-pin-locked = Díghlasáil d’fháinne eochrach chun é seo a athrú
 settings-passwords-pin-description = Ionas nach féidir le méarlorg leis féin iad a dhíghlasáil
 settings-passwords-lock-with-screen = Glasáil leis an scáileán
 settings-passwords-apps = Sínithe isteach agus gníomhaíocht aipeanna
-settings-passwords-apps-locked = Díghlasáil d’fháinne eochrach chun iad a fheiceáil
-settings-passwords-apps-description = An méid a choinníonn aipeanna anseo agus cathain a d’úsáid siad é
-settings-passwords-apps-allowed = Na haipeanna atá in ann do phasfhocail a úsáid
-settings-passwords-apps-allowed-hint = Socraigh é ar an leathanach Aipeanna
 
 ## Passwords and keys: apps with access
 
@@ -211,7 +205,6 @@ settings-passwords-ssh-unnamed = Eochair gan ainm
 settings-passwords-ssh-in-chip = Coinnithe sa tslis slándála
 settings-passwords-ssh-added = Curtha leis { $when }
 settings-passwords-ssh-confirm = Fiafraigh roimh gach úsáid
-settings-passwords-ssh-confirm-label = Fiafraigh roimh gach úsáid: { $name }
 settings-passwords-ssh-add-row = Cuir eochair leis
 settings-passwords-ssh-remove-title = Bain “{ $name }”?
 settings-passwords-ssh-remove-chip = Níl sí ann ach sa tslis slándála atá sa ríomhaire seo, mar sin beidh sí imithe go deo. Ní ligfidh freastalaithe nach nglacann ach leis an eochair seo isteach thú léi a thuilleadh.
@@ -219,8 +212,6 @@ settings-passwords-ssh-remove-description = Ní ligfidh freastalaithe nach nglac
 settings-passwords-ssh-add-title = Cuir eochair SSH leis
 settings-passwords-ssh-add-description = Cruthófar eochair nua ar an ríomhaire seo. Cóipeáil a heochair phoiblí chuig na freastalaithe ar mian leat síniú isteach orthu.
 settings-passwords-ssh-name = Ainm
-settings-passwords-ssh-name-placeholder = Mar shampla, ríomhaire glúine oibre
 settings-passwords-ssh-chip = Coinnigh sa tslis slándála í
 settings-passwords-ssh-chip-description = Ní féidir í a chóipeáil den ríomhaire seo choíche, fiú agat féin
-settings-passwords-ssh-chip-unsupported = Ní féidir le slis slándála an ríomhaire seo eochracha SSH a choinneáil
 settings-passwords-ssh-add = Cuir an eochair leis

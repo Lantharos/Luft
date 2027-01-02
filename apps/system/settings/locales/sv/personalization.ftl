@@ -32,11 +32,8 @@ settings-cursors-order-popular = Populära
 settings-cursors-order-rating = Högst betyg
 settings-cursors-order-newest = Nya
 settings-cursors-load-failed = Det gick inte att läsa in pekare
-settings-cursors-try-again = Försök igen
 settings-cursors-no-match = Inget matchar ”{ $query }”
 settings-cursors-empty = Inga pekare här än
-settings-cursors-no-match-description = Försök med en kortare sökning eller ett annat ord
-settings-cursors-store-description = Teman som delas av GNOME-Look-gemenskapen
 settings-cursors-previous = Föregående
 settings-cursors-next = Nästa
 settings-cursors-page = Sida { $page } av { $pages }
@@ -44,7 +41,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } hämtning
    *[other] { $downloads } hämtningar
 }
-settings-cursors-installing = Installerar { $name }
 settings-cursors-in-use = Används
 settings-cursors-use = Använd
 settings-cursors-get = Hämta
@@ -331,17 +327,13 @@ settings-fonts-monospace-description = Terminaler, kod och allt som ordnas i kol
 settings-fonts-monospace-label = Teckensnitt med fast bredd
 settings-fonts-all-description = Förhandsvisa datorns teckensnitt, välj ett eller ta bort sådana du lagt till
 settings-fonts-default = Standard
-settings-cursors-all = Alla pekare
 settings-cursors-theme = Stil
 settings-cursors-size = Storlek
 settings-cursors-size-label = Pekarstorlek
 settings-cursors-get-more = Hämta fler pekare
-settings-cursors-get-more-description = Bläddra bland teman på GNOME-Look
 settings-cursors-folder = Pekarmapp
-settings-cursors-folder-description = Teman som du lägger i Hem › .local › share › icons visas här
 settings-cursors-remove-title = Ta bort { $theme }?
 settings-cursors-remove-description = Temat raderas från din ikonmapp.
-settings-cursors-cancel = Avbryt
 settings-cursors-remove = Ta bort
 settings-cursors-remove-theme = Ta bort { $theme }
 settings-wallpaper-for = Använd bakgrundsbild för

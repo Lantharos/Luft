@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Датотеките се преземаат кога ќе ги отворите
 settings-accounts-sign-in-again = Најави се повторно
-settings-accounts-keep = Задржи
 settings-accounts-remove = Отстрани
-settings-accounts-remove-confirm = Отстрани од овој компјутер
-settings-accounts-removing = Се отстранува
 settings-accounts-remove-note = Вашите датотеки остануваат во { $provider }. Промените направени тука прво се испраќаат таму.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Вашата Apple-сметка, потврдена со код од вашиот iPhone, iPad или Mac
-settings-accounts-provider-dropbox = Сметка на Dropbox, во прелистувачот
-settings-accounts-provider-nextcloud = Ваш сопствен сервер или серверот на вашата организација
-settings-accounts-provider-webdav = Кој било сервер што поддржува WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Повторна најава во { $account }
 settings-accounts-browser = Прелистувачот ќе се отвори за да се најавите со { $provider }. Luft никогаш не ја гледа вашата лозинка.
-settings-accounts-password-for = Внесете ја лозинката за { $user }.
 settings-accounts-apple-account = Apple-сметка
 settings-accounts-password = Лозинка
-settings-accounts-app-password = Лозинка за апликација
 settings-accounts-user = Корисничко име
-settings-accounts-apple-note = Користете ја лозинката за вашата Apple-сметка; лозинките за одделни апликации тука не функционираат. Потоа Apple ќе прикаже код на вашиот iPhone, iPad или Mac.
-settings-accounts-nextcloud-browser = Прелистувачот ќе се отвори за да се најавите на вашиот сервер и да му дозволите пристап на Luft.
 settings-accounts-use-app-password = Користи лозинка за апликација
-settings-accounts-error-server = Внесете ја адресата на серверот
-settings-accounts-error-apple-account = Внесете ја е-поштата на вашата Apple-сметка
-settings-accounts-error-user = Внесете го корисничкото име
-settings-accounts-error-password = Внесете ја лозинката
-settings-accounts-cancel = Откажи
-settings-accounts-back = Назад
 settings-accounts-continue-in-browser = Продолжи во прелистувачот
 settings-accounts-sign-in = Најави се
 settings-accounts-try-again = Обиди се повторно
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Завршете ја најавата с�
 settings-accounts-no-browser = Не се отвори прелистувач. Копирајте ја врската и отворете ја во прелистувач.
 settings-accounts-open-again = Отвори ја страницата повторно
 settings-accounts-copy-link = Копирај ја врската
-settings-accounts-copied = Копирано
 settings-accounts-code = Код за потврда
     .placeholder = Код од 6 цифри
 settings-accounts-text-me = Испрати ми код со SMS

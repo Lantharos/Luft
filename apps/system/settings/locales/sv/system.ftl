@@ -297,50 +297,27 @@ settings-accounts-kept = { $count ->
 }
 settings-accounts-on-demand = Filerna hämtas när du öppnar dem
 settings-accounts-sign-in-again = Logga in igen
-settings-accounts-keep = Behåll
 settings-accounts-unsynced-title = Ta bort ändå?
 settings-accounts-unsynced-description = Filer som ännu inte har nått { $name } raderas.
 settings-accounts-unsynced-remove = Ta bort ändå
 settings-accounts-remove = Ta bort
-settings-accounts-remove-confirm = Ta bort från den här datorn
-settings-accounts-removing = Tar bort
 settings-accounts-remove-note = Dina filer finns kvar i { $provider }.
 settings-accounts-remove-calendars-note = Dina kalendrar finns kvar i { $provider }.
 settings-accounts-use-for = Använd för
 settings-accounts-use-files = Filer
 settings-accounts-use-calendars = Kalendrar
-settings-accounts-icloud-calendars = iCloud-kalendrar
-    .description = Apple kräver ett appspecifikt lösenord för kalenderåtkomst. Skapa ett på account.apple.com under Inloggning och säkerhet.
 settings-accounts-app-specific-password = Appspecifikt lösenord för kalendrar
-settings-accounts-error-app-specific-password = Ange det appspecifika lösenordet
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Ditt Apple-konto, bekräftat med en kod från din iPhone, iPad eller Mac
-settings-accounts-provider-dropbox = Ett Dropbox-konto, i webbläsaren
-settings-accounts-provider-nextcloud = Din egen eller din organisations server
-settings-accounts-provider-webdav = Alla servrar som använder WebDAV
-settings-accounts-provider-google = Google Drive och Kalender, i webbläsaren
-settings-accounts-provider-caldav = Valfri kalenderserver, till exempel Fastmail eller din egen
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Logga in på { $account } igen
 settings-accounts-browser = Du loggar in med { $provider } i webbläsaren.
-settings-accounts-password-for = Ange lösenordet för { $user }.
 settings-accounts-apple-account = Apple-konto
 settings-accounts-password = Lösenord
-settings-accounts-app-password = Applösenord
 settings-accounts-user = Användarnamn
-settings-accounts-apple-note = Använd lösenordet för ditt Apple-konto. Appspecifika lösenord fungerar inte här. Apple visar sedan en kod på din iPhone, iPad eller Mac.
-settings-accounts-nextcloud-browser = Webbläsaren öppnas så att du kan logga in på din server och ge Luft åtkomst.
 settings-accounts-use-app-password = Använd ett applösenord i stället
-settings-accounts-error-server = Ange serveradressen
-settings-accounts-error-apple-account = Ange e-postadressen för ditt Apple-konto
-settings-accounts-error-user = Ange användarnamnet
-settings-accounts-error-password = Ange lösenordet
-settings-accounts-cancel = Avbryt
-settings-accounts-back = Tillbaka
 settings-accounts-continue-in-browser = Fortsätt i webbläsaren
 settings-accounts-sign-in = Logga in
 settings-accounts-try-again = Försök igen
@@ -350,7 +327,6 @@ settings-accounts-finish-in-browser = Slutför inloggningen med { $provider } i 
 settings-accounts-no-browser = Ingen webbläsare öppnades. Kopiera länken i stället.
 settings-accounts-open-again = Öppna sidan igen
 settings-accounts-copy-link = Kopiera länken
-settings-accounts-copied = Kopierad
 settings-accounts-code = Verifieringskod
     .placeholder = 6-siffrig kod
 settings-accounts-text-me = Skicka en kod via sms i stället

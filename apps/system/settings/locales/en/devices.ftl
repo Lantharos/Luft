@@ -485,6 +485,8 @@ settings-mouse-touchpad-disable-typing = Disable while typing
 ## Pen
 
 settings-pen-hand = Writing hand
+settings-pen-hand-left = Left
+settings-pen-hand-right = Right
 settings-pen-tip-feel = Tip feel
 settings-pen-eraser-feel = Eraser feel
 settings-pen-feel-soft = Soft

@@ -183,7 +183,6 @@ desktop-login-missing-property = Přihlašovací obrazovka neposkytla { $propert
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Vybrat obrázek
 desktop-picture-filter = Obrázky
-desktop-picture-unopenable = Tento obrázek nelze otevřít
 
 ## Updates
 desktop-updates-nvidia-summary = Vytěžte ze své grafiky NVIDIA maximum

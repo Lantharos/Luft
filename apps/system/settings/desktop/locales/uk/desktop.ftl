@@ -183,7 +183,6 @@ desktop-login-missing-property = Екран входу не передав { $pr
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Вибір зображення
 desktop-picture-filter = Зображення
-desktop-picture-unopenable = Це зображення не вдається відкрити
 
 ## Updates
 desktop-updates-nvidia-summary = Отримайте максимум від графіки NVIDIA

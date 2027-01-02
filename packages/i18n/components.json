@@ -19,7 +19,7 @@
 	{"name": "settings-personalization", "bundle": "settings", "mask": "apps/system/settings/locales/*/personalization.ftl", "sources": ["apps/system/settings/adler/personalization", "packages/web/settings-catalogue/catalogue.json"]},
 	{"name": "settings-protection", "bundle": "settings", "mask": "apps/system/settings/locales/*/protection.ftl", "sources": ["apps/system/settings/adler/protection"]},
 	{"name": "settings-system", "bundle": "settings", "mask": "apps/system/settings/locales/*/system.ftl", "sources": ["apps/system/settings/adler/system"]},
-	{"name": "settings-desktop", "bundle": "settings-desktop", "mask": "apps/system/settings/desktop/locales/*/desktop.ftl", "sources": ["apps/system/settings/desktop/src"]},
+	{"name": "settings-desktop", "bundle": "settings-desktop", "mask": "apps/system/settings/desktop/locales/*/desktop.ftl", "sources": ["apps/system/settings/desktop/src", "apps/system/settings/adler/backend"]},
 	{"name": "schelf-install", "bundle": "schelf", "mask": "apps/system/schelf/locales/*/install.ftl", "sources": ["apps/system/schelf/adler/management"]},
 	{"name": "schelf", "bundle": "schelf", "mask": "apps/system/schelf/locales/*/schelf.ftl", "sources": ["apps/system/schelf/adler/catalog.ts", "apps/system/schelf/adler/discover", "apps/system/schelf/adler/extensions", "apps/system/schelf/adler/main.tsx", "apps/system/schelf/adler/navigation.ts", "apps/system/schelf/adler/permissions", "apps/system/schelf/adler/store", "apps/system/schelf/adler/backend.rs", "apps/system/schelf/adler/windows.rs"]},
 	{"name": "schelf-pages", "bundle": "schelf", "mask": "apps/system/schelf/locales/*/pages.ftl", "sources": ["apps/system/schelf/adler/browse", "apps/system/schelf/adler/product", "apps/system/schelf/adler/updates"]},

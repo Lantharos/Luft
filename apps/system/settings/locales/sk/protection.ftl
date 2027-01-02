@@ -57,6 +57,8 @@ settings-security-chip-description = Bezpečne uchováva kľúče a kontroluje, 
 
 settings-security-signed-startup = Podpísané spustenie
 settings-security-signed-startup-purpose = Počítač spustí len softvér podpísaný preň
+settings-security-signed-startup-on = Ponuka zavádzania a systém sú podpísané pre tento počítač
+settings-security-signed-startup-restart = Začne sa používať po reštarte
 settings-security-try-again = Skúsiť znova
 
 ## Security: games with anti-cheat
@@ -153,18 +155,10 @@ settings-passwords-seal-title = Zapečatiť bezpečnostným čipom
 settings-passwords-seal-description = Ich kópie sa nebudú dať otvoriť v inom počítači
 settings-passwords-seal = Zapečatiť
 settings-passwords-fingerprint-on = Odomyká sa odtlačkom prsta
-settings-passwords-fingerprint-on-description = Prihlásenie odtlačkom prsta odomkne aj vaše heslá
-settings-passwords-fingerprint = Odomykať odtlačkom prsta
-settings-passwords-fingerprint-description = Najprv pridajte odtlačok prsta v časti Používatelia
 settings-passwords-pin = Po odtlačku prsta vyžadovať kód PIN
-settings-passwords-pin-locked = Ak to chcete zmeniť, odomknite zväzok kľúčov
 settings-passwords-pin-description = Aby ich samotný odtlačok prsta nemohol odomknúť
 settings-passwords-lock-with-screen = Zamykať spolu s obrazovkou
 settings-passwords-apps = Prihlásenia a aktivita aplikácií
-settings-passwords-apps-locked = Ak ich chcete vidieť, odomknite zväzok kľúčov
-settings-passwords-apps-description = Čo si tu aplikácie ukladajú a kedy to použili
-settings-passwords-apps-allowed = Ktoré aplikácie môžu používať vaše heslá
-settings-passwords-apps-allowed-hint = Nastavuje sa v časti Aplikácie
 
 ## Passwords and keys: apps with access
 
@@ -204,7 +198,6 @@ settings-passwords-ssh-unnamed = Kľúč bez názvu
 settings-passwords-ssh-in-chip = Uložený v bezpečnostnom čipe
 settings-passwords-ssh-added = Pridaný { $when }
 settings-passwords-ssh-confirm = Pýtať sa pred každým použitím
-settings-passwords-ssh-confirm-label = Pýtať sa pred každým použitím kľúča { $name }
 settings-passwords-ssh-add-row = Pridať kľúč
 settings-passwords-ssh-remove-title = Odstrániť „{ $name }“?
 settings-passwords-ssh-remove-chip = Existuje len v bezpečnostnom čipe tohto počítača, takže zmizne natrvalo. Servery, ktoré prijímajú iba tento kľúč, vás s ním už nepustia.
@@ -212,8 +205,6 @@ settings-passwords-ssh-remove-description = Servery, ktoré prijímajú iba tent
 settings-passwords-ssh-add-title = Pridať kľúč SSH
 settings-passwords-ssh-add-description = V tomto počítači sa vytvorí nový kľúč. Jeho verejný kľúč skopírujte na servery, do ktorých sa chcete prihlasovať.
 settings-passwords-ssh-name = Názov
-settings-passwords-ssh-name-placeholder = Napríklad pracovný notebook
 settings-passwords-ssh-chip = Uložiť v bezpečnostnom čipe
 settings-passwords-ssh-chip-description = Nikdy sa nedá skopírovať z tohto počítača, ani vami
-settings-passwords-ssh-chip-unsupported = Bezpečnostný čip tohto počítača nedokáže uchovávať kľúče SSH
 settings-passwords-ssh-add = Pridať kľúč

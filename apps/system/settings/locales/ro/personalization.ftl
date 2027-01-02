@@ -30,11 +30,8 @@ settings-cursors-order-popular = Populare
 settings-cursors-order-rating = Cele mai apreciate
 settings-cursors-order-newest = Noi
 settings-cursors-load-failed = Cursoarele nu pot fi încărcate
-settings-cursors-try-again = Încearcă din nou
 settings-cursors-no-match = Nimic nu corespunde căutării „{ $query }”
 settings-cursors-empty = Încă nu există cursoare aici
-settings-cursors-no-match-description = Încercați o căutare mai scurtă sau alt cuvânt
-settings-cursors-store-description = Teme partajate de comunitatea GNOME-Look
 settings-cursors-previous = Anterioară
 settings-cursors-next = Următoare
 settings-cursors-page = Pagina { $page } din { $pages }
@@ -43,7 +40,6 @@ settings-cursors-downloads = { $count ->
     [few] { $downloads } descărcări
    *[other] { $downloads } de descărcări
 }
-settings-cursors-installing = Se instalează { $name }
 settings-cursors-in-use = În uz
 settings-cursors-use = Folosește
 settings-cursors-get = Obține

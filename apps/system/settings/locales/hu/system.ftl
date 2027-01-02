@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = A fájlok megnyitáskor töltődnek le
 settings-accounts-sign-in-again = Újbóli bejelentkezés
-settings-accounts-keep = Megtartás
 settings-accounts-remove = Eltávolítás
-settings-accounts-remove-confirm = Eltávolítás erről a számítógépről
-settings-accounts-removing = Eltávolítás
 settings-accounts-remove-note = A fájlok megmaradnak itt: { $provider }. Az itt végzett módosítások előbb feltöltődnek.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Apple-fiókja, iPhone-on, iPaden vagy Macen kapott kóddal megerősítve
-settings-accounts-provider-dropbox = Dropbox-fiók, a böngészőben
-settings-accounts-provider-nextcloud = Saját vagy a szervezete kiszolgálója
-settings-accounts-provider-webdav = Bármely WebDAV-kiszolgáló
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Újbóli bejelentkezés: { $account }
 settings-accounts-browser = Megnyílik a böngésző, ahol bejelentkezhet { $provider } fiókjával. A Luft sosem látja a jelszavát.
-settings-accounts-password-for = Adja meg a jelszót ehhez: { $user }.
 settings-accounts-apple-account = Apple-fiók
 settings-accounts-password = Jelszó
-settings-accounts-app-password = Alkalmazásjelszó
 settings-accounts-user = Felhasználónév
-settings-accounts-apple-note = Apple-fiókja jelszavát használja; az alkalmazásspecifikus jelszavak itt nem működnek. Ezután az Apple egy kódot jelenít meg iPhone-ján, iPadjén vagy Macjén.
-settings-accounts-nextcloud-browser = Megnyílik a böngésző, ahol bejelentkezhet a kiszolgálójára, és hozzáférést adhat a Luftnak.
 settings-accounts-use-app-password = Inkább alkalmazásjelszó használata
-settings-accounts-error-server = Adja meg a kiszolgáló címét
-settings-accounts-error-apple-account = Adja meg Apple-fiókja e-mail-címét
-settings-accounts-error-user = Adja meg a felhasználónevet
-settings-accounts-error-password = Adja meg a jelszót
-settings-accounts-cancel = Mégse
-settings-accounts-back = Vissza
 settings-accounts-continue-in-browser = Folytatás a böngészőben
 settings-accounts-sign-in = Bejelentkezés
 settings-accounts-try-again = Újra
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Fejezze be a bejelentkezést { $provider }
 settings-accounts-no-browser = Nem nyílt meg böngésző. Másolja ki a hivatkozást, és nyissa meg egy böngészőben.
 settings-accounts-open-again = Oldal újbóli megnyitása
 settings-accounts-copy-link = Hivatkozás másolása
-settings-accounts-copied = Másolva
 settings-accounts-code = Ellenőrző kód
     .placeholder = 6 számjegyű kód
 settings-accounts-text-me = Inkább SMS-ben kérem a kódot

@@ -29,11 +29,8 @@ settings-cursors-order-popular = Népszerű
 settings-cursors-order-rating = Legjobbra értékelt
 settings-cursors-order-newest = Új
 settings-cursors-load-failed = Nem sikerült betölteni a kurzorokat
-settings-cursors-try-again = Újra
 settings-cursors-no-match = Nincs találat erre: „{ $query }”
 settings-cursors-empty = Még nincsenek itt kurzorok
-settings-cursors-no-match-description = Próbáljon rövidebb keresést vagy másik szót
-settings-cursors-store-description = A GNOME-Look közösség által megosztott témák
 settings-cursors-previous = Előző
 settings-cursors-next = Következő
 settings-cursors-page = { $page }. oldal / { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } letöltés
    *[other] { $downloads } letöltés
 }
-settings-cursors-installing = Telepítés: { $name }
 settings-cursors-in-use = Használatban
 settings-cursors-use = Használat
 settings-cursors-get = Letöltés

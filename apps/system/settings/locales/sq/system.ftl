@@ -215,37 +215,19 @@ settings-accounts-kept = { $count ->
     }
 settings-accounts-on-demand = Skedarët shkarkohen kur i hap
 settings-accounts-sign-in-again = Hyr sërish
-settings-accounts-keep = Mbaje
 settings-accounts-remove = Hiq
-settings-accounts-remove-confirm = Hiq nga ky kompjuter
-settings-accounts-removing = Po hiqet
 settings-accounts-remove-note = Skedarët e tu mbeten në { $provider }. Ndryshimet e bëra këtu dërgohen më parë.
 
 ## Accounts: providers
-
-settings-accounts-provider-icloud = Llogaria jote Apple, e konfirmuar me një kod nga iPhone, iPad ose Mac
-settings-accounts-provider-dropbox = Një llogari Dropbox, në shfletues
-settings-accounts-provider-nextcloud = Serveri yt ose i organizatës tënde
-settings-accounts-provider-webdav = Çdo server që përdor WebDAV
 
 ## Accounts: signing in
 
 settings-accounts-sign-in-again-title = Hyr sërish në { $account }
 settings-accounts-browser = Shfletuesi hapet që të hysh me { $provider }. Luft nuk e sheh kurrë fjalëkalimin tënd.
-settings-accounts-password-for = Shkruaj fjalëkalimin për { $user }.
 settings-accounts-apple-account = Llogaria Apple
 settings-accounts-password = Fjalëkalimi
-settings-accounts-app-password = Fjalëkalim aplikacioni
 settings-accounts-user = Emri i përdoruesit
-settings-accounts-apple-note = Përdor fjalëkalimin e llogarisë Apple; fjalëkalimet specifike për aplikacione nuk funksionojnë këtu. Më pas Apple shfaq një kod në iPhone, iPad ose Mac.
-settings-accounts-nextcloud-browser = Shfletuesi hapet që të hysh në serverin tënd dhe t’i japësh leje Luft.
 settings-accounts-use-app-password = Përdor një fjalëkalim aplikacioni
-settings-accounts-error-server = Shkruaj adresën e serverit
-settings-accounts-error-apple-account = Shkruaj email-in e llogarisë Apple
-settings-accounts-error-user = Shkruaj emrin e përdoruesit
-settings-accounts-error-password = Shkruaj fjalëkalimin
-settings-accounts-cancel = Anulo
-settings-accounts-back = Prapa
 settings-accounts-continue-in-browser = Vazhdo në shfletues
 settings-accounts-sign-in = Hyr
 settings-accounts-try-again = Provo sërish
@@ -255,7 +237,6 @@ settings-accounts-finish-in-browser = Përfundo hyrjen me { $provider } në shfl
 settings-accounts-no-browser = Nuk u hap asnjë shfletues. Kopjo lidhjen dhe hape në një shfletues.
 settings-accounts-open-again = Hap sërish faqen
 settings-accounts-copy-link = Kopjo lidhjen
-settings-accounts-copied = U kopjua
 settings-accounts-code = Kodi i verifikimit
     .placeholder = Kod me 6 shifra
 settings-accounts-text-me = Më dërgo kodin me SMS

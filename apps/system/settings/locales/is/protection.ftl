@@ -57,6 +57,8 @@ settings-security-chip-description = Geymir lykla á öruggan hátt og athugar h
 
 settings-security-signed-startup = Undirrituð ræsing
 settings-security-signed-startup-purpose = Leyfir aðeins hugbúnaði sem er undirritaður fyrir þessa tölvu að ræsa hana
+settings-security-signed-startup-on = Ræsivalmyndin og kerfið eru undirrituð fyrir þessa tölvu
+settings-security-signed-startup-restart = Tekur gildi eftir endurræsingu
 settings-security-try-again = Reyna aftur
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Innsigla með öryggiskubbnum
 settings-passwords-seal-description = Ekki er hægt að opna afrit af þeim á annarri tölvu
 settings-passwords-seal = Innsigla
 settings-passwords-fingerprint-on = Opnast með fingrafarinu þínu
-settings-passwords-fingerprint-on-description = Þegar þú skráir þig inn með því opnast lykilorðin þín líka
-settings-passwords-fingerprint = Opna með fingrafari
-settings-passwords-fingerprint-description = Bættu fyrst við fingrafari í Notendum
 settings-passwords-pin = Biðja um PIN-númer á eftir fingrafarinu
-settings-passwords-pin-locked = Taktu lyklakippuna úr lás til að breyta þessu
 settings-passwords-pin-description = Svo fingrafar eitt og sér geti ekki opnað þau
 settings-passwords-lock-with-screen = Læsa með skjánum
 settings-passwords-apps = Innskráningar og virkni forrita
-settings-passwords-apps-locked = Taktu lyklakippuna úr lás til að sjá þau
-settings-passwords-apps-description = Hvað forrit geyma hér og hvenær þau notuðu það
-settings-passwords-apps-allowed = Hvaða forrit mega nota lykilorðin þín
-settings-passwords-apps-allowed-hint = Stillt á síðunni Forrit
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Ónefndur lykill
 settings-passwords-ssh-in-chip = Geymdur í öryggiskubbnum
 settings-passwords-ssh-added = Bætt við { $when }
 settings-passwords-ssh-confirm = Spyrja fyrir hverja notkun
-settings-passwords-ssh-confirm-label = Spyrja fyrir hverja notkun á { $name }
 settings-passwords-ssh-add-row = Bæta við lykli
 settings-passwords-ssh-remove-title = Fjarlægja „{ $name }“?
 settings-passwords-ssh-remove-chip = Hann er aðeins til í öryggiskubbi þessarar tölvu, svo hann hverfur fyrir fullt og allt. Netþjónar sem samþykkja aðeins þennan lykil hleypa þér ekki lengur inn með honum.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Netþjónar sem samþykkja aðeins �
 settings-passwords-ssh-add-title = Bæta við SSH-lykli
 settings-passwords-ssh-add-description = Nýr lykill er búinn til á þessari tölvu. Afritaðu dreifilykil hans á netþjónana sem þú vilt skrá þig inn á.
 settings-passwords-ssh-name = Heiti
-settings-passwords-ssh-name-placeholder = Til dæmis vinnufartölva
 settings-passwords-ssh-chip = Geyma í öryggiskubbnum
 settings-passwords-ssh-chip-description = Enginn getur afritað hann af þessari tölvu, ekki heldur þú
-settings-passwords-ssh-chip-unsupported = Öryggiskubbur þessarar tölvu getur ekki geymt SSH-lykla
 settings-passwords-ssh-add = Bæta við lykli

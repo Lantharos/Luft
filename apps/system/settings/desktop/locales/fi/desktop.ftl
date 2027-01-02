@@ -183,7 +183,6 @@ desktop-login-missing-property = Kirjautumisnäytöltä puuttui tieto: { $proper
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Valitse kuva
 desktop-picture-filter = Kuvat
-desktop-picture-unopenable = Tätä kuvaa ei voi avata
 
 ## Updates
 desktop-updates-nvidia-summary = Ota kaikki irti NVIDIA-näytönohjaimestasi

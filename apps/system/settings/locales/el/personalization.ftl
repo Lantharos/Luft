@@ -29,11 +29,8 @@ settings-cursors-order-popular = Δημοφιλή
 settings-cursors-order-rating = Κορυφαία
 settings-cursors-order-newest = Νέα
 settings-cursors-load-failed = Δεν ήταν δυνατή η φόρτωση των δρομέων
-settings-cursors-try-again = Επανάληψη
 settings-cursors-no-match = Τίποτα δεν ταιριάζει με «{ $query }»
 settings-cursors-empty = Δεν υπάρχουν ακόμη δρομείς εδώ
-settings-cursors-no-match-description = Δοκιμάστε μια συντομότερη αναζήτηση ή άλλη λέξη
-settings-cursors-store-description = Θέματα που μοιράζεται η κοινότητα του GNOME-Look
 settings-cursors-previous = Προηγούμενη
 settings-cursors-next = Επόμενη
 settings-cursors-page = Σελίδα { $page } από { $pages }
@@ -41,7 +38,6 @@ settings-cursors-downloads = { $count ->
     [one] { $downloads } λήψη
    *[other] { $downloads } λήψεις
 }
-settings-cursors-installing = Εγκατάσταση του θέματος { $name }
 settings-cursors-in-use = Σε χρήση
 settings-cursors-use = Χρήση
 settings-cursors-get = Λήψη

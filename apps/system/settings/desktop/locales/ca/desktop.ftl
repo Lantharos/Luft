@@ -183,7 +183,6 @@ desktop-login-missing-property = La pantalla d’inici de sessió no ha indicat 
 ## Picture chooser for the login screen wallpaper and account pictures
 desktop-picture-choose-title = Trieu una imatge
 desktop-picture-filter = Imatges
-desktop-picture-unopenable = Aquesta imatge no es pot obrir
 
 ## Updates
 desktop-updates-nvidia-summary = Traieu el màxim profit de la targeta gràfica NVIDIA

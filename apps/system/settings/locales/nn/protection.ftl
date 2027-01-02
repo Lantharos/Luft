@@ -57,6 +57,8 @@ settings-security-chip-description = Held nøklar trygge og kontrollerer korleis
 
 settings-security-signed-startup = Signert oppstart
 settings-security-signed-startup-purpose = Lèt berre programvare som er signert for denne datamaskinen, starte han
+settings-security-signed-startup-on = Oppstartsmenyen og systemet er signerte for denne datamaskinen
+settings-security-signed-startup-restart = Blir teken i bruk når du har starta på nytt
 settings-security-try-again = Prøv igjen
 
 ## Security: games with anti-cheat
@@ -141,18 +143,10 @@ settings-passwords-seal-title = Forsegl med tryggleiksbrikka
 settings-passwords-seal-description = Kopiar av dei kan ikkje opnast på ein annan datamaskin
 settings-passwords-seal = Forsegl
 settings-passwords-fingerprint-on = Blir låst opp med fingeravtrykket ditt
-settings-passwords-fingerprint-on-description = Når du loggar inn med det, blir passorda dine òg låste opp
-settings-passwords-fingerprint = Lås opp med fingeravtrykket ditt
-settings-passwords-fingerprint-description = Legg først til eit fingeravtrykk under Brukarar
 settings-passwords-pin = Spør etter PIN-kode etter fingeravtrykket
-settings-passwords-pin-locked = Lås opp nøkkelringen for å endre dette
 settings-passwords-pin-description = Så eit fingeravtrykk åleine ikkje kan låse dei opp
 settings-passwords-lock-with-screen = Lås saman med skjermen
 settings-passwords-apps = Innloggingar og aktivitet i appar
-settings-passwords-apps-locked = Lås opp nøkkelringen for å sjå dei
-settings-passwords-apps-description = Kva appar lagrar her, og når dei brukte det
-settings-passwords-apps-allowed = Kva appar som kan bruke passorda dine
-settings-passwords-apps-allowed-hint = Blir stilt inn under Appar
 
 ## Passwords and keys: apps with access
 
@@ -190,7 +184,6 @@ settings-passwords-ssh-unnamed = Nøkkel utan namn
 settings-passwords-ssh-in-chip = Lagra i tryggleiksbrikka
 settings-passwords-ssh-added = Lagd til { $when }
 settings-passwords-ssh-confirm = Spør før kvar bruk
-settings-passwords-ssh-confirm-label = Spør før kvar bruk av { $name }
 settings-passwords-ssh-add-row = Legg til ein nøkkel
 settings-passwords-ssh-remove-title = Fjerne «{ $name }»?
 settings-passwords-ssh-remove-chip = Han finst berre i tryggleiksbrikka på denne datamaskinen, så han blir borte for godt. Tenarar som berre godtek denne nøkkelen, slepp deg ikkje inn med han lenger.
@@ -198,8 +191,6 @@ settings-passwords-ssh-remove-description = Tenarar som berre godtek denne nøkk
 settings-passwords-ssh-add-title = Legg til ein SSH-nøkkel
 settings-passwords-ssh-add-description = Ein ny nøkkel blir laga på denne datamaskinen. Kopier den offentlege nøkkelen hans til tenarane du vil logge inn på.
 settings-passwords-ssh-name = Namn
-settings-passwords-ssh-name-placeholder = Til dømes jobb-PC
 settings-passwords-ssh-chip = Lagre han i tryggleiksbrikka
 settings-passwords-ssh-chip-description = Han kan aldri kopierast ut av denne datamaskinen, ikkje eingong av deg
-settings-passwords-ssh-chip-unsupported = Tryggleiksbrikka på denne datamaskinen kan ikkje lagre SSH-nøklar
 settings-passwords-ssh-add = Legg til nøkkel

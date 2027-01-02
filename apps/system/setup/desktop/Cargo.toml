@@ -34,6 +34,7 @@ serde_json.workspace = true
 specta.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 ureq.workspace = true
+xkbcommon.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 zeroize = { workspace = true, features = ["serde"] }
 

@@ -1,6 +1,5 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Dialog, Labelled, openDialog, t, TextField } from "@lantharos/kontur";
-import { createTask } from "../sample/app.ts";
 import { joinWithCode } from "../state/organization.ts";
 
 /** Asks for the code an organization gives to whoever sets up its computers. */
@@ -9,7 +8,7 @@ export const askForCode = () =>
     const [code, write] = createSignal("");
     const look = createTask((code: string) => joinWithCode(code).then(close));
     const ready = () => !!code().trim();
-    const submit = () => ready() && look.run(code().trim());
+    const submit = () => ready() && !look.busy() && look.run(code().trim());
     return (
       <Dialog
         title={t("setup-organization-code-title")}
@@ -18,7 +17,7 @@ export const askForCode = () =>
           <Button primary label={t("setup-continue")} busy={look.busy} disabled={() => !ready()} onClick={submit} />
         }
       >
-        <Labelled label={t("setup-organization-code")} problem={look.error}>
+        <Labelled label={t("setup-organization-code")} problem={() => look.error()?.message}>
           <TextField
             autoFocus
             label={t("setup-organization-code")}

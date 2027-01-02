@@ -1,9 +1,9 @@
+import { createTask } from "@lantharos/adler";
 import type { Child } from "@lantharos/adler";
 import { Button, colors, t, Tiles } from "@lantharos/kontur";
 import { restart } from "../commands.ts";
 import { BlueScreen } from "../drawings/blueScreen.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { report } from "../state/report.ts";
 
 function Captioned({ at, label, children }: { at: number; label: string; children: Child }) {

@@ -3,7 +3,6 @@ use luft_app::dbus::service::{Map, Service, absent, get};
 use luft_app::dbus::{error_message, error_name, failed};
 use luft_i18n::t;
 use luft_installer_contract::{InstallPlan, MovingBox, Regional, Survey};
-use luft_variant::Version;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -56,17 +55,8 @@ pub struct InstallerState {
     pub error: String,
     pub secure_boot_code: String,
     pub erased: bool,
-    pub release: Release,
-}
-
-/// Where the Luft being installed stands: still early, a nightly, and whether a
-/// stable version was out when it was built.
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct Release {
-    early: bool,
-    nightly: bool,
-    stable_released: bool,
+    /// Whether the Luft being installed is still an early one.
+    pub early: bool,
 }
 
 #[derive(Deserialize, Type)]
@@ -98,11 +88,7 @@ pub async fn state() -> Result<Option<InstallerState>, String> {
         error: text(&map, "Error"),
         secure_boot_code: text(&map, "SecureBootCode"),
         erased: get(&map, "Erased").unwrap_or_default(),
-        release: Release {
-            early: get(&map, "Early").unwrap_or_default(),
-            nightly: Version::is_nightly(&text(&map, "Version")),
-            stable_released: get(&map, "StableReleased").unwrap_or_default(),
-        },
+        early: get(&map, "Early").unwrap_or_default(),
     }))
 }
 
@@ -198,9 +184,12 @@ pub async fn claim(regional: Regional, account: Account) -> Result<(), String> {
     .await
 }
 
-/// Tells how installing stands each time it moves on.
+/// Tells how installing stands, now and each time it moves on.
 pub async fn watch(changed: impl Fn(InstallerState)) -> Result<(), String> {
     let mut changes = INSTALLER.changes().await?;
+    if let Some(state) = state().await? {
+        changed(state);
+    }
     while changes.next().await.is_some() {
         if let Some(state) = state().await? {
             changed(state);

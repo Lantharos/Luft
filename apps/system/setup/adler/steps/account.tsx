@@ -1,4 +1,4 @@
-import { createMemo, createSignal, untrack } from "@lantharos/adler";
+import { createMemo, createSignal, createTask, untrack } from "@lantharos/adler";
 import {
   Avatar,
   Button,
@@ -15,7 +15,6 @@ import { recoveryKey } from "../commands.ts";
 import { keepKey } from "../dialogs/recoveryKey.tsx";
 import { WALLPAPER } from "../drawings/laptop.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { box, createAccount, recoveryRequired, suggestHostname } from "../state/install.ts";
 
 const USER_NAME = /^[a-z_][a-z0-9_-]{0,31}$/;
@@ -151,7 +150,7 @@ export function Account() {
       untrack(() => keepKey(key, () => create(key)));
     } else await create("");
   });
-  const submit = () => ready() && void creating.run();
+  const submit = () => ready() && !creating.busy() && void creating.run();
   return (
     <Page
       title={t("setup-account-title")}
@@ -192,7 +191,7 @@ export function Account() {
               onChange={setRecovery}
             />
           )}
-          {() => creating.error() && <view class="text-body text-danger px-4">{creating.error()}</view>}
+          {() => creating.error() && <view class="text-body text-danger px-4">{creating.error()!.message}</view>}
         </view>
       </view>
     </Page>

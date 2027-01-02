@@ -1,7 +1,6 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, createTask } from "@lantharos/adler";
 import { Button, Dialog, Labelled, openDialog, t, TextField } from "@lantharos/kontur";
 import { Box } from "../drawings/box.tsx";
-import { createTask } from "../sample/app.ts";
 import { openMovingBox } from "../state/install.ts";
 
 const LENGTH = 12;
@@ -14,7 +13,7 @@ export const askForBox = () =>
     const [code, write] = createSignal("");
     const unpack = createTask((code: string) => openMovingBox(code).then(close));
     const ready = () => characters(code()).length === LENGTH;
-    const submit = () => ready() && unpack.run(code());
+    const submit = () => ready() && !unpack.busy() && unpack.run(code());
     return (
       <Dialog
         title={t("setup-box-ask")}
@@ -29,7 +28,7 @@ export const askForBox = () =>
         <view class="items-center justify-center rounded-group bg-raised" style={{ height: 168 }}>
           <Box />
         </view>
-        <Labelled label={t("setup-box-code")} problem={unpack.error}>
+        <Labelled label={t("setup-box-code")} problem={() => unpack.error()?.message}>
           <TextField
             autoFocus
             label={t("setup-box-code")}

@@ -1,6 +1,5 @@
 import { createMemo, createSignal, untrack } from "@lantharos/adler";
 import { computer, type Phase } from "../commands.ts";
-import { opened } from "../sample/app.ts";
 
 const live = ["region", "network", "owner", "organization", "destination", "account", "finishing"] as const;
 const flows = {
@@ -46,5 +45,3 @@ export const canGoBack = createMemo(() => {
 
 /** Whether whoever sits here got as far as this step, or past it. */
 export const reached = (asked: Step) => index() >= order.indexOf(asked);
-
-if (opened) goTo(opened as Step);

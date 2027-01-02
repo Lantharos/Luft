@@ -1,10 +1,9 @@
-import { requestClose, untrack } from "@lantharos/adler";
+import { createTask, requestClose, untrack } from "@lantharos/adler";
 import { AppIcon, Button, colors, t } from "@lantharos/kontur";
 import { computer, finishFirstBoot } from "../commands.ts";
 import { WALLPAPER } from "../drawings/laptop.tsx";
 import { StartMark } from "../drawings/start.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { report } from "../state/report.ts";
 import { BlueScreens, RestartButton } from "./blueScreens.tsx";
 import { code } from "./secureBoot.tsx";

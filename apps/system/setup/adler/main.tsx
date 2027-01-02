@@ -1,4 +1,4 @@
-import type { Child } from "@lantharos/adler";
+import { render, type Child } from "@lantharos/adler";
 import { colors, Dialogs, formats, frameRadius, PageTransition, WindowDragRegion } from "@lantharos/kontur";
 import { index, phase, step, type Step } from "./state/flow.ts";
 import { follow as followInstaller, lookAtDrives } from "./state/install.ts";
@@ -47,8 +47,7 @@ function begin() {
   if (phase === "live") void lookAtDrives();
 }
 
-export function Main() {
-  begin();
+function Main() {
   return (
     <view
       class="size-full flex-col glass text-label font-medium overflow-hidden"
@@ -66,3 +65,6 @@ export function Main() {
     </view>
   );
 }
+
+begin();
+render(Main);

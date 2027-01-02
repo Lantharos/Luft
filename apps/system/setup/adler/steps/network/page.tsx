@@ -1,9 +1,8 @@
-import { createMemo, createSignal, onCleanup, untrack, type Child } from "@lantharos/adler";
+import { type Child, createMemo, createSignal, createTask, onCleanup, untrack } from "@lantharos/adler";
 import { Button, Empty, Loading, t, Tiles } from "@lantharos/kontur";
 import { closeNetworks, networks, openNetworks, setWifi, type WifiNetwork } from "../../commands.ts";
 import { askToJoin, showAll, signalIcon } from "../../dialogs/wifi.tsx";
 import { Page } from "../../frame.tsx";
-import { createTask } from "../../sample/app.ts";
 import { next } from "../../state/flow.ts";
 import {
   activate,

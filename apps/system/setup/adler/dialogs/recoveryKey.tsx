@@ -1,9 +1,8 @@
-import { createSignal, For } from "@lantharos/adler";
+import { createSignal, createTask, For } from "@lantharos/adler";
 import { Button, bytes, Dialog, Icon, NavTile, openDialog, Spinner, t, Tiles } from "@lantharos/kontur";
 import { DrivePicture } from "../../../disks/adler/drawings/drive.tsx";
 import { createWordCheck, RecoveryWords } from "../../../settings/adler/encryption/words.tsx";
 import { keyDrives, printKey, saveKey, type KeyDrive } from "../commands.ts";
-import { createTask } from "../sample/app.ts";
 import { report } from "../state/report.ts";
 
 /** Saves the key on whichever USB drive is picked. */
@@ -28,7 +27,7 @@ const saveToDrive = (key: string, saved: () => void) =>
                     label={drive().name}
                     value={bytes(drive().size)}
                     trailing={() => saving.busy() && onto() === drive().block && <Spinner />}
-                    onClick={() => void saving.run(drive())}
+                    onClick={() => !saving.busy() && void saving.run(drive())}
                   />
                 )}
               </For>
@@ -40,7 +39,7 @@ const saveToDrive = (key: string, saved: () => void) =>
             </view>
           )
         }
-        {() => saving.error() && <view class="text-body text-danger">{saving.error()}</view>}
+        {() => saving.error() && <view class="text-body text-danger">{saving.error()!.message}</view>}
       </Dialog>
     );
   });
@@ -49,7 +48,7 @@ const check = (key: string, done: () => Promise<unknown>) =>
   openDialog((close) => {
     const answers = createWordCheck(key.split(" "));
     const finishing = createTask(() => done().then(close));
-    const submit = () => answers.ready() && finishing.run();
+    const submit = () => answers.ready() && !finishing.busy() && finishing.run();
     const back = () => {
       if (finishing.busy()) return;
       close();
@@ -73,7 +72,7 @@ const check = (key: string, done: () => Promise<unknown>) =>
         }
       >
         {answers.fields(submit)}
-        {() => finishing.error() && <view class="text-body text-danger">{finishing.error()}</view>}
+        {() => finishing.error() && <view class="text-body text-danger">{finishing.error()!.message}</view>}
       </Dialog>
     );
   });
@@ -116,7 +115,7 @@ export const keepKey = (key: string, done: () => Promise<unknown>) =>
             label={t("setup-protect-print-short")}
             hint={t("setup-protect-print-away")}
             trailing={() => (printing.busy() ? <Spinner /> : printed() && <Icon name="check" size={14} />)}
-            onClick={() => void printing.run()}
+            onClick={() => !printing.busy() && void printing.run()}
           />
         </Tiles>
       </Dialog>

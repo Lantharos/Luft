@@ -132,6 +132,13 @@ pub struct Network {
     airplane: Option<super::airplane::Airplane>,
 }
 
+impl Network {
+    /// Whether it’s connected by a cable.
+    pub fn on_cable(&self) -> bool {
+        self.wired.iter().any(|wired| wired.state == Link::Connected)
+    }
+}
+
 fn link(device_state: u32) -> Link {
     match device_state {
         ACTIVATED => Link::Connected,

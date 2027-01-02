@@ -15,7 +15,7 @@ const ORGANIZATION: Service = Service {
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Member {
-    name: Option<String>,
+    pub name: Option<String>,
     address: String,
     key: String,
     computer: String,

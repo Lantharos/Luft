@@ -83,13 +83,11 @@ pub fn sheet<'a>(key: &'a str, computer: &str) -> Sheet<'a> {
     }
 }
 
-/// Writes the recovery key on the drive, and says what the drive is called.
-pub async fn save(key: &str, block: &str) -> Result<String, String> {
-    let drive = drives()
-        .await?
-        .into_iter()
-        .find(|drive| drive.block == block)
-        .ok_or_else(|| t!(L10N, "desktop-recovery-drive-gone"))?;
+/// Writes the recovery key on the drive.
+pub async fn save(key: &str, block: &str) -> Result<(), String> {
+    if !drives().await?.iter().any(|drive| drive.block == block) {
+        return Err(t!(L10N, "desktop-recovery-drive-gone"));
+    }
     let objects = udisks::objects().await?;
     let mounted = objects
         .get(block, udisks::FILESYSTEM)
@@ -108,7 +106,7 @@ pub async fn save(key: &str, block: &str) -> Result<String, String> {
     if mounted.is_none() {
         mounting::unmount(block).await?;
     }
-    saved.map(|_| drive.name)
+    saved.map(drop)
 }
 
 /// Tells which drives a recovery key can go on, now and each time that changes.

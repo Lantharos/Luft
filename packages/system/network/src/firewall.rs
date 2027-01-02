@@ -202,7 +202,7 @@ pub struct OpenPort {
 #[serde(rename_all = "camelCase")]
 pub struct Firewall {
     networks: Vec<GuardedNetwork>,
-    unclassified: Vec<NewNetwork>,
+    pub unclassified: Vec<NewNetwork>,
     open_ports: Vec<OpenPort>,
     apps: Vec<FirewallApp>,
 }

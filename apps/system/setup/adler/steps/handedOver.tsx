@@ -1,9 +1,8 @@
 import { Button, t } from "@lantharos/kontur";
-import { untrack } from "@lantharos/adler";
+import { createTask, untrack } from "@lantharos/adler";
 import { computer, leaveToOwner, shutDown } from "../commands.ts";
 import { Present } from "../drawings/laptop.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { report } from "../state/report.ts";
 
 /** Where installing for someone else ends. */
@@ -15,7 +14,7 @@ export function HandedOver() {
   return (
     <Page
       title={() => t(leaving.error() ? "setup-handed-over-failed" : "setup-handed-over-title")}
-      detail={() => leaving.error() || t("setup-handed-over-detail")}
+      detail={() => leaving.error()?.message ?? t("setup-handed-over-detail")}
       note={trust?.secureBoot === "on" && trust.key === "enrolled" && t("setup-handed-over-secure-boot")}
       actions={() =>
         leaving.error() ? (

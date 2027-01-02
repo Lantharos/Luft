@@ -1,9 +1,8 @@
-import { createSignal, untrack } from "@lantharos/adler";
+import { createSignal, createTask, untrack } from "@lantharos/adler";
 import { Button, Icon, t } from "@lantharos/kontur";
 import { computer, enrollSigningKey } from "../commands.ts";
 import { Laptop } from "../drawings/laptop.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { next } from "../state/flow.ts";
 import { report } from "../state/report.ts";
 import { BlueScreens, RestartButton } from "./blueScreens.tsx";

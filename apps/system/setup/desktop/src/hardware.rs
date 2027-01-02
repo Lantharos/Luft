@@ -1,3 +1,4 @@
+use futures_util::StreamExt;
 use luft_app::dbus::service::{Service, get};
 use serde::Serialize;
 use specta::Type;
@@ -15,7 +16,6 @@ const UPOWER: Service = Service {
 pub struct Hardware {
     pub nvidia: bool,
     pub portable: bool,
-    pub on_battery: bool,
     pub fingerprint: bool,
     pub security_key: bool,
 }
@@ -32,14 +32,25 @@ pub async fn detect() -> Hardware {
     Hardware {
         nvidia: !luft_variant::nvidia_cards().is_empty(),
         portable: portable(),
-        on_battery: UPOWER
-            .read()
-            .await
-            .ok()
-            .flatten()
-            .and_then(|properties| get(&properties, "OnBattery"))
-            .unwrap_or(false),
         fingerprint: luft_fingerprint::reader_present().await,
         security_key: luft_security_keys::plugged_in().await,
     }
+}
+
+async fn on_battery() -> Result<bool, String> {
+    Ok(UPOWER
+        .read()
+        .await?
+        .and_then(|properties| get(&properties, "OnBattery"))
+        .unwrap_or_default())
+}
+
+/// Tells whether the computer runs on its battery, now and each time that changes.
+pub async fn watch_battery(changed: impl Fn(bool)) -> Result<(), String> {
+    let mut changes = UPOWER.changes().await?;
+    changed(on_battery().await?);
+    while changes.next().await.is_some() {
+        changed(on_battery().await?);
+    }
+    Ok(())
 }

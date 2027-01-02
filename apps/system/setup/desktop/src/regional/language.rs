@@ -22,12 +22,17 @@ async fn remember_for_account(language: &str) -> Result<(), String> {
         .map_err(failed)
 }
 
-/// Has everything speak `language`, from the system’s messages to the account’s own.
-pub async fn use_language(language: &str) -> Result<(), String> {
-    let tag = luft_i18n::bcp47(language).unwrap_or_else(|| luft_i18n::SOURCE_LOCALE.to_owned());
+/// The language tag of a locale, such as `de-DE` for `de_DE.UTF-8`.
+pub fn tag(locale: &str) -> String {
+    luft_i18n::bcp47(locale).unwrap_or_else(|| luft_i18n::SOURCE_LOCALE.to_owned())
+}
+
+/// Has everything speak the language of a locale, from the system’s messages to the account’s own.
+pub async fn use_language(locale: &str) -> Result<(), String> {
+    let tag = tag(locale);
     L10N.use_locale(&tag);
     luft_trust::L10N.use_locale(&tag);
     luft_disks::L10N.use_locale(&tag);
     installer::call::<_, ()>("UseLanguage", &(tag,)).await?;
-    remember_for_account(language).await
+    remember_for_account(locale).await
 }

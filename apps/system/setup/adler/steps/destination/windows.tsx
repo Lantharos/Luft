@@ -52,7 +52,7 @@ const open = (choices: Choice[]) =>
         {choices.map(({ id, ...tile }) => (
           <ToggleTile
             {...tile}
-            checked={() => windowsChoices()[id]}
+            checked={() => !!windowsChoices()[id]}
             onChange={(on) => setWindowsChoices((choices) => ({ ...choices, [id]: on }))}
           />
         ))}

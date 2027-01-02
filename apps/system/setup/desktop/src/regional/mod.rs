@@ -1,10 +1,12 @@
 mod formats;
 mod keyboards;
 mod language;
+mod letters;
 mod zones;
 
 pub use formats::{set as set_formats, unset_country};
-pub use language::use_language;
+pub use language::{tag, use_language};
+pub use letters::letters;
 
 use std::time::Duration;
 
@@ -38,8 +40,8 @@ pub struct Catalog {
     zones: Vec<zones::Zone>,
 }
 
-#[derive(Deserialize, Serialize, Type)]
-pub struct Geolocation {
+#[derive(Deserialize)]
+struct Geolocation {
     time_zone: Option<String>,
 }
 
@@ -53,15 +55,15 @@ async fn online() -> bool {
         == Some(FULL_CONNECTIVITY)
 }
 
-/// Where the network says this computer is, when it’s online.
-pub async fn locate() -> Result<Option<Geolocation>, String> {
+/// The time zone the network says this computer is in, when it’s online.
+pub async fn locate() -> Result<Option<String>, String> {
     if !online().await {
         return Ok(None);
     }
     tokio::task::spawn_blocking(fetch_location)
         .await
         .map_err(failed)?
-        .map(Some)
+        .map(|place| place.time_zone)
 }
 
 fn fetch_location() -> Result<Geolocation, String> {

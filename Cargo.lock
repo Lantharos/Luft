@@ -11333,6 +11333,7 @@ dependencies = [
  "specta",
  "tokio",
  "ureq",
+ "xkbcommon",
  "zbus 6.9.0",
  "zeroize",
 ]

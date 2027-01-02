@@ -1,4 +1,4 @@
-import { createSignal, untrack } from "@lantharos/adler";
+import { createSignal, createTask, untrack } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -13,7 +13,6 @@ import {
 } from "@lantharos/kontur";
 import { signalLevel } from "@luft/network";
 import { setWifi, type Enterprise, type Security, type WifiNetwork } from "../commands.ts";
-import { createTask } from "../sample/app.ts";
 import { join, problemWith, secured, wifi } from "../state/network.ts";
 
 const SIGNALS = { none: "wifi-zero", weak: "wifi-zero", ok: "wifi-low", good: "wifi", excellent: "wifi" } as const;
@@ -54,7 +53,7 @@ export const askToJoin = (network?: WifiNetwork) =>
     );
     const ready = () =>
       !!name().trim() && password().length >= shortest(security()) && (!enterprise || !!user().trim());
-    const submit = () => ready() && joining.run();
+    const submit = () => ready() && !joining.busy() && joining.run();
     const earlier = untrack(() => (network ? problemWith(network.ssid) : ""));
     const field = (label: string, value: () => string, write: (text: string) => void, first: boolean) => (
       <Labelled label={label}>
@@ -79,7 +78,7 @@ export const askToJoin = (network?: WifiNetwork) =>
         {enterprise && field(t("setup-account-user-name"), user, setUser, true)}
         <Labelled
           label={t("setup-network-password")}
-          problem={() => !joining.busy() && (joining.error() || (!password() && earlier))}
+          problem={() => !joining.busy() && (joining.error()?.message || (!password() && earlier))}
         >
           <PasswordField
             autoFocus={!!network && !enterprise}

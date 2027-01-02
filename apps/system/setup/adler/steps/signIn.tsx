@@ -1,11 +1,10 @@
-import { createSignal, untrack, type Child } from "@lantharos/adler";
+import { type Child, createSignal, createTask, untrack } from "@lantharos/adler";
 import { Button, colors, Icon, language, NavTile, SecurityKeyPicture, showMessage, Spinner, t, Tiles } from "@lantharos/kontur";
 import { computer, fingerprints, type Fingerprints } from "../commands.ts";
 import { addFinger } from "../dialogs/signIn/fingerprint.tsx";
 import { addKey } from "../dialogs/signIn/securityKey.tsx";
 import { nameOf } from "../drawings/hands.tsx";
 import { Page } from "../frame.tsx";
-import { createTask } from "../sample/app.ts";
 import { next } from "../state/flow.ts";
 
 const HEIGHT = 232;
@@ -63,7 +62,7 @@ export function SignIn() {
                       <Icon name="fingerprint" size={92} />
                     </Scene>
                   }
-                  onClick={() => void asking.run()}
+                  onClick={() => !asking.busy() && void asking.run()}
                 />
               ),
               securityKey && (

@@ -43,7 +43,7 @@ pub enum Stick {
 
 #[derive(Deserialize, Type)]
 pub struct Code {
-    code: String,
+    pub code: String,
 }
 
 pub async fn from_code(Code { code }: Code) -> Result<Joining, String> {

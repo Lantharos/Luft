@@ -27,7 +27,7 @@ await Promise.all(
       tsconfig: "./tsconfig.json",
       jsx: { development: false, runtime: "automatic", importSource: "@lantharos/adler" },
       define: { settingsRows },
-      plugins: [kontur()],
+      plugins: [kontur(app === "kontur" ? { icons: "all" } : {})],
     }),
   ),
 );

@@ -73,6 +73,15 @@ Run `schelf init` in the app's folder. It reads `App.toml`, claims the app's id 
 
 On Luft, AppImages run in a [sandbox](/build/sandbox/app-sandbox/). What the app may reach beyond it is in `[sandbox]` in `App.toml`, and [App permissions](/build/sandbox/app-permissions/) lists what you can ask for. People see it before they install the app.
 
+An app that needs something only a newer Luft has says so in `App.toml`:
+
+```toml
+[luft]
+minimum = "1.2"
+```
+
+A nightly is written like `"1.2-nightly.21"`, and comes before the release it leads to. Schelf offers the newest release the computer's Luft can run, and says which Luft the app needs when there is none.
+
 ## Updates
 
 An Adler app never updates itself. Whatever installed it does:

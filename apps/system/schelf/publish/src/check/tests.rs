@@ -290,3 +290,25 @@ fn schelf_check_asks_for_the_oldest_luft_the_extension_runs_on() {
         ]
     );
 }
+
+#[test]
+fn an_app_that_names_the_oldest_luft_it_runs_on_names_a_version_of_luft() {
+    let folder = notes();
+    let with = |minimum: &str| {
+        let text = follow_schelf_updates(SABINE_TOML);
+        write(
+            folder.path(),
+            "App.toml",
+            format!("{text}\n[luft]\nminimum = \"{minimum}\"\n"),
+        );
+        messages(folder.path())
+            .into_iter()
+            .filter(|message| message.contains("luft.minimum"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(with("1.0-nightly.65"), Vec::<String>::new());
+    assert_eq!(
+        with("65"),
+        ["error: App.toml luft.minimum: A Luft version looks like 1.2 or 1.2-nightly.21"]
+    );
+}

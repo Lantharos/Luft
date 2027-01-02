@@ -1,13 +1,10 @@
 pub mod issues;
 pub mod listing;
+mod luft;
 pub mod media;
 pub mod preview;
 
 use std::path::Path;
-use std::sync::LazyLock;
-
-use regex::Regex;
-use toml::{Table, Value};
 
 use crate::error::Result;
 use crate::project::config::{ConfigPlace, relative};
@@ -22,9 +19,6 @@ use crate::schema::{
 };
 use crate::setup::workflow::{PUBLISH_ACTION, SCHELF_WORKFLOW};
 use issues::{Issue, Level, errors_from};
-
-static LUFT_VERSION: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(\d+)\.(\d+)(?:-nightly\.(\d+))?$").unwrap());
 
 /// What `schelf check` found in the files.
 pub struct Validation {
@@ -74,51 +68,6 @@ fn read_listing_files(
     issues.extend(media::media_issues(root, &folder, &file, &value));
     issues.extend(listing::listing_issues(&file, &value));
     Ok(Some(value))
-}
-
-fn luft_issues(luft: Option<&Table>) -> Vec<Issue> {
-    let inside = luft
-        .and_then(|luft| luft.get("inside"))
-        .filter(|inside| !inside.is_bool())
-        .map(|_| {
-            Issue::new(
-                Level::Error,
-                "extension.toml",
-                Some("luft.inside"),
-                "luft.inside is true to ask for each release to run inside Luft, or false",
-            )
-        });
-    minimum_issues(luft.and_then(|luft| luft.get("minimum")))
-        .into_iter()
-        .chain(inside)
-        .collect()
-}
-
-fn minimum_issues(minimum: Option<&Value>) -> Vec<Issue> {
-    let Some(minimum) = minimum else {
-        return vec![
-            Issue::new(
-                Level::Error,
-                "extension.toml",
-                Some("luft.minimum"),
-                "doesn't say the oldest Luft it runs on",
-            )
-            .hinted("Add [luft] with minimum = \"1.0\", or a nightly such as minimum = \"1.0-nightly.27\"."),
-        ];
-    };
-    let message = match minimum.as_str() {
-        Some(version) if LUFT_VERSION.is_match(version) => return Vec::new(),
-        Some(_) => "A Luft version looks like 1.2 or 1.2-nightly.21",
-        None => {
-            "extension.toml needs the oldest Luft it runs on: add [luft] with minimum = \"1.0\", or a nightly such as minimum = \"1.0-nightly.27\""
-        }
-    };
-    vec![Issue::new(
-        Level::Error,
-        "extension.toml",
-        Some("luft.minimum"),
-        message,
-    )]
 }
 
 fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
@@ -176,6 +125,9 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
             ),
         ));
     }
+    if let Some(app) = &project.app {
+        issues.extend(luft::app_issues(app.luft.as_ref()));
+    }
     if let Some(extension) = &project.extension {
         if manifest.extension_api != Some(extension.api) {
             let declared = manifest
@@ -188,7 +140,7 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
                 format!("{declared}, but extension.toml targets {}", extension.api),
             ));
         }
-        issues.extend(luft_issues(extension.luft.as_ref()));
+        issues.extend(luft::extension_issues(extension.luft.as_ref()));
     }
     let schelf_updates = project
         .app

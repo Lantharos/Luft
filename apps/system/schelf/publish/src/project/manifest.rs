@@ -56,6 +56,7 @@ pub struct AppManifest {
     pub icon: Option<String>,
     pub sandbox: bool,
     pub updates_provider: Option<String>,
+    pub luft: Option<Table>,
 }
 
 fn text(table: Option<&Table>, key: &str) -> Option<String> {
@@ -81,6 +82,7 @@ pub fn read_manifest(source: &str, toolkit: Toolkit) -> Result<AppManifest> {
         icon: text(app, "icon"),
         sandbox: file.contains_key("sandbox"),
         updates_provider: text(file.get("updates").and_then(Value::as_table), "provider"),
+        luft: file.get("luft").and_then(Value::as_table).cloned(),
     })
 }
 

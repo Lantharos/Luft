@@ -46,7 +46,7 @@ pub async fn cover_colors(cover: PathBuf) -> Option<[[f32; 3]; 4]> {
     adler::blocking(move || music::palette(&cover)).await
 }
 
-/// What songs say about themselves, in the same order.
+/// What the songs among some files say about themselves, in the same order.
 #[command]
 pub async fn read_tags(paths: Vec<String>) -> Vec<Tags> {
     adler::blocking(move || music::read_all(&paths)).await

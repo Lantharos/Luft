@@ -103,7 +103,7 @@ export const rememberPosition = (path: string, size: number, at: number, length:
 
 export const changeVolume = (volume: Volume) => command<void>("change_volume", { volume });
 
-/** What songs say about themselves, in the same order. */
+/** What the songs among some files say about themselves, in the same order. */
 export const readTags = (paths: string[]) => command<Tags[]>("read_tags", { paths });
 
 /** The colours that stand out on a cover, from 0 to 1. */

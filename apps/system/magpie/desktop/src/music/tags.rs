@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::cache;
+use crate::folder::kinds::{self, Kind};
 
 const ART_BUDGET: u64 = 256 * 1024 * 1024;
 const FOLDER_ART: [&str; 4] = ["cover", "folder", "front", "album"];
@@ -44,10 +45,14 @@ fn prune_art() {
     });
 }
 
-/// What songs say about themselves, in the same order.
+/// What the songs among some files say about themselves, in the same order.
 pub fn read_all(paths: &[String]) -> Vec<Tags> {
     prune_art();
-    let mut all: Vec<Tags> = paths.par_iter().map(|path| read(path)).collect();
+    let mut all: Vec<Tags> = paths
+        .par_iter()
+        .filter(|path| kinds::kind(Path::new(path)) == Some(Kind::Audio))
+        .map(|path| read(path))
+        .collect();
     add_folder_art(&mut all);
     all
 }

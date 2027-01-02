@@ -1,11 +1,10 @@
 import { createSignal } from "@lantharos/adler";
 import { bytes, colors, Icon, NavTile, Problem, Spinner, t, Tiles } from "@lantharos/kontur";
+import { checkVolume, repairVolume, type Drive, type Volume } from "../../commands.ts";
 import { filesystemName, folderName, inner, isLocked, isProtected, volumeName } from "../../format.ts";
 import { holdsLuft, isEncrypted } from "../../state/drives.ts";
 import { isLuftStorage, typeName } from "../../state/partitionTypes.ts";
-import { ask } from "../../state/request.ts";
-import type { Drive, Volume } from "../../state/types.ts";
-import { createJob, type Job } from "../../state/work.ts";
+import { createActions, type Actions } from "../../state/work.ts";
 import { openStartup } from "../volume/startup.tsx";
 import { openFacts, type Fact } from "./facts.tsx";
 
@@ -26,20 +25,22 @@ const UNREPAIRABLE = ["btrfs"];
 type Found = "sound" | "damaged" | "repaired" | null;
 
 /** Looks for damage to the filesystem, and mends it. */
-function CheckTile({ volume, job }: { volume: Volume; job: Job }) {
+function CheckTile({ volume, job }: { volume: Volume; job: Actions }) {
   const [found, find] = createSignal<Found>(null);
   const { block, fsType } = inner(volume);
   const check = () =>
-    void job.attempt(async () => find((await ask<boolean>("volumes", "check", { block })) ? "sound" : "damaged"));
+    job.run(async () => {
+      const sound = await checkVolume(block);
+      if (sound !== null) find(sound ? "sound" : "damaged");
+    });
   const repair = () =>
-    void job.attempt(async () => {
-      await ask("volumes", "repair", { block });
-      find("repaired");
+    job.run(async () => {
+      if (await repairVolume(block)) find("repaired");
     });
   const repairable = !UNREPAIRABLE.includes(fsType);
   return () => {
     const state = found();
-    const busy = job.working();
+    const busy = job.busy();
     const damaged = state === "damaged";
     const act = damaged ? repairable && repair : !state && check;
     const label = () => {
@@ -68,7 +69,7 @@ function CheckTile({ volume, job }: { volume: Volume; job: Job }) {
 /** What can be looked after about a partition. */
 function Care({ drive, volume, close }: { drive: Drive; volume: Volume; close: () => void }) {
   const { startup } = inner(volume);
-  const job = createJob(volume.block);
+  const job = createActions(volume.block);
   return (
     <>
       <Tiles fill>

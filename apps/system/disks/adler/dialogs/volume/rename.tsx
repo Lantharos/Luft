@@ -1,19 +1,20 @@
 import { createSignal } from "@lantharos/adler";
 import { Labelled, openDialog, t, TextField } from "@lantharos/kontur";
+import { renameVolume, type Volume } from "../../commands.ts";
 import { inner, tooLong, volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 
 function RenameDialog({ volume, close }: { volume: Volume; close: () => void }) {
   const { block, label, fsType } = inner(volume);
   const [name, write] = createSignal(label);
-  const job = createJob(volume.block);
+  const job = createJob(volume.block, async () => {
+    if (await renameVolume(block, name().trim())) close();
+  });
   const ready = () => name().trim() !== label && !tooLong(name().trim(), fsType);
   const submit = () => {
-    if (ready()) void job.attempt(() => ask("volumes", "rename", { block, label: name().trim() }).then(close));
+    if (ready()) job.run();
   };
   return (
     <Form

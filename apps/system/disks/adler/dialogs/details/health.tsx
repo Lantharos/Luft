@@ -13,11 +13,10 @@ import {
   t,
   Tiles,
 } from "@lantharos/kontur";
+import { startSelftest, stopSelftest, type Drive, type Health } from "../../commands.ts";
 import { running, temperature } from "../../format.ts";
 import { driveOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Drive, Health } from "../../state/types.ts";
-import { createJob } from "../../state/work.ts";
+import { createActions } from "../../state/work.ts";
 
 const stopped = ["aborted", "interrupted", "ctrl_reset", "ns_removed"];
 
@@ -29,7 +28,7 @@ function lastResult(status: string) {
 
 function advice({ state, badSectors }: Health) {
   if (state === "good") return null;
-  return badSectors > 0 ? t("disks-health-advice-sectors", { count: badSectors }) : t("disks-health-advice-" + state);
+  return badSectors > 0 ? t("disks-health-advice-sectors", { count: badSectors }) : t(`disks-health-advice-${state}`);
 }
 
 function Verdict({ health }: { health: Health }) {
@@ -66,8 +65,14 @@ function Figures({ health: { temperature: degrees, powerOnHours, badSectors } }:
   );
 }
 
-function TestButton({ id, disabled, start }: { id: string; disabled: () => boolean; start: () => void }) {
-  const { hover, tooltip } = createTooltip(t(id + ".tooltip"));
+interface TestProps {
+  id: "disks-health-quick-test" | "disks-health-full-test";
+  disabled: () => boolean;
+  start: () => void;
+}
+
+function TestButton({ id, disabled, start }: TestProps) {
+  const { hover, tooltip } = createTooltip(t(`${id}.tooltip`));
   return (
     <view onHover={hover}>
       <Button label={t(id)} disabled={disabled} onClick={start} />
@@ -77,13 +82,13 @@ function TestButton({ id, disabled, start }: { id: string; disabled: () => boole
 }
 
 function Selftest({ drive, health }: { drive: Drive; health: () => Health }) {
-  const { working, problem, attempt } = createJob(`${drive.id}:test`);
+  const job = createActions(`${drive.id}:test`);
   const testing = createMemo(() => health().selftest.status === "inprogress");
   const done = () => {
     const { remaining } = health().selftest;
     return remaining === null ? null : 1 - remaining / 100;
   };
-  const start = (extended: boolean) => void attempt(() => ask("drives", "test", { drive: drive.id, extended }));
+  const start = (extended: boolean) => job.run(() => startSelftest(drive.id, extended));
   const state = () => {
     if (!testing()) return lastResult(health().selftest.status);
     const share = done();
@@ -103,13 +108,13 @@ function Selftest({ drive, health }: { drive: Drive; health: () => Health }) {
             testing() ? (
               <Button
                 label={t("disks-health-stop-test")}
-                busy={working}
-                onClick={() => void attempt(() => ask("drives", "stopTest", { drive: drive.id }))}
+                busy={job.busy}
+                onClick={() => job.run(() => stopSelftest(drive.id))}
               />
             ) : (
               <>
-                <TestButton id="disks-health-quick-test" disabled={working} start={() => start(false)} />
-                <TestButton id="disks-health-full-test" disabled={working} start={() => start(true)} />
+                <TestButton id="disks-health-quick-test" disabled={job.busy} start={() => start(false)} />
+                <TestButton id="disks-health-full-test" disabled={job.busy} start={() => start(true)} />
               </>
             )
           }
@@ -123,7 +128,7 @@ function Selftest({ drive, health }: { drive: Drive; health: () => Health }) {
           )
         }
       </view>
-      <Problem text={problem} />
+      <Problem text={job.problem} />
     </>
   );
 }

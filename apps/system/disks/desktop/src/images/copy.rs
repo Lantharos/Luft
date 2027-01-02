@@ -1,15 +1,16 @@
-use crate::l10n::L10N;
-use luft_i18n::t;
 use std::fs::File;
 use std::path::PathBuf;
 use std::slice;
-use std::sync::atomic::AtomicBool;
 
-use crate::actions::mounting;
-use crate::copying::transfer::{Progress, transfer};
-use crate::events::{Event, Events};
+use luft_i18n::t;
+use luft_trust::drives::Leave;
 use serde::Serialize;
+use specta::Type;
 
+use super::Claim;
+use crate::actions::{hold, mounting};
+use crate::copying::transfer::{Progress, transfer};
+use crate::l10n::L10N;
 use crate::udisks::{self, BLOCK, no_options};
 
 pub enum Direction {
@@ -17,83 +18,117 @@ pub enum Direction {
         source: File,
         output: File,
         destination: PathBuf,
-        size: u64,
         /// What to mount again once it's saved.
         mounted: Vec<String>,
     },
     Restore {
         input: File,
         target: File,
-        size: u64,
     },
 }
 
-impl Direction {
-    pub fn reason(&self) -> String {
-        match self {
-            Self::Create { .. } => t!(L10N, "disks-hold-saving-image"),
-            Self::Restore { .. } => t!(L10N, "disks-hold-writing-image"),
-        }
-    }
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
+/// How much of a disk image is saved, or written to a drive.
+#[derive(Serialize, Type)]
 pub struct ImageProgress {
+    /// The drive or partition it's about.
     block: String,
     restoring: bool,
     copied: u64,
     total: u64,
+    /// How many bytes are copied in a second.
     rate: u64,
     finished: bool,
-    error: Option<String>,
 }
 
-pub fn run(events: &Events, block: &str, direction: Direction, cancelled: &AtomicBool) {
-    let restoring = matches!(direction, Direction::Restore { .. });
-    let report = |copied: u64, total: u64, rate: u64, finished: bool, error: Option<String>| {
-        events.emit(Event::Image(ImageProgress {
+/// A disk image that's ready to be saved or written.
+pub struct Copying {
+    block: String,
+    direction: Direction,
+    size: u64,
+    _leave: Leave,
+    claim: Claim,
+}
+
+impl Copying {
+    pub(super) fn new(
+        block: &str,
+        direction: Direction,
+        size: u64,
+        leave: Leave,
+        claim: Claim,
+    ) -> Self {
+        Self {
             block: block.to_owned(),
-            restoring,
-            copied,
-            total,
-            rate,
-            finished,
-            error,
-        }));
-    };
-    let copy = |from: &File, to: &File, total: u64| {
-        let underway = |Progress { copied, rate }| report(copied, total, rate, false, None);
-        transfer(from, to, slice::from_ref(&(0..total)), cancelled, underway).map(|()| total)
-    };
-    let outcome = match direction {
-        Direction::Create {
-            source,
-            output,
-            destination,
+            direction,
             size,
-            mounted,
-        } => {
-            let copied = copy(&source, &output, size);
-            if copied.is_err() {
-                let _ = std::fs::remove_file(&destination);
+            _leave: leave,
+            claim,
+        }
+    }
+
+    /// Copies all of it, and tells how far it is.
+    pub async fn run(
+        self,
+        told: impl Fn(ImageProgress) + Clone + Send + 'static,
+    ) -> Result<(), String> {
+        let Self {
+            block,
+            direction,
+            size,
+            claim,
+            _leave,
+        } = self;
+        let restoring = matches!(direction, Direction::Restore { .. });
+        let report = {
+            let block = block.clone();
+            move |copied, rate, finished| {
+                told(ImageProgress {
+                    block: block.clone(),
+                    restoring,
+                    copied,
+                    total: size,
+                    rate,
+                    finished,
+                });
             }
-            drop(source);
-            luft_app::block_on(mounting::mount_again(&mounted));
-            copied
-        }
-        Direction::Restore {
-            input,
-            target,
-            size,
-        } => {
-            let copied = copy(&input, &target, size);
-            let _ = luft_app::block_on(udisks::run(block, BLOCK, "Rescan", &(no_options(),)));
-            copied
-        }
-    };
-    match outcome {
-        Ok(total) => report(total, total, 0, true, None),
-        Err(error) => report(0, 0, 0, true, Some(error)),
+        };
+        let copy = async |from: File, to: File| {
+            let (stopped, report) = (claim.stopped.clone(), report.clone());
+            tokio::task::spawn_blocking(move || {
+                let underway = |Progress { copied, rate }| report(copied, rate, false);
+                transfer(&from, &to, slice::from_ref(&(0..size)), &stopped, underway)
+            })
+            .await
+            .map_err(|error| error.to_string())
+            .flatten()
+        };
+        match direction {
+            Direction::Create {
+                source,
+                output,
+                destination,
+                mounted,
+            } => {
+                let work = async {
+                    let copied = copy(source, output).await;
+                    if copied.is_err() {
+                        let _ = std::fs::remove_file(&destination);
+                    }
+                    mounting::mount_again(&mounted).await;
+                    copied
+                };
+                hold::during(&t!(L10N, "disks-hold-saving-image"), work).await
+            }
+            Direction::Restore { input, target } => {
+                let work = async {
+                    let copied = copy(input, target).await;
+                    let _ = udisks::run(&block, BLOCK, "Rescan", &(no_options(),)).await;
+                    copied
+                };
+                hold::during(&t!(L10N, "disks-hold-writing-image"), work).await
+            }
+        }?;
+        report(size, 0, true);
+        Ok(())
     }
 }

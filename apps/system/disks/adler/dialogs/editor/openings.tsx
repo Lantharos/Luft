@@ -1,8 +1,8 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { Labelled, PasswordField, t } from "@lantharos/kontur";
+import { remembersPassphrase } from "../../commands.ts";
 import type { Part } from "../../editor/model.ts";
 import { encryptionOf, volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
 
 /** Asks for the passphrases of encrypted partitions that Luft doesn’t know, by their keys. */
 export function createOpenings(parts: Part[], submit: () => void) {
@@ -12,7 +12,7 @@ export function createOpenings(parts: Part[], submit: () => void) {
   const open = (key: string) => setUnknown((all) => (all.includes(key) ? all : [...all, key]));
   for (const { key } of parts) {
     if (encryptionOf(volumeOf(key)!)?.autoUnlock) continue;
-    void ask<boolean>("encryption", "remembered", { block: key }).then((known) => !known && open(key));
+    void remembersPassphrase(key).then((known) => !known && open(key));
   }
   return {
     ready: () => unknown().every((key) => typed.get(key)![0]()),

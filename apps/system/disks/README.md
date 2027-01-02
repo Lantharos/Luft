@@ -6,13 +6,15 @@ Changes go through UDisks, and encryption through [trustd](../../../security/REA
 
 ## Build and run
 
-The interface and the code between it and the drives are in `adler`. `desktop` is the library that talks to UDisks and trustd, moves partitions, copies images and measures space. [`apps/native`](../../native) builds them:
+The interface is in `adler`, and the commands it gives to the drives are in `adler/backend`. `desktop` is the library that talks to UDisks and trustd, moves partitions, copies images and measures space. [`apps/native`](../../native) builds them:
 
 ```sh
 cd ../../native
 bun install
 bun run preview disks
 ```
+
+After a change to a command, a topic or a message, `ADLER_BINDINGS=write cargo run --bin disks` writes `adler/commands.ts` again.
 
 It shows this computer's own drives, and what you do to them really happens.
 
@@ -22,7 +24,8 @@ It shows this computer's own drives, and what you do to them really happens.
 | `editor` | The plan for changing partitions |
 | `dialogs` | Formatting, encryption, images, health and other systems |
 | `space` | What's using space |
-| `state` | What arrives from the library, and requests to it |
+| `state` | What's shown, what Disks was opened with, and the work that's being done |
+| `backend` | The commands, and what the interface follows |
 
 Disks opens `.iso` and raw disk image files.
 

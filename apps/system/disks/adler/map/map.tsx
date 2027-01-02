@@ -29,7 +29,7 @@ const HEIGHT = 184;
 const GAP = 4;
 const SLIVER = 18;
 /** The width a piece needs before its name goes on it. */
-export const NAMED = 76;
+const NAMED = 76;
 const FIELDS = 372;
 const nowhere: Placed = { left: 0, width: 0 };
 

@@ -1,10 +1,9 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { bytes, Checkbox, Labelled, openDialog, t, TextField, Tiles, ToggleTile } from "@lantharos/kontur";
+import { formatDrive, formatVolume, type Drive, type Filesystem, type Format, type Volume } from "../../commands.ts";
 import { DrivePicture } from "../../drawings/drive.tsx";
 import { builtIn, inner, tooLong, volumeName } from "../../format.ts";
 import { available, driveOf, volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Drive, Filesystem, Format, Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 import { createTypedName } from "../ask/typedName.tsx";
@@ -23,8 +22,8 @@ interface FormatProps {
 
 const erase = (format: Format, older: boolean, { drive, volume }: FormatProps) =>
   volume
-    ? ask("volumes", "format", { block: volume.block, format })
-    : ask("drives", "format", { block: drive.block, size: drive.size, older, format });
+    ? formatVolume(volume.block, format)
+    : formatDrive(drive.block, drive.size, older, format);
 
 function FormatDialog({ drive, volume, close }: FormatProps & { close: () => void }) {
   const [filesystem, choose] = createSignal<Filesystem>(drive.removable ? "exfat" : "ext4");
@@ -35,7 +34,6 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
   const [overwrite, setOverwrite] = createSignal(false);
   const [remember, setRemember] = createSignal(false);
   const passphrase = createPassphrase({ label: t("disks-passphrase"), confirm: t("disks-passphrase-confirm") });
-  const job = createJob(volume?.block ?? drive.block);
   const encryptable = createMemo(() => ENCRYPTABLE.includes(filesystem()));
   const encrypted = () => encrypt() && encryptable();
   const label = () => name().trim();
@@ -44,8 +42,7 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
     !tooLong(label(), filesystem()) &&
     (!encrypted() || passphrase.ready()) &&
     typed.matches();
-  const submit = () => {
-    if (!ready()) return;
+  const job = createJob(volume?.block ?? drive.block, async () => {
     const format: Format = {
       filesystem: filesystem(),
       label: label(),
@@ -53,7 +50,10 @@ function FormatDialog({ drive, volume, close }: FormatProps & { close: () => voi
       remember: encrypted() && remember(),
       erase: overwrite(),
     };
-    void job.attempt(() => erase(format, drive.removable || older(), { drive, volume }).then(close));
+    if (await erase(format, drive.removable || older(), { drive, volume })) close();
+  });
+  const submit = () => {
+    if (ready()) job.run();
   };
   const typed = createTypedName(!volume && builtIn(drive) ? drive.name : undefined, submit);
   return (

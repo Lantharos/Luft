@@ -2,14 +2,16 @@ use crate::l10n::L10N;
 use luft_i18n::t;
 
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 use crate::actions::formatting::{self, Format};
-use crate::actions::mounting;
+use crate::actions::guard::Guard;
+use crate::actions::{hold, mounting};
 use crate::udisks::{self, BLOCK, FILESYSTEM, bytes_text};
 use luft_app::recovery::Sheet;
 use luft_trust::{self as client, DRIVES, Outcome, TRUST};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
 enum EncryptionMethod {
     InPlace,
@@ -17,7 +19,7 @@ enum EncryptionMethod {
     None,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveCheck {
     method: EncryptionMethod,
@@ -95,13 +97,25 @@ pub async fn format(
     recovery: &str,
     auto_unlock: bool,
 ) -> Result<(), String> {
+    Guard::spare(block).await?;
+    let reason = t!(L10N, "disks-hold-formatting");
+    let work = format_encrypted(block, format, recovery, auto_unlock);
+    hold::during(&reason, work).await
+}
+
+async fn format_encrypted(
+    block: &str,
+    format: Format,
+    recovery: &str,
+    auto_unlock: bool,
+) -> Result<(), String> {
     let device = device_of(block).await?;
     let unlock = format
         .passphrase
         .clone()
         .filter(|passphrase| !passphrase.is_empty())
         .unwrap_or_else(|| recovery.to_owned());
-    formatting::format_volume(
+    formatting::format_partition(
         block,
         &Format {
             passphrase: Some(unlock.clone()),

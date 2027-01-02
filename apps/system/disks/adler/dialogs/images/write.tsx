@@ -1,14 +1,11 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, bytes, Dialog, Empty, openDialog, OptionTile, t, Tiles } from "@lantharos/kontur";
+import { chooseImage, writeImage, type ChosenImage, type Drive } from "../../commands.ts";
 import { DrivePicture } from "../../drawings/drive.tsx";
 import { builtIn } from "../../format.ts";
 import { drives, openDrive } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { ChosenImage, Drive } from "../../state/types.ts";
 import { run } from "../../state/work.ts";
 import { confirm } from "../ask/confirm.tsx";
-
-const write = (block: string, { path }: ChosenImage) => ask("images", "write", { block, path });
 
 function erase(drive: Drive, image: ChosenImage) {
   const { name } = image;
@@ -18,7 +15,11 @@ function erase(drive: Drive, image: ChosenImage) {
     detail: t("disks-image-write-loss", { drive: drive.name, size: bytes(drive.size), image: bytes(image.size) }),
     action: t("disks-restore-action"),
     typed: builtIn(drive) ? drive.name : undefined,
-    work: () => write(drive.block, image).then(() => openDrive(drive.id)),
+    work: async () => {
+      const begun = await writeImage(drive.block, image.path);
+      if (begun) openDrive(drive.id);
+      return begun;
+    },
   });
 }
 
@@ -78,7 +79,7 @@ export const openWriteImage = (image: ChosenImage) =>
 /** Replaces a drive, or one of its partitions, with a disk image that’s chosen first. */
 export const restoreImage = (drive: Drive, target: { block: string; name: string }) =>
   run(target.block, async () => {
-    const image = await ask<ChosenImage | null>("images", "choose");
+    const image = await chooseImage();
     if (!image) return;
     const whole = target.block === drive.block;
     const size = bytes(image.size);
@@ -90,6 +91,6 @@ export const restoreImage = (drive: Drive, target: { block: string; name: string
         : t("disks-restore-partition", { name: target.name, drive: drive.name, image: size }),
       action: t("disks-restore-action"),
       typed: whole && builtIn(drive) ? drive.name : undefined,
-      work: () => write(target.block, image),
+      work: () => writeImage(target.block, image.path),
     });
   });

@@ -30,10 +30,10 @@ interface FormProps {
 /** Does one thing, and stays open until that’s done. */
 export function Form(props: FormProps) {
   const { title, size, action, destructive, job, ready = () => true, exists = () => true, over, told, last, stop, aside } = props;
-  const { working, problem } = job;
-  const leave = () => !working() && props.close();
+  const { busy, problem } = job;
+  const leave = () => !busy() && props.close();
   createEffect(() => {
-    if (!exists() && !working()) untrack(props.close);
+    if (!exists() && !busy()) untrack(props.close);
   });
   return (
     <Dialog
@@ -52,16 +52,16 @@ export function Form(props: FormProps) {
         ) : (
           <>
             {aside}
-            {working() && stop?.() ? (
+            {busy() && stop?.() ? (
               <Button label={t("disks-stop")} onClick={stop()!} />
             ) : (
-              <Button label={t("disks-cancel")} disabled={working} onClick={leave} />
+              <Button label={t("disks-cancel")} disabled={busy} onClick={leave} />
             )}
             <Button
               primary
               destructive={destructive}
               label={action}
-              busy={working}
+              busy={busy}
               disabled={() => !ready()}
               onClick={() => ready() && props.submit()}
             />

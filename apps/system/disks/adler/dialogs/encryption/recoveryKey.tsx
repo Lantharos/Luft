@@ -1,29 +1,26 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
 import { Button, Dialog, type Keeping, KeepKey, openDialog, Problem, Selectable, t } from "@lantharos/kontur";
-import { ask } from "../../state/request.ts";
+import { printRecoveryKey, saveRecoveryKey } from "../../commands.ts";
 import { createJob } from "../../state/work.ts";
 
 /** A recovery key with the ways to keep it, and whether it’s been kept. */
 export function createKept(secret: Accessor<string>, name: string) {
-  const { working, problem, attempt } = createJob("recovery-key");
   const [running, start] = createSignal<Keeping | null>(null);
   const [kept, keep] = createSignal<Keeping | null>(null);
-  const onKeep = (how: Keeping) => {
+  const { busy, problem, run } = createJob("recovery-key", async (how: Keeping) => {
     start(how);
-    void attempt(async () => {
-      const given = { key: secret(), name };
-      if (await ask<boolean>("encryption", how === "save" ? "saveKey" : "printKey", given)) keep(how);
-    });
-  };
+    const keepKey = how === "save" ? saveRecoveryKey : printRecoveryKey;
+    if (await keepKey(secret(), name)) keep(how);
+  });
   return {
     kept,
-    working,
+    busy,
     sheet: () => (
       <>
         <view class="rounded-group bg-raised px-4 py-3.5">
           <Selectable style={{ fontSize: 15, fontWeight: 600 }}>{secret()}</Selectable>
         </view>
-        <KeepKey secret={secret()} running={() => (working() ? running() : null)} kept={kept} onKeep={onKeep} />
+        <KeepKey secret={secret()} running={() => (busy() ? running() : null)} kept={kept} onKeep={run} />
         <Problem text={problem} />
       </>
     ),
@@ -39,7 +36,7 @@ interface RecoveryKey {
 
 function RecoveryKeyDialog({ secret, name, fresh, close }: RecoveryKey & { close: () => void }) {
   const key = createKept(() => secret, name);
-  const ready = () => !key.working() && (!fresh || !!key.kept());
+  const ready = () => !key.busy() && (!fresh || !!key.kept());
   const leave = () => ready() && close();
   return (
     <Dialog

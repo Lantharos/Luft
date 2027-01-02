@@ -1,5 +1,6 @@
 import type { Limits } from "../editor/limits.ts";
-import { alignDown, end, MiB, type Span } from "../editor/model.ts";
+import type { Span } from "../commands.ts";
+import { alignDown, end, MiB } from "../editor/model.ts";
 
 /** What of a partition is held: one of its ends, or all of it. */
 export type Grip = "start" | "end" | "move";

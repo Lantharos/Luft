@@ -1,24 +1,29 @@
 import { batch, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import {
+  drives as arrived,
+  formats,
+  protection as reported,
+  sysroot,
+  systems as found,
+  type Drive,
+  type Protection,
+  type Segment,
+  type Volume,
+} from "../commands.ts";
 import { inner, segmentKey } from "../format.ts";
 import { held } from "./held.ts";
 import { keep } from "./keep.ts";
 import { isLuftStorage } from "./partitionTypes.ts";
-import type { Drive, OtherSystem, Protection, Segment, Support, Volume } from "./types.ts";
 
-const arrived = feed<Drive[]>("disks.drives");
 let known: Drive[] = [];
 export const loaded = () => !!arrived();
 export const drives = createMemo(() => (known = keep(known, arrived() ?? [])));
 
-const found = feed<OtherSystem[]>("disks.systems");
 export const systems = createMemo(() => found() ?? []);
 
-const formats = feed<Support[]>("disks.formats");
 export const support = (filesystem: string) => formats()?.find((each) => each.filesystem === filesystem);
 export const available = (filesystem: string) => support(filesystem)?.available ?? true;
 
-const reported = feed<Protection>("disks.protection");
 const unprotected: Protection = { available: false, autoUnlock: "", drives: {} };
 export const protection = () => reported() ?? unprotected;
 export const encryptionOf = (volume: Volume) =>
@@ -26,9 +31,8 @@ export const encryptionOf = (volume: Volume) =>
 /** Once decrypted, a partition still looks encrypted to the system until it’s unmounted. */
 export const isEncrypted = (volume: Volume) => !!volume.encryption && encryptionOf(volume)?.state !== "off";
 
-const sysroot = feed<string>("disks.sysroot");
 /** Whether this is the partition Luft itself runs from. */
-export const holdsLuft = (volume: Volume) => volume.mountPoints.includes(sysroot() ?? "");
+export const holdsLuft = (volume: Volume) => volume.mountPoints.includes(sysroot());
 
 /** Whether what’s on it is Luft’s own, which is measured by its parts. */
 export const measuredByParts = (volume: Volume) =>

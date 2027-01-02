@@ -1,7 +1,7 @@
 import { t } from "@lantharos/kontur";
 import type { Copied } from "../state/copied.ts";
 import { encryptionOf } from "../state/drives.ts";
-import type { Drive, PartitionTable, Volume } from "../state/types.ts";
+import type { Drive, PartitionTable, PlanStep, Span, Volume } from "../commands.ts";
 import { inner, volumeName } from "../format.ts";
 
 export const MiB = 1024 ** 2;
@@ -36,11 +36,6 @@ export interface Part {
 	title: string;
 }
 
-export interface Span {
-	offset: number;
-	size: number;
-}
-
 export interface Layout {
 	table: PartitionTable;
 	start: number;
@@ -49,12 +44,12 @@ export interface Layout {
 	parts: Part[];
 }
 
+type Planned<Kind extends PlanStep['kind']> = Extract<PlanStep, { kind: Kind }>;
+/** A change as it’s planned, where a copy knows all there is to know about what it’s of. */
 export type Step =
-	| { kind: 'create'; key: string; offset: number; size: number; filesystem: string; label: string; type: string; name: string; flags: number[]; source?: Copied }
-	| { kind: 'delete'; key: string }
-	| { kind: 'place'; key: string; offset: number; size: number }
-	| { kind: 'format'; key: string; filesystem: string; label: string }
-	| { kind: 'change'; key: string; type?: string; name?: string; flags?: number[]; label?: string };
+	| Planned<'delete' | 'place' | 'format'>
+	| (Omit<Planned<'create'>, 'source'> & { source?: Copied })
+	| ({ kind: 'change'; key: string } & Partial<Pick<Part, 'type' | 'name' | 'flags' | 'label'>>);
 
 export const alignDown = (value: number) => Math.floor(value / MiB) * MiB;
 export const alignUp = (value: number) => Math.ceil(value / MiB) * MiB;

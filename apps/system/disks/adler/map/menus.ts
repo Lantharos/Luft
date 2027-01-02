@@ -1,4 +1,5 @@
 import { bytes, t, type IconName, type MenuGroups, type MenuItem } from "@lantharos/kontur";
+import { deletePartition, lock, openFolder, unmount, type Drive, type Volume } from "../commands.ts";
 import { confirm } from "../dialogs/ask/confirm.tsx";
 import { openDriveDetails } from "../dialogs/details/drive.ts";
 import { openVolumeDetails } from "../dialogs/details/volume.tsx";
@@ -14,14 +15,27 @@ import { copy, copyable } from "../editor/clipboard.ts";
 import { inner, isLocked, isProtected, volumeName } from "../format.ts";
 import { encryptionOf, holdsLuft, isEncrypted, protection, systems, volumesOf } from "../state/drives.ts";
 import { isLuftStorage } from "../state/partitionTypes.ts";
-import { ask, askToOpen } from "../state/request.ts";
-import type { Drive, Volume } from "../state/types.ts";
 import { imaging, run } from "../state/work.ts";
 
+type Action =
+  | "copy"
+  | "delete"
+  | "details"
+  | "drive-details"
+  | "encrypt"
+  | "encryption"
+  | "format"
+  | "format-drive"
+  | "lock"
+  | "open"
+  | "rename"
+  | "restore-image"
+  | "save-image"
+  | "unmount";
 type Extras = Pick<MenuItem, "disabled" | "destructive" | "trailing">;
 
-const item = (id: string, icon: IconName, onClick: () => void, more: Extras = {}): MenuItem => ({
-  label: t("disks-action-" + id),
+const item = (id: Action, icon: IconName, onClick: () => void, more: Extras = {}): MenuItem => ({
+  label: t(`disks-action-${id}`),
   icon,
   onClick,
   ...more,
@@ -38,7 +52,7 @@ const erasePartition = (drive: Drive, volume: Volume) =>
     title: t("disks-delete-title", { name: volumeName(volume) }),
     detail: t("disks-delete-description", { size: bytes(volume.size), drive: drive.name }),
     action: t("disks-delete-action"),
-    work: () => ask("volumes", "delete", { block: volume.block }),
+    work: () => deletePartition(volume.block),
   });
 
 function encryptionItem(drive: Drive, volume: Volume) {
@@ -52,11 +66,8 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuGroups {
   const details = item("details", "info", () => openVolumeDetails(drive, volume));
   const fixed = isProtected(volume);
   const own = holdsLuft(volume) || isLuftStorage(volume.partitionType);
-  const act = (about: "volumes" | "encryption", kind: string, block: string) => () =>
-    run(volume.block, () => ask(about, kind, { block }));
-  const show = () => run(volume.block, () => askToOpen("volumes", "open", { path: mountPoints[0] }));
   if (fixed || drive.readOnly)
-    return [[mountPoints.length > 0 && !own && item("open", "folder-open", show), details]];
+    return [[mountPoints.length > 0 && !own && item("open", "folder-open", () => void openFolder(mountPoints[0]!)), details]];
   const filesystem = usage === "filesystem";
   const steady = !advancing(encryptionOf(volume));
   const encrypted = isEncrypted(volume);
@@ -67,8 +78,8 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuGroups {
       encryptionItem(drive, volume),
     ],
     [
-      filesystem && mountPoints.length > 0 && item("unmount", "eject", act("volumes", "unmount", block)),
-      steady && encrypted && !isLocked(volume) && item("lock", "lock", act("encryption", "lock", volume.block)),
+      filesystem && mountPoints.length > 0 && item("unmount", "eject", () => run(volume.block, () => unmount(block))),
+      steady && encrypted && !isLocked(volume) && item("lock", "lock", () => run(volume.block, () => lock(volume.block))),
     ],
   ];
   if (!steady) return use;

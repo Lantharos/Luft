@@ -4,15 +4,15 @@ use crate::l10n::L10N;
 use luft_i18n::t;
 use std::collections::HashMap;
 
-use crate::events::{Event, Events};
 use futures_util::StreamExt;
 use serde::de::DeserializeOwned;
 use serde::de::value::{Error, StringDeserializer};
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 use luft_trust::{DRIVES, Map, TRUST, get, group};
 
-#[derive(Serialize, Default)]
+#[derive(Serialize, Default, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Protection {
     available: bool,
@@ -20,7 +20,7 @@ pub struct Protection {
     drives: HashMap<String, DriveEncryption>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 enum EncryptionState {
     Encrypting,
@@ -31,14 +31,14 @@ enum EncryptionState {
     Off,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 enum EncryptionChange {
     Encrypt,
     Decrypt,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 struct DriveEncryption {
     state: EncryptionState,
@@ -92,21 +92,19 @@ pub async fn state() -> Result<Protection, String> {
     })
 }
 
-async fn report(events: &Events) {
-    if let Ok(state) = state().await {
-        events.emit(Event::Protection(state));
-    }
-}
-
-pub fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let changes = TRUST.changes().await;
-        report(&events).await;
-        let Ok(mut changes) = changes else {
-            return;
-        };
-        while changes.next().await.is_some() {
-            report(&events).await;
+/// Tells how trustd protects the drives, now and whenever that changes.
+pub async fn watch(told: impl Fn(Protection)) {
+    let changes = TRUST.changes().await;
+    let report = async || {
+        if let Ok(state) = state().await {
+            told(state);
         }
-    });
+    };
+    report().await;
+    let Ok(mut changes) = changes else {
+        return;
+    };
+    while changes.next().await.is_some() {
+        report().await;
+    }
 }

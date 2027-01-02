@@ -5,29 +5,26 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use luft_disks::partitions::{self, Place};
 use luft_disks::resize;
 use luft_i18n::t;
-use serde::Deserialize;
 
 use super::transfer::{Progress, length, transfer};
 use super::{open_for_backup, used};
 use crate::actions::guard::Guard;
 use crate::actions::mounting;
 use crate::actions::plan::moving::MoveProgress;
-use crate::events::{Event, Events};
 use crate::l10n::L10N;
 use crate::udisks::{self, BLOCK, FILESYSTEM, TABLE, no_options};
 
 const ALIGNMENT: u64 = 1024 * 1024;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+/// The copy of a partition, and the free space it goes into.
 pub struct Copy {
-    source: Place,
-    table: String,
-    offset: u64,
-    size: u64,
-    partition_type: String,
-    name: String,
-    label: String,
+    pub source: Place,
+    pub table: String,
+    pub offset: u64,
+    pub size: u64,
+    pub partition_type: String,
+    pub name: String,
+    pub label: String,
 }
 
 /// Lets a copy that's underway be stopped.
@@ -55,10 +52,10 @@ fn identifier(filesystem: &str) -> Result<Option<String>, String> {
 
 /// Fills the new partition, and returns what it holds.
 async fn fill(
-    events: &Events,
-    stop: &Stop,
     source: &str,
     target: &str,
+    stop: &Stop,
+    told: impl Fn(MoveProgress) + Send + 'static,
 ) -> Result<(String, Vec<String>), String> {
     let objects = udisks::objects().await?;
     let filesystem = objects
@@ -73,13 +70,11 @@ async fn fill(
         udisks::call(target, BLOCK, "OpenForRestore", &(no_options(),)).await?;
     let into = std::fs::File::from(OwnedFd::from(into));
     let (mounted, from) = open_for_backup(&objects, source).await?;
-    let (events, stop, kind) = (events.clone(), stop.clone(), filesystem.clone());
+    let (stop, kind) = (stop.clone(), filesystem.clone());
     let copied = tokio::task::spawn_blocking(move || {
         let spans = used::spans(&from, &kind, size);
         let total = length(&spans);
-        let report = |Progress { copied, .. }| {
-            events.emit(Event::Move(MoveProgress { copied, total }));
-        };
+        let report = |Progress { copied, .. }| told(MoveProgress { copied, total });
         transfer(&from, &into, &spans, &stop.0, report)
     })
     .await
@@ -127,7 +122,11 @@ async fn settle(block: &str, filesystem: &str, copy: &Copy, grows: bool) -> Resu
 
 /// Copies a partition into free space, and returns the new one. There's either
 /// a whole copy in the end or none.
-pub async fn copy(events: &Events, stop: &Stop, copy: Copy) -> Result<String, String> {
+pub async fn copy(
+    copy: Copy,
+    stop: &Stop,
+    told: impl Fn(MoveProgress) + Send + 'static,
+) -> Result<String, String> {
     let source = copy.source.block().await?;
     let size = Guard::source(&source).await?;
     let smallest = size.div_ceil(ALIGNMENT) * ALIGNMENT;
@@ -148,7 +147,7 @@ pub async fn copy(events: &Events, stop: &Stop, copy: Copy) -> Result<String, St
         ),
     )
     .await?;
-    let made = match fill(events, stop, &source, &target).await {
+    let made = match fill(&source, &target, stop, told).await {
         Ok((filesystem, mounted)) => {
             let settled = settle(&target, &filesystem, &copy, copy.size > smallest).await;
             mounting::mount_again(&mounted).await;

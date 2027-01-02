@@ -1,136 +1,53 @@
-pub mod copy;
+mod chosen;
+mod copy;
 
-use crate::l10n::L10N;
-use luft_i18n::t;
 use std::fs::File;
 use std::os::fd::OwnedFd;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::events::Events;
-use luft_app::portal::{self, FileChooser, Filter};
-use luft_trust::drives::Leave;
+use luft_i18n::t;
 use parking_lot::Mutex;
-use serde::Serialize;
+use tokio::sync::watch;
 
-use crate::actions::hold::Hold;
+use crate::actions::guard::Guard;
 use crate::actions::{mounting, permission};
 use crate::copying::open_for_backup;
+use crate::l10n::L10N;
 use crate::udisks::{self, BLOCK, no_options};
+
+pub use chosen::{ChosenImage, choose, choose_folder, default_folder};
 use copy::Direction;
+pub use copy::{Copying, ImageProgress};
 
-const IMAGE_PATTERNS: &[&str] = &["*.iso", "*.img", "*.raw", "*.bin"];
+struct Running {
+    stopped: Arc<AtomicBool>,
+    ended: watch::Receiver<()>,
+}
 
+/// Saves drives as disk images and writes those to drives, one at a time.
 #[derive(Clone, Default)]
-pub struct Imaging {
-    running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ChosenImage {
-    path: String,
-    name: String,
-    size: u64,
-}
-
-impl ChosenImage {
-    pub fn read(path: &Path) -> Result<Self, String> {
-        let size = std::fs::metadata(path)
-            .map_err(|error| error.to_string())?
-            .len();
-        Ok(Self {
-            name: path
-                .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_default(),
-            path: path.to_string_lossy().into_owned(),
-            size,
-        })
-    }
-
-    pub fn is_image(path: &Path) -> bool {
-        path.is_file()
-            && path
-                .extension()
-                .and_then(|extension| extension.to_str())
-                .is_some_and(|extension| {
-                    IMAGE_PATTERNS
-                        .iter()
-                        .any(|pattern| pattern[2..].eq_ignore_ascii_case(extension))
-                })
-    }
-}
-
-pub fn default_folder() -> String {
-    gio::glib::user_special_dir(gio::glib::UserDirectory::Documents)
-        .unwrap_or_else(gio::glib::home_dir)
-        .to_string_lossy()
-        .into_owned()
-}
-
-pub async fn choose() -> Result<Option<ChosenImage>, String> {
-    let name = t!(L10N, "disks-image-filter");
-    let filter = Filter {
-        name: &name,
-        patterns: IMAGE_PATTERNS
-            .iter()
-            .map(|pattern| pattern.to_string())
-            .collect(),
-    };
-    let Some(uri) = portal::open_file(&t!(L10N, "disks-image-choose"), filter).await? else {
-        return Ok(None);
-    };
-    let path = portal::uri_path(&uri).ok_or_else(|| t!(L10N, "disks-image-not-local"))?;
-    ChosenImage::read(&path).map(Some)
-}
-
-pub async fn choose_folder(current: &Path) -> Result<Option<String>, String> {
-    let chosen = FileChooser {
-        title: &t!(L10N, "disks-image-choose-folder"),
-        current_folder: Some(current),
-        ..FileChooser::default()
-    }
-    .open_folder()
-    .await?;
-    Ok(chosen
-        .and_then(|uri| portal::uri_path(&uri))
-        .map(|path| path.to_string_lossy().into_owned()))
-}
+pub struct Imaging(Arc<Mutex<Option<Running>>>);
 
 /// The one copy that may run at a time, held until it ends.
-struct Job {
-    running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
-    cancelled: Arc<AtomicBool>,
+struct Claim {
+    imaging: Imaging,
+    stopped: Arc<AtomicBool>,
+    _ended: watch::Sender<()>,
 }
 
-impl Job {
-    fn start(self, events: &Events, block: &str, direction: Direction, leave: Leave) {
-        let events = events.clone();
-        let block = block.to_owned();
-        std::thread::spawn(move || {
-            let _hold = luft_app::block_on(Hold::take(&direction.reason()));
-            copy::run(&events, &block, direction, &self.cancelled);
-            drop(leave);
-        });
-    }
-}
-
-impl Drop for Job {
+impl Drop for Claim {
     fn drop(&mut self) {
-        *self.running.lock() = None;
+        *self.imaging.0.lock() = None;
     }
 }
 
 impl Imaging {
-    pub async fn save(
-        &self,
-        events: &Events,
-        block: &str,
-        destination: &Path,
-    ) -> Result<(), String> {
-        let job = self.claim()?;
+    /// Gets ready to save a drive or a partition as a new file.
+    pub async fn save(&self, block: &str, destination: &Path) -> Result<Copying, String> {
+        Guard::spare(block).await?;
+        let claim = self.claim()?;
         if destination.exists() {
             return Err(t!(L10N, "disks-image-exists"));
         }
@@ -148,23 +65,19 @@ impl Imaging {
                 return Err(error);
             }
         };
-        job.start(
-            events,
-            block,
-            Direction::Create {
-                source,
-                output,
-                destination: destination.to_path_buf(),
-                size,
-                mounted,
-            },
-            leave,
-        );
-        Ok(())
+        let direction = Direction::Create {
+            source,
+            output,
+            destination: destination.to_path_buf(),
+            mounted,
+        };
+        Ok(Copying::new(block, direction, size, leave, claim))
     }
 
-    pub async fn write(&self, events: &Events, block: &str, image: &Path) -> Result<(), String> {
-        let job = self.claim()?;
+    /// Gets ready to put a disk image on a drive or a partition.
+    pub async fn write(&self, block: &str, image: &Path) -> Result<Copying, String> {
+        Guard::spare(block).await?;
+        let claim = self.claim()?;
         let input = File::open(image).map_err(|error| error.to_string())?;
         let objects = udisks::objects().await?;
         let capacity = objects
@@ -179,35 +92,39 @@ impl Imaging {
         mounting::release_all(&objects, block).await?;
         let target: zbus::OwnedFd =
             udisks::call(block, BLOCK, "OpenForRestore", &(no_options(),)).await?;
-        job.start(
-            events,
-            block,
-            Direction::Restore {
-                input,
-                target: File::from(OwnedFd::from(target)),
-                size,
-            },
-            leave,
-        );
-        Ok(())
+        let direction = Direction::Restore {
+            input,
+            target: File::from(OwnedFd::from(target)),
+        };
+        Ok(Copying::new(block, direction, size, leave, claim))
     }
 
-    pub fn cancel(&self) {
-        if let Some(cancelled) = self.running.lock().as_ref() {
-            cancelled.store(true, Ordering::Relaxed);
+    /// Stops what's being copied, and returns once nothing is left of it.
+    pub async fn stop(&self) {
+        let ended = self.0.lock().as_ref().map(|running| {
+            running.stopped.store(true, Ordering::Relaxed);
+            running.ended.clone()
+        });
+        if let Some(mut ended) = ended {
+            while ended.changed().await.is_ok() {}
         }
     }
 
-    fn claim(&self) -> Result<Job, String> {
-        let mut running = self.running.lock();
+    fn claim(&self) -> Result<Claim, String> {
+        let mut running = self.0.lock();
         if running.is_some() {
             return Err(t!(L10N, "disks-image-busy"));
         }
-        let cancelled = Arc::new(AtomicBool::new(false));
-        *running = Some(cancelled.clone());
-        Ok(Job {
-            running: self.running.clone(),
-            cancelled,
+        let stopped = Arc::new(AtomicBool::new(false));
+        let (_ended, ended) = watch::channel(());
+        *running = Some(Running {
+            stopped: stopped.clone(),
+            ended,
+        });
+        Ok(Claim {
+            imaging: self.clone(),
+            stopped,
+            _ended,
         })
     }
 }

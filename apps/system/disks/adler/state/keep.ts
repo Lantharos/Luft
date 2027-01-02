@@ -1,4 +1,4 @@
-import type { Drive } from "./types.ts";
+import type { Drive } from "../commands.ts";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 

@@ -1,9 +1,8 @@
-import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, createResource, createSignal, untrack } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, openDialog, Problem, Spinner, t, ToggleTile } from "@lantharos/kontur";
+import { checkEncryption, encrypt, formatEncrypted, newRecoveryKey, type Drive, type Format, type Volume } from "../../commands.ts";
 import { labelLimit, place, volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
-import { ask, reasonFor } from "../../state/request.ts";
-import type { Drive, DriveCheck, Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { createPassphrase } from "./newPassphrase.tsx";
 import { createKept } from "./recoveryKey.tsx";
@@ -22,9 +21,16 @@ function createPlan(drive: Drive, volume: Volume) {
   const { block } = volume;
   const name = volumeName(volume);
   const [step, go] = createSignal<Step>("check");
-  const [found, find] = createSignal<DriveCheck | null>(null);
   const [auto, setAuto] = createSignal(false);
   const [own, setOwn] = createSignal(drive.removable);
+  const found = createResource(
+    () => block,
+    async () => {
+      const check = await checkEncryption(block);
+      setAuto(!check.autoUnlock && !drive.removable);
+      return check;
+    },
+  );
   const [secret, keepSecret] = createSignal("");
   const passphrase = createPassphrase({
     label: t("disks-passphrase"),
@@ -38,27 +44,21 @@ function createPlan(drive: Drive, volume: Volume) {
     return check.checks.filter(({ passed }) => !passed).map(({ sentence }) => sentence);
   });
   const blocked = () => found()?.method === "none" || failed().length > 0;
-  const check = async () => {
-    const check = await ask<DriveCheck>("encryption", "check", { block });
-    setAuto(!check.autoUnlock && !drive.removable);
-    find(check);
-  };
-  const encrypt = () => {
-    const given = { block, recoveryKey: secret(), autoUnlock: auto() };
+  const finish = () => {
     const typed = own() ? passphrase.value() : "";
-    if (!reformat()) return ask("encryption", "turnOn", { ...given, passphrase: typed });
+    if (!reformat()) return encrypt(block, secret(), typed, auto());
     const label = (volume.label || name).slice(0, labelLimit("ext4"));
-    const format = { filesystem: "ext4", label, passphrase: typed || null, remember: false, erase: false };
-    return ask("encryption", "format", { ...given, format });
+    const format: Format = { filesystem: "ext4", label, passphrase: typed || null, remember: false, erase: false };
+    return formatEncrypted(block, format, secret(), auto());
   };
   const next = async () => {
     if (step() === "check") return go("unlock");
     if (step() === "key") return go("summary");
-    if (!secret()) keepSecret(await ask<string>("encryption", "newKey"));
+    if (!secret()) keepSecret(await newRecoveryKey());
     go("key");
   };
   const unlockable = () => (own() ? passphrase.ready() : auto());
-  return { name, step, go, next, found, check, failed, blocked, reformat, auto, setAuto, own, setOwn, secret, passphrase, unlockable, encrypt };
+  return { name, step, go, next, found, failed, blocked, reformat, auto, setAuto, own, setOwn, secret, passphrase, unlockable, finish };
 }
 type Plan = ReturnType<typeof createPlan>;
 
@@ -139,9 +139,13 @@ function Summary({ plan, drive }: { plan: Plan; drive: Drive }) {
 function TurnOnDialog({ drive, volume, close }: TurnOnProps) {
   const plan = createPlan(drive, volume);
   const { name, step } = plan;
-  const job = createJob(volume.block);
+  const job = createJob(volume.block, async () => {
+    if (step() !== "summary") await plan.next();
+    else if (await plan.finish()) close();
+  });
+  const unchecked = plan.found.error;
   const key = createKept(plan.secret, name);
-  const working = () => job.working() || key.working();
+  const busy = () => job.busy() || key.busy();
   const title = () => {
     if (step() === "unlock") return t("disks-encrypt-unlock");
     if (step() === "key") return t("disks-encrypt-key");
@@ -150,19 +154,14 @@ function TurnOnDialog({ drive, volume, close }: TurnOnProps) {
     return t(plan.reformat() ? "disks-encrypt-reformat" : "disks-encrypt-title", { name });
   };
   const ready = () =>
-    ({ check: !!plan.found(), unlock: plan.unlockable(), key: !!key.kept() && !key.working(), summary: true })[step()];
+    ({ check: !!plan.found(), unlock: plan.unlockable(), key: !!key.kept() && !key.busy(), summary: true })[step()];
   const submit = () => {
-    if (!ready()) return;
-    void job.attempt(() => (step() === "summary" ? plan.encrypt().then(close) : plan.next()));
+    if (ready()) job.run();
   };
-  const leave = () => !working() && close();
+  const leave = () => !busy() && close();
   const before: Partial<Record<Step, Step>> = { key: "unlock", summary: "key" };
-  void plan.check().catch((error) => {
-    job.explain(reasonFor(error));
-    if (!job.problem()) close();
-  });
   createEffect(() => {
-    if (!volumeOf(volume.block) && !working()) untrack(close);
+    if (!volumeOf(volume.block) && !busy()) untrack(close);
   });
   return (
     <Dialog
@@ -171,20 +170,20 @@ function TurnOnDialog({ drive, volume, close }: TurnOnProps) {
       onClose={leave}
       actions={() => {
         const last = step() === "summary";
-        if (plan.blocked() || job.problem() && !plan.found()) return <Button primary label={t("disks-close")} onClick={leave} />;
+        if (plan.blocked() || unchecked()) return <Button primary label={t("disks-close")} onClick={leave} />;
         const back = before[step()];
         return (
           <>
             {back ? (
-              <Button label={t("disks-back")} disabled={working} onClick={() => plan.go(back)} />
+              <Button label={t("disks-back")} disabled={busy} onClick={() => plan.go(back)} />
             ) : (
-              <Button label={t("disks-cancel")} disabled={working} onClick={leave} />
+              <Button label={t("disks-cancel")} disabled={busy} onClick={leave} />
             )}
             <Button
               primary
               destructive={last && plan.reformat()}
               label={t(!last ? "disks-continue" : plan.reformat() ? "disks-encrypt-finish-reformat" : "disks-encrypt-finish")}
-              busy={job.working}
+              busy={job.busy}
               disabled={() => !ready()}
               onClick={submit}
             />
@@ -193,7 +192,7 @@ function TurnOnDialog({ drive, volume, close }: TurnOnProps) {
       }}
     >
       {() => {
-        if (step() === "check") return !(job.problem() && !plan.found()) && <Checked plan={plan} />;
+        if (step() === "check") return !unchecked() && <Checked plan={plan} />;
         if (step() === "unlock") return untrack(() => <Unlocking {...{ plan, drive, submit }} />);
         if (step() === "summary") return untrack(() => <Summary {...{ plan, drive }} />);
         return (
@@ -203,7 +202,7 @@ function TurnOnDialog({ drive, volume, close }: TurnOnProps) {
           </>
         );
       }}
-      <Problem text={job.problem} />
+      <Problem text={() => unchecked()?.message ?? job.problem()} />
     </Dialog>
   );
 }

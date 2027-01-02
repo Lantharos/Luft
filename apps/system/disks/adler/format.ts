@@ -1,6 +1,6 @@
 import { bytes, formats, localized, percent, t } from "@lantharos/kontur";
 import { isEfiSystem, isLuftStorage, partitionType, typeLabel } from "./state/partitionTypes.ts";
-import type { Drive, Filesystem, Health, Job, Segment, Volume } from "./state/types.ts";
+import type { Drive, Filesystem, Job, Segment, Volume } from "./commands.ts";
 
 const filesystems: Record<string, string> = {
   ext4: "ext4",
@@ -127,17 +127,9 @@ export function running(hours: number) {
   return months < 24 ? say(months, "month") : say(days / 365, "year", 1);
 }
 
-export function healthSummary(health: Health) {
-  if (health.state !== "good") return t("disks-health-summary", { state: health.state });
-  const facts = [
-    health.temperature !== null && temperature(health.temperature),
-    health.powerOnHours !== null && t("disks-health-use", { duration: running(health.powerOnHours) }),
-  ].filter((fact): fact is string => !!fact);
-  return facts.join(" · ");
-}
-
 /** Whether a drive is a part of the computer, so that erasing it takes more than a click. */
 export const builtIn = ({ removable, kind }: Drive) => !removable && !["usb", "card", "image"].includes(kind);
+
 /** Which drive a sentence is about, as the strings tell them apart. */
 export const place = (drive: Drive) => (drive.removable ? "removable" : "built-in");
 

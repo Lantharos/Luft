@@ -44,7 +44,7 @@ function SettingsDialog({ part: first, close }: { part: Part; close: () => void 
           <ToggleTile
             icon={icons[bit]!}
             label={t(message)}
-            hint={t(message + ".description")}
+            hint={t(`${message}.description`)}
             checked={() => part().flags.includes(bit)}
             onChange={(on) => setFlag(part(), bit, on)}
           />

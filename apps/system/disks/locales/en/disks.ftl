@@ -154,12 +154,6 @@ disks-health-title = { $state ->
     [warning] Wearing out
    *[good] Healthy
 }
-disks-health-summary = { $state ->
-    [failing] Back up your files now
-   *[warning] Back up anything important
-}
-# How long the drive has been powered on over its life, such as "3 months of use".
-disks-health-use = { $duration } of use
 disks-health-advice-failing = Back up your files now and replace it soon.
 disks-health-advice-warning = Back up anything important and keep an eye on it.
 disks-health-advice-sectors = { $count ->

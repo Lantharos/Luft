@@ -1,26 +1,22 @@
 import { createSignal } from "@lantharos/adler";
 import { Checkbox, Labelled, openDialog, PasswordField, t } from "@lantharos/kontur";
+import { unlock, type Volume } from "../../commands.ts";
 import { volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Outcome, Volume } from "../../state/types.ts";
 import { createJob, run } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
-
-const unlock = (volume: Volume, passphrase: string | null, remember: boolean) =>
-  ask<Outcome<boolean>>("encryption", "unlock", { block: volume.block, passphrase, remember });
 
 function UnlockDialog({ volume, close }: { volume: Volume; close: () => void }) {
   const [passphrase, write] = createSignal("");
   const [remember, setRemember] = createSignal(false);
-  const job = createJob(volume.block);
+  const job = createJob(volume.block, async () => {
+    const outcome = await unlock(volume.block, passphrase(), remember());
+    if (!outcome) return;
+    if ("wrongKey" in outcome) throw new Error(t("disks-unlock-wrong"));
+    close();
+  });
   const submit = () => {
-    if (!passphrase()) return;
-    void job.attempt(async () => {
-      const outcome = await unlock(volume, passphrase(), remember());
-      if ("wrongKey" in outcome) job.explain(t("disks-unlock-wrong"));
-      else close();
-    });
+    if (passphrase()) job.run();
   };
   return (
     <Form
@@ -49,6 +45,7 @@ function UnlockDialog({ volume, close }: { volume: Volume; close: () => void }) 
 /** Unlocks a partition with what Luft knows, or asks for its passphrase. */
 export const openUnlock = (volume: Volume) =>
   run(volume.block, async () => {
-    const outcome = await unlock(volume, null, false);
-    if (!("done" in outcome && outcome.done)) openDialog((close) => <UnlockDialog volume={volume} close={close} />);
+    const outcome = await unlock(volume.block, null, false);
+    if (outcome && !("done" in outcome && outcome.done))
+      openDialog((close) => <UnlockDialog volume={volume} close={close} />);
   });

@@ -5,6 +5,7 @@ import {
   onCloseRequest,
   onKey,
   quit,
+  render,
   shortcutKey,
   untrack,
   windowFocused,
@@ -28,6 +29,7 @@ import {
   textFocused,
   ToolbarButton,
 } from "@lantharos/kontur";
+import { image, measureDrives, removeDrive, stopImage, type Drive } from "./commands.ts";
 import { leaveEditor } from "./dialogs/editor/discard.tsx";
 import { DrivePage } from "./drive/page.tsx";
 import { EditorActions } from "./editor/actions.tsx";
@@ -40,9 +42,7 @@ import { SpaceActions, SpacePage } from "./space/page.tsx";
 import { close, open, path, title as spaceTitle, up } from "./space/state.ts";
 import { drive, drives, editing, loaded, openDrive } from "./state/drives.ts";
 import { followLaunch } from "./state/launch.ts";
-import { ask } from "./state/request.ts";
-import type { Drive } from "./state/types.ts";
-import { busy, image, run, stoppable, working } from "./state/work.ts";
+import { busy, run, stoppable, working } from "./state/work.ts";
 
 const icons: Partial<Record<Drive["kind"], IconName>> = {
   usb: "usb",
@@ -100,7 +100,7 @@ function DriveActions() {
             <Button
               label={t(shown.canPowerOff ? "disks-drive-remove" : "disks-drive-eject")}
               busy={() => busy(block)}
-              onClick={() => run(block, () => ask("drives", "remove", { drive: id, block }))}
+              onClick={() => run(block, () => removeDrive(id, block))}
             />
           </view>
         )}
@@ -116,7 +116,7 @@ function DriveActions() {
 /** Measures how full the drives are again when someone comes back from filling or emptying them. */
 function followUse() {
   createEffect(() => {
-    if (windowFocused()) void ask("drives", "measure");
+    if (windowFocused()) void measureDrives();
   });
 }
 
@@ -138,7 +138,7 @@ function followClosing() {
               <Button
                 destructive
                 label={t("disks-still-working-stop")}
-                onClick={() => void ask("images", "cancel").then(quit)}
+                onClick={() => void stopImage().then(quit)}
               />
             )}
             <Button primary label={t("disks-still-working-keep")} onClick={dismiss} />
@@ -183,7 +183,7 @@ function Content() {
   };
 }
 
-export function Main() {
+function Main() {
   followLaunch();
   followClosing();
   followUse();
@@ -201,3 +201,5 @@ export function Main() {
     </Shell>
   );
 }
+
+render(Main);

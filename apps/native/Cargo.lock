@@ -1526,6 +1526,7 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
+ "specta",
  "tokio",
  "zbus 6.12.0",
 ]

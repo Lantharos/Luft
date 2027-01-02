@@ -1,5 +1,5 @@
-import type { Drive } from "../state/types.ts";
-import { end, gaps, layoutOf, type Part, type Span } from "./model.ts";
+import type { Drive, Span } from "../commands.ts";
+import { end, gaps, layoutOf, type Part } from "./model.ts";
 import { newKey, push, select } from "./plan.ts";
 import { startEditing } from "./start.ts";
 

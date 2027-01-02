@@ -1,6 +1,7 @@
 import { createMemo } from "@lantharos/adler";
 import { isLocked, segmentKey, segmentName, usedShare } from "../format.ts";
-import { gaps, type Part, type Span } from "../editor/model.ts";
+import type { Span } from "../commands.ts";
+import { gaps, type Part } from "../editor/model.ts";
 import { layout } from "../editor/plan.ts";
 import { drive, editing, isEncrypted, segment } from "../state/drives.ts";
 

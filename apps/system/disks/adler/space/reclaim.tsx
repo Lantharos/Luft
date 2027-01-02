@@ -1,6 +1,6 @@
 import { Button, bytes, colors, Icon, IconButton, Section, Spinner, t, Tiles } from "@lantharos/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
-import type { Amount, Reclaim } from "../state/types.ts";
+import type { Amount, Reclaim } from "../commands.ts";
 import { clean, show } from "./state.ts";
 import { askToTrash } from "./tiles.ts";
 
@@ -12,12 +12,11 @@ const places = [
 type What = (typeof places)[number][0];
 
 function askToClean(what: What, { size, items }: Amount) {
-  const question = `disks-clean-${what}`;
   confirm({
     about: "space",
-    title: t(question),
-    detail: t(question + "-description", { size: bytes(size), count: items }),
-    action: t(question + "-action"),
+    title: t(`disks-clean-${what}`),
+    detail: t(`disks-clean-${what}-description`, { size: bytes(size), count: items }),
+    action: t(`disks-clean-${what}-action`),
     work: () => clean(what),
   });
 }

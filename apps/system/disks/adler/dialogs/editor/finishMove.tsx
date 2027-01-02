@@ -1,8 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import { openDialog, t } from "@lantharos/kontur";
-import { ask } from "../../state/request.ts";
-import type { Drive, InterruptedMove } from "../../state/types.ts";
-import { createJob, followMove } from "../../state/work.ts";
+import { finishMove, type Drive, type InterruptedMove, type MoveProgress } from "../../commands.ts";
+import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 import { Moving } from "../ask/moving.tsx";
 
@@ -13,30 +12,23 @@ interface FinishProps {
 }
 
 function FinishMoveDialog({ move, drive, close }: FinishProps) {
-  const job = createJob(move.drive);
-  const [moved, follow] = createSignal<ReturnType<typeof followMove>>(() => null);
-  const submit = () => {
-    const progress = followMove();
-    follow(() => progress);
-    void job.attempt(() => ask("partitions", "finishMove", { id: move.id }).then(close));
-  };
+  const [moved, follow] = createSignal<MoveProgress | null>(null);
+  const job = createJob(move.drive, async () => {
+    follow(null);
+    if (await finishMove(move.id, follow)) close();
+  });
   return (
     <Form
       title={t("disks-finish-move-title", { name: move.label })}
       action={t("disks-finish-move-action")}
-      {...{ job, submit, close }}
+      submit={job.run}
+      {...{ job, close }}
     >
-      {() => {
-        const copying = job.working() && moved()();
-        if (copying) return <Moving label={t("disks-finish-move-moving")} progress={() => moved()() ?? copying} />;
-        return (
-          <view class="text-body text-muted">
-            {drive
-              ? t("disks-finish-move-description", { drive: drive.name })
-              : t("disks-finish-move-description-unnamed")}
-          </view>
-        );
-      }}
+      <Moving label={t("disks-finish-move-moving")} progress={() => (job.busy() ? moved() : null)}>
+        {drive
+          ? t("disks-finish-move-description", { drive: drive.name })
+          : t("disks-finish-move-description-unnamed")}
+      </Moving>
     </Form>
   );
 }

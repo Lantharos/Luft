@@ -10,13 +10,16 @@ interface Question {
   action: string;
   /** The name to type first, when it’s about a drive that’s built in. */
   typed?: string;
+  /** Gives false when somebody declined after all. */
   work: () => Promise<unknown>;
 }
 
 function Confirm({ about, title, detail, action, typed, work, close }: Question & { close: () => void }) {
-  const job = createJob(about);
+  const job = createJob(about, async () => {
+    if ((await work()) !== false) close();
+  });
   const submit = () => {
-    if (name.matches()) void job.attempt(() => work().then(close));
+    if (name.matches()) job.run();
   };
   const name = createTypedName(typed, submit);
   return (

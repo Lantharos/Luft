@@ -1,26 +1,30 @@
 use std::path::{Path, PathBuf};
 
-use luft_app::Activation;
 use serde::Serialize;
+use specta::Type;
 
 use crate::images::ChosenImage;
 use crate::udisks;
 use crate::udisks::snapshot::{self, Drive, Snapshot};
 use crate::udisks::volumes::{Segment, Volume};
 
-#[derive(Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
+/// A drive, or a partition on it.
+#[derive(Serialize, Clone, Type)]
 pub struct Target {
     drive: String,
     block: Option<String>,
 }
 
-#[derive(Serialize)]
-pub struct Launch {
+/// What Disks was opened to show.
+#[derive(Serialize, Type)]
+pub struct Opened {
     target: Option<Target>,
     image: Option<ChosenImage>,
+    /// The folder to measure.
     space: Option<PathBuf>,
+    /// The other system to remove.
     system: Option<String>,
+    /// Whether to give free space to Luft.
     luft: bool,
 }
 
@@ -28,34 +32,22 @@ const SPACE: &str = "disks-space://";
 const SYSTEM: &str = "disks-system://";
 const LUFT: &str = "disks-luft:";
 
-/// What Disks was opened to show.
-pub async fn launch(activation: &Activation) -> Result<Launch, String> {
-    Ok(resolve(
-        activation,
-        &snapshot::build(&udisks::objects().await?),
-    ))
-}
-
-fn resolve(activation: &Activation, snapshot: &Snapshot) -> Launch {
-    let arguments = activation.arguments();
-    let paths: Vec<PathBuf> = activation.paths().collect();
-    Launch {
-        system: arguments
-            .iter()
-            .find_map(|argument| argument.strip_prefix(SYSTEM).map(str::to_owned)),
-        luft: arguments.iter().any(|argument| argument.starts_with(LUFT)),
-        space: arguments.iter().find_map(|argument| {
-            luft_app::portal::uri_path(&format!("file://{}", argument.strip_prefix(SPACE)?))
-        }),
-        image: paths
-            .iter()
-            .find(|path| ChosenImage::is_image(path))
-            .and_then(|path| ChosenImage::read(path).ok()),
-        target: paths
+/// What the files and links that Disks was opened with are about.
+pub async fn opened_with(files: &[PathBuf], links: &[String]) -> Result<Opened, String> {
+    let snapshot = snapshot::build(&udisks::objects().await?);
+    let after = |start: &str| links.iter().find_map(|link| link.strip_prefix(start));
+    let image = files.iter().find(|path| ChosenImage::is_image(path));
+    Ok(Opened {
+        system: after(SYSTEM).map(str::to_owned),
+        luft: after(LUFT).is_some(),
+        space: after(SPACE)
+            .and_then(|folder| luft_app::portal::uri_path(&format!("file://{folder}"))),
+        image: image.and_then(|path| ChosenImage::read(path).ok()),
+        target: files
             .iter()
             .filter(|path| !ChosenImage::is_image(path))
-            .find_map(|path| locate(path, snapshot)),
-    }
+            .find_map(|path| locate(path, &snapshot)),
+    })
 }
 
 fn locate(path: &Path, snapshot: &Snapshot) -> Option<Target> {

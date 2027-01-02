@@ -118,11 +118,6 @@ disks-health-title = { $state ->
     [warning] Slits ut
    *[good] Frisk
 }
-disks-health-summary = { $state ->
-    [failing] Säkerhetskopiera dina filer nu
-   *[warning] Säkerhetskopiera allt viktigt
-}
-disks-health-use = { $duration } i drift
 disks-health-advice-failing = Säkerhetskopiera dina filer nu och byt ut disken snart.
 disks-health-advice-warning = Säkerhetskopiera allt viktigt och håll ett öga på disken.
 disks-health-advice-sectors = { $count ->

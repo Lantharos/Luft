@@ -1,11 +1,11 @@
-import { createSignal, untrack } from "@lantharos/adler";
+import { batch, createSignal, untrack } from "@lantharos/adler";
 import { openDialog, percent, t, type IconName } from "@lantharos/kontur";
-import { carryOut } from "../../editor/apply.ts";
+import { stopCopy, type MoveProgress, type PlanProgress } from "../../commands.ts";
+import { carryOutPlan } from "../../editor/apply.ts";
 import type { Step } from "../../editor/model.ts";
 import { described, forget, resealed, steps } from "../../editor/plan.ts";
 import { drive, edit } from "../../state/drives.ts";
-import { ask, cancelled, reasonFor } from "../../state/request.ts";
-import { createJob, followMove } from "../../state/work.ts";
+import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 import { Steps, type StepState } from "../ask/steps.tsx";
 import { createOpenings } from "./openings.tsx";
@@ -27,9 +27,8 @@ function ApplyDialog({ close }: { close: () => void }) {
   const changes = untrack(described);
   const planned = untrack(steps);
   const lines = changes.map(({ sentence, loss }, index) => ({ icon: iconOf(planned[index]!), label: sentence, loss }));
-  const job = createJob(block);
   const [at, reach] = createSignal(-1);
-  const [moved, follow] = createSignal<ReturnType<typeof followMove>>(() => null);
+  const [copied, copy] = createSignal<MoveProgress | null>(null);
   const [failed, fail] = createSignal(false);
   const state = (index: number): StepState => {
     if (index < at()) return "done";
@@ -37,43 +36,46 @@ function ApplyDialog({ close }: { close: () => void }) {
     return failed() ? "failed" : "running";
   };
   const progress = () => {
-    const now = moved()();
+    const now = copied();
     return now && percent(now.copied / now.total);
   };
-  const submit = () => {
-    if (!openings.ready()) return;
-    void job.attempt(async () => {
-      try {
-        const wrong = await carryOut(openings.given(), (index) => {
-          reach(index);
-          const next = followMove();
-          follow(() => next);
-        });
-        if (wrong) return openings.refuse(wrong);
-        edit(false);
-        close();
-      } catch (error) {
-        if (at() < 0) return job.explain(reasonFor(error));
-        if (cancelled(error) && at() === 0) return reach(-1);
-        if (cancelled(error) && copies(planned[at()])) {
-          edit(false);
-          return close();
-        }
+  const follow = (progress: PlanProgress) => {
+    if (progress.kind === "copied") copy(progress);
+    if (progress.kind === "began")
+      batch(() => {
+        reach(progress.step);
+        copy(null);
+      });
+  };
+  const carryOut = async () => {
+    const carried = await carryOutPlan(openings.given(), follow);
+    if (carried.kind === "declined") throw new Error(t("disks-admin-needed"));
+    if (carried.kind === "wrongPassphrase") return openings.refuse(carried.key);
+    if (carried.kind === "unchanged") return reach(-1);
+    edit(false);
+    close();
+  };
+  const job = createJob(block, () =>
+    carryOut().catch((error) => {
+      if (at() >= 0) {
         forget();
         fail(true);
-        job.explain(cancelled(error) ? t("disks-admin-needed") : reasonFor(error));
       }
-    });
+      throw error;
+    }),
+  );
+  const submit = () => {
+    if (openings.ready()) job.run();
   };
   const openings = createOpenings(untrack(resealed), submit);
   const title = () => {
-    if (job.working()) return t("disks-editor-outcome", { state: "running" });
+    if (job.busy()) return t("disks-editor-outcome", { state: "running" });
     return failed()
       ? t("disks-editor-outcome", { state: "failed" })
       : t("disks-apply-changes", { count: changes.length });
   };
   const last = () => {
-    if (job.working()) return t("disks-keep-on");
+    if (job.busy()) return t("disks-keep-on");
     if (planned.every(copies)) return t("disks-apply-final-copies");
     if (changes.some(({ moves }) => moves)) return t("disks-apply-final-moves");
     return t(changes.some(({ unmounts }) => unmounts) ? "disks-apply-final-unmounts" : "disks-apply-final");
@@ -85,7 +87,7 @@ function ApplyDialog({ close }: { close: () => void }) {
       destructive={changes.some(({ loss }) => loss)}
       over={failed}
       ready={openings.ready}
-      stop={() => (copies(planned[at()]) ? () => void ask("partitions", "stopCopy") : null)}
+      stop={() => (copies(planned[at()]) ? () => void stopCopy() : null)}
       {...{ title, job, submit, close }}
     >
       <Steps steps={lines} state={state} progress={progress} />

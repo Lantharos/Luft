@@ -1,5 +1,5 @@
 import { bytes, t } from "@lantharos/kontur";
-import type { Drive } from "../../state/types.ts";
+import type { Drive } from "../../commands.ts";
 import { openFacts } from "./facts.tsx";
 
 export const openDriveDetails = (drive: Drive) =>

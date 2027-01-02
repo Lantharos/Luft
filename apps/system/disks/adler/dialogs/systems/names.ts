@@ -1,8 +1,8 @@
-import { bytes, t } from "@lantharos/kontur";
-import type { OtherSystem, RemovalStep, SystemPart } from "../../state/types.ts";
+import { bytes, t, type PlainMessageId } from "@lantharos/kontur";
+import type { OtherSystem, SystemPart, SystemStep } from "../../commands.ts";
 import type { Step } from "../ask/steps.tsx";
 
-const meetParts: Record<string, string> = {
+const meetParts: Partial<Record<string, PlainMessageId>> = {
   Luft: "disks-system-part-meet-try",
   "Moving box": "disks-system-part-meet-box",
   "LUFT-START": "disks-system-part-meet-startup",
@@ -13,7 +13,10 @@ export const shortName = ({ kind, name }: OtherSystem) => (kind === "windows" ? 
 function partName(system: OtherSystem, { role, label }: SystemPart) {
   if (role === "reserved") return t("disks-system-part-reserved");
   if (role === "recovery") return t("disks-system-part-recovery");
-  if (role === "meet") return meetParts[label] ? t(meetParts[label]) : label;
+  if (role === "meet") {
+    const known = meetParts[label];
+    return known ? t(known) : label;
+  }
   const name = shortName(system);
   return label && label !== name ? t("disks-system-part-labelled", { system: name, label }) : name;
 }
@@ -24,7 +27,7 @@ function startupName(system: OtherSystem) {
   return t("disks-system-startup-files", { name: entry ?? usual });
 }
 
-export const keyOf = (step: RemovalStep) => (step.kind === "partition" ? step.block : step.kind);
+export const keyOf = (step: SystemStep) => (step.kind === "partition" ? step.block : step.kind);
 
 /** What goes with a system, in the order it’s removed: what starts it, then the partitions with its own last. */
 export function whatGoes(system: OtherSystem): (Step & { key: string })[] {

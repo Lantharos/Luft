@@ -1,9 +1,8 @@
 import { createSignal } from "@lantharos/adler";
 import { Labelled, openDialog, t, TextField, ToggleTile } from "@lantharos/kontur";
+import { mountAtStartup, type Volume } from "../../commands.ts";
 import { inner, volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 
@@ -16,14 +15,15 @@ function StartupDialog({ volume, close }: { volume: Volume; close: () => void })
   const [enabled, enable] = createSignal(!!startup);
   const [folder, write] = createSignal(startup?.directory ?? suggested(contents));
   const [readOnly, setReadOnly] = createSignal(wasReadOnly);
-  const job = createJob(volume.block);
+  const job = createJob(volume.block, async () => {
+    if (await mountAtStartup(block, enabled() ? folder() : null, readOnly())) close();
+  });
   const valid = () => !enabled() || /^\/[^\s]+$/.test(folder());
   const changed = () =>
     enabled() !== !!startup || (enabled() && (folder() !== startup?.directory || readOnly() !== wasReadOnly));
   const ready = () => valid() && changed();
   const submit = () => {
-    const directory = enabled() ? folder() : null;
-    if (ready()) void job.attempt(() => ask("volumes", "startup", { block, directory, readOnly: readOnly() }).then(close));
+    if (ready()) job.run();
   };
   return (
     <Form

@@ -1,7 +1,8 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
+import type { Span } from "../commands.ts";
 import { drive, editing, openSegment } from "../state/drives.ts";
 import { describePlan } from "./describe.ts";
-import { apply, layoutOf, type Layout, type Span, type Step } from "./model.ts";
+import { apply, layoutOf, type Layout, type Step } from "./model.ts";
 
 interface Draft extends Span {
   key: string;

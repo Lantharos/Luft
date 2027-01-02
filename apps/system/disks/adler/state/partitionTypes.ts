@@ -1,5 +1,5 @@
-import { t } from "@lantharos/kontur";
-import type { PartitionTable, Volume } from "./types.ts";
+import { t, type PlainMessageId } from "@lantharos/kontur";
+import type { PartitionTable, Volume } from "../commands.ts";
 
 type Role = 'firmware' | 'boot' | 'reserved' | 'swap' | 'data';
 
@@ -7,7 +7,7 @@ type PartitionType = {
 	value: string;
 	role: Role;
 	offered?: boolean;
-} & ({ label: string } | { name: string });
+} & ({ label: PlainMessageId } | { name: string });
 
 const EFI_SYSTEM = 'c12a7328-f81f-11d2-ba4b-00a0c93ec93b';
 const LINUX_DATA = '0fc63daf-8483-4772-8e79-3d69d8477de4';
@@ -99,7 +99,14 @@ export function explorable(volume: Volume) {
 	return !(bootOnly && volume.size <= SMALL_BOOT);
 }
 
-export const FLAGS: Record<PartitionTable, { bit: number; message: string }[]> = {
+type FlagMessage =
+	| 'disks-flag-bootable'
+	| 'disks-flag-firmware'
+	| 'disks-flag-hidden'
+	| 'disks-flag-legacy-boot'
+	| 'disks-flag-no-automount';
+
+export const FLAGS: Record<PartitionTable, { bit: number; message: FlagMessage }[]> = {
 	gpt: [
 		{ bit: 0, message: 'disks-flag-firmware' },
 		{ bit: 2, message: 'disks-flag-legacy-boot' },

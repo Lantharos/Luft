@@ -1,9 +1,8 @@
 import { createSignal } from "@lantharos/adler";
 import { Labelled, openDialog, PasswordField, t } from "@lantharos/kontur";
+import { changePassphrase, type Volume } from "../../commands.ts";
 import { volumeName } from "../../format.ts";
 import { volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Outcome, Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { Form } from "../ask/form.tsx";
 import { createPassphrase } from "./newPassphrase.tsx";
@@ -11,16 +10,15 @@ import { createPassphrase } from "./newPassphrase.tsx";
 function PassphraseDialog({ volume, close }: { volume: Volume; close: () => void }) {
   const [current, write] = createSignal("");
   const next = createPassphrase({ label: t("disks-passphrase-new"), confirm: t("disks-passphrase-new-confirm") });
-  const job = createJob(volume.block);
+  const job = createJob(volume.block, async () => {
+    const outcome = await changePassphrase(volume.block, current(), next.value());
+    if (!outcome) return;
+    if ("wrongKey" in outcome) throw new Error(t("disks-passphrase-current-wrong"));
+    close();
+  });
   const ready = () => !!current() && next.ready();
   const submit = () => {
-    if (!ready()) return;
-    void job.attempt(async () => {
-      const given = { block: volume.block, current: current(), next: next.value() };
-      const outcome = await ask<Outcome<null>>("encryption", "changePassphrase", given);
-      if ("wrongKey" in outcome) job.explain(t("disks-passphrase-current-wrong"));
-      else close();
-    });
+    if (ready()) job.run();
   };
   return (
     <Form

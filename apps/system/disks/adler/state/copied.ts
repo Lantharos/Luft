@@ -1,8 +1,8 @@
 import { createMemo } from "@lantharos/adler";
+import type { PartitionTable, Place } from "../commands.ts";
 import { volumeName } from "../format.ts";
 import { drives, volumesOf } from "./drives.ts";
-import { held, type Place } from "./held.ts";
-import type { PartitionTable } from "./types.ts";
+import { held } from "./held.ts";
 
 /** A partition someone copied, to paste into free space. */
 export interface Copied {

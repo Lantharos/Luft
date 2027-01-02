@@ -6,8 +6,6 @@ use std::os::fd::{AsRawFd, OwnedFd};
 use std::os::unix::fs::FileExt;
 use std::time::{Duration, Instant};
 
-use crate::events::{Event, Events};
-
 use super::MoveProgress;
 use super::buffer::Buffer;
 use super::journal::{Edges, Journal};
@@ -112,7 +110,11 @@ impl Disk {
         Ok(copied)
     }
 
-    pub fn copy_body(&self, events: &Events, journal: &mut Journal) -> Result<(), String> {
+    pub fn copy_body(
+        &self,
+        journal: &mut Journal,
+        told: impl Fn(MoveProgress),
+    ) -> Result<(), String> {
         let total = journal.plan.body();
         let stashing = journal.plan.overlaps();
         let stride = if stashing { STASH } else { CHUNK };
@@ -142,10 +144,10 @@ impl Disk {
             }
             if reported.elapsed() >= REPORT_EVERY {
                 reported = Instant::now();
-                events.emit(Event::Move(MoveProgress { copied, total }));
+                told(MoveProgress { copied, total });
             }
         }
-        events.emit(Event::Move(MoveProgress { copied, total }));
+        told(MoveProgress { copied, total });
         Ok(())
     }
 }

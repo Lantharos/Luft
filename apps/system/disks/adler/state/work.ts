@@ -1,8 +1,6 @@
-import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createSignal, createTask, untrack } from "@lantharos/adler";
 import { notify } from "@lantharos/kontur";
-import { reasonFor } from "./request.ts";
-import type { ImageProgress, MoveProgress } from "./types.ts";
+import { image, onImageFailed } from "../commands.ts";
 
 const [running, setRunning] = createSignal<string[]>([]);
 /** Whether something is being done to a drive or partition. */
@@ -18,56 +16,27 @@ export async function during<T>(key: string, work: () => Promise<T>) {
   }
 }
 
-function complain(error: unknown) {
-  const title = reasonFor(error);
-  if (title) notify({ title, icon: "triangle-alert" });
-}
+/** Does something right away. */
+export const run = (key: string, work: () => Promise<unknown>) => void during(key, work);
 
-/** Does something right away, and says so when it fails. */
-export const run = (key: string, work: () => Promise<unknown>) => void during(key, work).catch(complain);
-
-/** Work a dialog does, which stays open until it’s done and says what went wrong. */
-export function createJob(key: string) {
-  const [working, begin] = createSignal(false);
-  const [problem, explain] = createSignal("");
-  const attempt = async (work: () => Promise<unknown>) => {
-    if (untrack(working)) return;
-    explain("");
-    begin(true);
-    try {
-      await during(key, work);
-    } catch (error) {
-      explain(reasonFor(error));
-    } finally {
-      begin(false);
-    }
+/** Work a dialog does one at a time, which stays open until it’s done and says what went wrong. */
+export function createJob<Values extends unknown[]>(key: string, work: (...values: Values) => Promise<unknown>) {
+  const { run, busy, error } = createTask((...values: Values) => during(key, () => work(...values)));
+  return {
+    busy,
+    problem: () => error()?.message ?? "",
+    run: (...values: Values) => {
+      if (!untrack(busy)) void run(...values);
+    },
   };
-  return { working, problem, explain, attempt };
 }
-export type Job = ReturnType<typeof createJob>;
+/** Several things a dialog does, one at a time. */
+export const createActions = (key: string) => createJob(key, (work: () => Promise<unknown>) => work());
+export type Actions = ReturnType<typeof createActions>;
+export type Job = Pick<ReturnType<typeof createJob>, "busy" | "problem">;
 
-const reported = feed<ImageProgress>("disks.image");
-const [dismissed, dismiss] = createSignal<ImageProgress | null>(null);
-/** The disk image that’s being saved or written, or was until just now. */
-export const image = createMemo(() => {
-  const progress = reported();
-  return progress && progress !== dismissed() ? progress : null;
-});
-createEffect(() => {
-  const progress = reported();
-  if (!progress?.error) return;
-  notify({ title: progress.error, icon: "triangle-alert" });
-  dismiss(progress);
-});
-export const dismissImage = () => dismiss(untrack(reported) ?? null);
-export const imaging = () => !!image() && !image()!.finished;
-
-const moved = feed<MoveProgress>("disks.move");
-/** How much of a partition has been copied since now. */
-export function followMove() {
-  const before = untrack(moved);
-  return () => (moved() === before ? null : moved()!);
-}
+onImageFailed((title) => notify({ title, icon: "triangle-alert" }));
+export const imaging = () => image()?.finished === false;
 
 export const working = () => running().length > 0 || imaging();
 /** Whether all there is to wait for is a disk image, which can be stopped. */

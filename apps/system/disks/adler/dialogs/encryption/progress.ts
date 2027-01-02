@@ -1,5 +1,5 @@
 import { percent, t } from "@lantharos/kontur";
-import type { DriveEncryption } from "../../state/types.ts";
+import type { DriveEncryption } from "../../commands.ts";
 
 export const changing = (encryption: DriveEncryption | null) => !!encryption?.change;
 export const advancing = (encryption: DriveEncryption | null) =>

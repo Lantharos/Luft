@@ -1,15 +1,19 @@
 use std::str::FromStr;
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use zbus::Variant;
 
-use super::{encryption, mounting};
+use super::guard::Guard;
+use super::{encryption, hold, mounting, permission};
+use crate::l10n::L10N;
 use crate::udisks::{self, BLOCK, Options, TABLE, no_options};
 
 const ALIGNMENT: u64 = 1024 * 1024;
 const LARGE_TABLE: u64 = 2 * 1024 * 1024 * 1024 * 1024;
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum Filesystem {
     Ext4,
@@ -63,7 +67,7 @@ impl FromStr for Filesystem {
     }
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Deserialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Format {
     pub filesystem: Filesystem,
@@ -73,7 +77,8 @@ pub struct Format {
     pub erase: bool,
 }
 
-#[derive(Serialize)]
+/// Whether a filesystem can be made and resized here.
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Support {
     filesystem: Filesystem,
@@ -149,6 +154,14 @@ impl Format {
 }
 
 pub async fn format_volume(block: &str, format: &Format) -> Result<(), String> {
+    Guard::spare(block).await?;
+    let _leave = permission::ask_over(block).await?;
+    let reason = t!(L10N, "disks-hold-formatting");
+    hold::during(&reason, format_partition(block, format)).await
+}
+
+/// Formats a partition that may be, with nothing asked first.
+pub(crate) async fn format_partition(block: &str, format: &Format) -> Result<(), String> {
     let objects = udisks::objects().await?;
     mounting::release_in(&objects, block).await?;
     let mut options = format.options(true, true);
@@ -163,12 +176,21 @@ pub async fn format_volume(block: &str, format: &Format) -> Result<(), String> {
     format.remember(block).await
 }
 
+/// Makes one partition out of a whole drive, with a table that older computers can read when
+/// `older`.
 pub async fn format_drive(
     block: &str,
     size: u64,
     older: bool,
     format: &Format,
 ) -> Result<(), String> {
+    Guard::spare(block).await?;
+    let _leave = permission::ask_over(block).await?;
+    let reason = t!(L10N, "disks-hold-formatting");
+    hold::during(&reason, replace_table(block, size, older, format)).await
+}
+
+async fn replace_table(block: &str, size: u64, older: bool, format: &Format) -> Result<(), String> {
     let objects = udisks::objects().await?;
     mounting::release_all(&objects, block).await?;
     let table = if older && size < LARGE_TABLE {
@@ -185,7 +207,7 @@ pub async fn format_drive(
     format.remember(&created).await
 }
 
-pub async fn create(
+pub(crate) async fn create(
     table: &str,
     (offset, size): (u64, u64),
     (kind, name): (&str, &str),

@@ -1,32 +1,33 @@
-use luft_app::dbus::{self, objects, objects::Objects};
-use luft_disks::systems;
-use tokio::sync::watch;
+use luft_app::dbus::{self, objects};
 
-use super::snapshot::{self, Snapshot};
+use super::snapshot::{self, Drive, Snapshot};
 use super::{ROOT, SERVICE, volumes::Segment};
-use crate::actions::formatting;
-use crate::actions::plan::moving;
-use crate::events::{Event, Events};
+use crate::actions::plan::moving::{self, InterruptedMove};
 
 /// Which partitions there are and how large, as what other systems are found by.
 type Layout = Vec<(String, u64)>;
 
-pub fn start(events: Events) {
-    let (layout, changed) = watch::channel(Layout::new());
-    luft_app::spawn(find_systems(events.clone(), changed));
-    luft_app::spawn(find_formats(events.clone()));
-    luft_app::spawn(async move {
-        if let Err(error) = follow(&events, layout).await {
-            eprintln!("disks: {error}");
-        }
-    });
+/// The drives as they are now.
+pub struct Change {
+    pub drives: Vec<Drive>,
+    /// The moves that can be finished, when partitions came, went or got another size.
+    pub rearranged: Option<Vec<InterruptedMove>>,
 }
 
-async fn follow(events: &Events, layout: watch::Sender<Layout>) -> Result<(), String> {
+/// Tells about the drives now, and again whenever something changes.
+pub async fn watch(told: impl Fn(Change)) -> Result<(), String> {
     let mut changes = objects::signals(dbus::system().await?, SERVICE, ROOT).await?;
+    let mut last = Layout::new();
     loop {
         if let Ok(objects) = super::objects().await {
-            report(events, &layout, &objects);
+            let snapshot = snapshot::build(&objects);
+            let now = layout_of(&snapshot);
+            let rearranged = (now != last).then(|| moving::interrupted(&objects));
+            last = now;
+            told(Change {
+                drives: snapshot.drives,
+                rearranged,
+            });
         }
         if !objects::settle(&mut changes).await {
             return Ok(());
@@ -34,25 +35,9 @@ async fn follow(events: &Events, layout: watch::Sender<Layout>) -> Result<(), St
     }
 }
 
-/// Tells how full each drive is now, which UDisks doesn't notice changing.
-pub async fn measure(events: &Events) {
-    if let Ok(objects) = super::objects().await {
-        events.emit(Event::Drives(snapshot::build(&objects)));
-    }
-}
-
-fn report(events: &Events, layout: &watch::Sender<Layout>, objects: &Objects) {
-    let snapshot = snapshot::build(objects);
-    let now = layout_of(&snapshot);
-    events.emit(Event::Drives(snapshot));
-    let rearranged = layout.send_if_modified(|last| {
-        let differs = *last != now;
-        *last = now;
-        differs
-    });
-    if rearranged {
-        events.emit(Event::Interrupted(moving::interrupted(objects)));
-    }
+/// The drives as they are now, with how full they are, which UDisks doesn't notice changing.
+pub async fn drives() -> Result<Vec<Drive>, String> {
+    Ok(snapshot::build(&super::objects().await?).drives)
 }
 
 fn layout_of(snapshot: &Snapshot) -> Layout {
@@ -63,17 +48,4 @@ fn layout_of(snapshot: &Snapshot) -> Layout {
             Segment::Free { .. } => None,
         })
         .collect()
-}
-
-async fn find_formats(events: Events) {
-    events.emit(Event::Formats(formatting::supported().await));
-}
-
-async fn find_systems(events: Events, mut layout: watch::Receiver<Layout>) {
-    while layout.changed().await.is_ok() {
-        match systems::find().await {
-            Ok(systems) => events.emit(Event::Systems(systems)),
-            Err(error) => eprintln!("disks: {error}"),
-        }
-    }
 }

@@ -7,22 +7,23 @@ use crate::l10n::L10N;
 use luft_i18n::t;
 use std::path::Path;
 
-use crate::events::Events;
 use luft_app::dbus::objects::Objects;
 use serde::Serialize;
+use specta::Type;
 
 use crate::udisks::{self, BLOCK, no_options};
 use buffer::Buffer;
 use disk::Disk;
 use journal::{Edges, Journal, Move};
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct MoveProgress {
     pub copied: u64,
     pub total: u64,
 }
 
-#[derive(Serialize)]
+/// A move that was cut short and can be finished.
+#[derive(Serialize, Type)]
 pub struct InterruptedMove {
     pub id: String,
     pub drive: String,
@@ -69,11 +70,14 @@ async fn land(journal: Journal, offset: u64) -> Result<String, String> {
     Ok(block)
 }
 
-async fn carry_out(events: &Events, disk: Disk, mut journal: Journal) -> Result<String, String> {
+async fn carry_out(
+    disk: Disk,
+    mut journal: Journal,
+    told: impl Fn(MoveProgress) + Send + 'static,
+) -> Result<String, String> {
     layout::lift(&journal.plan).await?;
-    let events = events.clone();
     let (journal, copied) = blocking(move || {
-        let copied = disk.copy_body(&events, &mut journal);
+        let copied = disk.copy_body(&mut journal, told);
         Ok((journal, copied))
     })
     .await?;
@@ -88,11 +92,12 @@ async fn carry_out(events: &Events, disk: Disk, mut journal: Journal) -> Result<
     Err(error)
 }
 
+/// Moves a partition to `offset` on its drive, and returns the block it has there.
 pub async fn shift(
-    events: &Events,
     block: &str,
     offset: u64,
     label: &str,
+    told: impl Fn(MoveProgress) + Send + 'static,
 ) -> Result<String, String> {
     let (table, plan) = layout::plan(block, offset, label).await?;
     let uuid = udisks::objects()
@@ -106,7 +111,7 @@ pub async fn shift(
         Ok((disk, journal))
     })
     .await?;
-    let moved = carry_out(events, disk, journal).await?;
+    let moved = carry_out(disk, journal, told).await?;
     udisks::holds(&moved, &uuid).await?;
     Ok(moved)
 }
@@ -140,13 +145,13 @@ pub fn running(objects: &Objects, drive: &str) -> bool {
         .any(|found| found.table == drive)
 }
 
-pub async fn finish(events: &Events, id: &str) -> Result<(), String> {
+pub async fn finish(id: &str, told: impl Fn(MoveProgress) + Send + 'static) -> Result<(), String> {
     let journal = Journal::open(&journal::folder(), id).map_err(|error| error.to_string())?;
     let found = layout::find(&udisks::objects().await?, &journal.plan)
         .filter(|found| found.fits(&journal.plan, journal.copied))
         .ok_or_else(|| t!(L10N, "disks-drive-gone"))?;
     let disk = Disk::open(&found.table).await?;
-    carry_out(events, disk, journal).await.map(drop)
+    carry_out(disk, journal, told).await.map(drop)
 }
 
 #[cfg(test)]
@@ -205,7 +210,7 @@ mod tests {
 
         let id = journal::kept_in(scratch.path()).remove(0).id;
         let mut journal = Journal::open(scratch.path(), &id).unwrap();
-        disk.copy_body(&Events::new(|_| {}), &mut journal).unwrap();
+        disk.copy_body(&mut journal, |_| {}).unwrap();
         disk.write(3 * MIB, &journal.edges.head).unwrap();
         disk.write(3 * MIB + journal.plan.tail_start(), &journal.edges.tail)
             .unwrap();
@@ -231,7 +236,7 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let (disk, before) = drive(scratch.path());
         let mut journal = begin_in(scratch.path(), &disk, plan(10 * MIB)).unwrap();
-        disk.copy_body(&Events::new(|_| {}), &mut journal).unwrap();
+        disk.copy_body(&mut journal, |_| {}).unwrap();
         disk.write(10 * MIB, &journal.edges.head).unwrap();
         disk.write(10 * MIB + journal.plan.tail_start(), &journal.edges.tail)
             .unwrap();

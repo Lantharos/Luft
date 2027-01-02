@@ -1,5 +1,6 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, bytes, MenuButton, t } from "@lantharos/kontur";
+import { mount, openFolder, type Volume } from "../commands.ts";
 import { advancing, brief, changing } from "../dialogs/encryption/progress.ts";
 import { resume } from "../dialogs/encryption/manage.tsx";
 import { openUnlock } from "../dialogs/encryption/unlock.tsx";
@@ -12,21 +13,16 @@ import { freeOn, inner, isLocked, isProtected, jobText, volumeName } from "../fo
 import { openVolume } from "../space/state.ts";
 import { drive, encryptionOf, measuredByParts, systems, volumeOf } from "../state/drives.ts";
 import { explorable } from "../state/partitionTypes.ts";
-import { ask, askToOpen } from "../state/request.ts";
-import type { Volume } from "../state/types.ts";
 import { busy, run } from "../state/work.ts";
 import { Bar } from "./bar.tsx";
 import { volumeMenu } from "./menus.ts";
 import { Paste, pasteable } from "./paste.tsx";
 import { current } from "./pieces.ts";
 
-export const openIn = (volume: Volume) =>
-  run(volume.block, () => askToOpen("volumes", "open", { path: inner(volume).mountPoints[0] }));
-
-const mount = (volume: Volume) => run(volume.block, () => ask("volumes", "mount", { block: inner(volume).block }));
+const openIn = (volume: Volume) => void openFolder(inner(volume).mountPoints[0]!);
 
 /** What’s most likely wanted from a partition. */
-function primary(volume: Volume): [action: string, run: () => void] | null {
+function primary(volume: Volume): [action: "format" | "mount" | "open" | "resume" | "unlock", run: () => void] | null {
   const { usage, mountPoints } = inner(volume);
   if (isProtected(volume) || drive()!.readOnly) return null;
   if (isLocked(volume)) return ["unlock", () => openUnlock(volume)];
@@ -35,7 +31,7 @@ function primary(volume: Volume): [action: string, run: () => void] | null {
     return ["resume", () => run(volume.block, () => resume(volume))];
   if (!usage) return ["format", () => openFormat(drive()!, volume)];
   if (usage !== "filesystem") return null;
-  return mountPoints.length ? ["open", () => openIn(volume)] : ["mount", () => mount(volume)];
+  return mountPoints.length ? ["open", () => openIn(volume)] : ["mount", () => run(volume.block, () => mount(inner(volume).block))];
 }
 
 /** What’s going on with a partition, if anything. */
@@ -60,7 +56,7 @@ function OfVolume({ volume, named }: { volume: Volume; named: boolean }) {
       working={going?.working}
     >
       {main && (
-        <Button primary label={t("disks-action-" + main[0])} busy={() => busy(volume.block)} onClick={main[1]} />
+        <Button primary label={t(`disks-action-${main[0]}`)} busy={() => busy(volume.block)} onClick={main[1]} />
       )}
       {(explorable(volume) || measuredByParts(volume)) && <Button label={t("disks-space-using")} onClick={() => openVolume(volume)} />}
       {system && (

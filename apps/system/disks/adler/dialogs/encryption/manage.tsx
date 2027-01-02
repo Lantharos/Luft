@@ -1,10 +1,20 @@
 import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
 import { Button, Dialog, Meter, NavTile, openDialog, Problem, t, ToggleTile } from "@lantharos/kontur";
+import {
+  decrypt,
+  forgetPassphrase,
+  newRecoveryKey,
+  pauseEncryption,
+  remembersPassphrase,
+  resumeEncryption,
+  setUpUnlocking,
+  showRecoveryKey,
+  type Drive,
+  type Volume,
+} from "../../commands.ts";
 import { place, volumeName } from "../../format.ts";
 import { encryptionOf, isEncrypted, protection, volumeOf } from "../../state/drives.ts";
-import { ask } from "../../state/request.ts";
-import type { Drive, Outcome, Volume } from "../../state/types.ts";
-import { createJob } from "../../state/work.ts";
+import { createActions } from "../../state/work.ts";
 import { confirm } from "../ask/confirm.tsx";
 import { withKey } from "../ask/key.tsx";
 import { openPassphrase } from "./passphrase.tsx";
@@ -23,18 +33,17 @@ export const resume = (volume: Volume) =>
     about: volume.block,
     title: volumeName(volume),
     action: t("disks-action-resume"),
-    work: (unlock) => ask<Outcome<null>>("encryption", "resume", { uuid: volume.uuid, unlock }),
+    work: (unlock) => resumeEncryption(volume.uuid, unlock),
   });
 
-export const pause = ({ uuid }: Volume) => ask("encryption", "pause", { uuid });
+const pause = ({ uuid }: Volume) => pauseEncryption(uuid);
 
 const turnOff = (volume: Volume) => {
   const name = volumeName(volume);
   const action = t("disks-encryption-turn-off");
-  const decrypt = (unlock: string) => ask<Outcome<null>>("encryption", "turnOff", { block: volume.block, unlock });
   const about = volume.block;
   const title = t("disks-encryption-turn-off-title", { name });
-  const work = () => withKey({ about, title, action, work: decrypt });
+  const work = () => withKey({ about, title, action, work: (unlock) => decrypt(about, unlock) });
   confirm({ about, title, detail: t("disks-encryption-turn-off-description"), action, work });
 };
 
@@ -50,34 +59,32 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
     return t(decrypting ? "disks-encryption-title-decrypting" : "disks-encryption-title-encrypting", { name });
   };
   const [remembered, remember] = createSignal(false);
-  const { working, problem, attempt } = createJob(block);
+  const job = createActions(block);
   const unavailable = () => (protection().available ? protection().autoUnlock : t("disks-encryption-unavailable"));
   const set = (recoveryKey: string, autoUnlock: boolean, done?: () => void) =>
     withKey({
       about: block,
       title: name,
       action: t("disks-continue"),
-      work: (unlock) => ask<Outcome<null>>("encryption", "unlocking", { block, unlock, recoveryKey, autoUnlock }),
+      work: (unlock) => setUpUnlocking(block, unlock, recoveryKey, autoUnlock),
       done,
     });
   const showKey = () =>
-    attempt(async () =>
-      openRecoveryKey({ secret: await ask<string>("encryption", "showKey", { uuid }), name, fresh: false }),
-    );
+    job.run(async () => openRecoveryKey({ secret: await showRecoveryKey(uuid), name, fresh: false }));
   const addKey = () =>
-    attempt(async () => {
-      const secret = await ask<string>("encryption", "newKey");
+    job.run(async () => {
+      const secret = await newRecoveryKey();
       await set(secret, encryption()?.autoUnlock ?? false, () => openRecoveryKey({ secret, name, fresh: true }));
     });
-  const forget = () => attempt(() => ask("encryption", "forget", { block }).then(() => remember(false)));
-  void ask<boolean>("encryption", "remembered", { block }).then(remember);
+  const forget = () => job.run(() => forgetPassphrase(block).then(() => remember(false)));
+  void remembersPassphrase(block).then(remember);
   createEffect(() => {
     const shown = volumeOf(block);
     if (!shown || !isEncrypted(shown)) untrack(close);
   });
-  const held = () => working() || busy();
+  const held = () => job.busy() || busy();
   const stored = () => !!encryption()?.recoveryKeyStored;
-  const leave = () => !working() && close();
+  const leave = () => !job.busy() && close();
   return (
     <Dialog
       size="medium"
@@ -93,7 +100,7 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
                 <Button
                   destructive
                   label={t("disks-encryption-turn-off-more")}
-                  disabled={working}
+                  disabled={job.busy}
                   onClick={() => turnOff(volume)}
                 />
                 <view class="grow" />
@@ -106,13 +113,13 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
               goes !== null && (
                 <Button
                   label={t(goes ? "disks-action-pause" : "disks-action-resume")}
-                  busy={working}
-                  onClick={() => void attempt(() => (goes ? pause(volume) : resume(volume)))}
+                  busy={job.busy}
+                  onClick={() => job.run(() => (goes ? pause(volume) : resume(volume)))}
                 />
               )
             );
           }}
-          <Button primary label={t("disks-done")} disabled={working} onClick={leave} />
+          <Button primary label={t("disks-done")} disabled={job.busy} onClick={leave} />
         </>
       }
     >
@@ -134,7 +141,7 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
             detail={unavailable() || t("disks-encryption-auto-unlock.hint", { drive: place(drive) })}
             checked={() => !!encryption()?.autoUnlock}
             disabled={() => !!unavailable() || held()}
-            onChange={(on) => void attempt(() => set("", on))}
+            onChange={(on) => job.run(() => set("", on))}
           />
         )}
         {() =>
@@ -143,8 +150,8 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
               icon="file-text"
               label={t("disks-encryption-recovery-key")}
               value={t(stored() ? "disks-encryption-recovery-key-show" : "disks-encryption-recovery-key-new")}
-              disabled={() => (stored() ? working() : held())}
-              onClick={() => void (stored() ? showKey() : addKey())}
+              disabled={() => (stored() ? job.busy() : held())}
+              onClick={() => (stored() ? showKey() : addKey())}
             />
           )
         }
@@ -160,12 +167,12 @@ function ManageDialog({ drive, volume, close }: ManageProps) {
             <NavTile
               icon="key-round"
               label={t("disks-encryption-saved")}
-              trailing={<Button label={t("disks-encryption-forget")} disabled={working} onClick={() => void forget()} />}
+              trailing={<Button label={t("disks-encryption-forget")} disabled={job.busy} onClick={() => forget()} />}
             />
           )
         }
       </view>
-      <Problem text={problem} />
+      <Problem text={job.problem} />
     </Dialog>
   );
 }

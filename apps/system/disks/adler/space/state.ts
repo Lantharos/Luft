@@ -1,10 +1,20 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
 import { t } from "@lantharos/kontur";
+import {
+  cleanUp,
+  measureFolder,
+  measureLuft,
+  moveToTrash,
+  showInFiles,
+  space as arrived,
+  stopMeasuring,
+  viewFolder,
+  type Cleanup,
+  type SpaceUpdate,
+  type Volume,
+} from "../commands.ts";
 import { inner, volumeName } from "../format.ts";
 import { measuredByParts } from "../state/drives.ts";
-import { ask, askToOpen } from "../state/request.ts";
-import type { SpaceUpdate, Volume } from "../state/types.ts";
 import { run } from "../state/work.ts";
 
 interface Place {
@@ -22,7 +32,6 @@ export const open = () => !!place();
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((part, index) => part === b[index]);
 
-const arrived = feed<SpaceUpdate>("disks.space");
 function follow(update: SpaceUpdate | undefined) {
   const last = known();
   if (!update || !last || update.scan !== last.scan || update.seconds < last.seconds) return;
@@ -42,9 +51,8 @@ const names = ([top, ...rest]: string[]) =>
 export const title = createMemo(() => (path().length ? names(path()).at(-1)! : (place()?.name ?? "")));
 
 async function scan(at: Place, to: string[] = []) {
-  const given = at.folder === undefined ? {} : { path: at.folder };
-  const started = await ask<SpaceUpdate>("space", at.folder === undefined ? "scanLuft" : "scan", given);
-  const update = to.length ? await ask<SpaceUpdate>("space", "view", { path: to }) : started;
+  const started = await (at.folder === undefined ? measureLuft() : measureFolder(at.folder));
+  const update = to.length ? await viewFolder(to) : started;
   batch(() => {
     setPlace(at);
     setPath(to);
@@ -65,7 +73,7 @@ export const refresh = () => run("space", () => scan(untrack(place)!, untrack(pa
 
 export const go = (to: string[]) =>
   run("space", async () => {
-    const update = await ask<SpaceUpdate>("space", "view", { path: to });
+    const update = await viewFolder(to);
     batch(() => {
       setPath(to);
       learn(update);
@@ -79,7 +87,7 @@ export function close() {
     setPath([]);
     learn(null);
   });
-  void ask("space", "stop");
+  void stopMeasuring();
 }
 
 export function up() {
@@ -88,7 +96,6 @@ export function up() {
   else close();
 }
 
-export const show = (item: string[]) => run("space", () => askToOpen("space", "show", { path: item }));
-export const trash = (item: string[]) =>
-  ask<SpaceUpdate>("space", "trash", { path: item }).then((update) => learn(update));
-export const clean = (what: string) => ask("space", "clean", { what }).finally(refresh);
+export const show = (item: string[]) => run("space", () => showInFiles(item));
+export const trash = (item: string[]) => moveToTrash(item).then(learn);
+export const clean = (what: Cleanup) => cleanUp(what).finally(refresh);

@@ -15,8 +15,8 @@ use gio::prelude::*;
 use luft_app::file_manager;
 use parking_lot::Mutex;
 use serde::Serialize;
+use specta::Type;
 
-use crate::events::{Event, Events};
 pub use luft::sysroot;
 use luft::{Measures, Part};
 pub use reclaim::Cleanup;
@@ -43,7 +43,8 @@ struct Scan {
     took: Arc<Mutex<Option<Duration>>>,
 }
 
-#[derive(Serialize)]
+/// How far the measuring of a folder is, and what’s in the one that’s looked at.
+#[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SpaceUpdate {
     scan: u64,
@@ -124,7 +125,7 @@ impl Scan {
     }
 }
 
-fn report(scan: &Scan, events: &Events) {
+fn report(scan: &Scan, told: impl Fn(SpaceUpdate)) {
     loop {
         std::thread::sleep(TICK);
         if scan.cancelled.load(Ordering::Relaxed) {
@@ -132,7 +133,7 @@ fn report(scan: &Scan, events: &Events) {
         }
         let update = scan.update();
         let finished = !update.scanning;
-        events.emit(Event::Space(update));
+        told(update);
         if finished {
             return;
         }
@@ -147,21 +148,28 @@ impl Explorer {
             .ok_or_else(|| t!(L10N, "disks-space-not-measuring"))
     }
 
-    pub fn start(&self, events: &Events, path: &str) -> Result<SpaceUpdate, String> {
-        self.measure(events, Path::new(path), None)
+    pub fn start(
+        &self,
+        path: &Path,
+        told: impl Fn(SpaceUpdate) + Send + 'static,
+    ) -> Result<SpaceUpdate, String> {
+        self.measure(path, None, told)
     }
 
     /// Measures Luft's own drive by its parts: the state folder, walked like any other, and
     /// Luft's versions and the system packages, which services measure.
-    pub fn start_luft(&self, events: &Events) -> Result<SpaceUpdate, String> {
-        self.measure(events, &luft::state(), Some(Measures::start()))
+    pub fn start_luft(
+        &self,
+        told: impl Fn(SpaceUpdate) + Send + 'static,
+    ) -> Result<SpaceUpdate, String> {
+        self.measure(&luft::state(), Some(Measures::start()), told)
     }
 
     fn measure(
         &self,
-        events: &Events,
         path: &Path,
         luft: Option<Arc<Measures>>,
+        told: impl Fn(SpaceUpdate) + Send + 'static,
     ) -> Result<SpaceUpdate, String> {
         self.stop();
         let path = path.canonicalize().map_err(|error| error.to_string())?;
@@ -187,8 +195,7 @@ impl Explorer {
         let walker = scan.clone();
         std::thread::spawn(move || walker.walk(metadata));
         let reporter = scan.clone();
-        let events = events.clone();
-        std::thread::spawn(move || report(&reporter, &events));
+        std::thread::spawn(move || report(&reporter, told));
         Ok(scan.update())
     }
 
@@ -289,9 +296,7 @@ mod tests {
         }
 
         let explorer = Explorer::default();
-        explorer
-            .start(&Events::new(|_| {}), root.to_str().unwrap())
-            .unwrap();
+        explorer.start(root, |_| {}).unwrap();
         let scan = explorer.current().unwrap();
         wait(&scan);
 

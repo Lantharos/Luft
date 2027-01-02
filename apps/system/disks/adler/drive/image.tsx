@@ -1,9 +1,8 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, bytes, Meter, t } from "@lantharos/kontur";
+import { dismissImage, image, stopImage, type ImageProgress } from "../commands.ts";
 import { drive, volumesOf } from "../state/drives.ts";
-import { ask } from "../state/request.ts";
-import type { ImageProgress } from "../state/types.ts";
-import { dismissImage, image, run } from "../state/work.ts";
+import { run } from "../state/work.ts";
 
 function amount({ copied, total, rate, finished }: ImageProgress) {
   if (finished) return t("disks-image-copied", { size: bytes(copied) });
@@ -34,9 +33,9 @@ export function ImageCard() {
           </view>
           {() =>
             finished() ? (
-              <Button label={t("disks-done")} onClick={dismissImage} />
+              <Button label={t("disks-done")} onClick={() => void dismissImage()} />
             ) : (
-              <Button label={t("disks-cancel")} onClick={() => run("image", () => ask("images", "cancel"))} />
+              <Button label={t("disks-cancel")} onClick={() => run("image", () => stopImage())} />
             )
           }
         </view>

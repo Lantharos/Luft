@@ -1,6 +1,6 @@
-import { bytes, t, type IconName, type MenuItem } from "@lantharos/kontur";
+import { bytes, t, type IconName, type MenuItem, type PlainMessageId } from "@lantharos/kontur";
 import { confirm } from "../dialogs/ask/confirm.tsx";
-import type { Part, PartKind, SpaceItem, SpaceView } from "../state/types.ts";
+import type { Part, PartKind, SpaceItem, SpaceView } from "../commands.ts";
 import { go, path, show, trash } from "./state.ts";
 
 export interface Tile {
@@ -27,7 +27,7 @@ const partIcons: Record<PartKind, IconName> = {
   update: "download",
   other: "cog",
 };
-const partNames: Record<PartKind, string> = {
+const partNames: Record<PartKind, PlainMessageId> = {
   files: "disks-space-part-files",
   apps: "disks-space-part-apps",
   luft: "disks-space-part-luft",
@@ -57,11 +57,11 @@ export const partTiles = (parts: Part[]): Tile[] =>
     removable: false,
   }));
 
-const rest = (key: string, message: string, count: number, size: number): Tile => ({
+const rest = (key: string, label: string, size: number): Tile => ({
   key,
   kind: "other",
   name: "",
-  label: t(message, { count }),
+  label,
   detail: bytes(size),
   size,
   inner: [],
@@ -74,7 +74,7 @@ export function folderTiles({ children, hiddenCount, hiddenSize }: SpaceView): T
   let folders = 0;
   const tile = (item: SpaceItem): Tile => {
     const { kind, size } = item;
-    if (kind === "other") return rest("other", "disks-space-small-files", item.count, size);
+    if (kind === "other") return rest("other", t("disks-space-small-files", { count: item.count }), size);
     const folder = kind === "dir";
     return {
       key: `${kind}:${item.name}`,
@@ -90,7 +90,7 @@ export function folderTiles({ children, hiddenCount, hiddenSize }: SpaceView): T
     };
   };
   const tiles = children.map(tile);
-  if (hiddenCount > 0) tiles.push(rest("hidden", "disks-space-smaller-items", hiddenCount, hiddenSize));
+  if (hiddenCount > 0) tiles.push(rest("hidden", t("disks-space-smaller-items", { count: hiddenCount }), hiddenSize));
   return tiles;
 }
 

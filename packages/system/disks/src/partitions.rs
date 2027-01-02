@@ -4,6 +4,7 @@ use std::fs;
 use luft_dbus::objects::Objects;
 use luft_i18n::t;
 use serde::Deserialize;
+use specta::Type;
 
 use crate::udisks::snapshot;
 use crate::udisks::volumes::Volume;
@@ -14,7 +15,7 @@ const SECTOR: u64 = 512;
 
 /// Where a partition starts on its drive. That stays the same when others go, unlike the number
 /// and the block of one inside an extended partition.
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, Type)]
 pub struct Place {
     pub table: String,
     pub offset: u64,

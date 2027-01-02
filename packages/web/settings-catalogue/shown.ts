@@ -10,7 +10,8 @@ const RENAMED = /^ {2}"?([\w-]+)"?: "(\w+)",$/gm;
 const PAGE = /^ {2}(\w+): \{(.*?)\},?$/gms;
 const WITHIN = /\bwithin: "(\w+)"/;
 const PATH = /\bpath: "([\w/-]+)"/;
-const WORD = /["']([a-z0-9-]+)["']/g;
+/** The id of a message, which may be a template such as `settings-gust-look-${look}`. */
+const MESSAGE = /["'`](settings-(?:[a-z0-9-]|\$\{[^}]+\})+)["'`]/g;
 
 const files = [...read('shell/rows.ts').matchAll(FILE)].map(([, prefix, page]) => ({ prefix, page }));
 const renamed = new Map([...read('shell/sections.ts').matchAll(RENAMED)].map(([, name, page]) => [name, page]));
@@ -40,21 +41,12 @@ function source(link: string) {
 		.join('\n');
 }
 
-/** Whether words the source has make up the whole text, such as `"settings-gust-look-" + look`. */
-function madeOf(words: Set<string>, text: string): boolean {
-	if (!text || words.has(text)) return true;
-	return [...words].some((word) => word && text.startsWith(word) && madeOf(words, text.slice(word.length).replace(/^-/, '')));
-}
-
 export function showsMessage(link: string, id: string) {
-	const words = [...source(link).matchAll(WORD)].map(([, word]) => word);
-	const starts = words.filter((word) => word.startsWith('settings-') && id.startsWith(word));
-	const rest = new Set(words.filter((word) => !word.startsWith('settings-')).map((word) => word.replace(/^-/, '')));
-	return starts.some((start) => madeOf(rest, id.slice(start.length).replace(/^-/, '')));
+	return [...source(link).matchAll(MESSAGE)].some(([, shown]) => new RegExp(`^${shown.replace(/\$\{[^}]+\}/g, '[a-z0-9-]+')}$`).test(id));
 }
 
 export function changesKey(link: string, { schema, key }: { schema: string; key: string }) {
 	const text = source(link);
 	const scope = schema.split('.').pop();
-	return new RegExp(`\\.${key}"`).test(text) || (text.includes(`"${scope}." +`) && text.includes(`"${key}"`));
+	return new RegExp(`\\.${key}["\`]`).test(text) || (text.includes(`\`${scope}.$`) && text.includes(`"${key}"`));
 }

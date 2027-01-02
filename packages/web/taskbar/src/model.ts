@@ -15,8 +15,12 @@ export const EDGES: Edge[] = ['bottom', 'left', 'top', 'right'];
 export const ALONGS: Along[] = ['start', 'center', 'end'];
 export const SPOTS: Spot[] = EDGES.flatMap((edge) => ALONGS.map((along) => spotAt(edge, along)));
 
-export const SYSTEM_ELEMENTS = ['tray', 'status', 'clock'];
-export const BUILT_IN_ELEMENTS = ['gust', 'dock', ...SYSTEM_ELEMENTS];
+export const SYSTEM_ELEMENTS = ['tray', 'status', 'clock'] as const;
+export const BUILT_IN_ELEMENTS = ['gust', 'dock', ...SYSTEM_ELEMENTS] as const;
+export type BuiltInElement = (typeof BUILT_IN_ELEMENTS)[number];
+
+/** Whether an element is Luft's own, and not an extension's. */
+export const isBuiltIn = (element: string): element is BuiltInElement => BUILT_IN_ELEMENTS.some((known) => known === element);
 
 export const DEFAULT_ARRANGEMENT: Arrangement = [
 	{ spot: 'bottom-center', elements: ['gust', 'dock'] },
@@ -96,7 +100,7 @@ function place(arrangement: Arrangement, element: string): Arrangement {
 	return [...arrangement, { spot: firstFreeSpot(arrangement, preferred), elements: [element] }];
 }
 
-export function completeArrangement(arrangement: Arrangement, elements: string[]): Arrangement {
+export function completeArrangement(arrangement: Arrangement, elements: readonly string[]): Arrangement {
 	return elements.reduce((complete, element) => (islandOf(complete, element) ? complete : place(complete, element)), arrangement);
 }
 

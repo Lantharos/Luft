@@ -1,0 +1,24 @@
+[package]
+name = "draft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+adler.workspace = true
+chardetng = "1.0.0"
+encoding_rs = "0.8.44"
+ignore = "0.4.35"
+imagesize = "0.15.0"
+kontur.workspace = true
+luft-app = { workspace = true, features = ["watch"] }
+luft-i18n.workspace = true
+pulldown-cmark = { version = "0.13.6", default-features = false }
+serde.workspace = true
+syntect = { version = "5.3.0", default-features = false, features = ["parsing", "regex-fancy"] }
+tokio.workspace = true
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
+
+[build-dependencies]
+adler-build.workspace = true

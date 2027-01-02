@@ -2,67 +2,59 @@
 id = "com.lantharos.draft"
 name = "Draft"
 generic_name = "Text Editor"
+version = "0.1.0"
+description = "Write text and code"
+icon = "store/icon.svg"
+homepage = "https://luft.computer"
+license = "GPL-3.0-or-later"
+maintainer = "Lantharos <kristof@lanth.me>"
 categories = ["Utility", "TextEditor", "Development"]
 keywords = ["text editor", "notepad", "editor", "code editor", "code", "notes", "plain text", "write", "markdown", "ide", "programming", "gedit", "textedit", "kate", "wordpad"]
-version = "0.1.0"
-maintainer = "Lantharos <kristof@lanth.me>"
-icon = "public/favicon.svg"
-cargo_manifest = "desktop/Cargo.toml"
 mime_types = [
-	"text/plain",
-	"text/markdown",
-	"text/x-log",
-	"text/csv",
-	"text/css",
-	"text/x-scss",
-	"text/javascript",
-	"text/vnd.trolltech.linguist",
-	"application/json",
-	"application/xml",
-	"application/toml",
-	"application/yaml",
-	"application/sql",
-	"application/x-desktop",
-	"text/rust",
-	"text/x-python",
-	"text/x-go",
-	"text/x-csrc",
-	"text/x-chdr",
-	"text/x-c++src",
-	"text/x-c++hdr",
-	"text/x-java",
-	"text/x-kotlin",
-	"text/x-lua",
-	"text/x-shellscript",
-	"application/x-fishscript",
-	"application/x-ruby",
-	"application/x-php",
-	"application/vnd.dart",
-	"text/x-makefile",
-	"text/x-dockerfile",
-	"text/x-cmake",
-	"text/x-patch",
-	"text/x-nix",
-	"text/x-elixir",
-	"text/x-haskell",
+  "text/plain",
+  "text/markdown",
+  "text/x-log",
+  "text/csv",
+  "text/css",
+  "text/x-scss",
+  "text/javascript",
+  "text/vnd.trolltech.linguist",
+  "application/json",
+  "application/xml",
+  "application/toml",
+  "application/yaml",
+  "application/sql",
+  "application/x-desktop",
+  "text/rust",
+  "text/x-python",
+  "text/x-go",
+  "text/x-csrc",
+  "text/x-chdr",
+  "text/x-c++src",
+  "text/x-c++hdr",
+  "text/x-java",
+  "text/x-kotlin",
+  "text/x-lua",
+  "text/x-shellscript",
+  "application/x-fishscript",
+  "application/x-ruby",
+  "application/x-php",
+  "application/vnd.dart",
+  "text/x-makefile",
+  "text/x-dockerfile",
+  "text/x-cmake",
+  "text/x-patch",
+  "text/x-nix",
+  "text/x-elixir",
+  "text/x-haskell",
 ]
 
-[install]
-command = "cargo run --manifest-path desktop/Cargo.toml --"
-
-[web]
-root = "."
-dist = "dist"
-entry = "dist/index.html"
-build = "bun run build"
-local_files = true
-
-[updates]
-provider = "schelf"
+[window]
+width = 1080
+height = 720
+min_width = 380
+min_height = 320
 
 [sandbox]
 unsandboxed = true
 reason = "It opens, watches and saves files and folders anywhere you point it at, as a text editor does."
-
-[bindings]
-path = "src/lib/bindings.ts"

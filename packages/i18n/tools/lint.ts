@@ -39,6 +39,8 @@ const TEST_FILE = /\.test\.ts$/;
 /** How Adler's bindings start, which name every message of an app. */
 const BINDINGS = '// Written by Adler';
 const ID = `([a-z][a-z0-9-]*)(?:\\.[a-z][a-z0-9-]*)?`;
+/** How the names of Kontur's messages start, which the app's types check. */
+const KONTUR = 'kontur-';
 const REFERENCES = [
 	new RegExp(`(?<![\\w.$])t\\(\\s*['"\`]${ID}['"\`](\\s*\\+)?`, 'g'),
 	new RegExp(`bindText\\([^,()]+,\\s*['"\`]${ID}['"\`]`, 'g'),
@@ -191,6 +193,7 @@ for (const component of components) {
 		const content = readFileSync(file, 'utf8');
 		for (const pattern of REFERENCES) {
 			for (const [, id, prefix] of content.matchAll(pattern)) {
+				if (id.startsWith(KONTUR)) continue;
 				if (prefix ? [...visible].some((key) => key.startsWith(id)) : visible.has(id)) continue;
 				problems.push(`${relative(ROOT, file)}: ${id} has no English message`);
 			}

@@ -17,13 +17,14 @@ async function iconFiles(id: string, icon: string, colour: string): Promise<[str
 	const [app, entry] = id.split('.');
 	const folder = appFolder(app);
 	if (entry) return [[join(folder, 'data', `com.lantharos.${id}.svg`), icon]];
-	const web = join(folder, 'index.html');
-	const files: [string, string][] = [[existsSync(web) ? join(folder, 'public/favicon.svg') : join(folder, 'data', `com.lantharos.${id}.svg`), icon]];
+	const files: [string, string][] = [];
+	if (existsSync(join(folder, 'index.html'))) files.push([join(folder, 'public/favicon.svg'), icon]);
 	const listing = join(folder, 'store/listing.toml');
 	if (existsSync(listing)) {
 		files.push([join(folder, 'store/icon.svg'), icon]);
 		files.push([listing, (await Bun.file(listing).text()).replace(BRAND_COLOR, `brand_color = "${colour}"`)]);
 	}
+	if (!files.length) files.push([join(folder, 'data', `com.lantharos.${id}.svg`), icon]);
 	return files;
 }
 

@@ -1,1 +1,14 @@
-apps/store/draft/desktop/src/lib.rs	Draft
+apps/store/draft/src/main.rs	Draft
+apps/store/draft/src/code/languages.rs	Batch File
+apps/store/draft/src/code/languages.rs	Bourne Again Shell (bash)
+apps/store/draft/src/code/languages.rs	Fortran (Modern)
+apps/store/draft/src/code/languages.rs	Git Config
+apps/store/draft/src/code/languages.rs	Git Ignore
+apps/store/draft/src/code/languages.rs	Graphviz (DOT)
+apps/store/draft/src/code/languages.rs	Lean 4
+apps/store/draft/src/code/languages.rs	Plain Text
+apps/store/draft/src/code/languages.rs	Protocol Buffer
+apps/store/draft/src/code/languages.rs	Protocol Buffers
+apps/store/draft/src/code/languages.rs	Separated Values
+apps/store/draft/src/code/languages.rs	Vim script
+apps/store/draft/src/code/languages.rs	Vue Component

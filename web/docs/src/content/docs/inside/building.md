@@ -50,10 +50,23 @@ bun run preview rover    # Rover in a window of its own Kestrel
 bun run check            # type checks
 ```
 
+Draft is written with Adler too. It comes from schelf.store, so it's an app of its own in the `apps/store` workspace, which [Adler's command](/build/adler/command-line/) builds and runs:
+
+```sh
+cargo install --path ../adler/crates/adler-cli
+(cd ../kontur && bun install)
+cd apps/store
+bun install
+cd draft
+adler dev                       # Draft, with your changes as you save them
+adler check                     # types, bindings and messages
+adler bundle --target appimage  # what schelf.store gets
+```
+
 Every other app runs from its own folder:
 
 ```sh
-cd apps/store/draft
+cd apps/store/easel
 bun run desktop:dev      # the interface with hot reload, in its native window
 bun run check            # type checks
 bun run desktop:build    # a release build
@@ -79,7 +92,7 @@ os/dev/layer.sh reset                         # back to the signed image
 | `boot` | trustd, USB protection and Sushi's shutdown screen |
 | `services` | The installer, updater, system packages, sleep, accounts, speech and Windows services |
 | `native` | Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards, Terrarium and Install Luft |
-| `app-NAME` | Any other app, called NAME in `apps/system` or `apps/store` |
+| `app-NAME` | A store app built with Sabine, called NAME in `apps/store` |
 
 Run it on Luft itself, from a clone of this repository; Luft already has the Git and Podman it needs. The first `apply` downloads the base and sets up the builder, which takes a while and around 8 GB of space; later ones only rebuild what changed. It asks for your password to lay the build over `/usr`, refreshes the system's caches, labels everything for SELinux with the installed policy, restarts the system services the build replaces, and reloads D-Bus. Log out and back in to run a new Kestrel or a new session service.
 

@@ -1,4 +1,4 @@
 {
-	"extends": "@luft/ui/tsconfig.base.json",
-	"include": ["src", "vite.config.ts"]
+  "extends": "@lantharos/adler/tsconfig.json",
+  "include": ["app", "adler.config.ts"]
 }

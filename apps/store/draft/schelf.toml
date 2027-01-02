@@ -1,6 +1,6 @@
 id = "com.lantharos.draft"
 kind = "app"
-format = "sabine"
+format = "appimage"
 permissions = "App.toml"
 listing = "store/"
 licence = "GPL-3.0-or-later"

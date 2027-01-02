@@ -85,6 +85,7 @@ Call the document’s functions from menus and buttons. `run` does what a key wo
 | `onKey` | Hears keys before the editor does. Return `true` for the ones it used. |
 | `onMenu` | Right-clicks, and touching and holding |
 | `onScroll` | How far it is scrolled, for a scroll bar. `scrollEditor` and `scrollEditorBy` move it. |
+| `onZoom` | Turning the wheel with Ctrl held, with `1` to make the text larger and `-1` to make it smaller |
 
 The font, text size, line height, padding and text colour come from `class` or `style`.
 

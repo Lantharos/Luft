@@ -1,79 +1,89 @@
-## Commands, shown in the command palette and on the welcome screen
+## Commands, shown in the command palette and elsewhere
 
-draft-command-new-file = New File
-draft-command-open-file = Open File…
-draft-command-open-folder = Open Folder…
-draft-command-close-folder = Close Folder
+draft-command-new-file = New file
+draft-command-open-file = Open file…
+draft-command-open-folder = Open folder…
+draft-command-close-folder = Close folder
 draft-command-save = Save
-draft-command-save-as = Save As…
-draft-command-save-all = Save All
-draft-command-revert = Revert to Saved
-draft-command-close-tab = Close Tab
-draft-command-close-other-tabs = Close Other Tabs
-draft-command-next-tab = Next Tab
-draft-command-previous-tab = Previous Tab
-draft-command-go-to-file = Go to File…
-draft-command-show-commands = Show All Commands…
-draft-command-go-to-line = Go to Line…
+draft-command-save-as = Save as…
+draft-command-save-all = Save all
+draft-command-revert = Revert to saved
+draft-command-close-tab = Close tab
+draft-command-close-other-tabs = Close other tabs
+draft-command-next-tab = Next tab
+draft-command-previous-tab = Previous tab
+draft-command-go-to-file = Go to file…
+draft-command-show-commands = Show all commands…
+draft-command-go-to-line = Go to line…
 draft-command-find = Find…
 # Opens the search bar with the field for replacing found text
 draft-command-replace = Replace…
-draft-command-select-matches = Select All Occurrences
-draft-command-cursor-above = Add Cursor Above
-draft-command-cursor-below = Add Cursor Below
-draft-command-toggle-comment = Toggle Comment
-draft-command-trim-whitespace = Trim Trailing Whitespace
-draft-command-toggle-sidebar = Toggle Sidebar
-draft-command-toggle-wrap = Toggle Word Wrap
-draft-command-toggle-preview = Toggle Markdown Preview
-draft-command-larger-text = Larger Text
-draft-command-smaller-text = Smaller Text
-draft-command-reset-text-size = Reset Text Size
+draft-command-select-matches = Select all occurrences
+draft-command-toggle-comment = Toggle comment
+draft-command-trim-whitespace = Trim trailing whitespace
+draft-command-toggle-sidebar = Toggle sidebar
+draft-command-toggle-wrap = Toggle word wrap
+draft-command-toggle-preview = Toggle Markdown preview
+draft-command-larger-text = Larger text
+draft-command-smaller-text = Smaller text
+draft-command-reset-text-size = Reset text size
 # "Language" is the programming or markup language of the file, such as Python or Markdown
-draft-command-change-language = Change Language…
-draft-command-change-encoding = Change Encoding…
-draft-command-change-indentation = Change Indentation…
-draft-command-change-default-indentation = Change Default Indentation…
-draft-command-change-line-endings = Change Line Endings…
-# Also in the menu of a tab and of a file in the sidebar
-draft-command-reveal = Reveal in Sidebar
-# Also in the menu of a tab and of a file in the sidebar. Rover is Luft's file manager.
+draft-command-change-language = Change language…
+draft-command-change-encoding = Change encoding…
+draft-command-change-indentation = Change indentation…
+draft-command-change-line-endings = Change line endings…
+# Also in the menu of a tab
+draft-command-reveal = Reveal in sidebar
+# Also in the menu of a tab and of a file. Rover is Luft's file manager.
 draft-command-show-in-rover = Show in Rover
 # Also in the menu of a tab and of a file in the sidebar
-draft-command-copy-path = Copy Path
+draft-command-copy-path = Copy path
 
 ## Key names in shortcuts such as Ctrl+Shift+P. Use the names printed on keyboards in your language.
 
-draft-key-ctrl = Ctrl
 draft-key-alt = Alt
 draft-key-shift = Shift
 draft-key-tab = Tab
 
-## Menus of a tab and of a file or folder in the sidebar
+## Tabs
+
+# Accessible name of the row of tabs
+draft-tabs = Open files
+# A tab without a file yet, and the button that opens one
+draft-tab-new = New tab
+# $name is the file's name
+draft-tab-close = Close { $name }
+draft-untitled = Untitled
+# $number counts the untitled files open, from 2 up
+draft-untitled-numbered = Untitled { $number }
+
+## Menus of a tab and of a file or folder
 
 draft-menu-close = Close
-draft-menu-close-others = Close Others
+draft-menu-close-others = Close others
 draft-menu-open = Open
-draft-menu-open-as-folder = Open as Folder
+draft-menu-open-as-folder = Open as folder
+# Takes a file or folder off the recent ones
+draft-recent-forget = Remove from recents
 
-## Title bar and tabs
+## Sidebar with the files of a folder
 
 draft-sidebar-hide = Hide sidebar
 draft-sidebar-show = Show sidebar
-# Shows the Markdown file rendered next to its text
-draft-preview = Preview
-# Accessible name of the row of tabs
-draft-tabs = Open files
-# $name is the file's name
-draft-tab-close = Close { $name }
-
-## Sidebar
-
 draft-sidebar-go-to-file = Go to file
-draft-sidebar-open-folder = Open Folder…
 draft-sidebar-collapse = Collapse folders
 
-## Status bar
+## How a Markdown file is shown
+
+draft-view = View
+# The text, to write in it
+draft-view-write = Write
+# The text beside the way it reads
+draft-view-both = Side by side
+# The way it reads, with headings and lists
+draft-view-read = Read
+
+## What a file is written in, in the corner of the page
 
 draft-status-cursors = { $count ->
     [one] { $count } cursor
@@ -84,33 +94,31 @@ draft-status-selected = { $count ->
     [one] { $count } selected
    *[other] { $count } selected
 }
-# Where the cursor is: line and column
-draft-status-position = Ln { $line }, Col { $column }
-draft-status-tabs = Tabs: { $width }
-draft-status-spaces = Spaces: { $width }
-# $encoding is the name of a text encoding, such as UTF-8. BOM is the byte order mark at the start of the file.
-draft-status-encoding-bom = { $encoding } BOM
+# The programming or markup language of the file
+draft-language = Language
 # The file isn't in any programming or markup language
-draft-plain-text = Plain Text
+draft-plain-text = Plain text
+draft-encoding = Encoding
+# What the Tab key puts in
+draft-indent = Indent
+draft-indent-tabs = Tabs
+draft-indent-spaces = Spaces
+# How many columns wide the indent is
+draft-indent-width = Width
+draft-line-ends = Line endings
+# Where LF line endings are used
+draft-line-endings-lf = Linux and macOS
+# Where CRLF line endings are used
+draft-line-endings-crlf = Windows
+# Breaks long lines so they fit
+draft-wrap = Wrap lines
 
-## Editor
+## Preferences
 
-# Tooltip on the arrow next to a line number that hides the lines inside it
-draft-editor-fold = Fold line
-# Tooltip on the arrow next to a line number that shows hidden lines again
-draft-editor-unfold = Unfold line
-# Tooltip on the mark that stands for hidden lines
-draft-editor-unfold-placeholder = unfold
-# Accessible name of the mark that stands for hidden lines
-draft-editor-folded = folded code
-# Tooltip on an invisible character, followed by its name, such as "Control character tab"
-draft-editor-control-character = Control character
-
-## Untitled files
-
-draft-untitled = Untitled
-# $number counts the untitled files open, from 2 up
-draft-untitled-numbered = Untitled { $number }
+draft-preferences = Preferences
+draft-text-size = Text size
+# What new files are indented with: tabs or spaces
+draft-new-indent = Indent of new files
 
 ## Closing files with unsaved changes
 
@@ -137,12 +145,10 @@ draft-disk-save-again = Save it again
 # Placeholder and accessible name of the search field
 draft-search-find = Find
 # Placeholder and accessible name of the field for the replacement text
-draft-search-replacement = Replace
+draft-search-replacement = Replace with
 # Button that replaces the next match
 draft-search-replace = Replace
 draft-search-replace-all = Replace all
-draft-search-show-replace = Show replace
-draft-search-hide-replace = Hide replace
 draft-search-match-case = Match case
 draft-search-whole-word = Whole word
 draft-search-regex = Regular expression
@@ -154,19 +160,15 @@ draft-search-invalid = Invalid pattern
 draft-search-none = No results
 # $current is the number of the selected match, $total how many there are
 draft-search-current = { $current } of { $total }
-# Shown while counting the matches takes too long; $count is how many were found so far
+# Shown while the matches are being counted; $count is how many were found so far
 draft-search-at-least = { $count }+
 
 ## Command palette
 
-draft-palette-placeholder = Go to a file
-draft-palette-empty = No matching files
 draft-palette-nothing = Nothing matches
 draft-line-prompt = Type a line number from 1 to { $lines }
 draft-line-go = Go to line { $line }
 draft-line-go-column = Go to line { $line }, column { $column }
-# Shown next to "Go to line"; $lines is how many lines the file has
-draft-line-of = of { $lines }
 
 ## Choosing the language, encoding, line endings and indentation
 
@@ -174,15 +176,9 @@ draft-pick-language = Choose a language
 draft-pick-encoding = Choose an encoding
 draft-pick-line-endings = Choose line endings
 draft-pick-indentation = Choose indentation
-draft-pick-default-indentation = Choose indentation for new files
 # $encoding is the name of a text encoding, such as UTF-8
 draft-encoding-save = Save as { $encoding }
-draft-encoding-save-bom = Save as UTF-8 with BOM
 draft-encoding-reopen = Reopen as { $encoding }
-# Where LF line endings are used
-draft-line-endings-lf = Linux and macOS
-# Where CRLF line endings are used
-draft-line-endings-crlf = Windows
 # $width is how many columns wide a tab is
 draft-indentation-tabs = { $width ->
     [one] Tabs, { $width } wide
@@ -209,10 +205,3 @@ draft-encoding-japanese = Japanese ({ $code })
 draft-encoding-chinese-simplified = Chinese Simplified ({ $code })
 draft-encoding-chinese-traditional = Chinese Traditional ({ $code })
 draft-encoding-korean = Korean ({ $code })
-
-## Problems opening files
-
-# $path is where the file is
-draft-error-read = Couldn't read { $path }
-draft-error-not-text = This file doesn’t contain text
-draft-dialog-open-folder = Open Folder

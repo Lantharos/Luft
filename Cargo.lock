@@ -2626,23 +2626,6 @@ version = "0.1.2"
 source = "git+https://github.com/rust-windowing/winit?rev=43be5ecb58c4403c35914489266d3321ed1c5e7d#43be5ecb58c4403c35914489266d3321ed1c5e7d"
 
 [[package]]
-name = "draft"
-version = "0.1.0"
-dependencies = [
- "chardetng",
- "dirs",
- "encoding_rs",
- "ignore",
- "luft-app",
- "luft-i18n",
- "parking_lot 0.13.0",
- "sabine",
- "serde",
- "serde_json",
- "specta",
-]
-
-[[package]]
 name = "drm"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

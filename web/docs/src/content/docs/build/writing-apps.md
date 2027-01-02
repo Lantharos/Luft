@@ -3,7 +3,7 @@ title: Writing a Luft app
 description: Set up a Sabine app with luft-app and @luft/ui, open its glass window, talk to its native side, and bring its windows back after a restart.
 ---
 
-A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/store`, such as Draft, and change what you need. Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards, Terrarium and Install Luft are written with [Adler](/build/adler/) and [Kontur](/build/kontur/) instead.
+A Luft app is a [Sabine](https://github.com/Lantharos/Sabine) app with two halves: a Svelte page styled with `@luft/ui` (`packages/web/ui`), and a Rust native side built on `luft-app` (`packages/app`). Copy the layout of an app in `apps/store`, such as Easel, and change what you need. Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards, Terrarium, Install Luft and Draft are written with [Adler](/build/adler/) and [Kontur](/build/kontur/) instead.
 
 ## The native side
 
@@ -153,7 +153,7 @@ After a restart to install an update, Luft opens the apps that were open and put
 
 Apps built without Sabine can do the same: tag each window through `xdg_toplevel_tag_v1` with up to 64 printable ASCII characters and no spaces, and read the variable when starting. An app without tags opens once, and its windows take the saved places in the order they appear.
 
-Keep paths, page names and ids there, never passwords, tokens or anything unlocked. Something the app was asked to open, such as a file it was started with, goes before what it showed. Draft, Heft and Flatbed don't need this: they open on what you were working on every time.
+Keep paths, page names and ids there, never passwords, tokens or anything unlocked. Something the app was asked to open, such as a file it was started with, goes before what it showed. Heft and Flatbed don't need this: they open on what you were working on every time.
 
 ## Thumbnails
 

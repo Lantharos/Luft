@@ -1,0 +1,12 @@
+{
+	"name": "luft-store-apps",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "bun run --filter './*' check"
+	},
+	"devDependencies": {
+		"typescript": "latest"
+	},
+	"workspaces": ["draft", "../../../adler", "../../../kontur"]
+}

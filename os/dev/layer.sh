@@ -24,7 +24,7 @@ across restarts until reset, and is taken off by itself when Luft updates.
   boot        trustd, USB protection and Sushi, as far as they run after startup
   services    The installer, updater, system packages, sleep, accounts, speech and Windows services
   native      Settings, Rover, Schelf, Terminal, Barometer, Disks, Keyboards, Terrarium and Install Luft
-  app-NAME    An app from apps/system or apps/store
+  app-NAME    A store app built with Sabine, called NAME in apps/store
 USAGE
 }
 

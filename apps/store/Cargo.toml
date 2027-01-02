@@ -1,0 +1,53 @@
+[workspace]
+resolver = "3"
+members = ["draft"]
+exclude = ["convertible", "easel", "flatbed", "heft", "magpie", "mailman", "meet", "soundboard"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+adler = { path = "../../../adler/crates/adler" }
+adler-build = { path = "../../../adler/crates/adler-build" }
+kontur = { path = "../../../kontur/crates/kontur" }
+luft-app = { path = "../../packages/app" }
+luft-i18n = { path = "../../packages/i18n" }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.55.0", features = ["sync", "time"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.syntect]
+opt-level = 2
+
+[profile.dev.package.fancy-regex]
+opt-level = 2
+
+[profile.dev.package.regex-automata]
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = true
+
+[patch."https://github.com/Lantharos/Adler"]
+adler = { path = "../../../adler/crates/adler" }
+
+[patch."https://github.com/Lantharos/Kestrel"]
+kestrel-protocols = { path = "../../../kestrel/crates/kestrel-protocols" }
+
+[patch."https://github.com/Lantharos/Sabine"]
+thermal-apps = { path = "../../../sabine/crates/thermal-apps" }
+thermal-commands = { path = "../../../sabine/crates/thermal-commands" }
+thermal-desktop = { path = "../../../sabine/crates/thermal-desktop" }
+
+[patch.crates-io]
+blocking = { git = "https://github.com/smol-rs/blocking", rev = "3886a395058267a2eb444be9f6f63425516b9ced" }

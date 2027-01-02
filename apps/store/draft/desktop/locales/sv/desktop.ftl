@@ -1,9 +1,0 @@
-draft-dialog-open = Öppna
-draft-dialog-save-as = Spara som
-draft-error-unknown-encoding = Okänd teckenkodning { $encoding }
-draft-error-unmappable = Vissa tecken kan inte sparas med { $encoding }. Spara med UTF-8 i stället.
-draft-error-nothing-to-save = Inget att spara
-draft-error-not-file-path = Inte en filsökväg
-draft-error-no-home = Det gick inte att hitta hemmappen
-draft-error-no-state-folder = Det gick inte att hitta tillståndsmappen
-draft-error-not-backup = Inte en säkerhetskopia

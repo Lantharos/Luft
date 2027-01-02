@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use xkbcommon::xkb;
 
 use super::dead::DeadKey;
@@ -41,9 +42,9 @@ const DEAD_KEYS: [(&str, &str); 32] = [
     ("dead_voiced_sound", "゛"),
 ];
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Type)]
 #[serde(rename_all = "lowercase")]
-pub enum Kind {
+pub enum SignKind {
     Empty,
     Character,
     Dead,
@@ -51,19 +52,20 @@ pub enum Kind {
     Function,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub struct Symbol {
+/// What a key types on one of its levels.
+#[derive(Serialize, Deserialize, Clone, Debug, Type)]
+pub struct Sign {
     pub keysym: String,
     pub text: String,
-    pub kind: Kind,
+    pub kind: SignKind,
 }
 
-impl Symbol {
+impl Sign {
     pub fn empty() -> Self {
         Self {
             keysym: String::new(),
             text: String::new(),
-            kind: Kind::Empty,
+            kind: SignKind::Empty,
         }
     }
 
@@ -96,21 +98,21 @@ impl Symbol {
             return Self {
                 keysym,
                 text: "Compose".into(),
-                kind: Kind::Compose,
+                kind: SignKind::Compose,
             };
         }
         if let Some((_, text)) = DEAD_KEYS.iter().find(|(name, _)| *name == keysym) {
             return Self {
                 keysym,
                 text: (*text).into(),
-                kind: Kind::Dead,
+                kind: SignKind::Dead,
             };
         }
         if let Some(name) = keysym.strip_prefix("dead_") {
             return Self {
                 text: name.replace('_', " "),
                 keysym,
-                kind: Kind::Dead,
+                kind: SignKind::Dead,
             };
         }
         let text = xkb::keysym_to_utf8(value);
@@ -118,13 +120,13 @@ impl Symbol {
             return Self {
                 keysym,
                 text,
-                kind: Kind::Character,
+                kind: SignKind::Character,
             };
         }
         Self {
             text: keysym.replace('_', " "),
             keysym,
-            kind: Kind::Function,
+            kind: SignKind::Function,
         }
     }
 
@@ -132,16 +134,16 @@ impl Symbol {
         Self {
             keysym: key.keysym.clone(),
             text: key.symbol.clone(),
-            kind: Kind::Dead,
+            kind: SignKind::Dead,
         }
     }
 
     pub fn is_character(&self) -> bool {
-        self.kind == Kind::Character
+        self.kind == SignKind::Character
     }
 
     pub fn is_empty(&self) -> bool {
-        self.kind == Kind::Empty
+        self.kind == SignKind::Empty
     }
 
     pub fn written(&self) -> &str {
@@ -153,7 +155,7 @@ impl Symbol {
     }
 
     pub fn letter_case(&self) -> Option<(char, bool)> {
-        if self.kind != Kind::Character {
+        if self.kind != SignKind::Character {
             return None;
         }
         let mut characters = self.text.chars();
@@ -172,13 +174,13 @@ impl Symbol {
 }
 
 /// The dead keys most keyboards know, and after them any others the system has something for.
-pub fn dead_keys() -> Vec<Symbol> {
+pub fn dead_keys() -> Vec<Sign> {
     let known = DEAD_KEYS.iter().map(|(name, _)| (*name).to_owned());
     let others = system::dead_keys()
         .into_iter()
         .filter(|name| DEAD_KEYS.iter().all(|(known, _)| known != name));
     known
         .chain(others)
-        .filter_map(|name| Symbol::from_name(&name))
+        .filter_map(|name| Sign::from_name(&name))
         .collect()
 }

@@ -1,11 +1,7 @@
 use adler_build::{App, Build};
 
 /// The apps whose Rust side still talks to its interface through `bridge.rs`.
-const BRIDGED: [(&str, &str); 3] = [
-    ("schelf", "Schelf"),
-    ("terminal", "Terminal"),
-    ("keyboards", "Keyboards"),
-];
+const BRIDGED: [(&str, &str); 2] = [("schelf", "Schelf"), ("terminal", "Terminal")];
 
 fn main() {
     let mut build = Build::new()
@@ -21,6 +17,7 @@ fn main() {
                 .messages("../system/rover/desktop/locales"),
         )
         .app("disks", App::from_toml("../system/disks/App.toml"))
+        .app("keyboards", App::from_toml("../system/keyboards/App.toml"))
         .app(
             "rover",
             App::from_toml("../system/rover/App.toml").messages("../system/rover/desktop/locales"),

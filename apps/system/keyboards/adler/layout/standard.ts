@@ -1,24 +1,22 @@
-import { createSignal } from "@lantharos/adler";
-import { localized, notifyError } from "@lantharos/kontur";
-import { ask } from "../state/request.ts";
-import type { DeadKey, Pair, Sign } from "../types.ts";
+import { createMemo, createResource } from "@lantharos/adler";
+import { localized } from "@lantharos/kontur";
+import { standardDeadKeys, type DeadKey } from "../commands.ts";
 import { standardName } from "./table.ts";
 
 const alphabetical = localized((_, language) => new Intl.Collator(language, { caseFirst: "lower" }).compare);
 
-const [standard, set] = createSignal<ReadonlyMap<string, DeadKey>>(new Map());
+const all = createResource(() => true, standardDeadKeys);
 /** The dead keys that come with the system, the usual ones first. */
-export const standardTables = standard;
-
-ask<(Sign & { spacing: string; pairs: Pair[] })[]>("layouts", "deadKeys").then(
-  (all) =>
-    set(
-      new Map(
-        all.map(({ keysym, text, spacing, pairs }) => [
-          keysym,
-          { keysym, name: standardName(keysym), symbol: text, spacing, pairs: pairs.toSorted((one, other) => alphabetical()(one.base, other.base)) },
-        ]),
-      ),
+export const standardTables = createMemo<ReadonlyMap<string, DeadKey>>(
+  () =>
+    new Map(
+      all()?.map((dead) => [
+        dead.keysym,
+        {
+          ...dead,
+          name: standardName(dead.keysym),
+          pairs: dead.pairs.toSorted((one, other) => alphabetical()(one.base, other.base)),
+        },
+      ]),
     ),
-  notifyError,
 );

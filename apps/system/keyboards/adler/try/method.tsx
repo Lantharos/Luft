@@ -1,20 +1,9 @@
 import { createMemo, createSignal, untrack, type Key } from "@lantharos/adler";
 import { colors, enter, t } from "@lantharos/kontur";
+import { pickCandidate, typeWithMethod, type Typed } from "../commands.ts";
 import type { MethodEditor } from "../method/editor.ts";
-import { ask } from "../state/request.ts";
 import { createField, TryField } from "./field.tsx";
 import { createQueue } from "./queue.ts";
-
-/** What an input method made of a key. */
-interface Typed {
-  handled: boolean;
-  commit: string;
-  preedit: string;
-  candidates: string[];
-  selected: number;
-  first: number;
-  total: number;
-}
 
 const COMPOSE = "Multi_key";
 /** The keys it may want while something is being typed, by what it calls them. */
@@ -87,7 +76,7 @@ export function TryMethod({ editor }: { editor: MethodEditor }) {
   async function type(key: Key, text: string | undefined) {
     const keysym = text ? undefined : KEYS[key.key];
     if (!text && (!keysym || (!untrack(composing) && keysym !== COMPOSE))) return field.perform(key);
-    const next = await ask<Typed>("typing", "press", { keysym, text, before: field.before() });
+    const next = await typeWithMethod(field.before(), text, keysym);
     show(next);
     if (next.handled) return;
     if (text) field.write(text, next.preedit);
@@ -124,7 +113,7 @@ export function TryMethod({ editor }: { editor: MethodEditor }) {
                 now && (
                   <Choices
                     typed={now}
-                    pick={(index) => queue.add(async () => show(await ask<Typed>("typing", "pick", { index })))}
+                    pick={(index) => queue.add(async () => show(await pickCandidate(index)))}
                   />
                 )
               );

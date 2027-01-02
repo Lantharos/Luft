@@ -1,4 +1,11 @@
-import { EMPTY, type DeadKey, type Levels, type Pair, type Sign } from "../types.ts";
+import type { DeadKey, Layout, Pair, Sign } from "../commands.ts";
+
+export type Keys = Layout["keys"];
+/** What a key types alone, with Shift, with AltGr, and with both. */
+export type Levels = Keys[string];
+
+export const EMPTY: Sign = { keysym: "", text: "", kind: "empty" };
+export const NOTHING: Levels = [EMPTY, EMPTY, EMPTY, EMPTY];
 
 export const SHIFT = 1;
 export const ALTGR = 2;
@@ -22,7 +29,7 @@ export function isLetter([alone, shifted]: Levels) {
 
 export const glyph = ({ kind, text }: Sign) => (kind === "compose" ? "⎄" : kind === "empty" ? "" : text);
 
-export const usesAltGr = (keys: Record<string, Levels>) =>
+export const usesAltGr = (keys: Keys) =>
   Object.values(keys).some((levels) => levels[2].kind !== "empty" || levels[3].kind !== "empty");
 
 /** What a key makes right after a dead key. */

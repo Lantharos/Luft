@@ -1,11 +1,14 @@
-pub mod definition;
+pub(crate) mod definition;
 mod import;
 mod store;
 
 use std::path::Path;
 
+use crate::library::Made;
+pub use definition::Method;
 pub use store::{
-    ENGINE_PREFIX, SavedMethod, Summary, create, engine_name, list, open, remove, save,
+    ENGINE_PREFIX, MethodEntry, SavedMethod, create_named, engine_name, export, list, open, remove,
+    save,
 };
 
 pub fn is_method_file(path: &Path) -> bool {
@@ -15,6 +18,6 @@ pub fn is_method_file(path: &Path) -> bool {
     )
 }
 
-pub fn import_path(path: &Path) -> Result<SavedMethod, String> {
+pub fn import_path(path: &Path) -> Result<Made, String> {
     store::create(import::read(path)?)
 }

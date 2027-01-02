@@ -1,22 +1,12 @@
-use luft_i18n::Localizer;
+use gio::glib::MainContext;
 
-use crate::{App, run};
-
-#[path = "../../../system/keyboards/adler/backend.rs"]
+#[path = "../../../system/keyboards/adler/backend/mod.rs"]
 mod backend;
 
-pub fn main() -> Result<(), adler::shell::Error> {
-    static CATALOGS: &[&Localizer] = &[&backend::KEYBOARDS];
-    run(
-        App {
-            slug: "keyboards",
-            title: "Keyboards".into(),
-            catalogs: CATALOGS,
-        },
-        (1120, 640),
-        adler::shell::interface!("keyboards"),
-        backend::arguments(),
-        backend::start,
-        backend::activate,
-    )
+pub fn main() -> adler::Result {
+    adler::app!("keyboards")
+        .plugin(crate::luft)
+        .plugin(backend::backend)
+        .executor(|app| MainContext::new().block_on(app))
+        .run()
 }

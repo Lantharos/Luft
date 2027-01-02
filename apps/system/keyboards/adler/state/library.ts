@@ -1,30 +1,18 @@
-import { feed } from "@lantharos/adler/shell";
-import { ask } from "./request.ts";
-import type { LayoutEntry, MethodEntry } from "../types.ts";
+import { addToSources, library, removeFromSources, sources, type Made } from "../commands.ts";
 
-export interface Made {
-  kind: "layout" | "method";
-  id: string;
-}
+export const layouts = () => library().layouts;
+export const methods = () => library().methods;
 
-const ENGINE_PREFIX = "keyboards:";
+const all = (kind: Made["kind"]) => (kind === "layout" ? layouts() : methods());
 
-const library = feed<{ layouts: LayoutEntry[]; methods: MethodEntry[] }>("keyboards.library");
-const sources = feed<[kind: string, id: string][]>("keyboards.sources");
-
-export const layouts = () => library()?.layouts ?? [];
-export const methods = () => library()?.methods ?? [];
-
-export const inSources = ({ kind, id }: Made) => {
-  const [type, name] = kind === "layout" ? ["xkb", id] : ["ibus", ENGINE_PREFIX + id];
-  return !!sources()?.some(([each, source]) => each === type && source === name);
-};
-export const addToSources = ({ kind, id }: Made, used: boolean) => ask(kind === "layout" ? "layouts" : "methods", "use", { id, used });
+export const inSources = ({ kind, id }: Made) =>
+  !!(kind === "layout" ? sources()?.layouts : sources()?.methods)?.includes(id);
+export const use = (made: Made, used: boolean) => void (used ? addToSources(made) : removeFromSources(made));
 
 /** The layout that’s typed with first. */
-export const mainSource = () => sources()?.find(([kind]) => kind === "xkb")?.[1] ?? null;
+export const mainSource = () => sources()?.layouts[0] ?? null;
 
-export const exists = ({ kind, id }: Made) => (kind === "layout" ? layouts() : methods()).some((each) => each.id === id);
+export const exists = ({ kind, id }: Made) => all(kind).some((each) => each.id === id);
 
 export function first(): Made | null {
   const [layout, method] = [layouts()[0], methods()[0]];

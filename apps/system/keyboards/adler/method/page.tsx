@@ -1,8 +1,8 @@
 import { createMemo, createSignal, untrack } from "@lantharos/adler";
 import { Button, Empty, IconButton, SearchField, Segmented, Select, t, TextField, ToolbarButton } from "@lantharos/kontur";
+import type { Rule } from "../commands.ts";
 import { EntryGrid } from "../entries/grid.tsx";
 import { TryMethod } from "../try/method.tsx";
-import type { Rule } from "../types.ts";
 import type { Entry, MethodEditor, Table } from "./editor.ts";
 
 const SEARCHED = 8;
@@ -86,7 +86,7 @@ export function MethodPage({ editor }: { editor: MethodEditor }) {
             editor.show(next);
           }}
           options={(["rules", "words", "sequences"] as const).map(
-            (each) => [each, t("keyboards-method-tab-" + each)] as const,
+            (each) => [each, t(`keyboards-method-tab-${each}`)] as const,
           )}
         />
         <view class="grow" />

@@ -1,5 +1,4 @@
 import { after, batch, createSignal, untrack } from "@lantharos/adler";
-import { notifyError } from "@lantharos/kontur";
 
 const MERGED_WITHIN = 900;
 const REMEMBERED = 200;
@@ -30,7 +29,7 @@ export function createDocument<T>(opened: T, { save: store, saveAfter, load, loa
       await store(untrack(value));
     } catch (error) {
       saved = false;
-      notifyError(error);
+      throw error;
     }
   }
 
@@ -40,7 +39,7 @@ export function createDocument<T>(opened: T, { save: store, saveAfter, load, loa
     cancelSave();
     cancelLoad();
     cancelSave = after(saveAfter, () => void save());
-    cancelLoad = after(loadAfter, () => void load(next).catch(notifyError));
+    cancelLoad = after(loadAfter, () => void load(next));
   }
 
   /** Changes it. Edits of the same thing in a row are undone together, no matter how slow when it’s `lasting`. */
@@ -78,7 +77,7 @@ export function createDocument<T>(opened: T, { save: store, saveAfter, load, loa
     });
   }
 
-  void load(opened).catch(notifyError);
+  void load(opened);
   return {
     value,
     edit,
@@ -87,7 +86,7 @@ export function createDocument<T>(opened: T, { save: store, saveAfter, load, loa
     redo: () => travel(future, setFuture, setPast),
     canUndo: () => past().length > 0,
     canRedo: () => future().length > 0,
-    reload: () => void load(untrack(value)).catch(notifyError),
+    reload: () => void load(untrack(value)),
     save,
     /** Forgets what wasn’t saved yet, for something that’s being deleted. */
     discard() {
@@ -97,5 +96,3 @@ export function createDocument<T>(opened: T, { save: store, saveAfter, load, loa
     },
   };
 }
-
-export type Document<T> = ReturnType<typeof createDocument<T>>;

@@ -1,2 +1,2 @@
 apps/system/keyboards/desktop/src/lib.rs	Keyboards
-apps/system/keyboards/desktop/src/layout/symbol.rs	Compose
+apps/system/keyboards/desktop/src/layout/sign.rs	Compose

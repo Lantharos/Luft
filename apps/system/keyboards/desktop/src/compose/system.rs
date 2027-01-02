@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::sync::OnceLock;
 
-use serde::Serialize;
 use xkbcommon::xkb;
 
 use crate::layout::dead;
@@ -38,7 +37,7 @@ unsafe extern "C" {
     fn xkb_compose_table_entry_utf8(entry: *mut ComposeEntry) -> *const c_char;
 }
 
-#[derive(Serialize, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct SystemTable {
     pub spacing: String,
     pub pairs: Vec<dead::Pair>,

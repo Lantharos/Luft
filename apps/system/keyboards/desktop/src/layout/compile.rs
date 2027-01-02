@@ -8,11 +8,11 @@ use luft_i18n::t;
 use xkbcommon::xkb;
 
 use super::keys::{EDITABLE, LEVELS};
-use super::symbol::Symbol;
+use super::sign::Sign;
 use crate::l10n::L10N;
 use crate::paths;
 
-pub type Keys = BTreeMap<String, [Symbol; LEVELS]>;
+pub type Keys = BTreeMap<String, [Sign; LEVELS]>;
 
 const RULES: &str = "evdev";
 const MODEL: &str = "pc105";
@@ -116,7 +116,7 @@ impl Compiled {
                     .iter()
                     .map(|state| state.key_get_level(key, 0))
                     .collect();
-                let symbols: [Symbol; LEVELS] = std::array::from_fn(|index| {
+                let signs: [Sign; LEVELS] = std::array::from_fn(|index| {
                     let repeats = match index {
                         1 => levels[1] == levels[0],
                         2 => levels[2] == levels[0],
@@ -124,17 +124,17 @@ impl Compiled {
                         _ => false,
                     };
                     if repeats {
-                        return Symbol::empty();
+                        return Sign::empty();
                     }
                     keymap
                         .key_get_syms_by_level(key, 0, levels[index])
                         .first()
-                        .map_or_else(Symbol::empty, |keysym| Symbol::from_keysym(*keysym))
+                        .map_or_else(Sign::empty, |keysym| Sign::from_keysym(*keysym))
                 });
-                symbols
+                signs
                     .iter()
-                    .any(|symbol| !symbol.is_empty())
-                    .then(|| ((*name).to_owned(), symbols))
+                    .any(|sign| !sign.is_empty())
+                    .then(|| ((*name).to_owned(), signs))
             })
             .collect()
     }

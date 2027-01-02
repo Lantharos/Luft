@@ -9,9 +9,10 @@ import {
   type Key,
 } from "@lantharos/adler";
 import { Attached, attachedGap, beside, colors, enter, t } from "@lantharos/kontur";
-import type { Levels } from "../types.ts";
+import type { Geometry } from "../commands.ts";
 import { capColor, Face, TallEnter } from "./cap.tsx";
-import { caps, HEIGHT, WIDTH, type Cap, type Geometry } from "./geometry.ts";
+import { caps, HEIGHT, WIDTH, type Cap } from "./geometry.ts";
+import type { Levels } from "./levels.ts";
 
 const GAP = 5;
 const CORNER = 8;

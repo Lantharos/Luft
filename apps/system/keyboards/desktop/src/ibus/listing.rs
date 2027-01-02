@@ -1,4 +1,4 @@
-use crate::method::{Summary, engine_name};
+use crate::method::{MethodEntry, engine_name};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const LICENSE: &str = "MIT";
@@ -7,7 +7,7 @@ const ICON: &str = "input-keyboard-symbolic";
 const LAYOUT: &str = "default";
 const LANGUAGE_NEUTRAL: &str = "other";
 
-fn symbol(method: &Summary) -> String {
+fn symbol(method: &MethodEntry) -> String {
     let label = method.label.trim();
     if label.is_empty() {
         method.name.chars().take(2).collect()
@@ -24,7 +24,7 @@ fn element(tag: &str, text: &str) -> String {
     format!("<{tag}>{text}</{tag}>\n")
 }
 
-fn engine(method: &Summary) -> String {
+fn engine(method: &MethodEntry) -> String {
     let language = if method.language.is_empty() {
         LANGUAGE_NEUTRAL
     } else {
@@ -47,7 +47,7 @@ fn engine(method: &Summary) -> String {
     format!("<engine>\n{fields}</engine>\n")
 }
 
-pub fn engines(methods: &[Summary]) -> String {
+pub fn engines(methods: &[MethodEntry]) -> String {
     let engines: String = methods.iter().map(engine).collect();
     format!("<engines>\n{engines}</engines>\n")
 }
@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn names_are_read_back_as_they_were_written() {
-        let method = Summary {
+        let method = MethodEntry {
             id: "abc".into(),
             name: "A & <B>".into(),
             label: String::new(),

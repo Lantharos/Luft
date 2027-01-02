@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 use crate::l10n::L10N;
 use crate::paths;
@@ -18,7 +19,7 @@ fn enabled() -> bool {
     true
 }
 
-#[derive(Serialize, Deserialize, Clone, Default)]
+#[derive(Serialize, Deserialize, Clone, Default, Type)]
 pub struct Rule {
     pub keys: String,
     pub text: String,
@@ -26,13 +27,13 @@ pub struct Rule {
     pub after: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Default)]
+#[derive(Serialize, Deserialize, Clone, Default, Type)]
 pub struct Entry {
     pub keys: String,
     pub text: String,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct Method {
     pub name: String,
     #[serde(default)]

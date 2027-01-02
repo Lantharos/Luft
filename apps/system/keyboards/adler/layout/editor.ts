@@ -1,13 +1,23 @@
 import { batch, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { createDocument } from "../state/document.ts";
-import { ask } from "../state/request.ts";
-import { guessGeometry, type Geometry } from "../board/geometry.ts";
-import { usesAltGr } from "../board/levels.ts";
 import { notify, t } from "@lantharos/kontur";
-import { NOTHING, type DeadKey, type Layout, type Levels, type Options, type Pair, type Sign } from "../types.ts";
+import { guessGeometry } from "../board/geometry.ts";
+import { NOTHING, usesAltGr, type Levels } from "../board/levels.ts";
+import {
+  freeKeysym,
+  keepShape,
+  saveLayout,
+  tryLayout,
+  type DeadKey,
+  type Geometry,
+  type Layout,
+  type Options,
+  type Pair,
+  type Sign,
+} from "../commands.ts";
+import { createDocument } from "../state/document.ts";
 import { issuesOf, pairProblems, typeable } from "./issues.ts";
 import { lettersOf, wantedAt } from "./letters.ts";
-import { shapeOf, keepShape } from "./shape.ts";
+import { shapeOf } from "./shape.ts";
 import { standardTables } from "./standard.ts";
 import { capitals, replaceOnKeys, signOf, standardName, without } from "./table.ts";
 
@@ -19,9 +29,9 @@ export type Detail = "name" | "short" | "language";
 /** A layout that’s open, what’s being looked at on it, and the ways to change it. */
 export function createLayoutEditor(opened: Layout) {
   const document = createDocument<Layout>(opened, {
-    save: (layout) => ask("layouts", "save", { layout }),
+    save: saveLayout,
     saveAfter: SAVE_AFTER,
-    load: (layout) => ask("typing", "layout", { layout }),
+    load: tryLayout,
     loadAfter: LOAD_AFTER,
   });
   const { value: layout, edit } = document;
@@ -80,8 +90,11 @@ export function createLayoutEditor(opened: Layout) {
   const setDetail = (detail: Detail, text: string) => edit(`detail:${detail}`, (now) => ({ ...now, [detail]: text }));
   const setOptions = (options: Options) => edit("options", (now) => ({ ...now, options }));
 
-  const freeKeysym = () =>
-    ask<string>("layouts", "freeKeysym", { id: opened.id, taken: untrack(layout).dead.map(({ keysym }) => keysym) });
+  const nextKeysym = () =>
+    freeKeysym(
+      opened.id,
+      untrack(layout).dead.map(({ keysym }) => keysym),
+    );
   const changeOwn = (what: string, keysym: string, change: (dead: DeadKey) => DeadKey) =>
     edit(`dead:${keysym}:${what}`, (now) => {
       const dead = now.dead.map((each) => (each.keysym === keysym ? change(each) : each));
@@ -96,7 +109,7 @@ export function createLayoutEditor(opened: Layout) {
     if (untrack(() => own(keysym))) return changeOwn(what, keysym, change);
     const copied = copies.get(keysym);
     if (copied) return changeDead(what, await copied, change);
-    const copying = freeKeysym();
+    const copying = nextKeysym();
     copies.set(keysym, copying);
     const free = await copying;
     copies.delete(keysym);
@@ -111,7 +124,7 @@ export function createLayoutEditor(opened: Layout) {
     });
   }
   async function addDead() {
-    const keysym = await freeKeysym();
+    const keysym = await nextKeysym();
     const name = t("keyboards-dead-default-name", { number: untrack(layout).dead.length + 1 });
     const made: DeadKey = { keysym, name, symbol: "◌", spacing: "", pairs: [] };
     edit("dead:add", (now) => ({ ...now, dead: [...now.dead, made] }));
@@ -166,7 +179,7 @@ export function createLayoutEditor(opened: Layout) {
     shape,
     setShape(next: Geometry) {
       setShape(next);
-      keepShape(opened.id, next);
+      void keepShape(opened.id, next);
     },
     assign,
     setDetail,

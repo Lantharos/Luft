@@ -1,4 +1,4 @@
-import type { DeadKey } from "../types.ts";
+import type { DeadKey } from "../commands.ts";
 
 /** The accented letters of each language, the common ones first. */
 const LETTERS: Record<string, string> = {

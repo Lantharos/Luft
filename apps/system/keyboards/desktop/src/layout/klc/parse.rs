@@ -7,7 +7,7 @@ use crate::l10n::L10N;
 use crate::layout::compile::Keys;
 use crate::layout::dead::{self, DeadKey, Pair};
 use crate::layout::keys::LEVELS;
-use crate::layout::symbol::{Symbol, dead_keys};
+use crate::layout::sign::{Sign, dead_keys};
 
 const DEAD_SPACING: [(char, &str); 8] = [
     ('\'', "dead_acute"),
@@ -66,16 +66,16 @@ fn value(field: &str) -> Option<Value> {
     character(field).map(|character| Value { character, dead })
 }
 
-fn system_dead(character: char) -> Option<Symbol> {
+fn system_dead(character: char) -> Option<Sign> {
     let spacing = character.to_string();
     dead_keys()
         .into_iter()
-        .find(|symbol| symbol.text == spacing)
+        .find(|sign| sign.text == spacing)
         .or_else(|| {
             DEAD_SPACING
                 .iter()
                 .find(|(shown, _)| *shown == character)
-                .and_then(|(_, name)| Symbol::from_name(name))
+                .and_then(|(_, name)| Sign::from_name(name))
         })
 }
 
@@ -211,20 +211,20 @@ pub fn parse(text: &str) -> Result<Klc, String> {
         .iter()
         .map(|(character, table)| dead_key(&raw, &keysyms, *character, table))
         .collect();
-    let symbol = |value: Option<Value>| {
+    let sign = |value: Option<Value>| {
         let Some(Value {
             character,
             dead: is_dead,
         }) = value
         else {
-            return Symbol::empty();
+            return Sign::empty();
         };
-        let plain = || Symbol::from_text(&character.to_string()).unwrap_or_else(Symbol::empty);
+        let plain = || Sign::from_text(&character.to_string()).unwrap_or_else(Sign::empty);
         match dead
             .iter()
             .find(|key| is_dead && keysyms.get(&character) == Some(&key.keysym))
         {
-            Some(key) => Symbol::dead(key),
+            Some(key) => Sign::dead(key),
             None if is_dead => system_dead(character).unwrap_or_else(plain),
             None => plain(),
         }
@@ -232,7 +232,7 @@ pub fn parse(text: &str) -> Result<Klc, String> {
     let keys = raw
         .keys
         .iter()
-        .map(|(key, levels)| ((*key).to_owned(), levels.map(symbol)))
+        .map(|(key, levels)| ((*key).to_owned(), levels.map(sign)))
         .collect();
     Ok(Klc {
         name: raw.name,

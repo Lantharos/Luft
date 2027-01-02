@@ -1,10 +1,9 @@
-import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Dialog, Labelled, notifyError, openDialog, Segmented, Select, Switch, t, TextField } from "@lantharos/kontur";
+import { createMemo, createResource, type Accessor } from "@lantharos/adler";
+import { Dialog, Labelled, openDialog, Segmented, Select, Switch, t, TextField } from "@lantharos/kontur";
+import { systemLayouts, type ComposeKey } from "../commands.ts";
 import type { Detail, LayoutEditor } from "../layout/editor.ts";
 import { composePlaces } from "../layout/jobs.ts";
 import type { MethodEditor } from "../method/editor.ts";
-import { ask } from "../state/request.ts";
-import type { ComposeKey, LayoutEntry } from "../types.ts";
 
 const SHORT_LENGTH = 3;
 const PAGE_SIZES = [5, 7, 9].map((size) => [size, String(size)] as const);
@@ -69,46 +68,46 @@ const composeName = (place: ComposeKey) =>
   place === "none"
     ? t("keyboards-settings-none")
     : place === "sclk" || place === "prsc"
-      ? t("keyboards-own-" + place)
-      : t("keyboards-place-" + place);
+      ? t(`keyboards-own-${place}`)
+      : t(`keyboards-place-${place}`);
 
 export function openLayoutDetails(editor: LayoutEditor) {
   const { layout, setDetail, setOptions } = editor;
-  const [base, setBase] = createSignal("");
-  const from = layout().base?.replace(/\((.*)\)$/, "+$1");
-  if (from)
-    ask<LayoutEntry[]>("layouts", "system").then(
-      (all) => setBase(all.find(({ id }) => id === from)?.name ?? ""),
-      notifyError,
+  openDialog((close) => {
+    const from = layout().base?.replace(/\((.*)\)$/, "+$1");
+    const base = createResource(
+      () => from,
+      async () => (await systemLayouts()).find(({ id }) => id === from)?.name,
     );
-  openDialog((close) => (
-    <Dialog title={t("keyboards-details-title")} onClose={close}>
-      <Names
-        name={() => layout().name}
-        short={() => layout().short}
-        language={() => layout().language}
-        set={setDetail}
-        close={close}
-      />
-      <view class="items-center gap-3 pl-4">
-        <view class="grow text-body font-medium">{t("keyboards-compose-key")}</view>
-        <Select<ComposeKey>
-          label={t("keyboards-compose-key")}
-          value={() => layout().options.compose}
-          options={composePlaces.map((place) => [place, composeName(place)] as const)}
-          onChange={(compose) => setOptions({ ...layout().options, compose })}
+    return (
+      <Dialog title={t("keyboards-details-title")} onClose={close}>
+        <Names
+          name={() => layout().name}
+          short={() => layout().short}
+          language={() => layout().language}
+          set={setDetail}
+          close={close}
         />
-      </view>
-      {() =>
-        base() && (
-          <view class="items-center gap-3 px-4">
-            <view class="grow text-body text-muted">{t("keyboards-settings-starts-from")}</view>
-            <view class="min-w-0 text-body font-medium truncate">{base()}</view>
-          </view>
-        )
-      }
-    </Dialog>
-  ));
+        <view class="items-center gap-3 pl-4">
+          <view class="grow text-body font-medium">{t("keyboards-compose-key")}</view>
+          <Select<ComposeKey>
+            label={t("keyboards-compose-key")}
+            value={() => layout().options.compose}
+            options={composePlaces.map((place) => [place, composeName(place)] as const)}
+            onChange={(compose) => setOptions({ ...layout().options, compose })}
+          />
+        </view>
+        {() =>
+          base() && (
+            <view class="items-center gap-3 px-4">
+              <view class="grow text-body text-muted">{t("keyboards-settings-starts-from")}</view>
+              <view class="min-w-0 text-body font-medium truncate">{base()}</view>
+            </view>
+          )
+        }
+      </Dialog>
+    );
+  });
 }
 
 export function openMethodDetails(editor: MethodEditor) {

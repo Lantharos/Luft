@@ -4,7 +4,7 @@ use super::scancodes::SCANCODES;
 use crate::compose::system;
 use crate::layout::Layout;
 use crate::layout::dead::{self, DeadKey, Pair};
-use crate::layout::symbol::{Kind, Symbol};
+use crate::layout::sign::{Sign, SignKind};
 
 const NEWLINE: &str = "\r\n";
 const NAME_LENGTH: usize = 8;
@@ -31,17 +31,17 @@ fn dead_keys(layout: &Layout) -> Vec<Exported> {
         .keys
         .values()
         .flatten()
-        .filter(|symbol| symbol.kind == Kind::Dead);
+        .filter(|sign| sign.kind == SignKind::Dead);
     let mut keys: Vec<DeadKey> = layout.dead.clone();
-    for symbol in used {
-        if keys.iter().any(|key| key.keysym == symbol.keysym) {
+    for sign in used {
+        if keys.iter().any(|key| key.keysym == sign.keysym) {
             continue;
         }
-        let table = system::table(&symbol.keysym);
+        let table = system::table(&sign.keysym);
         keys.push(DeadKey {
-            keysym: symbol.keysym.clone(),
-            name: symbol.keysym.trim_start_matches("dead_").replace('_', " "),
-            symbol: symbol.text.clone(),
+            keysym: sign.keysym.clone(),
+            name: sign.keysym.trim_start_matches("dead_").replace('_', " "),
+            symbol: sign.text.clone(),
             spacing: table.spacing,
             pairs: table.pairs,
         });
@@ -60,26 +60,26 @@ fn dead_keys(layout: &Layout) -> Vec<Exported> {
     exported
 }
 
-fn field(symbol: &Symbol, dead: &[Exported]) -> String {
-    if symbol.kind == Kind::Dead {
+fn field(sign: &Sign, dead: &[Exported]) -> String {
+    if sign.kind == SignKind::Dead {
         return dead
             .iter()
-            .find(|exported| exported.key.keysym == symbol.keysym)
+            .find(|exported| exported.key.keysym == sign.keysym)
             .and_then(|exported| hex(exported.character))
             .map_or_else(|| "-1".into(), |code| format!("{code}@"));
     }
-    if symbol.kind != Kind::Character {
+    if sign.kind != SignKind::Character {
         return "-1".into();
     }
-    dead::single(&symbol.text)
+    dead::single(&sign.text)
         .and_then(hex)
         .unwrap_or_else(|| "-1".into())
 }
 
-fn capitalized(levels: &[Symbol]) -> bool {
+fn capitalized(levels: &[Sign]) -> bool {
     match (
-        levels.first().and_then(Symbol::letter_case),
-        levels.get(1).and_then(Symbol::letter_case),
+        levels.first().and_then(Sign::letter_case),
+        levels.get(1).and_then(Sign::letter_case),
     ) {
         (Some((small, false)), Some((capital, true))) => small.to_uppercase().eq([capital]),
         _ => false,
@@ -128,7 +128,7 @@ pub fn write(layout: &Layout) -> String {
         let Some(levels) = layout.keys.get(scancode.key) else {
             continue;
         };
-        let fields: Vec<String> = levels.iter().map(|symbol| field(symbol, &dead)).collect();
+        let fields: Vec<String> = levels.iter().map(|sign| field(sign, &dead)).collect();
         let [alone, shift, altgr, both] =
             [0, 1, 2, 3].map(|index| fields.get(index).cloned().unwrap_or_else(|| "-1".into()));
         let _ = write!(

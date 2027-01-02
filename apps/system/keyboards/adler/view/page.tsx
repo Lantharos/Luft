@@ -4,7 +4,7 @@ import { Board } from "../board/board.tsx";
 import { Glyph } from "../board/cap.tsx";
 import { NAMES, types } from "../board/codes.ts";
 import type { Cap } from "../board/geometry.ts";
-import { describe, describeLevel, levelName } from "../board/describe.ts";
+import { describe, describeLevel, levelName, writtenOn } from "../board/describe.ts";
 import { typedLevel } from "../board/levels.ts";
 import { isAltGr, isShift, type Viewer } from "./viewer.ts";
 
@@ -51,7 +51,7 @@ export function ViewPage({ viewer }: { viewer: Viewer }) {
     if (!windowFocused()) viewer.release();
   });
   const label = (cap: Cap) =>
-    altGr && isAltGr(cap.name) ? t("keyboards-key-altgr") : /^[a-z]/.test(cap.label!) ? t("keyboards-key-" + cap.label) : cap.label!;
+    altGr && isAltGr(cap.name) ? t("keyboards-key-altgr") : writtenOn(cap);
   return (
     <Page>
       <Board

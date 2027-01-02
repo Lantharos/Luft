@@ -1,7 +1,7 @@
 import { t } from "@lantharos/kontur";
 import { US_LABELS } from "../board/codes.ts";
-import { ALTGR, SHIFT } from "../board/levels.ts";
-import { EMPTY, type DeadKey, type Keys, type Levels, type Pair, type Sign } from "../types.ts";
+import { ALTGR, EMPTY, SHIFT, type Keys, type Levels } from "../board/levels.ts";
+import type { DeadKey, Pair, Sign } from "../commands.ts";
 
 export interface Place {
   key: string;
@@ -82,7 +82,7 @@ export function standardName(keysym: string) {
 }
 
 /** What’s written on a key. */
-export function keyLabel(keys: Keys, key: string) {
+function keyLabel(keys: Keys, key: string) {
   const alone = keys[key]?.[0];
   if (alone && alone.kind !== "empty" && alone.kind !== "function" && alone.text.trim()) return alone.text.toUpperCase();
   return key === "SPCE" ? t("keyboards-key-space") : (US_LABELS[key] ?? key);

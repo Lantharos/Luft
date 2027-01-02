@@ -4,31 +4,27 @@ use std::path::Path;
 
 use luft_app::files;
 use luft_i18n::t;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
+use specta::Type;
 
 use super::compile::{self, Keys};
 use super::dead::{self, DeadKey};
 use super::meta::{self, Meta, Options};
 use super::registry::{self, LayoutEntry};
-use super::symbol::Symbol;
+use super::sign::Sign;
 use super::{Layout, symbols};
 use crate::compose::{self, sequences};
 use crate::l10n::L10N;
+use crate::library::Made;
 use crate::{paths, sources};
 
 const LEVEL_THREE: &str = "level3(";
 
-#[derive(Deserialize)]
-#[serde(tag = "kind", rename_all = "lowercase")]
-pub enum Origin {
-    System { id: String },
-    User { id: String },
-}
-
-#[derive(Serialize)]
+/// A layout to look at.
+#[derive(Serialize, Type)]
 pub struct Viewed {
-    #[serde(flatten)]
     layout: Layout,
+    /// Whether it was made here, and can be changed.
     custom: bool,
 }
 
@@ -73,9 +69,9 @@ fn short_of(name: &str) -> String {
 }
 
 fn mark_dead(keys: &mut Keys, dead: &[DeadKey]) {
-    for symbol in keys.values_mut().flatten() {
-        if let Some(key) = dead.iter().find(|key| key.keysym == symbol.keysym) {
-            *symbol = Symbol::dead(key);
+    for sign in keys.values_mut().flatten() {
+        if let Some(key) = dead.iter().find(|key| key.keysym == sign.keysym) {
+            *sign = Sign::dead(key);
         }
     }
 }
@@ -98,9 +94,9 @@ fn rekey(draft: &mut Draft) -> Result<(), String> {
             }
         }
     }
-    for symbol in draft.keys.values_mut().flatten() {
-        if let Some(fresh) = renamed.get(&symbol.keysym) {
-            symbol.keysym = fresh.clone();
+    for sign in draft.keys.values_mut().flatten() {
+        if let Some(fresh) = renamed.get(&sign.keysym) {
+            sign.keysym = fresh.clone();
         }
     }
     Ok(())
@@ -181,41 +177,25 @@ pub fn view(id: &str) -> Result<Viewed, String> {
     })
 }
 
-pub fn create_from(name: &str, origin: Origin) -> Result<Layout, String> {
-    let draft = match origin {
-        Origin::System { id } => {
-            let (short, language) = registry::system()
-                .iter()
-                .find(|entry| entry.id == id)
-                .map(|entry| (entry.short.clone(), entry.language.clone()))
-                .unwrap_or_default();
-            Draft {
-                name: name.to_owned(),
-                base: Some(include_form(&id)),
-                keys: compile::layout(&id)?.keys(),
-                short,
-                language,
-                dead: Vec::new(),
-                options: Options::default(),
-            }
-        }
-        Origin::User { id } => {
-            let layout = open(&id)?;
-            Draft {
-                name: name.to_owned(),
-                base: layout.base,
-                keys: layout.keys,
-                short: layout.short,
-                language: layout.language,
-                dead: layout.dead,
-                options: layout.options,
-            }
-        }
-    };
-    create(draft)
+/// Makes a layout out of another one, which stays as it is.
+pub fn create_from(name: &str, from: &str) -> Result<Made, String> {
+    let Viewed { layout, custom } = view(from)?;
+    create(Draft {
+        name: name.to_owned(),
+        base: if custom {
+            layout.base
+        } else {
+            Some(include_form(from))
+        },
+        keys: layout.keys,
+        short: layout.short,
+        language: layout.language,
+        dead: layout.dead,
+        options: layout.options,
+    })
 }
 
-pub fn create(mut draft: Draft) -> Result<Layout, String> {
+pub fn create(mut draft: Draft) -> Result<Made, String> {
     let name = draft.name.trim().to_owned();
     if name.is_empty() {
         return Err(t!(L10N, "keyboards-layout-unnamed"));
@@ -236,7 +216,7 @@ pub fn create(mut draft: Draft) -> Result<Layout, String> {
         options: draft.options,
     };
     save(&layout)?;
-    Ok(layout)
+    Ok(Made::layout(layout.id))
 }
 
 pub fn save(layout: &Layout) -> Result<(), String> {
@@ -270,7 +250,7 @@ pub fn save(layout: &Layout) -> Result<(), String> {
 
 pub fn remove(id: &str) -> Result<(), String> {
     valid_id(id)?;
-    sources::remove("xkb", id)?;
+    sources::remove(&Made::layout(id))?;
     let entries: Vec<LayoutEntry> = registry::user()
         .into_iter()
         .filter(|entry| entry.id != id)

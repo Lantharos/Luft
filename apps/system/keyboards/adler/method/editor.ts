@@ -1,24 +1,23 @@
 import { createMemo, createSignal } from "@lantharos/adler";
+import { saveMethod, tryMethod, type Rule, type SavedMethod } from "../commands.ts";
 import { createDocument } from "../state/document.ts";
-import { ask } from "../state/request.ts";
-import type { Method, Rule } from "../types.ts";
 
 const SAVE_AFTER = 500;
 const LOAD_AFTER = 150;
 
 export type Table = "rules" | "words" | "sequences";
-export type Detail = Exclude<keyof Method, Table | "id">;
+export type Detail = Exclude<keyof SavedMethod, Table | "id">;
 
 export interface Entry extends Rule {
   uid: number;
 }
-type Draft = Omit<Method, Table> & Record<Table, Entry[]>;
+type Draft = Omit<SavedMethod, Table> & Record<Table, Entry[]>;
 
 let last = 0;
 const entry = (rule: Rule): Entry => ({ ...rule, uid: ++last });
 
 /** What a method is without its unfinished entries. */
-function finished(draft: Draft): Method {
+function finished(draft: Draft): SavedMethod {
   const rules = (entries: Entry[]) =>
     entries
       .filter(({ keys, text }) => keys && text)
@@ -27,7 +26,7 @@ function finished(draft: Draft): Method {
 }
 
 /** An input method that’s open, and the ways to change it. */
-export function createMethodEditor(opened: Method) {
+export function createMethodEditor(opened: SavedMethod) {
   const draft: Draft = {
     ...opened,
     rules: opened.rules.map(entry),
@@ -35,9 +34,9 @@ export function createMethodEditor(opened: Method) {
     sequences: opened.sequences.map(entry),
   };
   const document = createDocument<Draft>(draft, {
-    save: (method) => ask("methods", "save", { method: finished(method) }),
+    save: (method) => saveMethod(finished(method)),
     saveAfter: SAVE_AFTER,
-    load: (method) => ask("typing", "method", { method: finished(method) }),
+    load: (method) => tryMethod(finished(method)),
     loadAfter: LOAD_AFTER,
   });
   const { value: method, edit } = document;
@@ -72,7 +71,7 @@ export function createMethodEditor(opened: Method) {
     show,
     entries,
     repeated,
-    setDetail: <D extends Detail>(detail: D, value: Method[D]) =>
+    setDetail: <D extends Detail>(detail: D, value: SavedMethod[D]) =>
       edit(`detail:${detail}`, (now) => ({ ...now, [detail]: value })),
     /** Adds an entry to fill in, which is undone in one go. */
     add() {

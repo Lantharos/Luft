@@ -1,12 +1,10 @@
-import { batch, createRoot, createSignal, untrack } from "@lantharos/adler";
-import { feed, post } from "@lantharos/adler/shell";
+import { batch, createRoot, createSignal, createTask, keep, restored, untrack } from "@lantharos/adler";
 import { notifyError } from "@lantharos/kontur";
+import { openLayout, openMethod, viewLayout, type Made } from "../commands.ts";
 import { createLayoutEditor, type LayoutEditor } from "../layout/editor.ts";
 import { createMethodEditor, type MethodEditor } from "../method/editor.ts";
-import type { Layout, Method } from "../types.ts";
 import { createViewer, type Viewer } from "../view/viewer.ts";
-import { exists, first, type Made } from "./library.ts";
-import { ask } from "./request.ts";
+import { exists, first } from "./library.ts";
 
 export type Page = { kind: Made["kind"] | "view"; id: string };
 export type Open =
@@ -27,15 +25,15 @@ let dispose = () => {};
 
 async function read({ kind, id }: Page): Promise<() => Open> {
   if (kind === "layout") {
-    const layout = await ask<Layout>("layouts", "open", { id });
+    const layout = await openLayout(id);
     return () => ({ kind, id, editor: createLayoutEditor(layout) });
   }
   if (kind === "method") {
-    const method = await ask<Method>("methods", "open", { id });
+    const method = await openMethod(id);
     return () => ({ kind, id, editor: createMethodEditor(method) });
   }
-  const layout = await ask<Layout & { custom: boolean }>("layouts", "view", { id });
-  return () => ({ kind, id, viewer: createViewer(layout) });
+  const viewed = await viewLayout(id);
+  return () => ({ kind, id, viewer: createViewer(viewed) });
 }
 
 /** Saves what’s open before it’s left. */
@@ -61,7 +59,6 @@ export async function openPage(next: Page | null) {
   if (now && next?.kind === now.kind && next.id === now.id) return;
   setPage(next);
   setFocused(next?.kind === "view" && (untrack(focused) || !untrack(ready)));
-  post("window.keep", next);
   void saveOpen();
   if (!next) return show(null);
   try {
@@ -73,13 +70,22 @@ export async function openPage(next: Page | null) {
   }
 }
 
+/** Makes something for a dialog, which then closes and leaves it open. Nothing is made when the person changes their mind. */
+export const createMaking = (close: () => void) =>
+  createTask(async (make: () => Promise<Made | null>) => {
+    const made = await make();
+    if (!made) return;
+    close();
+    void openPage(made);
+  });
+
 /** Goes to another page after the open one was deleted. */
 export function leaveDeleted() {
   setPage(null);
   void openPage(untrack(first));
 }
 
-const restored = untrack(feed<Page>("window.restored"));
+const last = restored<Page>();
+keep(page);
 /** The page to start on when nothing says otherwise. */
-export const startPage = (): Page | null =>
-  restored && (restored.kind === "view" || exists(restored as Made)) ? restored : first();
+export const startPage = (): Page | null => (last && (last.kind === "view" || exists(last as Made)) ? last : first());

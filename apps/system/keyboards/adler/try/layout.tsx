@@ -1,9 +1,9 @@
 import { onKeyRelease, type Key } from "@lantharos/adler";
 import { t } from "@lantharos/kontur";
 import { NAMES, types } from "../board/codes.ts";
+import { typeKey } from "../commands.ts";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { jobOf } from "../layout/jobs.ts";
-import { ask } from "../state/request.ts";
 import { createField, TryField } from "./field.tsx";
 import { createQueue } from "./queue.ts";
 
@@ -19,7 +19,6 @@ export function TryLayout({ editor }: { editor: LayoutEditor }) {
 
   const light = () => editor.press(new Set([...held].filter((name) => !SHORTCUT_KEYS.includes(name) || helps(name))));
   const helps = (name: string) => jobOf(name, editor.layout().options, editor.altGr()) !== "own";
-  const send = (name: string, down: boolean) => ask<string>("typing", "key", { key: name, down });
 
   function press(key: Key): boolean {
     const name = NAMES.get(key.code);
@@ -28,7 +27,7 @@ export function TryLayout({ editor }: { editor: LayoutEditor }) {
     if (CHANGES.has(name) || (types(name) && !shortcut)) {
       held.add(name);
       light();
-      const typed = send(name, true);
+      const typed = typeKey(name, true);
       queue.add(async () => field.write(await typed));
       return true;
     }
@@ -40,7 +39,7 @@ export function TryLayout({ editor }: { editor: LayoutEditor }) {
     const name = NAMES.get(code);
     if (!name || !held.delete(name)) return;
     light();
-    queue.add(async () => void (await send(name, false)));
+    queue.add(async () => void (await typeKey(name, false)));
   });
   function reset() {
     held = new Set();

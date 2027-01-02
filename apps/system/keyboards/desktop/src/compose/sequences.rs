@@ -80,8 +80,8 @@ pub fn of(layout: &Layout) -> String {
         .keys
         .values()
         .flatten()
-        .filter(|symbol| symbol.is_character())
-        .filter_map(|symbol| dead::single(&symbol.text))
+        .filter(|sign| sign.is_character())
+        .filter_map(|sign| dead::single(&sign.text))
         .filter(|character| *character != ' ')
         .collect();
     let mut writer = Writer {

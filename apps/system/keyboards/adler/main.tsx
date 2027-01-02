@@ -1,12 +1,13 @@
-import { createMemo, For, onCloseRequest, quit } from "@lantharos/adler";
+import { createMemo, For, onCloseRequest, quit, render } from "@lantharos/adler";
 import { Button, IconButton, Page, PageTitle, PageTransition, Shell, Sidebar, SidebarItem, t } from "@lantharos/kontur";
 import { Actions } from "./actions.tsx";
+import type { Made } from "./commands.ts";
 import { openNewLayout } from "./dialogs/newLayout.tsx";
 import { openNewMethod } from "./dialogs/newMethod.tsx";
 import { LayoutPage } from "./layout/page.tsx";
 import { MethodPage } from "./method/page.tsx";
 import { followLaunch } from "./state/launch.ts";
-import { layouts, methods, type Made } from "./state/library.ts";
+import { layouts, methods } from "./state/library.ts";
 import { focused, open, openPage, page, ready, saveOpen } from "./state/page.ts";
 import { ViewPage } from "./view/page.tsx";
 
@@ -78,9 +79,9 @@ function title() {
   return now.kind === "layout" ? now.editor.layout().name : now.editor.method().name;
 }
 
-export function Main() {
+function Main() {
   followLaunch();
-  onCloseRequest(() => void saveOpen().then(quit));
+  onCloseRequest(() => void saveOpen().finally(quit));
   const key = createMemo(() => open() && `${open()!.kind}:${open()!.id}`);
   return () => (
     <Shell
@@ -99,3 +100,5 @@ export function Main() {
     </Shell>
   );
 }
+
+render(Main);

@@ -43,7 +43,7 @@
 	{"name": "barometer", "bundle": "barometer", "mask": "apps/system/barometer/locales/*/barometer.ftl", "sources": ["apps/system/barometer/adler"]},
 	{"name": "barometer-desktop", "bundle": "barometer-desktop", "mask": "apps/system/barometer/desktop/locales/*/desktop.ftl", "sources": ["apps/system/barometer/desktop/src"]},
 	{"name": "terrarium", "bundle": "terrarium", "mask": "apps/system/terrarium/locales/*/terrarium.ftl", "sources": ["apps/system/terrarium/adler"]},
-	{"name": "keyboards", "bundle": "keyboards", "mask": "apps/system/keyboards/locales/*/keyboards.ftl", "sources": ["apps/system/keyboards/adler"]},
+	{"name": "keyboards", "bundle": "keyboards", "mask": "apps/system/keyboards/locales/*/keyboards.ftl", "sources": ["apps/system/keyboards/adler/main.tsx", "apps/system/keyboards/adler/actions.tsx", "apps/system/keyboards/adler/board", "apps/system/keyboards/adler/dialogs", "apps/system/keyboards/adler/entries", "apps/system/keyboards/adler/layout", "apps/system/keyboards/adler/method", "apps/system/keyboards/adler/state", "apps/system/keyboards/adler/try", "apps/system/keyboards/adler/view"]},
 	{"name": "keyboards-desktop", "bundle": "keyboards-desktop", "mask": "apps/system/keyboards/desktop/locales/*/desktop.ftl", "sources": ["apps/system/keyboards/desktop/src"]},
 	{"name": "draft", "bundle": "draft", "mask": "apps/store/draft/locales/*/draft.ftl", "sources": ["apps/store/draft/src"]},
 	{"name": "draft-desktop", "bundle": "draft-desktop", "mask": "apps/store/draft/desktop/locales/*/desktop.ftl", "sources": ["apps/store/draft/desktop/src"]},

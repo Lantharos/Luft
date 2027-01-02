@@ -1,21 +1,20 @@
-import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
+import { createEffect, createMemo, createResource, createSignal, onKey, untrack } from "@lantharos/adler";
 import {
   Button,
   createSelection,
   createTooltip,
   Dialog,
   List,
-  notifyError,
   openDialog,
   SearchField,
   t,
 } from "@lantharos/kontur";
+import { EMPTY } from "../board/levels.ts";
+import { signFor, signNamed, type Character, type Sign } from "../commands.ts";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { standardTables } from "../layout/standard.ts";
 import { signOf } from "../layout/table.ts";
-import { findCharacters, type Character } from "../state/characters.ts";
-import { ask } from "../state/request.ts";
-import { EMPTY, type Sign } from "../types.ts";
+import { findCharacters } from "../state/characters.ts";
 import { openAccents } from "./accents.tsx";
 
 const COLUMNS = 11;
@@ -50,7 +49,7 @@ function Others({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
       title: t("keyboards-accents"),
       accents,
       choose: (accent) => pick(signOf(accent)),
-      add: open ? undefined : () => void editor.addDead().then((dead) => pick(signOf(dead)), notifyError),
+      add: open ? undefined : async () => pick(signOf(await editor.addDead())),
     });
   return (
     <view class="gap-2 shrink-0">
@@ -63,30 +62,24 @@ function Others({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
 
 function Characters({ editor, pick, close }: PickerProps) {
   const [term, search] = createSignal("");
-  const [key, setKey] = createSignal<Sign | null>(null);
+  const key = createResource(
+    () => !editor.openDead() && KEY_NAME.exec(term().trim())?.[0],
+    async (name) => {
+      const sign = await signNamed(name);
+      return sign?.kind === "function" ? sign : undefined;
+    },
+  );
   const found = createMemo(() => findCharacters(term()));
   const selection = createSelection(found, ({ text }) => text, { multiple: false });
   const choose = (sign: Sign) => {
     close();
     pick(sign);
   };
-  const describe = (given: { text: string } | { keysym: string }) => ask<Sign>("layouts", "describe", given);
-  const take = ({ text }: Character) => void describe({ text }).then(choose, notifyError);
+  const take = async ({ text }: Character) => choose(await signFor(text));
   createEffect(() => {
     const name = term().trim();
     const best = found()[0];
     untrack(() => selection.select(name && best ? best.text : null));
-  });
-  createEffect(() => {
-    const name = term().trim();
-    untrack(() => setKey(null));
-    if (!KEY_NAME.test(name) || editor.openDead()) return;
-    describe({ keysym: name }).then(
-      (sign) => {
-        if (untrack(term).trim() === name && sign.kind === "function") setKey(sign);
-      },
-      () => {},
-    );
   });
   onKey(({ key }) => {
     if (key !== "Up" && key !== "Down") return;
@@ -104,7 +97,7 @@ function Characters({ editor, pick, close }: PickerProps) {
         onSubmit={() => {
           const [best] = selection.items();
           if (key()) choose(key()!);
-          else if (best) take(best);
+          else if (best) void take(best);
         }}
       />
       <view class="flex-col gap-4" style={{ height: HEIGHT }}>
@@ -128,7 +121,7 @@ function Characters({ editor, pick, close }: PickerProps) {
             rowHeight={44}
             margin={0}
             name={({ name }) => name}
-            onOpen={take}
+            onOpen={(character) => void take(character)}
             openOnClick
             location={term}
             empty={() => (

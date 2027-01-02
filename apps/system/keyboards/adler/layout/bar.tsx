@@ -1,9 +1,9 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, Keys, MenuButton, t, ToolbarButton, type MenuGroups } from "@lantharos/kontur";
+import type { DeadKey } from "../commands.ts";
 import { openAccents } from "../dialogs/accents.tsx";
 import { openDeadDetails } from "../dialogs/deadKey.tsx";
 import { openResults } from "../dialogs/results.tsx";
-import type { DeadKey } from "../types.ts";
 import type { LayoutEditor } from "./editor.ts";
 import { examplesOf } from "./letters.ts";
 import { chord, placesOf } from "./table.ts";

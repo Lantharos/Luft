@@ -1,23 +1,22 @@
 import { onKey, untrack, type Key } from "@lantharos/adler";
-import { dialogOpen, notifyError, t, textFocused } from "@lantharos/kontur";
+import { dialogOpen, t, textFocused } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { NAMES, types } from "../board/codes.ts";
+import { writtenOn } from "../board/describe.ts";
 import { beyond, caps, type Cap } from "../board/geometry.ts";
-import { after, ALTGR, SHIFT } from "../board/levels.ts";
+import { after, ALTGR, EMPTY, SHIFT, type Levels } from "../board/levels.ts";
+import { signFor, type Sign } from "../commands.ts";
 import { openCharacters } from "../dialogs/characters.tsx";
-import { ask } from "../state/request.ts";
 import { TryLayout } from "../try/layout.tsx";
-import { EMPTY, type Levels, type Sign } from "../types.ts";
 import { Bar } from "./bar.tsx";
 import type { LayoutEditor } from "./editor.ts";
-import { altGrPlaces, canChange, jobOf, jobsOf, type Job } from "./jobs.ts";
+import { altGrPlaces, canChange, jobOf, jobsOf } from "./jobs.ts";
 import { JobPanel, jobPanelWidth, KeyPanel, keyPanelWidth, slotsOf } from "./panel.tsx";
 import { signOf } from "./table.ts";
 
 const ARROWS = new Set(["Left", "Right", "Up", "Down"]);
 const SHIFTS = ["LFSH", "RTSH"];
 const isShift = (key: string) => SHIFTS.includes(key);
-const jobLabels: Partial<Record<Job, string>> = { swapescape: "escape", none: "nothing" };
 
 /** Latches Shift and AltGr, picks keys, and puts what’s typed on the one that’s open. */
 function createControls(editor: LayoutEditor) {
@@ -39,7 +38,7 @@ function createControls(editor: LayoutEditor) {
     const base = editor.levels(name)[at]!.text;
     const next = sign.kind === "dead" && editor.own(sign.keysym) ? sign.keysym : undefined;
     const result = next ? { text: "", next } : sign.kind === "character" ? { text: sign.text } : null;
-    void editor.setResult(dead.keysym, base, result).catch(notifyError);
+    void editor.setResult(dead.keysym, base, result);
   }
 
   /** Puts the dead key that’s looking for a place here, or asks what to put here. */
@@ -70,9 +69,9 @@ function createControls(editor: LayoutEditor) {
     };
   }
 
-  function typed(name: string, text: string) {
+  async function typed(name: string, text: string) {
     const at = level();
-    ask<Sign>("layouts", "describe", { text }).then((sign) => set(name, at, sign), notifyError);
+    set(name, at, await signFor(text));
   }
 
   function keys(key: Key): boolean {
@@ -105,7 +104,7 @@ function createControls(editor: LayoutEditor) {
       setLevel(open[(open.indexOf(level()) + by + open.length) % open.length]!);
     } else if (key.key === "Return" || key.key === "KP_Enter") press(name, level());
     else if (key.key === "BackSpace" || key.key === "Delete") set(name, level(), EMPTY);
-    else if (key.text && [...key.text].length === 1 && !/[\x00-\x20\x7f]/.test(key.text)) typed(name, key.text);
+    else if (key.text && [...key.text].length === 1 && !/[\x00-\x20\x7f]/.test(key.text)) void typed(name, key.text);
     else return false;
     return true;
   }
@@ -120,9 +119,9 @@ export function LayoutPage({ editor }: { editor: LayoutEditor }) {
 
   function label(cap: Cap) {
     const does = job(cap.name);
-    if (does === "own" || does === "capslock")
-      return /^[a-z]/.test(cap.label!) ? t("keyboards-key-" + cap.label) : cap.label!;
-    return t("keyboards-job-" + (jobLabels[does] ?? does));
+    if (does === "own" || does === "capslock") return writtenOn(cap);
+    if (does === "swapescape") return t("keyboards-job-escape");
+    return does === "none" ? t("keyboards-job-nothing") : t(`keyboards-job-${does}`);
   }
   /** Lights up the keys that are held, and the one that types the open dead key. */
   const pressed = (key: string) =>
@@ -150,12 +149,15 @@ export function LayoutPage({ editor }: { editor: LayoutEditor }) {
         onPress={onPress}
         onKey={keys}
         panel={(name) =>
-          types(name)
+          canChange(name)
             ? {
+                width: jobPanelWidth(isAltGr(name) ? altGrPlaces : jobsOf(name, editor.altGr())),
+                content: <JobPanel editor={editor} name={name} />,
+              }
+            : {
                 width: keyPanelWidth(slotsOf(editor, name).length),
                 content: <KeyPanel editor={editor} name={name} press={(at) => press(name, at)} />,
               }
-            : { width: jobPanelWidth(isAltGr(name) ? altGrPlaces : jobsOf(name, editor.altGr())), content: <JobPanel editor={editor} name={name} /> }
         }
       />
       <TryLayout editor={editor} />

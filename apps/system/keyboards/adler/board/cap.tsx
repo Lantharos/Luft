@@ -1,7 +1,7 @@
 import { createMemo, tone, type Accessor } from "@lantharos/adler";
 import { colors, graphemes, picked } from "@lantharos/kontur";
-import type { Levels, Sign } from "../types.ts";
-import { ALTGR, glyph, isLetter, SHIFT, typedLevel } from "./levels.ts";
+import type { Sign } from "../commands.ts";
+import { ALTGR, glyph, isLetter, SHIFT, typedLevel, type Levels } from "./levels.ts";
 
 const INSET = 9;
 const LINE = 1.15;

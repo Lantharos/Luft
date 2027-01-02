@@ -1,11 +1,15 @@
+import type { Geometry } from "../commands.ts";
 import { HOME, LOWER, NUMBERS, UPPER } from "./codes.ts";
 
-export type Geometry = "ansi" | "iso" | "jis";
 export const geometries: readonly (readonly [Geometry, string])[] = [
   ["ansi", "ANSI"],
   ["iso", "ISO"],
   ["jis", "JIS"],
 ];
+
+/** The keys that are called something in every language. */
+export type KeyName = "ctrl" | "super" | "alt" | "menu" | "back" | "backspace" | "tab" | "enter" | "caps-lock" | "shift";
+type Label = KeyName | "無変換" | "変換" | "かな";
 
 export interface Cap {
   name: string;
@@ -13,7 +17,7 @@ export interface Cap {
   y: number;
   width: number;
   /** What’s written on a key that types nothing. */
-  label?: string;
+  label?: Label;
   enter?: boolean;
 }
 
@@ -22,9 +26,9 @@ export const HEIGHT = 5;
 
 const row = (names: string[], start: number, y: number): Cap[] =>
   names.map((name, index) => ({ name, x: start + index, y, width: 1 }));
-const wide = (name: string, x: number, y: number, width: number, label?: string): Cap => ({ name, x, y, width, label });
+const wide = (name: string, x: number, y: number, width: number, label?: Label): Cap => ({ name, x, y, width, label });
 
-const LEFT: [name: string, width: number, label?: string][] = [
+const LEFT: [name: string, width: number, label?: Label][] = [
   ["LCTL", 1.25, "ctrl"],
   ["LWIN", 1.25, "super"],
   ["LALT", 1.25, "alt"],

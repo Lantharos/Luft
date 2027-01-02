@@ -2,10 +2,11 @@ import { createMemo } from "@lantharos/adler";
 import { colors, createTooltip, IconButton, t } from "@lantharos/kontur";
 import { Glyph } from "../board/cap.tsx";
 import { describe, describeLevel, levelName } from "../board/describe.ts";
-import { EMPTY, type AltGr, type Sign } from "../types.ts";
+import { EMPTY } from "../board/levels.ts";
+import type { AltGr, Sign } from "../commands.ts";
 import { Chips } from "./chips.tsx";
 import type { LayoutEditor } from "./editor.ts";
-import { altGrPlaces, jobOf, jobsOf, withJob } from "./jobs.ts";
+import { altGrPlaces, jobOf, jobsOf, withJob, type JobKey } from "./jobs.ts";
 
 const SLOT = 74;
 const PADDING = 5;
@@ -92,14 +93,14 @@ export function KeyPanel({ editor, name, press }: Omit<SlotProps, "level">) {
   );
 }
 
-export const altGrName = (place: AltGr) => t("keyboards-place-" + place);
+const altGrName = (place: AltGr) => t(`keyboards-place-${place}`);
 
 /** Room for a few choices on one line, or for more of them on two. */
 export const jobPanelWidth = ({ length }: readonly unknown[]) => (length > 4 ? 452 : length * 84);
 
 /** What a key that types nothing does. The key that is AltGr says where else it could be. */
-export function JobPanel({ editor, name }: { editor: LayoutEditor; name: string }) {
-  const own = t("keyboards-own-" + name.toLowerCase());
+export function JobPanel({ editor, name }: { editor: LayoutEditor; name: JobKey }) {
+  const own = t(`keyboards-own-${name.toLowerCase() as Lowercase<JobKey>}`);
   const options = () => editor.layout().options;
   const job = createMemo(() => jobOf(name, options(), editor.altGr()));
   return () =>
@@ -118,7 +119,7 @@ export function JobPanel({ editor, name }: { editor: LayoutEditor; name: string 
         <Chips
           label={own}
           options={jobsOf(name, editor.altGr()).map(
-            (each) => [each, each === "own" ? own : t("keyboards-job-" + each)] as const,
+            (each) => [each, each === "own" ? own : t(`keyboards-job-${each}`)] as const,
           )}
           current={job}
           choose={(next) => editor.setOptions(withJob(name, next, options()))}

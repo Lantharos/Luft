@@ -1,8 +1,8 @@
 import { t } from "@lantharos/kontur";
-import { caps, type Geometry } from "../board/geometry.ts";
-import { altGrKey, composeKey } from "./jobs.ts";
-import type { DeadKey, Layout } from "../types.ts";
+import { caps } from "../board/geometry.ts";
 import { ALTGR } from "../board/levels.ts";
+import type { DeadKey, Geometry, Layout } from "../commands.ts";
+import { sharedKey } from "./jobs.ts";
 import { placesOf } from "./table.ts";
 
 export interface Issue {
@@ -84,9 +84,10 @@ function aboutKeys({ keys }: Layout, geometry: Geometry): Issue[] {
 }
 
 function aboutJobs({ options }: Layout, usesAltGr: boolean): Issue[] {
-  const key = altGrKey(options);
-  if (!usesAltGr || !key || key !== composeKey(options)) return [];
-  return [{ text: t("keyboards-issue-shared", { key: t("keyboards-place-" + options.compose) }), key }];
+  const shared = usesAltGr && sharedKey(options);
+  if (!shared) return [];
+  const [key, place] = shared;
+  return [{ text: t("keyboards-issue-shared", { key: t(`keyboards-place-${place}`) }), key }];
 }
 
 /** What a layout has that’s probably a mistake. */

@@ -1,10 +1,15 @@
 import { t } from "@lantharos/kontur";
+import type { DeadKey, Sign } from "../commands.ts";
 import { standardName } from "../layout/table.ts";
 import { nameOf } from "../state/characters.ts";
-import type { DeadKey, Sign } from "../types.ts";
+import type { KeyName } from "./geometry.ts";
 
-export const LEVELS = ["alone", "shift", "altgr", "shift-altgr"];
-export const levelName = (level: number) => t("keyboards-level-short-" + LEVELS[level]);
+const LEVELS = ["alone", "shift", "altgr", "shift-altgr"] as const;
+export const levelName = (level: number) => t(`keyboards-level-short-${LEVELS[level]!}`);
+
+const isName = (label: string): label is KeyName => /^[a-z]/.test(label);
+/** What’s written on a key that types nothing. */
+export const writtenOn = ({ label = "" }: { label?: string }) => (isName(label) ? t(`keyboards-key-${label}`) : label);
 
 function plainName(text: string) {
   if (/^[a-z]$/.test(text)) return t("keyboards-character-small", { letter: text });
@@ -25,4 +30,4 @@ export function describe({ kind, text, keysym }: Sign, dead: DeadKey[]) {
 
 /** A level of a key and what it types, in words. */
 export const describeLevel = (level: number, name: string) =>
-  t("keyboards-level-described", { level: t("keyboards-level-" + LEVELS[level]), name });
+  t("keyboards-level-described", { level: t(`keyboards-level-${LEVELS[level]!}`), name });

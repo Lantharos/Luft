@@ -5,15 +5,14 @@ import {
   IconButton,
   MenuButton,
   type MenuGroups,
-  notifyError,
   openDialog,
   SearchField,
   t,
   TextField,
 } from "@lantharos/kontur";
+import type { Pair } from "../commands.ts";
 import { EntryGrid } from "../entries/grid.tsx";
 import type { LayoutEditor } from "../layout/editor.ts";
-import type { Pair } from "../types.ts";
 
 const SEARCHED = 12;
 
@@ -41,9 +40,7 @@ function Results({ editor, close }: { editor: LayoutEditor; close: () => void })
   const searchable = createMemo(() => all().length >= SEARCHED);
   const problems = createMemo(() => (dead() ? editor.problems(dead()!) : new Map<number, string>()));
   const change = (what: string, apply: (pairs: Pair[]) => Pair[]) =>
-    void editor
-      .changeDead(what, dead()!.keysym, (now) => ({ ...now, pairs: apply(now.pairs) }))
-      .catch(notifyError);
+    void editor.changeDead(what, dead()!.keysym, (now) => ({ ...now, pairs: apply(now.pairs) }));
   const update = (index: number, part: Partial<Pair>) =>
     change(`pair:${index}:${Object.keys(part).join()}`, (pairs) =>
       pairs.with(index, { ...pairs[index]!, ...part }),

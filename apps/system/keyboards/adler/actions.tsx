@@ -7,21 +7,20 @@ import {
   type MenuGroups,
   type MenuItem,
   notify,
-  notifyError,
   openDialog,
   t,
   textFocused,
   ToolbarButton,
 } from "@lantharos/kontur";
-import { geometries, type Geometry } from "./board/geometry.ts";
+import { geometries } from "./board/geometry.ts";
+import { deleteMade, exportLayout, exportMethod, type Geometry, type LayoutFormat } from "./commands.ts";
 import { openLayoutDetails, openMethodDetails } from "./dialogs/details.tsx";
 import { openNewLayout } from "./dialogs/newLayout.tsx";
 import { openResults } from "./dialogs/results.tsx";
 import type { LayoutEditor } from "./layout/editor.ts";
 import { pairProblems, type Issue } from "./layout/issues.ts";
-import { addToSources, inSources, type Made } from "./state/library.ts";
+import { inSources, use } from "./state/library.ts";
 import { leaveDeleted, openPage, type Open } from "./state/page.ts";
-import { ask } from "./state/request.ts";
 
 type Editable = Exclude<Open, { kind: "view" }>;
 
@@ -42,36 +41,33 @@ function openDelete({ editor, kind, id }: Editable) {
       onConfirm={() => {
         close();
         editor.discard();
-        ask(kind === "layout" ? "layouts" : "methods", "delete", { id }).then(leaveDeleted, notifyError);
+        void deleteMade({ kind, id }).then(leaveDeleted);
       }}
     />
   ));
 }
 
 /** Saves a file with what’s open, once its last changes are in. */
-async function save({ editor, kind, id }: Editable, format?: string) {
+async function save({ editor }: Editable, exported: () => Promise<boolean>) {
   await editor.save();
-  const saved = await ask<boolean>(kind === "layout" ? "layouts" : "methods", "export", { id, format });
-  if (saved) notify({ title: t("keyboards-saved") });
+  if (await exported()) notify({ title: t("keyboards-saved") });
 }
 
 function exports(open: Editable): MenuItem {
   if (open.kind === "method")
-    return { label: t("keyboards-method-export"), icon: "download", onClick: () => void save(open).catch(notifyError) };
-  const formats = ["symbols", "keymap", ...(open.editor.layout().dead.length ? ["compose"] : []), "klc"];
+    return { label: t("keyboards-method-export"), icon: "download", onClick: () => void save(open, () => exportMethod(open.id)) };
+  const formats: LayoutFormat[] = ["symbols", "keymap", ...(open.editor.layout().dead.length ? ["compose" as const] : []), "klc"];
   return {
     label: t("keyboards-export"),
     icon: "download",
     submenu: () => [
       formats.map((format) => ({
-        label: t("keyboards-layout-export-" + format),
-        onClick: () => void save(open, format).catch(notifyError),
+        label: t(`keyboards-layout-export-${format}`),
+        onClick: () => void save(open, () => exportLayout(open.id, format)),
       })),
     ],
   };
 }
-
-const use = (made: Made, used: boolean) => void addToSources(made, used).catch(notifyError);
 
 function more(open: Editable): MenuGroups {
   const { kind } = open;

@@ -3,6 +3,7 @@ use std::fs;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
 const CHARACTERS: &str = include_str!("../../../../../desktop/data/characters.json");
 const EMOJI: &str = include_str!("../../../../../desktop/data/emoji.json");
@@ -12,7 +13,7 @@ const VARIATION: char = '\u{fe0f}';
 
 static ALL: OnceLock<Vec<Character>> = OnceLock::new();
 
-#[derive(Serialize)]
+#[derive(Serialize, Type)]
 pub struct Character {
     text: String,
     name: String,
@@ -124,6 +125,7 @@ fn emoji() -> Vec<Character> {
         .collect()
 }
 
+/// Every character there is a name for, and the emoji.
 pub fn all() -> &'static [Character] {
     ALL.get_or_init(|| {
         let mut all = symbols();

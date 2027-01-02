@@ -1,8 +1,8 @@
 import { createMemo } from "@lantharos/adler";
 import { Button, createSelection, Dialog, List, openDialog, t } from "@lantharos/kontur";
+import type { DeadKey } from "../commands.ts";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { examplesOf } from "../layout/letters.ts";
-import type { DeadKey } from "../types.ts";
 
 const ROW = 52;
 /** Ends on half a row, so that it’s clear there are more. */

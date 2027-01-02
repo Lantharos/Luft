@@ -1,23 +1,13 @@
-import { createEffect, untrack } from "@lantharos/adler";
-import { feed } from "@lantharos/adler/shell";
+import { createEffect, launch, untrack } from "@lantharos/adler";
 import { notify } from "@lantharos/kontur";
+import { importFiles } from "../commands.ts";
 import { openNewLayout } from "../dialogs/newLayout.tsx";
 import { openNewMethod } from "../dialogs/newMethod.tsx";
-import type { Made } from "./library.ts";
 import { openPage, page, startPage, type Page } from "./page.ts";
 
-/** What the window was opened with. */
-interface Launch {
-  link: string | null;
-  opened: Made[];
-  failed: string[];
-}
-
-const launch = feed<Launch>("keyboards.launch");
-
-/** The page a link leads to, or a dialog over the one that’s open. */
+/** The page a link such as `luft-keyboards:view/de` leads to, or a dialog over the one that’s open. */
 function follow(link: string): Page | undefined {
-  const [path = "", query = ""] = link.split("?");
+  const [path = "", query = ""] = link.slice(link.indexOf(":") + 1).split("?");
   const [kind, id] = path.split("/");
   if (!id) return;
   if (id === "new" && kind === "layout") {
@@ -27,16 +17,18 @@ function follow(link: string): Page | undefined {
   else if (kind === "layout" || kind === "method" || kind === "view") return { kind, id: decodeURIComponent(id) };
 }
 
+/** Adds the files the window was opened with, and shows the last one or where the link leads. */
+async function arrive(files: string[], link?: string) {
+  const { made, problems } = files.length ? await importFiles(files) : { made: [], problems: [] };
+  const next = made.at(-1) ?? (link ? follow(link) : undefined);
+  if (next) void openPage(next);
+  else if (!untrack(page)) void openPage(untrack(startPage));
+  if (problems.length) notify({ title: problems.join(" "), icon: "triangle-alert" });
+}
+
 export function followLaunch() {
   createEffect(() => {
-    const arrived = launch();
-    if (!arrived) return;
-    untrack(() => {
-      const { link, opened, failed } = arrived;
-      const next = opened.at(-1) ?? (link ? follow(link) : undefined);
-      if (next) void openPage(next);
-      else if (!page()) void openPage(startPage());
-      if (failed.length) notify({ title: failed.join(" "), icon: "triangle-alert" });
-    });
+    const { files, links } = launch();
+    untrack(() => void arrive(files, links[0]));
   });
 }

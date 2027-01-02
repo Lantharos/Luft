@@ -2,16 +2,16 @@ use std::fmt::Write;
 
 use super::Layout;
 use super::keys::EDITABLE;
-use super::symbol::Symbol;
+use super::sign::Sign;
 
-fn alphabetic(lower: &Symbol, upper: &Symbol) -> bool {
+fn alphabetic(lower: &Sign, upper: &Sign) -> bool {
     match (lower.letter_case(), upper.letter_case()) {
         (Some((small, false)), Some((capital, true))) => small.to_uppercase().eq([capital]),
         _ => false,
     }
 }
 
-fn key_type(levels: &[Symbol]) -> &'static str {
+fn key_type(levels: &[Sign]) -> &'static str {
     let pair = |index: usize| alphabetic(&levels[index], &levels[index + 1]);
     match levels.len() {
         1 => "ONE_LEVEL",
@@ -23,14 +23,14 @@ fn key_type(levels: &[Symbol]) -> &'static str {
     }
 }
 
-fn used(levels: &[Symbol]) -> Vec<Symbol> {
+fn used(levels: &[Sign]) -> Vec<Sign> {
     let count = levels
         .iter()
-        .rposition(|symbol| !symbol.is_empty())
+        .rposition(|sign| !sign.is_empty())
         .map_or(0, |last| last + 1);
-    let mut used: Vec<Symbol> = levels[..count].to_vec();
+    let mut used: Vec<Sign> = levels[..count].to_vec();
     if count > 2 {
-        used.resize(4, Symbol::empty());
+        used.resize(4, Sign::empty());
         if used[1].is_empty() {
             used[1] = used[0].clone();
         }
@@ -59,7 +59,7 @@ pub fn write(layout: &Layout) -> String {
             continue;
         }
         third_level |= levels.len() > 2;
-        let symbols: Vec<&str> = levels.iter().map(Symbol::written).collect();
+        let symbols: Vec<&str> = levels.iter().map(Sign::written).collect();
         let _ = writeln!(
             text,
             "    replace key <{name}> {{ type[Group1] = \"{}\", [ {} ] }};",

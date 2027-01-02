@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"check": "tsc --noEmit && tsc --noEmit --project tsconfig.bridged.json",
+		"check": "bun check.ts",
 		"preview": "bun preview.ts"
 	},
 	"devDependencies": {

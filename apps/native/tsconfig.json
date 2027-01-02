@@ -19,5 +19,5 @@
 			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"]
 		}
 	},
-	"include": ["preview.ts", "../system/setup/adler"]
+	"include": ["preview.ts", "check.ts"]
 }

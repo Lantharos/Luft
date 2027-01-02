@@ -89,7 +89,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | Prop or call | What it gets or does |
 | --- | --- |
 | `onClick` | Clicks on the node or anything in it that has no `onClick` or `onDrag` of its own |
-| `onMiddleClick` | Middle button clicks |
+| `onMiddleClick` | Middle button clicks. Without it, a middle click [scrolls](#scrolling-with-the-middle-button). |
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Scroll distance in logical pixels, down first and right second. A wheel step moves 120 pixels. High-resolution wheels send fractions of a step, and touchpads use their continuous distance. |
 | `smoothScroll` | With `onScroll`, spread wheel motion across frames. Touchpad input stays direct. Reduced motion applies the full distance immediately. |
@@ -111,6 +111,12 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer. Holding it still for half a second runs `onMenu` instead of `onClick`, unless a view with `onDrag`, such as a slider, is closer to the finger than the one with `onMenu`. Moving on from there closes the menu and drags.
+
+### Scrolling with the middle button
+
+A middle click on anything with more to show than fits starts scrolling, and so does holding the button and moving away. It goes faster the further the pointer is from where it started, and rests close to it. The next click, key or turn of the wheel ends it. Every view with `onScroll` and every `<textEditor>` has this, and `onScroll` hears the distance like it does from a touchpad.
+
+Adler looks at what reaches past the view that clips it to see whether there is more, so a list that fits leaves the click to the page around it. A list that only builds the rows in sight should set `scrollFade`, which says there is more at an edge as long as it isn't zero.
 
 ### Keyboard focus
 

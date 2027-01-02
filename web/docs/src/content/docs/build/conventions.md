@@ -39,6 +39,7 @@ Luft's apps are written with web tools but behave like desktop apps. `@luft/ui` 
 ## Windows, menus and dialogs
 
 - The window doesn't scroll as a page and doesn't bounce at its ends. The sidebar and toolbars stay put, and only the content scrolls.
+- A middle click on something that scrolls keeps scrolling it, faster the further the pointer moves away, until the next click, key or turn of the wheel. On a tab it closes the tab, and on a folder or link it opens a new one.
 - Right-clicking something opens a menu of what you can do with it, never the browser's own menu.
 - Dialogs put the default action on the right and Cancel to its left. A destructive action names what it destroys, and asking first is only for what can't be undone. Offering undo is better.
 - Something that reveals more opens a dialog instead of expanding the page in place.

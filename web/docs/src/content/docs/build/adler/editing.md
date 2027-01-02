@@ -160,7 +160,7 @@ They work on top of [the ones every text field has](/build/conventions/).
 | Ctrl+click | Adds a caret |
 | Ctrl+Alt+Up, Ctrl+Alt+Down | Adds a caret above or below |
 | Alt+drag | Selects a rectangle |
-| Middle click | Pastes what was selected last, where the compositor supports it |
+| Middle click | Scrolls as the pointer moves away, up, down and sideways, until the next click or key |
 
 With `indent` set, these do too:
 

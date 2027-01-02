@@ -92,10 +92,16 @@ export async function install(target: Target) {
   });
 }
 
+/** Keeps whoever waits busy until the computer goes down. */
+const restarting = new Promise<never>(() => {});
+
 /** Creates the account, and on a computer that waited for its owner makes it theirs, which restarts it. */
 export async function createAccount(account: system.Account, computerName: string) {
   setHostname(computerName);
-  if (phase === "unclaimed") return system.claim(regional(), account);
+  if (phase === "unclaimed") {
+    await system.claim(regional(), account);
+    return restarting;
+  }
   await system.configure(regional());
   await system.createAccount(account);
   next();

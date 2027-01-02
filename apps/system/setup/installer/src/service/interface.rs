@@ -201,11 +201,6 @@ impl Installer {
         self.release.early
     }
 
-    #[zbus(property)]
-    fn stable_released(&self) -> bool {
-        self.release.stable_released
-    }
-
     async fn survey(
         &self,
         #[zbus(connection)] connection: &Connection,

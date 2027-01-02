@@ -66,7 +66,7 @@ export function Page({ title, detail, actions, busy, note, children }: PageProps
       <view class="grow min-h-0 w-full flex-col justify-center" style={{ padding: [20, 0, 0, 0] }}>
         {children}
       </view>
-      {note && <view class="shrink-0 text-body text-muted text-center">{note}</view>}
+      {note && <view class="shrink-0 flex-col items-center text-body text-muted text-center">{note}</view>}
     </Frame>
   );
 }

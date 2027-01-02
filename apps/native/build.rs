@@ -1,7 +1,7 @@
 use adler_build::{App, Build};
 
 /// The apps whose Rust side still talks to its interface through `bridge.rs`.
-const BRIDGED: [(&str, &str); 10] = [
+const BRIDGED: [(&str, &str); 9] = [
     ("settings", "Settings"),
     ("rover", "Rover"),
     ("schelf", "Schelf"),
@@ -11,7 +11,6 @@ const BRIDGED: [(&str, &str); 10] = [
     ("keyboards", "Keyboards"),
     ("terrarium", "Terrarium"),
     ("chooser", "Rover"),
-    ("kontur", "Kontur"),
 ];
 
 fn main() {

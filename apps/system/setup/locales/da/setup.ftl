@@ -2,23 +2,14 @@
 
 setup-continue = Fortsæt
 setup-back = Tilbage
-setup-cancel = Annuller
 setup-not-now = Ikke nu
 setup-try-again = Prøv igen
-setup-restart = Genstart
 setup-restart-now = Genstart nu
 setup-restart-later = Genstart senere
-setup-saving = Gemmer
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Installerer Luft
-setup-installing-progress = Installerer, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Søg
-setup-picker-no-match = Intet passer
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Velkommen til Luft
 setup-region-language = Sprog
 setup-region-keyboard = Tastatur
 setup-region-time-zone = Tidszone
-setup-region-intro-guessed-computer = Lad os komme i gang. Vi har gættet indstillingerne ud fra din computer, så ret det, der ikke passer.
-setup-region-intro-guessed = Lad os komme i gang. Vi har gættet { $guesses }, så ret det, der ikke passer.
-setup-region-guess-from-computer = { $fields } ud fra din computer
-setup-region-guess-from-network = { $fields } ud fra dit netværk
-setup-region-field-language = dit sprog
-setup-region-field-keyboard = dit tastatur
-setup-region-field-time-zone = din tidszone
 
 ## Where Luft goes
 
 setup-destination-choose-title = Hvor skal Luft installeres?
-setup-destination-choose-description = Vælg, hvordan Luft skal være på denne computer. Intet ændres, før du bekræfter.
-setup-destination-alongside-title = Gør plads ved siden af Windows
-setup-destination-alongside-description = Windows bliver mindre for at give plads til Luft. Dine filer i Windows forbliver, som de er.
-setup-destination-whole-title = Vælg en disk
-setup-destination-whole-description = Luft bruger hele disken. Alt på den bliver slettet.
-setup-destination-custom-title = Vælg pladsen til Luft
-setup-destination-custom-description = Brug Diske til at indrette dine diske, som du vil.
-setup-destination-meet-title = Ved siden af Windows
-setup-destination-meet-description = Meet Luft har allerede gjort plads, så Windows forbliver præcis, som det er.
-setup-destination-meet-drive-title = På { $drive }
-setup-destination-meet-drive-description = Meet Luft har allerede gjort plads på en anden disk, og Luft starter derfra med sine egne opstartsfiler.
+setup-destination-beside = Ved siden af Windows
 setup-destination-looking = Undersøger dine diske
-
-setup-destination-meet-choice = Ved siden af Windows
-setup-destination-meet-choice-description = Brug de { $size }, som Meet Luft har gjort klar ved siden af Windows.
-setup-destination-meet-drive-choice = På { $drive }
-setup-destination-meet-drive-choice-description = Brug de { $size }, som Meet Luft har gjort klar på { $drive }.
-setup-destination-alongside-choice = Ved siden af { $windows }
-setup-destination-alongside-choice-description = Behold Windows og dets filer, og giv Luft en del af disken.
-setup-destination-whole-choice = Brug en hel disk
-setup-destination-whole-choice-description = Slet en disk, og giv hele den til Luft.
 setup-destination-try-choice = Prøv bare Luft
-setup-destination-custom-choice = Brugerdefineret
-setup-destination-custom-choice-description = Inddel selv partitionerne i Diske.
-
-setup-destination-more-options = Flere muligheder
-setup-destination-starting = Starter
 setup-destination-install = Installer Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Vil du formindske Windows til { $size }?
 setup-confirm-meet-title = Vil du installere Luft ved siden af Windows?
 setup-confirm-meet-drive-title = Vil du installere Luft på { $drive }?
 setup-confirm-free-title = Vil du installere Luft på den ledige plads?
-setup-confirm-erase-description = Alt på denne disk slettes for altid, også andre systemer og filer.
-setup-confirm-install-description = Luft begynder at kopiere med det samme. Du kan konfigurere din konto imens.
 setup-confirm-erase = Slet og installer
 setup-confirm-install = Installer
-
-## Making room next to Windows
-
-setup-alongside-hint = Træk for at dele { $drive } mellem Windows og Luft. Windows beholder alle sine filer og lidt plads til at vokse.
-setup-windows-bitlocker = Windows holder denne disk låst med BitLocker, så Luft kan ikke gøre plads på den. Slå enhedskryptering fra i Windows, eller formindsk disken i Diskhåndtering, og vælg den ledige plads under Brugerdefineret.
-setup-windows-hibernated = Windows er i dvale eller blev lukket ned med Hurtig start, så disken kan ikke ændres sikkert. Start Windows, hold Skift nede, mens du vælger Luk computeren, og start så Luft igen.
-setup-windows-dirty = Windows’ disk skal lige kontrolleres først. Start Windows, genstart den én gang, og start så Luft igen.
-setup-windows-full = Windows bruger næsten hele sin disk. Frigør cirka { $size } i Windows, og start så Luft igen.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Det, du pakkede i Windows, { $size }, bliver pakket ud på din nye konto.
 
 ## Windows options
 
 setup-windows-fast-startup = Slå Hurtig start fra i Windows
-setup-windows-fast-startup-description = Så lukker Windows helt ned, og lyd, wi-fi og Bluetooth starter forfra i Luft, og Windows’ disk forbliver tilgængelig.
 setup-windows-clock = Hold uret rigtigt i begge
 setup-windows-bluetooth = Tag dine Bluetooth-enheder med
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Diske
-setup-drives-none = Der er ingen disk, som Luft kan bruge. Tilslut en, og se efter igen.
-setup-drive-has-systems = Har { $systems }
 setup-drive-empty = Tom
-setup-drive-partitions = { $count ->
-    [one] Har { $count } partition
-   *[other] Har { $count } partitioner
-}
 
 ## Custom space
 
 setup-custom-open-disks = Åbn Diske
-setup-custom-looking = Undersøger
 setup-custom-look-again = Se efter igen
-setup-custom-free-label = Ledig plads
-setup-custom-free-space = { $size } ledig plads
-setup-custom-on-drive = På { $drive }
-setup-custom-none = Gør mindst { $size } ledig plads i Diske, og se så efter igen. Luft installeres på den plads, du lader være ledig.
+setup-destination-free = Ledig plads
+setup-destination-free-space = { $size } ledig plads
 
 ## Connecting to the internet
 
 setup-network-title = Opret forbindelse til internettet
-setup-network-unavailable = Netværk er ikke tilgængelige lige nu. Du kan oprette forbindelse senere fra panelet.
 setup-network-looking = Søger efter netværk
-setup-network-cable = Forbundet med kabel
-setup-network-show-all = Vis alle netværk
 setup-network-skip = Spring over
 setup-network-failed = Kunne ikke oprette forbindelse
 setup-network-wrong-password = Forkert adgangskode
-setup-network-connected = Forbundet
-setup-network-connecting = Opretter forbindelse
-setup-network-saved = Gemt
 setup-network-password = Adgangskode
 setup-network-join = Opret forbindelse
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Adgangskoderne er ikke ens
 ## Installing
 
 setup-finishing-failed-title = Luft kunne ikke installeres
-setup-finishing-failed-stick = Din computer starter stadig på samme måde som før. Du kan fortsætte med at bruge Luft fra USB-stikket eller genstarte og prøve igen.
-setup-finishing-failed-trying = Din computer starter stadig på samme måde som før. Du kan fortsætte med at bruge Luft, som det er nu, eller genstarte og prøve igen.
 setup-finishing-use-stick = Brug Luft fra USB-stikket
 setup-finishing-keep-trying = Bliv ved med at prøve Luft
 setup-finishing-installed-title = Luft er installeret
-setup-finishing-restart = Genstart for at begynde at bruge det.
-setup-finishing-description = Luft bliver kopieret til din computer. Det tager et par minutter.
 setup-finishing-plug-in = Hold din computer tilsluttet strøm, indtil det er færdigt.
 setup-stage-idle = Gør klar
 setup-stage-preparing = Gør plads til Luft
@@ -169,29 +94,12 @@ setup-stage-waiting = Afslutter
 setup-stage-configuring = Konfigurerer din konto
 setup-stage-finished = Færdig
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Henter din kode
-
-## Encryption
-
-setup-protect-keep-safe = Opbevar denne genoprettelsesnøgle et sikkert sted, væk fra denne computer. Du skal bruge den, hvis computeren en dag ikke kan låse op af sig selv.
-
 ## Fingerprint
 
-setup-fingerprint-title = Log ind med din finger
-setup-fingerprint-description = Lås Luft op med et tryk i stedet for at skrive din adgangskode. Du kan tilføje flere fingre senere i Indstillinger.
 setup-fingerprint-which = Hvilken finger?
-setup-fingerprint-another = Vil du tilføje en finger mere?
-setup-fingerprint-finger = Finger
 setup-fingerprint-no-reader = Fingeraftrykslæseren svarer ikke. Du kan tilføje et fingeraftryk senere i Indstillinger.
-setup-fingerprint-add = Tilføj fingeraftryk
-setup-fingerprint-choose-another = Vælg en anden finger
 
 ## Done
 
 setup-ready-title = Så er du klar
-setup-ready-done = Dit skrivebord er klar. God fornøjelse med Luft.
 setup-ready-start = Begynd at bruge Luft

@@ -5,6 +5,8 @@ name = "Install Luft"
 [window]
 width = 860
 height = 600
+min_width = 860
+min_height = 600
 
 [interface]
 entry = "adler/main.tsx"

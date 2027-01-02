@@ -14,7 +14,7 @@ const APPS = ["rover", "schelf", "settings", "terminal"];
 function Begin() {
   const { trust } = untrack(computer);
   const left = trust?.secureBoot === "on" && trust.key !== "enrolled" && trust.keyAvailable;
-  const starting = createTask(() => finishFirstBoot().then(requestClose, report("setup-ready-failed")));
+  const starting = createTask(() => finishFirstBoot().then(requestClose, report(t("setup-ready-failed"))));
   return (
     <Page
       title={t("setup-ready-title")}

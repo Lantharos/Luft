@@ -25,12 +25,11 @@ const PAD = 14;
 
 const nameOf = (way: Way) =>
   t(
-    {
-      room: roomElsewhere() ? "setup-destination-room-made" : "setup-destination-beside",
-      beside: "setup-destination-beside",
-      free: "setup-destination-free",
-      whole: "setup-destination-whole",
-    }[way],
+    way === "room"
+      ? roomElsewhere()
+        ? "setup-destination-room-made"
+        : "setup-destination-beside"
+      : `setup-destination-${way}`,
   );
 
 let inDisks = false;

@@ -2,23 +2,14 @@
 
 setup-continue = Lean ar aghaidh
 setup-back = Ar ais
-setup-cancel = Cealaigh
 setup-not-now = Ní anois
 setup-try-again = Bain triail eile as
-setup-restart = Atosaigh
 setup-restart-now = Atosaigh anois
 setup-restart-later = Atosaigh níos déanaí
-setup-saving = Á shábháil
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Luft á shuiteáil
-setup-installing-progress = Á shuiteáil, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Cuardaigh
-setup-picker-no-match = Níl aon rud ag teacht leis sin
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Fáilte go Luft
 setup-region-language = Teanga
 setup-region-keyboard = Méarchlár
 setup-region-time-zone = Crios ama
-setup-region-intro-guessed-computer = Bímis ag tosú. Fuaireamar na socruithe seo ó do ríomhaire, mar sin athraigh aon rud nach bhfuil i gceart.
-setup-region-intro-guessed = Bímis ag tosú. Fuaireamar { $guesses }, mar sin athraigh aon rud nach bhfuil i gceart.
-setup-region-guess-from-computer = { $fields } ó do ríomhaire
-setup-region-guess-from-network = { $fields } ó do líonra
-setup-region-field-language = teanga
-setup-region-field-keyboard = méarchlár
-setup-region-field-time-zone = crios ama
 
 ## Where Luft goes
 
 setup-destination-choose-title = Cá háit ar cheart Luft a chur?
-setup-destination-choose-description = Roghnaigh conas a luífidh Luft ar an ríomhaire seo. Ní athrófar aon rud go dtí go ndeimhníonn tú é.
-setup-destination-alongside-title = Déan spás taobh le Windows
-setup-destination-alongside-description = Déantar Windows níos lú chun spás a dhéanamh do Luft. Fanann do chomhaid i Windows mar atá siad.
-setup-destination-whole-title = Roghnaigh tiomántán
-setup-destination-whole-description = Glacann Luft an tiomántán ar fad. Scriostar gach rud atá air.
-setup-destination-custom-title = Roghnaigh an spás do Luft
-setup-destination-custom-description = Úsáid Dioscaí chun do thiomántáin a shocrú mar is mian leat.
-setup-destination-meet-title = Taobh le Windows
-setup-destination-meet-description = Rinne Meet Luft an spás seo cheana, mar sin fanann Windows díreach mar atá.
-setup-destination-meet-drive-title = Ar { $drive }
-setup-destination-meet-drive-description = Rinne Meet Luft an spás seo cheana ar dhiosca eile, agus tosaíonn Luft as sin lena chomhaid tosaithe féin.
+setup-destination-beside = Taobh le Windows
 setup-destination-looking = Ag féachaint ar do thiomántáin
-
-setup-destination-meet-choice = Taobh le Windows
-setup-destination-meet-choice-description = Úsáid an { $size } a rinne Meet Luft taobh le Windows.
-setup-destination-meet-drive-choice = Ar { $drive }
-setup-destination-meet-drive-choice-description = Úsáid an { $size } a rinne Meet Luft ar { $drive }.
-setup-destination-alongside-choice = Taobh le { $windows }
-setup-destination-alongside-choice-description = Coinnigh Windows agus a chomhaid, agus tabhair cuid dá thiomántán do Luft.
-setup-destination-whole-choice = Úsáid tiomántán iomlán
-setup-destination-whole-choice-description = Glan tiomántán agus tabhair ar fad do Luft é.
 setup-destination-try-choice = Bain triail as Luft
-setup-destination-custom-choice = Saincheaptha
-setup-destination-custom-choice-description = Socraigh na deighiltí tú féin san aip Dioscaí.
-
-setup-destination-more-options = Tuilleadh roghanna
-setup-destination-starting = Ag tosú
 setup-destination-install = Suiteáil Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Laghdaigh Windows go dtí { $size }?
 setup-confirm-meet-title = Suiteáil Luft taobh le Windows?
 setup-confirm-meet-drive-title = Suiteáil Luft ar { $drive }?
 setup-confirm-free-title = Suiteáil Luft sa spás saor?
-setup-confirm-erase-description = Glanfar gach rud ar an tiomántán seo go buan, córais agus comhaid eile san áireamh.
-setup-confirm-install-description = Tosóidh Luft ag cóipeáil láithreach. Is féidir leat do chuntas a shocrú fad atá sé ag obair.
 setup-confirm-erase = Glan agus suiteáil
 setup-confirm-install = Suiteáil
-
-## Making room next to Windows
-
-setup-alongside-hint = Tarraing chun { $drive } a roinnt idir Windows agus Luft. Coinníonn Windows a chomhaid ar fad agus roinnt spáis le fás.
-setup-windows-bitlocker = Coinníonn Windows an tiomántán seo faoi ghlas le BitLocker, mar sin ní féidir le Luft spás a dhéanamh air. I Windows, cas as criptiú gléis, nó laghdaigh an tiomántán i mBainistíocht Diosca agus roghnaigh an spás saor faoi Saincheaptha.
-setup-windows-hibernated = Tá Windows ina chodladh nó múchadh é le Tosú Tapa, mar sin ní féidir a thiomántán a athrú go sábháilte. Tosaigh Windows, coinnigh Shift síos agus tú ag roghnú Múch, ansin tosaigh Luft arís.
-setup-windows-dirty = Caithfear tiomántán Windows a sheiceáil go tapa ar dtús. Tosaigh Windows, atosaigh é uair amháin, ansin tosaigh Luft arís.
-setup-windows-full = Tá beagnach a thiomántán ar fad ag teastáil ó Windows. Saor timpeall { $size } i Windows, ansin tosaigh Luft arís.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Díphacálfar na rudaí a phacáil tú i Windows, { $size }, i do chuntas nua.
 
 ## Windows options
 
 setup-windows-fast-startup = Cas as Tosú Tapa i Windows
-setup-windows-fast-startup-description = Múchfaidh Windows go hiomlán ansin, mar sin tosóidh fuaim, Wi-Fi agus Bluetooth as an nua i Luft agus fanfaidh a thiomántán oscailte.
 setup-windows-clock = Coinnigh an clog ceart sa dá chóras
 setup-windows-bluetooth = Tabhair do ghléasanna Bluetooth leat
 setup-windows-bluetooth-description = { $count ->
@@ -108,40 +52,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Tiomántáin
-setup-drives-none = Níl aon tiomántán ann is féidir le Luft a úsáid. Ceangail ceann agus féach arís.
-setup-drive-has-systems = { $systems } air
 setup-drive-empty = Folamh
-setup-drive-partitions = { $count ->
-    [one] { $count } dheighilt air
-    [two] { $count } dheighilt air
-    [few] { $count } dheighilt air
-    [many] { $count } ndeighilt air
-   *[other] { $count } deighilt air
-}
 
 ## Custom space
 
 setup-custom-open-disks = Oscail Dioscaí
-setup-custom-looking = Ag féachaint
 setup-custom-look-again = Féach arís
-setup-custom-free-label = Spás saor
-setup-custom-free-space = { $size } saor
-setup-custom-on-drive = Ar { $drive }
-setup-custom-none = Déan { $size } ar a laghad de spás saor san aip Dioscaí, ansin féach arís. Rachaidh Luft isteach sa spás a fhágann tú saor.
+setup-destination-free = Spás saor
+setup-destination-free-space = { $size } saor
 
 ## Connecting to the internet
 
 setup-network-title = Ceangail leis an idirlíon
-setup-network-unavailable = Níl líonraí ar fáil faoi láthair. Is féidir leat ceangal níos déanaí ón bpainéal.
 setup-network-looking = Ag cuardach líonraí
-setup-network-cable = Ceangailte le cábla
-setup-network-show-all = Taispeáin gach líonra
 setup-network-skip = Scipeáil
 setup-network-failed = Níorbh fhéidir ceangal
 setup-network-wrong-password = Pasfhocal mícheart
-setup-network-connected = Ceangailte
-setup-network-connecting = Ag ceangal
-setup-network-saved = Sábháilte
 setup-network-password = Pasfhocal
 setup-network-join = Ceangail
 
@@ -160,13 +86,9 @@ setup-account-mismatch = Ní hionann na pasfhocail
 ## Installing
 
 setup-finishing-failed-title = Níorbh fhéidir Luft a shuiteáil
-setup-finishing-failed-stick = Tosaíonn do ríomhaire fós mar a thosaigh sé roimhe seo. Is féidir leat leanúint ar aghaidh ag úsáid Luft ón gcipín USB, nó atosú agus triail eile a bhaint as.
-setup-finishing-failed-trying = Tosaíonn do ríomhaire fós mar a thosaigh sé roimhe seo. Is féidir leat leanúint ar aghaidh ag úsáid Luft mar atá sé anois, nó atosú agus triail eile a bhaint as.
 setup-finishing-use-stick = Úsáid Luft ón gcipín
 setup-finishing-keep-trying = Lean ort ag triail Luft
 setup-finishing-installed-title = Tá Luft suiteáilte
-setup-finishing-restart = Atosaigh chun tosú á úsáid.
-setup-finishing-description = Tá Luft á chóipeáil chuig do ríomhaire. Tógfaidh sé seo cúpla nóiméad.
 setup-finishing-plug-in = Coinnigh do ríomhaire plugáilte isteach go dtí go mbeidh sé críochnaithe.
 setup-stage-idle = Ag ullmhú
 setup-stage-preparing = Spás á dhéanamh do Luft
@@ -175,29 +97,12 @@ setup-stage-waiting = Ag críochnú
 setup-stage-configuring = Do chuntas á shocrú
 setup-stage-finished = Déanta
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Do chód á fháil
-
-## Encryption
-
-setup-protect-keep-safe = Coinnigh an eochair athshlánaithe seo in áit shábháilte, i bhfad ón ríomhaire seo. Beidh sí ag teastáil uait mura féidir leis an ríomhaire é féin a dhíghlasáil choíche.
-
 ## Fingerprint
 
-setup-fingerprint-title = Sínigh isteach le do mhéar
-setup-fingerprint-description = Díghlasáil Luft le teagmháil in ionad do phasfhocal a chlóscríobh. Is féidir leat tuilleadh méar a chur leis níos déanaí sna Socruithe.
 setup-fingerprint-which = Cén mhéar?
-setup-fingerprint-another = Cuir méar eile leis?
-setup-fingerprint-finger = Méar
 setup-fingerprint-no-reader = Níl an léitheoir méarloirg ag freagairt. Is féidir leat méarlorg a chur leis níos déanaí sna Socruithe.
-setup-fingerprint-add = Cuir méarlorg leis
-setup-fingerprint-choose-another = Roghnaigh méar eile
 
 ## Done
 
 setup-ready-title = Tá tú réidh
-setup-ready-done = Tá do dheasc réidh. Bain sult as Luft.
 setup-ready-start = Tosaigh ag úsáid Luft

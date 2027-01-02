@@ -16,7 +16,7 @@ export function NetworkType() {
     const kind = home() ? "home" : "public";
     await Promise.all(newNetworks.map(({ connection }) => setNetworkType(connection, kind))).then(
       next,
-      report("setup-network-type-failed"),
+      report(t("setup-network-type-failed")),
     );
   });
   return (

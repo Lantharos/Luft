@@ -14,13 +14,17 @@ function Copying() {
     if (portable && onBattery()) return t("setup-finishing-plug-in");
     return installer()?.early && t("setup-early-report-short");
   };
+  const stage = () => {
+    const now = installer()!.stage;
+    return t(now === "failed" ? "setup-finishing-failed-title" : `setup-stage-${now}`);
+  };
   return (
     <Page title={t("setup-finishing-installing-title")} note={meanwhile}>
       <view
         class="flex-col items-center gap-7"
         accessibility={() => ({
           role: "progress",
-          label: t("setup-stage-" + (installer()?.stage ?? "idle")),
+          label: stage(),
           value: percent(progress()),
         })}
       >

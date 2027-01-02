@@ -23,8 +23,13 @@ const silhouette = (ink: string) =>
 const mirrored = (drawing: string) =>
   drawing.replace("<g ", `<g transform="translate(${WIDTH} 0) scale(-1 1)" `);
 
-export const nameOf = (finger: string, inline = false) =>
-  t("ui-finger-" + finger.replace(/-finger$/, "") + (inline ? ".inline" : ""));
+type Part = (typeof FINGERS)[number]["part"];
+type Named<Finger extends string> = Finger extends `${infer Name}-finger` ? Name : Finger;
+
+export function nameOf(finger: string, inline = false) {
+  const name = finger.replace(/-finger$/, "") as `${"left" | "right"}-${Named<Part>}`;
+  return t(inline ? `ui-finger-${name}.inline` : `ui-finger-${name}`);
+}
 
 interface HandsProps {
   /** The fingers that are added. */

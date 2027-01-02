@@ -2,23 +2,14 @@
 
 setup-continue = Jatka
 setup-back = Takaisin
-setup-cancel = Peruuta
 setup-not-now = Ei nyt
 setup-try-again = Yritä uudelleen
-setup-restart = Käynnistä uudelleen
 setup-restart-now = Käynnistä uudelleen nyt
 setup-restart-later = Käynnistä uudelleen myöhemmin
-setup-saving = Tallennetaan
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Asennetaan Luftia
-setup-installing-progress = Asennetaan, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Hae
-setup-picker-no-match = Ei osumia
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Tervetuloa Luftiin
 setup-region-language = Kieli
 setup-region-keyboard = Näppäimistö
 setup-region-time-zone = Aikavyöhyke
-setup-region-intro-guessed-computer = Otetaan Luft käyttöön. Nämä on päätelty tietokoneestasi, joten muuta, jos jokin on väärin.
-setup-region-intro-guessed = Otetaan Luft käyttöön. Valmiiksi pääteltiin { $guesses }, joten muuta, jos jokin on väärin.
-setup-region-guess-from-computer = { $fields } tietokoneen perusteella
-setup-region-guess-from-network = { $fields } verkon perusteella
-setup-region-field-language = kieli
-setup-region-field-keyboard = näppäimistö
-setup-region-field-time-zone = aikavyöhyke
 
 ## Where Luft goes
 
 setup-destination-choose-title = Mihin Luft asennetaan?
-setup-destination-choose-description = Valitse, miten Luft sijoitetaan tälle tietokoneelle. Mikään ei muutu ennen kuin vahvistat.
-setup-destination-alongside-title = Tee tilaa Windowsin rinnalle
-setup-destination-alongside-description = Windows pienenee, jotta Luftille vapautuu tilaa. Windowsin tiedostosi pysyvät ennallaan.
-setup-destination-whole-title = Valitse levy
-setup-destination-whole-description = Luft käyttää koko levyn. Kaikki levyllä oleva poistetaan.
-setup-destination-custom-title = Valitse tila Luftille
-setup-destination-custom-description = Järjestä levysi haluamallasi tavalla Levyt-sovelluksessa.
-setup-destination-meet-title = Windowsin rinnalle
-setup-destination-meet-description = Meet Luft on jo tehnyt tilan valmiiksi, joten Windows pysyy täysin ennallaan.
-setup-destination-meet-drive-title = Levy: { $drive }
-setup-destination-meet-drive-description = Meet Luft on jo tehnyt tilan valmiiksi toiselle levylle, ja Luft käynnistyy sieltä omilla käynnistystiedostoillaan.
+setup-destination-beside = Windowsin rinnalle
 setup-destination-looking = Tarkistetaan levyjä
-
-setup-destination-meet-choice = Windowsin rinnalle
-setup-destination-meet-choice-description = Käytä tilaa, jonka Meet Luft teki Windowsin rinnalle ({ $size }).
-setup-destination-meet-drive-choice = Levy: { $drive }
-setup-destination-meet-drive-choice-description = Käytä tilaa, jonka Meet Luft teki levylle { $drive } ({ $size }).
-setup-destination-alongside-choice = { $windows } -järjestelmän rinnalle
-setup-destination-alongside-choice-description = Säilytä Windows ja sen tiedostot ja anna Luftille osa sen levystä.
-setup-destination-whole-choice = Käytä koko levyä
-setup-destination-whole-choice-description = Tyhjennä levy ja anna se kokonaan Luftille.
 setup-destination-try-choice = Kokeile vain Luftia
-setup-destination-custom-choice = Mukautettu
-setup-destination-custom-choice-description = Järjestä osiot itse Levyt-sovelluksessa.
-
-setup-destination-more-options = Lisää vaihtoehtoja
-setup-destination-starting = Käynnistetään
 setup-destination-install = Asenna Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Pienennetäänkö Windows kokoon { $size }?
 setup-confirm-meet-title = Asennetaanko Luft Windowsin rinnalle?
 setup-confirm-meet-drive-title = Asennetaanko Luft levylle { $drive }?
 setup-confirm-free-title = Asennetaanko Luft vapaaseen tilaan?
-setup-confirm-erase-description = Kaikki tällä levyllä oleva poistetaan pysyvästi, myös muut järjestelmät ja tiedostot.
-setup-confirm-install-description = Luft alkaa kopioida heti. Voit määrittää tilisi sillä aikaa.
 setup-confirm-erase = Tyhjennä ja asenna
 setup-confirm-install = Asenna
-
-## Making room next to Windows
-
-setup-alongside-hint = Jaa { $drive } Windowsin ja Luftin kesken vetämällä. Windows säilyttää kaikki tiedostonsa ja hieman kasvunvaraa.
-setup-windows-bitlocker = Windows pitää tämän levyn lukittuna BitLockerilla, joten Luft ei voi tehdä siihen tilaa. Poista Windowsissa laitteen salaus käytöstä tai pienennä levyä Levynhallinnassa ja valitse vapaa tila kohdasta Mukautettu.
-setup-windows-hibernated = Windows on lepotilassa tai sammutettiin nopean käynnistyksen ollessa käytössä, joten sen levyä ei voi muuttaa turvallisesti. Käynnistä Windows, pidä Vaihto-näppäintä painettuna valitessasi Sammuta ja käynnistä sitten Luft uudelleen.
-setup-windows-dirty = Windowsin levy pitää ensin tarkistaa nopeasti. Käynnistä Windows, käynnistä se kerran uudelleen ja käynnistä sitten Luft uudelleen.
-setup-windows-full = Windows tarvitsee lähes koko levynsä. Vapauta Windowsissa noin { $size } tilaa ja käynnistä sitten Luft uudelleen.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Windowsissa pakkaamasi asiat ({ $size }) puretaan uudelle tilillesi.
 
 ## Windows options
 
 setup-windows-fast-startup = Poista Windowsin nopea käynnistys käytöstä
-setup-windows-fast-startup-description = Windows sammuu silloin kokonaan, joten ääni, Wi-Fi ja Bluetooth käynnistyvät Luftissa puhtaalta pöydältä ja Windowsin levy pysyy avoimena.
 setup-windows-clock = Pidä kello oikeassa molemmissa
 setup-windows-bluetooth = Tuo Bluetooth-laitteesi
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Levyt
-setup-drives-none = Luft ei löydä levyä, jota se voisi käyttää. Liitä levy ja etsi uudelleen.
-setup-drive-has-systems = { $systems } asennettuna
 setup-drive-empty = Tyhjä
-setup-drive-partitions = { $count ->
-    [one] { $count } osio
-   *[other] { $count } osiota
-}
 
 ## Custom space
 
 setup-custom-open-disks = Avaa Levyt
-setup-custom-looking = Etsitään
 setup-custom-look-again = Etsi uudelleen
-setup-custom-free-label = Vapaa tila
-setup-custom-free-space = { $size } vapaata tilaa
-setup-custom-on-drive = Levy: { $drive }
-setup-custom-none = Vapauta Levyt-sovelluksessa vähintään { $size } tilaa ja etsi sitten uudelleen. Luft asennetaan jättämääsi vapaaseen tilaan.
+setup-destination-free = Vapaa tila
+setup-destination-free-space = { $size } vapaata tilaa
 
 ## Connecting to the internet
 
 setup-network-title = Yhdistä internetiin
-setup-network-unavailable = Verkot eivät ole juuri nyt käytettävissä. Voit yhdistää myöhemmin tehtäväpalkista.
 setup-network-looking = Etsitään verkkoja
-setup-network-cable = Yhdistetty kaapelilla
-setup-network-show-all = Näytä kaikki verkot
 setup-network-skip = Ohita
 setup-network-failed = Yhteyttä ei voitu muodostaa
 setup-network-wrong-password = Väärä salasana
-setup-network-connected = Yhdistetty
-setup-network-connecting = Yhdistetään
-setup-network-saved = Tallennettu
 setup-network-password = Salasana
 setup-network-join = Liity
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Salasanat eivät täsmää
 ## Installing
 
 setup-finishing-failed-title = Luftia ei voitu asentaa
-setup-finishing-failed-stick = Tietokoneesi käynnistyy yhä samalla tavalla kuin ennenkin. Voit jatkaa Luftin käyttöä USB-tikulta tai käynnistää tietokoneen uudelleen ja yrittää uudestaan.
-setup-finishing-failed-trying = Tietokoneesi käynnistyy yhä samalla tavalla kuin ennenkin. Voit jatkaa Luftin käyttöä sellaisenaan tai käynnistää tietokoneen uudelleen ja yrittää uudestaan.
 setup-finishing-use-stick = Käytä Luftia tikulta
 setup-finishing-keep-trying = Jatka Luftin kokeilua
 setup-finishing-installed-title = Luft on asennettu
-setup-finishing-restart = Ota Luft käyttöön käynnistämällä tietokone uudelleen.
-setup-finishing-description = Luftia kopioidaan tietokoneellesi. Tämä kestää muutaman minuutin.
 setup-finishing-plug-in = Pidä tietokone kytkettynä verkkovirtaan, kunnes asennus on valmis.
 setup-stage-idle = Valmistellaan
 setup-stage-preparing = Tehdään tilaa Luftille
@@ -169,29 +94,12 @@ setup-stage-waiting = Viimeistellään
 setup-stage-configuring = Määritetään tiliäsi
 setup-stage-finished = Valmis
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Haetaan koodia
-
-## Encryption
-
-setup-protect-keep-safe = Säilytä tämä palautusavain turvallisessa paikassa erillään tästä tietokoneesta. Tarvitset sitä, jos tietokone ei joskus pysty avaamaan lukitusta itse.
-
 ## Fingerprint
 
-setup-fingerprint-title = Kirjaudu sormella
-setup-fingerprint-description = Avaa Luftin lukitus kosketuksella salasanan kirjoittamisen sijaan. Voit lisätä sormia myöhemmin Asetuksissa.
 setup-fingerprint-which = Mikä sormi?
-setup-fingerprint-another = Lisätäänkö toinen sormi?
-setup-fingerprint-finger = Sormi
 setup-fingerprint-no-reader = Sormenjälkilukija ei vastaa. Voit lisätä sormenjäljen myöhemmin Asetuksissa.
-setup-fingerprint-add = Lisää sormenjälki
-setup-fingerprint-choose-another = Valitse toinen sormi
 
 ## Done
 
 setup-ready-title = Kaikki on valmista
-setup-ready-done = Työpöytäsi on valmis. Mukavia hetkiä Luftin parissa.
 setup-ready-start = Aloita Luftin käyttö

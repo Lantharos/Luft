@@ -2,23 +2,14 @@
 
 setup-continue = Halda áfram
 setup-back = Til baka
-setup-cancel = Hætta við
 setup-not-now = Ekki núna
 setup-try-again = Reyna aftur
-setup-restart = Endurræsa
 setup-restart-now = Endurræsa núna
 setup-restart-later = Endurræsa seinna
-setup-saving = Vistar
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Setur upp Luft
-setup-installing-progress = Setur upp, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Leita
-setup-picker-no-match = Ekkert passar
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Velkomin í Luft
 setup-region-language = Tungumál
 setup-region-keyboard = Lyklaborð
 setup-region-time-zone = Tímabelti
-setup-region-intro-guessed-computer = Byrjum. Við giskuðum á þetta út frá tölvunni, svo breyttu því sem passar ekki.
-setup-region-intro-guessed = Byrjum. Við giskuðum á { $guesses }, svo breyttu því sem passar ekki.
-setup-region-guess-from-computer = { $fields } út frá tölvunni
-setup-region-guess-from-network = { $fields } út frá netinu
-setup-region-field-language = tungumál
-setup-region-field-keyboard = lyklaborð
-setup-region-field-time-zone = tímabelti
 
 ## Where Luft goes
 
 setup-destination-choose-title = Hvar á Luft að vera?
-setup-destination-choose-description = Veldu hvernig Luft kemst fyrir í þessari tölvu. Engu er breytt fyrr en þú staðfestir.
-setup-destination-alongside-title = Búa til pláss við hlið Windows
-setup-destination-alongside-description = Windows minnkar til að rýma fyrir Luft. Skrárnar þínar í Windows haldast óbreyttar.
-setup-destination-whole-title = Velja disk
-setup-destination-whole-description = Luft tekur yfir allan diskinn. Öllu á honum er eytt.
-setup-destination-custom-title = Velja pláss fyrir Luft
-setup-destination-custom-description = Notaðu forritið Diskar til að raða diskunum eins og þú vilt.
-setup-destination-meet-title = Við hlið Windows
-setup-destination-meet-description = Meet Luft hefur þegar búið til þetta pláss, svo Windows helst óbreytt.
-setup-destination-meet-drive-title = Á { $drive }
-setup-destination-meet-drive-description = Meet Luft hefur þegar búið til þetta pláss á öðrum diski, og Luft ræsist þaðan með eigin ræsiskrám.
+setup-destination-beside = Við hlið Windows
 setup-destination-looking = Skoðar diskana
-
-setup-destination-meet-choice = Við hlið Windows
-setup-destination-meet-choice-description = Nota plássið ({ $size }) sem Meet Luft bjó til við hlið Windows.
-setup-destination-meet-drive-choice = Á { $drive }
-setup-destination-meet-drive-choice-description = Nota plássið ({ $size }) sem Meet Luft bjó til á { $drive }.
-setup-destination-alongside-choice = Við hlið { $windows }
-setup-destination-alongside-choice-description = Halda Windows og skránum þess og gefa Luft hluta af diskinum.
-setup-destination-whole-choice = Nota heilan disk
-setup-destination-whole-choice-description = Eyða öllu af diski og gefa Luft hann allan.
 setup-destination-try-choice = Bara prófa Luft
-setup-destination-custom-choice = Sérsniðið
-setup-destination-custom-choice-description = Raða disksneiðum handvirkt í forritinu Diskar.
-
-setup-destination-more-options = Fleiri valkostir
-setup-destination-starting = Ræsir
 setup-destination-install = Setja upp Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Minnka Windows í { $size }?
 setup-confirm-meet-title = Setja upp Luft við hlið Windows?
 setup-confirm-meet-drive-title = Setja upp Luft á { $drive }?
 setup-confirm-free-title = Setja upp Luft á lausa plássinu?
-setup-confirm-erase-description = Öllu á þessum diski er eytt fyrir fullt og allt, þar á meðal öðrum kerfum og skrám.
-setup-confirm-install-description = Luft byrjar strax að afrita. Þú getur stillt aðganginn þinn á meðan.
 setup-confirm-erase = Eyða og setja upp
 setup-confirm-install = Setja upp
-
-## Making room next to Windows
-
-setup-alongside-hint = Dragðu til að skipta { $drive } á milli Windows og Luft. Windows heldur öllum skránum sínum og smá plássi til að stækka.
-setup-windows-bitlocker = Windows heldur þessum diski læstum með BitLocker, svo Luft getur ekki búið til pláss á honum. Slökktu á dulritun tækis í Windows, eða minnkaðu diskinn í Diskastjórnun og veldu lausa plássið undir Sérsniðið.
-setup-windows-hibernated = Windows er í svefni eða var slökkt með flýtiræsingu, svo ekki er öruggt að breyta diskinum. Ræstu Windows, haltu Shift inni á meðan þú velur Slökkva og ræstu svo Luft aftur.
-setup-windows-dirty = Fyrst þarf að athuga disk Windows. Ræstu Windows, endurræstu það einu sinni og ræstu svo Luft aftur.
-setup-windows-full = Windows þarf nánast allan diskinn sinn. Losaðu um { $size } í Windows og ræstu svo Luft aftur.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Það sem þú pakkaðir saman í Windows, { $size }, verður flutt í nýja aðganginn þinn.
 
 ## Windows options
 
 setup-windows-fast-startup = Slökkva á flýtiræsingu í Windows
-setup-windows-fast-startup-description = Þá slekkur Windows alveg á sér, svo hljóð, Wi-Fi og Bluetooth byrja upp á nýtt í Luft og diskur Windows helst opinn.
 setup-windows-clock = Halda klukkunni réttri í báðum
 setup-windows-bluetooth = Taka Bluetooth-tækin með
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Diskar
-setup-drives-none = Enginn diskur er til sem Luft getur notað. Tengdu disk og leitaðu aftur.
-setup-drive-has-systems = Með { $systems }
 setup-drive-empty = Tómur
-setup-drive-partitions = { $count ->
-    [one] Með { $count } disksneið
-   *[other] Með { $count } disksneiðum
-}
 
 ## Custom space
 
 setup-custom-open-disks = Opna Diska
-setup-custom-looking = Leitar
 setup-custom-look-again = Leita aftur
-setup-custom-free-label = Laust pláss
-setup-custom-free-space = { $size } laust pláss
-setup-custom-on-drive = Á { $drive }
-setup-custom-none = Búðu til að minnsta kosti { $size } af lausu plássi í forritinu Diskar og leitaðu svo aftur. Luft fer á plássið sem þú skilur eftir laust.
+setup-destination-free = Laust pláss
+setup-destination-free-space = { $size } laust pláss
 
 ## Connecting to the internet
 
 setup-network-title = Tengjast internetinu
-setup-network-unavailable = Net eru ekki tiltæk eins og er. Þú getur tengst seinna á verkstikunni.
 setup-network-looking = Leitar að netum
-setup-network-cable = Tengt með snúru
-setup-network-show-all = Sýna öll net
 setup-network-skip = Sleppa
 setup-network-failed = Ekki tókst að tengjast
 setup-network-wrong-password = Rangt lykilorð
-setup-network-connected = Tengt
-setup-network-connecting = Tengist
-setup-network-saved = Vistað
 setup-network-password = Lykilorð
 setup-network-join = Tengjast
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Lykilorðin passa ekki saman
 ## Installing
 
 setup-finishing-failed-title = Ekki tókst að setja upp Luft
-setup-finishing-failed-stick = Tölvan ræsist enn eins og áður. Þú getur haldið áfram að nota Luft af USB-lyklinum eða endurræst og reynt aftur.
-setup-finishing-failed-trying = Tölvan ræsist enn eins og áður. Þú getur haldið áfram að nota Luft eins og núna eða endurræst og reynt aftur.
 setup-finishing-use-stick = Nota Luft af lyklinum
 setup-finishing-keep-trying = Halda áfram að prófa Luft
 setup-finishing-installed-title = Luft hefur verið sett upp
-setup-finishing-restart = Endurræstu til að byrja að nota það.
-setup-finishing-description = Verið er að afrita Luft yfir á tölvuna. Það tekur nokkrar mínútur.
 setup-finishing-plug-in = Hafðu tölvuna tengda við rafmagn þar til þessu er lokið.
 setup-stage-idle = Undirbýr
 setup-stage-preparing = Býr til pláss fyrir Luft
@@ -169,29 +94,12 @@ setup-stage-waiting = Lýkur uppsetningu
 setup-stage-configuring = Stillir aðganginn þinn
 setup-stage-finished = Lokið
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Sækir kóðann
-
-## Encryption
-
-setup-protect-keep-safe = Geymdu þennan endurheimtarlykil á öruggum stað, fjarri tölvunni. Þú þarft hann ef tölvan getur einhvern tímann ekki tekið sig sjálf úr lás.
-
 ## Fingerprint
 
-setup-fingerprint-title = Skráðu þig inn með fingrinum
-setup-fingerprint-description = Taktu Luft úr lás með snertingu í stað þess að slá inn lykilorðið. Þú getur bætt við fleiri fingrum seinna í Stillingum.
 setup-fingerprint-which = Hvaða fingur?
-setup-fingerprint-another = Bæta við öðrum fingri?
-setup-fingerprint-finger = Fingur
 setup-fingerprint-no-reader = Fingrafaralesarinn svarar ekki. Þú getur bætt við fingrafari seinna í Stillingum.
-setup-fingerprint-add = Bæta við fingrafari
-setup-fingerprint-choose-another = Velja annan fingur
 
 ## Done
 
 setup-ready-title = Allt er tilbúið
-setup-ready-done = Skjáborðið er tilbúið. Góða skemmtun með Luft.
 setup-ready-start = Byrja að nota Luft

@@ -61,7 +61,6 @@
     <property name="Phase" type="s" access="read"/>
     <property name="Progress" type="d" access="read"/>
     <property name="SecureBootCode" type="s" access="read"/>
-    <property name="StableReleased" type="b" access="read"/>
     <property name="Stage" type="s" access="read"/>
     <property name="Version" type="s" access="read"/>
   </interface>

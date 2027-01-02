@@ -2,23 +2,14 @@
 
 setup-continue = Vazhdo
 setup-back = Prapa
-setup-cancel = Anulo
 setup-not-now = Jo tani
 setup-try-again = Provo sërish
-setup-restart = Rinis
 setup-restart-now = Rinis tani
 setup-restart-later = Rinis më vonë
-setup-saving = Po ruhet
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Po instalohet Luft
-setup-installing-progress = Po instalohet, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Kërko
-setup-picker-no-match = Asgjë nuk përputhet
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Mirë se vjen në Luft
 setup-region-language = Gjuha
 setup-region-keyboard = Tastiera
 setup-region-time-zone = Zona kohore
-setup-region-intro-guessed-computer = Le të përgatisim gjithçka. Këto i morëm me mend nga kompjuteri yt, ndaj ndrysho çfarë nuk është në rregull.
-setup-region-intro-guessed = Le të përgatisim gjithçka. Morëm me mend { $guesses }, ndaj ndrysho çfarë nuk është në rregull.
-setup-region-guess-from-computer = { $fields } nga kompjuteri yt
-setup-region-guess-from-network = { $fields } nga rrjeti yt
-setup-region-field-language = gjuhën
-setup-region-field-keyboard = tastierën
-setup-region-field-time-zone = zonën kohore
 
 ## Where Luft goes
 
 setup-destination-choose-title = Ku ta vendosim Luft?
-setup-destination-choose-description = Zgjidh si do të zërë vend Luft në këtë kompjuter. Asgjë nuk ndryshon derisa të konfirmosh.
-setup-destination-alongside-title = Bëj vend pranë Windows
-setup-destination-alongside-description = Windows zvogëlohet për t’i bërë vend Luft. Skedarët e tu në Windows mbeten siç janë.
-setup-destination-whole-title = Zgjidh një disk
-setup-destination-whole-description = Luft merr gjithë diskun. Gjithçka në të fshihet.
-setup-destination-custom-title = Zgjidh hapësirën për Luft
-setup-destination-custom-description = Përdor Disqet për t’i rregulluar disqet si të duash.
-setup-destination-meet-title = Pranë Windows
-setup-destination-meet-description = Meet Luft e ka bërë tashmë këtë vend, ndaj Windows mbetet ashtu siç është.
-setup-destination-meet-drive-title = Në { $drive }
-setup-destination-meet-drive-description = Meet Luft e ka bërë tashmë këtë vend në një disk tjetër, dhe Luft niset prej andej me skedarët e vet të nisjes.
+setup-destination-beside = Pranë Windows
 setup-destination-looking = Po shikohen disqet
-
-setup-destination-meet-choice = Pranë Windows
-setup-destination-meet-choice-description = Përdor { $size } që bëri Meet Luft pranë Windows.
-setup-destination-meet-drive-choice = Në { $drive }
-setup-destination-meet-drive-choice-description = Përdor { $size } që bëri Meet Luft në { $drive }.
-setup-destination-alongside-choice = Pranë { $windows }
-setup-destination-alongside-choice-description = Mbaj Windows dhe skedarët e tij dhe jepi Luft një pjesë të diskut.
-setup-destination-whole-choice = Përdor një disk të tërë
-setup-destination-whole-choice-description = Fshi një disk dhe jepja të gjithin Luft.
 setup-destination-try-choice = Thjesht provo Luft
-setup-destination-custom-choice = I personalizuar
-setup-destination-custom-choice-description = Rregullo vetë ndarjet te Disqet.
-
-setup-destination-more-options = Më shumë opsione
-setup-destination-starting = Po niset
 setup-destination-install = Instalo Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Të zvogëlohet Windows në { $size }?
 setup-confirm-meet-title = Të instalohet Luft pranë Windows?
 setup-confirm-meet-drive-title = Të instalohet Luft në { $drive }?
 setup-confirm-free-title = Të instalohet Luft në hapësirën e lirë?
-setup-confirm-erase-description = Gjithçka në këtë disk fshihet përgjithmonë, përfshirë sisteme dhe skedarë të tjerë.
-setup-confirm-install-description = Luft nis kopjimin menjëherë. Mund ta konfigurosh llogarinë ndërkohë.
 setup-confirm-erase = Fshi dhe instalo
 setup-confirm-install = Instalo
-
-## Making room next to Windows
-
-setup-alongside-hint = Tërhiq për ta ndarë { $drive } mes Windows dhe Luft. Windows i mban të gjithë skedarët e tij dhe pak vend për t’u rritur.
-setup-windows-bitlocker = Windows e mban këtë disk të bllokuar me BitLocker, ndaj Luft nuk mund të bëjë vend në të. Në Windows, çaktivizo enkriptimin e pajisjes ose zvogëlo diskun te Disk Management dhe zgjidh hapësirën e lirë te “I personalizuar”.
-setup-windows-hibernated = Windows është në gjumë ose u fik me Fast Startup, ndaj disku i tij nuk mund të ndryshohet në mënyrë të sigurt. Nis Windows, mbaj Shift ndërsa zgjedh Shut down, pastaj nis sërish Luft.
-setup-windows-dirty = Disku i Windows ka nevojë fillimisht për një kontroll të shpejtë. Nis Windows, rinise një herë, pastaj nis sërish Luft.
-setup-windows-full = Windows ka nevojë për pothuajse gjithë diskun e tij. Liro rreth { $size } në Windows, pastaj nis sërish Luft.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Gjërat që paketove në Windows, { $size }, shpaketohen në llogarinë tënde të re.
 
 ## Windows options
 
 setup-windows-fast-startup = Çaktivizo Fast Startup në Windows
-setup-windows-fast-startup-description = Kështu Windows fiket plotësisht, ndaj zëri, Wi-Fi dhe Bluetooth nisin nga e para në Luft dhe disku i tij mbetet i qasshëm.
 setup-windows-clock = Mbaje orën të saktë në të dyja
 setup-windows-bluetooth = Merr me vete pajisjet Bluetooth
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Disqet
-setup-drives-none = Nuk ka asnjë disk që Luft mund të përdorë. Lidh një dhe shiko sërish.
-setup-drive-has-systems = Ka { $systems }
 setup-drive-empty = Bosh
-setup-drive-partitions = { $count ->
-    [one] Ka { $count } ndarje
-   *[other] Ka { $count } ndarje
-}
 
 ## Custom space
 
 setup-custom-open-disks = Hap Disqet
-setup-custom-looking = Po shikohet
 setup-custom-look-again = Shiko sërish
-setup-custom-free-label = Hapësira e lirë
-setup-custom-free-space = { $size } hapësirë e lirë
-setup-custom-on-drive = Në { $drive }
-setup-custom-none = Bëj të paktën { $size } hapësirë të lirë te Disqet, pastaj shiko sërish. Luft instalohet në hapësirën që lë të lirë.
+setup-destination-free = Hapësira e lirë
+setup-destination-free-space = { $size } hapësirë e lirë
 
 ## Connecting to the internet
 
 setup-network-title = Lidhu me internetin
-setup-network-unavailable = Rrjetet nuk janë të disponueshme tani. Mund të lidhesh më vonë nga paneli.
 setup-network-looking = Po kërkohen rrjete
-setup-network-cable = Lidhur me kabllo
-setup-network-show-all = Shfaq të gjitha rrjetet
 setup-network-skip = Kapërce
 setup-network-failed = Nuk u lidh dot
 setup-network-wrong-password = Fjalëkalim i gabuar
-setup-network-connected = Lidhur
-setup-network-connecting = Po lidhet
-setup-network-saved = I ruajtur
 setup-network-password = Fjalëkalimi
 setup-network-join = Lidhu
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Fjalëkalimet nuk përputhen
 ## Installing
 
 setup-finishing-failed-title = Luft nuk u instalua dot
-setup-finishing-failed-stick = Kompjuteri yt niset ende si më parë. Mund të vazhdosh ta përdorësh Luft nga memoria USB ose të rinisësh dhe të provosh sërish.
-setup-finishing-failed-trying = Kompjuteri yt niset ende si më parë. Mund të vazhdosh ta përdorësh Luft siç është tani ose të rinisësh dhe të provosh sërish.
 setup-finishing-use-stick = Përdor Luft nga memoria USB
 setup-finishing-keep-trying = Vazhdo ta provosh Luft
 setup-finishing-installed-title = Luft u instalua
-setup-finishing-restart = Rinis për të nisur ta përdorësh.
-setup-finishing-description = Luft po kopjohet në kompjuterin tënd. Kjo zgjat disa minuta.
 setup-finishing-plug-in = Mbaje kompjuterin të lidhur në korrent derisa të përfundojë.
 setup-stage-idle = Po përgatitet
 setup-stage-preparing = Po i bëhet vend Luft
@@ -169,29 +94,12 @@ setup-stage-waiting = Po përfundon
 setup-stage-configuring = Po konfigurohet llogaria jote
 setup-stage-finished = U krye
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Po merret kodi yt
-
-## Encryption
-
-setup-protect-keep-safe = Ruaje këtë çelës rikuperimi diku të sigurt, larg këtij kompjuteri. Të duhet nëse kompjuteri ndonjëherë nuk zhbllokohet dot vetë.
-
 ## Fingerprint
 
-setup-fingerprint-title = Hyr me gisht
-setup-fingerprint-description = Zhblloko Luft me një prekje në vend që të shkruash fjalëkalimin. Mund të shtosh më shumë gishta më vonë te Cilësimet.
 setup-fingerprint-which = Cili gisht?
-setup-fingerprint-another = Të shtohet një gisht tjetër?
-setup-fingerprint-finger = Gishti
 setup-fingerprint-no-reader = Lexuesi i gjurmëve të gishtave nuk po përgjigjet. Mund të shtosh një gjurmë gishti më vonë te Cilësimet.
-setup-fingerprint-add = Shto gjurmë gishti
-setup-fingerprint-choose-another = Zgjidh një gisht tjetër
 
 ## Done
 
 setup-ready-title = Gjithçka gati
-setup-ready-done = Desktopi yt është gati. Kënaqu me Luft.
 setup-ready-start = Nis të përdorësh Luft

@@ -18,5 +18,6 @@ checkout() {
 checkout Kestrel "$KESTREL_REV"
 checkout Adler "$ADLER_REV"
 checkout Roof "$ROOF_REV"
+checkout Sabine "$SABINE_REV"
 checkout Kontur "$KONTUR_REV"
 ln -sfn "$luft" "$work/luft"

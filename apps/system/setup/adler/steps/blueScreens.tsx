@@ -39,7 +39,7 @@ function Code({ code }: { code: string }) {
 
 /** Restarts the computer, and says why when it can’t. */
 export function RestartButton({ first = () => Promise.resolve() }: { first?: () => Promise<unknown> }) {
-  const restarting = createTask(() => first().then(restart).catch(report("setup-restart-failed")));
+  const restarting = createTask(() => first().then(restart).catch(report(t("setup-restart-failed"))));
   return <Button primary label={t("setup-restart-now")} busy={restarting.busy} onClick={() => void restarting.run()} />;
 }
 

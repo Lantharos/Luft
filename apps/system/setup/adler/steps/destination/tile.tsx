@@ -9,7 +9,7 @@ const WHY = {
   running: "setup-drive-running",
   "read-only": "setup-drive-read-only",
   "too-small": "setup-drive-too-small",
-};
+} as const;
 
 interface DriveTileProps {
   it: Drive;

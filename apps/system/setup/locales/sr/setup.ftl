@@ -2,23 +2,14 @@
 
 setup-continue = Настави
 setup-back = Назад
-setup-cancel = Откажи
 setup-not-now = Не сада
 setup-try-again = Покушај поново
-setup-restart = Поново покрени
 setup-restart-now = Поново покрени сада
 setup-restart-later = Поново покрени касније
-setup-saving = Чување
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Инсталирање система Luft
-setup-installing-progress = Инсталирање, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Претрага
-setup-picker-no-match = Ништа се не поклапа
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Добро дошли у Luft
 setup-region-language = Језик
 setup-region-keyboard = Тастатура
 setup-region-time-zone = Временска зона
-setup-region-intro-guessed-computer = Хајде да подесимо рачунар. Ово смо претпоставили на основу рачунара, па промените оно што не одговара.
-setup-region-intro-guessed = Хајде да подесимо рачунар. Претпоставили смо { $guesses }, па промените оно што не одговара.
-setup-region-guess-from-computer = { $fields } на основу рачунара
-setup-region-guess-from-network = { $fields } на основу мреже
-setup-region-field-language = језик
-setup-region-field-keyboard = тастатуру
-setup-region-field-time-zone = временску зону
 
 ## Where Luft goes
 
 setup-destination-choose-title = Где да се инсталира Luft?
-setup-destination-choose-description = Изаберите како ће Luft бити смештен на овом рачунару. Ништа се не мења док не потврдите.
-setup-destination-alongside-title = Направите места поред система Windows
-setup-destination-alongside-description = Windows се смањује да би било места за Luft. Ваше датотеке у систему Windows остају нетакнуте.
-setup-destination-whole-title = Изаберите диск
-setup-destination-whole-description = Luft заузима цео диск. Све на њему се брише.
-setup-destination-custom-title = Изаберите простор за Luft
-setup-destination-custom-description = Распоредите дискове по свом у апликацији Дискови.
-setup-destination-meet-title = Поред система Windows
-setup-destination-meet-description = Апликација Meet Luft је већ направила место, па Windows остаје онакав какав је.
-setup-destination-meet-drive-title = На диску { $drive }
-setup-destination-meet-drive-description = Апликација Meet Luft је већ направила место на другом диску, а Luft се покреће одатле са сопственим датотекама за покретање.
+setup-destination-beside = Поред система Windows
 setup-destination-looking = Прегледање дискова
-
-setup-destination-meet-choice = Поред система Windows
-setup-destination-meet-choice-description = Простор од { $size } који је апликација Meet Luft направила поред система Windows.
-setup-destination-meet-drive-choice = На диску { $drive }
-setup-destination-meet-drive-choice-description = Простор од { $size } који је апликација Meet Luft направила на диску { $drive }.
-setup-destination-alongside-choice = Поред система { $windows }
-setup-destination-alongside-choice-description = Windows и његове датотеке остају, а Luft добија део његовог диска.
-setup-destination-whole-choice = Користи цео диск
-setup-destination-whole-choice-description = Диск се брише и цео се предаје систему Luft.
 setup-destination-try-choice = Само испробај Luft
-setup-destination-custom-choice = Прилагођено
-setup-destination-custom-choice-description = Сами распоредите партиције у апликацији Дискови.
-
-setup-destination-more-options = Више опција
-setup-destination-starting = Покретање
 setup-destination-install = Инсталирај Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Смањити Windows на { $size }?
 setup-confirm-meet-title = Инсталирати Luft поред система Windows?
 setup-confirm-meet-drive-title = Инсталирати Luft на диск { $drive }?
 setup-confirm-free-title = Инсталирати Luft у слободан простор?
-setup-confirm-erase-description = Све на овом диску се трајно брише, укључујући друге системе и датотеке.
-setup-confirm-install-description = Luft одмах почиње копирање. Док ради, можете да подесите налог.
 setup-confirm-erase = Избриши и инсталирај
 setup-confirm-install = Инсталирај
-
-## Making room next to Windows
-
-setup-alongside-hint = Превуците да бисте поделили диск { $drive } између система Windows и Luft. Windows задржава све своје датотеке и нешто простора за раст.
-setup-windows-bitlocker = Windows држи овај диск закључан шифровањем BitLocker, па Luft на њему не може да направи места. У систему Windows искључите шифровање уређаја или смањите диск у Управљању дисковима и изаберите слободан простор под Прилагођено.
-setup-windows-hibernated = Windows је у стању спавања или је искључен уз Брзо покретање, па његов диск не може безбедно да се мења. Покрените Windows, држите Shift док бирате Искључи, па опет покрените Luft.
-setup-windows-dirty = Диск система Windows прво треба кратко да се провери. Покрените Windows, једном га поново покрените, па опет покрените Luft.
-setup-windows-full = Систему Windows треба скоро цео његов диск. Ослободите око { $size } у систему Windows, па опет покрените Luft.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Ствари које сте спаковали у систему Windows, { $size }, распакују се у ваш нови налог.
 
 ## Windows options
 
 setup-windows-fast-startup = Искључи Брзо покретање у систему Windows
-setup-windows-fast-startup-description = Windows ће се тада потпуно гасити, па звук, Wi-Fi и Bluetooth у систему Luft крећу из почетка, а његов диск остаје доступан.
 setup-windows-clock = Тачно време у оба система
 setup-windows-bluetooth = Пренеси Bluetooth уређаје
 setup-windows-bluetooth-description = { $count ->
@@ -106,38 +50,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Дискови
-setup-drives-none = Нема диска који Luft може да користи. Повежите диск и потражите поново.
-setup-drive-has-systems = Има { $systems }
 setup-drive-empty = Празан
-setup-drive-partitions = { $count ->
-    [one] Има { $count } партицију
-    [few] Има { $count } партиције
-   *[other] Има { $count } партиција
-}
 
 ## Custom space
 
 setup-custom-open-disks = Отвори Дискове
-setup-custom-looking = Тражење
 setup-custom-look-again = Потражи поново
-setup-custom-free-label = Слободан простор
-setup-custom-free-space = { $size } слободног простора
-setup-custom-on-drive = На диску { $drive }
-setup-custom-none = Направите бар { $size } слободног простора у апликацији Дискови, па потражите поново. Luft се инсталира у простор који оставите слободним.
+setup-destination-free = Слободан простор
+setup-destination-free-space = { $size } слободног простора
 
 ## Connecting to the internet
 
 setup-network-title = Повежите се на интернет
-setup-network-unavailable = Мреже тренутно нису доступне. Можете се повезати касније са траке задатака.
 setup-network-looking = Тражење мрежа
-setup-network-cable = Повезано каблом
-setup-network-show-all = Прикажи све мреже
 setup-network-skip = Прескочи
 setup-network-failed = Повезивање није успело
 setup-network-wrong-password = Погрешна лозинка
-setup-network-connected = Повезано
-setup-network-connecting = Повезивање
-setup-network-saved = Сачувано
 setup-network-password = Лозинка
 setup-network-join = Повежи
 
@@ -156,13 +84,9 @@ setup-account-mismatch = Лозинке се не поклапају
 ## Installing
 
 setup-finishing-failed-title = Luft није могао да се инсталира
-setup-finishing-failed-stick = Рачунар се и даље покреће као и раније. Можете да наставите да користите Luft са USB флеша или да поново покренете рачунар и покушате опет.
-setup-finishing-failed-trying = Рачунар се и даље покреће као и раније. Можете да наставите да користите Luft овакав какав је сада или да поново покренете рачунар и покушате опет.
 setup-finishing-use-stick = Користи Luft са флеша
 setup-finishing-keep-trying = Настави са испробавањем
 setup-finishing-installed-title = Luft је инсталиран
-setup-finishing-restart = Поново покрените рачунар да бисте почели да користите Luft.
-setup-finishing-description = Luft се копира на рачунар. То траје неколико минута.
 setup-finishing-plug-in = Држите рачунар прикључен на струју док се не заврши.
 setup-stage-idle = Припрема
 setup-stage-preparing = Прављење места за Luft
@@ -171,29 +95,12 @@ setup-stage-waiting = Завршавање
 setup-stage-configuring = Подешавање вашег налога
 setup-stage-finished = Готово
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Прибављање кода
-
-## Encryption
-
-setup-protect-keep-safe = Чувајте овај кључ за опоравак на сигурном месту, даље од овог рачунара. Биће вам потребан ако се рачунар икада не откључа сам.
-
 ## Fingerprint
 
-setup-fingerprint-title = Пријављујте се отиском прста
-setup-fingerprint-description = Откључајте Luft додиром уместо уношења лозинке. Касније можете да додате још прстију у Подешавањима.
 setup-fingerprint-which = Који прст?
-setup-fingerprint-another = Додати још један прст?
-setup-fingerprint-finger = Прст
 setup-fingerprint-no-reader = Читач отисака прстију не одговара. Отисак прста можете да додате касније у Подешавањима.
-setup-fingerprint-add = Додај отисак прста
-setup-fingerprint-choose-another = Изабери други прст
 
 ## Done
 
 setup-ready-title = Све је спремно
-setup-ready-done = Радна површина је спремна. Уживајте у систему Luft.
 setup-ready-start = Почни да користиш Luft

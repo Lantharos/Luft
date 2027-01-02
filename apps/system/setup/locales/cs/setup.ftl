@@ -2,23 +2,14 @@
 
 setup-continue = Pokračovat
 setup-back = Zpět
-setup-cancel = Zrušit
 setup-not-now = Teď ne
 setup-try-again = Zkusit znovu
-setup-restart = Restartovat
 setup-restart-now = Restartovat teď
 setup-restart-later = Restartovat později
-setup-saving = Ukládání
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Instalace Luftu
-setup-installing-progress = Instalace, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Hledat
-setup-picker-no-match = Nic neodpovídá
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Vítejte v Luftu
 setup-region-language = Jazyk
 setup-region-keyboard = Klávesnice
 setup-region-time-zone = Časové pásmo
-setup-region-intro-guessed-computer = Na začátek jsme podle počítače odhadli tato nastavení. Upravte, co nesedí.
-setup-region-intro-guessed = Na začátek jsme odhadli { $guesses }. Upravte, co nesedí.
-setup-region-guess-from-computer = { $fields } podle počítače
-setup-region-guess-from-network = { $fields } podle sítě
-setup-region-field-language = jazyk
-setup-region-field-keyboard = klávesnici
-setup-region-field-time-zone = časové pásmo
 
 ## Where Luft goes
 
 setup-destination-choose-title = Kam Luft nainstalovat?
-setup-destination-choose-description = Vyberte, jak se Luft do tohoto počítače vejde. Dokud volbu nepotvrdíte, nic se nezmění.
-setup-destination-alongside-title = Uvolnit místo vedle Windows
-setup-destination-alongside-description = Systém Windows se zmenší, aby se uvolnilo místo pro Luft. Vaše soubory ve Windows zůstanou, jak jsou.
-setup-destination-whole-title = Vyberte disk
-setup-destination-whole-description = Luft zabere celý disk. Vše, co na něm je, se vymaže.
-setup-destination-custom-title = Vyberte místo pro Luft
-setup-destination-custom-description = V aplikaci Disky si disky uspořádejte podle sebe.
-setup-destination-meet-title = Vedle Windows
-setup-destination-meet-description = Aplikace Meet Luft už místo připravila, takže systém Windows zůstane přesně tak, jak je.
-setup-destination-meet-drive-title = Na disku { $drive }
-setup-destination-meet-drive-description = Aplikace Meet Luft už místo připravila na jiném disku a Luft se odtud spouští s vlastními spouštěcími soubory.
+setup-destination-beside = Vedle Windows
 setup-destination-looking = Prohlížení disků
-
-setup-destination-meet-choice = Vedle Windows
-setup-destination-meet-choice-description = Použít { $size }, které vedle Windows připravila aplikace Meet Luft.
-setup-destination-meet-drive-choice = Na disku { $drive }
-setup-destination-meet-drive-choice-description = Použít { $size }, které na disku { $drive } připravila aplikace Meet Luft.
-setup-destination-alongside-choice = Vedle systému { $windows }
-setup-destination-alongside-choice-description = Ponechat systém Windows i jeho soubory a dát Luftu část jeho disku.
-setup-destination-whole-choice = Použít celý disk
-setup-destination-whole-choice-description = Vymazat disk a celý ho dát Luftu.
 setup-destination-try-choice = Luft jen vyzkoušet
-setup-destination-custom-choice = Vlastní
-setup-destination-custom-choice-description = Uspořádat oddíly sami v aplikaci Disky.
-
-setup-destination-more-options = Další možnosti
-setup-destination-starting = Spouštění
 setup-destination-install = Instalovat Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Zmenšit systém Windows na { $size }?
 setup-confirm-meet-title = Nainstalovat Luft vedle Windows?
 setup-confirm-meet-drive-title = Nainstalovat Luft na disk { $drive }?
 setup-confirm-free-title = Nainstalovat Luft do volného místa?
-setup-confirm-erase-description = Vše na tomto disku se nevratně vymaže, včetně jiných systémů a souborů.
-setup-confirm-install-description = Kopírování začne hned. Mezitím si můžete nastavit účet.
 setup-confirm-erase = Vymazat a instalovat
 setup-confirm-install = Instalovat
-
-## Making room next to Windows
-
-setup-alongside-hint = Tažením rozdělte { $drive } mezi Windows a Luft. Systém Windows si ponechá všechny soubory a trochu místa navíc.
-setup-windows-bitlocker = Systém Windows má tento disk zamčený nástrojem BitLocker, takže na něm Luft nemůže uvolnit místo. Ve Windows vypněte šifrování zařízení, nebo disk zmenšete ve Správě disků a v části Vlastní vyberte volné místo.
-setup-windows-hibernated = Systém Windows je uspaný nebo byl vypnutý s rychlým spuštěním, takže jeho disk nejde bezpečně změnit. Spusťte Windows, při volbě Vypnout držte Shift a pak znovu spusťte Luft.
-setup-windows-dirty = Disk systému Windows je potřeba nejdřív rychle zkontrolovat. Spusťte Windows, jednou ho restartujte a pak znovu spusťte Luft.
-setup-windows-full = Systém Windows potřebuje skoro celý svůj disk. Uvolněte ve Windows asi { $size } a pak znovu spusťte Luft.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Věci, které jste si ve Windows zabalili ({ $size }), se rozbalí do vašeho nového účtu.
 
 ## Windows options
 
 setup-windows-fast-startup = Vypnout rychlé spuštění ve Windows
-setup-windows-fast-startup-description = Systém Windows se pak vypíná úplně, takže zvuk, Wi-Fi a Bluetooth v Luftu startují načisto a jeho disk zůstane přístupný.
 setup-windows-clock = Správný čas v obou systémech
 setup-windows-bluetooth = Převzít zařízení Bluetooth
 setup-windows-bluetooth-description = { $count ->
@@ -107,39 +51,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Disky
-setup-drives-none = Není tu žádný disk, který by Luft mohl použít. Připojte nějaký a zkuste to znovu.
-setup-drive-has-systems = Obsahuje { $systems }
 setup-drive-empty = Prázdný
-setup-drive-partitions = { $count ->
-    [one] Má { $count } oddíl
-    [few] Má { $count } oddíly
-    [many] Má { $count } oddílu
-   *[other] Má { $count } oddílů
-}
 
 ## Custom space
 
 setup-custom-open-disks = Otevřít Disky
-setup-custom-looking = Hledání
 setup-custom-look-again = Hledat znovu
-setup-custom-free-label = Volné místo
-setup-custom-free-space = Volné místo: { $size }
-setup-custom-on-drive = Na disku { $drive }
-setup-custom-none = V aplikaci Disky uvolněte alespoň { $size } a zkuste to znovu. Luft se nainstaluje do místa, které necháte volné.
+setup-destination-free = Volné místo
+setup-destination-free-space = Volné místo: { $size }
 
 ## Connecting to the internet
 
 setup-network-title = Připojte se k internetu
-setup-network-unavailable = Sítě teď nejsou k dispozici. Připojit se můžete později z hlavního panelu.
 setup-network-looking = Hledání sítí
-setup-network-cable = Připojeno kabelem
-setup-network-show-all = Zobrazit všechny sítě
 setup-network-skip = Přeskočit
 setup-network-failed = Nepodařilo se připojit
 setup-network-wrong-password = Nesprávné heslo
-setup-network-connected = Připojeno
-setup-network-connecting = Připojování
-setup-network-saved = Uloženo
 setup-network-password = Heslo
 setup-network-join = Připojit
 
@@ -158,13 +85,9 @@ setup-account-mismatch = Hesla se neshodují
 ## Installing
 
 setup-finishing-failed-title = Luft se nepodařilo nainstalovat
-setup-finishing-failed-stick = Počítač se dál spouští stejně jako předtím. Můžete dál používat Luft z flash disku, nebo restartovat a zkusit to znovu.
-setup-finishing-failed-trying = Počítač se dál spouští stejně jako předtím. Můžete dál používat Luft tak, jak je, nebo restartovat a zkusit to znovu.
 setup-finishing-use-stick = Používat Luft z flash disku
 setup-finishing-keep-trying = Dál zkoušet Luft
 setup-finishing-installed-title = Luft je nainstalovaný
-setup-finishing-restart = Restartujte a můžete začít.
-setup-finishing-description = Luft se kopíruje do počítače. Potrvá to několik minut.
 setup-finishing-plug-in = Dokud se to nedokončí, nechte počítač připojený k napájení.
 setup-stage-idle = Příprava
 setup-stage-preparing = Uvolňování místa pro Luft
@@ -173,29 +96,12 @@ setup-stage-waiting = Dokončování
 setup-stage-configuring = Nastavování účtu
 setup-stage-finished = Hotovo
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Získávání kódu
-
-## Encryption
-
-setup-protect-keep-safe = Uložte si tento obnovovací klíč na bezpečné místo mimo tento počítač. Budete ho potřebovat, kdyby se počítač někdy nedokázal odemknout sám.
-
 ## Fingerprint
 
-setup-fingerprint-title = Přihlašování otiskem prstu
-setup-fingerprint-description = Odemykejte Luft dotykem místo zadávání hesla. Další prsty můžete později přidat v Nastavení.
 setup-fingerprint-which = Který prst?
-setup-fingerprint-another = Přidat další prst?
-setup-fingerprint-finger = Prst
 setup-fingerprint-no-reader = Čtečka otisků prstů neodpovídá. Otisk prstu můžete přidat později v Nastavení.
-setup-fingerprint-add = Přidat otisk prstu
-setup-fingerprint-choose-another = Vybrat jiný prst
 
 ## Done
 
 setup-ready-title = Vše je připraveno
-setup-ready-done = Plocha je připravená. Ať se vám s Luftem dobře pracuje.
 setup-ready-start = Začít používat Luft

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Install Luft
+GenericName=Installer
+Exec=setup
+Icon=com.lantharos.setup
+Keywords=install;installer;setup;set up;dual boot;windows;
+Categories=System;
+NoDisplay=true
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.setup

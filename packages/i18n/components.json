@@ -29,7 +29,7 @@
 	{"name": "schelf-cli", "bundle": "schelf-cli", "mask": "apps/system/schelf/cli/locales/*/cli.ftl", "sources": ["apps/system/schelf/cli/src"]},
 	{"name": "sandbox", "bundle": "sandbox", "mask": "apps/system/schelf/sandbox/locales/*/sandbox.ftl", "sources": ["apps/system/schelf/sandbox/src"]},
 	{"name": "trust", "bundle": "trust", "mask": "packages/system/trust/locales/*/trust.ftl", "sources": ["packages/system/trust/src"]},
-	{"name": "setup", "bundle": "setup", "mask": "apps/system/setup/locales/*/setup.ftl", "sources": ["apps/system/setup/src"]},
+	{"name": "setup", "bundle": "setup", "mask": "apps/system/setup/locales/*/setup.ftl", "sources": ["apps/system/setup/adler"]},
 	{"name": "setup-desktop", "bundle": "setup-desktop", "mask": "apps/system/setup/desktop/locales/*/desktop.ftl", "sources": ["apps/system/setup/desktop/src"]},
 	{"name": "setup-installer", "bundle": "setup-installer", "mask": "apps/system/setup/installer/locales/*/installer.ftl", "sources": ["apps/system/setup/installer/src"]},
 	{"name": "meet", "bundle": "meet", "mask": "apps/store/meet/locales/*/meet.ftl", "sources": ["apps/store/meet/src"]},

@@ -2,23 +2,14 @@
 
 setup-continue = Jätka
 setup-back = Tagasi
-setup-cancel = Loobu
 setup-not-now = Mitte praegu
 setup-try-again = Proovi uuesti
-setup-restart = Taaskäivita
 setup-restart-now = Taaskäivita kohe
 setup-restart-later = Taaskäivita hiljem
-setup-saving = Salvestamine
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Lufti installimine
-setup-installing-progress = Installimine, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Otsi
-setup-picker-no-match = Vasteid pole
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,42 +17,13 @@ setup-region-title = Tere tulemast Luftisse
 setup-region-language = Keel
 setup-region-keyboard = Klaviatuur
 setup-region-time-zone = Ajavöönd
-setup-region-intro-guessed-computer = Alustame seadistamist. Need on tuvastatud sinu arvuti põhjal, nii et muuda, mis ei sobi.
-setup-region-intro-guessed = Alustame seadistamist. Tuvastasime { $guesses }, nii et muuda, mis ei sobi.
-setup-region-guess-from-computer = { $fields } sinu arvuti põhjal
-setup-region-guess-from-network = { $fields } sinu võrgu põhjal
-setup-region-field-language = keele
-setup-region-field-keyboard = klaviatuuri
-setup-region-field-time-zone = ajavööndi
 
 ## Where Luft goes
 
 setup-destination-choose-title = Kuhu Luft installida?
-setup-destination-choose-description = Vali, kuidas Luft sellesse arvutisse paigutub. Midagi ei muutu enne, kui oled kinnitanud.
-setup-destination-alongside-title = Tee Windowsi kõrvale ruumi
-setup-destination-alongside-description = Windows jääb väiksemaks, et Luftile ruumi teha. Sinu Windowsi failid jäävad nii, nagu on.
-setup-destination-whole-title = Vali ketas
-setup-destination-whole-description = Luft võtab kogu ketta enda alla. Kõik sellel olev kustutatakse.
-setup-destination-custom-title = Vali Lufti jaoks ruum
-setup-destination-custom-description = Korralda kettad rakenduses Kettad oma äranägemise järgi.
-setup-destination-meet-title = Windowsi kõrval
-setup-destination-meet-description = Meet Luft on selle ruumi juba teinud, nii et Windows jääb täpselt selliseks, nagu see on.
-setup-destination-meet-drive-title = Kettal { $drive }
-setup-destination-meet-drive-description = Meet Luft on selle ruumi juba teisele kettale teinud ja Luft käivitub sealt oma käivitusfailidega.
+setup-destination-beside = Windowsi kõrval
 setup-destination-looking = Kettaid uuritakse
-setup-destination-meet-choice = Koos Windowsiga
-setup-destination-meet-choice-description = Kasuta { $size } ruumi, mille Meet Luft Windowsi kõrvale tegi.
-setup-destination-meet-drive-choice = Kettal { $drive }
-setup-destination-meet-drive-choice-description = Kasuta { $size } ruumi, mille Meet Luft kettale { $drive } tegi.
-setup-destination-alongside-choice = Koos süsteemiga { $windows }
-setup-destination-alongside-choice-description = Jäta Windows ja selle failid alles ning anna Luftile osa selle kettast.
-setup-destination-whole-choice = Kasuta tervet ketast
-setup-destination-whole-choice-description = Kustuta ketas ja anna see tervenisti Luftile.
 setup-destination-try-choice = Proovi Lufti
-setup-destination-custom-choice = Kohandatud
-setup-destination-custom-choice-description = Korralda partitsioonid ise rakenduses Kettad.
-setup-destination-more-options = Rohkem valikuid
-setup-destination-starting = Käivitamine
 setup-destination-install = Installi Luft
 
 ## Confirming where Luft goes
@@ -71,28 +33,12 @@ setup-confirm-shrink-title = Kas kahandada Windows { $size } suuruseks?
 setup-confirm-meet-title = Kas installida Luft Windowsi kõrvale?
 setup-confirm-meet-drive-title = Kas installida Luft kettale { $drive }?
 setup-confirm-free-title = Kas installida Luft vabasse ruumi?
-setup-confirm-erase-description = Kõik sellel kettal olev kustutatakse jäädavalt, sealhulgas teised süsteemid ja failid.
-setup-confirm-install-description = Luft alustab kopeerimist kohe. Selle ajal saad oma konto seadistada.
 setup-confirm-erase = Kustuta ja installi
 setup-confirm-install = Installi
-
-## Making room next to Windows
-
-setup-alongside-hint = Lohista, et jagada ketas { $drive } Windowsi ja Lufti vahel. Windows jätab alles kõik oma failid ja veidi ruumi kasvamiseks.
-setup-windows-bitlocker = Windows hoiab seda ketast BitLockeriga lukus, seega ei saa Luft sellele ruumi teha. Lülita Windowsis seadme krüptimine välja või kahanda ketast kettahalduses ja vali jaotises Kohandatud vaba ruum.
-setup-windows-hibernated = Windows on unerežiimis või lülitati välja kiirkäivitusega, seega ei saa selle ketast ohutult muuta. Käivita Windows, hoia all Shift-klahvi ja vali Lülita välja, seejärel käivita Luft uuesti.
-setup-windows-dirty = Windowsi ketas vajab esmalt kiiret kontrolli. Käivita Windows, taaskäivita see üks kord ja käivita seejärel Luft uuesti.
-setup-windows-full = Windows vajab peaaegu kogu oma ketast. Vabasta Windowsis umbes { $size } ruumi ja käivita seejärel Luft uuesti.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Asjad, mille Windowsis kaasa pakkisid ({ $size }), pakitakse lahti sinu uude kontosse.
 
 ## Windows options
 
 setup-windows-fast-startup = Lülita Windowsi kiirkäivitus välja
-setup-windows-fast-startup-description = Siis lülitub Windows täielikult välja, nii et heli, Wi-Fi ja Bluetooth käivituvad Luftis puhtalt ning Windowsi ketas jääb kasutatavaks.
 setup-windows-clock = Hoia kell mõlemas õige
 setup-windows-bluetooth = Too Bluetoothi seadmed kaasa
 setup-windows-bluetooth-description =
@@ -104,38 +50,22 @@ setup-windows-bluetooth-description =
 ## Choosing a drive
 
 setup-drives-label = Kettad
-setup-drives-none = Pole ühtegi ketast, mida Luft saaks kasutada. Ühenda ketas ja otsi uuesti.
-setup-drive-has-systems = Sisaldab: { $systems }
 setup-drive-empty = Tühi
-setup-drive-partitions =
-    { $count ->
-        [one] { $count } partitsioon
-       *[other] { $count } partitsiooni
-    }
 
 ## Custom space
 
 setup-custom-open-disks = Ava Kettad
-setup-custom-looking = Otsimine
 setup-custom-look-again = Otsi uuesti
-setup-custom-free-label = Vaba ruum
-setup-custom-free-space = { $size } vaba ruumi
-setup-custom-on-drive = Kettal { $drive }
-setup-custom-none = Tee rakenduses Kettad vähemalt { $size } vaba ruumi ja otsi uuesti. Luft installitakse vabaks jäetud ruumi.
+setup-destination-free = Vaba ruum
+setup-destination-free-space = { $size } vaba ruumi
 
 ## Connecting to the internet
 
 setup-network-title = Loo internetiühendus
-setup-network-unavailable = Võrgud pole praegu saadaval. Ühenduse saad luua hiljem paneelilt.
 setup-network-looking = Võrkude otsimine
-setup-network-cable = Ühendatud kaabliga
-setup-network-show-all = Kuva kõik võrgud
 setup-network-skip = Jäta vahele
 setup-network-failed = Ühendamine ebaõnnestus
 setup-network-wrong-password = Vale salasõna
-setup-network-connected = Ühendatud
-setup-network-connecting = Ühendamine
-setup-network-saved = Salvestatud
 setup-network-password = Salasõna
 setup-network-join = Ühenda
 
@@ -154,13 +84,9 @@ setup-account-mismatch = Salasõnad ei ühti
 ## Installing
 
 setup-finishing-failed-title = Lufti ei õnnestunud installida
-setup-finishing-failed-stick = Arvuti käivitub endiselt samamoodi nagu varem. Võid Lufti edasi kasutada USB-mälupulgalt või taaskäivitada ja uuesti proovida.
-setup-finishing-failed-trying = Arvuti käivitub endiselt samamoodi nagu varem. Võid Lufti edasi kasutada praegusel kujul või taaskäivitada ja uuesti proovida.
 setup-finishing-use-stick = Kasuta Lufti mälupulgalt
 setup-finishing-keep-trying = Jätka Lufti proovimist
 setup-finishing-installed-title = Luft on installitud
-setup-finishing-restart = Kasutamise alustamiseks taaskäivita arvuti.
-setup-finishing-description = Lufti kopeeritakse sinu arvutisse. See võtab mõne minuti.
 setup-finishing-plug-in = Hoia arvuti vooluvõrgus, kuni see on lõpetatud.
 setup-stage-idle = Ettevalmistamine
 setup-stage-preparing = Lufti jaoks ruumi tegemine
@@ -169,32 +95,16 @@ setup-stage-waiting = Lõpetamine
 setup-stage-configuring = Konto seadistamine
 setup-stage-finished = Valmis
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Koodi hankimine
-
 ## Encryption
 
-setup-protect-keep-safe = Hoia see taastevõti turvalises kohas, sellest arvutist eraldi. Seda on vaja, kui arvuti ei peaks kunagi suutma iseenesest avaneda.
-setup-protect-usb-save = Salvesta
-setup-protect-usb-done = Salvestatud
-setup-protect-usb-close-saved = Valmis
+setup-done = Valmis
 
 ## Fingerprint
 
-setup-fingerprint-title = Logi sisse sõrmejäljega
-setup-fingerprint-description = Ava Luft puudutusega, ilma salasõna sisestamata. Rohkem sõrmi saad hiljem lisada Sätetes.
 setup-fingerprint-which = Milline sõrm?
-setup-fingerprint-another = Kas lisada veel üks sõrm?
-setup-fingerprint-finger = Sõrm
 setup-fingerprint-no-reader = Sõrmejäljelugeja ei vasta. Sõrmejälje saad lisada hiljem Sätetes.
-setup-fingerprint-add = Lisa sõrmejälg
-setup-fingerprint-choose-another = Vali teine sõrm
 
 ## Done
 
 setup-ready-title = Kõik on valmis
-setup-ready-done = Sinu töölaud on valmis. Meeldivat Lufti kasutamist.
 setup-ready-start = Alusta Lufti kasutamist

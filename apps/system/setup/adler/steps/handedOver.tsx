@@ -9,7 +9,7 @@ import { report } from "../state/report.ts";
 export function HandedOver() {
   const { trust } = untrack(computer);
   const leaving = createTask(() => leaveToOwner().then(() => true));
-  const turningOff = createTask(() => shutDown().catch(report("setup-shut-down-failed")));
+  const turningOff = createTask(() => shutDown().catch(report(t("setup-shut-down-failed"))));
   void leaving.run();
   return (
     <Page

@@ -83,7 +83,7 @@ export const keepKey = (key: string, done: () => Promise<unknown>) =>
     const [saved, save] = createSignal(false);
     const [printed, print] = createSignal(false);
     const printing = createTask(() =>
-      printKey(key).then((sent) => print((before) => before || sent), report("ui-recovery-key-print-failed")),
+      printKey(key).then((sent) => print((before) => before || sent), report(t("ui-recovery-key-print-failed"))),
     );
     return (
       <Dialog

@@ -16,7 +16,7 @@ function length(seconds: number) {
   return new Intl.NumberFormat(formats(), { style: "unit", unit, unitDisplay: "long" }).format(seconds / size);
 }
 
-const decisions = describe(t, length);
+const decisions = describe(t as Parameters<typeof describe>[0], length);
 
 const Building = () => (
   <view class="items-center justify-center">

@@ -1,1 +1,8 @@
-part = "app-setup"
+part = "native"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.setup.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.setup.svg"]
+
+[links]
+"/usr/bin/setup" = "../lib/luft/apps/com.lantharos.setup/setup"

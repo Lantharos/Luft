@@ -3,7 +3,16 @@ import { Button, colors, Dialog, Icon, openDialog, Ring, t } from "@lantharos/ko
 import { addFingerprint, stopFingerprint, type Fingerprints } from "../../commands.ts";
 import { Hands, nameOf } from "../../drawings/hands.tsx";
 
-const results: Record<string, string> = {
+type Outcome =
+  | "retry"
+  | "swipe-too-short"
+  | "not-centered"
+  | "remove-and-retry"
+  | "added"
+  | "full"
+  | "disconnected";
+
+const results: Record<string, Outcome> = {
   "enroll-retry-scan": "retry",
   "enroll-swipe-too-short": "swipe-too-short",
   "enroll-finger-not-centered": "not-centered",
@@ -15,9 +24,9 @@ const results: Record<string, string> = {
 
 function instruction(swipe: boolean, finger: string, result: string) {
   if (!result) return t(swipe ? "ui-fingerprint-swipe" : "ui-fingerprint-place", { finger: nameOf(finger, true) });
-  if (result === "enroll-stage-passed") return t("ui-fingerprint-stage-passed" + (swipe ? "-swipe" : ""));
+  if (result === "enroll-stage-passed") return t(swipe ? "ui-fingerprint-stage-passed-swipe" : "ui-fingerprint-stage-passed");
   if (result === "enroll-duplicate") return t("setup-fingerprint-duplicate");
-  return t("ui-fingerprint-" + (results[result] ?? "failed"));
+  return t(`ui-fingerprint-${results[result] ?? "failed"}`);
 }
 
 const refused: string[] = [];
@@ -95,7 +104,7 @@ export const addFinger = (reader: Fingerprints, done: (finger: string) => void) 
                 {() => <Icon name={added() ? "check" : "fingerprint"} size={60} />}
               </Ring>
               <view
-                class="w-full text-body font-medium text-center px-5"
+                class="w-full justify-center text-body font-medium text-center px-5"
                 style={() => ({ minHeight: 38, color: ended() && !added() ? colors.danger : colors.text })}
               >
                 {() => problem() || instruction(reader.swipe, finger(), result())}

@@ -2,23 +2,14 @@
 
 setup-continue = Continuer
 setup-back = Retour
-setup-cancel = Annuler
 setup-not-now = Plus tard
 setup-try-again = Réessayer
-setup-restart = Redémarrer
 setup-restart-now = Redémarrer maintenant
 setup-restart-later = Redémarrer plus tard
-setup-saving = Enregistrement
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = Installation de Luft
-setup-installing-progress = Installation, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Rechercher
-setup-picker-no-match = Aucun résultat
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Bienvenue dans Luft
 setup-region-language = Langue
 setup-region-keyboard = Clavier
 setup-region-time-zone = Fuseau horaire
-setup-region-intro-guessed-computer = Commençons. Ces choix ont été déduits de votre ordinateur, modifiez ce qui ne convient pas.
-setup-region-intro-guessed = Commençons. Nous avons déduit { $guesses }, modifiez ce qui ne convient pas.
-setup-region-guess-from-computer = { $fields } d’après votre ordinateur
-setup-region-guess-from-network = { $fields } d’après votre réseau
-setup-region-field-language = la langue
-setup-region-field-keyboard = le clavier
-setup-region-field-time-zone = le fuseau horaire
 
 ## Where Luft goes
 
 setup-destination-choose-title = Où installer Luft ?
-setup-destination-choose-description = Choisissez comment Luft s’intègre à cet ordinateur. Rien ne change avant votre confirmation.
-setup-destination-alongside-title = Faire de la place à côté de Windows
-setup-destination-alongside-description = Windows est réduit pour faire de la place à Luft. Vos fichiers dans Windows restent tels quels.
-setup-destination-whole-title = Choisir un disque
-setup-destination-whole-description = Luft occupe tout le disque. Tout ce qu’il contient est effacé.
-setup-destination-custom-title = Choisir l’espace pour Luft
-setup-destination-custom-description = Utilisez Disques pour organiser vos disques à votre façon.
-setup-destination-meet-title = À côté de Windows
-setup-destination-meet-description = Meet Luft a déjà fait cette place, Windows reste donc exactement tel quel.
-setup-destination-meet-drive-title = Sur { $drive }
-setup-destination-meet-drive-description = Meet Luft a déjà fait cette place sur un autre disque, et Luft démarre depuis celui-ci avec ses propres fichiers de démarrage.
+setup-destination-beside = À côté de Windows
 setup-destination-looking = Analyse de vos disques
-
-setup-destination-meet-choice = À côté de Windows
-setup-destination-meet-choice-description = Utiliser les { $size } préparés par Meet Luft à côté de Windows.
-setup-destination-meet-drive-choice = Sur { $drive }
-setup-destination-meet-drive-choice-description = Utiliser les { $size } préparés par Meet Luft sur { $drive }.
-setup-destination-alongside-choice = À côté de { $windows }
-setup-destination-alongside-choice-description = Conserver Windows et ses fichiers, et donner à Luft une partie de son disque.
-setup-destination-whole-choice = Utiliser un disque entier
-setup-destination-whole-choice-description = Effacer un disque et le donner entièrement à Luft.
 setup-destination-try-choice = Essayer Luft
-setup-destination-custom-choice = Personnalisé
-setup-destination-custom-choice-description = Organiser vous-même les partitions dans Disques.
-
-setup-destination-more-options = Plus d’options
-setup-destination-starting = Démarrage
 setup-destination-install = Installer Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Réduire Windows à { $size } ?
 setup-confirm-meet-title = Installer Luft à côté de Windows ?
 setup-confirm-meet-drive-title = Installer Luft sur { $drive } ?
 setup-confirm-free-title = Installer Luft dans l’espace libre ?
-setup-confirm-erase-description = Tout le contenu de ce disque est effacé définitivement, y compris les autres systèmes et fichiers.
-setup-confirm-install-description = Luft commence la copie immédiatement. Vous pouvez configurer votre compte pendant ce temps.
 setup-confirm-erase = Effacer et installer
 setup-confirm-install = Installer
-
-## Making room next to Windows
-
-setup-alongside-hint = Faites glisser pour répartir { $drive } entre Windows et Luft. Windows conserve tous ses fichiers et un peu de place pour évoluer.
-setup-windows-bitlocker = Windows garde ce disque verrouillé avec BitLocker, Luft ne peut donc pas y faire de place. Dans Windows, désactivez le chiffrement de l’appareil, ou réduisez le disque dans le Gestionnaire de disques et choisissez l’espace libre sous Personnalisé.
-setup-windows-hibernated = Windows est en veille ou a été éteint avec le démarrage rapide, son disque ne peut donc pas être modifié sans risque. Démarrez Windows, maintenez Maj enfoncée en choisissant Arrêter, puis redémarrez Luft.
-setup-windows-dirty = Le disque de Windows doit d’abord être vérifié rapidement. Démarrez Windows, redémarrez-le une fois, puis redémarrez Luft.
-setup-windows-full = Windows a besoin de presque tout son disque. Libérez environ { $size } dans Windows, puis redémarrez Luft.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = Ce que vous avez préparé dans Windows ({ $size }) sera déballé dans votre nouveau compte.
 
 ## Windows options
 
 setup-windows-fast-startup = Désactiver le démarrage rapide de Windows
-setup-windows-fast-startup-description = Windows s’éteint alors complètement : le son, le Wi-Fi et le Bluetooth repartent de zéro dans Luft, et son disque reste accessible.
 setup-windows-clock = Garder l’heure juste dans les deux systèmes
 setup-windows-bluetooth = Récupérer vos appareils Bluetooth
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Disques
-setup-drives-none = Aucun disque utilisable par Luft. Connectez-en un et relancez la recherche.
-setup-drive-has-systems = Contient { $systems }
 setup-drive-empty = Vide
-setup-drive-partitions = { $count ->
-    [one] { $count } partition
-   *[other] { $count } partitions
-}
 
 ## Custom space
 
 setup-custom-open-disks = Ouvrir Disques
-setup-custom-looking = Recherche
 setup-custom-look-again = Rechercher de nouveau
-setup-custom-free-label = Espace libre
-setup-custom-free-space = { $size } d’espace libre
-setup-custom-on-drive = Sur { $drive }
-setup-custom-none = Libérez au moins { $size } d’espace dans Disques, puis relancez la recherche. Luft s’installe dans l’espace que vous laissez libre.
+setup-destination-free = Espace libre
+setup-destination-free-space = { $size } d’espace libre
 
 ## Connecting to the internet
 
 setup-network-title = Se connecter à Internet
-setup-network-unavailable = Les réseaux ne sont pas disponibles pour le moment. Vous pourrez vous connecter plus tard depuis la barre des tâches.
 setup-network-looking = Recherche de réseaux
-setup-network-cable = Connecté par câble
-setup-network-show-all = Afficher tous les réseaux
 setup-network-skip = Ignorer
 setup-network-failed = Connexion impossible
 setup-network-wrong-password = Mot de passe incorrect
-setup-network-connected = Connecté
-setup-network-connecting = Connexion
-setup-network-saved = Enregistré
 setup-network-password = Mot de passe
 setup-network-join = Rejoindre
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Les mots de passe ne correspondent pas
 ## Installing
 
 setup-finishing-failed-title = Impossible d’installer Luft
-setup-finishing-failed-stick = Votre ordinateur démarre toujours comme avant. Vous pouvez continuer à utiliser Luft depuis la clé USB, ou redémarrer et réessayer.
-setup-finishing-failed-trying = Votre ordinateur démarre toujours comme avant. Vous pouvez continuer à utiliser Luft tel quel, ou redémarrer et réessayer.
 setup-finishing-use-stick = Utiliser Luft depuis la clé
 setup-finishing-keep-trying = Continuer l’essai de Luft
 setup-finishing-installed-title = Luft est installé
-setup-finishing-restart = Redémarrez pour commencer à l’utiliser.
-setup-finishing-description = Luft est en cours de copie sur votre ordinateur. Cela prend quelques minutes.
 setup-finishing-plug-in = Laissez votre ordinateur branché jusqu’à la fin.
 setup-stage-idle = Préparation
 setup-stage-preparing = Libération de l’espace pour Luft
@@ -169,29 +94,12 @@ setup-stage-waiting = Finalisation
 setup-stage-configuring = Configuration de votre compte
 setup-stage-finished = Terminé
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = Obtention de votre code
-
-## Encryption
-
-setup-protect-keep-safe = Conservez cette clé de récupération en lieu sûr, loin de cet ordinateur. Vous en aurez besoin si l’ordinateur ne parvient plus à se déverrouiller tout seul.
-
 ## Fingerprint
 
-setup-fingerprint-title = Se connecter avec le doigt
-setup-fingerprint-description = Déverrouillez Luft d’un simple contact au lieu de saisir votre mot de passe. Vous pourrez ajouter d’autres doigts plus tard dans les Paramètres.
 setup-fingerprint-which = Quel doigt ?
-setup-fingerprint-another = Ajouter un autre doigt ?
-setup-fingerprint-finger = Doigt
 setup-fingerprint-no-reader = Le lecteur d’empreintes ne répond pas. Vous pourrez ajouter une empreinte plus tard dans les Paramètres.
-setup-fingerprint-add = Ajouter une empreinte
-setup-fingerprint-choose-another = Choisir un autre doigt
 
 ## Done
 
 setup-ready-title = Tout est prêt
-setup-ready-done = Votre bureau est prêt. Bonne découverte de Luft.
 setup-ready-start = Commencer à utiliser Luft

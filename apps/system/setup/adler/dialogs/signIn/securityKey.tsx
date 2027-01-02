@@ -50,7 +50,7 @@ export const addKey = (done: () => void) =>
       addSecurityKey(untrack(pin), wait).then(
         (change) => {
           if (change.outcome === "refused") {
-            stop(t("ui-sign-in-" + (change.refusal === "already-enrolled" ? "already-added" : change.refusal)));
+            stop(t(`ui-sign-in-${change.refusal === "already-enrolled" ? "already-added" : change.refusal}`));
             if (change.refusal === "no-key") find();
             return;
           }
@@ -64,8 +64,8 @@ export const addKey = (done: () => void) =>
     const says = () => {
       if (added()) return t("ui-security-key-added");
       if (!key()) return t("ui-security-key-plug-in");
-      if (!busy()) return t("ui-security-key-" + way());
-      return t(["ui-security-key-waiting", "ui-security-key-touch", "ui-security-key-touch-again"][touch()]!);
+      if (!busy()) return t(`ui-security-key-${way()}`);
+      return t((["ui-security-key-waiting", "ui-security-key-touch", "ui-security-key-touch-again"] as const)[touch()]!);
     };
     const field = (label: string, value: () => string, write: (text: string) => void, first: boolean) => (
       <PasswordField autoFocus={first} label={label} placeholder="" value={value} onChange={write} onSubmit={submit} />

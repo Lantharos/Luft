@@ -9,34 +9,12 @@ pub mod text;
 pub mod video;
 
 use adler::shell::{AppOptions, Interface, Role};
-use adler::{Builder, Topic};
-use serde_json::Value;
 
 use bridge::Bridge;
 pub use bridge::Sender;
 pub use locale::App;
 
 pub use activation::run;
-
-/// The colours Roof made of the wallpaper, for each scheme.
-static PALETTE: Topic<Value> = Topic::new("kontur.palette");
-/// Whether windows have square corners.
-static SQUARE: Topic<bool> = Topic::new("kontur.square");
-
-/// What all of Luft's apps share.
-pub fn luft(app: Builder) -> Builder {
-    locale::follow_system();
-    app.executor(|app| gio::glib::MainContext::new().block_on(app))
-        .setup_async(async |app| {
-            let corners = app.clone();
-            app.manage(appearance::corners(move |square| {
-                corners.send(&SQUARE, &square)
-            }));
-            let palette = app.clone();
-            app.manage(palette::observe(move |colors| palette.send(&PALETTE, colors)).await);
-            Ok(())
-        })
-}
 
 pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
     app: App<'_>,

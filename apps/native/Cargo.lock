@@ -103,6 +103,8 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "rustix 1.1.7",
+ "serde",
+ "serde_json",
  "v8",
 ]
 
@@ -177,6 +179,7 @@ dependencies = [
  "adler-script",
  "adler-text",
  "adler-wayland",
+ "rustix 1.1.7",
  "serde_json",
 ]
 
@@ -3603,6 +3606,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kontur"
+version = "0.1.0"
+dependencies = [
+ "adler",
+ "color",
+ "futures-util",
+ "serde",
+ "tokio",
+ "zbus 6.12.0",
+]
+
+[[package]]
 name = "krilla"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4136,6 +4151,7 @@ dependencies = [
  "ignore",
  "image",
  "keyboards",
+ "kontur",
  "libc",
  "libghostty-vt",
  "libpulse-binding",

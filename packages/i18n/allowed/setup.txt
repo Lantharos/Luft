@@ -1,14 +1,11 @@
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Press any key to perform\nMOK management
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Perform MOK management
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Continue boot
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Enroll MOK
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Enroll key from disk
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Enroll hash from disk
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Enroll the key(s)?
-apps/system/setup/src/lib/steps/live/destination/MeetRoom.svelte	Windows
-apps/system/setup/src/lib/steps/live/network/Network.svelte	Wi-Fi
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Shim UEFI key management
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Booting in 60 seconds
-apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	View key 0
-apps/system/setup/src/lib/steps/live/destination/MovingBox.svelte	XXXX-XXXX-XXXX
-apps/system/setup/src/lib/components/organization/CodeDialog.svelte	acme.example/k7q4m2
+apps/system/setup/adler/dialogs/movingBox.tsx	XXXX-XXXX-XXXX
+apps/system/setup/adler/regional/greetings.ts	Dia duit
+apps/system/setup/adler/steps/blueScreens.tsx	Continue boot
+apps/system/setup/adler/steps/blueScreens.tsx	Enroll key from disk
+apps/system/setup/adler/steps/blueScreens.tsx	Enroll MOK
+apps/system/setup/adler/steps/blueScreens.tsx	Enroll the key(s)?
+apps/system/setup/adler/steps/blueScreens.tsx	Perform MOK management
+apps/system/setup/adler/steps/blueScreens.tsx	Press any key
+apps/system/setup/adler/steps/blueScreens.tsx	Shim UEFI key management
+apps/system/setup/adler/steps/blueScreens.tsx	View key 0
+apps/system/setup/adler/steps/destination/pieces.tsx	Luft

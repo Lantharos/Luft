@@ -16,7 +16,7 @@ interface Component {
 const ROOT = join(import.meta.dir, '../../..');
 const SHARED_BUNDLES: Record<string, string[]> = {
 	settings: ['ui', 'settings-pages', 'organization'],
-	setup: ['ui', 'organization'],
+	setup: ['ui', 'organization', 'setup-desktop'],
 	meet: ['ui'],
 	rover: ['ui', 'rover-desktop'],
 	schelf: ['ui', 'settings'],
@@ -31,7 +31,8 @@ const APP_CODE: Record<string, string[]> = {
 	schelf: ['apps/system/schelf/desktop/src', 'apps/system/schelf/core/src', 'packages/system/software'],
 	barometer: ['apps/system/barometer/desktop/src'],
 	disks: ['apps/system/disks/desktop/src'],
-	keyboards: ['apps/system/keyboards/desktop/src']
+	keyboards: ['apps/system/keyboards/desktop/src'],
+	setup: ['apps/system/setup/desktop/src']
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;

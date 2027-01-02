@@ -12,12 +12,17 @@ const explain = (why: Why, drive: Drive) =>
   openDialog((close) => {
     const steps = [
       ["windows", t("setup-stuck-start-windows")],
-      [ICONS[why], t("setup-stuck-" + why + "-do", { size: bytes(missing(drive)) })],
+      [
+        ICONS[why],
+        why === "full"
+          ? t("setup-stuck-full-do", { size: bytes(missing(drive)) })
+          : t(`setup-stuck-${why}-do`),
+      ],
       ["refresh-cw", t("setup-stuck-start-luft")],
     ] as const;
     return (
       <Dialog
-        title={t("setup-stuck-" + why)}
+        title={t(`setup-stuck-${why}`)}
         size="medium"
         onClose={close}
         actions={<Button primary label={t("setup-done")} onClick={close} />}
@@ -41,7 +46,7 @@ export function Stuck({ drive }: { drive: Drive }) {
   const why = stuck(drive)!;
   return (
     <Windows windows={windows!} size={() => windows!.size}>
-      <view class="text-body text-danger">{t("setup-stuck-" + why)}</view>
+      <view class="text-body text-danger">{t(`setup-stuck-${why}`)}</view>
       <Button label={t("setup-stuck-help")} onClick={() => explain(why, drive)} />
     </Windows>
   );

@@ -33,8 +33,7 @@ stage_changes() {
   rm -rf "$stage"
   mkdir -p "$stage/root"
   bun "$luft/os/image/parts/components/install.ts" "$stage/root" apps/system/setup/installer security
-  (cd "$luft" && bun install --frozen-lockfile)
-  sabine install --bundle --system-wide --root "$stage/root" "$luft/apps/system/setup"
+  "$luft/os/image/build.sh" stage native "$stage/root"
   cat >"$stage/Containerfile" <<'CONTAINERFILE'
 ARG BASE
 FROM ${BASE}

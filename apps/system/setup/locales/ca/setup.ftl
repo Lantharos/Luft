@@ -2,23 +2,14 @@
 
 setup-continue = Continua
 setup-back = Enrere
-setup-cancel = Cancel·la
 setup-not-now = Ara no
 setup-try-again = Torna-ho a provar
-setup-restart = Reinicia
 setup-restart-now = Reinicia ara
 setup-restart-later = Reinicia més tard
-setup-saving = S’està desant
 
 ## Install progress, shown at the bottom of every step while Luft copies
 
 setup-installing-label = S’està instal·lant Luft
-setup-installing-progress = S’està instal·lant, { $progress }
-
-## Choosing from a list (language, keyboard, time zone)
-
-setup-picker-search = Cerca
-setup-picker-no-match = No hi ha cap coincidència
 
 ## Welcome step: language, keyboard and time zone
 
@@ -26,44 +17,13 @@ setup-region-title = Us donem la benvinguda a Luft
 setup-region-language = Llengua
 setup-region-keyboard = Teclat
 setup-region-time-zone = Zona horària
-setup-region-intro-guessed-computer = Comencem la configuració. Ho hem deduït a partir de l’ordinador, així que canvieu el que no sigui correcte.
-setup-region-intro-guessed = Comencem la configuració. Hem deduït { $guesses }, així que canvieu el que no sigui correcte.
-setup-region-guess-from-computer = { $fields } a partir de l’ordinador
-setup-region-guess-from-network = { $fields } a partir de la xarxa
-setup-region-field-language = la llengua
-setup-region-field-keyboard = el teclat
-setup-region-field-time-zone = la zona horària
 
 ## Where Luft goes
 
 setup-destination-choose-title = On voleu instal·lar Luft?
-setup-destination-choose-description = Trieu com encaixa Luft en aquest ordinador. No canvia res fins que ho confirmeu.
-setup-destination-alongside-title = Feu espai al costat de Windows
-setup-destination-alongside-description = Windows es fa més petit per deixar espai a Luft. Els fitxers de Windows es queden com estan.
-setup-destination-whole-title = Trieu un disc
-setup-destination-whole-description = Luft ocupa tot el disc. S’esborra tot el que hi ha.
-setup-destination-custom-title = Trieu l’espai per a Luft
-setup-destination-custom-description = Feu servir Discs per organitzar els discs com vulgueu.
-setup-destination-meet-title = Al costat de Windows
-setup-destination-meet-description = Meet Luft ja ha fet aquest espai, així que Windows es queda tal com està.
-setup-destination-meet-drive-title = A { $drive }
-setup-destination-meet-drive-description = Meet Luft ja ha fet aquest espai en un altre disc, i Luft s’inicia des d’allà amb fitxers d’arrencada propis.
+setup-destination-beside = Al costat de Windows
 setup-destination-looking = S’estan examinant els discs
-
-setup-destination-meet-choice = Al costat de Windows
-setup-destination-meet-choice-description = Fes servir els { $size } que Meet Luft ha preparat al costat de Windows.
-setup-destination-meet-drive-choice = A { $drive }
-setup-destination-meet-drive-choice-description = Fes servir els { $size } que Meet Luft ha preparat a { $drive }.
-setup-destination-alongside-choice = Al costat de { $windows }
-setup-destination-alongside-choice-description = Conserva Windows i els seus fitxers, i dona a Luft part del seu disc.
-setup-destination-whole-choice = Fes servir un disc sencer
-setup-destination-whole-choice-description = Esborra un disc i dona’l sencer a Luft.
 setup-destination-try-choice = Prova Luft sense instal·lar-lo
-setup-destination-custom-choice = Personalitzat
-setup-destination-custom-choice-description = Organitza les particions manualment a Discs.
-
-setup-destination-more-options = Més opcions
-setup-destination-starting = S’està iniciant
 setup-destination-install = Instal·la Luft
 
 ## Confirming where Luft goes
@@ -73,28 +33,12 @@ setup-confirm-shrink-title = Voleu reduir Windows a { $size }?
 setup-confirm-meet-title = Voleu instal·lar Luft al costat de Windows?
 setup-confirm-meet-drive-title = Voleu instal·lar Luft a { $drive }?
 setup-confirm-free-title = Voleu instal·lar Luft a l’espai lliure?
-setup-confirm-erase-description = S’esborra definitivament tot el que hi ha en aquest disc, inclosos altres sistemes i fitxers.
-setup-confirm-install-description = Luft comença a copiar-se de seguida. Mentrestant podeu configurar el compte.
 setup-confirm-erase = Esborra i instal·la
 setup-confirm-install = Instal·la
-
-## Making room next to Windows
-
-setup-alongside-hint = Arrossegueu per repartir { $drive } entre Windows i Luft. Windows conserva tots els seus fitxers i una mica d’espai per créixer.
-setup-windows-bitlocker = Windows manté aquest disc bloquejat amb BitLocker, així que Luft no hi pot fer espai. A Windows, desactiveu el xifratge del dispositiu, o reduïu el disc a l’Administració de discs i trieu l’espai lliure a Personalitzat.
-setup-windows-hibernated = Windows està suspès o s’ha apagat amb l’inici ràpid, així que el seu disc no es pot modificar amb seguretat. Inicieu Windows, mantingueu premuda la tecla Maj mentre trieu Apaga i torneu a iniciar Luft.
-setup-windows-dirty = Primer cal fer una comprovació ràpida del disc de Windows. Inicieu Windows, reinicieu-lo una vegada i torneu a iniciar Luft.
-setup-windows-full = Windows necessita gairebé tot el seu disc. Allibereu uns { $size } a Windows i torneu a iniciar Luft.
-
-## Room made by Meet Luft
-
-setup-meet-room-luft = Luft, { $size }
-setup-meet-room-packed = El que heu preparat a Windows, { $size }, es desempaqueta al vostre compte nou.
 
 ## Windows options
 
 setup-windows-fast-startup = Desactiva l’inici ràpid de Windows
-setup-windows-fast-startup-description = Així Windows s’apaga del tot, de manera que el so, el Wi-Fi i el Bluetooth s’inicien de nou a Luft i el seu disc queda accessible.
 setup-windows-clock = Mantén l’hora correcta en tots dos
 setup-windows-bluetooth = Porta els dispositius Bluetooth
 setup-windows-bluetooth-description = { $count ->
@@ -105,37 +49,22 @@ setup-windows-bluetooth-description = { $count ->
 ## Choosing a drive
 
 setup-drives-label = Discs
-setup-drives-none = No hi ha cap disc que Luft pugui fer servir. Connecteu-ne un i torneu a mirar.
-setup-drive-has-systems = Té { $systems }
 setup-drive-empty = Buit
-setup-drive-partitions = { $count ->
-    [one] Té { $count } partició
-   *[other] Té { $count } particions
-}
 
 ## Custom space
 
 setup-custom-open-disks = Obre Discs
-setup-custom-looking = S’està mirant
 setup-custom-look-again = Torna a mirar
-setup-custom-free-label = Espai lliure
-setup-custom-free-space = { $size } d’espai lliure
-setup-custom-on-drive = A { $drive }
-setup-custom-none = Deixeu almenys { $size } d’espai lliure a Discs i torneu a mirar. Luft s’instal·la a l’espai que deixeu lliure.
+setup-destination-free = Espai lliure
+setup-destination-free-space = { $size } d’espai lliure
 
 ## Connecting to the internet
 
 setup-network-title = Connecteu-vos a internet
-setup-network-unavailable = Ara mateix no hi ha xarxes disponibles. Podeu connectar-vos més tard des de la barra de tasques.
 setup-network-looking = S’estan cercant xarxes
-setup-network-cable = Connectat amb cable
-setup-network-show-all = Mostra totes les xarxes
 setup-network-skip = Omet
 setup-network-failed = No s’ha pogut connectar
 setup-network-wrong-password = Contrasenya incorrecta
-setup-network-connected = Connectat
-setup-network-connecting = S’està connectant
-setup-network-saved = Desada
 setup-network-password = Contrasenya
 setup-network-join = Connecta
 
@@ -154,13 +83,9 @@ setup-account-mismatch = Les contrasenyes no coincideixen
 ## Installing
 
 setup-finishing-failed-title = No s’ha pogut instal·lar Luft
-setup-finishing-failed-stick = L’ordinador encara s’inicia com abans. Podeu continuar fent servir Luft des de la memòria USB, o reiniciar i tornar-ho a provar.
-setup-finishing-failed-trying = L’ordinador encara s’inicia com abans. Podeu continuar fent servir Luft tal com està ara, o reiniciar i tornar-ho a provar.
 setup-finishing-use-stick = Fes servir Luft des de la memòria
 setup-finishing-keep-trying = Continua provant Luft
 setup-finishing-installed-title = Luft s’ha instal·lat
-setup-finishing-restart = Reinicieu per començar a fer-lo servir.
-setup-finishing-description = S’està copiant Luft a l’ordinador. Triga uns minuts.
 setup-finishing-plug-in = Manteniu l’ordinador endollat fins que acabi.
 setup-stage-idle = S’està preparant
 setup-stage-preparing = S’està fent espai per a Luft
@@ -169,29 +94,12 @@ setup-stage-waiting = S’està acabant
 setup-stage-configuring = S’està configurant el compte
 setup-stage-finished = Fet
 
-## Trusting Luft at startup (Secure Boot key enrollment)
-## The firmware screens in these steps are in English, so keep the names of its
-## menu items (Enroll MOK, Continue, Yes, Reboot) as they are.
-
-setup-secure-boot-getting = S’està obtenint el codi
-
-## Encryption
-
-setup-protect-keep-safe = Guardeu aquesta clau de recuperació en un lloc segur, lluny d’aquest ordinador. La necessitareu si algun dia l’ordinador no es pot desbloquejar sol.
-
 ## Fingerprint
 
-setup-fingerprint-title = Inicieu la sessió amb el dit
-setup-fingerprint-description = Desbloquegeu Luft amb un toc en lloc d’escriure la contrasenya. Podeu afegir més dits més endavant a la Configuració.
 setup-fingerprint-which = Quin dit?
-setup-fingerprint-another = Voleu afegir un altre dit?
-setup-fingerprint-finger = Dit
 setup-fingerprint-no-reader = El lector d’empremtes no respon. Podeu afegir una empremta més endavant a la Configuració.
-setup-fingerprint-add = Afegeix una empremta
-setup-fingerprint-choose-another = Tria un altre dit
 
 ## Done
 
 setup-ready-title = Ja està tot a punt
-setup-ready-done = L’escriptori ja està a punt. Gaudiu de Luft.
 setup-ready-start = Comença a fer servir Luft

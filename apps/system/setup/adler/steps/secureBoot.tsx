@@ -12,7 +12,7 @@ export const [code, setCode] = createSignal("");
 
 /** Finishes what the firmware has to be told before it lets Luft’s boot menu start. */
 export function SecureBoot() {
-  const getting = createTask(() => enrollSigningKey().then(setCode, report("setup-secure-boot-no-code")));
+  const getting = createTask(() => enrollSigningKey().then(setCode, report(t("setup-secure-boot-no-code"))));
   if (untrack(computer).trust!.key === "pending" && !untrack(code)) void getting.run();
   return () =>
     code() ? (

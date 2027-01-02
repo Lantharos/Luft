@@ -20,4 +20,6 @@ checkout Adler "$ADLER_REV"
 checkout Roof "$ROOF_REV"
 checkout Sabine "$SABINE_REV"
 checkout Kontur "$KONTUR_REV"
-ln -sfn "$luft" "$work/luft"
+for name in luft "$(basename "$luft")"; do
+  ln -sfn "$luft" "$work/$name"
+done

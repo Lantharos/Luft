@@ -28,7 +28,7 @@ export const topics: StarlightSidebarTopicsUserConfig = [
 		items: [
 			{
 				label: 'Apps',
-				items: ['build/writing-apps', 'build/adler', 'build/adler/command-line', 'build/adler/desktop', 'build/adler/packaging', 'build/kontur', 'build/conventions', 'build/glass', 'build/alerts', 'build/colours-and-motion', 'build/links', 'build/dbus']
+				items: ['build/writing-apps', 'build/adler', 'build/adler/command-line', 'build/adler/desktop', 'build/adler/editing', 'build/adler/packaging', 'build/kontur', 'build/conventions', 'build/glass', 'build/alerts', 'build/colours-and-motion', 'build/links', 'build/dbus']
 			},
 			group('Sandbox and permissions', 'build/sandbox'),
 			group('Extensions', 'build/extensions'),

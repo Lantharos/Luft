@@ -16,7 +16,7 @@ cd notes
 adler dev
 ```
 
-File dialogs, notifications, saved settings, a tray icon and global shortcuts are on [Use the desktop](/build/adler/desktop/).
+File dialogs, notifications, saved settings, a tray icon and global shortcuts are on [Use the desktop](/build/adler/desktop/). [Edit text](/build/adler/editing/) is about documents and editors.
 
 Interfaces import from `@lantharos/adler`. They're bundled and compiled for V8 while the app is built, so none of that is left to do when it starts.
 
@@ -136,13 +136,14 @@ Use `onDrag.cancel` to discard a preview when another surface takes the pointer 
 
 ### Text input
 
-`textInput(caret, edited, onCompose)` lets input methods type into the field that has the keyboard, for languages such as Japanese and Chinese, and for dead keys and emoji pickers. Call it in an effect while the field is focused, and it stops when the effect does.
+`textInput(caret, edited, onCompose, onSelect)` lets input methods type into the field that has the keyboard, for languages such as Japanese and Chinese, and for dead keys and emoji pickers. Call it in an effect while the field is focused, and it stops when the effect does.
 
 - `caret` is the view that marks the caret. The input method’s window follows it, so hide a blinking caret inside this view rather than the view itself.
 - `edited` returns the field’s `text`, `caret` and `anchor`. Set `secret` for passwords, which input methods don’t get to see.
 - `onCompose` gets what to do, in order: remove `before` and `after` around the caret, insert `commit`, then show `preedit` underlined at the caret until the next call replaces it. `marked` is the selected part of `preedit`, or `null` to hide the caret.
+- `onSelect` is optional and gets an `anchor` and a `caret` when a screen reader moves the caret or selects something in the field.
 
-Luft apps get all of this from Kontur’s `TextField`.
+Screen readers read the field’s text and caret from what `edited` returns, if the view around the caret has the role `textbox`. Luft apps get all of this from Kontur’s `TextField`. For several lines or a whole document, use [`<textEditor>`](/build/adler/editing/).
 
 ### Selecting text
 

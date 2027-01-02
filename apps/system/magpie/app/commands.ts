@@ -85,7 +85,7 @@ export const endPlayback = () => command<void>("end_playback");
  * Draws moments of a film from its start to its end in the images `frame:<name>/<number>`, and says
  * how many there are so far. What a name showed before is kept when it's the same.
  */
-export const drawStrip = (name: string, path: string, length: number, count: number, height: number, drawn: (value: number) => void) => command<void>("draw_strip", { name, path, length, count, height, drawn });
+export const drawStrip = (name: string, moments: Moments, drawn: (value: number) => void) => command<void>("draw_strip", { name, moments, drawn });
 
 /** Draws a moment of a film in the image `frame:ahead`, unless another one is asked for meanwhile. */
 export const lookAhead = (path: string, at: number, height: number) => command<boolean>("look_ahead", { path, at, height });
@@ -152,8 +152,8 @@ export const changeLooks = (looks: Looks) => command<void>("change_looks", { loo
 
 export const changeVisualizer = (visualizer: Visualizer) => command<void>("change_visualizer", { visualizer });
 
-/** A film plays just as well on a desktop that doesn't know how to stay on. */
-export const keepAwake = (on: boolean) => command<void>("keep_awake", { on });
+/** Keeps the screen on for a reason people can read, until there is none. */
+export const keepAwake = (reason?: string | null) => command<void>("keep_awake", { reason });
 
 /** Where videos were left, the last one first. */
 export const positions = topicFromSetup<Position[]>("positions");
@@ -199,19 +199,15 @@ declare module "@lantharos/adler" {
     "magpie-details-south": { "degrees": MessageValue };
     "magpie-details-west": { "degrees": MessageValue };
     "magpie-dialog-filter": {};
-    "magpie-dialog-open-folder": {};
     "magpie-document-cant-open": {};
     "magpie-document-close-find": {};
-    "magpie-document-damaged": {};
     "magpie-document-find": {};
     "magpie-document-find-label": {};
-    "magpie-document-fit-page": {};
     "magpie-document-fit-width": {};
     "magpie-document-go": {};
     "magpie-document-matches": { "current": MessageValue; "total": MessageValue };
     "magpie-document-next-match": {};
     "magpie-document-no-matches": {};
-    "magpie-document-page": { "page": MessageValue };
     "magpie-document-position": { "page": MessageValue; "count": MessageValue };
     "magpie-document-previous-match": {};
     "magpie-font-axes": {};
@@ -219,16 +215,13 @@ declare module "@lantharos/adler" {
     "magpie-font-character-count": { "characters": MessageValue; "glyphs": MessageValue };
     "magpie-font-characters": {};
     "magpie-font-copied": { "character": MessageValue };
-    "magpie-font-copy": { "code": MessageValue };
     "magpie-font-copyright": {};
-    "magpie-font-custom": {};
     "magpie-font-designer": {};
     "magpie-font-details": {};
     "magpie-font-done-installed": { "family": MessageValue };
     "magpie-font-done-monospace": { "family": MessageValue };
     "magpie-font-done-removed": { "family": MessageValue };
     "magpie-font-done-system": { "family": MessageValue };
-    "magpie-font-face": {};
     "magpie-font-family": {};
     "magpie-font-file": {};
     "magpie-font-file-value": { "name": MessageValue; "size": MessageValue };
@@ -237,27 +230,20 @@ declare module "@lantharos/adler" {
     "magpie-font-installed": {};
     "magpie-font-license": {};
     "magpie-font-made-by": {};
-    "magpie-font-named-style": {};
     "magpie-font-pangram": {};
     "magpie-font-pixels": { "size": MessageValue };
-    "magpie-font-preview": {};
     "magpie-font-read-license": {};
     "magpie-font-remove": {};
     "magpie-font-sample": {};
     "magpie-font-size": {};
     "magpie-font-style": {};
-    "magpie-font-style-characters": { "style": MessageValue; "count": MessageValue };
     "magpie-font-use-monospace": {};
     "magpie-font-use-system": {};
     "magpie-font-variable": {};
     "magpie-font-version": {};
-    "magpie-font-view": {};
     "magpie-font-weight": {};
     "magpie-gallery-empty": {};
     "magpie-header-back": {};
-    "magpie-header-items": { "count": MessageValue };
-    "magpie-header-page": { "page": MessageValue; "pages": MessageValue };
-    "magpie-header-position": { "position": MessageValue; "count": MessageValue };
     "magpie-library": {};
     "magpie-more": {};
     "magpie-music-cant-play": { "name": MessageValue };
@@ -277,22 +263,17 @@ declare module "@lantharos/adler" {
     "magpie-open": {};
     "magpie-open-folder": {};
     "magpie-open-with": {};
-    "magpie-open-with-label": {};
-    "magpie-panel-pages": {};
     "magpie-panel-queue": {};
-    "magpie-panel-thumbnails": {};
     "magpie-photo-cant-show": {};
     "magpie-photo-copy": {};
     "magpie-photo-copy-failed": {};
     "magpie-photo-details": {};
     "magpie-photo-flip": {};
-    "magpie-photo-rotate-left": {};
     "magpie-photo-rotate-right": {};
     "magpie-photo-slideshow": {};
     "magpie-photo-strip": {};
     "magpie-photo-wallpaper": {};
     "magpie-photo-wallpaper-dark": {};
-    "magpie-photo-wallpaper-failed": {};
     "magpie-photo-wallpaper-light": {};
     "magpie-place-documents": {};
     "magpie-place-music": {};
@@ -306,12 +287,6 @@ declare module "@lantharos/adler" {
     "magpie-search-nothing": {};
     "magpie-send": {};
     "magpie-show-in-folder": {};
-    "magpie-sidebar-fonts": { "count": MessageValue };
-    "magpie-sidebar-pages": { "count": MessageValue };
-    "magpie-sidebar-photos": { "count": MessageValue };
-    "magpie-sidebar-photos-videos": { "photos": MessageValue; "videos": MessageValue };
-    "magpie-sidebar-songs": { "count": MessageValue };
-    "magpie-sidebar-videos": { "count": MessageValue };
     "magpie-unopenable-body": {};
     "magpie-unopenable-title": { "name": MessageValue };
     "magpie-video-another-app": {};
@@ -321,7 +296,6 @@ declare module "@lantharos/adler" {
     "magpie-video-leave-picture": {};
     "magpie-video-left": { "time": MessageValue };
     "magpie-video-picture-in-picture": {};
-    "magpie-video-play": {};
     "magpie-video-speed": {};
     "magpie-video-speed-normal": {};
     "magpie-video-speed-rate": { "rate": MessageValue };
@@ -337,13 +311,11 @@ declare module "@lantharos/adler" {
     "magpie-volume": {};
     "magpie-volume-mute": {};
     "magpie-volume-unmute": {};
-    "magpie-welcome-body": {};
-    "magpie-welcome-title": {};
+    "magpie-watching": {};
     "magpie-zoom-actual-size": {};
     "magpie-zoom-fit": {};
     "magpie-zoom-in": {};
     "magpie-zoom-out": {};
-    "magpie-zoom-percent": { "percent": MessageValue };
     "ui-details": {};
     "ui-dialog-back": {};
     "ui-dialog-cancel": {};
@@ -588,6 +560,15 @@ export type Looks = {
 export type Match = ([number, number, number, number])[];
 
 export type MediaAction = { action: "play" } | { action: "pause" } | { action: "toggle" } | { action: "stop" } | { action: "next" } | { action: "previous" } | { action: "seek"; value: number } | { action: "position"; value: number } | { action: "raise" } | { action: "shuffle"; value: boolean } | { action: "repeat"; value: Repeat } | { action: "volume"; value: number } | { action: "rate"; value: number };
+
+/** Which moments of a film a strip shows. */
+export type Moments = {
+  path: string,
+  /** How long the film is, in seconds. */
+  length: number,
+  count: number,
+  height: number,
+};
 
 /** A part of a photo, which an image with the source `frame:<name>` shows. */
 export type Part = {

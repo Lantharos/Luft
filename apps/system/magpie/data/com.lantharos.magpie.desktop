@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Magpie
+GenericName=Media Viewer
+Comment=Look at photos, videos, PDFs and fonts, and play music
+Exec=magpie %U
+Icon=com.lantharos.magpie
+MimeType=image/jpeg;image/png;image/apng;image/gif;image/webp;image/avif;image/svg+xml;image/svg+xml-compressed;image/heif;image/jxl;image/bmp;image/tiff;image/vnd.microsoft.icon;image/x-tga;image/qoi;image/x-exr;image/jp2;image/x-portable-anymap;image/x-portable-pixmap;image/x-win-bitmap;image/x-jp2-codestream;image/x-portable-graymap;image/x-portable-bitmap;video/mp4;video/webm;video/matroska;video/quicktime;video/ogg;video/3gpp;video/vnd.avi;video/mp2t;audio/mpeg;audio/flac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/vnd.wave;audio/aac;audio/mp4;audio/webm;audio/matroska;audio/x-m4b;application/pdf;font/ttf;font/otf;font/collection;font/woff;font/woff2;
+Keywords=photos;pictures;images;image viewer;gallery;video player;videos;movies;music player;music;audio;songs;pdf;document viewer;preview;viewer;fonts;font viewer;typeface;media player;loupe;totem;showtime;evince;papers;vlc;gnome-font-viewer;
+Categories=AudioVideo;Audio;Video;Player;Graphics;Viewer;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.magpie

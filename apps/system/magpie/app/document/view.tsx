@@ -72,11 +72,12 @@ let opened = 0;
 
 function Opened({ item }: { item: Item }) {
   const id = ++opened;
-  const [sizes, know] = createSignal<readonly Size[] | null | undefined>(undefined);
+  const [sizes, know] = createSignal<readonly Size[] | null>(null);
+  const [problem, fail] = createSignal<string | null>(null);
   let left = false;
   void openDocument(id, item.path).then(
     (sizes) => (left ? closeDocument(id) : know(sizes)),
-    () => know(null),
+    (reason) => fail(String(reason)),
   );
   onCleanup(() => {
     left = true;
@@ -87,10 +88,10 @@ function Opened({ item }: { item: Item }) {
     if (known) return <Reading id={id} item={item} sizes={known} />;
     return (
       <Stage flush>
-        {known === undefined ? (
-          <Loading label={item.name} />
+        {problem() ? (
+          <Problem item={item} title={t("magpie-document-cant-open")} detail={problem()!} />
         ) : (
-          <Problem item={item} title={t("magpie-document-cant-open")} detail={t("magpie-document-damaged")} />
+          <Loading label={item.name} />
         )}
       </Stage>
     );

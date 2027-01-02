@@ -1,0 +1,1 @@
+apps/system/magpie/app/photo/details.tsx	ISO

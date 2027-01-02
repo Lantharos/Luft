@@ -1,13 +1,9 @@
-magpie-dialog-open = Öppna
-magpie-dialog-filter = Foton, videor, musik, dokument och teckensnitt
 magpie-font-collection = Teckensnittssamling
 magpie-font-damaged = Teckensnittsfilen är skadad
 magpie-font-unreadable = Magpie kan inte läsa det här teckensnittet
 magpie-font-no-free-name = Det finns inget ledigt namn för teckensnittet i din teckensnittsmapp
 magpie-font-not-found = Det gick inte att hitta teckensnittet efter installationen
-magpie-video-unknown-track = Okänt spår
-magpie-video-track-unreadable = Spåret går inte att läsa
-magpie-video-no-index = Videon saknar index
 magpie-app-gone = Appen är inte längre installerad
 magpie-no-cache = Det finns ingen cachemapp
 magpie-file-no-name = Filen saknar namn
+magpie-document-damaged = Det kan vara skadat eller skyddat.

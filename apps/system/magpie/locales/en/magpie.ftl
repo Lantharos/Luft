@@ -1,13 +1,5 @@
-## Window title and the line under it
+## Top bar
 
-# $count is how many files the folder shows
-magpie-header-items = { $count ->
-    [one] { $count } item
-   *[other] { $count } items
-}
-# Which song, photo or font of the folder this is; $position counts from 1
-magpie-header-position = { $position } of { $count }
-magpie-header-page = Page { $page } of { $pages }
 magpie-header-back = Back
 
 ## Shared buttons and menus
@@ -18,28 +10,25 @@ magpie-send = Send…
 magpie-show-in-folder = Show in folder
 magpie-open = Open…
 magpie-open-with = Open with
-magpie-open-with-label = Open with another app
 magpie-previous = Previous
 magpie-next = Next
 magpie-print = Print…
 magpie-print-failed = This couldn't be printed
 magpie-copied = Copied
+# Why the screen stays on, where the desktop lists what keeps it on
+magpie-watching = Something is playing
 
-## Panels next to what's open
+## Songs that come next
 
-magpie-panel-thumbnails = Thumbnails
 magpie-panel-queue = Queue
-magpie-panel-pages = Pages
 
-## Welcome screen
+## Files that can't be shown
 
-magpie-welcome-title = Open something to look at
-magpie-welcome-body = Photos, videos, music, PDFs and fonts. You can also drop a file here.
 # $name is the file's name
 magpie-unopenable-title = { $name } can't be opened here
 magpie-unopenable-body = Magpie shows photos, videos, music, PDFs and fonts.
 
-## Folders in the sidebar
+## Library
 
 magpie-place-pictures = Pictures
 magpie-place-videos = Videos
@@ -52,37 +41,9 @@ magpie-search = Search
 magpie-search-nothing = Nothing found
 # The kinds of files offered when choosing one to open
 magpie-dialog-filter = Photos, videos, music, documents and fonts
-magpie-sidebar-songs = { $count ->
-    [one] { $count } song
-   *[other] { $count } songs
-}
-magpie-sidebar-pages = { $count ->
-    [one] { $count } page
-   *[other] { $count } pages
-}
-magpie-sidebar-fonts = { $count ->
-    [one] { $count } font
-   *[other] { $count } fonts
-}
-magpie-sidebar-photos = { $count ->
-    [one] { $count } photo
-   *[other] { $count } photos
-}
-magpie-sidebar-videos = { $count ->
-    [one] { $count } video
-   *[other] { $count } videos
-}
-magpie-sidebar-photos-videos = { $photos ->
-    [one] { $photos } photo
-   *[other] { $photos } photos
-}, { $videos ->
-    [one] { $videos } video
-   *[other] { $videos } videos
-}
 
 ## Photos
 
-magpie-photo-rotate-left = Rotate left
 magpie-photo-rotate-right = Rotate right
 magpie-photo-details = Details
 # Shows the other photos of the folder along the bottom
@@ -93,15 +54,12 @@ magpie-photo-copy-failed = This image couldn't be copied
 magpie-photo-wallpaper = Set as wallpaper
 magpie-photo-wallpaper-dark = Set as your dark style wallpaper
 magpie-photo-wallpaper-light = Set as your light style wallpaper
-magpie-photo-wallpaper-failed = The wallpaper couldn't be changed
 magpie-photo-flip = Flip horizontally
 magpie-photo-cant-show = This image can't be shown.
 magpie-zoom-out = Zoom out
 magpie-zoom-in = Zoom in
 magpie-zoom-actual-size = Actual size
 magpie-zoom-fit = Fit to window
-# How far the photo is zoomed in; $percent is a number
-magpie-zoom-percent = { $percent }%
 
 ## Photo details
 
@@ -164,7 +122,6 @@ magpie-visualizer-fields = Colour fields
 
 ## Videos
 
-magpie-video-play = Play
 # Makes a small video window as large as it was before
 magpie-video-leave-picture = Back to the window
 # How much of a video is left; $time looks like 12:34
@@ -194,17 +151,14 @@ magpie-video-another-app = It may still open in another app.
 magpie-document-find = Find
 magpie-document-find-label = Find in document
 magpie-document-fit-width = Fit width
-magpie-document-fit-page = Fit page
 magpie-document-matches = { $current } of { $total }
 magpie-document-no-matches = No matches
 magpie-document-previous-match = Previous match
 magpie-document-next-match = Next match
 magpie-document-close-find = Close search
-magpie-document-page = Page { $page }
 magpie-document-position = { $page } of { $count }
 magpie-document-go = Go to page
 magpie-document-cant-open = This document can't be opened.
-magpie-document-damaged = It may be damaged or protected.
 
 ## Fonts
 
@@ -220,30 +174,17 @@ magpie-font-done-monospace = { $family } is now the monospace font
 magpie-font-done-removed = { $family } was moved to the trash
 # $name is the font file's name
 magpie-font-cant-show = { $name } can't be shown
-magpie-font-view = View
-magpie-font-preview = Preview
 magpie-font-characters = Characters
 magpie-font-details = Details
 # A sentence to show the font with. Use one with every letter of your alphabet, or any short sentence.
 magpie-font-pangram = The quick brown fox jumps over the lazy dog
 magpie-font-sample = Sample text
-magpie-font-face = Face
 magpie-font-size = Size
 # What can be changed about a font that varies, such as how bold and how wide it is
 magpie-font-axes = Adjust
 magpie-font-pixels = { $size } px
-magpie-font-named-style = Named style
-# A font's named style when the sliders don't match any of them
-magpie-font-custom = Custom
-# $style is the font's style, such as Bold Italic
-magpie-font-style-characters = { $style } · { $count ->
-    [one] { $count } character
-   *[other] { $count } characters
-}
 # $character is a single letter or symbol
 magpie-font-copied = Copied { $character }
-# $code is the character's Unicode number, such as U+0041
-magpie-font-copy = Copy { $code }
 
 ## Font details
 
@@ -269,4 +210,3 @@ magpie-font-file-value = { $name }, { $size }
 magpie-font-copyright = Copyright
 magpie-font-license = License
 magpie-font-read-license = Read the license
-magpie-dialog-open-folder = Open Folder

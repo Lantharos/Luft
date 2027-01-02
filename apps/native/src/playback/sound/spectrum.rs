@@ -135,6 +135,8 @@ fn edges(rate: u32) -> [usize; BANDS + 1] {
 mod tests {
     use super::*;
 
+    const HIGH_HZ: f32 = 3000.0;
+
     #[test]
     fn a_tone_stands_out_in_its_band() {
         let mut spectrum = Spectrum::new();
@@ -142,18 +144,18 @@ mod tests {
         for _ in 0..60 {
             (bands, energy, _) = spectrum.advance(1.0 / 60.0, |samples| {
                 for (at, sample) in samples.iter_mut().enumerate() {
-                    *sample = 0.5 * (TAU * 1000.0 * at as f32 / 48_000.0).sin();
+                    *sample = 0.5 * (TAU * HIGH_HZ * at as f32 / 48_000.0).sin();
                 }
                 Some(48_000)
             });
         }
         let loudest = (0..BANDS).max_by_key(|&band| bands[band]).unwrap();
-        let expected = BANDS as f32 * (1000.0 / LOWEST_HZ).ln() / (HIGHEST_HZ / LOWEST_HZ).ln();
+        let expected = BANDS as f32 * (HIGH_HZ / LOWEST_HZ).ln() / (HIGHEST_HZ / LOWEST_HZ).ln();
         assert!(
             loudest.abs_diff(expected as usize) <= 1,
             "{loudest} {bands:?}"
         );
-        assert!(energy[1] > energy[0] && energy[1] > energy[2]);
+        assert!(energy[2] > energy[0] && energy[2] > energy[1]);
         for _ in 0..240 {
             (_, _, _) = spectrum.advance(1.0 / 60.0, |_| None);
         }

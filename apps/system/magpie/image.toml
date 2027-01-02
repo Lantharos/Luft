@@ -3,6 +3,7 @@ part = "native"
 [files]
 "/usr/share/applications/" = ["data/com.lantharos.magpie.desktop"]
 "/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.magpie.svg"]
+"/usr/share/mime/packages/" = ["data/com.lantharos.magpie.xml"]
 
 [links]
 "/usr/bin/magpie" = "../lib/luft/apps/com.lantharos.magpie/magpie"

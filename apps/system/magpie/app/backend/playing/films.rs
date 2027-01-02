@@ -6,6 +6,7 @@ use adler::{App, Channel, State, command};
 use magpie_lib::folder::Item;
 use magpie_lib::library;
 use magpie_lib::video::{self, SubtitleFile};
+use serde::Deserialize;
 
 use super::{millis, uri};
 use crate::playback::{Stills, facts};
@@ -26,6 +27,16 @@ struct Strip {
     turn: u64,
 }
 
+/// Which moments of a film a strip shows.
+#[derive(Deserialize, specta::Type)]
+pub struct Moments {
+    path: PathBuf,
+    /// How long the film is, in seconds.
+    length: f64,
+    count: u32,
+    height: u32,
+}
+
 /// The film whose moments are looked at ahead.
 #[derive(Default)]
 pub struct Ahead(RefCell<Option<(PathBuf, Stills)>>);
@@ -37,12 +48,15 @@ pub async fn draw_strip(
     app: App,
     strips: State<Strips>,
     name: String,
-    path: PathBuf,
-    length: f64,
-    count: u32,
-    height: u32,
+    moments: Moments,
     drawn: Channel<u32>,
 ) -> adler::Result {
+    let Moments {
+        path,
+        length,
+        count,
+        height,
+    } = moments;
     let same = |strip: &Strip| strip.path == path && strip.count == count;
     let before = strips.0.borrow().get(&name).cloned();
     let from = match &before {

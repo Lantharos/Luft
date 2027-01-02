@@ -29,7 +29,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | Node or option | What it does |
 | --- | --- |
 | `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Settings. |
-| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
+| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn, and `mirrored` swaps left and right. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
 | `<graph>` | Draws smooth lines through evenly spaced values. `view` returns the `lines` with their colours, how many `points` there's room for, the `most` at the top and the `count` of values so far. As the count grows, the lines slide along. A `null` value leaves a gap. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |
@@ -46,6 +46,8 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 
 For changing pictures such as video frames, use `<image src="frame:camera" fit="contain" />`. Return a `Frame` named `camera` from `Feed::frames` when your feed wakes. The image stays in Rust and Adler updates the nodes bound to that name. Send `None` to clear the image when playback ends. Keep only the latest frame if the producer gets ahead of the display.
+
+To show text in a font that isn't installed, hand it over under a name with `app.font(name, Some(Font::new(data)))`. `Font::axis` sets an axis of a variable font. Use that name as the `fontFamily`. Text using it is laid out again when the font changes, and `None` takes the font away.
 
 `measureText(text, style)` returns the text size and ink bounds. Set a numeric `maxWidth` in the style to measure wrapped text.
 
@@ -177,9 +179,11 @@ When the compositor supports xdg-foreign, `Window::portal_parent()` returns the 
 
 For a modal window opened on behalf of another app, use `Role::Dialog` with the Wayland parent identifier from the portal. The compositor places the dialog over its parent and handles modality.
 
+To fit a window to what it shows, call `openWindowAfter(ready)` while the app starts, and `resizeWindow(width, height)` once the size is known. The window opens when the promise settles, after 600 milliseconds at the latest. A maximized or tiled window keeps its size, and none gets larger than the screen has room for.
+
 An app can be one of three things:
 
-- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows. `windowFocused()` tells whether the app has the keyboard, so it can catch up on what changed while you were elsewhere. `windowShown()` turns false while the window can't be seen, such as when it's minimized or on another workspace, so the app can stop measuring or animating.
+- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows. `windowFocused()` tells whether the app has the keyboard, so it can catch up on what changed while you were elsewhere. `windowShown()` turns false while the window can't be seen, such as when it's minimized or on another workspace, so the app can stop measuring or animating. `setFullscreen` fills the screen and `windowFullscreen()` tells when it does. `keepAbove` keeps a small player above other windows on Luft. `windowScale()` is how many pixels of the screen one pixel of the window covers, for pictures drawn to the exact size.
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it. `passive` lets clicks through along the top, right, bottom and left of a `<layer>`, by that many pixels, so it can draw past its own edge without covering what is behind.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.

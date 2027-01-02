@@ -23,7 +23,7 @@ export function Stills({ name, path, length, time, width, height, radius }: Reel
   const [drawn, draw] = createSignal(0);
   const known = createMemo(() => length() > 0);
   createEffect(() => {
-    if (known()) void drawStrip(name, path, length(), STILLS, Math.round(height * windowScale()), draw);
+    if (known()) void drawStrip(name, { path, length: length(), count: STILLS, height: Math.round(height * windowScale()) }, draw);
   });
   const count = createMemo(() => Math.max(1, Math.round(width() / (height * SLOT))));
   const share = () => (length() ? time() / length() : 0);

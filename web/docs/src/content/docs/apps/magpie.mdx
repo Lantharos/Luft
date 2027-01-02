@@ -24,36 +24,40 @@ asks:
 
 import Shot from '../../../components/Shot.astro';
 
-Magpie opens photos, videos, music, PDFs and fonts. Opening a file shows just that file, with the rest of its folder an arrow key away. Started on its own, Magpie opens your Pictures, with Pictures, Videos, Music and Documents in the sidebar. That holds while Magpie is already running too: a file opened from Rover shows on its own, and starting Magpie again brings the sidebar back.
+Magpie opens photos, videos, music, PDFs and fonts. A file opened from Rover gets a window as large as it needs, with the rest of its folder an arrow key away. Started on its own, Magpie shows your library: Pictures, Videos, Music and Documents, which you can search. The folder button looks through any other folder.
 
 <Shot name="magpie-font" alt="Magpie showing the details of a font" />
 
 ## Photos
 
 - The common formats, plus HEIC, JPEG XL, TIFF, OpenEXR, JPEG 2000 and more. Animated GIF, WebP and PNG play.
-- Zoom, pan, rotate, flip, copy, print, and a slideshow.
+- Zoom, pan, rotate, flip, copy and print. The **More** menu starts a slideshow.
+- The strip button in the top bar shows the other photos of the folder along the bottom. Magpie remembers whether it's on.
 - Camera details, with a map link when a photo knows where it was taken.
 - **Set as wallpaper**, for the light or the dark style. The picture is copied into `~/Pictures/Wallpapers`, where [Settings](/personalize/appearance/#wallpapers) finds it.
 
 ## Videos and music
 
-- Videos play with frame previews when you hover the timeline, speed control, picture in picture, and subtitles from `.srt` or `.vtt` files or from inside MKV and MP4 files. Magpie remembers where you stopped.
-- H.264, HEVC and other formats the viewer can't decode itself play through the system's media framework, with the same controls. When a video can't play at all, Magpie offers other apps that might.
+- The timeline of a video is made of its own frames, and shows a larger one where you point. The speed is in the **More** menu. Magpie remembers where you stopped.
+- Subtitles come from `.srt` or `.vtt` files next to the video, or from inside it.
+- Picture in picture keeps a small window above the others until you enlarge it again.
+- When a video can't play, Magpie offers other apps that might.
 - Music turns the folder into a queue, with tags, covers, shuffle and repeat. The media controls in [Notifications](/desktop/notifications/) control it, and songs you open while one plays join the queue.
-- The visualizer button next to the volume fills the window with a soft spectrum, a ring around the cover or slowly drifting colour fields, all in the cover's colours. Choose between them in the **More** menu. Magpie remembers whether it's on, and with reduced motion it stays nearly still.
+- The visualizer button next to the volume offers a soft spectrum, a ring around the cover or slowly drifting colour fields, all in the cover's colours. Magpie remembers whether it's on, and with reduced motion it stays nearly still.
 - Press <kbd>F</kbd> or double-click to listen in full screen: the cover, the song and the visualizer fill the screen, the controls show when you move the mouse, and the screen stays on while music plays.
 
 ## PDFs and fonts
 
-- PDFs have selectable text, links, search, zoom and page thumbnails, and print with the pages you choose.
-- Fonts show samples, every character, details, variable font axes and the faces in a collection. **Install** adds a font for your account, and you can make it the interface or monospace font from there.
+- PDFs scroll from page to page, with selectable text, links, search and zoom, and print with the pages you choose. Click the page number to go to another one.
+- Fonts show a sample you can rewrite by clicking it, and every character. Click a character to copy it. The styles of a font are along the bottom, with sliders for the ones that vary. **Install** adds a font for your account, and you can make it the interface or monospace font from there.
 
 ## Keyboard shortcuts
 
 | Shortcut | Does |
 | --- | --- |
-| <kbd>Left</kbd> / <kbd>Right</kbd> | Previous and next photo or font; seek 5 seconds in videos and music |
-| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Previous and next item |
+| <kbd>Left</kbd> / <kbd>Right</kbd> | Previous and next photo, font or page; seek 5 seconds in videos and music |
+| <kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> | Previous and next video, song or PDF |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Previous and next file; scroll in a PDF |
 | <kbd>Space</kbd> | Play or pause |
 | <kbd>J</kbd> / <kbd>L</kbd> | Seek 10 seconds back or forward in videos |
 | <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> / <kbd>1</kbd> | Zoom in, zoom out, fit, actual size |
@@ -63,8 +67,10 @@ Magpie opens photos, videos, music, PDFs and fonts. Opening a file shows just th
 | <kbd>Up</kbd> / <kbd>Down</kbd> / <kbd>M</kbd> | Volume and mute |
 | <kbd>S</kbd> | Shuffle |
 | <kbd>V</kbd> | Music visualizer |
-| <kbd>Ctrl</kbd>+<kbd>F</kbd> | Find in a PDF |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> | Find in a PDF, or search the library |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd> | Copy the photo, or the selected text of a PDF |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open a file |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print a photo or PDF |
 | <kbd>Alt</kbd>+<kbd>Enter</kbd> | Photo details |
-| <kbd>F9</kbd> | Sidebar, thumbnails, queue or pages |
+| <kbd>F9</kbd> | Other photos of the folder |
 | <kbd>F</kbd> or <kbd>F11</kbd> | Full screen |

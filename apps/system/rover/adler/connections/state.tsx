@@ -21,7 +21,7 @@ createEffect(() => {
   untrack(() => answer(latest));
 });
 
-export const item = (key: string, icon: IconName, run: () => void): MenuItem => ({ label: t(key), icon, run });
+export const item = (key: string, icon: IconName, run: () => void): MenuItem => ({ label: t(key), icon, onClick: run });
 export function uri(path: string) {
   return "file://" + path.split("/").map(encodeURIComponent).join("/");
 }

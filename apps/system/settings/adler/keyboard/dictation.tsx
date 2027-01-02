@@ -112,7 +112,7 @@ function hold() {
     <ConfirmDialog
       title={keys(HOLD)}
       detail={t("settings-shortcuts-record-taken", { name: other.name })}
-      action={t("settings-shortcuts-replace")}
+      confirm={t("settings-shortcuts-replace")}
       destructive={false}
       disabled={!editable(other)}
       onConfirm={() => save(close)}
@@ -131,14 +131,14 @@ function Shortcut() {
       <SelectTile
         icon="keyboard"
         label={t("settings-dictation-shortcut")}
-        current={() => (own ? "own" : current ? "hold" : "off")}
+        value={() => (own ? "own" : current ? "hold" : "off")}
         options={[
           ["hold", keys(HOLD)],
           ...(own ? [["own", shown(item.values)] as const] : []),
           ["another", t("settings-dictation-shortcut-another")],
           ["off", t("settings-dictation-shortcut-off")],
         ]}
-        choose={(choice) => {
+        onChange={(choice) => {
           if (choice === "hold") hold();
           else if (choice === "another") record(item);
           else assign(item, [], () => {});
@@ -161,13 +161,13 @@ export function Copilot() {
           <Spread share={0.62}>
             <PictureTile
               label={t("settings-keyboard-copilot-press")}
-              current={() => read<string>("copilot.press")}
+              value={() => read<string>("copilot.press")}
               options={[
                 ["search", t("settings-keyboard-copilot-open-gust")],
                 ["app", t("settings-keyboard-copilot-open-app")],
                 ["nothing", t("settings-keyboard-copilot-nothing")],
               ]}
-              choose={(press) => change({ "copilot.press": press })}
+              onChange={(press) => change({ "copilot.press": press })}
               picture={(press, selected) =>
                 press === "app" && read("copilot.app") ? (
                   appLeading(read<string>("copilot.app"), 34)
@@ -180,10 +180,10 @@ export function Copilot() {
               <SelectTile
                 icon="app-window"
                 label={t("settings-keyboard-copilot-app")}
-                current={() => read<string>("copilot.app")}
+                value={() => read<string>("copilot.app")}
                 options={launchable()}
                 leading={appLeading}
-                choose={(id) => change({ "copilot.app": id })}
+                onChange={(id) => change({ "copilot.app": id })}
               />
             )}
             {toggleTile("copilot.hold", "settings-keyboard-copilot-hold", "mic", {
@@ -226,25 +226,25 @@ export function Dictation() {
           <SelectTile
             icon="languages"
             label={t("settings-dictation-language")}
-            current={() => read<string>("dictation.language")}
+            value={() => read<string>("dictation.language")}
             options={[
               ["", t("settings-dictation-language-automatic-current", { language: data.language.name })],
               ...data.languages
                 .filter(({ engine }) => data.engines.includes(engine))
                 .map(({ code, name }) => [code, name] as const),
             ]}
-            choose={(language) => change({ "dictation.language": language })}
+            onChange={(language) => change({ "dictation.language": language })}
           />
           {data.engines.length > 1 && (
             <SelectTile
               icon="cpu"
               label={t("settings-dictation-engine")}
-              current={() => read<string>("dictation.engine")}
+              value={() => read<string>("dictation.engine")}
               options={[
                 ["automatic", t("settings-dictation-engine-automatic")],
                 ...data.engines.map((id) => [id, engines[id]] as const),
               ]}
-              choose={(engine) => change({ "dictation.engine": engine })}
+              onChange={(engine) => change({ "dictation.engine": engine })}
             />
           )}
           <NavTile icon="package" label={t("settings-dictation-models")} value={name} onClick={models} />

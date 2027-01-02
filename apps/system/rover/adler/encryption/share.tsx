@@ -8,6 +8,7 @@ import {
   Loading,
   openDialog,
   OptionTile,
+  Problem,
   Scroll,
   t,
   TextField,
@@ -16,7 +17,7 @@ import {
 import { path, task } from "../connections/state.tsx";
 import { Padlock } from "../listing/padlock.tsx";
 import type { Browser, Entry } from "../model.ts";
-import { Characters, newPassword, Problem } from "./sealed.tsx";
+import { Characters, newPassword } from "./sealed.tsx";
 import type { Unlocked } from "./types.ts";
 import { unlock } from "./unlock.tsx";
 

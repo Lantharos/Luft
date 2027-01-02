@@ -15,27 +15,27 @@ export function taskMenu(line: Line): MenuGroups {
   const paused = line.kind === "process" ? line.process.state === "T" : line.entry.paused;
   const detailed = line.kind === "process" || line.entry.main !== null;
   return [
-    [!!app && { label: t("barometer-open"), icon: "external-link", run: () => open(app) }],
+    [!!app && { label: t("barometer-open"), icon: "external-link", onClick: () => open(app) }],
     [
-      detailed && { label: t("barometer-menu-details"), icon: "info", run: () => openDetailsOf(line) },
+      detailed && { label: t("barometer-menu-details"), icon: "info", onClick: () => openDetailsOf(line) },
       process && {
         label: t("barometer-menu-copy-command"),
         icon: "copy",
-        run: () => copyText(process.command || process.name),
+        onClick: () => copyText(process.command || process.name),
       },
       {
         label: t("barometer-menu-priority"),
         icon: "gauge",
-        run: () =>
+        onClick: () =>
           line.kind === "process" ? openPriority(task, line.process.nice) : openAppPriority(task, line.entry.main),
       },
     ],
     [
       paused
-        ? { label: t("barometer-menu-resume"), icon: "media-playback-start", run: () => signal(task, "continue") }
-        : { label: t("barometer-menu-pause"), icon: "media-playback-pause", run: () => signal(task, "stop") },
-      { label: t(app ? "barometer-stop" : "barometer-menu-end"), icon: "x", run: () => finish(line) },
-      { label: t("barometer-force-quit"), icon: "circle-x", destructive: true, run: () => kill(task) },
+        ? { label: t("barometer-menu-resume"), icon: "media-playback-start", onClick: () => signal(task, "continue") }
+        : { label: t("barometer-menu-pause"), icon: "media-playback-pause", onClick: () => signal(task, "stop") },
+      { label: t(app ? "barometer-stop" : "barometer-menu-end"), icon: "x", onClick: () => finish(line) },
+      { label: t("barometer-force-quit"), icon: "circle-x", destructive: true, onClick: () => kill(task) },
     ],
   ];
 }
@@ -44,6 +44,6 @@ export const columnsMenu = (): MenuItem[][] => [
   all.map(({ id, label }) => ({
     label,
     checked: settings().columns.includes(id),
-    run: () => toggleColumn(id),
+    onClick: () => toggleColumn(id),
   })),
 ];

@@ -14,7 +14,6 @@ settings-bluetooth-missing = На цьому комп’ютері немає а
 ## Shared pieces
 
 settings-navigate-back = Назад
-settings-navigate-forward = Уперед
 settings-more-show = { $count ->
         [one] Показати ще { $count }
         [few] Показати ще { $count }

@@ -1,8 +1,8 @@
 import { createEffect, feed, untrack } from "@lantharos/adler";
+import { notify } from "@lantharos/kontur";
 import { openNewLayout } from "../dialogs/newLayout.tsx";
 import { openNewMethod } from "../dialogs/newMethod.tsx";
 import type { Made } from "./library.ts";
-import { notify } from "./notice.ts";
 import { openPage, page, startPage, type Page } from "./page.ts";
 
 /** What the window was opened with. */

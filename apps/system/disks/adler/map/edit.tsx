@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { Button, bytes, colors, createTooltip, Icon, IconButton, Select, t } from "@lantharos/kontur";
+import { Button, bytes, colors, createTooltip, Icon, IconButton, notify, Select, t } from "@lantharos/kontur";
 import { openExact } from "../dialogs/editor/exact.tsx";
 import { openSettings } from "../dialogs/editor/settings.tsx";
 import { tooBig } from "../editor/clipboard.ts";
@@ -11,7 +11,6 @@ import { layout, steps } from "../editor/plan.ts";
 import { parseSize, unitOf } from "../editor/units.ts";
 import { filesystemLabel, FILESYSTEMS, tooLong } from "../format.ts";
 import { available, drive } from "../state/drives.ts";
-import { notify } from "../state/work.ts";
 import { Bar } from "./bar.tsx";
 import { Paste, pasteable } from "./paste.tsx";
 import { current } from "./pieces.ts";
@@ -79,7 +78,7 @@ function Contents() {
     <Select
       wide
       label={t("disks-editor-format")}
-      current={() => (fresh() ? part().filesystem : KEEP)}
+      value={() => (fresh() ? part().filesystem : KEEP)}
       options={[
         ...(fresh() ? [] : [[KEEP, t("disks-editor-keep")] as const]),
         ...FILESYSTEMS.filter(available).map((each) => {
@@ -88,7 +87,7 @@ function Contents() {
         }),
         ...(justCreated() ? [[EMPTY, t("disks-editor-no-filesystem")] as const] : []),
       ]}
-      choose={(value) => value !== KEEP && format(part(), value)}
+      onChange={(value) => value !== KEEP && format(part(), value)}
     />
   );
 }

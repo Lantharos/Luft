@@ -14,7 +14,6 @@ settings-bluetooth-missing = Denne computer har ingen Bluetooth-adapter
 ## Shared pieces
 
 settings-navigate-back = Tilbage
-settings-navigate-forward = Frem
 settings-more-show = { $count ->
         [one] Vis { $count } mere
        *[other] Vis { $count } mere

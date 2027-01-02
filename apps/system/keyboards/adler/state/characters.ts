@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { complain } from "./notice.ts";
+import { notifyError } from "@lantharos/kontur";
 import { ask } from "./request.ts";
 
 export interface Character {
@@ -25,7 +25,7 @@ function load() {
         return name && [...text].length === 1 ? [{ text, name, lower, words: lower.split(" ") }] : [];
       }),
     );
-  }, complain);
+  }, notifyError);
 }
 
 /** Every character one key can type. */

@@ -33,13 +33,13 @@ export function SpaceActions() {
       }
       <Segmented
         label={t("disks-space-view")}
-        current={listed}
+        value={listed}
         options={[
           [false, t("disks-space-view-map")],
           [true, t("disks-space-view-list")],
         ]}
         icons={(on) => (on ? "list" : "layout-grid")}
-        choose={list}
+        onChange={list}
       />
     </view>
   );

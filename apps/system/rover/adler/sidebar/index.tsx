@@ -165,8 +165,8 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][
   if (removing().has(drive.uri)) return [];
   const groups: MenuItem[][] = [
     [
-      { label: t("rover-open"), icon: "folder-open", run: () => app.visit(drive.uri) },
-      { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
+      { label: t("rover-open"), icon: "folder-open", onClick: () => app.visit(drive.uri) },
+      { label: t("rover-place-open-in-new-tab"), icon: "windows", onClick: () => tabs.add(drive) },
     ],
   ];
   if (isUnlocked(drive)) return [...groups, openFolderItems(app, path(drive))];
@@ -176,28 +176,28 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][
       about.push({
         label: t("rover-menu-explore-space"),
         icon: "chart-pie",
-        run: () => post("rover.space", drive.uri),
+        onClick: () => post("rover.space", drive.uri),
       });
       if (!("disk" in drive) || drive.disk)
         about.push({
           label: t("rover-drive-manage"),
           icon: "drive-harddisk",
-          run: () => post("rover.manageDrive", drive.uri),
+          onClick: () => post("rover.manageDrive", drive.uri),
         });
     }
-    about.push({ label: t("rover-menu-properties"), icon: "info", run: () => app.ask({ type: "drive", drive }) });
+    about.push({ label: t("rover-menu-properties"), icon: "info", onClick: () => app.ask({ type: "drive", drive }) });
     groups.push(about);
   }
   if (drive.icon === "server") {
     const kept = keptAt(drive.uri);
     groups.push([
       kept
-        ? { label: t("rover-menu-remove-from-sidebar"), icon: "minus", run: () => forget(kept.uri, true) }
-        : { label: t("rover-connect-keep"), icon: "bookmark", run: () => keep(drive.uri) },
+        ? { label: t("rover-menu-remove-from-sidebar"), icon: "minus", onClick: () => forget(kept.uri, true) }
+        : { label: t("rover-connect-keep"), icon: "bookmark", onClick: () => keep(drive.uri) },
     ]);
   }
   if ("action" in drive && drive.action)
-    groups.push([{ label: t(actionKey(drive)), icon: "media-eject", run: () => detach(drive) }]);
+    groups.push([{ label: t(actionKey(drive)), icon: "media-eject", onClick: () => detach(drive) }]);
   return groups;
 }
 
@@ -234,7 +234,7 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
       <ConfirmDialog
         title={t("rover-windows-asleep-title")}
         detail={t("rover-windows-asleep-description")}
-        action={t("rover-windows-open-read-only")}
+        confirm={t("rover-windows-open-read-only")}
         destructive={false}
         onConfirm={() => {
           close();
@@ -327,7 +327,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
     if (home) untrack(() => app.visit(home.uri));
   });
   return (
-    <Navigation value={app.query} onChange={app.search} label={t("rover-filter-folder")}>
+    <Navigation search={{ label: t("rover-filter-folder"), value: app.query, onChange: app.search }}>
       <Places app={app} tabs={tabs} />
       <view class="flex-col shrink-0 pt-3">
         {() => {

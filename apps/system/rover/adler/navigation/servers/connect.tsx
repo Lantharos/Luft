@@ -114,9 +114,9 @@ export function ConnectDialog({ close }: { close: () => void }) {
       <PictureTile<Kind>
         untitled
         label={t("rover-connect-title")}
-        current={() => kind()!}
+        value={() => kind()!}
         options={kinds.map(({ kind, label }) => [kind, t(label)] as const)}
-        choose={pick}
+        onChange={pick}
         picture={(kind) => <Icon name={kinds.find((choice) => choice.kind === kind)!.icon} size={26} />}
       />
       <view class="flex-col gap-2.5">

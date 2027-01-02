@@ -7,6 +7,8 @@ import {
   IconButton,
   Loading,
   MenuButton,
+  type MenuGroups,
+  notify,
   openDialog,
   OptionTile,
   Row,
@@ -14,10 +16,9 @@ import {
   Sections,
   t,
   Tiles,
-  type MenuGroups,
 } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
-import { confirm, edit, notify } from "../shared/dialogs";
+import { confirm, edit } from "../shared/dialogs";
 import { setThemeFiles, themeFiles } from "../shell/launch";
 import { computer } from "../shared/system";
 import type { Snapshot, Theme } from "./types";
@@ -52,7 +53,7 @@ export function Themes() {
       notify({
         title: t("settings-themes-applied", { name }),
         timeout: UNDO_TIME,
-        actions: [{ label: t("settings-themes-undo"), run: () => perform("restore", snapshot) }],
+        actions: [{ label: t("settings-themes-undo"), onClick: () => perform("restore", snapshot) }],
       }),
     );
   const save = () => edit(t("settings-themes-save-as"), "", (name) => perform("save", name));
@@ -66,13 +67,13 @@ export function Themes() {
       user && {
         label: t("settings-themes-rename"),
         icon: "pencil",
-        run: () => edit(t("settings-themes-rename"), name, (name) => perform("rename", { id, name })),
+        onClick: () => edit(t("settings-themes-rename"), name, (name) => perform("rename", { id, name })),
       },
-      { label: t("settings-themes-duplicate"), icon: "copy", run: () => perform("duplicate", id) },
+      { label: t("settings-themes-duplicate"), icon: "copy", onClick: () => perform("duplicate", id) },
       {
         label: t("settings-themes-export"),
         icon: "upload",
-        run: () =>
+        onClick: () =>
           perform<boolean>("export", id, (exported) => {
             if (exported) notify({ title: t("settings-themes-exported", { name }), icon: "check" });
           }),
@@ -84,11 +85,11 @@ export function Themes() {
             label: t("settings-themes-delete"),
             icon: "trash-2",
             destructive: true,
-            run: () =>
+            onClick: () =>
               confirm({
                 title: t("settings-themes-delete-title", { name }),
                 detail: t("settings-themes-delete-description"),
-                action: t("settings-themes-delete"),
+                confirm: t("settings-themes-delete"),
                 op: "delete",
                 data: id,
               }),
@@ -112,7 +113,7 @@ export function Themes() {
         <ConfirmDialog
           title={t("settings-themes-install-title", { name })}
           detail={t("settings-themes-install-description")}
-          action={t("settings-themes-install")}
+          confirm={t("settings-themes-install")}
           destructive={false}
           disabled={preview}
           onConfirm={() => {

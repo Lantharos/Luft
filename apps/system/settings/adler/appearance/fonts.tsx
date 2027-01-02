@@ -68,10 +68,10 @@ function choose(role: Role) {
   openDialog((close) => (
     <PickerDialog
       title={t("settings-fonts-" + role + "-label")}
-      current={() => chosen ?? null}
+      value={() => chosen ?? null}
       options={[["", t("settings-fonts-default")] as const, ...fitting.map(({ name }) => [name, name] as const)]}
       render={(name) => (name ? inItself(name) : t("settings-fonts-default"))}
-      choose={(family) => (family ? run("use", { role, family }) : run("reset", { role }))}
+      onChange={(family) => (family ? run("use", { role, family }) : run("reset", { role }))}
       onClose={close}
     />
   ));
@@ -80,12 +80,12 @@ function choose(role: Role) {
 const browse = () =>
   openDialog((close) => (
     <PickerDialog
-      stay
+      keepOpen
       title={t("settings-fonts-all")}
-      current={() => null}
+      value={() => null}
       options={families()!.map(({ name }) => [name, name] as const)}
       render={inItself}
-      choose={(name) => details(families()!.find((font) => font.name === name)!)}
+      onChange={(name) => details(families()!.find((font) => font.name === name)!)}
       onClose={close}
     />
   ));

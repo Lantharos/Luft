@@ -14,20 +14,20 @@ export function Filters({ search }: { search: Search }) {
         label={t("rover-search-kind")}
         options={named("kind", kinds)}
         icons={(kind) => symbols[kind === "any" ? "file" : kind]}
-        current={kind}
-        choose={setKind}
+        value={kind}
+        onChange={setKind}
       />
       <Select
         label={t("rover-search-modified")}
         options={named("modified", Object.keys(periods) as Period[])}
-        current={period}
-        choose={setPeriod}
+        value={period}
+        onChange={setPeriod}
       />
       <Select
         label={t("rover-search-size")}
         options={named("size", Object.keys(sizes) as Size[])}
-        current={size}
-        choose={setSize}
+        value={size}
+        onChange={setSize}
       />
       <view class="grow items-center justify-end gap-3">
         <view class="min-w-0 truncate text-body">{t("rover-search-contents")}</view>

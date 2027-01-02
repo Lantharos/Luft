@@ -1,5 +1,5 @@
 import { after, createSignal } from "@lantharos/adler";
-import { ConfirmDialog, openDialog, t, type ToastMessage } from "@lantharos/kontur";
+import { ConfirmDialog, notify, openDialog, t } from "@lantharos/kontur";
 import { request, type Target } from "../monitor/request.ts";
 import { entryOf, processOf } from "../monitor/tasks.ts";
 import type { Signal } from "../monitor/types.ts";
@@ -17,7 +17,6 @@ export interface Task {
   target: Target;
 }
 
-export const [notice, notify] = createSignal<ToastMessage | null>(null);
 /** Lines of what was asked to quit and may still run. */
 export const [stopping, setStopping] = createSignal<ReadonlySet<string>>(new Set());
 
@@ -27,7 +26,7 @@ const runs = (target: Target) =>
     : target.processes.some(({ pid, started }) => processOf(pid)?.started === started);
 
 /** Shows what went wrong, or goes on when nothing did. */
-const unless = (error: string | null, then?: () => void) => (error ? notify({ title: error }) : then?.());
+const unless = (error: string | null, then?: () => void) => (error ? notify(error) : then?.());
 
 export function signal({ target }: Task, signal: Signal, then?: () => void) {
   request({ kind: "signal", target, signal }, ({ error }) => unless(error, then));
@@ -49,7 +48,7 @@ function askToForce(task: Task) {
     <ConfirmDialog
       title={t("barometer-stuck-title", { name: task.name })}
       detail={t("barometer-stuck-description")}
-      action={t("barometer-force-quit")}
+      confirm={t("barometer-force-quit")}
       cancel={t("barometer-stuck-wait")}
       onConfirm={() => {
         kill(task);

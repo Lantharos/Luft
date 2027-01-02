@@ -117,7 +117,7 @@ function StoreSearch({ section, query, show }: SearchPageProps) {
         <Products items={others} show={show} />
         {() => {
           const reason = store.error();
-          if (reason) return <Failure title={t("search-apps-unavailable")} reason={reason} retry={store.retry} />;
+          if (reason) return <Failure title={t("search-apps-unavailable")} reason={reason} onRetry={store.retry} />;
           if (!none()) return null;
           return store.waiting() ? (
             <Loading label={t("sidebar-search")} />

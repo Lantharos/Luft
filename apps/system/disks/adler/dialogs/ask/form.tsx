@@ -1,5 +1,5 @@
 import { createEffect, untrack, type Accessor, type Child } from "@lantharos/adler";
-import { Button, Dialog, t } from "@lantharos/kontur";
+import { Button, Dialog, Problem, t } from "@lantharos/kontur";
 import type { Job } from "../../state/work.ts";
 
 interface FormProps {
@@ -72,9 +72,4 @@ export function Form(props: FormProps) {
       {props.children}
     </Dialog>
   );
-}
-
-/** Why something in a dialog didn’t work. */
-export function Problem({ text }: { text: Accessor<string> }) {
-  return () => text() && <view class="text-body text-danger">{text()}</view>;
 }

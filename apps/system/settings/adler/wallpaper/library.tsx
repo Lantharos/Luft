@@ -59,7 +59,7 @@ function Tile({ item, selected, choose }: PickProps & { item: Wallpaper }) {
                   {
                     label: t("settings-themes-from-wallpaper"),
                     icon: "palette",
-                    run: () => themeFromWallpaper(item.path),
+                    onClick: () => themeFromWallpaper(item.path),
                   },
                 ],
               ]}
@@ -88,9 +88,9 @@ export function Library({ folders, ...pick }: PickProps & { folders: WallpaperGr
         folders.length > 1 && (
           <Select
             label={t("settings-page-wallpaper")}
-            current={chosen}
+            value={chosen}
             options={folders.map(({ path, name }) => [path, name] as const)}
-            choose={(path) => {
+            onChange={(path) => {
               reveal(PAGE);
               show(path);
             }}

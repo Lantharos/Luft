@@ -5,19 +5,18 @@ import {
   Dialog,
   dialogOpen,
   Empty,
+  type IconName,
   MenuButton,
   openDialog,
-  PageBody,
+  Page,
   PageTitle,
   PageTransition,
-  Scroll,
   Shell,
+  Sidebar,
   SidebarItem,
   t,
   textFocused,
-  Toast,
   ToolbarButton,
-  type IconName,
 } from "@lantharos/kontur";
 import { leaveEditor } from "./dialogs/editor/discard.tsx";
 import { DrivePage } from "./drive/page.tsx";
@@ -33,7 +32,7 @@ import { drive, drives, editing, loaded, openDrive } from "./state/drives.ts";
 import { followLaunch } from "./state/launch.ts";
 import { ask } from "./state/request.ts";
 import type { Drive } from "./state/types.ts";
-import { busy, image, notice, notify, run, stoppable, working } from "./state/work.ts";
+import { busy, image, run, stoppable, working } from "./state/work.ts";
 
 const icons: Partial<Record<Drive["kind"], IconName>> = {
   usb: "usb",
@@ -71,17 +70,11 @@ function Drives() {
     return start?.removable ? null : rest.find(({ removable }) => removable)?.id;
   });
   return (
-    <Scroll fill aside>
-      <view
-        class="flex-col grow shrink-0"
-        focusGroup
-        accessibility={{ role: "group", label: t("disks-drives") }}
-      >
-        <For each={drives} by={({ id }) => id}>
-          {(each) => () => <Place drive={each()} first={each().id === first()} />}
-        </For>
-      </view>
-    </Scroll>
+    <Sidebar label={t("disks-drives")}>
+      <For each={drives} by={({ id }) => id}>
+        {(each) => () => <Place drive={each()} first={each().id === first()} />}
+      </For>
+    </Sidebar>
   );
 }
 
@@ -171,15 +164,10 @@ function Content() {
     if (!some()) return loaded() && <Empty icon="hard-drive" title={t("disks-no-drives")} />;
     return (
       <PageTransition
-        location={() => [drive()?.id, view(), ...path()].join(":")}
-        view={view}
+        page={() => [drive()?.id, view(), ...path()].join(":")}
         depth={() => (view() === "drive" ? 0 : 1 + path().length)}
       >
-        {() => (
-          <Scroll fill>
-            <PageBody>{view() === "space" ? <SpacePage /> : <DrivePage />}</PageBody>
-          </Scroll>
-        )}
+        {() => <Page>{view() === "space" ? <SpacePage /> : <DrivePage />}</Page>}
       </PageTransition>
     );
   };
@@ -192,7 +180,6 @@ export function Main() {
   shortcuts();
   return (
     <Shell
-      overlay={<Toast current={notice} dismiss={() => notify(null)} />}
       leading={() =>
         view() === "space" && <ToolbarButton icon="chevron-left" size={24} label={t("disks-back")} onClick={up} />
       }
@@ -200,9 +187,7 @@ export function Main() {
       actions={() => (view() === "space" ? <SpaceActions /> : editing() ? <EditorActions /> : <DriveActions />)}
       sidebar={<Drives />}
     >
-      <view class="grow min-h-0">
-        <Content />
-      </view>
+      <Content />
     </Shell>
   );
 }

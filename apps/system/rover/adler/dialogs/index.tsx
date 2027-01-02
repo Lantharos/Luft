@@ -1,5 +1,5 @@
-import { createMemo } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, DialogLayer, t } from "@lantharos/kontur";
+import { createEffect, createMemo, onCleanup, untrack } from "@lantharos/adler";
+import { Button, ConfirmDialog, Dialog, openDialog, t } from "@lantharos/kontur";
 import { QuickLook } from "../details/quicklook.tsx";
 import type { DialogState } from "../files/state.ts";
 import type { Browser } from "../model.ts";
@@ -24,20 +24,21 @@ function Failed({ message, onClose }: { message: string; onClose: () => void }) 
   );
 }
 
-export function FileDialogs({ app }: { app: Browser }) {
+/** Shows the dialog the window is asked for, or else what its work needs to know or couldn’t do. */
+export function followDialogs(app: Browser) {
   const asking = createMemo(() => app.jobs().find((job) => job.transfer()?.conflict));
-  return (
-    <DialogLayer
-      current={() => {
-        const state = app.dialog();
-        if (state) return () => render(state);
-        const job = asking();
-        if (job) return () => <Conflict app={app} job={job} />;
-        const [message] = app.failures();
-        return message ? () => <Failed message={message} onClose={app.forgetFailure} /> : null;
-      }}
-    />
-  );
+  const dialog = () => {
+    const state = app.dialog();
+    if (state) return () => render(state);
+    const job = asking();
+    if (job) return () => <Conflict app={app} job={job} />;
+    const [message] = app.failures();
+    return message ? () => <Failed message={message} onClose={app.forgetFailure} /> : null;
+  };
+  createEffect(() => {
+    const shown = dialog();
+    if (shown) onCleanup(untrack(() => openDialog(shown)));
+  });
   function render(state: DialogState) {
     if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
     if (state.type === "compress") return <Compress app={app} edit={state} />;
@@ -52,7 +53,7 @@ export function FileDialogs({ app }: { app: Browser }) {
         <ConfirmDialog
           title={all ? t("rover-empty-trash-title") : t("rover-delete-forever-title", { count: state.uris.length })}
           detail={t(all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
-          action={t(all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
+          confirm={t(all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
           onConfirm={() => app.execute({ action: state.type, uris: state.uris })}
           onClose={app.close}
         />

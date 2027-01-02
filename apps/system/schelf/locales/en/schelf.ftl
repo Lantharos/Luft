@@ -320,7 +320,6 @@ schelf-managed-downloaded = Your organization doesn't allow downloaded apps
 
 ## Discovery and app management
 
-title-forward = Forward
 discover-suggested = You might like
 discover-desktop = For your desktop
 discover-show = View

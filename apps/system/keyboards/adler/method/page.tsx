@@ -79,8 +79,8 @@ export function MethodPage({ editor }: { editor: MethodEditor }) {
       <view class="items-center gap-2 shrink-0">
         <Segmented<Table>
           label={t("keyboards-tabs")}
-          current={table}
-          choose={(next) => {
+          value={table}
+          onChange={(next) => {
             turnTo(null);
             search("");
             editor.show(next);
@@ -96,9 +96,9 @@ export function MethodPage({ editor }: { editor: MethodEditor }) {
               <view class="text-body text-muted">{t("keyboards-sequences-after")}</view>
               <Select<string>
                 label={t("keyboards-method-sequence-key")}
-                current={() => method().compose}
+                value={() => method().compose}
                 options={SEQUENCE_KEYS.map(([key, name]) => [key, name()] as const)}
-                choose={(key) => editor.setDetail("compose", key)}
+                onChange={(key) => editor.setDetail("compose", key)}
               />
             </>
           )

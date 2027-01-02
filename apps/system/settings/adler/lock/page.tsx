@@ -39,9 +39,9 @@ export function LockScreen() {
         </view>
         <Segmented
           label={t("settings-page-lock")}
-          current={shown}
+          value={shown}
           options={parts.map((id) => [id, t("settings-lock-" + id)] as const)}
-          choose={show}
+          onChange={show}
         />
       </view>
       {() => (

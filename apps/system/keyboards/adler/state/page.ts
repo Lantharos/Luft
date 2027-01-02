@@ -1,10 +1,10 @@
 import { batch, createRoot, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { notifyError } from "@lantharos/kontur";
 import { createLayoutEditor, type LayoutEditor } from "../layout/editor.ts";
 import { createMethodEditor, type MethodEditor } from "../method/editor.ts";
 import type { Layout, Method } from "../types.ts";
 import { createViewer, type Viewer } from "../view/viewer.ts";
 import { exists, first, type Made } from "./library.ts";
-import { complain } from "./notice.ts";
 import { ask } from "./request.ts";
 
 export type Page = { kind: Made["kind"] | "view"; id: string };
@@ -67,7 +67,7 @@ export async function openPage(next: Page | null) {
     const make = await read(next);
     if (untrack(page) === next) show(make);
   } catch (error) {
-    complain(error);
+    notifyError(error);
     if (untrack(page) === next) void openPage(untrack(first));
   }
 }

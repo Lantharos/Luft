@@ -114,9 +114,9 @@ const chooseFinger = (reader: Fingerprints, free: string[]) =>
   openDialog((close) => (
     <PickerDialog
       title={t("settings-users-fingerprint-add")}
-      current={() => null}
+      value={() => null}
       options={free.map((finger) => [finger, nameOf(finger)] as const)}
-      choose={(finger) =>
+      onChange={(finger) =>
         enroll(
           reader,
           finger,
@@ -131,7 +131,7 @@ const remove = (finger: string) =>
   confirm({
     title: t("settings-users-fingerprint-remove-title"),
     detail: t("settings-users-fingerprint-remove-description", { finger: nameOf(finger, true) }),
-    action: t("settings-users-remove"),
+    confirm: t("settings-users-remove"),
     op: "delete",
     data: finger,
   });

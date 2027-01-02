@@ -1,12 +1,11 @@
 import { createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, Dialog, Meter, NavTile, openDialog, t, ToggleTile } from "@lantharos/kontur";
+import { Button, Dialog, Meter, NavTile, openDialog, Problem, t, ToggleTile } from "@lantharos/kontur";
 import { place, volumeName } from "../../format.ts";
 import { encryptionOf, isEncrypted, protection, volumeOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";
 import type { Drive, Outcome, Volume } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
 import { confirm } from "../ask/confirm.tsx";
-import { Problem } from "../ask/form.tsx";
 import { withKey } from "../ask/key.tsx";
 import { openPassphrase } from "./passphrase.tsx";
 import { advancing, changing, progressSentence } from "./progress.ts";

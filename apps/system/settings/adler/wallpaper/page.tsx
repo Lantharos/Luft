@@ -102,17 +102,17 @@ function shuffle(folders: WallpaperGroup[]) {
     <SelectTile
       icon="shuffle"
       label={label("shuffle")}
-      current={folder}
+      value={folder}
       options={[["", label("shuffle-off")] as const, ...folders.map(({ path, name }) => [path, name] as const)]}
-      choose={(path) => change({ "luft.wallpaper-shuffle": path, ...(path && { "luft.wallpaper-shuffled": 0 }) })}
+      onChange={(path) => change({ "luft.wallpaper-shuffle": path, ...(path && { "luft.wallpaper-shuffled": 0 }) })}
     />,
     folder() && (
       <SelectTile
         icon="clock"
         label={label("shuffle-every")}
-        current={() => read<number>("luft.wallpaper-shuffle-every")}
+        value={() => read<number>("luft.wallpaper-shuffle-every")}
         options={MANY_TIMES_A_DAY.map((minutes) => [minutes, every(minutes)] as const)}
-        choose={(minutes) => change({ "luft.wallpaper-shuffle-every": minutes })}
+        onChange={(minutes) => change({ "luft.wallpaper-shuffle-every": minutes })}
       />
     ),
     folder() && <NavTile icon="skip-forward" label={label("shuffle-next")} trailing={false} onClick={next} />,
@@ -164,9 +164,9 @@ export function WallpaperPage() {
         {() => selected() && <Picture path={selected()} mode={mode} locked={locked()} />}
         <Segmented
           label={t("settings-wallpaper-for")}
-          current={mode}
+          value={mode}
           options={modes.map(([id, title]) => [id, t(title)] as const)}
-          choose={show}
+          onChange={show}
         />
       </view>
       {() => {
@@ -200,9 +200,9 @@ export function WallpaperPage() {
               <view class="flex-col gap-2">
                 <PictureTile
                   label={label("fit-title")}
-                  current={() => read<string>("background.picture-options") as Fit}
+                  value={() => read<string>("background.picture-options") as Fit}
                   options={fits.map(([id, name]) => [id, label(name)] as const)}
-                  choose={(fit) => change({ "background.picture-options": fit })}
+                  onChange={(fit) => change({ "background.picture-options": fit })}
                   picture={(fit, selected) => <Fitted fit={fit} selected={selected} />}
                 />
                 <Tiles fill>

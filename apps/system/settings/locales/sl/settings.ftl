@@ -14,7 +14,6 @@ settings-bluetooth-missing = Ta računalnik nima vmesnika Bluetooth
 ## Shared pieces
 
 settings-navigate-back = Nazaj
-settings-navigate-forward = Naprej
 settings-more-show = { $count ->
         [one] Pokaži še { $count }
         [two] Pokaži še { $count }

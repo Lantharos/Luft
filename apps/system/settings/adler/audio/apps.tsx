@@ -33,14 +33,14 @@ function AppVolume({ index }: { index: number }) {
               outputs().map((output) => ({
                 label: output.description,
                 checked: output.index === app()?.output,
-                run: () => audio("output", { index, output: output.index }),
+                onClick: () => audio("output", { index, output: output.index }),
               })),
             ]}
           />
         )
       }
-      current={() => app()?.volume ?? 0}
-      apply={(volume) => audio("volume", { target: "app", index, volume })}
+      value={() => app()?.volume ?? 0}
+      onChange={(volume) => audio("volume", { target: "app", index, volume })}
       max={loudest()}
       disabled={() => preview || muted()}
       format={percent}

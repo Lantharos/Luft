@@ -30,7 +30,7 @@ const forget = ({ connection, name, wired }: Saved) =>
   confirm({
     title: t(wired ? "settings-network-remove-title" : "settings-network-forget-title", { name, network: name }),
     detail: t(wired ? "settings-network-remove-description" : "settings-network-forget-description"),
-    action: t(wired ? "settings-network-remove-action" : "settings-network-forget.button"),
+    confirm: t(wired ? "settings-network-remove-action" : "settings-network-forget.button"),
     op: "remove",
     data: connection,
   });
@@ -41,9 +41,9 @@ function Kind({ connection, name, networkType }: Saved) {
   return (
     <Select
       label={name}
-      current={() => kind}
+      value={() => kind}
       options={kinds.map((id) => [id, kindName(id)] as const)}
-      choose={(networkType) => run("classify", { connection, networkType })}
+      onChange={(networkType) => run("classify", { connection, networkType })}
     />
   );
 }

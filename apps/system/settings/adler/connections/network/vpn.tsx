@@ -40,7 +40,7 @@ function removeConnection(connection: string, name: string) {
   confirm({
     title: t("settings-network-remove-title", { name }),
     detail: t("settings-network-remove-description"),
-    action: t("settings-network-remove-action"),
+    confirm: t("settings-network-remove-action"),
     op: "remove",
     data: connection,
   });

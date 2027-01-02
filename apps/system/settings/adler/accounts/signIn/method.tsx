@@ -44,7 +44,7 @@ export const removeMethod = (method: Method, id: string, name: string) =>
       <ConfirmDialog
         title={t(remove)}
         detail={name}
-        action={t("settings-users-remove")}
+        confirm={t("settings-users-remove")}
         busy={busy}
         onClose={close}
         onConfirm={() =>

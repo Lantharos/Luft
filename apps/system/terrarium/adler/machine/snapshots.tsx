@@ -9,16 +9,17 @@ import {
   Icon,
   IconButton,
   localized,
+  notifyError,
   picked as pickedColor,
+  type Placed,
   Scrollbar,
   Spinner,
   t,
-  type Placed,
 } from "@lantharos/kontur";
 import { askDeleteSnapshot, askFork, askRestore } from "../dialogs/ask.tsx";
 import { pictureOf } from "../state/machines.ts";
 import { open } from "../state/open.ts";
-import { ask, complain } from "../state/request.ts";
+import { ask } from "../state/request.ts";
 import type { Snapshot } from "../types.ts";
 
 const WIDTH = 132;
@@ -70,7 +71,7 @@ function TakeSnapshot() {
     if (taking()) return;
     take(true);
     ask("snapshot", { id: open()!.id, name: moment().format(Date.now()) })
-      .catch(complain)
+      .catch(notifyError)
       .finally(() => take(false));
   };
   return (

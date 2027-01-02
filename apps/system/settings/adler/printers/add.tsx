@@ -8,9 +8,9 @@ const chooseDriver = (name: string, drivers: PrinterDriver[], add: (driver: stri
   openDialog((close) => (
     <PickerDialog
       title={t("settings-printers-driver-title", { name })}
-      current={() => drivers.find(({ suits }) => suits)?.name ?? null}
+      value={() => drivers.find(({ suits }) => suits)?.name ?? null}
       options={drivers.map((driver) => [driver.name, driver.description] as const)}
-      choose={add}
+      onChange={add}
       onClose={close}
     />
   ));

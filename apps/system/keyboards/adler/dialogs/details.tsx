@@ -1,9 +1,8 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Dialog, Labelled, openDialog, Segmented, Select, Switch, t, TextField } from "@lantharos/kontur";
+import { Dialog, Labelled, notifyError, openDialog, Segmented, Select, Switch, t, TextField } from "@lantharos/kontur";
 import type { Detail, LayoutEditor } from "../layout/editor.ts";
 import { composePlaces } from "../layout/jobs.ts";
 import type { MethodEditor } from "../method/editor.ts";
-import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
 import type { ComposeKey, LayoutEntry } from "../types.ts";
 
@@ -80,7 +79,7 @@ export function openLayoutDetails(editor: LayoutEditor) {
   if (from)
     ask<LayoutEntry[]>("layouts", "system").then(
       (all) => setBase(all.find(({ id }) => id === from)?.name ?? ""),
-      complain,
+      notifyError,
     );
   openDialog((close) => (
     <Dialog title={t("keyboards-details-title")} onClose={close}>
@@ -95,9 +94,9 @@ export function openLayoutDetails(editor: LayoutEditor) {
         <view class="grow text-body font-medium">{t("keyboards-compose-key")}</view>
         <Select<ComposeKey>
           label={t("keyboards-compose-key")}
-          current={() => layout().options.compose}
+          value={() => layout().options.compose}
           options={composePlaces.map((place) => [place, composeName(place)] as const)}
-          choose={(compose) => setOptions({ ...layout().options, compose })}
+          onChange={(compose) => setOptions({ ...layout().options, compose })}
         />
       </view>
       {() =>
@@ -130,9 +129,9 @@ export function openMethodDetails(editor: MethodEditor) {
             <Labelled label={t("keyboards-method-page-size")}>
               <Segmented
                 label={t("keyboards-method-page-size")}
-                current={() => method().candidates}
+                value={() => method().candidates}
                 options={PAGE_SIZES}
-                choose={(size) => setDetail("candidates", size)}
+                onChange={(size) => setDetail("candidates", size)}
               />
             </Labelled>
             <view class="items-center gap-3 pl-4">

@@ -1,8 +1,18 @@
 import { createMemo, createSignal, untrack } from "@lantharos/adler";
-import { Button, Dialog, Labelled, openDialog, PasswordField, SecurityKeyTile, Segmented, t } from "@lantharos/kontur";
+import {
+  Button,
+  Dialog,
+  Labelled,
+  openDialog,
+  PasswordField,
+  Problem,
+  SecurityKeyTile,
+  Segmented,
+  t,
+} from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";
-import { Beside, Problem, Sealed } from "./sealed.tsx";
+import { Beside, Sealed } from "./sealed.tsx";
 import { cancelKey, pluggedKey, type Unlocked, type Unlocking, type Ways } from "./types.ts";
 
 type Way = "password" | "key" | "recovery";
@@ -98,8 +108,8 @@ function Unlock({ app, entries, title, action, run, close }: UnlockProps & { clo
             <Segmented
               label={t("rover-unlock-with")}
               options={choices.map((way) => [way, t("rover-unlock-" + way)] as const)}
-              current={way}
-              choose={(chosen) => {
+              value={way}
+              onChange={(chosen) => {
                 write("");
                 job.fail("");
                 choose(chosen);

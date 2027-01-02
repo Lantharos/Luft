@@ -18,9 +18,9 @@ function Profiles() {
             <SelectTile
               icon="settings-2"
               label={description}
-              current={() => profile!}
+              value={() => profile!}
               options={choices(profiles)}
-              choose={(name) => audio("profile", { index, name })}
+              onChange={(name) => audio("profile", { index, name })}
             />
           ))}
         </Tiles>

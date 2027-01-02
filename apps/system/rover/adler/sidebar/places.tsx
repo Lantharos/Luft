@@ -60,26 +60,26 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     list().hidden.map((entry) => ({
       label: t("rover-place-show", { name: label(entry) }),
       icon: entry.icon,
-      run: () => restore(entry.key),
+      onClick: () => restore(entry.key),
     }));
   function choices(place: Pin): MenuItem[][] {
     const { uri, key, directory } = place;
-    const opening: MenuItem[] = [{ label: t("rover-open"), icon: "folder-open", run: () => visit(app, place) }];
+    const opening: MenuItem[] = [{ label: t("rover-open"), icon: "folder-open", onClick: () => visit(app, place) }];
     if (directory)
-      opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(place) });
+      opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", onClick: () => tabs.add(place) });
     if (isPlace(uri))
-      opening.push({ label: t("rover-menu-properties"), icon: "info", run: () => about(uri, "properties") });
+      opening.push({ label: t("rover-menu-properties"), icon: "info", onClick: () => about(uri, "properties") });
     const row: MenuItem[] = [
       {
         label: t("rover-menu-remove-from-sidebar"),
         icon: "minus",
-        run: () => post("rover.sidebar", { action: "remove", key }),
+        onClick: () => post("rover.sidebar", { action: "remove", key }),
       },
     ];
     if (directory && key.includes("/"))
-      row.unshift({ label: t("rover-menu-change-icon"), icon: "palette", run: () => about(uri, "look") });
+      row.unshift({ label: t("rover-menu-change-icon"), icon: "palette", onClick: () => about(uri, "look") });
     const trash: MenuItem[] = [
-      { label: t("rover-empty-trash"), icon: "trash", destructive: true, run: () => post("rover.trashed", null) },
+      { label: t("rover-empty-trash"), icon: "trash", destructive: true, onClick: () => post("rover.trashed", null) },
     ];
     return [opening, row, hiddenPlaces(), key === "trash" ? trash : []];
   }

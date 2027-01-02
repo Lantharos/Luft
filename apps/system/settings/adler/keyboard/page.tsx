@@ -27,9 +27,9 @@ function CapsLock() {
       icon="lock"
       label={t("settings-keyboard-caps-lock")}
       picture={<Keycap width={112}>{() => printed() && t(printed()!)}</Keycap>}
-      current={chosen}
+      value={chosen}
       options={capsActions.map(([id, name]) => [id!, t(name!)] as const)}
-      choose={(id) =>
+      onChange={(id) =>
         change({ "sources.xkb-options": [...keys().filter((option) => !caps.test(option)), ...(id ? [id] : [])] })
       }
     />
@@ -67,8 +67,8 @@ function Typing() {
           min={100}
           max={2000}
           step={50}
-          current={() => read<number>("keyboard.delay")}
-          apply={(value) => change({ "keyboard.delay": value })}
+          value={() => read<number>("keyboard.delay")}
+          onChange={(value) => change({ "keyboard.delay": value })}
           disabled={still}
           format={delay().format}
         />
@@ -77,8 +77,8 @@ function Typing() {
           step={0.05}
           big
           format={percent}
-          current={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
-          apply={(speed) => change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })}
+          value={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
+          onChange={(speed) => change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })}
           disabled={still}
         />
       </Tiles>

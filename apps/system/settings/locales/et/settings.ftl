@@ -14,7 +14,6 @@ settings-bluetooth-missing = Selles arvutis pole Bluetoothi adapterit
 ## Shared pieces
 
 settings-navigate-back = Tagasi
-settings-navigate-forward = Edasi
 settings-more-show =
     { $count ->
         [one] Kuva veel { $count }

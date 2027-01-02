@@ -157,9 +157,9 @@ function picker(config: Config, places: Place[]) {
       <PromptDialog
         title={t("rover-new-folder")}
         value={t("rover-default-folder-name")}
-        action={t("rover-create")}
+        confirm={t("rover-create")}
         valid={(name) => !!name && !name.includes("/")}
-        onSubmit={(name) => command("create", { name })}
+        onConfirm={(name) => command("create", { name })}
         onClose={close}
       />
     ));
@@ -180,7 +180,7 @@ function picker(config: Config, places: Place[]) {
         <ConfirmDialog
           title={t("rover-chooser-replace-title", { count: names.length, name: names[0]! })}
           detail={t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
-          action={t("rover-chooser-replace")}
+          confirm={t("rover-chooser-replace")}
           onConfirm={() => {
             close();
             command("replace");
@@ -252,19 +252,19 @@ function picker(config: Config, places: Place[]) {
         label: t("rover-more-show-hidden"),
         icon: "view-reveal",
         checked: hidden(),
-        run: () => showHidden(!hidden()),
-        hint: t("rover-key-ctrl") + "+H",
+        onClick: () => showHidden(!hidden()),
+        trailing: t("rover-key-ctrl") + "+H",
       },
-      { label: t("rover-menu-quick-look"), icon: "eye", disabled: !rows().length, run: quickLook },
+      { label: t("rover-menu-quick-look"), icon: "eye", disabled: !rows().length, onClick: quickLook },
     ],
     [
       {
         label: t("rover-more-go-to-location"),
         icon: "square-pen",
-        run: () => bar.start(),
-        hint: t("rover-key-ctrl") + "+L",
+        onClick: () => bar.start(),
+        trailing: t("rover-key-ctrl") + "+L",
       },
-      { label: t("rover-more-refresh"), icon: "refresh-cw", run: refresh, hint: "F5" },
+      { label: t("rover-more-refresh"), icon: "refresh-cw", onClick: refresh, trailing: "F5" },
     ],
   ];
   const overlay = () => {
@@ -324,7 +324,7 @@ function picker(config: Config, places: Place[]) {
       overlay={overlay}
     >
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
-        <PageTransition location={location} view={view} depth={bar.depth}>
+        <PageTransition page={location} view={view} depth={bar.depth}>
           <Listing
             folder={folder}
             listings={listings}

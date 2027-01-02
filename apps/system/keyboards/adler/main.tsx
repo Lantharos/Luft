@@ -1,16 +1,5 @@
 import { createMemo, For, onCloseRequest, quit } from "@lantharos/adler";
-import {
-  Button,
-  IconButton,
-  PageBody,
-  PageTitle,
-  PageTransition,
-  Scroll,
-  Shell,
-  SidebarItem,
-  t,
-  Toast,
-} from "@lantharos/kontur";
+import { Button, IconButton, Page, PageTitle, PageTransition, Shell, Sidebar, SidebarItem, t } from "@lantharos/kontur";
 import { Actions } from "./actions.tsx";
 import { openNewLayout } from "./dialogs/newLayout.tsx";
 import { openNewMethod } from "./dialogs/newMethod.tsx";
@@ -18,7 +7,6 @@ import { LayoutPage } from "./layout/page.tsx";
 import { MethodPage } from "./method/page.tsx";
 import { followLaunch } from "./state/launch.ts";
 import { layouts, methods, type Made } from "./state/library.ts";
-import { notice, notify } from "./state/notice.ts";
 import { focused, open, openPage, page, ready, saveOpen } from "./state/page.ts";
 import { ViewPage } from "./view/page.tsx";
 
@@ -45,19 +33,17 @@ function Item({ kind, id, name, short }: Made & { name: string; short: string })
 
 function Places() {
   return (
-    <Scroll fill aside>
-      <view class="flex-col grow shrink-0" focusGroup>
-        <Group title={t("keyboards-sidebar-layouts")} add={t("keyboards-new-layout")} onAdd={() => openNewLayout()} />
-        <For each={layouts} by={({ id }) => id}>
-          {(each) => () => <Item kind="layout" {...each()} />}
-        </For>
-        <view style={{ height: 12 }} />
-        <Group title={t("keyboards-sidebar-methods")} add={t("keyboards-new-method")} onAdd={openNewMethod} />
-        <For each={methods} by={({ id }) => id}>
-          {(each) => () => <Item kind="method" {...each()} short={each().label} />}
-        </For>
-      </view>
-    </Scroll>
+    <Sidebar>
+      <Group title={t("keyboards-sidebar-layouts")} add={t("keyboards-new-layout")} onAdd={() => openNewLayout()} />
+      <For each={layouts} by={({ id }) => id}>
+        {(each) => () => <Item kind="layout" {...each()} />}
+      </For>
+      <view style={{ height: 12 }} />
+      <Group title={t("keyboards-sidebar-methods")} add={t("keyboards-new-method")} onAdd={openNewMethod} />
+      <For each={methods} by={({ id }) => id}>
+        {(each) => () => <Item kind="method" {...each()} short={each().label} />}
+      </For>
+    </Sidebar>
   );
 }
 
@@ -73,17 +59,15 @@ function Welcome() {
   );
 }
 
-function Page() {
+function Content() {
   const now = open();
   if (!now) return ready() && <Welcome />;
   if (now.kind === "method") return <MethodPage editor={now.editor} />;
   if (now.kind === "view") return <ViewPage viewer={now.viewer} />;
   return (
-    <Scroll fill>
-      <PageBody>
-        <LayoutPage editor={now.editor} />
-      </PageBody>
-    </Scroll>
+    <Page>
+      <LayoutPage editor={now.editor} />
+    </Page>
   );
 }
 
@@ -110,13 +94,8 @@ export function Main() {
         </view>
       }
       sidebar={focused() ? undefined : <Places />}
-      overlay={<Toast current={notice} dismiss={() => notify(null)} />}
     >
-      <view class="grow min-h-0">
-        <PageTransition location={() => key() ?? undefined} view={() => open()?.kind ?? "welcome"}>
-          {Page}
-        </PageTransition>
-      </view>
+      <PageTransition page={() => key() ?? undefined}>{Content}</PageTransition>
     </Shell>
   );
 }

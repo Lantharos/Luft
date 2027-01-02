@@ -24,8 +24,8 @@ export function TextPage() {
         <SliderTile
           big
           label={t("settings-appearance-text-size")}
-          current={textSize}
-          apply={(size) => change({ "interface.text-scaling-factor": size / 100 })}
+          value={textSize}
+          onChange={(size) => change({ "interface.text-scaling-factor": size / 100 })}
           min={80}
           max={160}
           step={5}

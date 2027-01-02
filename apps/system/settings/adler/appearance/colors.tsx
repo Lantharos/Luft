@@ -55,9 +55,9 @@ function Accent() {
     <PictureTile
       label={t("settings-appearance-accent")}
       action={() => read("luft.accent") === "custom" && <EditColor onClick={pick} />}
-      current={() => read<string>("luft.accent")}
+      value={() => read<string>("luft.accent")}
       options={["wallpaper", "white", "custom"].map((id) => [id, t("settings-appearance-accent-" + id)] as const)}
-      choose={(accent) => (accent === "custom" && !chosen() ? pick() : change({ "luft.accent": accent }))}
+      onChange={(accent) => (accent === "custom" && !chosen() ? pick() : change({ "luft.accent": accent }))}
       picture={(accent) => {
         if (accent === "custom") return () => <OwnSwatch color={chosen()} />;
         return <Swatch color={accent === "white" ? "#ffffff" : undefined}>{accent === "wallpaper" && <Backdrop round />}</Swatch>;
@@ -115,12 +115,12 @@ export function Colors() {
           <Accent />
           <PictureTile
             label={t("settings-appearance-corners")}
-            current={() => read<boolean>("luft.rounded-window-corners")}
+            value={() => read<boolean>("luft.rounded-window-corners")}
             options={[
               [true, t("settings-appearance-corners-rounded")],
               [false, t("settings-appearance-corners-square")],
             ]}
-            choose={(rounded) => change({ "luft.rounded-window-corners": rounded })}
+            onChange={(rounded) => change({ "luft.rounded-window-corners": rounded })}
             picture={(rounded) => <Corner rounded={rounded} />}
           />
           {mode() === "auto" &&

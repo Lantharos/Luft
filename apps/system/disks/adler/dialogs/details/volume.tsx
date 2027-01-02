@@ -1,12 +1,11 @@
 import { createSignal } from "@lantharos/adler";
-import { bytes, colors, Icon, NavTile, Spinner, t, Tiles } from "@lantharos/kontur";
+import { bytes, colors, Icon, NavTile, Problem, Spinner, t, Tiles } from "@lantharos/kontur";
 import { filesystemName, folderName, inner, isLocked, isProtected, volumeName } from "../../format.ts";
 import { holdsLuft, isEncrypted } from "../../state/drives.ts";
 import { isLuftStorage, typeName } from "../../state/partitionTypes.ts";
 import { ask } from "../../state/request.ts";
 import type { Drive, Volume } from "../../state/types.ts";
 import { createJob, type Job } from "../../state/work.ts";
-import { Problem } from "../ask/form.tsx";
 import { openStartup } from "../volume/startup.tsx";
 import { openFacts, type Fact } from "./facts.tsx";
 

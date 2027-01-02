@@ -81,7 +81,7 @@ export function confirm({ title, detail, action, destructive = false }: Question
       <ConfirmDialog
         title={t(title)}
         detail={t(detail)}
-        action={t(action)}
+        confirm={t(action)}
         destructive={destructive}
         busy={job.busy}
         problem={job.error}

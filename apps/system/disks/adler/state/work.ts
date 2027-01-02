@@ -1,9 +1,7 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
-import type { ToastMessage } from "@lantharos/kontur";
+import { notify } from "@lantharos/kontur";
 import { reasonFor } from "./request.ts";
 import type { ImageProgress, MoveProgress } from "./types.ts";
-
-export const [notice, notify] = createSignal<ToastMessage | null>(null);
 
 const [running, setRunning] = createSignal<string[]>([]);
 /** Whether something is being done to a drive or partition. */

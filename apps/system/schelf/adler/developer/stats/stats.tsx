@@ -95,12 +95,12 @@ function Results({
       <view class="justify-end">
         <Segmented
           label={t("developer-stats-measure")}
-          current={measure}
+          value={measure}
           options={[
             ["installs", installs],
             ["updates", updates],
           ]}
-          choose={choose}
+          onChange={choose}
         />
       </view>
       {() => {
@@ -134,9 +134,9 @@ export function StatsPage({ id, downloads }: { id: string; downloads: boolean })
       <view class="justify-end">
         <Segmented
           label={t("developer-stats-period")}
-          current={period}
+          value={period}
           options={[7, 30, 90].map((days) => [days, t("developer-stats-days", { count: days })] as const)}
-          choose={setPeriod}
+          onChange={setPeriod}
         />
       </view>
       {() => {

@@ -31,7 +31,7 @@ function choose(mode: UsbMode) {
   confirm({
     title: t(warning.title),
     detail: t(warning.detail),
-    action: t(warning.action),
+    confirm: t(warning.action),
     destructive: mode === "off",
     op: "usbMode",
     data: mode,
@@ -70,9 +70,9 @@ export function Usb() {
           label={label}
           action={managed && <Managed />}
           disabled={managed}
-          current={() => mode}
+          value={() => mode}
           options={modes.map((id) => [id, name(id)] as const)}
-          choose={choose}
+          onChange={choose}
           picture={(id, selected) => (
             <Icon name={icons[id]} size={28} color={() => (selected() ? colors.accent : colors.text)} />
           )}

@@ -113,9 +113,9 @@ export function proxy() {
       <Group>
         <SelectRow
           label={t("settings-network-proxy")}
-          current={mode}
+          value={mode}
           options={["none", "manual", "auto"].map((id) => [id, t(names[id]!)] as const)}
-          choose={(next) => {
+          onChange={(next) => {
             if (next === "auto") automatic();
             else if (next === "manual") manual();
             else change({ "proxy.mode": "none" });

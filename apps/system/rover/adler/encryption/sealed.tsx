@@ -84,7 +84,3 @@ export function Characters({ text, size }: { text: string; size: number }) {
     </view>
   );
 }
-
-export function Problem({ text }: { text: Accessor<string> }) {
-  return () => text() && <view class="text-body text-danger">{text()}</view>;
-}

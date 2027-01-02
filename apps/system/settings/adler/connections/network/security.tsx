@@ -39,9 +39,9 @@ export function linkSettings(profile: Profile) {
       <>
         <SelectRow
           label={t(wifi ? "settings-network-private-address" : "settings-network-hardware-address")}
-          current={mode}
+          value={mode}
           options={choices}
-          choose={setMode}
+          onChange={setMode}
         />
         {() => mode() === "custom" && mac.row()}
         <FieldRow

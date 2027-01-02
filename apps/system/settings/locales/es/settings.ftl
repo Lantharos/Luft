@@ -14,7 +14,6 @@ settings-bluetooth-missing = Este ordenador no tiene adaptador Bluetooth
 ## Shared pieces
 
 settings-navigate-back = Atrás
-settings-navigate-forward = Adelante
 settings-more-show = { $count ->
         [one] Mostrar { $count } más
        *[other] Mostrar { $count } más

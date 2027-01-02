@@ -34,9 +34,9 @@ function Wallpaper({ sharedWallpaper: picture }: LoginScreen) {
   const choice = (
     <PictureTile
       label={t("settings-login-wallpaper")}
-      current={() => (picture ? "shared" : "own")}
+      value={() => (picture ? "shared" : "own")}
       options={(["own", "shared"] as const).map((id) => [id, t("settings-login-wallpaper-" + id)] as const)}
-      choose={(next) => run(next === "shared" ? "wallpaper" : "individual")}
+      onChange={(next) => run(next === "shared" ? "wallpaper" : "individual")}
       picture={(id, selected) => (
         <Icon
           name={id === "own" ? "users-round" : "image"}
@@ -101,12 +101,12 @@ function Session({ sessions, defaultSession }: LoginScreen) {
     <SelectTile
       icon="app-window"
       label={t("settings-login-session")}
-      current={() => defaultSession}
+      value={() => defaultSession}
       options={[
         ["", t("settings-login-session-automatic")],
         ...sessions.map(({ id, name }) => [id, name] as const),
       ]}
-      choose={(session) => run("session", session)}
+      onChange={(session) => run("session", session)}
     />
   );
 }

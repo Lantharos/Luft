@@ -1,5 +1,5 @@
 import { untrack } from "@lantharos/adler";
-import { bytes, t } from "@lantharos/kontur";
+import { bytes, notify, t } from "@lantharos/kontur";
 import { isProtected, volumeName } from "../format.ts";
 import { current } from "../map/pieces.ts";
 import { copied, type Copied } from "../state/copied.ts";
@@ -7,7 +7,6 @@ import { drive, editing, volumeOf } from "../state/drives.ts";
 import { hold } from "../state/held.ts";
 import { typeFor } from "../state/partitionTypes.ts";
 import type { Drive, Volume } from "../state/types.ts";
-import { notify } from "../state/work.ts";
 import { alignUp, creatable, gaps, layoutOf, type Span } from "./model.ts";
 import { layout, newKey, push, select } from "./plan.ts";
 import { startEditing } from "./start.ts";

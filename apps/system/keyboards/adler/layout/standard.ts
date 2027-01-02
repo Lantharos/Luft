@@ -1,6 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { localized } from "@lantharos/kontur";
-import { complain } from "../state/notice.ts";
+import { localized, notifyError } from "@lantharos/kontur";
 import { ask } from "../state/request.ts";
 import type { DeadKey, Pair, Sign } from "../types.ts";
 import { standardName } from "./table.ts";
@@ -21,5 +20,5 @@ ask<(Sign & { spacing: string; pairs: Pair[] })[]>("layouts", "deadKeys").then(
         ]),
       ),
     ),
-  complain,
+  notifyError,
 );

@@ -240,7 +240,6 @@ account-close = Stäng
 account-not-now = Inte nu
 schelf-managed = Hanteras av din organisation
 schelf-managed-downloaded = Din organisation tillåter inte nedladdade appar
-title-forward = Framåt
 discover-suggested = Du kanske gillar
 discover-desktop = För ditt skrivbord
 discover-show = Visa

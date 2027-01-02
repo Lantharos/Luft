@@ -11,10 +11,10 @@ import {
   untrack,
   windowShown,
 } from "@lantharos/adler";
-import { dialogOpen } from "@lantharos/kontur";
+import { dialogOpen, notifyError } from "@lantharos/kontur";
 import type { Machine } from "../types.ts";
 import { isOn, isResting, machineOf, machines } from "./machines.ts";
-import { ask, complain, onTold } from "./request.ts";
+import { ask, onTold } from "./request.ts";
 
 /** The machine this window belongs to, when it isn’t Terrarium’s main one. */
 export const alone = feed<string | null>("terrarium.alone");
@@ -47,7 +47,7 @@ export function start({ id, state }: Machine) {
     () => setWaking(null),
     (error) => {
       setWaking(null);
-      complain(error);
+      notifyError(error);
     },
   );
 }

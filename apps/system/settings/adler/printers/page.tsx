@@ -5,6 +5,7 @@ import {
   Empty,
   Group,
   Loading,
+  notify,
   Row,
   Section,
   Sections,
@@ -14,7 +15,7 @@ import {
   ToggleTile,
 } from "@lantharos/kontur";
 import { run } from "../shared/bridge";
-import { Action, confirm, notify } from "../shared/dialogs";
+import { Action, confirm } from "../shared/dialogs";
 import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
 import type { Printer, PrintersState, PrintJob } from "./types";
@@ -37,7 +38,7 @@ const remove = ({ name, description }: Printer) =>
   confirm({
     title: t("settings-printers-remove-confirm", { name: description || name }),
     detail: t("settings-printers-remove-confirm-description"),
-    action: t("settings-printers-remove"),
+    confirm: t("settings-printers-remove"),
     op: "remove",
     data: name,
   });
@@ -51,27 +52,27 @@ function Options({ printer }: { printer: Printer }) {
         <SelectTile
           icon="file"
           label={t("settings-printers-paper")}
-          current={() => mediaDefault}
+          value={() => mediaDefault}
           options={papers(printer).map(({ value, label }) => [value, label] as const)}
-          choose={configure("media")}
+          onChange={configure("media")}
         />
       )}
       {sides.length > 0 && (
         <SelectTile
           icon="book-open"
           label={t("settings-printers-sides")}
-          current={() => sidesDefault}
+          value={() => sidesDefault}
           options={known(sides, SIDES)}
-          choose={configure("sides")}
+          onChange={configure("sides")}
         />
       )}
       {colorModes.length > 0 && (
         <SelectTile
           icon="palette"
           label={t("settings-printers-color")}
-          current={() => colorModeDefault}
+          value={() => colorModeDefault}
           options={known(colorModes, COLOR_MODES)}
-          choose={configure("print-color-mode")}
+          onChange={configure("print-color-mode")}
         />
       )}
       {!printer.default && (

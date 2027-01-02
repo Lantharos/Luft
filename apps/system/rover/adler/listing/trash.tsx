@@ -12,8 +12,8 @@ export function TrashDrives({ app }: { app: Browser }) {
   const choice = {
     label: t("rover-trash-location"),
     options: app.trashRoots().map((uri) => [uri, uri ? driveName(uri) : t("rover-place-home")] as const),
-    current: app.trashRoot,
-    choose: app.chooseTrash,
+    value: app.trashRoot,
+    onChange: app.chooseTrash,
   };
   return (
     <view class="shrink-0 mx-5 mb-3">

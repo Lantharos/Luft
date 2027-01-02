@@ -63,8 +63,8 @@ function ChannelDialog({ id, page, installed, close }: ChannelDialogProps) {
     >
       <Choices
         label={t("app-channel")}
-        current={selected}
-        choose={select}
+        value={selected}
+        onChange={select}
         disabled={pending}
         options={page.choices!.map((channel) => [channel, channelTitle(channel), hints(page, channel, installed)])}
       />

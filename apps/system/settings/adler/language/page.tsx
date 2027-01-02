@@ -69,10 +69,10 @@ function ZoneTile({ clock, zone, minute }: ZoneProps) {
       <SelectTile
         {...tile}
         detail={() => offsetLabel(offset(zone()))}
-        current={zone}
+        value={zone}
         options={choices()}
         disabled={() => read<boolean>("datetime.automatic-timezone")}
-        choose={(timezone) => run("timezone", { timezone })}
+        onChange={(timezone) => run("timezone", { timezone })}
         terms={(id) => id.replaceAll("_", " ") + " " + offsetLabel(offset(id))}
         trailing={(id) => (
           <view class="shrink-0 gap-3 text-body text-muted tabular-nums">
@@ -137,12 +137,12 @@ function TimeFormat({ locale }: { locale: () => string }) {
   return (
     <PictureTile
       label={t("settings-datetime-time-format")}
-      current={() => read<string>("interface.clock-format")}
+      value={() => read<string>("interface.clock-format")}
       options={[
         ["24h", t("settings-datetime-format-24h")],
         ["12h", t("settings-datetime-format-12h")],
       ]}
-      choose={(format) => change({ "interface.clock-format": format })}
+      onChange={(format) => change({ "interface.clock-format": format })}
       picture={(format) => (
         <view class="text-title font-semibold tabular-nums">{() => sample(format === "12h" ? "h12" : "h23")}</view>
       )}
@@ -161,10 +161,10 @@ function Language({ selected, updated }: { selected: () => string; updated: () =
         icon="languages"
         label={label}
         detail={() => updated() && t("settings-region-language-next-sign-in")}
-        current={selected}
+        value={selected}
         options={LANGUAGES.map(({ posix, name }) => [posix, name] as const)}
         disabled={computer().preview}
-        choose={(next) => post("settings.language", next)}
+        onChange={(next) => post("settings.language", next)}
       />
     );
 }
@@ -212,9 +212,9 @@ export function LanguageAndTime() {
                 ? t("settings-region-formats-next-sign-in", { sample: formatsSample(region()) })
                 : formatsSample(selected())
             }
-            current={region}
+            value={region}
             options={[["", t("settings-region-formats-language")], ...regionFormats]}
-            choose={(next) => change({ "locale.region": next })}
+            onChange={(next) => change({ "locale.region": next })}
           />
         </Tiles>
       </Section>

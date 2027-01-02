@@ -99,8 +99,8 @@ export function ChooserBar(props: BarProps) {
         <Select
           label={t("rover-chooser-filter")}
           options={config.filters.map((option, i) => [i, option.name] as const)}
-          current={() => props.filter()!}
-          choose={props.setFilter}
+          value={() => props.filter()!}
+          onChange={props.setFilter}
         />
       </view>
     );

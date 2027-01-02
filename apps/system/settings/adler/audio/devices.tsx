@@ -116,7 +116,7 @@ export function DeviceTile({ target }: { target: Target }) {
     const devices = (input ? sound()?.inputs : sound()?.outputs) ?? [];
     const pick = (items: Choice[], chosen: string | null, choose: (name: string) => void) =>
       items.length > 1
-        ? [items.map(({ name, description }) => ({ label: description, checked: name === chosen, run: () => choose(name) }))]
+        ? [items.map(({ name, description }) => ({ label: description, checked: name === chosen, onClick: () => choose(name) }))]
         : [];
     return [
       ...pick(devices, name, (name) => audio("default", { target, name })),
@@ -144,9 +144,9 @@ export function DeviceTile({ target }: { target: Target }) {
         {() => (
           <Slider
             label={t(input ? "settings-sound-input-level" : "settings-sound-volume")}
-            current={() => current()?.volume ?? 0}
-            apply={(volume) => audio("volume", { target, index: current()!.index, volume })}
-            settled={input ? undefined : () => run("volumeChanged")}
+            value={() => current()?.volume ?? 0}
+            onChange={(volume) => audio("volume", { target, index: current()!.index, volume })}
+            onSettle={input ? undefined : () => run("volumeChanged")}
             max={input ? 1 : loudest()}
             disabled={() => preview || muted()}
           />
@@ -166,8 +166,8 @@ export function Balance() {
       label={t("settings-sound-balance")}
       min={-1}
       step={0.05}
-      current={() => active("output")?.balance ?? 0}
-      apply={(value) => audio("balance", { index: active("output")!.index, balance: value })}
+      value={() => active("output")?.balance ?? 0}
+      onChange={(value) => audio("balance", { index: active("output")!.index, balance: value })}
       disabled={() => computer().preview}
       format={balance}
     />

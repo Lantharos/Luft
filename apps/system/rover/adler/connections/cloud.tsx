@@ -98,9 +98,9 @@ function rename(app: Browser, entry: Entry) {
     <PromptDialog
       title={t("rover-menu-rename")}
       value={entry.name}
-      action={t("rover-rename-confirm")}
+      confirm={t("rover-rename-confirm")}
       valid={(name) => !!name && !name.includes("/") && name !== entry.name}
-      onSubmit={(name) => cloudAction(app, { action: "rename", path: path(entry), name })}
+      onConfirm={(name) => cloudAction(app, { action: "rename", path: path(entry), name })}
       onClose={close}
     />
   ));
@@ -114,7 +114,7 @@ function trashDocuments(app: Browser, entries: Entry[]) {
           ? t("rover-cloud-remove-question", { name: entries[0]!.name })
           : t("rover-cloud-remove-several", { count: entries.length })
       }
-      action={t("rover-document-trash")}
+      confirm={t("rover-document-trash")}
       onConfirm={() => {
         close();
         cloudAction(app, { action: "trash", paths: entries.map(path) });
@@ -167,7 +167,7 @@ const removal = (app: Browser, entries: Entry[]): MenuItem => ({
 
 const documentItems = (app: Browser, entry: Entry, doc: Document): MenuItem[][] => [
   [
-    { label: t("rover-document-open", { kind: doc.kind }), icon: "external-link", run: () => openCloud(entry) },
+    { label: t("rover-document-open", { kind: doc.kind }), icon: "external-link", onClick: () => openCloud(entry) },
     item("rover-menu-copy-link", "copy", () => copyLinks(app, [entry])),
     ...(doc.formats.length ? [item("rover-document-save-as", "download", () => saveAs(app, entry, doc))] : []),
   ],

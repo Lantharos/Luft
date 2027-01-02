@@ -1,11 +1,11 @@
 import { createEffect, createMemo, createSignal, feed, onCleanup, untrack, type Child } from "@lantharos/adler";
-import { Button, Spinner, t } from "@lantharos/kontur";
+import { Button, Group, Spinner, t } from "@lantharos/kontur";
 import type { Extension, PageSection } from "./types";
 import { amountsOf, frameOf } from "./amounts.tsx";
 import { ORIGINS, PERMISSIONS } from "./labels";
 import { holdsAnywhere, shown, subpageOf } from "./visibility";
 import { confirm, extensionList, run, type Roster, watchExtensions } from "./state.tsx";
-import { Group, heading, row } from "./rows.tsx";
+import { heading, row } from "./rows.tsx";
 
 import { preview } from "../store/data.ts";
 import { declared, note, toggle } from "./controls";

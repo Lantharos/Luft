@@ -61,19 +61,19 @@ function openPort(anywhere: boolean, reload: () => void) {
         <Group>
           <SelectRow
             label={t("settings-network-firewall-protocol")}
-            current={protocol}
+            value={protocol}
             options={[
               ["tcp", t("settings-network-firewall-tcp")],
               ["udp", t("settings-network-firewall-udp")],
             ]}
-            choose={setProtocol}
+            onChange={setProtocol}
           />
           {anywhere && (
             <SelectRow
               label={t("settings-page-network")}
-              current={networks}
+              value={networks}
               options={["home", "anywhere"].map((id) => [id, access(id)] as const)}
-              choose={setNetworks}
+              onChange={setNetworks}
             />
           )}
         </Group>
@@ -99,9 +99,9 @@ function Rules({ rules, extensions, reload }: State & { rules: Firewall; reload:
               <SelectRow
                 label={name}
                 detail={!networkType && t("settings-network-firewall-unchosen")}
-                current={() => kind}
+                value={() => kind}
                 options={(["home", "public"] as const).map((id) => [id, label(id)] as const)}
-                choose={(networkType) => run("classify", { connection, networkType }, reload)}
+                onChange={(networkType) => run("classify", { connection, networkType }, reload)}
               />
             );
           })}
@@ -114,9 +114,9 @@ function Rules({ rules, extensions, reload }: State & { rules: Firewall; reload:
             <Row label={name}>
               <Select
                 label={t("settings-network-firewall-access-label", { app: name })}
-                current={() => (!anywhere && allowed === "anywhere" ? "home" : allowed)}
+                value={() => (!anywhere && allowed === "anywhere" ? "home" : allowed)}
                 options={choices.map((choice) => [choice, access(choice)] as const)}
-                choose={(access) => run("appAccess", { kind, id, access }, reload)}
+                onChange={(access) => run("appAccess", { kind, id, access }, reload)}
               />
               <IconButton
                 icon="x"

@@ -24,8 +24,8 @@ function speed(id: string, current: () => number, apply: (speed: number) => void
       before={end("settings-mouse-slower")}
       after={end("settings-mouse-faster")}
       step={0.025}
-      current={() => (current() + range) / (2 * range)}
-      apply={(amount) => apply(amount * 2 * range - range)}
+      value={() => (current() + range) / (2 * range)}
+      onChange={(amount) => apply(amount * 2 * range - range)}
     />
   );
 }
@@ -44,12 +44,12 @@ function MouseOptions() {
             <MouseBody size={1.2} choose={choose} />
             <Segmented
               label={t("settings-mouse-primary-button")}
-              current={() => read<boolean>("mouse.left-handed")}
+              value={() => read<boolean>("mouse.left-handed")}
               options={[
                 [false, t("settings-mouse-primary-button-left")],
                 [true, t("settings-mouse-primary-button-right")],
               ]}
-              choose={choose}
+              onChange={choose}
             />
           </view>
         </view>
@@ -95,24 +95,24 @@ function TouchpadOptions() {
             <Tiles>
               <PictureTile
                 label={t("settings-mouse-touchpad-scroll-with")}
-                current={edge}
+                value={edge}
                 options={[
                   [false, t("settings-mouse-touchpad-two-fingers")],
                   [true, t("settings-mouse-touchpad-scroll-edge")],
                 ]}
-                choose={(edge) =>
+                onChange={(edge) =>
                   change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge })
                 }
                 picture={(edge, lit) => <Pad width={112} touching={!edge} edge={edge} lit={lit} />}
               />
               <PictureTile
                 label={t("settings-mouse-touchpad-secondary-click")}
-                current={corner}
+                value={corner}
                 options={[
                   [false, t("settings-mouse-touchpad-two-fingers")],
                   [true, t("settings-mouse-touchpad-click-corner")],
                 ]}
-                choose={(corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" })}
+                onChange={(corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" })}
                 picture={(corner, lit) => <Pad width={112} touching={!corner} corner={corner} lit={lit} />}
               />
             </Tiles>

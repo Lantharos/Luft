@@ -63,8 +63,8 @@ export function Amount({ title, value, min, max, step, unit, set }: AmountProps)
       ) : (
         <Stepper
           label={title}
-          current={value}
-          apply={set}
+          value={value}
+          onChange={set}
           min={min ?? -Infinity}
           max={max ?? Infinity}
           step={by}
@@ -82,8 +82,8 @@ export function Amount({ title, value, min, max, step, unit, set }: AmountProps)
       </view>
       <Slider
         label={title}
-        current={value}
-        apply={set}
+        value={value}
+        onChange={set}
         min={min}
         max={max}
         step={step ?? stepOf(min, max)}

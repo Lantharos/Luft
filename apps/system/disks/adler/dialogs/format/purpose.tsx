@@ -36,13 +36,13 @@ export function Purpose({ current, choose, use, setUse }: PurposeProps) {
     <>
       <PictureTile
         label={t("disks-format-purpose")}
-        current={use}
+        value={use}
         options={[
           ["everywhere", t("disks-format-purpose-everywhere")],
           ["linux", t("disks-format-purpose-linux")],
           ["other", t("disks-format-purpose-other")],
         ]}
-        choose={(next) => {
+        onChange={(next) => {
           setUse(next);
           choose(best[next] ?? current());
         }}
@@ -63,9 +63,9 @@ export function Purpose({ current, choose, use, setUse }: PurposeProps) {
           <Select
             wide
             label={t("disks-format-filesystem")}
-            current={current}
+            value={current}
             options={FILESYSTEMS.map((each) => [each, described(each)] as const)}
-            choose={choose}
+            onChange={choose}
           />
         )
       }

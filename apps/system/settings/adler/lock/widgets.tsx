@@ -22,10 +22,10 @@ export function Widgets() {
     openDialog((close) => (
       <PickerDialog
         title={t("settings-lock-add")}
-        current={() => null}
+        value={() => null}
         options={widgets.map((name) => [name, label(name)] as const)}
         leading={(name) => <WidgetFace name={name} size={34} now={now} />}
-        choose={(name) => save([...selected(), name])}
+        onChange={(name) => save([...selected(), name])}
         onClose={close}
       />
     ));

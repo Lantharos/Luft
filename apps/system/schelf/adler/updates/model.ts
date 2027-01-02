@@ -111,5 +111,5 @@ export function updateAll(rows: UpdateGroup[]) {
 export function shortcut(record: Installed) {
   const row = updateFor(record);
   if (!row || checking() || locked(row.action.key)) return;
-  return { label: row.label, run: row.run };
+  return { label: row.label, onClick: row.run };
 }

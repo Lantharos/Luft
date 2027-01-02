@@ -86,9 +86,9 @@ function Seeing() {
       </Spread>
       <PictureTile
         label={t("settings-accessibility-cursor-size")}
-        current={() => read<number>("interface.cursor-size")}
+        value={() => read<number>("interface.cursor-size")}
         options={CURSOR_SIZES.map(([size, id]) => [size, t("settings-cursors-size-" + id)] as const)}
-        choose={(size) => change({ "interface.cursor-size": size })}
+        onChange={(size) => change({ "interface.cursor-size": size })}
         picture={(size, selected) => (
           <Icon
             name="mouse-pointer-2"
@@ -128,12 +128,12 @@ function Hearing() {
         extra: () => (
           <Segmented
             label={t("settings-accessibility-flash-type")}
-            current={() => read<string>("wm.visual-bell-type")}
+            value={() => read<string>("wm.visual-bell-type")}
             options={[
               ["frame-flash", t("settings-accessibility-flash-window")],
               ["fullscreen-flash", t("settings-accessibility-flash-screen")],
             ]}
-            choose={(type) => change({ "wm.visual-bell-type": type })}
+            onChange={(type) => change({ "wm.visual-bell-type": type })}
           />
         ),
       })}

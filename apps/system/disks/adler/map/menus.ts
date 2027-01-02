@@ -18,10 +18,12 @@ import { ask, askToOpen } from "../state/request.ts";
 import type { Drive, Volume } from "../state/types.ts";
 import { imaging, run } from "../state/work.ts";
 
-const item = (id: string, icon: IconName, run: () => void, more: Partial<MenuItem> = {}): MenuItem => ({
+type Extras = Pick<MenuItem, "disabled" | "destructive" | "trailing">;
+
+const item = (id: string, icon: IconName, onClick: () => void, more: Extras = {}): MenuItem => ({
   label: t("disks-action-" + id),
   icon,
-  run,
+  onClick,
   ...more,
 });
 
@@ -73,7 +75,7 @@ export function volumeMenu(drive: Drive, volume: Volume): MenuGroups {
   return [
     ...use,
     [
-      copyable(volume) && item("copy", "copy", () => copy(drive, volume), { hint: `${t("disks-key-ctrl")}+C` }),
+      copyable(volume) && item("copy", "copy", () => copy(drive, volume), { trailing: `${t("disks-key-ctrl")}+C` }),
       ...imageItems(drive, { block: volume.block, name: volumeName(volume) }),
     ],
     [
@@ -90,7 +92,7 @@ export function driveMenu(drive: Drive): MenuGroups {
     .map((system) => ({
       label: t("disks-remove-system", { name: system.name }),
       icon: "power",
-      run: () => openRemove(system),
+      onClick: () => openRemove(system),
     }));
   const details = [item("drive-details", "info", () => openDriveDetails(drive)), ...leftovers];
   const encrypting = volumesOf(drive).some((volume) => advancing(encryptionOf(volume)));

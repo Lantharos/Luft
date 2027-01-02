@@ -1,6 +1,5 @@
-import { Dialog, Labelled, openDialog, t, TextField } from "@lantharos/kontur";
+import { Dialog, Labelled, notifyError, openDialog, t, TextField } from "@lantharos/kontur";
 import type { LayoutEditor } from "../layout/editor.ts";
-import { complain } from "../state/notice.ts";
 
 type Detail = "name" | "symbol" | "spacing";
 
@@ -15,7 +14,7 @@ export function openDeadDetails(editor: LayoutEditor, keysym: string) {
           label={label}
           placeholder=""
           value={() => editor.own(keysym)?.[detail] ?? ""}
-          onChange={(text) => void editor.changeDead(detail, keysym, (dead) => ({ ...dead, [detail]: text })).catch(complain)}
+          onChange={(text) => void editor.changeDead(detail, keysym, (dead) => ({ ...dead, [detail]: text })).catch(notifyError)}
           onSubmit={close}
         />
       </Labelled>

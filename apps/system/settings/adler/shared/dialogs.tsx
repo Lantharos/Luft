@@ -1,17 +1,12 @@
-import { createSignal, type Accessor } from "@lantharos/adler";
-import { Button, ConfirmDialog, openDialog, PromptDialog, t, Toast, type ToastMessage } from "@lantharos/kontur";
+import type { Accessor } from "@lantharos/adler";
+import { Button, ConfirmDialog, openDialog, PromptDialog, t } from "@lantharos/kontur";
 import { createTask } from "./bridge";
-
-const [notice, notify] = createSignal<ToastMessage | null>(null);
-export { notify };
-
-/** Where a page says that something worked. */
-export const Notices = () => <Toast current={notice} dismiss={() => notify(null)} />;
 
 interface Question {
   title: string;
   detail?: string;
-  action: string;
+  /** The answer that goes ahead. */
+  confirm: string;
   destructive?: boolean;
   op: string;
   data?: unknown;
@@ -40,7 +35,7 @@ export function confirm({ op, data, done, ...question }: Question) {
 
 export function edit(title: string, value: string, save: (value: string) => void, valid?: (value: string) => boolean) {
   openDialog((close) => (
-    <PromptDialog title={title} value={value} action={t("settings-users-save")} valid={valid} onSubmit={save} onClose={close} />
+    <PromptDialog title={title} value={value} confirm={t("settings-users-save")} valid={valid} onConfirm={save} onClose={close} />
   ));
 }
 

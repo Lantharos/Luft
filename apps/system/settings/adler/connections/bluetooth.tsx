@@ -98,7 +98,7 @@ function Details({ device, close }: { device: BluetoothDevice; close: () => void
     confirm({
       title: t("settings-bluetooth-forget-confirm", { name }),
       detail: t("settings-bluetooth-forget-confirm.description"),
-      action: t("settings-bluetooth-forget"),
+      confirm: t("settings-bluetooth-forget"),
       op: "forget",
       data: path,
       done: close,
@@ -180,7 +180,7 @@ function FromWindows() {
         <ConfirmDialog
           title={t("settings-bluetooth-windows")}
           detail={names()}
-          action={t("settings-bluetooth-pair")}
+          confirm={t("settings-bluetooth-pair")}
           destructive={false}
           busy={busy}
           onClose={close}
@@ -216,9 +216,9 @@ function Visibility({ adapter, discoverable }: { adapter: () => Adapter; discove
       extra={() => (
         <Select
           label={t("settings-bluetooth-visible-duration")}
-          current={timeout}
+          value={timeout}
           options={offered().map((seconds) => [seconds, lasting(seconds)] as const)}
-          choose={(timeout) => run("visible", { visible: true, timeout })}
+          onChange={(timeout) => run("visible", { visible: true, timeout })}
         />
       )}
     />

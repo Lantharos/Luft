@@ -36,12 +36,12 @@ function add(options: Source[]) {
   openDialog((close) => (
     <PickerDialog
       title={t("settings-keyboard-add-source")}
-      current={() => null}
+      value={() => null}
       options={options.map(({ name }, i) => [i, name] as const)}
       leading={(i) => (
         <Icon name={options[i]!.type === "ibus" ? "languages" : "keyboard"} size={18} color={colors.muted} />
       )}
-      choose={(i) => save([...sources(), [options[i]!.type, options[i]!.id]])}
+      onChange={(i) => save([...sources(), [options[i]!.type, options[i]!.id]])}
       onClose={close}
     />
   ));
@@ -67,22 +67,22 @@ export function InputSources() {
     };
     return [
       link && editorInstalled()
-        ? [{ label: t("settings-keyboard-source-edit"), icon: "pencil", run: () => open(link) }]
+        ? [{ label: t("settings-keyboard-source-edit"), icon: "pencil", onClick: () => open(link) }]
         : [],
       items.length > 1
         ? [
-            { label: t("settings-keyboard-source-up"), icon: "arrow-up", disabled: index === 0, run: () => move(-1) },
+            { label: t("settings-keyboard-source-up"), icon: "arrow-up", disabled: index === 0, onClick: () => move(-1) },
             {
               label: t("settings-keyboard-source-down"),
               icon: "arrow-down",
               disabled: index === items.length - 1,
-              run: () => move(1),
+              onClick: () => move(1),
             },
             {
               label: t("settings-keyboard-source-remove"),
               icon: "trash-2",
               destructive: true,
-              run: () => save(items.filter((_, i) => i !== index)),
+              onClick: () => save(items.filter((_, i) => i !== index)),
             },
           ]
         : [],

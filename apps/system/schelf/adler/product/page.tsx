@@ -27,7 +27,7 @@ export function ProductPage({ item, title, show, go, configure }: ProductPagePro
       {() => {
         const reason = !product.record() && product.error();
         return reason ? (
-          <Failure title={t("product-failed")} reason={reason} retry={product.ask} />
+          <Failure title={t("product-failed")} reason={reason} onRetry={product.ask} />
         ) : (
           <About product={product} go={go} />
         );

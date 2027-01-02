@@ -1,5 +1,5 @@
 import { feed, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
-import { Button, t } from "@lantharos/kontur";
+import { Button, Group, t } from "@lantharos/kontur";
 import {
   BUILT_IN_ELEMENTS,
   ELEMENT_PLACES,
@@ -13,7 +13,7 @@ import {
 import type { Extension, PageItem, PageSection } from "./types";
 import { shownSections, showing } from "./visibility";
 import { run } from "./state.tsx";
-import { Heading, Group, edit, jump, picker, row } from "./rows.tsx";
+import { Heading, edit, jump, picker, row } from "./rows.tsx";
 import { preview } from "../store/data.ts";
 import { Amount, type Amounts } from "./amounts.tsx";
 import { choose, declared, note, toggle } from "./controls";

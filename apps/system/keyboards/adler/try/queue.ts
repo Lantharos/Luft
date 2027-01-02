@@ -1,4 +1,4 @@
-import { complain } from "../state/notice.ts";
+import { notifyError } from "@lantharos/kontur";
 
 /** Does things one after another, in the order they were typed. */
 export function createQueue() {
@@ -10,7 +10,7 @@ export function createQueue() {
       waiting++;
       last = last
         .then(task)
-        .catch(complain)
+        .catch(notifyError)
         .finally(() => waiting--);
     },
   };

@@ -53,7 +53,7 @@ function deleteFiles(user: string, request: object) {
       <ConfirmDialog
         title={t("settings-homes-retire-delete")}
         detail={t("settings-homes-erase-warning", { user })}
-        action={t("settings-homes-retire-delete")}
+        confirm={t("settings-homes-retire-delete")}
         busy={job.busy}
         problem={job.error}
         onConfirm={() => job.run(request)}

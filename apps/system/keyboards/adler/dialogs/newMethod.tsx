@@ -1,6 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, openDialog, t, TextField } from "@lantharos/kontur";
-import { complain } from "../state/notice.ts";
+import { Button, Dialog, notifyError, openDialog, t, TextField } from "@lantharos/kontur";
 import { openPage } from "../state/page.ts";
 import { ask } from "../state/request.ts";
 import type { Method } from "../types.ts";
@@ -19,7 +18,7 @@ function NewMethod({ close }: { close: () => void }) {
         void openPage({ kind: "method", id: method.id });
       }
     } catch (error) {
-      complain(error);
+      notifyError(error);
     } finally {
       work(false);
     }

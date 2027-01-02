@@ -66,12 +66,10 @@ export function locationBar({
     depth: index,
     leading: (
       <HistoryButtons
-        back={back}
-        forward={forward}
+        onBack={back}
+        onForward={forward}
         canBack={() => index() > 0}
         canForward={() => index() + 1 < history().length}
-        backLabel={t("rover-toolbar-back")}
-        forwardLabel={t("rover-toolbar-forward")}
       >
         <ToolbarButton
           icon="arrow-up"

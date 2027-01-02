@@ -1,7 +1,7 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, KeepKey, materials, openDialog, t, type Keeping } from "@lantharos/kontur";
+import { Button, Dialog, type Keeping, KeepKey, materials, openDialog, Problem, t } from "@lantharos/kontur";
 import { task } from "../connections/state.tsx";
-import { Characters, Problem } from "./sealed.tsx";
+import { Characters } from "./sealed.tsx";
 
 /** Shows the only thing that opens files once their password and keys are lost. */
 export const showRecovery = (key: string, opens: string[]) =>

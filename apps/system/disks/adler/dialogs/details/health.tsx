@@ -1,11 +1,23 @@
 import { createEffect, createMemo, untrack } from "@lantharos/adler";
-import { Button, colors, createTooltip, Dialog, FigureTile, Icon, Meter, openDialog, percent, t, Tiles } from "@lantharos/kontur";
+import {
+  Button,
+  colors,
+  createTooltip,
+  Dialog,
+  FigureTile,
+  Icon,
+  Meter,
+  openDialog,
+  percent,
+  Problem,
+  t,
+  Tiles,
+} from "@lantharos/kontur";
 import { running, temperature } from "../../format.ts";
 import { driveOf } from "../../state/drives.ts";
 import { ask } from "../../state/request.ts";
 import type { Drive, Health } from "../../state/types.ts";
 import { createJob } from "../../state/work.ts";
-import { Problem } from "../ask/form.tsx";
 
 const stopped = ["aborted", "interrupted", "ctrl_reset", "ns_removed"];
 

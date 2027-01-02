@@ -24,8 +24,8 @@ function TimeFields({ hour, minute, set, locale }: TimeProps) {
     <view class="flex-wrap items-center justify-center gap-2">
       <Stepper
         label={t("settings-datetime-hour")}
-        current={hour}
-        apply={(next) => set(next, minute())}
+        value={hour}
+        onChange={(next) => set(next, minute())}
         min={0}
         max={23}
         around
@@ -33,8 +33,8 @@ function TimeFields({ hour, minute, set, locale }: TimeProps) {
       />
       <Stepper
         label={t("settings-datetime-minute")}
-        current={minute}
-        apply={(next) => set(hour(), next)}
+        value={minute}
+        onChange={(next) => set(hour(), next)}
         min={0}
         max={59}
         around
@@ -43,12 +43,12 @@ function TimeFields({ hour, minute, set, locale }: TimeProps) {
       {half && (
         <Segmented
           label={t("settings-datetime-day-period")}
-          current={() => hour() >= 12}
+          value={() => hour() >= 12}
           options={[
             [false, periods.am],
             [true, periods.pm],
           ]}
-          choose={(afternoon) => set((hour() % 12) + (afternoon ? 12 : 0), minute())}
+          onChange={(afternoon) => set((hour() % 12) + (afternoon ? 12 : 0), minute())}
         />
       )}
     </view>

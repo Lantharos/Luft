@@ -11,7 +11,7 @@ export function showAccess({ stores, history }: Access) {
       confirm({
         title: text("forget-title", { app }),
         detail: text("forget-description", { app }),
-        action: text("forget"),
+        confirm: text("forget"),
         op: "forget",
         data: key,
         done: close,
@@ -20,7 +20,7 @@ export function showAccess({ stores, history }: Access) {
       confirm({
         title: text("history-clear-title"),
         detail: text("history-clear-confirm"),
-        action: text("history-clear-button"),
+        confirm: text("history-clear-button"),
         op: "clear",
         done: close,
       });

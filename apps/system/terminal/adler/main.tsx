@@ -12,11 +12,8 @@ import {
   untrack,
 } from "@lantharos/adler";
 import {
-  colors,
   dialogOpen,
-  Dialogs,
   duration,
-  frameRadius,
   IconButton,
   panelInset,
   showMessage,
@@ -24,6 +21,7 @@ import {
   textFocused,
   WindowControls,
   WindowDragRegion,
+  WindowFrame,
 } from "@lantharos/kontur";
 import { followModifiers } from "./pane/input.ts";
 import { Panes } from "./pane/panes.tsx";
@@ -105,18 +103,10 @@ function Window() {
           <Panes />
         </view>
       </view>
-      <Dialogs />
     </view>
   );
 }
 
 export function Main() {
-  return (
-    <view
-      class="size-full glass text-label font-medium overflow-hidden"
-      style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
-    >
-      {() => ready() && <Window />}
-    </view>
-  );
+  return <WindowFrame>{() => ready() && <Window />}</WindowFrame>;
 }

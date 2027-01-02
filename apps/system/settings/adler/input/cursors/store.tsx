@@ -57,9 +57,9 @@ function Entry({ item }: { item: StoreItem }) {
     openDialog((close) => (
       <PickerDialog
         title={t("settings-cursors-choose-download", { name: item.name })}
-        current={() => null}
+        value={() => null}
         options={item.files.map((file) => [file.index, file.name + " · " + bytes(file.size)] as const)}
-        choose={install}
+        onChange={install}
         onClose={close}
       />
     ));
@@ -173,9 +173,9 @@ export function CursorStore() {
         </view>
         <Segmented
           label={label("order")}
-          current={order}
+          value={order}
           options={orders.map((id) => [id, label("order-" + id)] as const)}
-          choose={(next) =>
+          onChange={(next) =>
             batch(() => {
               turn(0);
               sort(next);
@@ -184,7 +184,7 @@ export function CursorStore() {
         />
       </view>
       {() => {
-        if (failed()) return <Failure title={label("load-failed")} retry={load} />;
+        if (failed()) return <Failure title={label("load-failed")} onRetry={load} />;
         const data = result();
         if (!data) return <Loading label={label("store")} />;
         if (!data.items.length)

@@ -56,8 +56,8 @@ function feel(name: string, id: string) {
   return (
     <SliderTile
       label={t(id)}
-      current={current}
-      apply={(index) => change({ [name]: feels[index]! })}
+      value={current}
+      onChange={(index) => change({ [name]: feels[index]! })}
       min={0}
       max={FIRMEST}
       step={1}
@@ -160,9 +160,9 @@ function PenButton({ name, title, icon }: { name: string; title: string; icon: I
       <SelectTile
         icon={icon}
         label={t(title)}
-        current={action}
+        value={action}
         options={[...actions.map((id) => [id, label(id)] as const), ["record", t("settings-pen-action-keys")]]}
-        choose={(id) => (id === "record" ? record() : save(id))}
+        onChange={(id) => (id === "record" ? record() : save(id))}
       />
     );
   };
@@ -183,9 +183,9 @@ function Drawing({ tablet: { id, name, output, proportions } }: { tablet: Tablet
         <SelectTile
           icon="monitor"
           label={t("settings-pen-tablet-display")}
-          current={() => (monitors.some(({ key }) => key === chosen) ? chosen : "")}
+          value={() => (monitors.some(({ key }) => key === chosen) ? chosen : "")}
           options={options.map(({ key, label }) => [key, label] as const)}
-          choose={(key) =>
+          onChange={(key) =>
             post("settings.tablet", { id, action: "output", value: options.find((option) => option.key === key)!.identity })
           }
         />

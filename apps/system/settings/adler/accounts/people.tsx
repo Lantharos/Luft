@@ -22,9 +22,9 @@ const rename = (name: string) =>
     <PromptDialog
       title={t("settings-users-name-title")}
       value={name}
-      action={t("settings-users-save")}
+      confirm={t("settings-users-save")}
       onClose={close}
-      onSubmit={(next) => {
+      onConfirm={(next) => {
         if (next !== name) run("displayName", next);
       }}
     />

@@ -14,7 +14,6 @@ settings-bluetooth-missing = Овај рачунар нема Bluetooth адап
 ## Shared pieces
 
 settings-navigate-back = Назад
-settings-navigate-forward = Напред
 settings-more-show = { $count ->
         [one] Прикажи још { $count }
         [few] Прикажи још { $count }

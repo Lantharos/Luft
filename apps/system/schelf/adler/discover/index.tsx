@@ -58,7 +58,8 @@ export function Discover({ show, go }: DiscoverProps) {
   const front = () => discovery()!.data!;
   return () => {
     if (state() === "loading") return <Loading label={t("title-discover")} />;
-    if (state() === "failed") return <Failure title={t("discover-offline")} reason={discovery()?.error} retry={ask} />;
+    if (state() === "failed")
+      return <Failure title={t("discover-offline")} reason={discovery()?.error} onRetry={ask} />;
     return (
       <Sections>
         <Spotlight items={() => front().featured} show={show} selected={spotlight} select={select} />

@@ -55,8 +55,8 @@ function NightLight() {
       })}
       <SliderTile
         label={t("settings-display-night-light-warmth")}
-        current={warmth}
-        apply={(amount) => change({ "night.temperature": Math.round(COOLEST - RANGE * amount) })}
+        value={warmth}
+        onChange={(amount) => change({ "night.temperature": Math.round(COOLEST - RANGE * amount) })}
         format={percent}
         disabled={() => !read("night.enabled")}
       />

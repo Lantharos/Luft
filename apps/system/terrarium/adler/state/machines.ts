@@ -1,6 +1,7 @@
 import { createSignal, feed, post } from "@lantharos/adler";
+import { notifyError } from "@lantharos/kontur";
 import type { Host, Machine, State } from "../types.ts";
-import { ask, complain, onTold } from "./request.ts";
+import { ask, onTold } from "./request.ts";
 
 /** Every machine, once they’re known. */
 export const [machines, setMachines] = createSignal<readonly Machine[] | undefined>(undefined);
@@ -31,4 +32,4 @@ export const isOn = (state: State) =>
 export const isResting = (state: State) => state === "off" || state === "asleep";
 
 export const [host, setHost] = createSignal<Host>({ processors: 1, memoryMb: 1024, images: [], graphics: false });
-export const refreshHost = () => ask<Host>("host").then(setHost, complain);
+export const refreshHost = () => ask<Host>("host").then(setHost, notifyError);

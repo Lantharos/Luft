@@ -1,7 +1,7 @@
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./search/index.tsx";
 import { bytes, ConfirmDialog, openDialog, PageTransition, SidePanel, Shell, Spinner, t } from "@lantharos/kontur";
-import { FileDialogs } from "./dialogs/index.tsx";
+import { followDialogs } from "./dialogs/index.tsx";
 import { Progress } from "./files/progress.tsx";
 import { DetailsPane } from "./details/pane.tsx";
 import { Actions, History } from "./toolbar.tsx";
@@ -58,7 +58,7 @@ export function Main() {
       <ConfirmDialog
         title={t("rover-closing-title")}
         detail={t("rover-closing-description")}
-        action={t("rover-closing-close")}
+        confirm={t("rover-closing-close")}
         cancel={t("rover-closing-keep")}
         onConfirm={quit}
         onClose={close}
@@ -69,6 +69,7 @@ export function Main() {
     if (!app.jobs().length) stay?.();
   });
   searchShortcut();
+  followDialogs(app);
   const [compact, resize] = createSignal(false);
   let inspector = app.details();
   function layout(width: number) {
@@ -88,29 +89,26 @@ export function Main() {
       leading={<History app={app} />}
       title={<Address id={location} app={app} tabs={windows} />}
       actions={<Actions app={app} tabs={windows} />}
-      overlay={<FileDialogs app={app} />}
     >
       <TabStrip tabs={windows} app={app} />
       <DriveNotice app={app} />
       <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
         <view class="flex-col grow w-0 min-h-0">
-          <view class="grow min-h-0">
-            <PageTransition
-              location={app.location}
-              depth={() => app.previous().length}
-              view={() => (app.searching() ? "search" : app.view())}
-            >
-              {() =>
-                app.searching() ? (
-                  <SearchResults app={app} tabs={windows} />
-                ) : app.view() === "columns" ? (
-                  <Columns app={app} tabs={windows} />
-                ) : (
-                  <Files app={app} tabs={windows} />
-                )
-              }
-            </PageTransition>
-          </view>
+          <PageTransition
+            page={app.location}
+            depth={() => app.previous().length}
+            view={() => (app.searching() ? "search" : app.view())}
+          >
+            {() =>
+              app.searching() ? (
+                <SearchResults app={app} tabs={windows} />
+              ) : app.view() === "columns" ? (
+                <Columns app={app} tabs={windows} />
+              ) : (
+                <Files app={app} tabs={windows} />
+              )
+            }
+          </PageTransition>
           <Status app={app} tabs={windows} />
         </view>
         <SidePanel open={app.details} overlay={compact}>

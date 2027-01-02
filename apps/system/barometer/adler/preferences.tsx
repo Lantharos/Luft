@@ -19,35 +19,35 @@ function Preferences({ onClose }: { onClose: () => void }) {
           <SelectTile
             icon="gauge"
             label={t("barometer-preferences-speed")}
-            current={() => settings().interval}
+            value={() => settings().interval}
             options={SPEEDS.map(([value, name]) => [value, t(`barometer-preferences-speed-${name}`)] as const)}
-            choose={(interval) => change({ interval })}
+            onChange={(interval) => change({ interval })}
           />
           <SelectTile
             icon="history"
             label={t("barometer-preferences-history")}
-            current={() => settings().history}
+            value={() => settings().history}
             options={HISTORIES.map((seconds) => [seconds, duration(seconds)] as const)}
-            choose={(history) => change({ history })}
+            onChange={(history) => change({ history })}
           />
           <PictureTile
             label={t("barometer-temperature")}
-            current={() => settings().temperature}
+            value={() => settings().temperature}
             options={[
               ["celsius", t("barometer-preferences-celsius")],
               ["fahrenheit", t("barometer-preferences-fahrenheit")],
             ]}
-            choose={(temperature) => change({ temperature })}
+            onChange={(temperature) => change({ temperature })}
             picture={(unit) => <Unit name={unit === "celsius" ? "°C" : "°F"} />}
           />
           <PictureTile
             label={t("barometer-preferences-network")}
-            current={() => settings().networkBits}
+            value={() => settings().networkBits}
             options={[
               [false, t("barometer-preferences-bytes")],
               [true, t("barometer-preferences-bits")],
             ]}
-            choose={(networkBits) => change({ networkBits })}
+            onChange={(networkBits) => change({ networkBits })}
             picture={(bits) => <Unit name={bits ? "Mb/s" : "MB/s"} />}
           />
         </Tiles>

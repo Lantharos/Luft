@@ -14,7 +14,6 @@ settings-bluetooth-missing = Tento počítač nemá adaptér Bluetooth
 ## Shared pieces
 
 settings-navigate-back = Späť
-settings-navigate-forward = Dopredu
 settings-more-show = { $count ->
         [one] Zobraziť ešte { $count }
         [few] Zobraziť ešte { $count }

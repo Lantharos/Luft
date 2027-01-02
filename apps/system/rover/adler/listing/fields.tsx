@@ -57,9 +57,9 @@ export function Head({
     fields.all().map((column) => ({
       label: fields.label(sort(column.id)),
       checked: column.visible,
-      run: () => fields.update(column, { visible: !column.visible }),
+      onClick: () => fields.update(column, { visible: !column.visible }),
     })),
-    [{ label: t("rover-list-reset-columns"), run: fields.reset }],
+    [{ label: t("rover-list-reset-columns"), onClick: fields.reset }],
   ]);
   function header(item?: Accessor<Column>) {
     const field = item ? sort(item().id) : "name";

@@ -185,10 +185,10 @@ export function Progress({ app }: { app: Browser }) {
       actions.push({
         label: t(action.redo ? "rover-history-redo" : "rover-history-undo"),
         icon: action.redo ? "redo-2" : "undo-2",
-        run: action.redo ? app.redo : app.undo,
+        onClick: action.redo ? app.redo : app.undo,
       });
     }
-    if (op?.full) actions.push({ label: t("rover-free-up-space"), run: () => post("rover.space", op.full) });
+    if (op?.full) actions.push({ label: t("rover-free-up-space"), onClick: () => post("rover.space", op.full) });
     return {
       title,
       detail,
@@ -197,5 +197,5 @@ export function Progress({ app }: { app: Browser }) {
       timeout: op?.full || op?.leftOut ? 20000 : op?.phase === "SafeToEject" ? 8000 : action ? 6000 : 2500,
     };
   });
-  return <Toast current={current} dismiss={() => show(null)} activity={activity} />;
+  return <Toast message={current} onDismiss={() => show(null)} activity={activity} />;
 }

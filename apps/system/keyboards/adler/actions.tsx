@@ -4,12 +4,14 @@ import {
   ConfirmDialog,
   dialogOpen,
   MenuButton,
+  type MenuGroups,
+  type MenuItem,
+  notify,
+  notifyError,
   openDialog,
   t,
   textFocused,
   ToolbarButton,
-  type MenuGroups,
-  type MenuItem,
 } from "@lantharos/kontur";
 import { geometries, type Geometry } from "./board/geometry.ts";
 import { openLayoutDetails, openMethodDetails } from "./dialogs/details.tsx";
@@ -18,7 +20,6 @@ import { openResults } from "./dialogs/results.tsx";
 import type { LayoutEditor } from "./layout/editor.ts";
 import { pairProblems, type Issue } from "./layout/issues.ts";
 import { addToSources, inSources, type Made } from "./state/library.ts";
-import { complain, notify } from "./state/notice.ts";
 import { leaveDeleted, openPage, type Open } from "./state/page.ts";
 import { ask } from "./state/request.ts";
 
@@ -28,7 +29,7 @@ const shapes = (current: Geometry, choose: (shape: Geometry) => void): MenuItem[
   geometries.map(([value, shape]) => ({
     label: t("keyboards-shape", { shape }),
     checked: value === current,
-    run: () => choose(value),
+    onClick: () => choose(value),
   }));
 
 function openDelete({ editor, kind, id }: Editable) {
@@ -36,12 +37,12 @@ function openDelete({ editor, kind, id }: Editable) {
     <ConfirmDialog
       title={t("keyboards-delete-title", { kind })}
       detail={inSources({ kind, id }) ? t("keyboards-delete-description") : undefined}
-      action={t("keyboards-delete-confirm")}
+      confirm={t("keyboards-delete-confirm")}
       onClose={close}
       onConfirm={() => {
         close();
         editor.discard();
-        ask(kind === "layout" ? "layouts" : "methods", "delete", { id }).then(leaveDeleted, complain);
+        ask(kind === "layout" ? "layouts" : "methods", "delete", { id }).then(leaveDeleted, notifyError);
       }}
     />
   ));
@@ -56,7 +57,7 @@ async function save({ editor, kind, id }: Editable, format?: string) {
 
 function exports(open: Editable): MenuItem {
   if (open.kind === "method")
-    return { label: t("keyboards-method-export"), icon: "download", run: () => void save(open).catch(complain) };
+    return { label: t("keyboards-method-export"), icon: "download", onClick: () => void save(open).catch(notifyError) };
   const formats = ["symbols", "keymap", ...(open.editor.layout().dead.length ? ["compose"] : []), "klc"];
   return {
     label: t("keyboards-export"),
@@ -64,29 +65,29 @@ function exports(open: Editable): MenuItem {
     submenu: () => [
       formats.map((format) => ({
         label: t("keyboards-layout-export-" + format),
-        run: () => void save(open, format).catch(complain),
+        onClick: () => void save(open, format).catch(notifyError),
       })),
     ],
   };
 }
 
-const use = (made: Made, used: boolean) => void addToSources(made, used).catch(complain);
+const use = (made: Made, used: boolean) => void addToSources(made, used).catch(notifyError);
 
 function more(open: Editable): MenuGroups {
   const { kind } = open;
   const details = () => (open.kind === "layout" ? openLayoutDetails(open.editor) : openMethodDetails(open.editor));
   return [
     [
-      { label: t("keyboards-details"), icon: "pencil", run: details },
+      { label: t("keyboards-details"), icon: "pencil", onClick: details },
       exports(open),
       inSources(open) && {
         label: t("keyboards-remove-from-sources"),
         icon: "minus",
-        run: () => use(open, false),
+        onClick: () => use(open, false),
       },
     ],
     open.kind === "layout" ? shapes(open.editor.shape(), open.editor.setShape) : [],
-    [{ label: t("keyboards-delete", { kind }), icon: "trash-2", destructive: true, run: () => openDelete(open) }],
+    [{ label: t("keyboards-delete", { kind }), icon: "trash-2", destructive: true, onClick: () => openDelete(open) }],
   ];
 }
 
@@ -103,7 +104,7 @@ function Issues({ editor }: { editor: LayoutEditor }) {
         toolbar
         icon="circle-alert"
         label={t("keyboards-issues")}
-        groups={() => [editor.issues().map((issue) => ({ label: issue.text, run: () => show(editor, issue) }))]}
+        groups={() => [editor.issues().map((issue) => ({ label: issue.text, onClick: () => show(editor, issue) }))]}
       />
     );
 }

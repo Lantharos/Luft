@@ -48,9 +48,9 @@ const createKey = (hasChip: boolean) =>
             <view class="flex-col gap-2.5">
               <Segmented
                 label={text("ssh-type")}
-                current={kind}
+                value={kind}
                 options={made.map((id) => [id, kinds[id]] as const)}
-                choose={pick}
+                onChange={pick}
               />
               {() =>
                 kind() === "mldsa44-ed25519" && (
@@ -73,7 +73,7 @@ const showKey = (key: SshKey) =>
       confirm({
         title: text("ssh-remove-title", { name }),
         detail: text(chip ? "ssh-remove-chip" : "ssh-remove-description"),
-        action: t("settings-protection-remove"),
+        confirm: t("settings-protection-remove"),
         op: "remove",
         data: fingerprint,
         done: close,

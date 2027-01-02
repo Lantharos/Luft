@@ -80,7 +80,7 @@ export function CloseDialog({ programs, onConfirm, onClose }: CloseProps) {
         count: names.length,
         programs: new Intl.ListFormat(formats(), { type: "conjunction" }).format(names),
       })}
-      action={t("terminal-close-confirm")}
+      confirm={t("terminal-close-confirm")}
       cancel={t("terminal-close-cancel")}
       onConfirm={() => {
         onClose();

@@ -446,7 +446,7 @@ export function browser() {
           if (entry) app.toggle(entry.uri);
           return;
         case "p":
-          if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run?.();
+          if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.onClick?.();
           return;
         case "n":
           if (key.shift && !app.searching()) app.create("folder");

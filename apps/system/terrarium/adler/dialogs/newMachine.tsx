@@ -31,7 +31,7 @@ function askGraphics(turnOn: () => void) {
     <ConfirmDialog
       title={t("terrarium-graphics-title")}
       detail={t("terrarium-graphics-detail")}
-      action={t("terrarium-graphics-action")}
+      confirm={t("terrarium-graphics-action")}
       destructive={false}
       onConfirm={() => {
         turnOn();
@@ -64,9 +64,9 @@ export function openNewMachine(wanted: Kind = "luft") {
       <SelectTile
         icon="monitor"
         label={t("terrarium-version")}
-        current={image}
+        value={image}
         options={[["nightly", t("terrarium-nightly")], ["stable", t("terrarium-stable")], ...builds()]}
-        choose={setImage}
+        onChange={setImage}
       />
     ) : kind() === "disc" ? (
       <NavTile icon="disc-3" label={disc() ? fileName(disc()!) : t("terrarium-choose-disc")} onClick={choose} />

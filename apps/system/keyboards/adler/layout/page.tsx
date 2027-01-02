@@ -1,11 +1,10 @@
 import { onKey, untrack, type Key } from "@lantharos/adler";
-import { dialogOpen, t, textFocused } from "@lantharos/kontur";
+import { dialogOpen, notifyError, t, textFocused } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { NAMES, types } from "../board/codes.ts";
 import { beyond, caps, type Cap } from "../board/geometry.ts";
 import { after, ALTGR, SHIFT } from "../board/levels.ts";
 import { openCharacters } from "../dialogs/characters.tsx";
-import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
 import { TryLayout } from "../try/layout.tsx";
 import { EMPTY, type Levels, type Sign } from "../types.ts";
@@ -40,7 +39,7 @@ function createControls(editor: LayoutEditor) {
     const base = editor.levels(name)[at]!.text;
     const next = sign.kind === "dead" && editor.own(sign.keysym) ? sign.keysym : undefined;
     const result = next ? { text: "", next } : sign.kind === "character" ? { text: sign.text } : null;
-    void editor.setResult(dead.keysym, base, result).catch(complain);
+    void editor.setResult(dead.keysym, base, result).catch(notifyError);
   }
 
   /** Puts the dead key that’s looking for a place here, or asks what to put here. */
@@ -73,7 +72,7 @@ function createControls(editor: LayoutEditor) {
 
   function typed(name: string, text: string) {
     const at = level();
-    ask<Sign>("layouts", "describe", { text }).then((sign) => set(name, at, sign), complain);
+    ask<Sign>("layouts", "describe", { text }).then((sign) => set(name, at, sign), notifyError);
   }
 
   function keys(key: Key): boolean {

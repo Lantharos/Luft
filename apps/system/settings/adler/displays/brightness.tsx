@@ -34,8 +34,8 @@ export function Brightness({ displays }: { displays: Display[] }) {
               <SliderTile
                 before={<Icon name="sun" size={17} color={colors.muted} />}
                 label={name}
-                current={level}
-                apply={(next) => run("brightness", { connector: id, level: next })}
+                value={level}
+                onChange={(next) => run("brightness", { connector: id, level: next })}
                 format={percent}
               />
             );

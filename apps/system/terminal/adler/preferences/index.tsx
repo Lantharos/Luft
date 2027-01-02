@@ -73,24 +73,24 @@ function Preferences({ onClose }: { onClose: () => void }) {
         <Tiles>
           <PictureTile
             label={t("terminal-style")}
-            current={() => settings().scheme}
+            value={() => settings().scheme}
             options={[
               ["system", t("terminal-style-desktop")],
               ["light", t("terminal-style-light")],
               ["dark", t("terminal-style-dark")],
             ]}
-            choose={(scheme) => change({ scheme })}
+            onChange={(scheme) => change({ scheme })}
             picture={(scheme) => <Mini scheme={scheme} />}
           />
           <PictureTile
             label={t("terminal-cursor")}
-            current={() => settings().cursorStyle}
+            value={() => settings().cursorStyle}
             options={[
               ["block", t("terminal-cursor-block")],
               ["bar", t("terminal-cursor-bar")],
               ["underline", t("terminal-cursor-underline")],
             ]}
-            choose={(cursorStyle) => change({ cursorStyle })}
+            onChange={(cursorStyle) => change({ cursorStyle })}
             picture={(shape) => (
               <view class="h-[46px] items-center gap-[3px]">
                 <view class="text-muted" style={{ family: "mono", fontSize: 21 }}>
@@ -102,31 +102,31 @@ function Preferences({ onClose }: { onClose: () => void }) {
           />
           <PictureTile
             label={t("terminal-tabs")}
-            current={() => settings().tabs}
+            value={() => settings().tabs}
             options={[
               ["top", t("terminal-tabs-top")],
               ["side", t("terminal-tabs-side")],
             ]}
-            choose={(tabs) => change({ tabs })}
+            onChange={(tabs) => change({ tabs })}
             picture={(tabs, chosen) => <Miniature tabs={tabs} chosen={chosen} />}
           />
           <view class="grow flex-col gap-2">
             <SliderTile
               label={t("terminal-text-size")}
-              current={() => settings().fontSize}
+              value={() => settings().fontSize}
               min={TEXT_SIZES.least}
               max={TEXT_SIZES.most}
               step={1}
-              apply={(fontSize) => change({ fontSize })}
+              onChange={(fontSize) => change({ fontSize })}
               format={(size) => t("terminal-text-size-points", { size })}
             />
             <SliderTile
               label={t("terminal-see-through")}
-              current={() => settings().seeThrough}
+              value={() => settings().seeThrough}
               min={0}
               max={CLEAREST}
               step={0.05}
-              apply={(seeThrough) => change({ seeThrough })}
+              onChange={(seeThrough) => change({ seeThrough })}
               format={(clear) => (clear ? percent(clear) : t("terminal-see-through-off"))}
             />
           </view>
@@ -158,19 +158,19 @@ function Preferences({ onClose }: { onClose: () => void }) {
           <SelectTile
             icon="terminal"
             label={t("terminal-shell")}
-            current={() => settings().shell ?? ""}
+            value={() => settings().shell ?? ""}
             options={[
               ["", t("terminal-shell-default", { shell: name(system().defaultShell) })],
               ...system().shells.map((shell) => [shell, name(shell)] as const),
             ]}
-            choose={(shell) => change({ shell: shell || null })}
+            onChange={(shell) => change({ shell: shell || null })}
           />
           <SelectTile
             icon="history"
             label={t("terminal-history")}
-            current={() => settings().scrollback}
+            value={() => settings().scrollback}
             options={history.map((count) => [count, t("terminal-history-lines", { count })] as const)}
-            choose={(scrollback) => change({ scrollback })}
+            onChange={(scrollback) => change({ scrollback })}
           />
         </Tiles>
       </view>

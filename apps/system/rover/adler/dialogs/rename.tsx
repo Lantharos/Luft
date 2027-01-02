@@ -121,9 +121,9 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
       <view class="items-center">
         <Segmented
           label={t("rover-rename-how")}
-          current={mode}
+          value={mode}
           options={modes.map((value) => [value, t("rover-rename-mode-" + value)] as const)}
-          choose={setMode}
+          onChange={setMode}
         />
       </view>
       {() =>
@@ -174,9 +174,9 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
               <view class="text-body">{t("rover-rename-digits")}</view>
               <Segmented
                 label={t("rover-rename-digits")}
-                current={digits}
+                value={digits}
                 options={[1, 2, 3, 4].map((value) => [value, "1".padStart(value, "0")] as const)}
-                choose={setDigits}
+                onChange={setDigits}
               />
             </view>
           </>
@@ -184,9 +184,9 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
           <view class="items-center">
             <Segmented
               label={t("rover-rename-case")}
-              current={casing}
+              value={casing}
               options={cases.map((value) => [value, t("rover-rename-case-" + value)] as const)}
-              choose={setCasing}
+              onChange={setCasing}
             />
           </view>
         )

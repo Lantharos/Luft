@@ -16,7 +16,7 @@ function SharingApp({ id, app, program, kind, active, since }: Shared) {
     confirm({
       title: t("settings-sharing-revoke-title", { app: name }),
       detail: t(active ? "settings-sharing-revoke-active" : "settings-sharing-revoke-description"),
-      action: t("settings-sharing-revoke"),
+      confirm: t("settings-sharing-revoke"),
       op: "revoke",
       data: { id },
     });

@@ -1,5 +1,5 @@
 import { createEffect, createMemo, onKey, onKeyRelease, windowFocused } from "@lantharos/adler";
-import { colors, createTooltip, dialogOpen, PageBody, Scroll, t } from "@lantharos/kontur";
+import { colors, createTooltip, dialogOpen, Page, t } from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { Glyph } from "../board/cap.tsx";
 import { NAMES, types } from "../board/codes.ts";
@@ -53,26 +53,24 @@ export function ViewPage({ viewer }: { viewer: Viewer }) {
   const label = (cap: Cap) =>
     altGr && isAltGr(cap.name) ? t("keyboards-key-altgr") : /^[a-z]/.test(cap.label!) ? t("keyboards-key-" + cap.label) : cap.label!;
   return (
-    <Scroll fill>
-      <PageBody>
-        <Board
-          geometry={viewer.shape}
-          levels={viewer.levels}
-          layer={() => level() || null}
-          label={label}
-          selected={selected}
-          pressed={(name) => pressed().has(name)}
-          onPress={({ name, label }) => {
-            if (!label) return () => select(name);
-            return isShift(name) || (altGr && isAltGr(name)) ? () => viewer.latch(name) : undefined;
-          }}
-        />
-        <view class="grow items-center justify-center gap-2">
-          {[0, 1, ...(altGr ? [2, 3] : [])].map((level) => (
-            <Level viewer={viewer} level={level} />
-          ))}
-        </view>
-      </PageBody>
-    </Scroll>
+    <Page>
+      <Board
+        geometry={viewer.shape}
+        levels={viewer.levels}
+        layer={() => level() || null}
+        label={label}
+        selected={selected}
+        pressed={(name) => pressed().has(name)}
+        onPress={({ name, label }) => {
+          if (!label) return () => select(name);
+          return isShift(name) || (altGr && isAltGr(name)) ? () => viewer.latch(name) : undefined;
+        }}
+      />
+      <view class="grow items-center justify-center gap-2">
+        {[0, 1, ...(altGr ? [2, 3] : [])].map((level) => (
+          <Level viewer={viewer} level={level} />
+        ))}
+      </view>
+    </Page>
   );
 }

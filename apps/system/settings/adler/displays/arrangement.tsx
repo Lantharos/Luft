@@ -41,8 +41,8 @@ function Scale({ values, current, choose }: { values: number[]; current: number;
       <PickerDialog
         title={t("settings-display-scale")}
         options={values.map((scale) => [scale, percent(scale)] as const)}
-        current={() => current}
-        choose={choose}
+        value={() => current}
+        onChange={choose}
         onClose={close}
       />
     ));
@@ -52,9 +52,9 @@ function Scale({ values, current, choose }: { values: number[]; current: number;
       action={
         values.length > SCALES_SHOWN && <IconButton icon="ellipsis" label={t("settings-apps-choose")} onClick={all} />
       }
-      current={() => current}
+      value={() => current}
       options={shown.map((scale) => [scale, percent(scale)] as const)}
-      choose={choose}
+      onChange={choose}
       picture={(scale, selected) => (
         <view
           class="font-semibold"
@@ -74,9 +74,9 @@ function Orientation({ current, choose }: { current: number; choose: (turn: numb
   return (
     <PictureTile
       label={t("settings-display-orientation")}
-      current={() => current}
+      value={() => current}
       options={turns.map((name, turn) => [turn, t("settings-display-orientation-" + name)] as const)}
-      choose={choose}
+      onChange={choose}
       picture={(turn, selected) => (
         <view class="size-12 items-center justify-center">
           <view
@@ -231,17 +231,17 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
       <SelectTile
         icon="maximize"
         label={t("settings-display-resolution-title")}
-        current={() => resolution(mode)}
+        value={() => resolution(mode)}
         options={resolutions.map((size) => [size, size] as const)}
-        choose={chooseResolution}
+        onChange={chooseResolution}
       />
       {alone && (
         <SelectTile
           icon="gauge"
           label={t("settings-display-refresh-rate-title")}
-          current={() => mode.hz}
+          value={() => mode.hz}
           options={rates.map((rate) => [rate, t("settings-display-refresh-rate", { rate })] as const)}
-          choose={(rate) =>
+          onChange={(rate) =>
             use(
               variants.find((other) => other.hz === rate && other.variable === mode.variable) ??
                 variants.find((other) => other.hz === rate)!,
@@ -253,20 +253,20 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
         <SelectTile
           icon="audio-waveform"
           label={t("settings-display-variable-refresh")}
-          current={() => (mode.variable ? read<string>("luft.variable-refresh") : "off")}
+          value={() => (mode.variable ? read<string>("luft.variable-refresh") : "off")}
           options={["off", "games", "fullscreen"].map(
             (id) => [id, t("settings-display-variable-refresh-" + id)] as const,
           )}
-          choose={chooseVariable}
+          onChange={chooseVariable}
         />
       )}
       {active().length > 1 && alone && (
         <SelectTile
           icon="monitor"
           label={t("settings-display-main")}
-          current={() => active()[0]!.id}
+          value={() => active()[0]!.id}
           options={active().map(({ id, name }) => [id, name] as const)}
-          choose={(id) => setDraft([draft().find((d) => d.id === id)!, ...draft().filter((d) => d.id !== id)])}
+          onChange={(id) => setDraft([draft().find((d) => d.id === id)!, ...draft().filter((d) => d.id !== id)])}
         />
       )}
       {original.length > 1 && (common.length > 0 || !alone) && (

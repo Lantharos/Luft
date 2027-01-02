@@ -14,7 +14,7 @@ export function leaveEditor(then: () => void = () => {}) {
     <ConfirmDialog
       title={t("disks-discard-title")}
       detail={t("disks-discard-description")}
-      action={t("disks-discard-action")}
+      confirm={t("disks-discard-action")}
       cancel={t("disks-editor-keep-editing")}
       onConfirm={() => {
         close();

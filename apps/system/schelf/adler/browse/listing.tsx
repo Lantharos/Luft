@@ -42,7 +42,7 @@ export function Listing({ section, show }: ListingPageProps) {
       )}
       {() => {
         const reason = error();
-        if (reason) return <Failure title={t("browse-failed")} reason={reason} retry={found.retry} />;
+        if (reason) return <Failure title={t("browse-failed")} reason={reason} onRetry={found.retry} />;
         if (none() && !waiting())
           return (
             <Empty

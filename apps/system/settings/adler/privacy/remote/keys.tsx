@@ -48,7 +48,7 @@ function remove(name: string, fingerprint: string) {
   confirm({
     title: text("key-remove-title", { name }),
     detail: text("key-remove-description"),
-    action: t("settings-protection-remove"),
+    confirm: t("settings-protection-remove"),
     op: "removeKey",
     data: fingerprint,
   });

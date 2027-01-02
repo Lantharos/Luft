@@ -111,8 +111,8 @@ export function openTile({ kind, name }: Tile) {
 export function tileMenu({ name, size, kind, removable }: Tile): MenuItem[][] {
   if (!name) return [];
   const item = [...path(), name];
-  const shown: MenuItem[] = [{ label: t("disks-space-show"), icon: "folder-open", run: () => show(item) }];
+  const shown: MenuItem[] = [{ label: t("disks-space-show"), icon: "folder-open", onClick: () => show(item) }];
   if (!removable) return [shown];
   const run = () => askToTrash(item, size, kind === "dir" ? "folder" : "file");
-  return [shown, [{ label: t("disks-space-trash"), icon: "trash-2", destructive: true, run }]];
+  return [shown, [{ label: t("disks-space-trash"), icon: "trash-2", destructive: true, onClick: run }]];
 }

@@ -56,7 +56,7 @@ export function confirm(title: string, detail: string, action: string, op: strin
     <ConfirmDialog
       title={title}
       detail={detail}
-      action={action}
+      confirm={action}
       busy={busy}
       onClose={close}
       onConfirm={() => {

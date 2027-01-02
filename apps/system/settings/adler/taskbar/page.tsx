@@ -131,8 +131,8 @@ function Size({ edge }: { edge: Edge }) {
       min={smallest()}
       max={LARGEST}
       step={1}
-      current={() => sizeOf(bars(), visible(), edge)}
-      apply={(size) => change({ [edge + ".size"]: size })}
+      value={() => sizeOf(bars(), visible(), edge)}
+      onChange={(size) => change({ [edge + ".size"]: size })}
       format={(size) => t("settings-taskbar-size-pixels", { size })}
     />
   );
@@ -146,7 +146,7 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
       title={t("settings-taskbar-bar")}
       action={() =>
         edges().length > 1 && (
-          <Segmented label={t("settings-taskbar-bar")} current={edge} options={named(edges())} choose={choose} />
+          <Segmented label={t("settings-taskbar-bar")} value={edge} options={named(edges())} onChange={choose} />
         )
       }
     >
@@ -155,9 +155,9 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
           <Tiles narrowest={300}>
             <PictureTile
               label={t("settings-edge")}
-              current={edge}
+              value={edge}
               options={named(EDGES)}
-              choose={(next) => {
+              onChange={(next) => {
                 save(moveBar(layout(), edge(), next));
                 choose(next);
               }}
@@ -165,9 +165,9 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
             />
             <PictureTile
               label={t("settings-taskbar-shape")}
-              current={() => read<Shape>(edge() + ".shape")}
+              value={() => read<Shape>(edge() + ".shape")}
               options={SHAPES.map(({ value, label }) => [value, t(label)] as const)}
-              choose={(shape) => change({ [edge() + ".shape"]: shape })}
+              onChange={(shape) => change({ [edge() + ".shape"]: shape })}
               picture={(shape, selected) => <Placed edge={edge()} shape={shape} selected={selected} />}
             />
           </Tiles>

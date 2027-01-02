@@ -129,7 +129,7 @@ function ProcessDetails({ pid, task, app, onClose }: Opened & { onClose: () => v
       {() => {
         const heard = answer();
         if (!heard) return <Loading label={task.name} />;
-        if (!heard.details) return <Failure title={heard.error ?? ""} retry={load} />;
+        if (!heard.details) return <Failure title={heard.error ?? ""} onRetry={load} />;
         return <Facts facts={factsOf(heard.details)} />;
       }}
     </Dialog>

@@ -2,7 +2,7 @@ import type { Child, Color } from "@lantharos/adler";
 import { ColorDialog, colors, Icon, IconButton, openDialog, t } from "@lantharos/kontur";
 
 export function chooseColor(title: string, color: string, choose: (color: string) => void) {
-  openDialog((close) => <ColorDialog title={title} color={color} onChoose={choose} onClose={close} />);
+  openDialog((close) => <ColorDialog title={title} value={color} onConfirm={choose} onClose={close} />);
 }
 
 /** A color to pick, or what stands in for one. */

@@ -16,7 +16,7 @@ function remove(account: Account, done: () => void, force = false) {
       <ConfirmDialog
         title={force ? t("settings-accounts-unsynced-title") : name}
         detail={force ? t("settings-accounts-unsynced-description", { name }) : t(kept, { provider: names[provider] })}
-        action={t(force ? "settings-accounts-unsynced-remove" : "settings-accounts-remove")}
+        confirm={t(force ? "settings-accounts-unsynced-remove" : "settings-accounts-remove")}
         busy={busy}
         onClose={close}
         onConfirm={() =>

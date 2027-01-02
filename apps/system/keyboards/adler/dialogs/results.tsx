@@ -1,8 +1,18 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Dialog, Empty, IconButton, MenuButton, openDialog, SearchField, t, TextField, type MenuGroups } from "@lantharos/kontur";
+import {
+  Dialog,
+  Empty,
+  IconButton,
+  MenuButton,
+  type MenuGroups,
+  notifyError,
+  openDialog,
+  SearchField,
+  t,
+  TextField,
+} from "@lantharos/kontur";
 import { EntryGrid } from "../entries/grid.tsx";
 import type { LayoutEditor } from "../layout/editor.ts";
-import { complain } from "../state/notice.ts";
 import type { Pair } from "../types.ts";
 
 const SEARCHED = 12;
@@ -33,7 +43,7 @@ function Results({ editor, close }: { editor: LayoutEditor; close: () => void })
   const change = (what: string, apply: (pairs: Pair[]) => Pair[]) =>
     void editor
       .changeDead(what, dead()!.keysym, (now) => ({ ...now, pairs: apply(now.pairs) }))
-      .catch(complain);
+      .catch(notifyError);
   const update = (index: number, part: Partial<Pair>) =>
     change(`pair:${index}:${Object.keys(part).join()}`, (pairs) =>
       pairs.with(index, { ...pairs[index]!, ...part }),
@@ -57,11 +67,11 @@ function Results({ editor, close }: { editor: LayoutEditor; close: () => void })
         .dead.filter(({ keysym }) => keysym !== dead()!.keysym && keysym !== pair.next)
         .map(({ keysym, name }) => ({
           label: t("keyboards-pair-lead-into", { name }),
-          run: () => update(index, { next: keysym, text: "" }),
+          onClick: () => update(index, { next: keysym, text: "" }),
         })),
-      !!pair.next && { label: t("keyboards-pair-make-text"), run: () => update(index, { next: undefined }) },
+      !!pair.next && { label: t("keyboards-pair-make-text"), onClick: () => update(index, { next: undefined }) },
     ],
-    [{ label: t("keyboards-remove"), icon: "trash-2", destructive: true, run: () => remove(index) }],
+    [{ label: t("keyboards-remove"), icon: "trash-2", destructive: true, onClick: () => remove(index) }],
   ];
 
   const fields = (result: () => Result) => {

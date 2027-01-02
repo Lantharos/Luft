@@ -14,7 +14,6 @@ settings-bluetooth-missing = Šiame kompiuteryje nėra Bluetooth adapterio
 ## Shared pieces
 
 settings-navigate-back = Atgal
-settings-navigate-forward = Pirmyn
 settings-more-show = { $count ->
         [one] Rodyti dar { $count }
         [few] Rodyti dar { $count }

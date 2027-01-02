@@ -14,7 +14,6 @@ settings-bluetooth-missing = Dan il-kompjuter m’għandux adapter tal-Bluetooth
 ## Shared pieces
 
 settings-navigate-back = Lura
-settings-navigate-forward = ’Il quddiem
 settings-more-show = { $count ->
         [one] Uri { $count } aktar
         [two] Uri { $count } aktar

@@ -58,8 +58,8 @@ export function amount(name: string, label: string, { min, max, step, format }: 
   return (
     <Stepper
       label={label}
-      current={() => read<number>(name)}
-      apply={(value) => change({ [name]: value })}
+      value={() => read<number>(name)}
+      onChange={(value) => change({ [name]: value })}
       min={min}
       max={max}
       step={step}
@@ -125,9 +125,9 @@ export function optionsTile<T extends Scalar>(name: string, id: string, icon: Ic
     <SelectTile
       icon={icon}
       label={t(id)}
-      current={() => read<T>(name)}
+      value={() => read<T>(name)}
       options={choices.map(([value, label]) => [value, t(label)] as const)}
-      choose={(next) => change({ [name]: next })}
+      onChange={(next) => change({ [name]: next })}
     />
   );
 }
@@ -140,12 +140,12 @@ interface Range {
 }
 
 /** A setting to change by feel. */
-export function slideTile(name: string, id: string, extras: Omit<SliderTileProps, "label" | "current" | "apply">) {
+export function slideTile(name: string, id: string, extras: Omit<SliderTileProps, "label" | "value" | "onChange">) {
   return (
     <SliderTile
       label={t(id)}
-      current={() => read<number>(name)}
-      apply={(value) => change({ [name]: value })}
+      value={() => read<number>(name)}
+      onChange={(value) => change({ [name]: value })}
       {...extras}
     />
   );
@@ -161,9 +161,9 @@ export function pictures<T extends string>(
   return (
     <PictureTile
       label={t(id)}
-      current={() => read<string>(name) as T}
+      value={() => read<string>(name) as T}
       options={values.map((value) => [value, t(id + "-" + value)] as const)}
-      choose={(value) => change({ [name]: value })}
+      onChange={(value) => change({ [name]: value })}
       picture={picture}
     />
   );

@@ -1,9 +1,6 @@
 import type { Child } from "@lantharos/adler";
 import { colors, Icon, openDialog, PickerDialog, PromptDialog, t } from "@lantharos/kontur";
 
-export function Group({ children }: { children: Child }) {
-  return <view class="flex-col bg-raised rounded-group p-1">{children}</view>;
-}
 export function Heading({ title }: { title: string }) {
   return (
     <view class="px-1.5 text-label font-semibold" accessibility={{ role: "heading" }}>
@@ -52,9 +49,9 @@ export function picker<T extends string>(
       openDialog((close) => (
         <PickerDialog
           title={title}
-          current={current}
+          value={current}
           options={options.map(({ id, label }) => [id, label] as const)}
-          choose={set}
+          onChange={set}
           onClose={close}
         />
       )),
@@ -66,9 +63,9 @@ export function edit(title: string, initial: string, save: (v: string) => void) 
     <PromptDialog
       title={title}
       value={initial}
-      action={t("ui-dialog-done")}
+      confirm={t("ui-dialog-done")}
       valid={() => true}
-      onSubmit={save}
+      onConfirm={save}
       onClose={close}
     />
   ));

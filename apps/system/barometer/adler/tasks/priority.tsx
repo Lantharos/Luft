@@ -1,8 +1,8 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, openDialog, Segmented, SliderTile, t } from "@lantharos/kontur";
+import { Button, Dialog, notify, openDialog, Segmented, SliderTile, t } from "@lantharos/kontur";
 import { decimal } from "../format.ts";
 import { request } from "../monitor/request.ts";
-import { notify, type Task } from "./actions.tsx";
+import { type Task } from "./actions.tsx";
 
 const HIGHEST = -20;
 const LOWEST = 19;
@@ -46,14 +46,14 @@ function Priority({ task, nice, onClose }: { task: Task; nice: number; onClose: 
       <view class="flex-col gap-3">
         <Segmented
           label={t("barometer-priority-presets")}
-          current={value}
+          value={value}
           options={LEVELS.map(([value, name]) => [value, t(`barometer-priority-${name}`)] as const)}
-          choose={choose}
+          onChange={choose}
         />
         <SliderTile
           label={t("barometer-priority-niceness")}
-          current={value}
-          apply={choose}
+          value={value}
+          onChange={choose}
           min={HIGHEST}
           max={LOWEST}
           step={1}

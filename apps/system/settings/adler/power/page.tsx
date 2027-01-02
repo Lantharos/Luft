@@ -42,9 +42,9 @@ function Mode({ active, available, degraded }: Profiles) {
       <PictureTile
         untitled
         label={t("settings-power-mode")}
-        current={() => active}
+        value={() => active}
         options={available.map((profile) => [profile, profiles[profile] ? t(profiles[profile].name) : profile] as const)}
-        choose={(profile) => run("profile", { profile })}
+        onChange={(profile) => run("profile", { profile })}
         picture={(profile, selected) => (
           <Icon
             name={profiles[profile]?.icon ?? "gauge"}
@@ -92,8 +92,8 @@ function Peripherals({ devices, keyboard }: PowerState) {
               <SliderTile
                 big
                 label={t("settings-power-backlight")}
-                current={() => backlight.level}
-                apply={(level) => run("backlight", { id: backlight.id, level })}
+                value={() => backlight.level}
+                onChange={(level) => run("backlight", { id: backlight.id, level })}
                 max={backlight.max}
                 step={1}
                 format={(level) =>
@@ -132,9 +132,9 @@ function Delay({ id, minutes, seconds, choose, picture, managed }: DelayProps) {
       icon="hourglass"
       picture={picture}
       label={t(id)}
-      current={seconds}
+      value={seconds}
       options={offered().map((delay) => [delay, delayLabel(delay)] as const)}
-      choose={choose}
+      onChange={choose}
     />
   );
 }

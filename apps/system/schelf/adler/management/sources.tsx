@@ -84,7 +84,7 @@ export function Sources() {
         if (!response) return <Loading label={t("title-sources")} />;
         if (response.error)
           return (
-            <Failure title={t("sources-failed")} reason={response.error} retry={() => post("schelf.sources", null)} />
+            <Failure title={t("sources-failed")} reason={response.error} onRetry={() => post("schelf.sources", null)} />
           );
         if (!response.data?.length) return <Empty icon="layers" title={t("store-no-sources")} />;
         return (

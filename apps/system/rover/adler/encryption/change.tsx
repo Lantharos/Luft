@@ -1,9 +1,9 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Loading, NavTile, openDialog, t, Tiles } from "@lantharos/kontur";
+import { Button, Dialog, IconButton, Loading, NavTile, openDialog, Problem, t, Tiles } from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";
 import { addKey } from "./addKey.tsx";
-import { AddTile, KeyTile, newPassword, Problem } from "./sealed.tsx";
+import { AddTile, KeyTile, newPassword } from "./sealed.tsx";
 import type { SecurityKey, Ways } from "./types.ts";
 import { unlock } from "./unlock.tsx";
 

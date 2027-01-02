@@ -226,8 +226,8 @@ export function ProjectPage({
         <Segmented
           label={t("developer-tabs-label")}
           options={options.map((key) => [key, t("developer-tab-" + key)] as const)}
-          current={() => tab}
-          choose={(key) => select(key)}
+          value={() => tab}
+          onChange={(key) => select(key)}
         />
       </view>
       {body()}

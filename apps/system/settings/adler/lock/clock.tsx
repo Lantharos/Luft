@@ -14,12 +14,12 @@ function ClockColor() {
     <PictureTile
       label={t("settings-lock-color")}
       action={() => color() && <EditColor onClick={pick} />}
-      current={() => !!color()}
+      value={() => !!color()}
       options={[
         [false, t("settings-lock-auto")],
         [true, t("settings-appearance-accent-custom")],
       ]}
-      choose={(custom) => (custom ? pick() : change({ [COLOR]: "" }))}
+      onChange={(custom) => (custom ? pick() : change({ [COLOR]: "" }))}
       picture={(custom) => () => (custom ? <OwnSwatch color={color()} /> : <Swatch color={FIRST_COLOR} />)}
     />
   );

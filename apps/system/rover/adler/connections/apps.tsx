@@ -1,5 +1,15 @@
 import { createMemo, feed, post } from "@lantharos/adler";
-import { AppIcon, Dialog, Icon, NavTile, openDialog, PickerDialog, t, type MenuItem } from "@lantharos/kontur";
+import {
+  AppIcon,
+  Dialog,
+  Icon,
+  NavTile,
+  openDialog,
+  PickerDialog,
+  t,
+  type MenuGroups,
+  type MenuItem,
+} from "@lantharos/kontur";
 import { printableType } from "../files/classify";
 import { isPlace, type Entry } from "../model.ts";
 
@@ -50,8 +60,8 @@ export function printAction(entries: Entry[]): MenuItem | undefined {
   return {
     label: t("rover-menu-print"),
     icon: "printer",
-    hint: `${t("rover-key-ctrl")}+P`,
-    run: () =>
+    trailing: `${t("rover-key-ctrl")}+P`,
+    onClick: () =>
       post(
         "rover.print",
         entries.map((entry) => entry.uri),
@@ -65,13 +75,13 @@ export function fileActions(entries: Entry[]) {
   const print = printAction(entries);
   if (print) items.push(print);
   if (convertible() && entries.every((e) => !e.directory))
-    items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", run: () => post("rover.convert", uris) });
+    items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", onClick: () => post("rover.convert", uris) });
   for (const action of extensions() ?? []) {
     if ((entries.length > 1 && !action.multiple) || !entries.every((e) => matches(action, e))) continue;
     items.push({
       label: action.label,
       icon: "puzzle",
-      run: () => {
+      onClick: () => {
         if (!action.items) return post("rover.extension", [action.id, "", uris]);
         post("rover.actionOpened", action.id);
         openDialog((close) => <ExtensionDialog id={action.id} uris={uris} close={close} />);
@@ -121,10 +131,10 @@ export function defaultAppTile(uri: string) {
           openDialog((close) => (
             <PickerDialog
               title={t("rover-properties-choose-app")}
-              current={() => current?.id ?? null}
+              value={() => current?.id ?? null}
               options={apps.map(({ id, name }) => [id, name] as const)}
               leading={(id) => <AppIcon src={apps.find((app) => app.id === id)!.icon} size={26} />}
-              choose={(id) => post("rover.defaultApp", [uri, id])}
+              onChange={(id) => post("rover.defaultApp", [uri, id])}
               onClose={close}
             />
           ))
@@ -164,10 +174,10 @@ export function openIn(uri: string): MenuItem {
   const row = (app: App): MenuItem => ({
     label: app.name,
     leading: () => <AppIcon src={() => app.icon} size={18} />,
-    hint: app.id === applications()?.[1].default?.id ? t("rover-open-in-default") : undefined,
-    run: () => post("rover.launchWith", [uri, app.id]),
+    trailing: app.id === applications()?.[1].default?.id ? t("rover-open-in-default") : undefined,
+    onClick: () => post("rover.launchWith", [uri, app.id]),
   });
-  function others() {
+  function others(): MenuGroups | null {
     if (!askedAll) post("rover.fileApps", null);
     askedAll = true;
     const suited = new Set(suggestedApps(uri)?.map((app) => app.id));

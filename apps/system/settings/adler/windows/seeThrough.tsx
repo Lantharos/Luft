@@ -44,8 +44,8 @@ export function SeeThrough() {
             <Tiles>
               <SliderTile
                 label={t("settings-see-through-amount")}
-                current={() => Math.round((1 - read<number>("luft.see-through-opacity")) * 100)}
-                apply={(amount) => change({ "luft.see-through-opacity": (100 - amount) / 100 })}
+                value={() => Math.round((1 - read<number>("luft.see-through-opacity")) * 100)}
+                onChange={(amount) => change({ "luft.see-through-opacity": (100 - amount) / 100 })}
                 min={5}
                 max={80}
                 step={1}

@@ -15,9 +15,9 @@ export function chooseApp(
   openDialog((close) => (
     <PickerDialog
       title={title}
-      current={() => current}
+      value={() => current}
       options={options}
-      choose={choose}
+      onChange={choose}
       leading={(id) => appLeading(id, 26)}
       onClose={close}
     />

@@ -90,9 +90,9 @@ export function Start() {
         <SelectTile
           icon="globe"
           label={t("settings-gust-web")}
-          current={() => read<string>("luft.search-web-engine")}
+          value={() => read<string>("luft.search-web-engine")}
           options={WEB_SEARCH.map(({ value, label }) => [value, label] as const)}
-          choose={(engine) => change({ "luft.search-web-engine": engine })}
+          onChange={(engine) => change({ "luft.search-web-engine": engine })}
         />
       </Tiles>
     </Sections>

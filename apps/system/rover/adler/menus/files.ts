@@ -18,8 +18,8 @@ const shift = t("rover-key-shift");
 const item = (label: string, icon: IconName, run: () => void, hint?: string): MenuItem => ({
   label: t(label),
   icon,
-  run,
-  hint,
+  onClick: run,
+  trailing: hint,
 });
 
 const history = (app: Browser) => [
@@ -78,8 +78,8 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuGroups
       {
         label: t("rover-menu-copy-paths", { count: entries.length }),
         icon: "copy",
-        run: app.copyPaths,
-        hint: `${ctrl}+${shift}+C`,
+        onClick: app.copyPaths,
+        trailing: `${ctrl}+${shift}+C`,
       },
       real &&
         !!only &&

@@ -1,10 +1,20 @@
 import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
-import { Button, createSelection, Dialog, IconButton, List, openDialog, SearchField, t, TextField } from "@lantharos/kontur";
+import {
+  Button,
+  createSelection,
+  Dialog,
+  IconButton,
+  List,
+  notifyError,
+  openDialog,
+  SearchField,
+  t,
+  TextField,
+} from "@lantharos/kontur";
 import { Board } from "../board/board.tsx";
 import { guessGeometry } from "../board/geometry.ts";
 import { shapeOf } from "../layout/shape.ts";
 import { layouts, mainSource } from "../state/library.ts";
-import { complain } from "../state/notice.ts";
 import { openPage } from "../state/page.ts";
 import { ask } from "../state/request.ts";
 import { NOTHING, type Layout, type LayoutEntry } from "../types.ts";
@@ -40,13 +50,13 @@ function NewLayout({ from, close }: { from?: string; close: () => void }) {
     const wanted = from ?? mainSource() ?? USUAL;
     const first = choices().find(({ id }) => id === wanted) ?? choices().find(({ id }) => id === USUAL);
     if (first) selection.select(selection.by(first));
-  }, complain);
+  }, notifyError);
   createEffect(() => {
     const choice = chosen();
     if (!choice) return;
     ask<Layout>("layouts", "view", { id: choice.id }).then((layout) => {
       if (untrack(chosen) === choice) show(layout);
-    }, complain);
+    }, notifyError);
   });
   onKey(({ key }) => {
     if (key !== "Up" && key !== "Down") return;
@@ -63,7 +73,7 @@ function NewLayout({ from, close }: { from?: string; close: () => void }) {
         void openPage({ kind: "layout", id: layout.id });
       }
     } catch (error) {
-      complain(error);
+      notifyError(error);
     } finally {
       work(false);
     }

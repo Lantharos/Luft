@@ -14,11 +14,11 @@ const parent = (uri: string) => uri.slice(0, uri.lastIndexOf("/"));
 function Recent({ app, entry, width, height }: { app: Browser; entry: Entry; width: number; height: number }) {
   const { onMenu, menu } = createContextMenu(() => [
     [
-      { label: t("rover-open"), icon: "external-link", run: () => app.activate(entry) },
+      { label: t("rover-open"), icon: "external-link", onClick: () => app.activate(entry) },
       {
         label: t("rover-menu-show-in-folder"),
         icon: "folder-open",
-        run: () => app.revealIn(parent(entry.uri), entry.uri),
+        onClick: () => app.revealIn(parent(entry.uri), entry.uri),
       },
     ],
   ]);

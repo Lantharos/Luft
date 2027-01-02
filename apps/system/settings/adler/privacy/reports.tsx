@@ -28,13 +28,13 @@ const showContents = () =>
   ));
 
 const reset = () =>
-  confirm({ title: text("reset-title"), detail: text("reset-description"), action: text("reset"), op: "resetReports" });
+  confirm({ title: text("reset-title"), detail: text("reset-description"), confirm: text("reset"), op: "resetReports" });
 
 const allowDeveloper = () =>
   confirm({
     title: t("settings-developer-tools-title"),
     detail: t("settings-developer-tools-warning"),
-    action: t("settings-protection-turn-on"),
+    confirm: t("settings-protection-turn-on"),
     destructive: false,
     op: "developer",
     data: { on: true },
@@ -51,9 +51,9 @@ function crashReports({ reports }: PrivacyState) {
       <SelectTile
         icon="send"
         label={label}
-        current={() => reports.choice}
+        value={() => reports.choice}
         options={["ask", "always", "never"].map((id) => [id, text(id)] as const)}
-        choose={(choice) => run("reports", { choice })}
+        onChange={(choice) => run("reports", { choice })}
       />
     ),
     <NavTile icon="file-text" label={text("contents")} onClick={showContents} />,

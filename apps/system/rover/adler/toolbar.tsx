@@ -11,13 +11,10 @@ type View = keyof typeof views;
 export function History({ app }: { app: Browser }) {
   return (
     <HistoryButtons
-      blocked={() => !!app.dialog()}
-      back={app.back}
-      forward={app.forward}
+      onBack={app.back}
+      onForward={app.forward}
       canBack={() => !!app.previous().length}
       canForward={() => !!app.next().length}
-      backLabel={t("rover-toolbar-back")}
-      forwardLabel={t("rover-toolbar-forward")}
     >
       <ToolbarButton
         icon="arrow-up"
@@ -31,17 +28,19 @@ export function History({ app }: { app: Browser }) {
 
 function newMenu(app: Browser, tabs: Tabs): MenuItem[][] {
   const ctrl = t("rover-key-ctrl");
-  const tab: MenuItem[] = [{ label: t("rover-new-tab"), icon: "windows", run: () => tabs.add(), hint: `${ctrl}+T` }];
+  const tab: MenuItem[] = [
+    { label: t("rover-new-tab"), icon: "windows", onClick: () => tabs.add(), trailing: `${ctrl}+T` },
+  ];
   if (app.virtual()) return [tab];
   return [
     [
       {
         label: t("rover-new-folder"),
         icon: "folder-plus",
-        run: () => app.create("folder"),
-        hint: `${ctrl}+${t("rover-key-shift")}+N`,
+        onClick: () => app.create("folder"),
+        trailing: `${ctrl}+${t("rover-key-shift")}+N`,
       },
-      { label: t("rover-new-file"), icon: "file-plus", run: () => app.create("file") },
+      { label: t("rover-new-file"), icon: "file-plus", onClick: () => app.create("file") },
     ],
     tab,
   ];
@@ -67,14 +66,14 @@ export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
           <view class="mr-1">
             <Segmented<View>
               label={t("rover-view")}
-              current={app.view}
+              value={app.view}
               options={[
                 ["list", t("rover-view-list")],
                 ["grid", t("rover-view-grid")],
                 ["columns", t("rover-view-columns")],
               ]}
               icons={(view) => views[view]}
-              choose={tabs.view}
+              onChange={tabs.view}
             />
           </view>
         )

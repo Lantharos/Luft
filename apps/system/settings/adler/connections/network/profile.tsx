@@ -72,9 +72,9 @@ function ipForm(family: Family, ip: Ip) {
         <Group>
           <SelectRow
             label={t("settings-network-ip-method")}
-            current={method}
+            value={method}
             options={methods.map((id) => [id, methodName(id)] as const)}
-            choose={setMethod}
+            onChange={setMethod}
           />
           {() =>
             configured() && [
@@ -135,13 +135,13 @@ function Editor({ path, profile, back }: { path: string; profile: Profile; back:
           {allUsers.row()}
           <SelectRow
             label={t("settings-network-metered")}
-            current={metered}
+            value={metered}
             options={[
               ["automatic", t("settings-network-metered-automatic")],
               ["yes", t("settings-network-metered-yes")],
               ["no", t("settings-network-metered-no")],
             ]}
-            choose={setMetered}
+            onChange={setMetered}
           />
         </Group>
       </Section>

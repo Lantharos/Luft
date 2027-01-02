@@ -286,7 +286,6 @@ keyboards-own-comp = Menu
 keyboards-own-sclk = Scroll Lock
 keyboards-own-prsc = Print Screen
 keyboards-key-print = Print
-keyboards-key-scroll = Scroll
 keyboards-details = Details…
 keyboards-details-title = Details
 keyboards-export = Export

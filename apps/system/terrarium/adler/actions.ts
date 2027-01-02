@@ -10,30 +10,30 @@ import type { Machine } from "./types.ts";
 /** Starting, stopping and everything in between. */
 export function powerMenu(machine: Machine): MenuItem[][] {
   const { id, state, graphics } = machine;
-  const force = { label: t("terrarium-force-off"), run: () => attempt("stop", { id, force: true }) };
+  const force = { label: t("terrarium-force-off"), onClick: () => attempt("stop", { id, force: true }) };
   if (state === "preparing" || state === "saving") return [];
   if (state === "starting" || state === "stopping") return [[force]];
-  if (state === "off") return [[{ label: t("terrarium-start"), run: () => enterMachine(machine) }]];
+  if (state === "off") return [[{ label: t("terrarium-start"), onClick: () => enterMachine(machine) }]];
   if (state === "asleep")
     return [
       [
-        { label: t("terrarium-wake"), run: () => enterMachine(machine) },
-        { label: t("terrarium-turn-off-asleep"), run: () => askTurnOff(machine) },
+        { label: t("terrarium-wake"), onClick: () => enterMachine(machine) },
+        { label: t("terrarium-turn-off-asleep"), onClick: () => askTurnOff(machine) },
       ],
     ];
   const paused = state === "paused";
   const keep = [
-    { label: t("terrarium-sleep"), run: () => attempt("sleep", { id }) },
+    { label: t("terrarium-sleep"), onClick: () => attempt("sleep", { id }) },
     {
       label: t(paused ? "terrarium-resume" : "terrarium-pause"),
-      run: () => attempt(paused ? "resume" : "pause", { id }),
+      onClick: () => attempt(paused ? "resume" : "pause", { id }),
     },
   ];
   return [
     ...(graphics === "accelerated" ? [] : [keep]),
     [
-      { label: t("terrarium-restart"), run: () => attempt("restart", { id }) },
-      { label: t("terrarium-shut-down"), run: () => attempt("stop", { id, force: false }) },
+      { label: t("terrarium-restart"), onClick: () => attempt("restart", { id }) },
+      { label: t("terrarium-shut-down"), onClick: () => attempt("stop", { id, force: false }) },
       force,
     ],
   ];
@@ -45,8 +45,8 @@ export function restMenu(machine: Machine): MenuItem[][] {
   if (state !== "running" && state !== "paused") return powerMenu(machine);
   return [
     [
-      ...(graphics === "accelerated" ? [] : [{ label: t("terrarium-sleep"), run: () => attempt("sleep", { id }) }]),
-      { label: t("terrarium-shut-down"), run: () => attempt("stop", { id, force: false }) },
+      ...(graphics === "accelerated" ? [] : [{ label: t("terrarium-sleep"), onClick: () => attempt("sleep", { id }) }]),
+      { label: t("terrarium-shut-down"), onClick: () => attempt("stop", { id, force: false }) },
     ],
   ];
 }
@@ -67,21 +67,21 @@ export function machineMenu(machine: Machine): MenuGroups {
         isOn(state) && {
           label: t("terrarium-pop-out"),
           icon: "picture-in-picture-2",
-          run: () => popOut(machine),
+          onClick: () => popOut(machine),
         },
       !showing &&
         settled &&
         graphics !== "accelerated" && {
           label: t("terrarium-snapshots-open"),
           icon: "camera",
-          run: () => openSnapshots(machine),
+          onClick: () => openSnapshots(machine),
         },
-      { label: t("terrarium-settings"), icon: "settings", run: () => openSettings(machine.id) },
+      { label: t("terrarium-settings"), icon: "settings", onClick: () => openSettings(machine.id) },
     ],
     [
-      { label: t("terrarium-rename"), icon: "pencil", run: () => askRename(machine) },
-      settled && { label: t("terrarium-fork"), icon: "copy-plus", run: () => askFork(machine) },
+      { label: t("terrarium-rename"), icon: "pencil", onClick: () => askRename(machine) },
+      settled && { label: t("terrarium-fork"), icon: "copy-plus", onClick: () => askFork(machine) },
     ],
-    [{ label: t("terrarium-delete"), icon: "trash-2", destructive: true, run: () => askDelete(machine) }],
+    [{ label: t("terrarium-delete"), icon: "trash-2", destructive: true, onClick: () => askDelete(machine) }],
   ];
 }

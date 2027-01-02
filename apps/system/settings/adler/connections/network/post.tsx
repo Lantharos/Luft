@@ -127,9 +127,9 @@ export function Post({ network, reload }: { network: () => Guarded | undefined; 
           untitled
           label={t("settings-post-visibility")}
           disabled={managed}
-          current={visibility}
+          value={visibility}
           options={Object.keys(audience).map((id) => [id, t("settings-post-visibility-" + id)] as const)}
-          choose={(id) => change({ "post.visibility": id })}
+          onChange={(id) => change({ "post.visibility": id })}
           picture={(id, selected) => (
             <Icon
               name={audience[id as keyof typeof audience]}

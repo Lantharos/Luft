@@ -1,10 +1,19 @@
 import { createEffect, createMemo, createSignal, onKey, untrack } from "@lantharos/adler";
-import { Button, createSelection, createTooltip, Dialog, List, openDialog, SearchField, t } from "@lantharos/kontur";
+import {
+  Button,
+  createSelection,
+  createTooltip,
+  Dialog,
+  List,
+  notifyError,
+  openDialog,
+  SearchField,
+  t,
+} from "@lantharos/kontur";
 import type { LayoutEditor } from "../layout/editor.ts";
 import { standardTables } from "../layout/standard.ts";
 import { signOf } from "../layout/table.ts";
 import { findCharacters, type Character } from "../state/characters.ts";
-import { complain } from "../state/notice.ts";
 import { ask } from "../state/request.ts";
 import { EMPTY, type Sign } from "../types.ts";
 import { openAccents } from "./accents.tsx";
@@ -41,7 +50,7 @@ function Others({ editor, pick }: Pick<PickerProps, "editor" | "pick">) {
       title: t("keyboards-accents"),
       accents,
       choose: (accent) => pick(signOf(accent)),
-      add: open ? undefined : () => void editor.addDead().then((dead) => pick(signOf(dead)), complain),
+      add: open ? undefined : () => void editor.addDead().then((dead) => pick(signOf(dead)), notifyError),
     });
   return (
     <view class="gap-2 shrink-0">
@@ -62,7 +71,7 @@ function Characters({ editor, pick, close }: PickerProps) {
     pick(sign);
   };
   const describe = (given: { text: string } | { keysym: string }) => ask<Sign>("layouts", "describe", given);
-  const take = ({ text }: Character) => void describe({ text }).then(choose, complain);
+  const take = ({ text }: Character) => void describe({ text }).then(choose, notifyError);
   createEffect(() => {
     const name = term().trim();
     const best = found()[0];

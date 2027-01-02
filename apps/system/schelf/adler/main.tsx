@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, onKey, post, requestClose, untr
 import {
   dialogOpen,
   HistoryButtons,
-  PageBody,
+  Page,
   PageTitle,
   Scroll,
   Shell,
@@ -10,9 +10,9 @@ import {
   SidebarItem,
   sidebarOpen,
   Spinner,
+  t,
   textFocused,
   ToolbarButton,
-  t,
 } from "@lantharos/kontur";
 import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
@@ -97,10 +97,12 @@ function Store({ parcel }: { parcel: boolean }) {
     ));
   const sidebar = () => (
     <Sidebar
-      value={() => page().query ?? ""}
-      onChange={navigation.search}
-      label={t("sidebar-search")}
-      placeholder={() => t(searchesInstalled(page().section) ? "sidebar-search-installed" : "sidebar-search")}
+      search={{
+        label: t("sidebar-search"),
+        placeholder: () => t(searchesInstalled(page().section) ? "sidebar-search-installed" : "sidebar-search"),
+        value: () => page().query ?? "",
+        onChange: navigation.search,
+      }}
       footer={
         <>
           <SidebarProgress />
@@ -123,14 +125,7 @@ function Store({ parcel }: { parcel: boolean }) {
     </Sidebar>
   );
   const arrows = () => (
-    <HistoryButtons
-      back={back}
-      forward={forward}
-      canBack={navigation.canBack}
-      canForward={navigation.canForward}
-      backLabel={t("ui-dialog-back")}
-      forwardLabel={t("title-forward")}
-    />
+    <HistoryButtons onBack={back} onForward={forward} canBack={navigation.canBack} canForward={navigation.canForward} />
   );
   const actions = () => {
     const { section, query, product, extension } = page();
@@ -205,17 +200,17 @@ function Store({ parcel }: { parcel: boolean }) {
             {() => {
               place();
               const { section, query, product, offset } = untrack(page);
-              const updates = section === "updates" && !product && !query;
+              const scroll = { transition: navigation.transition(), start: offset, onOffset: navigation.scrolled };
+              if (section === "updates" && !product && !query)
+                return (
+                  <Scroll fill {...scroll}>
+                    <Updates show={show} />
+                  </Scroll>
+                );
               return (
-                <Scroll
-                  fill={updates || !!query}
-                  transition={navigation.transition()}
-                  start={offset}
-                  onOffset={navigation.scrolled}
-                  reveal={query ? () => (page(), [0, 0]) : undefined}
-                >
-                  {updates ? <Updates show={show} /> : <PageBody>{content()}</PageBody>}
-                </Scroll>
+                <Page fill={!!query} {...scroll} reveal={query ? () => (page(), [0, 0]) : undefined}>
+                  {content()}
+                </Page>
               );
             }}
           </Shell>

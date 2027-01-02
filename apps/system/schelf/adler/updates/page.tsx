@@ -199,7 +199,7 @@ export function Updates({ show }: { show: (item: Item) => void }) {
     <view class="grow flex-col gap-4 px-5 pb-6" style={() => ({ justify: alone() ? "center" : "start" })}>
       {() =>
         standing() === "failed" ? (
-          <Failure title={t("updates-failed")} reason={found()?.error} retry={check} />
+          <Failure title={t("updates-failed")} reason={found()?.error} onRetry={check} />
         ) : (
           <Hero standing={standing()} />
         )

@@ -92,9 +92,9 @@ function Alerts({ of }: { of: Settings }) {
     <SelectTile
       icon={icon}
       label={t(`app-notifications-${setting}`)}
-      current={() => of.value(setting) as string}
+      value={() => of.value(setting) as string}
       options={options.map((option) => [option, t(`app-notifications-${setting}-${option}`)] as const)}
-      choose={(option) => of.change(setting, option)}
+      onChange={(option) => of.change(setting, option)}
       disabled={() => silent() || !!preview()}
     />
   );
@@ -271,7 +271,7 @@ function Preferences({ target, close }: { target: Target; close: () => void }) {
               <Spinner />
             </view>
           ) : (
-            <Failure title={t("app-options-failed")} reason={error()} retry={() => change()} />
+            <Failure title={t("app-options-failed")} reason={error()} onRetry={() => change()} />
           );
         return untrack(() =>
           notifications ? (

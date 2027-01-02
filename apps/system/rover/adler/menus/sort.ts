@@ -5,7 +5,11 @@ type Order = Pick<Browser, "sort" | "groupBy" | "descending" | "sortBy" | "setGr
 
 export function sortMenu(order: Order, groups: boolean): MenuItem[][] {
   const { sort, sortBy, groupBy, setGroup, descending, reverse } = order;
-  const choice = (label: string, checked: boolean, run: () => void): MenuItem => ({ label: t(label), checked, run });
+  const choice = (label: string, checked: boolean, run: () => void): MenuItem => ({
+    label: t(label),
+    checked,
+    onClick: run,
+  });
   return [
     (["name", "kind", "modified", "size"] as const).map((field) =>
       choice("rover-sort-" + field, sort() === field, () => sortBy(field)),

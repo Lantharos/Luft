@@ -11,9 +11,9 @@ export function Looks({ edge }: { edge: Edge }) {
   return (
     <PictureTile
       label={t("settings-taskbar-look")}
-      current={() => read<Look>(edge + ".look")}
+      value={() => read<Look>(edge + ".look")}
       options={LOOKS.map(({ value, label }) => [value, t(label)] as const)}
-      choose={(look) => change({ [edge + ".look"]: look })}
+      onChange={(look) => change({ [edge + ".look"]: look })}
       picture={(look) => (
         <Swatch>
           <Backdrop round />

@@ -31,9 +31,9 @@ export function ScreenLock({ openPower }: { openPower?: () => void }) {
     ) : (
       <Select
         label={t("settings-privacy-lock-after")}
-        current={delay}
+        value={delay}
         options={[...new Set([...DELAYS, delay()])].sort((a, b) => a - b).map((v) => [v, wait(v)] as const)}
-        choose={(next) => change({ "screensaver.lock-delay": next })}
+        onChange={(next) => change({ "screensaver.lock-delay": next })}
       />
     );
   return (

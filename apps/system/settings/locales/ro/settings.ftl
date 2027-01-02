@@ -14,7 +14,6 @@ settings-bluetooth-missing = Acest computer nu are adaptor Bluetooth
 ## Shared pieces
 
 settings-navigate-back = Înapoi
-settings-navigate-forward = Înainte
 settings-more-show = { $count ->
         [one] Afișează încă { $count }
         [few] Afișează încă { $count }

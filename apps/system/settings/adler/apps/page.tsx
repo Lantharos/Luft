@@ -120,11 +120,11 @@ export function Defaults() {
           <SelectTile
             icon={categories[key]}
             label={t("settings-apps-" + key)}
-            current={() => current ?? ""}
+            value={() => current ?? ""}
             options={options.map(({ id, label }) => [id, label] as const)}
             leading={appLeading}
             disabled={computer().preview}
-            choose={(id) => post("settings.default", { key, id })}
+            onChange={(id) => post("settings.default", { key, id })}
           />
         ))}
       </Tiles>

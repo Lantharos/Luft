@@ -52,7 +52,7 @@ const remove = (calendar: CalendarInfo, done: () => void) =>
       <ConfirmDialog
         title={t("settings-calendars-delete-title", { name: titleOf(calendar) })}
         detail={t("settings-calendars-delete-description")}
-        action={t("settings-calendars-delete")}
+        confirm={t("settings-calendars-delete")}
         busy={busy}
         problem={error}
         onConfirm={() => submit("removeCalendar", calendar.id)}

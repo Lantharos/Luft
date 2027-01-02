@@ -28,9 +28,9 @@ export function Preferences({ policy }: { policy: UpdatePolicy }) {
           <SelectTile
             icon="calendar"
             label={look}
-            current={() => schedule}
+            value={() => schedule}
             options={schedules.map((value) => [value, name(value)] as const)}
-            choose={(next) => save({ schedule: next })}
+            onChange={(next) => save({ schedule: next })}
             disabled={locked}
           />
         )}

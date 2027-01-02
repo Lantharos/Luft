@@ -41,10 +41,10 @@ export function layout(app: Omit<Arranged, "mode" | "show" | "special">) {
     !recent() && (
       <Segmented
         label={t("rover-view")}
-        current={view}
+        value={view}
         options={options}
         icons={(value) => views[value]}
-        choose={arranged.view}
+        onChange={arranged.view}
       />
     );
   return { arranged, view, controls };

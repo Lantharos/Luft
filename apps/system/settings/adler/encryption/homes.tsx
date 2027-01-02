@@ -40,7 +40,7 @@ function AccountMenu({ actions }: { actions: Target[] }) {
       label: t(labels[target.operation]),
       icon: icons[target.operation],
       destructive: target.operation === "erase" || target.operation === "retire",
-      run: () => change(target),
+      onClick: () => change(target),
     })),
   ];
   return <MenuButton icon="ellipsis" label={t("settings-more")} groups={groups} />;

@@ -64,31 +64,36 @@ function menuOf(id: number) {
       {
         label: t("terminal-menu-copy"),
         icon: "copy",
-        hint: key("C"),
+        trailing: key("C"),
         disabled: selected() === null,
-        run: () => request(id, "copy"),
+        onClick: () => request(id, "copy"),
       },
-      { label: t("terminal-menu-paste"), icon: "clipboard-paste", hint: key("V"), run: () => pasteInto(id) },
+      { label: t("terminal-menu-paste"), icon: "clipboard-paste", trailing: key("V"), onClick: () => pasteInto(id) },
       {
         label: t("terminal-menu-select-all"),
         icon: "square-dashed-text",
-        hint: key("A"),
-        run: () => request(id, "selectAll"),
+        trailing: key("A"),
+        onClick: () => request(id, "selectAll"),
       },
-      { label: t("terminal-menu-find"), icon: "search", hint: key("F"), run: () => find(id) },
+      { label: t("terminal-menu-find"), icon: "search", trailing: key("F"), onClick: () => find(id) },
     ],
     [
       {
         label: t("terminal-menu-split-right"),
         icon: "sidebar-show-right",
-        hint: key("D"),
-        run: () => splitPane("row"),
+        trailing: key("D"),
+        onClick: () => splitPane("row"),
       },
-      { label: t("terminal-menu-split-down"), icon: "panel-bottom", hint: key("E"), run: () => splitPane("column") },
+      {
+        label: t("terminal-menu-split-down"),
+        icon: "panel-bottom",
+        trailing: key("E"),
+        onClick: () => splitPane("column"),
+      },
     ],
     [
-      { label: t("terminal-menu-clear"), icon: "eraser", hint: key("K"), run: () => request(id, "clear") },
-      { label: t("terminal-menu-close"), icon: "x", hint: key("W"), run: () => closePane(id) },
+      { label: t("terminal-menu-clear"), icon: "eraser", trailing: key("K"), onClick: () => request(id, "clear") },
+      { label: t("terminal-menu-close"), icon: "x", trailing: key("W"), onClick: () => closePane(id) },
     ],
   ]);
 }

@@ -17,7 +17,7 @@ export function note(value: string | null) {
 
 export function toggle(title: string, checked: boolean, set: (v: boolean) => void) {
   if (preview()) return <view class="text-body text-muted">{t(checked ? "store-on" : "store-off")}</view>;
-  return <Switch label={title} checked={checked} onChange={set} />;
+  return <Switch label={title} checked={() => checked} onChange={set} />;
 }
 
 export function choose(title: string, value: string, options: PageOption[], set: (v: string) => void) {
@@ -120,8 +120,8 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
           openDialog((close) => (
             <ColorDialog
               title={custom}
-              color={/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080"}
-              onChoose={set}
+              value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080"}
+              onConfirm={set}
               onClose={close}
             />
           ))

@@ -1,8 +1,7 @@
 import { createEffect, createMemo, feed, post, untrack } from "@lantharos/adler";
-import { closeDialogs, dialogOpen, HistoryButtons, PageBody, PageTitle, Scroll, Shell, t } from "@lantharos/kontur";
+import { closeDialogs, dialogOpen, HistoryButtons, Page, PageTitle, Shell, t } from "@lantharos/kontur";
 import { useDevices } from "../shared/bridge";
 import { ProfileEditor } from "../connections/network/profile";
-import { Notices } from "../shared/dialogs";
 import { pages, type Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { setActiveTint } from "../shared/tints";
@@ -97,29 +96,17 @@ function Settings({ launched }: { launched: boolean }) {
     <Shell
       title={<PageTitle text={() => (profile() ? t("settings-network-connection-settings") : titleOf(current()))} />}
       sidebar={<SettingsSidebar current={current} open={open} />}
-      leading={
-        <HistoryButtons
-          back={back}
-          forward={forward}
-          canBack={canBack}
-          canForward={canForward}
-          backLabel={t("settings-navigate-back")}
-          forwardLabel={t("settings-navigate-forward")}
-        />
-      }
-      overlay={<Notices />}
+      leading={<HistoryButtons onBack={back} onForward={forward} canBack={canBack} canForward={canForward} />}
     >
       {() => {
         policy();
-        const Page = pages[current()].body;
+        const Content = pages[current()].body;
         const connection = profile();
         return (
-          <Scroll transition={history.transition()}>
-            <PageBody>
-              {() => failed() && <view class="px-4 pb-3 text-body text-danger">{t("settings-change-failed")}</view>}
-              {connection ? <ProfileEditor path={connection} back={back} /> : <Page {...navigation} />}
-            </PageBody>
-          </Scroll>
+          <Page fill={false} transition={history.transition()}>
+            {() => failed() && <view class="px-4 pb-3 text-body text-danger">{t("settings-change-failed")}</view>}
+            {connection ? <ProfileEditor path={connection} back={back} /> : <Content {...navigation} />}
+          </Page>
         );
       }}
     </Shell>

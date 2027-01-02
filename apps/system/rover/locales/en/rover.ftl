@@ -305,8 +305,6 @@ rover-windows-failed = { $name } couldn’t be opened
 
 ## Toolbar
 
-rover-toolbar-back = Back
-rover-toolbar-forward = Forward
 rover-toolbar-parent = Parent folder
 rover-path-location = Location
 rover-path-matching = Matching folders

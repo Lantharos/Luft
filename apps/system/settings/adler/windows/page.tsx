@@ -67,9 +67,9 @@ export function Windows({ visible, open }: Navigation) {
             <>
               <PictureTile
                 label={t("settings-tiling-gaps")}
-                current={() => read<TilingGaps>("luft.tiling-gaps")}
+                value={() => read<TilingGaps>("luft.tiling-gaps")}
                 options={GAPS.map(({ value, label }) => [value, t(label)] as const)}
-                choose={(gaps) => change({ "luft.tiling-gaps": gaps })}
+                onChange={(gaps) => change({ "luft.tiling-gaps": gaps })}
                 picture={(gaps, selected) => (
                   <Gap pixels={GAPS.find(({ value }) => value === gaps)!.pixels} selected={selected} />
                 )}

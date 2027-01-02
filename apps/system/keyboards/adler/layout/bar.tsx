@@ -13,21 +13,21 @@ const deadMenu = (editor: LayoutEditor, dead: DeadKey, placed: boolean): MenuGro
     editor.own(dead.keysym) && {
       label: t("keyboards-details"),
       icon: "pencil",
-      run: () => openDeadDetails(editor, dead.keysym),
+      onClick: () => openDeadDetails(editor, dead.keysym),
     },
     placed && {
       label: t("keyboards-dead-place-again"),
       icon: "keyboard",
-      run: () => editor.place(dead.keysym),
+      onClick: () => editor.place(dead.keysym),
     },
-    { label: t("keyboards-dead-add-capitals"), icon: "case-sensitive", run: () => void editor.addCapitals(dead) },
+    { label: t("keyboards-dead-add-capitals"), icon: "case-sensitive", onClick: () => void editor.addCapitals(dead) },
   ],
   [
     {
       label: t("keyboards-dead-remove"),
       icon: "trash-2",
       destructive: true,
-      run: () => editor.removeDead(dead.keysym),
+      onClick: () => editor.removeDead(dead.keysym),
     },
   ],
 ];

@@ -32,13 +32,13 @@ function Tile({ item, show, plain }: { item: Item; show: (item: Item) => void; p
   const actions = (): MenuItem[][] => {
     const { record, ready, start } = current();
     const first: MenuItem[] = [];
-    if (ready) first.push({ label: t("installed-open"), run: start });
-    first.push({ label: t("installed-details"), run: details });
+    if (ready) first.push({ label: t("installed-open"), onClick: start });
+    first.push({ label: t("installed-details"), onClick: details });
     if (!record || preview()) return [first];
     const update = shortcut(record);
     if (update) first.push(update);
     return record.removable && !locked("remove/" + record.key)
-      ? [first, [{ label: t("installed-remove"), destructive: true, run: () => remove(record, item.name) }]]
+      ? [first, [{ label: t("installed-remove"), destructive: true, onClick: () => remove(record, item.name) }]]
       : [first];
   };
   const { onMenu, menu } = createContextMenu(actions);
@@ -107,9 +107,9 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
       <view class="items-center gap-3 justify-between flex-wrap">
         <Segmented
           label={t("title-installed")}
-          current={librarySection}
+          value={librarySection}
           options={sections.map((key) => [key, t("installed-" + key)] as const)}
-          choose={chooseLibrary}
+          onChange={chooseLibrary}
         />
         <view class="items-center gap-3">
           <view class="text-muted text-body">{summary}</view>
@@ -118,9 +118,9 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
             formats().length > 2 && (
               <Select
                 label={t("installed-kind")}
-                current={kind}
+                value={kind}
                 options={formats().map((key) => [key, format(key)] as const)}
-                choose={filter}
+                onChange={filter}
               />
             )
           }
@@ -134,7 +134,7 @@ export function LibraryPage({ show, configure }: LibraryPageProps) {
             <Failure
               title={t("installed-extensions-failed")}
               reason={reason}
-              retry={() => post("schelf.extensions", true)}
+              onRetry={() => post("schelf.extensions", true)}
             />
           );
         if (none()) {

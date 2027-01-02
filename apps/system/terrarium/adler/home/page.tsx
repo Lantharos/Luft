@@ -65,7 +65,7 @@ export function Home() {
   const empty = createMemo(() => machines()?.length === 0);
   return () => {
     const reason = failure();
-    if (reason) return <Failure title={t("terrarium-unreachable")} reason={reason} retry={retry} />;
+    if (reason) return <Failure title={t("terrarium-unreachable")} reason={reason} onRetry={retry} />;
     return empty() ? <Start /> : <Wall />;
   };
 }

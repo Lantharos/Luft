@@ -1,5 +1,5 @@
-import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import type { ToastMessage } from "@lantharos/kontur";
+import { createEffect, feed, post, untrack } from "@lantharos/adler";
+import { notifyError } from "@lantharos/kontur";
 
 interface Answer {
   ticket: number;
@@ -34,8 +34,5 @@ export function ask<T = null>(kind: string, given: object = {}) {
   });
 }
 
-export const [notice, notify] = createSignal<ToastMessage | null>(null);
-export const complain = (error: unknown) => notify({ title: (error as Error).message, icon: "triangle-alert" });
-
 /** Asks for something whose outcome shows by itself, and says so only when it doesn’t work. */
-export const attempt = (kind: string, given: object) => void ask(kind, given).catch(complain);
+export const attempt = (kind: string, given: object) => void ask(kind, given).catch(notifyError);

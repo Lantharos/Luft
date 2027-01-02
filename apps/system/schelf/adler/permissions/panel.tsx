@@ -66,7 +66,7 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
               <Spinner />
             </view>
           ) : (
-            <Failure title={t("app-options-failed")} reason={error()} retry={() => send()} />
+            <Failure title={t("app-options-failed")} reason={error()} onRetry={() => send()} />
           );
         if ("services" in data)
           return (

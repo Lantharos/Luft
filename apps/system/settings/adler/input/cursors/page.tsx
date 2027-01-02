@@ -32,7 +32,7 @@ function Theme({ theme }: { theme: CursorTheme }) {
     confirm({
       title: t("settings-cursors-remove-title", { theme: theme.title }),
       detail: t("settings-cursors-remove-description"),
-      action: t("settings-cursors-remove"),
+      confirm: t("settings-cursors-remove"),
       op: "remove",
       data: theme.name,
     });
@@ -69,9 +69,9 @@ export function Cursors({ open, visible }: Navigation) {
     <Sections>
       <PictureTile
         label={t("settings-cursors-size")}
-        current={() => read<number>("interface.cursor-size")}
+        value={() => read<number>("interface.cursor-size")}
         options={CURSOR_SIZES.map(([size, id]) => [size, t("settings-cursors-size-" + id)] as const)}
-        choose={(size) => change({ "interface.cursor-size": size })}
+        onChange={(size) => change({ "interface.cursor-size": size })}
         picture={(size, selected) => (
           <view class="h-[50px] items-center">
             <Icon

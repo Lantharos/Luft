@@ -41,9 +41,9 @@ export function SecurityRow({ choices, current, choose }: SecurityProps) {
   return (
     <SelectRow
       label={t("settings-network-security")}
-      current={current}
+      value={current}
       options={choices.map((id) => [id, t("settings-network-security-" + id)] as const)}
-      choose={choose}
+      onChange={choose}
     />
   );
 }
@@ -76,9 +76,9 @@ function authority(initial?: Enterprise) {
     row: () => (
       <SelectRow<"system" | "file" | "pick" | "none">
         label={t("settings-network-ca")}
-        current={checks}
+        value={checks}
         options={options()}
-        choose={(next) => (next === "pick" ? pick() : check(next))}
+        onChange={(next) => (next === "pick" ? pick() : check(next))}
       />
     ),
   };
@@ -114,9 +114,9 @@ export function enterprise(initial: Enterprise | undefined, resetSecret: () => v
     <>
       <SelectRow
         label={t("settings-network-eap")}
-        current={method}
+        value={method}
         options={(["peap", "ttls", "tls"] as const).map((id) => [id, id.toUpperCase()] as const)}
-        choose={(next) => {
+        onChange={(next) => {
           if (tls() !== (next === "tls")) resetSecret();
           setMethod(next);
           setInner("mschapv2");
@@ -126,9 +126,9 @@ export function enterprise(initial: Enterprise | undefined, resetSecret: () => v
         !tls() && (
           <SelectRow
             label={t("settings-network-eap-inner")}
-            current={inner}
+            value={inner}
             options={inners[method()].map((id) => [id, id.toUpperCase()] as const)}
-            choose={setInner}
+            onChange={setInner}
           />
         )
       }

@@ -1,8 +1,7 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { Button, Dialog, KeepKey, openDialog, Selectable, t, type Keeping } from "@lantharos/kontur";
+import { Button, Dialog, type Keeping, KeepKey, openDialog, Problem, Selectable, t } from "@lantharos/kontur";
 import { ask } from "../../state/request.ts";
 import { createJob } from "../../state/work.ts";
-import { Problem } from "../ask/form.tsx";
 
 /** A recovery key with the ways to keep it, and whether it’s been kept. */
 export function createKept(secret: Accessor<string>, name: string) {

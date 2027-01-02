@@ -17,7 +17,7 @@ export function ask({ title, detail, action, run }: Question) {
     <ConfirmDialog
       title={title}
       detail={detail}
-      action={action}
+      confirm={action}
       destructive={false}
       disabled={() => !!busy()}
       onClose={close}

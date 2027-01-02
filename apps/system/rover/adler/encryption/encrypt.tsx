@@ -1,10 +1,10 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, openDialog, t, Tiles } from "@lantharos/kontur";
+import { Button, Dialog, openDialog, Problem, t, Tiles } from "@lantharos/kontur";
 import { path, task } from "../connections/state.tsx";
 import type { Browser, Entry } from "../model.ts";
 import { addKey } from "./addKey.tsx";
 import { showRecovery } from "./recovery.tsx";
-import { AddTile, Beside, KeyTile, newPassword, Problem, Sealed } from "./sealed.tsx";
+import { AddTile, Beside, KeyTile, newPassword, Sealed } from "./sealed.tsx";
 import type { SecurityKey } from "./types.ts";
 
 export const encrypt = (app: Browser, entries: Entry[]) =>

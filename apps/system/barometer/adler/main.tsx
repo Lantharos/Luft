@@ -3,16 +3,14 @@ import {
   Button,
   dialogOpen,
   Loading,
-  PageBody,
+  Page,
   PageTitle,
   PageTransition,
-  Scroll,
   Segmented,
   Shell,
   Sidebar,
   SidebarItem,
   t,
-  Toast,
   ToolbarButton,
 } from "@lantharos/kontur";
 import { devices, latest } from "./monitor/monitor.ts";
@@ -23,7 +21,7 @@ import { resourcesOf } from "./resources/index.ts";
 import { FactsButton } from "./resources/parts/facts.tsx";
 import { History } from "./resources/parts/history.tsx";
 import type { Resource } from "./resources/resource.ts";
-import { notice, notify, open as openApp } from "./tasks/actions.tsx";
+import { open as openApp } from "./tasks/actions.tsx";
 import { selection, Table } from "./tasks/table.tsx";
 import { backgroundApp, finish, taskOf } from "./tasks/targets.ts";
 import { query, search } from "./tasks/tree.ts";
@@ -71,7 +69,6 @@ function Window() {
   });
   return (
     <Shell
-      overlay={<Toast current={notice} dismiss={() => notify(null)} />}
       title={<PageTitle text={() => resource()?.title ?? t("barometer-apps-title")} />}
       actions={() => {
         const shown = resource();
@@ -81,20 +78,20 @@ function Window() {
             <Ending />
             <Segmented
               label={t("barometer-view")}
-              current={() => settings().flat}
+              value={() => settings().flat}
               options={[
                 [false, t("barometer-view-grouped")],
                 [true, t("barometer-view-flat")],
               ]}
               icons={(flat) => (flat ? "list" : "list-tree")}
-              choose={(flat) => change({ flat })}
+              onChange={(flat) => change({ flat })}
             />
             <ToolbarButton icon="settings" label={t("barometer-preferences")} onClick={openPreferences} />
           </view>
         );
       }}
       sidebar={
-        <Sidebar label={t("barometer-search")} value={query} onChange={search} onSubmit={() => open(TASKS)}>
+        <Sidebar search={{ label: t("barometer-search"), value: query, onChange: search, onSubmit: () => open(TASKS) }}>
           <SidebarItem
             icon="layout-grid"
             label={t("barometer-apps-title")}
@@ -117,20 +114,14 @@ function Window() {
         </Sidebar>
       }
     >
-      <view class="grow min-h-0">
-        <PageTransition location={page} view={page}>
-          {() => {
-            const shown = resource();
-            if (!shown) return <Table />;
-            if (!measured()) return <Loading label={shown.title} />;
-            return (
-              <Scroll fill>
-                <PageBody>{shown.page()}</PageBody>
-              </Scroll>
-            );
-          }}
-        </PageTransition>
-      </view>
+      <PageTransition page={page}>
+        {() => {
+          const shown = resource();
+          if (!shown) return <Table />;
+          if (!measured()) return <Loading label={shown.title} />;
+          return <Page>{shown.page()}</Page>;
+        }}
+      </PageTransition>
     </Shell>
   );
 }

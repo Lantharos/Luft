@@ -1,9 +1,10 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { colors, createTooltip, Icon, washOf } from "@lantharos/kontur";
+import { colors, createTooltip, Icon } from "@lantharos/kontur";
 import type { Item } from "../catalog.ts";
 import { launcher } from "../management/launcher.ts";
 import { cover, path, tint } from "../store/media/pictures.ts";
 import { Columns } from "./columns.tsx";
+import { washOf } from "./wash.ts";
 
 export interface ListingProps {
   items: Accessor<Item[]>;

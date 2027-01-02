@@ -24,9 +24,9 @@ function SettingsDialog({ part: first, close }: { part: Part; close: () => void 
         <Select
           wide
           label={label}
-          current={type}
+          value={type}
           options={typeOptions(table, untrack(type)).map(({ value, label }) => [value, label] as const)}
-          choose={(value) => retype(part(), value)}
+          onChange={(value) => retype(part(), value)}
         />
       </Labelled>
       {table === "gpt" && (

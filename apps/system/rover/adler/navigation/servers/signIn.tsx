@@ -87,8 +87,8 @@ function Credentials({ prompt, answer, cancel }: CredentialsProps) {
             [false, t("rover-ask-as-user")],
             [true, t("rover-ask-as-guest")],
           ]}
-          current={guest}
-          choose={enterAsGuest}
+          value={guest}
+          onChange={enterAsGuest}
         />
       )}
       {() =>

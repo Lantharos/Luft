@@ -15,16 +15,16 @@ const clear = () =>
   confirm({
     title: t("settings-privacy-clear-title"),
     detail: t("settings-privacy-clear-description"),
-    action: t("settings-privacy-clear"),
+    confirm: t("settings-privacy-clear"),
     op: "clearHistory",
   });
 
 const keep = () => (
   <Select
     label={t("settings-privacy-keep-history")}
-    current={age}
+    value={age}
     options={[...new Set([1, 7, 30, FOREVER, age()])].map((count) => [count, days(count)] as const)}
-    choose={(next) => change({ "privacy.recent-files-max-age": next })}
+    onChange={(next) => change({ "privacy.recent-files-max-age": next })}
   />
 );
 

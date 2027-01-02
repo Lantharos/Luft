@@ -1,8 +1,7 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, NavTile, openDialog, SliderTile, t } from "@lantharos/kontur";
+import { Dialog, NavTile, openDialog, Problem, SliderTile, t } from "@lantharos/kontur";
 import { path, task, uri } from "../connections/state.tsx";
 import type { Browser } from "../model.ts";
-import { Problem } from "./sealed.tsx";
 import { showOwnKey } from "./share.tsx";
 
 const NEVER = 0;
@@ -28,8 +27,8 @@ export const encryptionOptions = () =>
       <Dialog title={t("rover-vault-actions")} onClose={close}>
         <SliderTile
           label={t("rover-vault-idle")}
-          current={() => Math.max(0, waits.indexOf(idle()))}
-          apply={(step) => {
+          value={() => Math.max(0, waits.indexOf(idle()))}
+          onChange={(step) => {
             set(waits[step]!);
             job.run<number>({ action: "idle", minutes: waits[step] }, set);
           }}

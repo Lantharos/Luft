@@ -32,9 +32,9 @@ function AppRow({ item }: { item: AppSound }) {
     <Row label={app.name} leading={<AppIcon src={() => app.icon} size={28} />} problem={problem}>
       <Select
         label={app.name}
-        current={current}
+        value={current}
         options={sounds.map(([id, label]) => [id as string, t(label)] as const)}
-        choose={choose}
+        onChange={choose}
       />
     </Row>
   );

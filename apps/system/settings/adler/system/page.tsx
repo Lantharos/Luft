@@ -38,9 +38,9 @@ const rename = () =>
     <PromptDialog
       title={t("settings-about-rename-title")}
       value={deviceName()}
-      action={t("settings-about-rename")}
+      confirm={t("settings-about-rename")}
       onClose={close}
-      onSubmit={(name) => {
+      onConfirm={(name) => {
         if (name !== deviceName()) perform("settings-about-rename-title", { action: "rename", name });
       }}
     />

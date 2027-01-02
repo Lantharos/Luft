@@ -18,8 +18,8 @@ const users = feed<Users | null>("settings.remote.users");
 const sessions = feed<SshSession[] | null>("settings.remote.sessions");
 const authorized = feed<AuthorizedKey[] | null>("settings.authorized");
 
-function allow(id: "turn-on" | "passwords" | "public", detail: string, action: string, op: string) {
-  confirm({ title: text(id + "-title"), detail: text(detail), action, destructive: false, op, data: true });
+function allow(id: "turn-on" | "passwords" | "public", detail: string, answer: string, op: string) {
+  confirm({ title: text(id + "-title"), detail: text(detail), confirm: answer, destructive: false, op, data: true });
 }
 
 const turnOn = () => allow("turn-on", "turn-on-description", t("settings-protection-turn-on"), "enabled");
@@ -28,7 +28,7 @@ function disconnect({ account, address, id }: SshSession) {
   confirm({
     title: text("disconnect-title", { account, address }),
     detail: text("disconnect-description"),
-    action: text("disconnect"),
+    confirm: text("disconnect"),
     op: "disconnect",
     data: id,
   });

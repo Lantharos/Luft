@@ -1,21 +1,21 @@
 import { createEffect, untrack, createMemo, type Child, onKey, type Accessor } from "@lantharos/adler";
 import {
   Button,
+  colors,
+  dialogOpen,
   HistoryButtons,
   Icon,
-  ToolbarButton,
-  PageBody,
+  type IconName,
+  Page,
   PageTitle,
   Scroll,
   Shell,
   SidebarItem,
-  Spinner,
-  colors,
-  dialogOpen,
   sidebarOpen,
+  Spinner,
   t,
   textFocused,
-  type IconName,
+  ToolbarButton,
 } from "@lantharos/kontur";
 import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
 import { path } from "../store/media/pictures.ts";
@@ -143,12 +143,10 @@ export function Developer({
       sidebar={<Navigation session={session} publisher={publisher} page={page} projects={projects} />}
       leading={
         <HistoryButtons
-          back={session.back}
-          forward={session.forward}
+          onBack={session.back}
+          onForward={session.forward}
           canBack={session.canBack}
           canForward={session.canForward}
-          backLabel={t("ui-dialog-back")}
-          forwardLabel={t("title-forward")}
         />
       }
       title={<PageTitle text={() => page()?.title ?? t("store-projects")} />}
@@ -160,30 +158,28 @@ export function Developer({
       {() => {
         const active = page();
         return (
-          <Scroll transition="section">
-            <PageBody>
-              {() =>
-                list.problem() && (
-                  <view class="items-center gap-3">
-                    <view class="text-body text-muted grow min-w-0">
-                      {projects() ? t("developer-offline-cached") : list.problem()}
-                    </view>
-                    <Button label={t("developer-try-again")} onClick={list.refresh} busy={list.loading} />
+          <Page fill={false} transition="section">
+            {() =>
+              list.problem() && (
+                <view class="items-center gap-3">
+                  <view class="text-body text-muted grow min-w-0">
+                    {projects() ? t("developer-offline-cached") : list.problem()}
+                  </view>
+                  <Button label={t("developer-try-again")} onClick={list.refresh} busy={list.loading} />
+                </view>
+              )
+            }
+            {active ? (
+              <Dashboard page={{ ...active, publisher }} visit={session.visit} />
+            ) : (
+              () =>
+                list.loading() && (
+                  <view class="justify-center pt-10">
+                    <Spinner />
                   </view>
                 )
-              }
-              {active ? (
-                <Dashboard page={{ ...active, publisher }} visit={session.visit} />
-              ) : (
-                () =>
-                  list.loading() && (
-                    <view class="justify-center pt-10">
-                      <Spinner />
-                    </view>
-                  )
-              )}
-            </PageBody>
-          </Scroll>
+            )}
+          </Page>
         );
       }}
     </Shell>

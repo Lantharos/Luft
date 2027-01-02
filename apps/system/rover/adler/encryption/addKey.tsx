@@ -1,7 +1,6 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Labelled, openDialog, PasswordField, SecurityKeyTile, t } from "@lantharos/kontur";
+import { Button, Dialog, Labelled, openDialog, PasswordField, Problem, SecurityKeyTile, t } from "@lantharos/kontur";
 import { task } from "../connections/state.tsx";
-import { Problem } from "./sealed.tsx";
 import { cancelKey, pluggedKey, type SecurityKey } from "./types.ts";
 
 const SHORTEST_PIN = 4;

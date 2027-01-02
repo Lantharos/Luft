@@ -32,7 +32,7 @@ struct Sampler<'a> {
 
 pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading)) {
     let system = System::new().expect("/proc is there to read");
-    publish(Reading::Devices(system.devices()));
+    publish(Reading::Devices(Box::new(system.devices())));
     let now = Instant::now();
     let mut sampler = Sampler {
         shared,
@@ -51,7 +51,7 @@ pub(super) fn run(shared: &Shared, publish: &dyn Fn(Reading)) {
             Wake::Changed(control) => sampler.changed(&control),
             Wake::WarmedUp(control) => {
                 let moment = sampler.tasks(&control, true);
-                publish(Reading::Moment(moment));
+                publish(Reading::Moment(Box::new(moment)));
             }
             Wake::Look => sampler.look(),
             Wake::Tick(control) => sampler.tick(&control),
@@ -101,17 +101,17 @@ impl Sampler<'_> {
             self.waits = None;
         } else if self.waits.is_none() {
             self.waits = Some(WaitSampler::new());
-            (self.publish)(Reading::Moment(Moment {
+            (self.publish)(Reading::Moment(Box::new(Moment {
                 waits: Some(Vec::new()),
                 ..Moment::default()
-            }));
+            })));
         }
         if !shows_tasks(&control.view) || !control.entering {
             return;
         }
         let moment = self.tasks(control, false);
         if moment.catalog.is_some() {
-            (self.publish)(Reading::Moment(moment));
+            (self.publish)(Reading::Moment(Box::new(moment)));
         }
         self.warm_up = Some(Instant::now() + WARM_UP);
     }
@@ -136,7 +136,7 @@ impl Sampler<'_> {
         self.next = (self.next + control.interval).max(now + control.interval / 2);
         self.warm_up = None;
         if self.system.refresh() {
-            (self.publish)(Reading::Devices(self.system.devices()));
+            (self.publish)(Reading::Devices(Box::new(self.system.devices())));
         }
         let page = control.view.page.as_str();
         let mut tick = self.system.sample(unix_time(), elapsed, Some(page));
@@ -147,7 +147,7 @@ impl Sampler<'_> {
             moment.waits = Some(longest);
         }
         moment.tick = Some(tick);
-        (self.publish)(Reading::Moment(moment));
+        (self.publish)(Reading::Moment(Box::new(moment)));
     }
 
     /// Measures what runs. Without `emit`, only new and gone processes are worth telling yet.

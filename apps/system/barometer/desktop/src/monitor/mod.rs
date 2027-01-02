@@ -43,8 +43,8 @@ impl View {
 
 pub enum Reading {
     /// What the computer has, at the start and whenever that changes.
-    Devices(Devices),
-    Moment(Moment),
+    Devices(Box<Devices>),
+    Moment(Box<Moment>),
 }
 
 /// What was measured at one moment. A part that's left out stays as it was.

@@ -13,7 +13,7 @@ pub fn start(app: &App, interval: Duration) {
     let readings = app.clone();
     app.manage(Monitor::start(interval, move |reading| match reading {
         Reading::Devices(devices) => readings.send(&DEVICES, &devices),
-        Reading::Moment(moment) => readings.emit(&MEASURED, moment),
+        Reading::Moment(moment) => readings.emit(&MEASURED, *moment),
     }));
 }
 

@@ -1,7 +1,7 @@
 import { createSignal, createTask, For } from "@lantharos/adler";
 import { Button, bytes, Dialog, Icon, NavTile, openDialog, Spinner, t, Tiles } from "@lantharos/kontur";
 import { DrivePicture } from "../../../disks/adler/drawings/drive.tsx";
-import { createWordCheck, RecoveryWords } from "../../../settings/adler/encryption/words.tsx";
+import { createWordCheck, RecoveryWords } from "../../../settings/adler/protection/encryption/words.tsx";
 import { keyDrives, printKey, saveKey, type KeyDrive } from "../commands.ts";
 import { report } from "../state/report.ts";
 

@@ -32,8 +32,8 @@ import type { Failure, Firewall, Network, Profile, WifiNetwork, Wired } from "..
 import { allowedPath } from "../../shell/visibility";
 import { activeTint, tint } from "../../shared/tints";
 import { Route } from "../pictures";
-import { channelOf } from "./channel";
-import { connectionDetails, SignalBars, speed } from "./details";
+import { channelOf } from "./profile/channel";
+import { connectionDetails, SignalBars, speed } from "./profile/details";
 import { firewall } from "./firewall";
 import { Known, knownNetworks } from "./known";
 import { Post } from "./post";

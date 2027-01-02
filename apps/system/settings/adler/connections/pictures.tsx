@@ -1,5 +1,5 @@
 import { colors, Icon, materials, type IconName } from "@lantharos/kontur";
-import { ComputerPicture } from "../system/computer";
+import { ComputerPicture } from "../system/computer/computer";
 
 const { dark, metal, shell } = materials;
 

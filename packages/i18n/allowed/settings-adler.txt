@@ -1,22 +1,22 @@
-apps/system/settings/adler/appearance/text.tsx	Aa
-apps/system/settings/adler/displays/arrangement.tsx	Aa
-apps/system/settings/adler/encryption/secureBoot.tsx	Delete MOK
-apps/system/settings/adler/encryption/secureBoot.tsx	Delete the key(s)?
-apps/system/settings/adler/encryption/secureBoot.tsx	Enroll MOK
-apps/system/settings/adler/encryption/secureBoot.tsx	Enroll the key(s)?
-apps/system/settings/adler/encryption/secureBoot.tsx	Password doesn't match
-apps/system/settings/adler/encryption/secureBoot.tsx	Press any key to perform MOK management
-apps/system/settings/adler/lock/options.ts	Noto Sans
-apps/system/settings/adler/lock/options.ts	Noto Serif
-apps/system/settings/adler/lock/options.ts	Open Runde
+apps/system/settings/adler/devices/displays/arrangement.tsx	Aa
+apps/system/settings/adler/devices/keyboard/page.tsx	C
+apps/system/settings/adler/devices/power/page.tsx	z
+apps/system/settings/adler/personalization/accessibility/page.tsx	Aa Bb Cc Dd Ee Ff Gg
+apps/system/settings/adler/personalization/appearance/text.tsx	Aa
+apps/system/settings/adler/personalization/lock/options.ts	Noto Sans
+apps/system/settings/adler/personalization/lock/options.ts	Noto Serif
+apps/system/settings/adler/personalization/lock/options.ts	Open Runde
+apps/system/settings/adler/personalization/taskbar/start.ts	Bing
+apps/system/settings/adler/personalization/taskbar/start.ts	Brave Search
+apps/system/settings/adler/personalization/taskbar/start.ts	DuckDuckGo
+apps/system/settings/adler/personalization/taskbar/start.ts	Ecosia
+apps/system/settings/adler/personalization/taskbar/start.ts	Google
+apps/system/settings/adler/personalization/taskbar/start.ts	Kagi
+apps/system/settings/adler/personalization/taskbar/start.ts	Startpage
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Delete MOK
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Delete the key(s)?
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Enroll MOK
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Enroll the key(s)?
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Password doesn't match
+apps/system/settings/adler/protection/encryption/secureBoot.tsx	Press any key to perform MOK management
 apps/system/settings/adler/services/startup.rs	Desktop Entry
-apps/system/settings/adler/taskbar/start.ts	Bing
-apps/system/settings/adler/taskbar/start.ts	Brave Search
-apps/system/settings/adler/taskbar/start.ts	DuckDuckGo
-apps/system/settings/adler/taskbar/start.ts	Ecosia
-apps/system/settings/adler/taskbar/start.ts	Google
-apps/system/settings/adler/taskbar/start.ts	Kagi
-apps/system/settings/adler/taskbar/start.ts	Startpage
-apps/system/settings/adler/accessibility/page.tsx	Aa Bb Cc Dd Ee Ff Gg
-apps/system/settings/adler/keyboard/page.tsx	C
-apps/system/settings/adler/power/page.tsx	z

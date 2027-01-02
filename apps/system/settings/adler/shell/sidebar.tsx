@@ -3,7 +3,7 @@ import { Sidebar, SidebarItem, t } from "@lantharos/kontur";
 import { pages, type Destination } from "../pages";
 import { hardware } from "../shared/system";
 import { tint } from "../shared/tints";
-import { SidebarProgress } from "../updates/status";
+import { SidebarProgress } from "../system/updates/status";
 import { createSearch, type SearchRow } from "./search";
 import { groups, present, sectionOf, tintOf } from "./sections";
 import { visible } from "./visibility";

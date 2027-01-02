@@ -19,7 +19,7 @@ import { Action, confirm } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
 import type { Network, WireGuardKeys } from "../types";
 import { field, list, type Wrong } from "../../shared/form";
-import { EXAMPLES, familyOf, isAddress, isNetwork } from "./addresses";
+import { EXAMPLES, familyOf, isAddress, isNetwork } from "./profile/addresses";
 
 const KEY = 44;
 const isKey = (text: string) => text.length === KEY;

@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Backdrop } from "../wallpaper/current";
+import { Backdrop } from "../personalization/wallpaper/current";
 
 interface ScreenProps {
   width?: number;

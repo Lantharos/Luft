@@ -1,14 +1,14 @@
 import { feed } from "@lantharos/adler/shell";
 import { signalLevel } from "@luft/network";
 import { bytes, formats, percent, percentPoints, t } from "@lantharos/kontur";
-import { power } from "../power/page";
+import { power } from "../devices/power/page";
 import { computer } from "../shared/system";
-import { versionName } from "../system/about";
-import type { SoundSnapshot } from "../audio/types";
+import { versionName } from "../system/computer/about";
+import type { SoundSnapshot } from "../devices/audio/types";
 import type { Network } from "../connections/types";
-import type { Trust } from "../encryption/types";
-import type { Storage } from "../system/types";
-import { fraction, image, work, type Image } from "../updates/state";
+import type { Trust } from "../protection/encryption/types";
+import type { Storage } from "../system/computer/types";
+import { fraction, image, work, type Image } from "../system/updates/state";
 import type { CardProps } from "./card";
 
 type Head = [

@@ -4,7 +4,7 @@ import { Button, Dialog, Group, openDialog, t } from "@lantharos/kontur";
 import { run } from "../../shared/bridge";
 import { field } from "../../shared/form";
 import type { Enterprise, Failure, Network, Security, WifiNetwork } from "../types";
-import { enterprise, minimumPassword, SecurityRow } from "./enterprise";
+import { enterprise, minimumPassword, SecurityRow } from "./profile/enterprise";
 
 const status = feed<Network | null>("settings.network");
 const failed = feed<Failure>("settings.network.failed");

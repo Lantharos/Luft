@@ -1,2 +1,4 @@
 services/portal/src/portal/objects.rs	Only the desktop portal can close this object
 services/portal/src/portal/mod.rs	Only the desktop portal can call this interface
+services/portal/src/background/sign_in.rs	Desktop Entry
+services/portal/src/background/mod.rs	Kestrel didn't say which apps have windows: {error}

@@ -1,6 +1,6 @@
 use gio::glib::MainContext;
 
-#[path = "../../../system/keyboards/adler/backend/mod.rs"]
+#[path = "../../../system/keyboards/app/backend/mod.rs"]
 mod backend;
 
 pub fn main() -> adler::Result {

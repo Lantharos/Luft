@@ -1,2 +1,2 @@
-apps/system/disks/adler/dialogs/systems/names.ts	Moving box
-apps/system/disks/adler/dialogs/systems/names.ts	Windows Boot Manager
+apps/system/disks/app/dialogs/systems/names.ts	Moving box
+apps/system/disks/app/dialogs/systems/names.ts	Windows Boot Manager

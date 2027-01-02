@@ -1,7 +1,7 @@
 import { defineConfig } from "@lantharos/adler/config";
 import { kontur } from "@lantharos/kontur/plugin";
 import { Catalog } from "../../packages/i18n/src/core";
-import { rows } from "../system/settings/adler/shell/rows";
+import { rows } from "../system/settings/app/shell/rows";
 
 async function searchRows() {
   const source = await Promise.all(

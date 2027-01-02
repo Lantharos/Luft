@@ -1,6 +1,6 @@
 use luft_i18n::t;
 
-#[path = "../../../system/settings/adler/backend/mod.rs"]
+#[path = "../../../system/settings/app/backend/mod.rs"]
 mod backend;
 
 pub fn main() -> adler::Result {

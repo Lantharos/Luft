@@ -8,7 +8,7 @@ Install Luft puts Luft on a computer from the USB stick or from Meet Luft, on a 
 
 | Folder | What it is |
 | --- | --- |
-| `adler` | The setup window, written with [Adler](https://docs.luft.computer/build/adler/) and [Kontur](https://github.com/Lantharos/Kontur), and the commands it calls in `adler/backend` |
+| `app` | The setup window, written with [Adler](https://docs.luft.computer/build/adler/) and [Kontur](https://github.com/Lantharos/Kontur), and the commands it calls in `app/backend` |
 | `desktop` | The library behind them: regional settings, NetworkManager, the installer, trustd, sign-in and organizations |
 | `installer` | `installer`, the system service that partitions, copies and configures (`com.lantharos.Installer1`) |
 | `contract` | The survey, install plan and regional settings the setup window and `installer` exchange, shared by both |
@@ -23,7 +23,7 @@ bun run preview setup
 cargo build --release --manifest-path ../system/setup/installer/Cargo.toml
 ```
 
-After changing a command in `adler/backend`, `ADLER_BINDINGS=write cargo run --bin setup` writes `adler/commands.ts` again.
+After changing a command in `app/backend`, `ADLER_BINDINGS=write cargo run --bin setup` writes `app/commands.ts` again.
 
 The window and `installer` ship in Luft's image; the installer's D-Bus, systemd, polkit and SELinux files are in `installer/data`.
 

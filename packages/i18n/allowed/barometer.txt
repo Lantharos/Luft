@@ -1,1 +1,1 @@
-apps/system/barometer/adler/resources/battery.tsx	Not charging
+apps/system/barometer/app/resources/battery.tsx	Not charging

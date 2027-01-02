@@ -41,7 +41,7 @@ export function buildWeb(graph: Graph, files: string[]): string[] {
 
 	const catalogue = graph.owner('packages/web/settings-catalogue/package.json');
 	if (catalogue) {
-		for (const path of ['apps/system/settings/adler', 'apps/system/settings/locales/en', 'desktop/data/schemas']) {
+		for (const path of ['apps/system/settings/app', 'apps/system/settings/locales/en', 'desktop/data/schemas']) {
 			graph.link(catalogue, path, false);
 		}
 	}

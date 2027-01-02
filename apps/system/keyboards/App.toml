@@ -5,9 +5,3 @@ name = "Keyboards"
 [window]
 width = 1120
 height = 640
-
-[interface]
-entry = "adler/main.tsx"
-
-[bindings]
-path = "adler/commands.ts"

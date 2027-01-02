@@ -1,11 +1,11 @@
-apps/system/setup/adler/dialogs/movingBox.tsx	XXXX-XXXX-XXXX
-apps/system/setup/adler/regional/greetings.ts	Dia duit
-apps/system/setup/adler/steps/blueScreens.tsx	Continue boot
-apps/system/setup/adler/steps/blueScreens.tsx	Enroll key from disk
-apps/system/setup/adler/steps/blueScreens.tsx	Enroll MOK
-apps/system/setup/adler/steps/blueScreens.tsx	Enroll the key(s)?
-apps/system/setup/adler/steps/blueScreens.tsx	Perform MOK management
-apps/system/setup/adler/steps/blueScreens.tsx	Press any key
-apps/system/setup/adler/steps/blueScreens.tsx	Shim UEFI key management
-apps/system/setup/adler/steps/blueScreens.tsx	View key 0
-apps/system/setup/adler/steps/destination/pieces.tsx	Luft
+apps/system/setup/app/dialogs/movingBox.tsx	XXXX-XXXX-XXXX
+apps/system/setup/app/regional/greetings.ts	Dia duit
+apps/system/setup/app/steps/blueScreens.tsx	Continue boot
+apps/system/setup/app/steps/blueScreens.tsx	Enroll key from disk
+apps/system/setup/app/steps/blueScreens.tsx	Enroll MOK
+apps/system/setup/app/steps/blueScreens.tsx	Enroll the key(s)?
+apps/system/setup/app/steps/blueScreens.tsx	Perform MOK management
+apps/system/setup/app/steps/blueScreens.tsx	Press any key
+apps/system/setup/app/steps/blueScreens.tsx	Shim UEFI key management
+apps/system/setup/app/steps/blueScreens.tsx	View key 0
+apps/system/setup/app/steps/destination/pieces.tsx	Luft

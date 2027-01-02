@@ -1,3 +1,3 @@
-apps/system/schelf/adler/extensions/service.rs	Extensions disconnected
-apps/system/schelf/adler/windows.rs	Schelf
-apps/system/schelf/adler/windows.rs	Schelf could not accept the launch
+apps/system/schelf/app/extensions/service.rs	Extensions disconnected
+apps/system/schelf/app/windows.rs	Schelf
+apps/system/schelf/app/windows.rs	Schelf could not accept the launch

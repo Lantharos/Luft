@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Glob } from 'bun';
 
-const APP = join(import.meta.dir, '../../../apps/system/settings/adler');
+const APP = join(import.meta.dir, '../../../apps/system/settings/app');
 const read = (file: string) => readFileSync(join(APP, file), 'utf8');
 
 const FILE = /\["([\w/]+)", (?:"(\w+)"|null)(?:, "[\w/]+")?\]/g;

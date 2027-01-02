@@ -98,7 +98,7 @@ Builds give each language its own file: apps load one chunk per language on dema
 ## Adding a language
 
 1. Add it to `LANGUAGES` in `packages/i18n/src/locales.ts`, which Settings offers, sorted by the language's own name with English first; to `LOCALES` in `packages/i18n/rust/locales.rs`; and to the `localizer!` macro in `packages/i18n/rust/lib.rs`.
-2. Add its locales, with the country each is spoken in, to `LANGUAGES` in `apps/system/setup/adler/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/adler/system/language/formats.ts`.
+2. Add its locales, with the country each is spoken in, to `LANGUAGES` in `apps/system/setup/app/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/app/system/language/formats.ts`.
 3. In Kestrel, add its files to `crates/kestrel/locales` and to the `Localizer` that reads them.
 4. Add its CEF locale to `languages` in `os/image/parts/stages/runtime.sh` if CEF ships one.
 5. Create its folder with an empty file for every component, and its glossary and style file in `packages/i18n/glossary`. In Roof, create `locales/<tag>` with an empty file for every area.

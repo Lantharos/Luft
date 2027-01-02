@@ -13,7 +13,7 @@ Schelf is where you get apps on Luft. Its catalog is [schelf.store](https://sche
 
 ## Build and run
 
-The interface and its backend are in `adler`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
+The interface and its backend are in `app`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
 
 ```sh
 cd ../../native
@@ -21,7 +21,7 @@ bun install
 bun run preview schelf
 ```
 
-| Folder in `adler` | Holds |
+| Folder in `app` | Holds |
 | --- | --- |
 | `backend` | The Rust side: what the interface can ask for, the windows, and the queue that installs, updates and removes |
 | `store`, `discover`, `browse`, `product` | What the store offers, from the front page to one app |

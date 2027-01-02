@@ -1,1 +1,1 @@
-apps/system/keyboards/adler/dialogs/characters.tsx	Compose
+apps/system/keyboards/app/dialogs/characters.tsx	Compose

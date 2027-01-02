@@ -4,7 +4,7 @@ Keyboards makes your own keyboard layouts, accents and input methods for Luft, a
 
 ## Build and run
 
-The interface is in `adler`, and the commands it gives to the library are in `adler/backend`. `desktop` is the library that reads, writes and tries out layouts and input methods, with the `luft-input-methods` program that IBus types with. [`apps/native`](../../native) builds the app:
+The interface is in `app`, and the commands it gives to the library are in `app/backend`. `desktop` is the library that reads, writes and tries out layouts and input methods, with the `luft-input-methods` program that IBus types with. [`apps/native`](../../native) builds the app:
 
 ```sh
 cd ../../native
@@ -12,11 +12,11 @@ bun install
 bun run preview keyboards
 ```
 
-After a change to a command, a topic or a message, `ADLER_BINDINGS=write cargo run --bin keyboards` writes `adler/commands.ts` again.
+After a change to a command, a topic or a message, `ADLER_BINDINGS=write cargo run --bin keyboards` writes `app/commands.ts` again.
 
 What you make there is saved with your own layouts.
 
-| Folder in `adler` | Holds |
+| Folder in `app` | Holds |
 | --- | --- |
 | `board` | The drawn keyboard |
 | `layout`, `method` | Editing a layout, and an input method |

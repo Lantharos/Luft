@@ -1,4 +1,4 @@
 {
 	"extends": "../../native/tsconfig.json",
-	"include": ["adler"]
+	"include": ["app"]
 }

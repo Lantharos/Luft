@@ -6,7 +6,7 @@ Network locations need GVfs with `gvfs-fuse` and the backend for each protocol, 
 
 ## Build and run
 
-The interface and its backend are in `adler`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
+The interface and its backend are in `app`, on top of the library in `desktop`. [`apps/native`](../../native) builds them:
 
 ```sh
 cd ../../native

@@ -1,1 +1,1 @@
-apps/system/terminal/adler/preferences/index.tsx	a
+apps/system/terminal/app/preferences/index.tsx	a

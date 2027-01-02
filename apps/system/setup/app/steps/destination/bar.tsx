@@ -1,6 +1,6 @@
 import { createMemo, createSignal, untrack, type Child } from "@lantharos/adler";
 import { bytes, colors, t } from "@lantharos/kontur";
-import { fit } from "../../../../disks/adler/map/fit.ts";
+import { fit } from "../../../../disks/app/map/fit.ts";
 import type { Drive } from "../../commands.ts";
 import { chosenSpace, drive, freeOn, luft, pickSpot, resize, stuck, way } from "../../state/destination.ts";
 import { Free, HEIGHT, Luft, Taken, Windows } from "./pieces.tsx";

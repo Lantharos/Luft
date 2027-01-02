@@ -1,0 +1,22 @@
+apps/system/settings/app/devices/displays/arrangement.tsx	Aa
+apps/system/settings/app/devices/keyboard/page.tsx	C
+apps/system/settings/app/devices/power/page.tsx	z
+apps/system/settings/app/personalization/accessibility/page.tsx	Aa Bb Cc Dd Ee Ff Gg
+apps/system/settings/app/personalization/appearance/text.tsx	Aa
+apps/system/settings/app/personalization/lock/options.ts	Noto Sans
+apps/system/settings/app/personalization/lock/options.ts	Noto Serif
+apps/system/settings/app/personalization/lock/options.ts	Open Runde
+apps/system/settings/app/personalization/taskbar/start.ts	Bing
+apps/system/settings/app/personalization/taskbar/start.ts	Brave Search
+apps/system/settings/app/personalization/taskbar/start.ts	DuckDuckGo
+apps/system/settings/app/personalization/taskbar/start.ts	Ecosia
+apps/system/settings/app/personalization/taskbar/start.ts	Google
+apps/system/settings/app/personalization/taskbar/start.ts	Kagi
+apps/system/settings/app/personalization/taskbar/start.ts	Startpage
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Delete MOK
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Delete the key(s)?
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Enroll MOK
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Enroll the key(s)?
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Password doesn't match
+apps/system/settings/app/protection/encryption/secureBoot.tsx	Press any key to perform MOK management
+apps/system/settings/app/backend/system/apps/startup.rs	Desktop Entry

@@ -7,9 +7,9 @@ fn main() {
         .app(
             "chooser",
             App::new("com.lantharos.rover", "Rover")
-                .entry("../system/rover/adler/chooser/main.tsx")
+                .entry("../system/rover/app/chooser/main.tsx")
                 .size(1036, 672)
-                .bindings("../system/rover/adler/chooser/commands.ts")
+                .bindings("../system/rover/app/chooser/commands.ts")
                 .messages("../system/rover/locales")
                 .messages("../system/rover/desktop/locales"),
         )

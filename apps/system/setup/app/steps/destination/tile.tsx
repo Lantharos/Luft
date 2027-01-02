@@ -1,6 +1,6 @@
 import type { Accessor } from "@lantharos/adler";
 import { bytes, colors, picked as tint, t } from "@lantharos/kontur";
-import { DrivePicture } from "../../../../disks/adler/drawings/drive.tsx";
+import { DrivePicture } from "../../../../disks/app/drawings/drive.tsx";
 import type { Drive } from "../../commands.ts";
 import { drive, pick } from "../../state/destination.ts";
 import { contents } from "./pieces.tsx";

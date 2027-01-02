@@ -4,7 +4,7 @@ Settings is Luft's system settings app, from network and displays to security, a
 
 ## Build and run
 
-The interface and its backend are in `adler`, on top of the library in `desktop`. A page's commands are in the same place in `adler/backend` as the page is in `adler`, so `adler/connections/bluetooth` goes with `adler/backend/connections/bluetooth`. [`apps/native`](../../native) builds them:
+The interface and its backend are in `app`, on top of the library in `desktop`. A page's commands are in the same place in `app/backend` as the page is in `app`, so `app/connections/bluetooth` goes with `app/backend/connections/bluetooth`. [`apps/native`](../../native) builds them:
 
 ```sh
 cd ../../native

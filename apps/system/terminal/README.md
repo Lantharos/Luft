@@ -4,7 +4,7 @@ Terminal is Luft's terminal: tabs and split panes, jumping between prompts, pict
 
 ## Build and run
 
-The interface and its backend are in `adler`. [`apps/native`](../../native) builds them with [Ghostty's terminal](../../../packages/ghostty):
+The interface and its backend are in `app`. [`apps/native`](../../native) builds them with [Ghostty's terminal](../../../packages/ghostty):
 
 ```sh
 ../../../packages/ghostty/build.sh
@@ -13,7 +13,7 @@ bun install
 bun run preview terminal
 ```
 
-| Folder in `adler` | Holds |
+| Folder in `app` | Holds |
 | --- | --- |
 | `backend` | The Rust side: what the interface can ask for, settings, colours, links and notifications |
 | `backend/session` | The terminals that are open, and the shells running in them |

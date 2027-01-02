@@ -5,9 +5,3 @@ name = "Rover"
 [window]
 width = 1200
 height = 840
-
-[interface]
-entry = "adler/main.tsx"
-
-[bindings]
-path = "adler/commands.ts"

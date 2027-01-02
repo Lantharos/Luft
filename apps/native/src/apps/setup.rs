@@ -1,4 +1,4 @@
-#[path = "../../../system/setup/adler/backend/mod.rs"]
+#[path = "../../../system/setup/app/backend/mod.rs"]
 mod backend;
 
 pub fn main() -> adler::Result {

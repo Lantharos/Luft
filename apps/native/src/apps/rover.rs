@@ -5,7 +5,7 @@ use gio::glib::MainContext;
 use luft_i18n::{Localizer, localizer};
 use rover_lib::ChooserConfig;
 
-#[path = "../../../system/rover/adler/backend/mod.rs"]
+#[path = "../../../system/rover/app/backend/mod.rs"]
 mod backend;
 
 static L10N: Localizer = localizer!("../system/rover/desktop/locales", ["desktop"]);

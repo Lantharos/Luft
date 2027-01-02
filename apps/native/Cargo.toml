@@ -67,7 +67,7 @@ url = "2.5.9"
 uzers = "0.12.2"
 walkdir = "3.1.1"
 zeroize = "1.9.2"
-zbus = { version = "6.12.0", default-features = false, features = ["proxy", "tokio", "service"] }
+zbus = { version = "6.12", default-features = false, features = ["proxy", "tokio", "service"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }
 zstd = "0.14.6"
 syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "regex-fancy"] }

@@ -505,7 +505,7 @@ wuff = "0.2.10"
 x509-cert = "0.3.2"
 x25519-dalek = { version = "3.0.0", default-features = false }
 xkbcommon = { version = "0.9.0", default-features = false }
-zbus = { version = "6.9.0", default-features = false }
+zbus = { version = "6.12", default-features = false }
 zbus_utils = "6.2.0"
 zeroize = "1.9.2"
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }

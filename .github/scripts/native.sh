@@ -14,6 +14,11 @@ bun install --frozen-lockfile
 cd apps/native
 bun install --frozen-lockfile
 bun run check
-ADLER_BINDINGS=check cargo run --locked --bin setup
+cargo build --locked --bins
+for app in barometer disks keyboards rover schelf settings setup terminal terrarium; do
+  ADLER_BINDINGS=check "target/debug/$app"
+done
+ADLER_BINDINGS=check target/debug/rover --chooser <<< \
+  '[{"mode":"open","title":"","acceptLabel":"","directory":false,"multiple":false,"files":[],"filters":[]},""]'
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked

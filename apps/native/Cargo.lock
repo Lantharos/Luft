@@ -63,11 +63,13 @@ dependencies = [
 name = "adler"
 version = "0.1.0"
 dependencies = [
+ "adler-edit",
  "adler-macros",
  "adler-shell",
  "dirs",
  "futures-util",
  "image",
+ "libc",
  "miniz_oxide 0.9.1",
  "rustix 1.1.7",
  "serde",
@@ -98,6 +100,21 @@ dependencies = [
  "serde",
  "serde_json",
  "thermal-apps",
+]
+
+[[package]]
+name = "adler-edit"
+version = "0.1.0"
+dependencies = [
+ "adler-scene",
+ "crop",
+ "foldhash",
+ "regex",
+ "regex-syntax",
+ "serde",
+ "specta",
+ "spellbook",
+ "tokio",
 ]
 
 [[package]]
@@ -164,9 +181,12 @@ name = "adler-script"
 version = "0.1.0"
 dependencies = [
  "adler-apps",
+ "adler-edit",
  "adler-engine",
  "adler-scene",
  "bytemuck",
+ "serde",
+ "serde_json",
  "smallvec",
  "v8",
 ]
@@ -1156,6 +1176,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
 dependencies = [
  "cfg-if",
+]
+
+[[package]]
+name = "crop"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2fa28d21af9044d49bcfb1eceddeeb9fadc6a17207c6a1bf0d841ef0bd9ad36e"
+dependencies = [
+ "str_indices",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -5806,6 +5836,7 @@ dependencies = [
  "serde_json",
  "sevenz-rust2",
  "sha2",
+ "specta",
  "tar",
  "tokio",
  "url",
@@ -6735,6 +6766,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "spellbook"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d204abcbdf8e88729306a8d0ca01a79d8a49969fe1f84696909d6dbc4321c1a"
+dependencies = [
+ "foldhash",
+ "hashbrown",
+]
+
+[[package]]
 name = "spirv"
 version = "0.4.0+sdk-1.4.341.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6773,6 +6814,12 @@ name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
+
+[[package]]
+name = "str_indices"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d08889ec5408683408db66ad89e0e1f93dff55c73a4ccc71c427d5b277ee47e6"
 
 [[package]]
 name = "strck"
@@ -7449,6 +7496,12 @@ name = "unicode-script"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
+
+[[package]]
+name = "unicode-segmentation"
+version = "1.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
 name = "unicode-width"

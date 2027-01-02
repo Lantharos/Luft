@@ -67,12 +67,15 @@ dependencies = [
  "adler-shell",
  "dirs",
  "futures-util",
+ "image",
+ "miniz_oxide 0.9.1",
  "rustix 1.1.7",
  "serde",
  "serde_json",
  "specta",
  "thermal-apps",
  "thermal-commands",
+ "thermal-desktop",
  "tokio",
  "zbus 6.12.0",
 ]
@@ -5797,6 +5800,7 @@ dependencies = [
  "serde_json",
  "sevenz-rust2",
  "sha2",
+ "specta",
  "tar",
  "tokio",
  "url",
@@ -7068,7 +7072,6 @@ dependencies = [
 [[package]]
 name = "thermal-desktop"
 version = "0.127.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "block2",
  "dirs",
@@ -7084,6 +7087,7 @@ dependencies = [
  "objc2-security",
  "objc2-user-notifications",
  "roxmltree",
+ "serde",
  "tokio",
  "wayland-client",
  "wayland-protocols",

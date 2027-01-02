@@ -101,6 +101,7 @@ kestrel-protocols = { path = "../../../kestrel/crates/kestrel-protocols" }
 [patch."https://github.com/Lantharos/Sabine"]
 thermal-apps = { path = "../../../sabine/crates/thermal-apps" }
 thermal-commands = { path = "../../../sabine/crates/thermal-commands" }
+thermal-desktop = { path = "../../../sabine/crates/thermal-desktop" }
 
 [patch.crates-io]
 blocking = { git = "https://github.com/smol-rs/blocking", rev = "3886a395058267a2eb444be9f6f63425516b9ced" }

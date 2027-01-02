@@ -49,6 +49,7 @@ memchr = "2.8.4"
 pangocairo = "0.22.9"
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 percent-encoding = "2.3.2"
+realfft = "3.5.1"
 regex = "1.13.2"
 rover_lib = { package = "rover", path = "../system/rover/desktop" }
 roxmltree = "0.21.3"

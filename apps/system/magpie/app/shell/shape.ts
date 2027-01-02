@@ -4,15 +4,21 @@ import { HEADER } from "./header.tsx";
 
 /** How much of the screen a window takes at most when it opens. */
 const MOST = 0.86;
+/** How long the window waits for a large file on a slow computer, in milliseconds. */
+const PATIENCE = 1500;
 /** The least a window needs for its buttons. */
 const [NARROWEST, LOWEST] = [460, 320];
 
 let waiting: (() => void) | null = null;
+let size: [number, number] = [0, 0];
+
+export const followSize = (width: number, height: number) => (size = [width, height]);
+export const windowSize = () => size;
 
 /** Lets the window take the shape of the file it is there for, as soon as that's known. */
 export function awaitShape() {
   waiting?.();
-  openWindowAfter(new Promise<void>((known) => (waiting = known)));
+  openWindowAfter(new Promise<void>((known) => (waiting = known)), PATIENCE);
 }
 
 /** Says that the file has no shape of its own. */
@@ -32,6 +38,12 @@ export function fitPicture(width: number, height: number, dock = 0) {
   const scale = Math.min(1, (room.width * MOST - sides) / width, (room.height * MOST - rest) / height);
   fitted(width * scale + sides, height * scale + rest);
   unshaped();
+}
+
+/** Gives the window room for something below what's open, or takes that away, so the rest stays as it is. */
+export function makeRoom(height: number) {
+  const [width, before] = size;
+  resizeWindow(width, Math.max(LOWEST, before + height));
 }
 
 /** Fits the window around pages this wide, which are as tall as this together. */

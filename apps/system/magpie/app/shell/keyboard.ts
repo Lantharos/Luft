@@ -1,11 +1,11 @@
 import { onKey, setFullscreen, shortcutKey, untrack, windowFullscreen, type Key } from "@lantharos/adler";
 import { dialogOpen, focus, textFocused } from "@lantharos/kontur";
-import { changeLooks, changeVisualizer, looks, visualizer } from "../commands.ts";
+import { changeVisualizer, visualizer } from "../commands.ts";
 import { printDocument } from "../document/actions.ts";
 import { FIND } from "../document/findBar.tsx";
 import { reader } from "../document/view.tsx";
 import * as player from "../music/player.ts";
-import { copyPhoto, printPhoto } from "../photo/actions.ts";
+import { copyPhoto, printPhoto, toggleStrip } from "../photo/actions.ts";
 import { detailed, showDetails } from "../photo/details.tsx";
 import { slideshow, startSlideshow, stopSlideshow } from "../photo/slideshow.ts";
 import { viewport } from "../photo/view.tsx";
@@ -46,7 +46,7 @@ const common: Handler = ({ ctrl, alt, logo }, name) => {
     {
       F11: toggleFullscreen,
       f: toggleFullscreen,
-      ...(item.kind === "image" && { F9: () => changeLooks({ ...looks(), strip: !looks().strip }) }),
+      ...(item.kind === "image" && { F9: toggleStrip }),
       Next: () => step(1),
       Prior: () => step(-1),
       ...(item.kind === "font" && { Right: () => step(1), Left: () => step(-1) }),

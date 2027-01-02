@@ -13,8 +13,9 @@ import { followPointer, stir } from "./shell/fullscreen.ts";
 import { Header, HEADER } from "./shell/header.tsx";
 import { followKeys } from "./shell/keyboard.ts";
 import { basename } from "./shell/kinds.ts";
+import { followSize } from "./shell/shape.ts";
 import { bringBack, followFiles, kept, open, unopenable, type Kept } from "./shell/viewer.ts";
-import { followSize, small } from "./video/small.ts";
+import { small } from "./video/small.ts";
 import { VideoView } from "./video/view.tsx";
 
 /** The window behind a photo or a page, which takes nothing away from it. */

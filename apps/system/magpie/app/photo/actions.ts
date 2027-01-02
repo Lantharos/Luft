@@ -1,6 +1,16 @@
 import { copyFile, print } from "@lantharos/adler";
-import { notify, notifyError, t } from "@lantharos/kontur";
-import { photoAsPng, setWallpaper, type Item } from "../commands.ts";
+import { notify, notifyError, panelInset, t } from "@lantharos/kontur";
+import { changeLooks, looks, photoAsPng, setWallpaper, type Item } from "../commands.ts";
+import { DOCK } from "../shell/dock.tsx";
+import { makeRoom } from "../shell/shape.ts";
+import { siblings } from "../shell/viewer.ts";
+
+/** Shows the photos beside the open one below it, or hides them. The photo keeps its size. */
+export function toggleStrip() {
+  const strip = !looks().strip;
+  void changeLooks({ ...looks(), strip });
+  if (siblings().length > 1) makeRoom(strip ? DOCK - panelInset : panelInset - DOCK);
+}
 
 export const copyPhoto = ({ path }: Item) =>
   photoAsPng(path).then(

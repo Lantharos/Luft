@@ -1,11 +1,12 @@
 import { windowFullscreen, type Child } from "@lantharos/adler";
 import { colors, IconButton, MenuButton, Segmented, t, WindowControls, WindowDragRegion } from "@lantharos/kontur";
-import { looks, changeLooks } from "../commands.ts";
+import { looks } from "../commands.ts";
 import { PageNumber } from "../document/pageNumber.tsx";
 import type { Reader } from "../document/reader.ts";
 import { reader } from "../document/view.tsx";
 import { showFontDetails } from "../font/details.tsx";
 import { font } from "../font/view.tsx";
+import { toggleStrip } from "../photo/actions.ts";
 import { detailed, showDetails } from "../photo/details.tsx";
 import { viewport } from "../photo/view.tsx";
 import { searching, SearchBar, startSearch } from "../library/search.tsx";
@@ -39,7 +40,7 @@ function PhotoActions() {
             size={16}
             label={t("magpie-photo-strip")}
             selected={() => looks().strip}
-            onClick={() => void changeLooks({ ...looks(), strip: !looks().strip })}
+            onClick={toggleStrip}
           />
         )
       }

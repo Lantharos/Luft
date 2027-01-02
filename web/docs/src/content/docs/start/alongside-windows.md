@@ -25,23 +25,23 @@ Luft can share a drive with Windows. Install Luft makes Windows' partition small
 
 There are two ways to get there:
 
-- From a [USB stick](/start/usb-stick/), choosing **Alongside Windows**. Drag the bar to decide how much each system gets; Windows keeps its files and at least 20 GB to grow.
+- From a [USB stick](/start/usb-stick/), choosing **Next to Windows**. Drag the edge between the two to decide how much each system gets; Windows keeps its files and at least 20 GB to grow.
 - From Windows with [Meet Luft](/start/meet-luft/), which makes the room with Windows' own tools before restarting. This also works when Windows is locked with BitLocker.
 
 ## When Windows can't be made smaller
 
-Install Luft won't touch Windows when changing it could lose data. It says why, and what to do:
+Install Luft won't touch Windows when changing it could lose data. It says why on the drive, and **What to do…** shows the steps:
 
 | What you see | What to do |
 | --- | --- |
-| Windows is locked with BitLocker | Turn off device encryption in Windows, use [Meet Luft](/start/meet-luft/), or shrink Windows' drive in Disk Management and choose the free space under **Custom** |
-| Windows is asleep or shut down with Fast Startup | Start Windows, hold <kbd>Shift</kbd> while choosing **Shut down**, then start from the stick again |
-| Windows' drive needs a check | Restart Windows once |
-| Windows needs almost all of its drive | Free up space in Windows |
+| BitLocker keeps Windows' drive locked | Turn off device encryption in Windows, use [Meet Luft](/start/meet-luft/), or shrink Windows' drive in Disk Management and choose its **Free space** |
+| Windows is only asleep, which is also how Fast Startup shuts it down | Start Windows, hold <kbd>Shift</kbd> while choosing **Shut down**, then start from the stick again |
+| Windows has to check its drive | Restart Windows once |
+| Windows fills its drive | Free up space in Windows |
 
 ## What Luft changes in Windows
 
-Each has its own switch in the installer, also when Luft goes onto another drive than Windows:
+Each has its own switch under **Windows options…**, also when Luft goes onto another drive than Windows:
 
 - **Turn off Fast Startup in Windows.** With Fast Startup, *Shut down* in Windows is really a kind of hibernation. Windows' drive stays in use, and sound, Wi-Fi and Bluetooth can start in Luft in the state Windows left them. Luft changes the setting while Windows is fully off, and keeps a copy of Windows' registry as it was, at `Windows\System32\config\SYSTEM.luft-backup`.
 - **Keep the clock right in both.** Windows keeps the computer's clock in local time and Luft in UTC, so the time jumps when you switch. Luft asks Windows to use UTC too. If the installer couldn't, because Windows wasn't fully shut down, Luft offers it once in a notification.

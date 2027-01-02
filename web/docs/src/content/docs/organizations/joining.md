@@ -62,7 +62,7 @@ puts `enrollment.toml` on the USB stick that's plugged in, as `luft-enrollment.t
 
 ## With a code
 
-On **Who's this computer for?**, Install Luft has **Join an organization**, which asks for the code. In Settings, **Join an organization** takes a code too. From a terminal, as an administrator:
+On **Who's this computer for?**, Install Luft has **Join an organization…**, which asks for the code. In Settings, **Join an organization** takes a code too. From a terminal, as an administrator:
 
 ```sh
 luft org join acme.example/k7q4m2

@@ -41,11 +41,11 @@ Start from a [USB stick](/start/usb-stick/). [Meet Luft](/start/meet-luft/#tryin
 
 ### On the whole drive
 
-Choose **Use a whole drive** when it asks where Luft should go. Install Luft says which systems are on each drive, and nothing is erased until you confirm.
+Pick the drive and **Whole drive** when it asks where Luft should go. Install Luft says which systems are on each drive, and nothing is erased until you confirm.
 
 ### Next to your current Linux
 
-Choose **Custom**, make at least 32 GB of free space in Disks, for example by making your Linux partition smaller, then pick that space. Your Linux stays as it is, and you choose what starts in the firmware's boot menu.
+Choose **Open Disks**, make at least 32 GB of free space there, for example by making your Linux partition smaller, then pick **Free space** in Install Luft. Your Linux stays as it is, and you choose what starts in the firmware's boot menu.
 
 ## Bring everything over
 

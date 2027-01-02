@@ -58,21 +58,20 @@ The stick goes straight to Install Luft. If the screen stays dark, hold <kbd>Esc
 
 ## Install Luft
 
-1. **Language, keyboard and time zone.** Luft takes them from Windows when it's on the computer and Luft can read its drive, and the time zone from the network once you're online. When it couldn't guess, it says so, and you choose them yourself.
-2. **A note that Luft isn't finished yet**, and where to report what you find. On a nightly build it also says what that means.
-3. **Wi-Fi**, if you like. Online, Luft installs its newest version and only downloads what the stick doesn't already have. Skipped when a cable is plugged in.
-4. **Who the computer is for.** Choose **Me** to set it up now. **Someone else** installs Luft without an account, for [its owner to set up](/start/for-someone-else/) at the first start. **Join an organization** takes a code from your organization's IT people, and with their USB stick plugged in Install Luft offers to [join](/organizations/joining/) by itself.
-5. **Where Luft goes.**
-   - **Alongside Windows** makes Windows' partition smaller and puts Luft in the space it frees. Drag the bar to share the drive; Windows keeps its files and at least 20 GB to grow. See [Installing alongside Windows](/start/alongside-windows/).
-   - **Use a whole drive** erases one drive. Each one shows the systems on it.
+1. **Language, keyboard and time zone.** Luft takes them from Windows when it's on the computer and Luft can read its drive, and the time zone from the network once you're online. Change whatever is off.
+2. **Wi-Fi**, if you like. Online, Luft installs its newest version and only downloads what the stick doesn't already have. Skipped when a cable is plugged in. **More networks…** also has networks that hide their name.
+3. **Who the computer is for.** Choose **Me** to set it up now. **Someone else** installs Luft without an account, for [its owner to set up](/start/for-someone-else/) at the first start. **Join an organization…** takes a code from your organization's IT people, and with their USB stick plugged in Install Luft [joins](/organizations/joining/) by itself.
+4. **Where Luft goes.** Pick a drive, then what Luft gets of it.
+   - **Next to Windows** makes Windows' partition smaller and puts Luft in the space it frees. Drag the edge between the two to share the drive; Windows keeps its files and at least 20 GB to grow. See [Installing alongside Windows](/start/alongside-windows/).
+   - **Whole drive** erases the drive. The systems on it are under its name.
+   - **Free space** leaves everything else on the drive as it is. **Open Disks** lets you make free space your own way, which is also how Luft goes [next to another Linux](/start/from-fedora/#next-to-your-current-linux).
    - **Just try Luft** opens the desktop from the stick and changes nothing.
-   - **Custom** opens Disks, where you can make free space your own way, then pick it. This is also how Luft goes [next to another Linux](/start/from-fedora/#next-to-your-current-linux).
-6. **Your account.** Choose your name, username and password. Luft encrypts your files with that password. Choose **Create a recovery key** to save and check 12 words you can use if you forget your password. You can also create one later in [Settings](/system/security/#device-encryption). If your organization requires a key, setup takes you straight to saving and checking it.
-7. **Restart.** With Secure Boot on, Install Luft first shows the one blue screen that comes after the restart, and the code to type there. Take out the stick once the screen goes dark.
+5. **Your account.** Type your name and a password. Luft makes the user and computer name from your name, and the pencil under the picture changes them. Luft encrypts your files with your password. Turn on **Create a recovery key** to save and check 12 words you can use if you forget your password. You can also create one later in [Settings](/system/security/#device-encryption). If your organization requires a key, it's always on.
+6. **Restart.** With Secure Boot on, Install Luft first shows the blue screen that comes after the restart, step by step, and the code to type there. Take out the stick once Luft has started.
 
-<Shot name="setup-alongside" alt="Install Luft sharing a drive with Windows, with a bar to choose the sizes" />
+<Shot name="setup-alongside" alt="Install Luft sharing a drive with Windows, with an edge to drag between the two" />
 
-Copying starts as soon as you confirm where Luft goes, and nothing on any drive changes before that. Luft needs at least 32 GB of space.
+Copying starts as soon as you confirm where Luft goes, and nothing on any drive changes before that. You make your account meanwhile. Luft needs at least 32 GB of space.
 
 When the computer is online as copying starts, Install Luft installs the newest version of the stick's channel, so the first start doesn't begin with a big update. Whatever hasn't changed since the stick was made comes from the stick, and only the rest downloads, and only with Luft's signature. Offline, or if the connection drops, it installs the version on the stick.
 

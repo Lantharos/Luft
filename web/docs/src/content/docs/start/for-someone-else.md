@@ -16,14 +16,13 @@ A computer for a friend, a customer or a colleague doesn't need your account on 
 
 ## Installing it
 
-Start from [the USB stick](/start/usb-stick/) as usual. After the note that Luft isn't finished yet, Install Luft asks **Who's this computer for?** Choose **Someone else**.
+Start from [the USB stick](/start/usb-stick/) as usual. Once you're online, or chose **Skip**, Install Luft asks **Who's this computer for?** Choose **Someone else**.
 
 1. **Where Luft goes.** A whole drive, next to Windows, or free space.
-2. **Wi-Fi**, if you like. The network isn't kept: the owner joins their own.
-3. **Restart.** With Secure Boot on, Install Luft shows the code for [the blue screen](/start/first-start/#the-blue-screen) that comes after the restart. Type it there, so the owner never sees that screen.
-4. **Ready for its owner.** Luft starts once more and says the computer is ready. Choose **Shut down**.
+2. **Restart.** With Secure Boot on, Install Luft shows the code for [the blue screen](/start/first-start/#the-blue-screen) that comes after the restart. Type it there, so the owner never sees that screen.
+3. **Ready for its owner.** Luft starts once more and says the computer is ready. Choose **Shut down**.
 
-There's nothing to choose about encryption. The part of the drive for people's homes stays empty until its owner takes over, and is encrypted for them then.
+The Wi-Fi you joined isn't kept: the owner joins their own. There's nothing to choose about encryption either. The part of the drive for people's homes stays empty until its owner takes over, and is encrypted for them then.
 
 ## When its owner starts it
 

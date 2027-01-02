@@ -8,23 +8,24 @@ Install Luft puts Luft on a computer from the USB stick or from Meet Luft, on a 
 
 | Folder | What it is |
 | --- | --- |
-| `src` | The setup window |
-| `desktop` | Its native side: regional settings, NetworkManager, the installer and trustd |
+| `adler` | The setup window, written with [Adler](https://docs.luft.computer/build/adler/) and [Kontur](https://github.com/Lantharos/Kontur), and the commands it calls in `adler/backend` |
+| `desktop` | The library behind them: regional settings, NetworkManager, the installer, trustd, sign-in and organizations |
 | `installer` | `installer`, the system service that partitions, copies and configures (`com.lantharos.Installer1`) |
 | `contract` | The survey, install plan and regional settings the setup window and `installer` exchange, shared by both |
 
 ## Build and run
 
-Install dependencies once from the repository root with `bun install`, then from this folder:
+The window is one of the programs in [apps/native](../../native/README.md), which says what to check out and install first:
 
 ```sh
-bun run desktop:dev      # Vite dev server and the native window
-bun run check            # svelte-check
-bun run desktop:build    # production web build and release binary
-cargo build --release --manifest-path installer/Cargo.toml
+cd apps/native
+bun run preview setup
+cargo build --release --manifest-path ../system/setup/installer/Cargo.toml
 ```
 
-The setup app and `installer` ship in Luft's image; the installer's D-Bus, systemd, polkit and SELinux files are in `installer/data`.
+After changing a command in `adler/backend`, `ADLER_BINDINGS=write cargo run --bin setup` writes `adler/commands.ts` again.
+
+The window and `installer` ship in Luft's image; the installer's D-Bus, systemd, polkit and SELinux files are in `installer/data`.
 
 ## Testing
 

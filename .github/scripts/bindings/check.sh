@@ -15,7 +15,8 @@ for manifest in apps/*/*/App.toml; do
   bindings="$(sed -n '/^\[bindings\]/,/^\[/s/^path = "\(.*\)"/\1/p' "$manifest")"
   [[ -n "$bindings" ]] || continue
   cargo_manifest="$(sed -n 's/^cargo_manifest = "\(.*\)"/\1/p' "$manifest")"
-  package="$(sed -n '0,/^name = /s/^name = "\(.*\)"/\1/p' "$app/${cargo_manifest:-Cargo.toml}")"
+  [[ -n "$cargo_manifest" ]] || continue
+  package="$(sed -n '0,/^name = /s/^name = "\(.*\)"/\1/p' "$app/$cargo_manifest")"
   [[ "$packages" == *" -p $package "* ]] || continue
   app_packages+=("$package")
   app_bindings+=("$PWD/$app/$bindings")

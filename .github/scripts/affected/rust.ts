@@ -66,8 +66,9 @@ export function buildRust(graph: Graph, files: string[]): Crate[] {
 
 	for (const sabine of files.filter((file) => basename(file) === 'App.toml')) {
 		const app = Bun.TOML.parse(readFileSync(sabine, 'utf8')) as { app?: { cargo_manifest?: string }; bindings?: { path: string } };
-		const node = app.bindings && graph.owner(join(dirname(sabine), app.app?.cargo_manifest ?? 'Cargo.toml'));
-		if (node) graph.link(node, join(dirname(sabine), app.bindings!.path), false);
+		if (!app.bindings || !app.app?.cargo_manifest) continue;
+		const node = graph.owner(join(dirname(sabine), app.app.cargo_manifest));
+		if (node) graph.link(node, join(dirname(sabine), app.bindings.path), false);
 	}
 
 	return crates;

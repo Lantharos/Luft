@@ -51,6 +51,7 @@ impl Paused {
             height: 0,
         };
         paused.pipeline.set_state(State::Paused).ok()?;
+        paused.pipeline.state(PATIENCE).0.ok()?;
         let first = paused.sink.try_pull_preroll(PATIENCE)?;
         let info = VideoInfo::from_caps(first.caps()?).ok()?;
         paused.shape = f64::from(info.width()) / f64::from(info.height());

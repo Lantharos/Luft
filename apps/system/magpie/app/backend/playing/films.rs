@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -15,13 +15,15 @@ const BATCH: usize = 8;
 
 /// The pictures of films that are shown along a strip, by the names the interface gave them.
 #[derive(Default)]
-pub struct Strips(RefCell<HashMap<String, Strip>>);
+pub struct Strips(RefCell<HashMap<String, Strip>>, Cell<u64>);
 
 #[derive(Clone, PartialEq)]
 struct Strip {
     path: PathBuf,
     count: u32,
     drawn: u32,
+    /// Tells who draws it now, who is the last one that asked.
+    turn: u64,
 }
 
 /// The film whose moments are looked at ahead.
@@ -50,10 +52,13 @@ pub async fn draw_strip(
     for left in from..before.map_or(0, |strip| strip.drawn) {
         app.frame(format!("{name}/{left}"), None);
     }
+    let turn = strips.1.get() + 1;
+    strips.1.set(turn);
     let strip = Strip {
         path: path.clone(),
         count,
         drawn: from,
+        turn,
     };
     strips.0.borrow_mut().insert(name.clone(), strip);
     drawn.send(from);
@@ -65,10 +70,7 @@ pub async fn draw_strip(
         let at = length * (f64::from(index) + 0.5) / f64::from(count);
         let still = stills.at(millis(at), height).await;
         let mut strips = strips.0.borrow_mut();
-        let Some(strip) = strips
-            .get_mut(&name)
-            .filter(|strip| same(strip) && strip.drawn == index)
-        else {
+        let Some(strip) = strips.get_mut(&name).filter(|strip| strip.turn == turn) else {
             return Ok(());
         };
         strip.drawn += 1;

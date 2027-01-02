@@ -1,12 +1,17 @@
 import { chooseFile, chooseFolder, createEffect, launch, untrack } from "@lantharos/adler";
 import { notifyError, t } from "@lantharos/kontur";
 import { openable, sendFile, showInFolder, type Item } from "../commands.ts";
+import { addSongs } from "../music/follow.ts";
+import { enqueue } from "../music/player.ts";
 import { pathOf } from "./kinds.ts";
-import { browse, close, nearby, openPath, standalone } from "./viewer.ts";
+import { browse, close, nearby, open, openPath, standalone } from "./viewer.ts";
 
 /** Opens files someone dropped, chose, or started the app with. */
-export async function openFiles([first]: string[], alone: boolean) {
-  if (first) await openPath(first, alone);
+export async function openFiles(paths: string[], alone: boolean) {
+  const [first, ...rest] = paths;
+  if (!first || (await addSongs(paths))) return;
+  await openPath(first, alone);
+  if (untrack(open)?.kind === "audio" && rest.length) await enqueue(rest);
 }
 
 export async function chooseToOpen() {

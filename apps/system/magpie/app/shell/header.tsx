@@ -5,10 +5,14 @@ import { detailed, showDetails } from "../photo/details.tsx";
 import { viewport } from "../photo/view.tsx";
 import { searching, SearchBar, startSearch } from "../library/search.tsx";
 import { goTo, section } from "../library/section.ts";
+import { songDocked } from "../library/view.tsx";
+import { NowPlaying } from "../music/dock.tsx";
+import { song } from "../music/player.ts";
+import { titleOf } from "../music/queue.ts";
 import { FLOATS } from "./dock.tsx";
 import { chooseToBrowse } from "./files.ts";
 import { controls } from "./fullscreen.ts";
-import { basename } from "./kinds.ts";
+import { basename, stem } from "./kinds.ts";
 import { createMore } from "./menu.ts";
 import { browsed, browse, close, group, open, siblings, standalone } from "./viewer.ts";
 
@@ -57,7 +61,8 @@ function OfFile() {
   return (
     <>
       {() => !standalone() && <Back onClick={close} />}
-      <Title>{() => open()?.name}</Title>
+      <Title>{() => (group() === "audio" ? song() && titleOf(song()!) : open()?.kind === "video" ? stem(open()!.name) : open()?.name)}</Title>
+      {() => group() !== "audio" && <NowPlaying />}
       {() => open()?.kind === "image" && <PhotoActions />}
       <MenuButton icon="ellipsis" label={t("magpie-more")} groups={more} />
     </>
@@ -94,6 +99,7 @@ function OfLibrary() {
           )
         }
         <view class="grow" />
+        {() => !songDocked() && <NowPlaying />}
         {() => !searching() && <IconButton icon="search" size={16} label={t("magpie-search")} onClick={startSearch} />}
         <IconButton icon="folder-open" size={16} label={t("magpie-open-folder")} onClick={() => void chooseToBrowse()} />
       </>

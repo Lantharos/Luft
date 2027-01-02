@@ -31,12 +31,16 @@ pub fn shape(launch: &Launch) -> Option<(u32, u32)> {
 #[derive(Default)]
 pub struct Awake(RefCell<Option<adler::SleepBlocker>>);
 
+/// A film plays just as well on a desktop that doesn't know how to stay on.
 #[command]
-pub async fn keep_awake(app: App, awake: State<Awake>, on: bool) -> adler::Result {
+pub async fn keep_awake(app: App, awake: State<Awake>, on: bool) {
     let blocker = match on {
-        true => Some(app.keep_screen_on("Something is being watched").await?),
+        true => app
+            .keep_screen_on("Something is being watched")
+            .await
+            .inspect_err(|error| eprintln!("the screen may go dark: {error}"))
+            .ok(),
         false => None,
     };
     *awake.0.borrow_mut() = blocker;
-    Ok(())
 }

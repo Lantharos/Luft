@@ -127,6 +127,15 @@ magpie-details-east = { $degrees }° E
 magpie-details-west = { $degrees }° W
 magpie-details-map = Show on map
 
+## Sound
+
+magpie-volume = Volume
+magpie-volume-mute = Mute
+magpie-volume-unmute = Unmute
+# Where a song or video is, which can be dragged to go elsewhere in it
+magpie-position = Position
+magpie-close = Close
+
 ## Music
 
 magpie-music-shuffle = Shuffle
@@ -139,11 +148,16 @@ magpie-music-play = Play
 magpie-music-pause = Pause
 magpie-music-visualizer = Visualizer
 magpie-music-show = Show music
-magpie-music-queued-one = Added to the queue
+# An album with songs by different people
+magpie-music-various = Various artists
+# $name is the title of the song
+magpie-music-cant-play = { $name } can't be played
 magpie-music-queued = { $count ->
     [one] Added { $count } song to the queue
    *[other] Added { $count } songs to the queue
 }
+# No visualizer is shown
+magpie-visualizer-off = Off
 magpie-visualizer-spectrum = Soft spectrum
 magpie-visualizer-ring = Ring around the cover
 magpie-visualizer-fields = Colour fields
@@ -151,6 +165,10 @@ magpie-visualizer-fields = Colour fields
 ## Videos
 
 magpie-video-play = Play
+# Makes a small video window as large as it was before
+magpie-video-leave-picture = Back to the window
+# How much of a video is left; $time looks like 12:34
+magpie-video-left = { $time } left
 magpie-video-subtitles = Subtitles
 # The subtitles are turned off
 magpie-video-subtitles-off = Off

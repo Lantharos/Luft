@@ -40,6 +40,12 @@ pub async fn send_file(path: PathBuf) -> Result<(), String> {
     share::send(&[Path::new(&path)]).await
 }
 
+/// The colours that stand out on a cover, from 0 to 1.
+#[command]
+pub async fn cover_colors(cover: PathBuf) -> Option<[[f32; 3]; 4]> {
+    adler::blocking(move || music::palette(&cover)).await
+}
+
 /// What songs say about themselves, in the same order.
 #[command]
 pub async fn read_tags(paths: Vec<String>) -> Vec<Tags> {

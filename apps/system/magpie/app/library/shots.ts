@@ -1,4 +1,5 @@
-import type { Shot } from "../commands.ts";
+import { createEffect, createSignal } from "@lantharos/adler";
+import { filmLengths, type Shot } from "../commands.ts";
 import { basename, parent } from "../shell/kinds.ts";
 import { lasting, matches } from "./section.ts";
 import { shelf } from "./shelf.ts";
@@ -33,6 +34,20 @@ export const albums = lasting(() => {
   }
   return all;
 });
+
+/** How long the videos are, in seconds, as far as that's known. */
+export const lengths = lasting(() => {
+  const [known, learn] = createSignal<ReadonlyMap<string, number>>(new Map());
+  const asked = new Set<string>();
+  createEffect(() => {
+    if (!films.complete()) return;
+    const fresh = films.items().filter(({ path, modified }) => !asked.has(`${path}\n${modified}`));
+    for (const { path, modified } of fresh) asked.add(`${path}\n${modified}`);
+    if (fresh.length) void filmLengths(fresh, (found) => learn((known) => new Map([...known, ...found])));
+  });
+  return known;
+});
+export const lengthOf = (path: string) => lengths()().get(path);
 
 /** How wide a picture is for its height, for the ones the library knows. */
 export const shapes = lasting(() => new Map(pictures.items().map(({ path, shape }) => [path, shape])));

@@ -1,9 +1,11 @@
 import { createResource, windowFullscreen } from "@lantharos/adler";
-import { t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
+import { localized, t, type MenuGroups, type MenuItem } from "@lantharos/kontur";
 import { otherApps } from "../commands.ts";
 import { copyPhoto, printPhoto, useAsWallpaper } from "../photo/actions.ts";
 import { startSlideshow } from "../photo/slideshow.ts";
 import { viewport } from "../photo/view.tsx";
+import type { Film } from "../video/film.ts";
+import { film } from "../video/view.tsx";
 import { chooseToOpen, fileItems } from "./files.ts";
 import { toggleFullscreen } from "./fullscreen.ts";
 import { appItem } from "./problem.tsx";
@@ -11,9 +13,24 @@ import { open, siblings } from "./viewer.ts";
 
 const several = () => siblings().filter((item) => item.kind === "image").length > 1;
 
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const number = localized((formats) => new Intl.NumberFormat(formats));
+const rateName = (rate: number) =>
+  rate === 1 ? t("magpie-video-speed-normal") : t("magpie-video-speed-rate", { rate: number().format(rate) });
+
+const speeds = (film: Film): MenuItem => ({
+  label: t("magpie-video-speed"),
+  icon: "gauge",
+  submenu: () => [
+    RATES.map((rate) => ({ label: rateName(rate), checked: film.rate() === rate, onClick: () => film.setRate(rate) })),
+  ],
+});
+
 /** What only some kinds of files offer. */
 function ofKind(): MenuGroups {
   const item = open();
+  const shownFilm = film();
+  if (shownFilm) return [[speeds(shownFilm)]];
   if (item?.kind !== "image") return [];
   const shown = viewport();
   return [

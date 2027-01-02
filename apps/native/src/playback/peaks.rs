@@ -9,6 +9,8 @@ use super::sound;
 
 /// The loudest of this many samples is kept until the length of the song is known.
 const GRAIN: usize = 512;
+/// How long a song may take to open, and to go on.
+const OPENS: ClockTime = ClockTime::from_seconds(5);
 const PATIENCE: ClockTime = ClockTime::from_mseconds(250);
 
 /// The loudest moments of a song, `count` of them from 0 to 1, for drawing its waveform. Reading
@@ -34,6 +36,7 @@ fn read(uri: &str, wanted: &Weak<()>) -> Option<Vec<f32>> {
         .ok()?;
     let grains = pipeline
         .set_state(State::Playing)
+        .and_then(|_| pipeline.state(OPENS).0)
         .ok()
         .and_then(|_| collect(&pipeline.bus()?, &sink, wanted));
     let _ = pipeline.set_state(State::Null);

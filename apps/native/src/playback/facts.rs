@@ -38,7 +38,10 @@ pub fn facts(path: &Path) -> Option<Facts> {
         }
     });
     Some(Facts {
-        length: info.duration().map(|length| length.seconds_f64()),
+        length: info
+            .duration()
+            .filter(|length| !length.is_zero())
+            .map(|length| length.seconds_f64()),
         size,
     })
 }

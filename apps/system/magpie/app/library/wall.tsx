@@ -4,7 +4,7 @@ import { changeLooks, looks, type Item } from "../commands.ts";
 import { fileItems } from "../shell/files.ts";
 import { uriOf } from "../shell/kinds.ts";
 import { seen, view } from "../shell/viewer.ts";
-import { clock } from "../video/clock.ts";
+import { clock } from "../playback/clock.ts";
 import { largeThumbnail } from "./thumbnails.ts";
 
 const MARGIN = 16;

@@ -106,6 +106,9 @@ export const changeVolume = (volume: Volume) => command<void>("change_volume", {
 /** What songs say about themselves, in the same order. */
 export const readTags = (paths: string[]) => command<Tags[]>("read_tags", { paths });
 
+/** The colours that stand out on a cover, from 0 to 1. */
+export const coverColors = (cover: string) => command<[([number, number, number]), ([number, number, number]), ([number, number, number]), ([number, number, number])] | null>("cover_colors", { cover });
+
 /** Opens a PDF under a number until [`close_document`], and says how wide and tall its pages are. */
 export const openDocument = (id: number, path: string) => command<([number, number])[]>("open_document", { id, path });
 
@@ -149,6 +152,7 @@ export const changeLooks = (looks: Looks) => command<void>("change_looks", { loo
 
 export const changeVisualizer = (visualizer: Visualizer) => command<void>("change_visualizer", { visualizer });
 
+/** A film plays just as well on a desktop that doesn't know how to stay on. */
 export const keepAwake = (on: boolean) => command<void>("keep_awake", { on });
 
 /** Where videos were left, the last one first. */
@@ -177,6 +181,7 @@ export const onMedia = event<MediaAction>("media");
 
 declare module "@lantharos/adler" {
   interface AppMessages {
+    "magpie-close": {};
     "magpie-copied": {};
     "magpie-details-aperture": { "aperture": MessageValue };
     "magpie-details-aperture-label": {};
@@ -252,17 +257,18 @@ declare module "@lantharos/adler" {
     "magpie-header-position": { "position": MessageValue; "count": MessageValue };
     "magpie-library": {};
     "magpie-more": {};
+    "magpie-music-cant-play": { "name": MessageValue };
     "magpie-music-next": {};
     "magpie-music-pause": {};
     "magpie-music-play": {};
     "magpie-music-previous": {};
     "magpie-music-queued": { "count": MessageValue };
-    "magpie-music-queued-one": {};
     "magpie-music-repeat": {};
     "magpie-music-repeat-one": {};
     "magpie-music-show": {};
     "magpie-music-shuffle": {};
     "magpie-music-stop-repeating": {};
+    "magpie-music-various": {};
     "magpie-music-visualizer": {};
     "magpie-next": {};
     "magpie-open": {};
@@ -289,6 +295,7 @@ declare module "@lantharos/adler" {
     "magpie-place-music": {};
     "magpie-place-pictures": {};
     "magpie-place-videos": {};
+    "magpie-position": {};
     "magpie-previous": {};
     "magpie-print": {};
     "magpie-print-failed": {};
@@ -308,6 +315,8 @@ declare module "@lantharos/adler" {
     "magpie-video-cant-play": {};
     "magpie-video-fullscreen": {};
     "magpie-video-leave-fullscreen": {};
+    "magpie-video-leave-picture": {};
+    "magpie-video-left": { "time": MessageValue };
     "magpie-video-picture-in-picture": {};
     "magpie-video-play": {};
     "magpie-video-speed": {};
@@ -319,8 +328,12 @@ declare module "@lantharos/adler" {
     "magpie-video-subtitles-off": {};
     "magpie-video-unsupported": { "codecs": MessageValue };
     "magpie-visualizer-fields": {};
+    "magpie-visualizer-off": {};
     "magpie-visualizer-ring": {};
     "magpie-visualizer-spectrum": {};
+    "magpie-volume": {};
+    "magpie-volume-mute": {};
+    "magpie-volume-unmute": {};
     "magpie-welcome-body": {};
     "magpie-welcome-title": {};
     "magpie-zoom-actual-size": {};

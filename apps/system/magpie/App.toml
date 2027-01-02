@@ -5,5 +5,5 @@ name = "Magpie"
 [window]
 width = 1046
 height = 800
-min_width = 380
-min_height = 320
+min_width = 320
+min_height = 180

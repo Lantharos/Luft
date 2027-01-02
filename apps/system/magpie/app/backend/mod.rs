@@ -94,6 +94,7 @@ fn playback(app: Builder) -> Builder {
         playing::positions::remember_position,
         playing::positions::change_volume,
         files::read_tags,
+        files::cover_colors,
     ])
     .topics(topics![
         playing::positions::POSITIONS,

@@ -8,7 +8,8 @@ use crate::l10n::L10N;
 
 const MANIFEST: &str = "App.toml";
 const RESOURCES: &str = "resources";
-const SABINE_APPS: &str = "/usr/lib/sabine";
+/// Where Sabine and Adler put an app inside its AppImage.
+const APPS: [&str; 2] = ["/usr/lib/sabine", "/usr/lib/adler"];
 const READ_ONLY: &str = ":ro";
 const FILESYSTEMS: [&str; 7] = [
     "home",
@@ -51,7 +52,7 @@ const REFUSED_NAMES: [&str; 7] = [
     "org.freedesktop.DBus",
 ];
 
-/// What a Sabine app says about its sandbox in the `[sandbox]` table of its
+/// What a Sabine or Adler app says about its sandbox in the `[sandbox]` table of its
 /// manifest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Declaration {
@@ -126,15 +127,15 @@ struct Table {
     reason: Option<String>,
 }
 
-/// Whether `path` inside an AppImage is a Sabine app's manifest, at
-/// `/usr/lib/sabine/APP-ID/resources/App.toml`.
+/// Whether `path` inside an AppImage is the manifest of a Sabine or Adler
+/// app, such as `/usr/lib/adler/APP-ID/resources/App.toml`.
 pub fn is_manifest(path: &Path) -> bool {
     let resources = path.parent().filter(|folder| folder.ends_with(RESOURCES));
     path.file_name().is_some_and(|name| name == MANIFEST)
         && resources
             .and_then(Path::parent)
             .and_then(Path::parent)
-            .is_some_and(|folder| folder == Path::new(SABINE_APPS))
+            .is_some_and(|folder| APPS.iter().any(|apps| folder == Path::new(apps)))
 }
 
 /// The bus name a `talk` entry reaches, and the one object on it when the
@@ -224,7 +225,7 @@ fn object_path(path: &str) -> bool {
 }
 
 impl Declaration {
-    /// Reads the declaration from a Sabine app's manifest.
+    /// Reads the declaration from an app's manifest.
     pub fn read(manifest: &str) -> Result<Self, String> {
         let manifest: Manifest = toml::from_str(manifest).map_err(|error| error.to_string())?;
         let Some(table) = manifest.sandbox else {

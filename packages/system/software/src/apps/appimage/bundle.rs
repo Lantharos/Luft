@@ -34,7 +34,8 @@ pub struct Bundle {
     pub icons: Vec<Icon>,
     pub electron: bool,
     pub chromium: bool,
-    /// What a Sabine app declares about its sandbox; none for other apps.
+    /// What a Sabine or Adler app declares about its sandbox; none for other
+    /// apps.
     pub declaration: Option<Declaration>,
     /// The Sabine app it holds and the Sabine build it was made with.
     #[cfg(feature = "sabine")]
@@ -221,12 +222,12 @@ pub fn read(path: &Path) -> Result<Bundle, String> {
                 .map_err(|error| t!(L10N, "software-declaration-unreadable", error = error))
         })
         .transpose()?;
-    let sabine = declaration.is_some();
-    let electron = !sabine
+    let declared = declaration.is_some();
+    let electron = !declared
         && ELECTRON_MARKERS
             .iter()
             .any(|marker| contents.nodes.contains_key(Path::new(marker)));
-    let chromium = !sabine
+    let chromium = !declared
         && contents.nodes.keys().any(|path| {
             path.file_name()
                 .is_some_and(|name| name == chromium::RESOURCES)

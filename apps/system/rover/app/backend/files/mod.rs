@@ -244,7 +244,7 @@ impl Job {
         }
         self.told.send(News::Step {
             name: name.map(Into::into),
-            fraction: (total > 0).then(|| done as f64 / total as f64),
+            fraction: (total > 0).then_some(done as f64 / total as f64),
         });
     }
 

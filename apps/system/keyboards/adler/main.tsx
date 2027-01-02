@@ -83,21 +83,25 @@ function Main() {
   followLaunch();
   onCloseRequest(() => void saveOpen().finally(quit));
   const key = createMemo(() => open() && `${open()!.kind}:${open()!.id}`);
-  return () => (
-    <Shell
-      title={<PageTitle text={title} />}
-      actions={
-        <view class="items-center gap-1">
-          {() => {
-            const now = open();
-            return now && <Actions open={now} />;
-          }}
-        </view>
-      }
-      sidebar={focused() ? undefined : <Places />}
-    >
-      <PageTransition page={() => key() ?? undefined}>{Content}</PageTransition>
-    </Shell>
+  return (
+    <view class="size-full">
+      {() => (
+        <Shell
+          title={<PageTitle text={title} />}
+          actions={
+            <view class="items-center gap-1">
+              {() => {
+                const now = open();
+                return now && <Actions open={now} />;
+              }}
+            </view>
+          }
+          sidebar={focused() ? undefined : <Places />}
+        >
+          <PageTransition page={() => key() ?? undefined}>{Content}</PageTransition>
+        </Shell>
+      )}
+    </view>
   );
 }
 

@@ -1,5 +1,5 @@
 import { render, type Child } from "@lantharos/adler";
-import { colors, Dialogs, formats, frameRadius, PageTransition, WindowDragRegion } from "@lantharos/kontur";
+import { formats, PageTransition, WindowDragRegion, WindowFrame } from "@lantharos/kontur";
 import { index, phase, step, type Step } from "./state/flow.ts";
 import { follow as followInstaller, lookAtDrives } from "./state/install.ts";
 import { follow as followNetwork } from "./state/network.ts";
@@ -49,20 +49,14 @@ function begin() {
 
 function Main() {
   return (
-    <view
-      class="size-full flex-col glass text-label font-medium overflow-hidden"
-      style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
-    >
-      <view class="grow min-h-0">
-        <PageTransition location={step} view={step} depth={index}>
-          {() => pages[step()]()}
-        </PageTransition>
-      </view>
+    <WindowFrame>
+      <PageTransition page={step} depth={index}>
+        {() => pages[step()]()}
+      </PageTransition>
       <view class="absolute" style={{ inset: [0, 0, null, 0], height: 40 }}>
         <WindowDragRegion />
       </view>
-      <Dialogs />
-    </view>
+    </WindowFrame>
   );
 }
 

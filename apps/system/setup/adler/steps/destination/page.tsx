@@ -48,9 +48,9 @@ function Controls() {
           ways().length > 1 && (
             <Segmented
               label={t("setup-destination-room")}
-              current={() => way()!}
+              value={() => way()!}
               options={ways().map((way) => [way, nameOf(way)] as const)}
-              choose={prefer}
+              onChange={prefer}
             />
           )
         }
@@ -127,7 +127,7 @@ export function Destination() {
             <Failure
               title={t("setup-destination-failed")}
               reason={surveyProblem()}
-              retry={() => void lookAtDrives()}
+              onRetry={() => void lookAtDrives()}
             />
           );
         if (!survey()) return <Loading label={t("setup-destination-looking")} />;

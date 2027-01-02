@@ -104,7 +104,7 @@ export const showAll = (choose: (network: WifiNetwork) => void) =>
     return (
       <PickerDialog
         title={t("setup-network-all")}
-        current={() => found.find(({ state }) => state === "connected")?.ssid ?? null}
+        value={() => found.find(({ state }) => state === "connected")?.ssid ?? null}
         options={[
           ...found.map(({ ssid }) => [ssid, ssid] as const),
           [HIDDEN, t("setup-network-hidden-open")],
@@ -119,7 +119,7 @@ export const showAll = (choose: (network: WifiNetwork) => void) =>
           const network = named(ssid);
           return network && secured(network.security) && <Icon name="lock" size={14} color={colors.muted} />;
         }}
-        choose={(ssid) => {
+        onChange={(ssid) => {
           if (ssid === HIDDEN) askToJoin();
           else if (ssid === OFF) void setWifi(false);
           else choose(named(ssid)!);

@@ -27,7 +27,7 @@ export const confirm = (target: Target) =>
       <ConfirmDialog
         title={title}
         detail={[loses && t("setup-confirm-erase-short"), early && t("setup-confirm-early")].filter(Boolean).join(" ")}
-        action={t(loses ? "setup-confirm-erase" : "setup-confirm-install")}
+        confirm={t(loses ? "setup-confirm-erase" : "setup-confirm-install")}
         destructive={loses}
         onConfirm={() => install(target)}
         onClose={close}

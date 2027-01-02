@@ -1,5 +1,5 @@
 import type { Accessor, Child } from "@lantharos/adler";
-import { Button, colors, enter, frameRadius, Meter, panelInset, percent, t } from "@lantharos/kontur";
+import { Button, colors, enter, Meter, Panel, panelInset, percent, t } from "@lantharos/kontur";
 import { back, canGoBack, step } from "./state/flow.ts";
 import { installing, progress } from "./state/install.ts";
 
@@ -33,17 +33,9 @@ function Installing() {
 export function Frame({ actions, busy, children }: FrameProps) {
   return (
     <view class="size-full flex-col">
-      <view
-        class="grow min-h-0 flex-col items-center bg-surface overflow-hidden"
-        style={{
-          margin: [panelInset, panelInset, actions ? 0 : panelInset, panelInset],
-          radius: frameRadius,
-          boxShadow: { y: 2, blur: 13, color: "#00000018" },
-          padding: [44, 56, 32, 56],
-        }}
-      >
+      <Panel margin={[panelInset, panelInset, actions ? 0 : panelInset, panelInset]} padding={[44, 56, 32, 56]}>
         {children}
-      </view>
+      </Panel>
       {actions && (
         <view class="shrink-0 items-center px-4" style={{ height: 64 }}>
           <view class="grow w-0">{() => canGoBack() && <Button label={t("setup-back")} disabled={busy} onClick={back} />}</view>

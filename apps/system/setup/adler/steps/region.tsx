@@ -23,9 +23,9 @@ const pickLanguage = () =>
   openDialog((close) => (
     <PickerDialog
       title={t("setup-region-language")}
-      current={() => language().locale}
+      value={() => language().locale}
       options={LANGUAGES.map(({ locale, name }) => [locale, name] as const)}
-      choose={(locale) => chooseLanguage(LANGUAGES.find((language) => language.locale === locale)!)}
+      onChange={(locale) => chooseLanguage(LANGUAGES.find((language) => language.locale === locale)!)}
       onClose={close}
     />
   ));
@@ -34,9 +34,9 @@ const pickKeyboard = () =>
   openDialog((close) => (
     <PickerDialog
       title={t("setup-region-keyboard")}
-      current={() => keyboardId(keyboard())}
+      value={() => keyboardId(keyboard())}
       options={catalog().keyboards.map((entry) => [keyboardId(entry), entry.name] as const)}
-      choose={(id) => chooseKeyboard(catalog().keyboards.find((entry) => keyboardId(entry) === id)!)}
+      onChange={(id) => chooseKeyboard(catalog().keyboards.find((entry) => keyboardId(entry) === id)!)}
       onClose={close}
     />
   ));
@@ -45,13 +45,13 @@ const pickZone = () =>
   openDialog((close) => (
     <PickerDialog
       title={t("setup-region-time-zone")}
-      current={zone}
+      value={zone}
       options={zones().map(({ id, city }) => [id, city] as const)}
       terms={(id) => zones().find((zone) => zone.id === id)!.country}
       trailing={(id) => (
         <view class="text-body text-muted">{zones().find((zone) => zone.id === id)!.country}</view>
       )}
-      choose={(id) => chooseZone(id)}
+      onChange={(id) => chooseZone(id)}
       onClose={close}
     />
   ));

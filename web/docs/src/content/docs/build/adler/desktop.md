@@ -171,10 +171,10 @@ Files people choose in a dialog are in the desktop's recent ones already. Add ot
 
 ## In a sandbox
 
-On Luft, apps from Schelf run in a [sandbox](/build/sandbox/app-sandbox/). Nothing on this page needs an entry in `[sandbox]`, and a file or folder the person chooses in a dialog is open to your app wherever it is. Three things differ:
+On Luft, apps from Schelf run in a [sandbox](/build/sandbox/app-sandbox/). Only `app.on_power` needs an entry in `[sandbox]`, and a file or folder the person chooses in a dialog is open to your app wherever it is. Three things differ:
 
 | | In a sandbox |
 | --- | --- |
 | `app.starts_at_sign_in()` | Says what the desktop last answered, and can't see when the person turns it off in Settings |
-| `app.on_power` | Gives an error, as an app there isn't told about sleep, the lock screen or the battery |
+| `app.on_power` | Gives an error unless `App.toml` has `power = true` under `[sandbox]`, which people see before they install your app and can turn off |
 | `app.add_recent` | Keeps the list inside the sandbox |

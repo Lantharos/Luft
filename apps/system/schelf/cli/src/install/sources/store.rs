@@ -151,6 +151,9 @@ pub fn access(declared: &Declared) -> Vec<String> {
             _ => t!(L10N, "cli-access-devices"),
         });
     }
+    if declared.power {
+        access.push(t!(L10N, "cli-access-power"));
+    }
     if !declared.talk.is_empty() {
         access.push(t!(
             L10N,

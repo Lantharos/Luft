@@ -20,6 +20,7 @@ const XDG_OPEN: &str = "/usr/bin/xdg-open";
 const PIPEWIRE_SOCKET: &str = "pipewire-0";
 const HOME_READ_ONLY: [&str; 2] = [".local/share/fonts", ".local/share/icons"];
 const X11_AUTHORITY: &str = "Xauthority";
+const SYSTEM_BUS: &str = "/run/dbus/system_bus_socket";
 const SOUND_CARDS: &str = "/dev/snd";
 const NVIDIA_DRIVER: &str = "/sys/module/nvidia";
 
@@ -34,6 +35,8 @@ pub struct Profile<'a> {
     pub info: &'a Path,
     pub mount: &'a Path,
     pub bus: &'a Path,
+    /// The system bus of an app that hears about power.
+    pub system_bus: Option<&'a Path>,
     pub wayland: Option<PathBuf>,
     pub x11: Option<&'a x11::Display>,
     pub decoys: &'a Decoys,
@@ -260,6 +263,9 @@ impl Profile<'_> {
         arguments.0.extend(self.display()?.0);
         arguments.0.extend(self.sound("--bind")?.0);
         arguments.0.extend(self.session_bus()?.0);
+        if let Some(bus) = self.system_bus {
+            arguments.bind("--bind", bus, SYSTEM_BUS);
+        }
         self.files(&mut arguments, home)?;
         arguments.0.extend(self.app_files()?.0);
         Ok(arguments)

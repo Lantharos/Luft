@@ -17,6 +17,7 @@ import { createOptions, OptionsDialog, Restart } from "./options.tsx";
 const SWITCHES = {
   microphone: ["devices", "microphone"],
   camera: ["devices", "camera"],
+  power: ["devices", "power"],
   downloads: ["filesystems", "xdg-download"],
   x11: ["sockets", "x11"],
 } as const satisfies Record<Exclude<SandboxSwitch, "fullAccess">, [keyof Permissions, string]>;
@@ -133,6 +134,7 @@ function SandboxDialog({ app, wantsFullAccess, close }: SandboxDialogProps) {
                     {[
                       tile("microphone", "mic", t("app-sandbox-microphone")),
                       tile("camera", "camera", t("app-sandbox-camera")),
+                      tile("power", "battery-medium", t("app-sandbox-power")),
                       !home() && tile("downloads", "folder-download", t("app-sandbox-downloads")),
                       tile("x11", "app-window", t("app-sandbox-x11")),
                     ]}

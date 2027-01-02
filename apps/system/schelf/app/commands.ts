@@ -380,6 +380,7 @@ declare module "@lantharos/adler" {
     "app-sandbox-camera": {};
     "app-sandbox-downloads": {};
     "app-sandbox-microphone": {};
+    "app-sandbox-power": {};
     "app-sandbox-title": { "name": MessageValue };
     "app-sandbox-x11": {};
     "app-services": {};
@@ -853,6 +854,8 @@ declare module "@lantharos/adler" {
     "permission-outside-sandbox": {};
     "permission-outside-sandbox-description": {};
     "permission-playback-description": {};
+    "permission-power": {};
+    "permission-power-description": {};
     "permission-printers": {};
     "permission-printers-description": {};
     "permission-pulseaudio-description": {};
@@ -1152,6 +1155,8 @@ declare module "@lantharos/adler" {
     "settings-apps-permissions-allowed": { "allowed": MessageValue; "total": MessageValue };
     "settings-apps-photos": {};
     "settings-apps-places": {};
+    "settings-apps-power": {};
+    "settings-apps-power-hint": {};
     "settings-apps-reopen": {};
     "settings-apps-reopen-description": {};
     "settings-apps-sandbox": {};
@@ -3254,6 +3259,7 @@ export type Declared = {
   x11: boolean,
   microphone: boolean,
   camera: boolean,
+  power: boolean,
   record_windows: boolean,
   unsandboxed: string | null,
 };
@@ -3989,7 +3995,7 @@ export type Sandbox = {
   restart: boolean,
 };
 
-export type SandboxSwitch = "fullAccess" | "downloads" | "camera" | "microphone" | "x11";
+export type SandboxSwitch = "fullAccess" | "downloads" | "camera" | "microphone" | "power" | "x11";
 
 export type Screenshot = {
   url: string,

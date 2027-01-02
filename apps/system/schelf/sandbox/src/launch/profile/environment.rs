@@ -4,7 +4,7 @@ use std::path::Path;
 use super::super::display::x11;
 use super::super::folder;
 use super::super::unsandboxed::NO_SANDBOX;
-use super::{Arguments, INSIDE_APP, Profile, X11_AUTHORITY, data_folder};
+use super::{Arguments, INSIDE_APP, Profile, SYSTEM_BUS, X11_AUTHORITY, data_folder};
 
 const APP_RUN: &str = "/app/AppRun";
 const ZYPAK: &str = "/usr/lib/zypak";
@@ -62,6 +62,9 @@ impl Profile<'_> {
             .set("XDG_STATE_HOME", data.join(".local/state"));
         if let Some(zypak) = zypak() {
             arguments.set("ZYPAK_BIN", zypak).set("ZYPAK_LIB", zypak);
+        }
+        if self.system_bus.is_some() {
+            arguments.set("DBUS_SYSTEM_BUS_ADDRESS", format!("unix:path={SYSTEM_BUS}"));
         }
         if self.wayland.is_some() {
             arguments.set("WAYLAND_DISPLAY", "wayland-0");

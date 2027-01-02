@@ -246,6 +246,7 @@ cli-access-files-read-only = Your files in { $folders }, to look at but not chan
 cli-access-usb = USB devices
 cli-access-serial = Devices on a serial port
 cli-access-devices = Every device you plug in
+cli-access-power = When this computer sleeps, locks or runs on battery, your user name and when you signed in
 # $apps are the D-Bus names of the apps it talks to
 cli-access-other-apps = Other apps: { $apps }
 cli-access-nothing = Nothing beyond its own files

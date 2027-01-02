@@ -30,7 +30,7 @@ import {
 import { Places } from "./places";
 
 const switches: Switchable[] = ["location", "camera", "clipboard"];
-const sandbox: SandboxSwitch[] = ["microphone", "camera", "downloads", "internet", "x11"];
+const sandbox: SandboxSwitch[] = ["microphone", "camera", "power", "downloads", "internet", "x11"];
 const devices: SandboxDevice[] = ["usb", "serial"];
 const list = localized((_, language) => new Intl.ListFormat(language));
 
@@ -38,6 +38,7 @@ export function summary(app: AppAccess) {
   if (app.fullAccess) return t("settings-apps-full-access");
   const granted = switches.filter((kind) => app[kind]).map((kind) => t(`settings-apps-${kind}`));
   if (app.microphone) granted.push(t("settings-apps-microphone"));
+  if (app.power) granted.push(t("settings-apps-power"));
   if (app.passwords?.allowed) granted.push(t("settings-apps-passwords"));
   if (app.drives.length) granted.push(t("settings-apps-drives-count", { count: app.drives.length }));
   const folders = app.folders.length + app.readOnlyFolders.length;

@@ -52,6 +52,12 @@ pub fn describe_permissions(permissions: Option<&Permissions>) -> Vec<String> {
     if permissions.camera {
         lines.push("Uses the camera".into());
     }
+    if permissions.power {
+        lines.push(
+            "Hears about sleep, the screen lock and the battery, which also shows your user name and when you signed in"
+                .into(),
+        );
+    }
     if permissions.x11 {
         lines.push("Shows its windows through X11".into());
     }

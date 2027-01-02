@@ -109,6 +109,7 @@ app-full-access-consent-confirm = Give full access
 app-sandbox-title = What { $name } can use
 app-sandbox-microphone = Microphone
 app-sandbox-camera = Camera
+app-sandbox-power = Battery and sleep
 app-sandbox-downloads = Downloads folder
 app-sandbox-x11 = X11, for older apps
 # $name is the app's name

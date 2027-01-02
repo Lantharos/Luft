@@ -45,6 +45,21 @@ Wayland comes through a socket Kestrel tags with the app ID. The app also gets P
 
 An app with network access shares the computer's network namespace, where Linux keeps abstract sockets that no mount can hide, so Landlock keeps it from connecting to any abstract socket outside the sandbox, Xwayland's among them.
 
+## Sleep, lock and battery
+
+An app can't reach the system bus unless it declared `power` or you turned it on in Schelf or Settings. Then the proxy that filters its session bus also hands it a filtered system bus, at the usual `/run/dbus/system_bus_socket`, from its next start:
+
+| Name | Object | What it can do |
+| --- | --- | --- |
+| `org.freedesktop.UPower` | `/org/freedesktop/UPower` and `/org/freedesktop/UPower/devices/DisplayDevice` | Read the properties and hear them change, such as `OnBattery` and `Percentage` |
+| `org.freedesktop.login1` | `/org/freedesktop/login1` | Hear `PrepareForSleep` |
+| `org.freedesktop.login1` | `/org/freedesktop/login1/user/self` | Read the properties, such as `Display`, which names your session |
+| `org.freedesktop.login1` | Your session's own object | Read the properties and hear them change, such as `LockedHint` |
+
+It can't suspend or restart the computer, hold back sleep, list sessions or look at anyone else's. The proxy filters by object rather than by property, so the app can also read your user name and ID there and when you signed in, which is what Schelf says before it installs.
+
+Sabine and Adler use this bus by themselves: [`app.on_power`](/build/adler/desktop/#sleep-idle-and-power) works as soon as the app has the permission, and gives an error without it.
+
 ## X11 only when asked for
 
 X11 apps can see each other's typing and windows, so X11 is only for apps that declared it or were switched to it in Schelf. Such an app gets the session's display as display 99, through a socket the sandbox binds, with the session's cookies rewritten for it, and shares the session's System V memory, which X11's shared-memory drawing needs.

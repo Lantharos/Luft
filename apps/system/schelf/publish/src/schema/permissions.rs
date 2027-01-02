@@ -29,7 +29,7 @@ const DESKTOP_NAMESPACES: [&str; 6] = [
     "org.a11y",
 ];
 const PLAYERS: &str = "org.mpris.MediaPlayer2";
-const SANDBOX_KEYS: [&str; 12] = [
+const SANDBOX_KEYS: [&str; 13] = [
     "network",
     "filesystems",
     "devices",
@@ -39,6 +39,7 @@ const SANDBOX_KEYS: [&str; 12] = [
     "x11",
     "microphone",
     "camera",
+    "power",
     "windows",
     "unsandboxed",
     "reason",
@@ -57,6 +58,7 @@ pub struct Permissions {
     pub x11: bool,
     pub microphone: bool,
     pub camera: bool,
+    pub power: bool,
     pub record_windows: bool,
     pub unsandboxed: Option<String>,
 }
@@ -73,6 +75,7 @@ impl Default for Permissions {
             x11: false,
             microphone: false,
             camera: false,
+            power: false,
             record_windows: false,
             unsandboxed: None,
         }
@@ -239,6 +242,7 @@ fn sandbox(checker: &mut Checker, value: &Value) -> Option<Permissions> {
     let x11 = flag(checker, table, &path, "x11");
     let microphone = flag(checker, table, &path, "microphone");
     let camera = flag(checker, table, &path, "camera");
+    let power = flag(checker, table, &path, "power");
     let windows = match table.get("windows") {
         None => Some(false),
         value => {
@@ -286,6 +290,7 @@ fn sandbox(checker: &mut Checker, value: &Value) -> Option<Permissions> {
         x11: x11?,
         microphone: microphone?,
         camera: camera?,
+        power: power?,
         record_windows: windows?,
         unsandboxed: None,
     })
@@ -337,6 +342,7 @@ mod tests {
                 x11: false,
                 microphone: true,
                 camera: false,
+                power: false,
                 record_windows: false,
                 unsandboxed: None,
             }

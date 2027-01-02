@@ -24,6 +24,7 @@ const DEVICES: [&str; 3] = ["usb", "serial", "all"];
 const PLAYBACK: &str = "playback";
 const MICROPHONE: &str = "microphone";
 const CAMERA: &str = "camera";
+const POWER: &str = "power";
 /// What `windows` takes, and the device word Schelf shows for it.
 const CAPTURE: &str = "capture";
 const WINDOWS: &str = "windows";
@@ -71,6 +72,8 @@ pub struct Declaration {
     pub microphone: bool,
     /// Whether it uses cameras.
     pub camera: bool,
+    /// Whether it hears about sleep, the screen lock and the battery.
+    pub power: bool,
     /// Whether it records the windows it picks, such as a game, and shows
     /// overlays over them, as `windows = "capture"` asks.
     pub record_windows: bool,
@@ -90,6 +93,7 @@ impl Default for Declaration {
             x11: false,
             microphone: false,
             camera: false,
+            power: false,
             record_windows: false,
             unsandboxed: None,
         }
@@ -121,6 +125,8 @@ struct Table {
     microphone: bool,
     #[serde(default)]
     camera: bool,
+    #[serde(default)]
+    power: bool,
     windows: Option<String>,
     #[serde(default)]
     unsandboxed: bool,
@@ -290,6 +296,7 @@ impl Declaration {
             x11: table.x11,
             microphone: table.microphone,
             camera: table.camera,
+            power: table.power,
             record_windows: table.windows.is_some(),
             unsandboxed: None,
         })
@@ -327,9 +334,10 @@ impl Declaration {
         if downloads && !self.reaches_downloads() {
             filesystems.push(DOWNLOADS.to_owned());
         }
-        let recording = [
+        let given = [
             (self.microphone, MICROPHONE),
             (self.camera, CAMERA),
+            (self.power, POWER),
             (self.record_windows, WINDOWS),
         ];
         Permissions {
@@ -338,7 +346,7 @@ impl Declaration {
             devices: std::iter::once("dri".to_owned())
                 .chain(self.devices.iter().cloned())
                 .chain(
-                    recording
+                    given
                         .into_iter()
                         .filter(|(given, _)| *given)
                         .map(|(_, name)| name.to_owned()),

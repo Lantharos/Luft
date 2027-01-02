@@ -72,6 +72,7 @@ type Grant =
   | "x11"
   | "microphone"
   | "camera"
+  | "power"
   | "windows"
   | "secrets"
   | "keys"
@@ -114,6 +115,7 @@ export function permissionRows(permissions: Permissions): PermissionRow[] {
     rows.push(row("x11", "app-window", !sockets.includes("wayland")));
   if (devices.includes("microphone")) rows.push(row("microphone", "mic", true));
   if (devices.includes("camera")) rows.push(row("camera", "camera", true));
+  if (devices.includes("power")) rows.push(row("power", "battery-medium", true));
   if (devices.includes("windows")) rows.push(row("windows", "monitor-up", true));
   if (sockets.includes("pulseaudio")) rows.push(sound(t("permission-pulseaudio-description")));
   if (sockets.includes("playback")) rows.push(sound(t("permission-playback-description")));

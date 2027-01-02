@@ -76,6 +76,7 @@ fn full_access_declared() -> Declared {
         x11: false,
         microphone: false,
         camera: false,
+        power: false,
         record_windows: false,
         network: true,
         filesystems: Vec::new(),

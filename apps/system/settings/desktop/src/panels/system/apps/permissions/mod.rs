@@ -13,8 +13,8 @@ use std::collections::{BTreeSet, HashMap};
 use luft_app::apps::App;
 use luft_app::dbus;
 use luft_app::identity::permissions::{
-    self, Apps, BUS, DEVICES, DOWNLOADS, FOLDERS, MICROPHONE, NETWORK, NO, READ_ONLY_FOLDERS, X11,
-    YES,
+    self, Apps, BUS, DEVICES, DOWNLOADS, FOLDERS, MICROPHONE, NETWORK, NO, POWER,
+    READ_ONLY_FOLDERS, X11, YES,
 };
 use luft_software::apps::places::{self, Access, GivenDrive};
 use luft_software::apps::{appimage, flatpak};
@@ -44,6 +44,7 @@ pub struct AppAccess {
     downloads: bool,
     x11: bool,
     microphone: bool,
+    power: bool,
     services: Vec<String>,
 }
 
@@ -102,6 +103,7 @@ async fn read(connection: &Connection) -> zbus::Result<Vec<AppAccess>> {
     let x11 = by_app(permissions::lookup(connection, X11.table, X11.id).await?);
     let microphone =
         by_app(permissions::lookup(connection, MICROPHONE.table, MICROPHONE.id).await?);
+    let power = by_app(permissions::lookup(connection, POWER.table, POWER.id).await?);
     let services = by_app(permissions::lookup(connection, BUS.table, BUS.id).await?);
     let drives = places::given(connection)
         .await
@@ -142,6 +144,7 @@ async fn read(connection: &Connection) -> zbus::Result<Vec<AppAccess>> {
             downloads: open(&without_downloads, id),
             x11: given(&x11, id),
             microphone: given(&microphone, id),
+            power: given(&power, id),
             services: services.get(id).cloned().unwrap_or_default(),
         })
         .collect();

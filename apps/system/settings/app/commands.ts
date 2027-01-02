@@ -1177,6 +1177,8 @@ declare module "@lantharos/adler" {
     "settings-apps-permissions-allowed": { "allowed": MessageValue; "total": MessageValue };
     "settings-apps-photos": {};
     "settings-apps-places": {};
+    "settings-apps-power": {};
+    "settings-apps-power-hint": {};
     "settings-apps-reopen": {};
     "settings-apps-reopen-description": {};
     "settings-apps-sandbox": {};
@@ -3193,6 +3195,7 @@ export type AppAccess = {
   downloads: boolean,
   x11: boolean,
   microphone: boolean,
+  power: boolean,
   services: string[],
 } & App;
 
@@ -4691,7 +4694,7 @@ export type Rules = {
 
 export type SandboxDevice = "usb" | "serial";
 
-export type SandboxSwitch = "internet" | "downloads" | "x11" | "microphone" | "camera";
+export type SandboxSwitch = "internet" | "downloads" | "x11" | "microphone" | "camera" | "power";
 
 export type Save = {
   path: string,

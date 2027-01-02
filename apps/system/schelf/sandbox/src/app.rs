@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use luft_i18n::t;
 use luft_identity::permissions::{
     self, BUS, CAMERA, DEVICES, DOWNLOADS, FOLDERS, FULL_ACCESS, MICROPHONE, NETWORK, NO, OWN,
-    READ_ONLY_FOLDERS, X11,
+    POWER, READ_ONLY_FOLDERS, X11,
 };
 use luft_software::apps::appimage;
 use luft_software::apps::places::{self, Access, Drive};
@@ -11,6 +11,7 @@ use zbus::Connection;
 
 use crate::L10N;
 use crate::escalate::Asking;
+use crate::launch::Power;
 
 pub struct App {
     pub id: String,
@@ -68,6 +69,8 @@ pub struct Grants {
     pub x11: bool,
     pub microphone: bool,
     pub camera: bool,
+    /// What it hears sleep, the screen lock and the battery through.
+    pub power: Option<Power>,
     pub bus: Vec<String>,
     pub own: Vec<String>,
     /// Where the drives it was given are mounted now.
@@ -84,6 +87,14 @@ fn existing_folders(paths: Vec<String>) -> Vec<PathBuf> {
         .collect()
 }
 
+async fn power(connection: &Connection, id: &str) -> Option<Power> {
+    if permissions::allowed(connection, &POWER, id).await {
+        Some(Power::yours().await)
+    } else {
+        None
+    }
+}
+
 impl Grants {
     pub async fn of(connection: &Connection, id: &str) -> Result<Self, String> {
         let (
@@ -98,6 +109,7 @@ impl Grants {
             x11,
             microphone,
             camera,
+            power,
             held,
             mounted,
         ) = tokio::join!(
@@ -112,6 +124,7 @@ impl Grants {
             permissions::allowed(connection, &X11, id),
             permissions::allowed(connection, &MICROPHONE, id),
             permissions::allowed(connection, &CAMERA, id),
+            power(connection, id),
             places::held(connection, id),
             places::mounted(),
         );
@@ -134,6 +147,7 @@ impl Grants {
             x11,
             microphone,
             camera,
+            power,
             drives: places::reachable(&held, &mounted),
             unasked: places::unasked(&held, &mounted)
                 .into_iter()

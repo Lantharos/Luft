@@ -87,6 +87,13 @@ pub const X11: Permission = Permission {
     id: "x11",
 };
 
+/// AppImages that hear about sleep, the screen lock and the battery, with
+/// `yes`. What tells them also names you and says when you signed in.
+pub const POWER: Permission = Permission {
+    table: "sandbox",
+    id: "power",
+};
+
 /// Sandboxed apps that may record sound, with `yes`: the entry the desktop
 /// portal keeps for the microphone.
 pub const MICROPHONE: Permission = Permission {

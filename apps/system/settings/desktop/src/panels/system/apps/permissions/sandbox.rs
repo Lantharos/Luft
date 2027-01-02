@@ -1,5 +1,5 @@
 use luft_app::identity::permissions::{
-    self, BUS, CAMERA, DEVICES, DOWNLOADS, FULL_ACCESS, MICROPHONE, NETWORK, NO, X11, YES,
+    self, BUS, CAMERA, DEVICES, DOWNLOADS, FULL_ACCESS, MICROPHONE, NETWORK, NO, POWER, X11, YES,
 };
 use serde::Deserialize;
 use zbus::Connection;
@@ -19,6 +19,7 @@ pub enum SandboxSwitch {
     X11,
     Microphone,
     Camera,
+    Power,
 }
 
 impl SandboxSwitch {
@@ -29,13 +30,14 @@ impl SandboxSwitch {
             Self::X11 => &X11,
             Self::Microphone => &MICROPHONE,
             Self::Camera => &CAMERA,
+            Self::Power => &POWER,
         }
     }
 
     fn answer(self, on: bool) -> &'static [&'static str] {
         match (self, on) {
             (Self::Internet | Self::Downloads, false) => &[NO],
-            (Self::X11 | Self::Microphone | Self::Camera, true) => &[YES],
+            (Self::X11 | Self::Microphone | Self::Camera | Self::Power, true) => &[YES],
             _ => &[],
         }
     }

@@ -30,6 +30,7 @@ pub enum SandboxSwitch {
     Downloads,
     Camera,
     Microphone,
+    Power,
     X11,
 }
 
@@ -71,6 +72,7 @@ fn change(app: &InstalledApp, switch: SandboxSwitch, on: bool) -> Result<(), Str
         SandboxSwitch::Downloads => appimage::Switch::Downloads,
         SandboxSwitch::Camera => appimage::Switch::Camera,
         SandboxSwitch::Microphone => appimage::Switch::Microphone,
+        SandboxSwitch::Power => appimage::Switch::Power,
         SandboxSwitch::X11 => appimage::Switch::X11,
     };
     if app.source != Source::AppImage {

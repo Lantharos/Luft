@@ -4,7 +4,7 @@ use std::path::Path;
 use luft_dbus as dbus;
 use luft_identity::permissions::{
     self, BUS, CAMERA, DEVICES, DOWNLOADS, FOLDERS, FULL_ACCESS, MICROPHONE, NETWORK, NO, OWN,
-    Permission, READ_ONLY_FOLDERS, WINDOW_CAPTURE, X11, YES,
+    POWER, Permission, READ_ONLY_FOLDERS, WINDOW_CAPTURE, X11, YES,
 };
 use zbus::Connection;
 
@@ -41,7 +41,7 @@ async fn given(connection: &Connection, permission: &Permission, id: &str) -> Re
         == Some(YES))
 }
 
-const EVERYTHING: [&Permission; 12] = [
+const EVERYTHING: [&Permission; 13] = [
     &FULL_ACCESS,
     &FOLDERS,
     &READ_ONLY_FOLDERS,
@@ -51,6 +51,7 @@ const EVERYTHING: [&Permission; 12] = [
     &NETWORK,
     &DOWNLOADS,
     &X11,
+    &POWER,
     &MICROPHONE,
     &CAMERA,
     &WINDOW_CAPTURE,
@@ -118,6 +119,7 @@ pub async fn grant(id: &str, declaration: &Declaration, full_access: bool) -> Re
     };
     store(connection, &NETWORK, id, &offline).await?;
     store(connection, &X11, id, &answer(declaration.x11)).await?;
+    store(connection, &POWER, id, &answer(declaration.power)).await?;
     for (asked, permission) in [
         (declaration.microphone, &MICROPHONE),
         (declaration.camera, &CAMERA),
@@ -154,6 +156,7 @@ pub enum Switch {
     X11,
     Microphone,
     Camera,
+    Power,
 }
 
 /// Turns one switch of the app's sandbox on or off: recording sound and
@@ -168,6 +171,7 @@ pub async fn set_switch(id: &str, switch: Switch, on: bool) -> Result<(), String
         Switch::X11 => store(connection, &X11, id, &answer(on)).await,
         Switch::Microphone => store(connection, &MICROPHONE, id, &answer(on)).await,
         Switch::Camera => store(connection, &CAMERA, id, &answer(on)).await,
+        Switch::Power => store(connection, &POWER, id, &answer(on)).await,
     }
 }
 
@@ -277,6 +281,9 @@ pub async fn narrow(id: &str, before: &Declaration, after: &Declaration) -> Resu
     if before.camera && !after.camera {
         store(connection, &CAMERA, id, &[]).await?;
     }
+    if before.power && !after.power {
+        store(connection, &POWER, id, &[]).await?;
+    }
     if before.record_windows && !after.record_windows {
         store(connection, &WINDOW_CAPTURE, id, &[]).await?;
     }
@@ -301,6 +308,7 @@ pub async fn granted(id: &str) -> Result<Permissions, String> {
         x11,
         microphone,
         camera,
+        power,
         record_windows,
     ) = futures_util::try_join!(
         held(connection, &FOLDERS, id),
@@ -313,6 +321,7 @@ pub async fn granted(id: &str) -> Result<Permissions, String> {
         given(connection, &X11, id),
         given(connection, &MICROPHONE, id),
         given(connection, &CAMERA, id),
+        given(connection, &POWER, id),
         given(connection, &WINDOW_CAPTURE, id),
     )?;
     let closed = |answer: &[String]| answer.first().map(String::as_str) == Some(NO);
@@ -329,6 +338,7 @@ pub async fn granted(id: &str) -> Result<Permissions, String> {
         x11,
         microphone,
         camera,
+        power,
         record_windows,
         unsandboxed: None,
     }

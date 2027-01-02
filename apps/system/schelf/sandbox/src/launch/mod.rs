@@ -31,6 +31,7 @@ pub use folder::runtime_dir;
 use folder::{Folder, Lock};
 pub use profile::INSIDE_LAUNCHER;
 use profile::Profile;
+pub use proxy::Power;
 use stand_ins::StandIns;
 use wait::{Event, Watched};
 use wanted::Wanted;
@@ -204,7 +205,7 @@ fn sandbox(
         .chain(grants.bus.iter().map(String::as_str));
     let info = folder.write_sandbox_info(&app.id, talk, &grants.own)?;
     let mounted = mount::Image::mount(&app.image, &folder.mount_point())?;
-    let proxy = proxy::Proxy::start(folder, &info, &app.id, &grants.bus, &grants.own)?;
+    let proxy = proxy::Proxy::start(folder, &info, &app.id, grants)?;
     let display = wayland::SecurityContext::create(&folder.wayland_socket(), &app.id)?;
     profile::write_accounts(&folder.accounts())?;
     let x11 = if grants.x11 {
@@ -223,6 +224,7 @@ fn sandbox(
         info: &info,
         mount: mounted.path(),
         bus: &relay,
+        system_bus: proxy.system(),
         wayland: display.as_ref().map(|_| folder.wayland_socket()),
         x11: x11.as_ref(),
         decoys: &decoys,

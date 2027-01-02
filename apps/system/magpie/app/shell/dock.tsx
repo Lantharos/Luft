@@ -4,7 +4,9 @@ import { controls } from "./fullscreen.ts";
 
 /** How tall what's in a dock is. */
 export const STRIP = 46;
-const DOCK = STRIP + 20;
+export const DOCK = STRIP + 20;
+/** How far what floats over a full screen is from its edges. */
+export const FLOATS = 12;
 
 /** What moves through what's open, along the bottom: an action, the strip, and how it's shown. */
 export function Dock({ start, children, end }: { start?: Child; children: Child; end?: Child }) {
@@ -16,7 +18,7 @@ export function Dock({ start, children, end }: { start?: Child; children: Child;
         ...(windowFullscreen()
           ? {
               position: "absolute",
-              inset: [null, 12, 12, 12],
+              inset: [null, FLOATS, FLOATS, FLOATS],
               radius: 18,
               background: colors.popup,
               opacity: controls() ? 1 : 0,

@@ -74,6 +74,8 @@ export const useFont = (path: string, role: Role) => command<FontStatus>("use_fo
 
 export const changeLooks = (looks: Looks) => command<void>("change_looks", { looks });
 
+export const keepAwake = (on: boolean) => command<void>("keep_awake", { on });
+
 export const looks = topicFromSetup<Looks>("looks");
 
 /** The open folder, once something in it changed. */
@@ -92,27 +94,21 @@ declare module "@lantharos/adler" {
   interface AppMessages {
     "magpie-copied": {};
     "magpie-details-aperture": { "aperture": MessageValue };
-    "magpie-details-camera": {};
+    "magpie-details-aperture-label": {};
     "magpie-details-coordinates": { "latitude": MessageValue; "longitude": MessageValue };
-    "magpie-details-dimensions": {};
-    "magpie-details-dimensions-value": { "width": MessageValue; "height": MessageValue; "megapixels": MessageValue };
+    "magpie-details-dimensions-value": { "width": MessageValue; "height": MessageValue };
     "magpie-details-east": { "degrees": MessageValue };
-    "magpie-details-exposure": {};
+    "magpie-details-file": { "file": MessageValue; "megapixels": MessageValue };
     "magpie-details-focal-length": {};
     "magpie-details-fraction": { "denominator": MessageValue };
-    "magpie-details-iso": { "iso": MessageValue };
-    "magpie-details-lens": {};
-    "magpie-details-location": {};
     "magpie-details-map": {};
     "magpie-details-millimetres": { "length": MessageValue };
-    "magpie-details-modified": {};
     "magpie-details-north": { "degrees": MessageValue };
     "magpie-details-seconds": { "seconds": MessageValue };
-    "magpie-details-size": {};
+    "magpie-details-shutter": {};
     "magpie-details-south": { "degrees": MessageValue };
-    "magpie-details-taken": {};
-    "magpie-details-type": {};
     "magpie-details-west": { "degrees": MessageValue };
+    "magpie-dialog-filter": {};
     "magpie-dialog-open-folder": {};
     "magpie-document-cant-open": {};
     "magpie-document-close-find": {};
@@ -166,12 +162,10 @@ declare module "@lantharos/adler" {
     "magpie-font-weight": {};
     "magpie-gallery-empty": {};
     "magpie-header-back": {};
-    "magpie-header-enclosing": {};
-    "magpie-header-hide-sidebar": {};
     "magpie-header-items": { "count": MessageValue };
     "magpie-header-page": { "page": MessageValue; "pages": MessageValue };
     "magpie-header-position": { "position": MessageValue; "count": MessageValue };
-    "magpie-header-show-sidebar": {};
+    "magpie-library": {};
     "magpie-more": {};
     "magpie-music-next": {};
     "magpie-music-pause": {};
@@ -201,6 +195,7 @@ declare module "@lantharos/adler" {
     "magpie-photo-rotate-left": {};
     "magpie-photo-rotate-right": {};
     "magpie-photo-slideshow": {};
+    "magpie-photo-strip": {};
     "magpie-photo-wallpaper": {};
     "magpie-photo-wallpaper-dark": {};
     "magpie-photo-wallpaper-failed": {};
@@ -212,6 +207,8 @@ declare module "@lantharos/adler" {
     "magpie-previous": {};
     "magpie-print": {};
     "magpie-print-failed": {};
+    "magpie-search": {};
+    "magpie-search-nothing": {};
     "magpie-send": {};
     "magpie-show-in-folder": {};
     "magpie-sidebar-fonts": { "count": MessageValue };
@@ -451,6 +448,8 @@ export type Listing = {
 export type Looks = {
   /** The other photos of the folder, along the bottom. */
   strip: boolean,
+  /** How tall the rows of the library are. */
+  wall: number,
 };
 
 /** A part of a photo, which an image with the source `frame:<name>` shows. */

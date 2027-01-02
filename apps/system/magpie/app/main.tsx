@@ -49,7 +49,7 @@ function Window() {
   followLaunches();
   keep(kept);
   return (
-    <view class="size-full flex-col" onMove={stir} onFiles={{ drop: dropFiles }}>
+    <view class="size-full flex-col text-text" onMove={stir} onFiles={{ drop: dropFiles }}>
       <Backdrop />
       <view class="grow flex-col min-h-0" style={() => ({ padding: [windowFullscreen() ? 0 : HEADER, 0, 0, 0] })}>
         <View />

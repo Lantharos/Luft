@@ -83,7 +83,7 @@ export function PhotoView({ item }: { item: Accessor<Item> }) {
               }}
             </view>
           </view>
-          <Zoom viewport={view} />
+          <Zoom viewport={view} docked={docked} />
         </Stage>
         {() => detailed() && !windowFullscreen() && <Details item={item} docked={docked} />}
       </view>

@@ -24,8 +24,8 @@ const [shown, show] = createSignal(false);
 export const detailed = shown;
 export const showDetails = show;
 
-const days = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "full" }));
-const times = localized((formats) => new Intl.DateTimeFormat(formats, { timeStyle: "short" }));
+const days = localized((formats) => new Intl.DateTimeFormat(formats, { dateStyle: "long" }));
+const times = localized((formats) => new Intl.DateTimeFormat(formats, { weekday: "long", hour: "numeric", minute: "numeric" }));
 const number = (value: number, digits: number) =>
   new Intl.NumberFormat(formats(), { maximumFractionDigits: digits }).format(value);
 

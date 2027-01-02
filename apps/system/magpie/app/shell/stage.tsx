@@ -1,4 +1,4 @@
-import { createSignal, windowFullscreen, type Child } from "@lantharos/adler";
+import { createMemo, createSignal, onCleanup, windowFullscreen, type Child } from "@lantharos/adler";
 import { colors, createTooltip, frameRadius, Icon, panelInset, press, t } from "@lantharos/kontur";
 import { controls, stir } from "./fullscreen.ts";
 import { hasNext, hasPrevious, step } from "./viewer.ts";
@@ -15,7 +15,7 @@ export const stageShadow = { y: 3, blur: 18, color: "#00000030" };
 function Neighbour({ by, near }: { by: 1 | -1; near: () => boolean }) {
   const label = t(by > 0 ? "magpie-next" : "magpie-previous");
   const { hover, tooltip } = createTooltip(label);
-  const shown = () => near() && controls() && (by > 0 ? hasNext() : hasPrevious());
+  const shown = createMemo(() => near() && controls() && (by > 0 ? hasNext() : hasPrevious()));
   return () =>
     shown() && (
       <view
@@ -44,24 +44,36 @@ function Neighbour({ by, near }: { by: 1 | -1; near: () => boolean }) {
     );
 }
 
+interface Pointed {
+  /** Where the pointer is, and how far that is from the right and the bottom. */
+  x: number;
+  y: number;
+  right: number;
+  bottom: number;
+}
+
+const [pointed, point] = createSignal<Pointed | null>(null);
+/** Where the pointer is over what's open. */
+export { pointed };
+
 /** What's open, with the way to the files beside it at the edges. */
 export function Stage({ children, docked }: { children: Child; docked: () => boolean }) {
-  const [width, resize] = createSignal(0);
-  const [at, point] = createSignal<number | null>(null);
+  let [width, height] = [0, 0];
+  onCleanup(() => point(null));
   return (
     <view
       class="grow min-w-0 min-h-0"
       style={() => ({ margin: stageMargin(docked()) })}
-      onLayout={(width) => resize(width)}
-      onMove={(x) => {
-        point(x);
+      onLayout={(...size) => ([width, height] = size)}
+      onMove={(x, y) => {
+        point({ x, y, right: width - x, bottom: height - y });
         stir();
       }}
       onHover={(over) => over || point(null)}
     >
       {children}
-      <Neighbour by={-1} near={() => at() !== null && at()! < NEAR} />
-      <Neighbour by={1} near={() => at() !== null && at()! > width() - NEAR} />
+      <Neighbour by={-1} near={() => (pointed()?.x ?? NEAR) < NEAR} />
+      <Neighbour by={1} near={() => (pointed()?.right ?? NEAR) < NEAR} />
     </view>
   );
 }

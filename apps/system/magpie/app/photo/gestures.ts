@@ -1,6 +1,7 @@
-import { after, onModifiers, startFileDrag, type ViewProps } from "@lantharos/adler";
+import { after, onModifiers, startFileDrag, untrack, type ViewProps } from "@lantharos/adler";
 import { DOUBLE_CLICK } from "@lantharos/kontur";
 import { uriOf } from "../shell/kinds.ts";
+import { pointed } from "../shell/stage.tsx";
 import { step } from "../shell/viewer.ts";
 import type { Viewport } from "./viewport.ts";
 
@@ -14,7 +15,10 @@ const PULL = 10;
 
 /** Zooms, moves and leafs through photos with the mouse, a touchpad or fingers. */
 export function photoGestures(viewport: Viewport, path: () => string): ViewProps {
-  let pointer: [number, number] = [0, 0];
+  const pointer = (): [number, number] => {
+    const at = untrack(pointed);
+    return at ? [at.x, at.y] : [0, 0];
+  };
   let clicked = 0;
   let pulled: [number, number] = [0, 0];
   let given = false;
@@ -36,17 +40,16 @@ export function photoGestures(viewport: Viewport, path: () => string): ViewProps
     step(travel > 0 ? 1 : -1);
   }
   return {
-    onMove: (x, y) => (pointer = [x, y]),
     onScroll(delta, sideways, notches) {
-      if (notches) viewport.zoomBy(WHEEL ** -notches, pointer);
-      else if (held) viewport.zoomBy(Math.exp(-delta * TOUCHPAD), pointer, false);
+      if (notches) viewport.zoomBy(WHEEL ** -notches, pointer());
+      else if (held) viewport.zoomBy(Math.exp(-delta * TOUCHPAD), pointer(), false);
       else if (viewport.zoomed()) viewport.pan(-sideways, -delta);
       else if (Math.abs(sideways) > Math.abs(delta)) swipe(sideways);
     },
     onClick() {
       const again = Date.now() - clicked <= DOUBLE_CLICK;
       clicked = again ? 0 : Date.now();
-      if (again) viewport.toggle(pointer);
+      if (again) viewport.toggle(pointer());
     },
     onDrag: {
       start() {

@@ -5,6 +5,7 @@ import { detailed, showDetails } from "../photo/details.tsx";
 import { viewport } from "../photo/view.tsx";
 import { searching, SearchBar, startSearch } from "../library/search.tsx";
 import { goTo, section } from "../library/section.ts";
+import { FLOATS } from "./dock.tsx";
 import { chooseToBrowse } from "./files.ts";
 import { controls } from "./fullscreen.ts";
 import { basename } from "./kinds.ts";
@@ -111,7 +112,7 @@ export function Header() {
         height: HEADER,
         ...(windowFullscreen()
           ? {
-              inset: [12, 12, null, 12],
+              inset: [FLOATS, FLOATS, null, FLOATS],
               radius: 18,
               background: colors.popup,
               opacity: controls() ? 1 : 0,
@@ -123,7 +124,7 @@ export function Header() {
     >
       <WindowDragRegion />
       {() => (group() ? <OfFile /> : <OfLibrary />)}
-      {() => !windowFullscreen() && <WindowControls />}
+      <WindowControls />
     </view>
   );
 }

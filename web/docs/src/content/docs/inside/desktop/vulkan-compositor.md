@@ -309,6 +309,12 @@ luft-portal answers the GlobalShortcuts portal by binding each shortcut through 
 
 luft-portal answers the Inhibit portal by passing each request on to `org.gnome.SessionManager`, so logging out, switching users and going idle wait while it's held, and the guard dims, blanks and locks only once Kestrel's idle timers run again. Holding off suspend also takes a logind `sleep` lock in `block` mode, which holds a suspend you start yourself. Closing the request ends both, and so does the caller leaving the bus. `CreateMonitor` sends `StateChanged` with `screensaver-active` from the guard's `org.gnome.ScreenSaver` and `session-state` from the session manager: running, about to end, or ending. The session waits to end until every monitor answers with `QueryEndResponse`.
 
+## Starting and running in the background
+
+luft-portal answers the Background portal, which an app in a sandbox needs to start when you sign in. It answers `GetAppState` from Kestrel's `com.lantharos.Kestrel.OpenWindows`, asked only when the portal wants to know. An app without a window is left alone: `NotifyBackground` lets it go on without showing anything, and an app you refused the background counts as running, since the portal would end it otherwise. That refusal only keeps it from starting at sign-in.
+
+The portal itself writes the entry in `~/.config/autostart`, always as a Flatpak. For an app from Schelf, luft-portal puts the command right as soon as the entry appears: its launcher's own, which goes through Schelf's sandbox, with the arguments the app asked for.
+
 ## Portal settings
 
 luft-portal's Settings portal also answers `accent-color` in `org.freedesktop.appearance` from `com.lantharos.Roof.Appearance`, `tablet-mode` and `keyboard-attached` in `com.lantharos.luft` from `kestrel_input_mode_v1`, and `serial` in `org.gnome.fontconfig`, which counts changes to `FontconfigTimestamp` on `org.gtk.Settings`. Each sends `SettingChanged` when it changes.

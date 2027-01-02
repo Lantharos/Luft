@@ -1,4 +1,5 @@
 mod access;
+mod background;
 mod capture;
 mod desk;
 mod dialogs;
@@ -59,6 +60,8 @@ fn main() -> anyhow::Result<()> {
     let _inhibit = inhibit.register()?;
     let _notifications = notifications::register(&connection)?;
     let _lockdown = lockdown::register(&connection)?;
+    let _background = background::register(&connection)?;
+    let _sign_in = background::follow_sign_in()?;
     dialogs::register_all(&connection)?;
     serve(&connection)
 }

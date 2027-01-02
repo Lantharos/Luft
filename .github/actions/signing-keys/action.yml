@@ -3,10 +3,10 @@ description: Writes Luft's signing keys for the build, after checking them again
 
 inputs:
   key:
-    description: LUFT_SECUREBOOT_NEXT_KEY
+    description: LUFT_SECUREBOOT_KEY
     required: true
   certificate:
-    description: LUFT_SECUREBOOT_NEXT_CERT
+    description: LUFT_SECUREBOOT_CERT
     required: true
   seal:
     description: Whether the job seals images, which needs a TPM policy key for every generation in os/versions.env
@@ -30,13 +30,13 @@ runs:
         PCR_KEY_2: ${{ inputs.pcr-key-2 }}
         PCR_KEY_3: ${{ inputs.pcr-key-3 }}
       run: |
-        [[ -n "$KEY" && -n "$CERT" ]] || { echo "::error::LUFT_SECUREBOOT_NEXT_KEY or LUFT_SECUREBOOT_NEXT_CERT isn't set."; exit 1; }
+        [[ -n "$KEY" && -n "$CERT" ]] || { echo "::error::LUFT_SECUREBOOT_KEY or LUFT_SECUREBOOT_CERT isn't set."; exit 1; }
         keys="$RUNNER_TEMP/secure-boot"
         mkdir -m 700 "$keys"
         printf '%s\n' "$KEY" > "$keys/key.pem"
         printf '%s\n' "$CERT" > "$keys/cert.pem"
         cmp <(openssl x509 -in "$keys/cert.pem" -outform DER) os/image/keys/luft-secureboot.der ||
-          { echo "::error::LUFT_SECUREBOOT_NEXT_CERT isn't the certificate in os/image/keys"; exit 1; }
+          { echo "::error::LUFT_SECUREBOOT_CERT isn't the certificate in os/image/keys"; exit 1; }
         {
           echo "LUFT_KEYS=$keys"
           echo "LUFT_SECUREBOOT_KEY=$keys/key.pem"

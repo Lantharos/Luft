@@ -19,7 +19,7 @@ const STEP = 30;
 function Slice({ item, active, wide }: { item: Item; active: () => boolean; wide: () => number }) {
   const look = thumbnail(item);
   return (
-    <view class="size-full justify-center">
+    <view class="size-full justify-center bg-raised">
       {() => {
         const src = look();
         return (

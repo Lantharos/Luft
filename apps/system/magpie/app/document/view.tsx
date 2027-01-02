@@ -77,7 +77,7 @@ function Opened({ item }: { item: Item }) {
   let left = false;
   void openDocument(id, item.path).then(
     (sizes) => (left ? closeDocument(id) : know(sizes)),
-    (reason) => fail(String(reason)),
+    (problem: Error) => fail(problem.message),
   );
   onCleanup(() => {
     left = true;

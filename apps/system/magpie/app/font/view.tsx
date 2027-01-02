@@ -157,7 +157,7 @@ export function FontView({ item }: { item: Accessor<Item> }) {
     const opened = untrack(item);
     return readFont(opened.path).then(
       (file) => ({ item: opened, file, problem: null }),
-      (problem) => ({ item: opened, file: null, problem: String(problem) }),
+      (problem: Error) => ({ item: opened, file: null, problem: problem.message }),
     );
   });
   return (

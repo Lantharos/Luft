@@ -152,7 +152,10 @@ export const changeLooks = (looks: Looks) => command<void>("change_looks", { loo
 
 export const changeVisualizer = (visualizer: Visualizer) => command<void>("change_visualizer", { visualizer });
 
-/** Keeps the screen on for a reason people can read, until there is none. */
+/**
+ * Keeps the screen on for a reason people can read, until there is none. A film plays just as well
+ * on a desktop that can't.
+ */
 export const keepAwake = (reason?: string | null) => command<void>("keep_awake", { reason });
 
 /** Where videos were left, the last one first. */
